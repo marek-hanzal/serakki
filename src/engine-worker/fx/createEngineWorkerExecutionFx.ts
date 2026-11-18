@@ -9,6 +9,7 @@ import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
@@ -37,10 +38,7 @@ import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 const publication = z.strictObject({
 	readSequence: NonNegativeIntegerSchema,
-	identityCursor: NonNegativeIntegerSchema,
-	session: EngineWorkerContextSchema.shape.session,
 	viewRevision: NonNegativeIntegerSchema,
-	boardEpoch: NonNegativeIntegerSchema,
 	simulationStep: NonNegativeIntegerSchema,
 	reset: z.boolean(),
 	resetRevision: NonNegativeIntegerSchema,
@@ -65,6 +63,23 @@ const controlReply = z.strictObject({
 const cancelled: GameWorkerErrorSchema.Type = {
 	code: "cancelled",
 	message: "The request was cancelled before commit.",
+};
+
+const previousBoardWitnessFn = (
+	context: EngineWorkerContextSchema.Type,
+	board: GameViewSchema.Board | null,
+) => {
+	if (!context.hasBoardFacts || board === null || board.boardEpoch !== context.boardEpoch)
+		return null;
+	return {
+		boardEpoch: board.boardEpoch,
+		space: board.space,
+		actors: board.actors.map(({ id, itemUid, materialUid }) => [
+			id,
+			itemUid,
+			materialUid,
+		]),
+	};
 };
 
 /** One C++ world on either host. JS retains static content, scalar context and delivered DTOs. */
@@ -842,7 +857,7 @@ export const createEngineWorkerExecutionFx = (
 		return {
 			readSnapshotFn: () => ({
 				sequence: context.readSequence,
-				projectionSequence: context.projectionSequence,
+				projectionSequence: context.readSequence,
 				session: context.session,
 				boardEpoch: context.boardEpoch,
 				detail: context.detail,
@@ -941,12 +956,17 @@ export const createEngineWorkerExecutionFx = (
 				Effect.try(() => {
 					const value = publication.parse(
 						readFn("publication.read", {
-							previousBoard,
+							previousBoard: previousBoardWitnessFn(context, previousBoard),
 						}),
 					);
+					// Every native command refreshes context before publication can read this commit.
+					if (value.readSequence !== context.readSequence)
+						throw new Error(
+							"Publication and session context belong to different commits.",
+						);
 					const projection: GameWorkerExecution.Projection = {
 						view: bindEngineWorkerViewFn(config, value.view),
-						session: value.session,
+						session: context.session,
 						viewRevision: value.viewRevision,
 						throughSequence: value.readSequence,
 						simulationStep: value.simulationStep,
@@ -976,10 +996,10 @@ export const createEngineWorkerExecutionFx = (
 					);
 				pendingProjection = null;
 				if (pending) notifyFn();
+				else context.hasBoardFacts = false;
 			},
 			setInteractionTargetFn: (target) => {
 				controlFn("interaction.target", target);
-				context = readContextFn();
 				notifyFn();
 			},
 		} satisfies GameWorkerExecution;

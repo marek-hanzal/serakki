@@ -125,7 +125,9 @@ The first frame is a snapshot. Continued frames carry actor-ID additions/updates
 against the acknowledged publication, plus small replaced Detail/interaction values. They are
 semantic patches, not arbitrary JSON patches. An actor patch keeps survivors in their previous
 order and appends arrivals. When the canonical Board requires a different order, the frame
-carries a Board replacement. Board identity has its own epoch. Current
+carries a Board replacement. Board identity has its own epoch. A clock advance carries only the new
+world time when the rest of its session matches the acknowledged frame. Other updates and
+snapshots carry the complete pinned session. Current
 world time, cumulative simulation-step count and through-sequence come from one pinned
 commit. Control status has a separate revision so a delayed frame cannot undo pause,
 failure or close. Scene time always comes from its frame, never a newer status message.

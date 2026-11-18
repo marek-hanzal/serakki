@@ -2,7 +2,7 @@ import { z } from "zod";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
@@ -121,7 +121,7 @@ export const readEngineWorkerQueryFn = ({
 						.discriminatedUnion("kind", [
 							z.strictObject({
 								kind: z.literal("ready"),
-								board: GameViewSchema.shape.board.unwrap(),
+								board: EngineWorkerViewSchema.shape.board.unwrap(),
 							}),
 							z.strictObject({
 								kind: z.enum([

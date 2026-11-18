@@ -121,6 +121,10 @@ namespace serakki {
             return reset_ || !facts_.empty() || navigation_.has_value();
         }
 
+        [[nodiscard]] bool has_board_facts() const noexcept {
+            return observation_.has_value() && !facts_.empty();
+        }
+
         [[nodiscard]] std::optional<std::uint64_t> navigation() const noexcept {
             return navigation_baseline_ ? std::nullopt : navigation_;
         }

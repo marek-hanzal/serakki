@@ -35,6 +35,12 @@ commands or clear receipts. Ordinary host work reads cheap scalar context and
 current C++ projections; complete checkpoints cross explicit save, restore,
 inspection or cold diagnostic boundaries. No live JavaScript world is maintained.
 
+Board reads and publications carry each actor as an ordered SKB2 row. The shared
+view schema restores the named actor fields and the optional progress value.
+When C++ has pending Board presentation facts, the Worker supplies the acknowledged
+Board's epoch, space and actor identity/definition/material triples. Other reads
+need no previous actors. Publication uses session facts from the same commit's context.
+
 Automatic pacing performs one 100 ms step per due wake, compensates command cost
 and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.
 Manual advancement executes one bounded atomic command. One save mutex orders

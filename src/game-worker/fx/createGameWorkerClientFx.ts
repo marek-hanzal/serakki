@@ -412,23 +412,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	const acceptFrameFn = (frame: GameWorkerProtocolSchema.Frame) => {
 		if (view !== undefined && frame.publicationId <= view.publicationId) return;
-		const previous = view ?? {
-			publicationId: 0,
-			viewRevision: 0,
-			throughSequence: 0,
-			simulationStep: 0,
-			session: frame.session,
-			presentation: "reset" as const,
-			liveCurrentSpaceChanged: null,
-			view: {
-				board: null,
-				detail: null,
-				interaction: null,
-				hints: [],
-			},
-		};
 		const applied = applyGameViewFrameFn({
-			previous,
+			previous: view,
 			frame,
 		});
 		if (
@@ -447,11 +432,11 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			return;
 		}
 		view = applied.value;
-		status = frame.session;
+		status = view.session;
 		applyControlFn(
-			control !== undefined && control.statusRevision > frame.session.statusRevision
+			control !== undefined && control.statusRevision > view.session.statusRevision
 				? control
-				: frame.session,
+				: view.session,
 		);
 		const detail = view.view.detail;
 		if (detailWatch !== null && detail !== null && detail.watchId === detailWatch.watchId)

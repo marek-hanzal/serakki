@@ -197,16 +197,16 @@ namespace serakki {
         output.text("actors");
         output.array(board.actors.size());
         for (const auto &actor : board.actors) {
-            output.object(actor.progress ? 7U : 6U);
-            output.field("id", actor.id);
-            output.field("itemUid", actor.definition);
-            output.text("position");
-            position(output, actor.position);
+            output.array(actor.progress ? 8U : 7U);
+            output.integer_value(actor.id);
+            output.integer_value(actor.definition);
+            output.integer_value(actor.position.x);
+            output.integer_value(actor.position.y);
+            output.integer_value(actor.material);
+            output.boolean_value(actor.running);
+            output.boolean_value(actor.shortcut);
             if (actor.progress)
-                output.field("progressRatio", *actor.progress);
-            output.field("materialUid", actor.material);
-            output.field("running", actor.running);
-            output.field("shortcutAvailable", actor.shortcut);
+                output.number_value(*actor.progress);
         }
         output.text("environment");
         output.object(board.transition ? 2U : 1U);

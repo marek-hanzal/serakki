@@ -253,7 +253,17 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 						fixture.binding.encodeFn({
 							op: "publication.read",
 							payload: {
-								previousBoard,
+								previousBoard: previousBoard && {
+									boardEpoch: previousBoard.boardEpoch,
+									space: previousBoard.space,
+									actors: previousBoard.actors.map(
+										({ id, itemUid, materialUid }) => [
+											id,
+											itemUid,
+											materialUid,
+										],
+									),
+								},
 							},
 						}),
 					),

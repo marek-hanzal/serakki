@@ -18,6 +18,7 @@ type Comparable =
 	| GameViewSchema.Interaction
 	| GameViewSchema.Environment
 	| GameViewSchema.NavigationNotice
+	| GameWorkerProtocolSchema.Session
 	| null;
 const sameValueFn = (left: Comparable, right: Comparable) =>
 	left === right || JSON.stringify(left) === JSON.stringify(right);
@@ -37,25 +38,27 @@ const boardChangeFn = (
 			kind: "replace",
 			value: current,
 		};
-	const currentIds = new Set(current.actors.map((actor) => actor.id));
-	const remaining = current.actors.values();
+	let currentIds: Set<number> | undefined;
+	let index = 0;
 	const upsert: GameViewSchema.Actor[] = [];
 	const remove: number[] = [];
 	for (const old of previous.actors) {
-		if (!currentIds.has(old.id)) {
+		const actor = current.actors[index];
+		if (actor?.id !== old.id) {
+			// Only an order mismatch needs to distinguish a removal from a surviving actor that moved.
+			currentIds ??= new Set(current.actors.map((entry) => entry.id));
+			if (currentIds.has(old.id))
+				return {
+					kind: "replace",
+					value: current,
+				};
 			remove.push(old.id);
 			continue;
 		}
-		// Apply retains survivors in their previous order and appends new actors at the end.
-		const actor = remaining.next().value;
-		if (actor?.id !== old.id)
-			return {
-				kind: "replace",
-				value: current,
-			};
 		if (!sameActorFn(old, actor)) upsert.push(actor);
+		index += 1;
 	}
-	for (const added of remaining) upsert.push(added);
+	for (; index < current.actors.length; index += 1) upsert.push(current.actors[index]);
 	const environmentChanged = !sameValueFn(previous.environment, current.environment);
 	const navigationNoticeChanged = !sameValueFn(
 		previous.navigationNotice,
@@ -119,7 +122,6 @@ export const createGameViewFrameFn = ({
 		viewRevision,
 		throughSequence,
 		simulationStep,
-		session,
 		presentation: reset ? ("reset" as const) : ("continue" as const),
 		liveCurrentSpaceChanged,
 		hints: reset ? [] : view.hints,
@@ -128,6 +130,7 @@ export const createGameViewFrameFn = ({
 		return {
 			...base,
 			mode: "snapshot",
+			session,
 			board: view.board,
 			detail: view.detail,
 			interaction: view.interaction,
@@ -137,6 +140,20 @@ export const createGameViewFrameFn = ({
 		...base,
 		mode: "update",
 		basePublicationId: previous.publicationId,
+		// An ordinary Tick changes only the pinned world clock. All other fields
+		// use their complete session value whenever they differ from this exact base.
+		session:
+			previous.session.worldTime !== session.worldTime &&
+			previous.session.statusRevision === session.statusRevision &&
+			sameValueFn(
+				{
+					...previous.session,
+					worldTime: session.worldTime,
+				},
+				session,
+			)
+				? session.worldTime
+				: session,
 		...(board === undefined
 			? {}
 			: {

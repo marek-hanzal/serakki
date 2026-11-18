@@ -156,7 +156,17 @@ namespace {
     }
 
     Fixture publication(Engine &engine, const Fixture &previous = nullptr) {
-        return query(engine, "publication.read", {{"previousBoard", previous}});
+        if (previous.is_null())
+            return query(engine, "publication.read", {{"previousBoard", nullptr}});
+        Fixture actors = Fixture::array();
+        for (const auto &actor : previous.at("actors"))
+            actors.push_back(Fixture::array({actor[0], actor[1], actor[4]}));
+        return query(engine,
+                     "publication.read",
+                     {{"previousBoard",
+                       {{"boardEpoch", previous.at("boardEpoch")},
+                        {"space", previous.at("space")},
+                        {"actors", actors}}}});
     }
 
     void production_control_keeps_exact_job_and_projected_work() {
@@ -171,8 +181,11 @@ namespace {
         const auto owner = instance(snapshot(*engine), 1);
         select(*engine, owner);
         const auto baseline = publication(*engine);
+        require(query(*engine, "publication.context").at("hasBoardFacts") == false,
+                "A fresh selection unexpectedly requested previous Board actors.");
         const auto &board = baseline.at("view").at("board");
-        require(board.at("actors").front().at("shortcutAvailable") == true,
+        constexpr std::size_t shortcut_column = 6;
+        require(board.at("actors").front().at(shortcut_column) == true,
                 "A Board owner with a payable neighboring material lost its Action shortcut.");
         static_cast<void>(control(*engine,
                                   "publication.consume",
@@ -192,6 +205,8 @@ namespace {
         };
         require(!ui("ui.production.start", "productionUid", 40).at("failed"),
                 "The selected Line could not start from the player control.");
+        require(query(*engine, "publication.context").at("hasBoardFacts") == true,
+                "Retained Board facts must request the previously published actor identities.");
         const auto started = publication(*engine, board).at("view");
         const auto &line = started.at("detail").at("lines").front();
         const auto job = line.at("work").at("jobId");
@@ -209,7 +224,7 @@ namespace {
             cancelled.at("detail").at("lines").front().at("work").at("status") == "idle" &&
                 cancelled.at("hints").back().at("event") == "job:aborted" &&
                 cancelled.at("board").at("actors").size() == board.at("actors").size() - 1 &&
-                cancelled.at("board").at("actors").front().at("shortcutAvailable") == true,
+                cancelled.at("board").at("actors").front().at(shortcut_column) == true,
             "Cancel must return to idle, report an abort and retain paid material consumption.");
 
         require(!command(*engine,
@@ -227,7 +242,7 @@ namespace {
         require(!command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
                 "The second paid Job did not advance.");
         const auto idle = publication(*engine).at("view");
-        require(idle.at("board").at("actors").front().at("shortcutAvailable") == false &&
+        require(idle.at("board").at("actors").front().at(shortcut_column) == false &&
                     idle.at("detail").at("lines").front().at("work").at("status") == "idle",
                 "An idle Action still advertised a start after consuming both neighbors.");
     }
@@ -489,8 +504,8 @@ namespace {
             const auto &sequence = entered.at("readSequence");
             require(board.at("space") != baseline.at("view").at("board").at("space") &&
                         board.at("spaceUid") == 101 && entered.at("reset") == true &&
-                        entered.at("boardEpoch").number<Identity>() >
-                            baseline.at("boardEpoch").number<Identity>() &&
+                        board.at("boardEpoch").number<Identity>() >
+                            baseline.at("view").at("board").at("boardEpoch").number<Identity>() &&
                         entered.at("liveCurrentSpaceChanged") == Fixture{{"sequence", sequence}},
                     "Navigation lost its destination Board, visual reset, epoch or live cue.");
             const Fixture rebuilt{{"sequence", sequence},
@@ -512,8 +527,8 @@ namespace {
                                     {"reason", "rebuilt"},
                                     {"destinationSpaceUid", 101}} &&
                         reset.at("reset") == true &&
-                        reset.at("boardEpoch").number<Identity>() >
-                            entered.at("boardEpoch").number<Identity>() &&
+                        reset.at("view").at("board").at("boardEpoch").number<Identity>() >
+                            board.at("boardEpoch").number<Identity>() &&
                         reset.at("liveCurrentSpaceChanged").is_null(),
                     "An explicit existing-room reset lost its notice or fabricated navigation.");
         }

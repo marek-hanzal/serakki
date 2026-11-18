@@ -9,7 +9,7 @@ import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 export const EngineWorkerContextSchema = z.strictObject({
 	readSequence: NonNegativeIntegerSchema,
 	identityCursor: NonNegativeIntegerSchema,
-	projectionSequence: NonNegativeIntegerSchema,
+	hasBoardFacts: z.boolean(),
 	session: z.strictObject({
 		worldTime: GameTimeSchema,
 		currentSpace: RuntimeIdSchema,

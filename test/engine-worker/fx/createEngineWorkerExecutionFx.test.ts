@@ -110,6 +110,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 				const board = read.value.value.board;
 				const forge = board.actors.find((actor) => actor.itemUid === U.forge);
 				if (forge === undefined) throw new Error("Missing native forge.");
+				expect(forge).not.toHaveProperty("progressRatio");
 				execution.setSelectionFn({
 					viewRevision: 1,
 					boardObservationRevision: 1,
@@ -143,6 +144,12 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					},
 				});
 				const projection = yield* execution.readProjectionFx(null);
+				expect(
+					projection?.view.board?.actors.find((actor) => actor.id === forge.id),
+				).toMatchObject({
+					running: true,
+					progressRatio: 0,
+				});
 				expect(projection?.view.detail).toMatchObject({
 					target: {
 						kind: "live",

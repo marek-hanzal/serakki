@@ -20,7 +20,7 @@ export const applyGameViewFrameFn = ({
 	previous,
 	frame,
 }: {
-	readonly previous: GameWorkerClient.View;
+	readonly previous: GameWorkerClient.View | undefined;
 	readonly frame: GameWorkerProtocolSchema.Frame;
 }): applyGameViewFrameFn.Result => {
 	const base = {
@@ -28,7 +28,6 @@ export const applyGameViewFrameFn = ({
 		viewRevision: frame.viewRevision,
 		throughSequence: frame.throughSequence,
 		simulationStep: frame.simulationStep,
-		session: frame.session,
 		presentation: frame.presentation,
 		liveCurrentSpaceChanged: frame.liveCurrentSpaceChanged,
 	};
@@ -42,6 +41,7 @@ export const applyGameViewFrameFn = ({
 				kind: "applied",
 				value: {
 					...base,
+					session: snapshot.session,
 					view: {
 						board: snapshot.board,
 						detail: snapshot.detail,
@@ -56,7 +56,8 @@ export const applyGameViewFrameFn = ({
 				mode: "update",
 			},
 			(update) => {
-				if (update.basePublicationId !== previous.publicationId)
+				// Publication zero is the renderer placeholder between open and the first snapshot.
+				if (!previous?.publicationId || update.basePublicationId !== previous.publicationId)
 					return {
 						kind: "resync",
 						failedPublicationId: update.publicationId,
@@ -155,6 +156,13 @@ export const applyGameViewFrameFn = ({
 					kind: "applied",
 					value: {
 						...base,
+						session:
+							typeof update.session === "number"
+								? {
+										...previous.session,
+										worldTime: update.session,
+									}
+								: update.session,
 						view: {
 							board,
 							detail:

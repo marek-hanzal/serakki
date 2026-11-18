@@ -13,7 +13,7 @@ import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdm
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 const P = {
@@ -235,7 +235,7 @@ const setupFx = Effect.fn(function* () {
 			.object({
 				value: z.object({
 					kind: z.literal("ready"),
-					board: GameViewSchema.shape.board.unwrap(),
+					board: EngineWorkerViewSchema.shape.board.unwrap(),
 				}),
 			})
 			.parse(
@@ -333,7 +333,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 					const board = z
 						.object({
 							value: z.object({
-								board: GameViewSchema.shape.board.unwrap(),
+								board: EngineWorkerViewSchema.shape.board.unwrap(),
 							}),
 						})
 						.parse(

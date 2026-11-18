@@ -951,7 +951,6 @@ const frameFields = {
 	viewRevision: counterSchema,
 	throughSequence: counterSchema,
 	simulationStep: counterSchema,
-	session: sessionSchema,
 	presentation: z.enum([
 		"continue",
 		"reset",
@@ -969,6 +968,7 @@ const frameSchema = z.discriminatedUnion("mode", [
 		.object({
 			...frameFields,
 			mode: z.literal("snapshot"),
+			session: sessionSchema,
 			board: GameViewSchema.shape.board,
 			detail: GameViewSchema.shape.detail,
 			interaction: GameViewSchema.shape.interaction,
@@ -979,6 +979,10 @@ const frameSchema = z.discriminatedUnion("mode", [
 			...frameFields,
 			mode: z.literal("update"),
 			basePublicationId: counterSchema,
+			session: z.union([
+				sessionSchema,
+				GameTimeSchema,
+			]),
 			board: boardPatchSchema.nullable().optional(),
 			detail: GameViewSchema.shape.detail.optional(),
 			interaction: GameViewSchema.shape.interaction.optional(),

@@ -2,6 +2,8 @@ import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
+import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
@@ -775,7 +777,18 @@ describe("createGameWorkerServerFx", () => {
 					message.frame.throughSequence > write.payload.capturedAtSequence,
 			);
 			expect(later.frame.simulationStep).toBeGreaterThan(0);
-			expect(later.frame.session.persistence.writePending).toBe(true);
+			let pinned: GameWorkerClient.View | undefined;
+			for (const message of fixture.messages) {
+				if (message.kind !== "view") continue;
+				const applied = applyGameViewFrameFn({
+					previous: pinned,
+					frame: message.frame,
+				});
+				if (applied.kind !== "applied") throw new Error("Unexpected frame resync.");
+				pinned = applied.value;
+				if (pinned.publicationId === later.frame.publicationId) break;
+			}
+			expect(pinned?.session.persistence.writePending).toBe(true);
 			fixture.acknowledgeSaveFn(write);
 			const reply = await fixture.replyFn(saveId);
 			expect(reply.outcome).toMatchObject({

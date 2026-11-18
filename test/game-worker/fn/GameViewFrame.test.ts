@@ -51,11 +51,12 @@ const frameFn = (
 	previous: GameWorkerClient.View | null,
 	view: GameViewSchema.Type,
 	reset = false,
+	session = previous?.session ?? createGameWorkerClientFixture().client.getStatusFn(),
 ) =>
 	createGameViewFrameFn({
 		previous,
 		view,
-		session: previous?.session ?? createGameWorkerClientFixture().client.getStatusFn(),
+		session,
 		publicationId: (previous?.publicationId ?? 10) + 1,
 		viewRevision: 3,
 		throughSequence: 999,
@@ -171,6 +172,38 @@ it("replaces a Board epoch and clears Detail explicitly without replaying cosmet
 	expect(applied.value.view).toEqual(view);
 });
 
+it("restores a clock-only update from the acknowledged session and carries coalesced session changes", () => {
+	const previous = baseFn(0);
+	const tick = {
+		...previous.session,
+		worldTime: 42,
+	};
+	const frame = frameFn(previous, previous.view, false, tick);
+	expect(frame.session).toBe(42);
+	const applied = applyGameViewFrameFn({
+		previous,
+		frame,
+	});
+	if (applied.kind !== "applied") throw new Error("Unexpected resync.");
+	expect(applied.value.session).toEqual(tick);
+
+	// Playback may already differ while its independent status publication is still pending.
+	for (const changed of [
+		{
+			...tick,
+			currentPlaylistUid: 8,
+		},
+		{
+			...tick,
+			playback: {
+				...tick.playback,
+				revision: tick.playback.revision + 1,
+			},
+		},
+	])
+		expect(frameFn(previous, previous.view, false, changed).session).toEqual(changed);
+});
+
 it("rejects a missing delta base or malformed entity patch and accepts an independent resync snapshot", () => {
 	const previous = baseFn(2);
 	const update = frameFn(previous, previous.view);
@@ -231,10 +264,28 @@ it("rejects a missing delta base or malformed entity patch and accepts an indepe
 		kind: "resync",
 		failedPublicationId: 11,
 	});
+	const placeholder = {
+		...previous,
+		publicationId: 0,
+	};
+	for (const initial of [
+		undefined,
+		placeholder,
+	]) {
+		const result = applyGameViewFrameFn({
+			previous: initial,
+			frame: {
+				...update,
+				basePublicationId: 0,
+			},
+		});
+		expect(result.kind).toBe("resync");
+	}
 	const snapshot = frameFn(null, previous.view, true);
+	expect(snapshot.session).toEqual(previous.session);
 	expect(
 		applyGameViewFrameFn({
-			previous,
+			previous: undefined,
 			frame: snapshot,
 		}).kind,
 	).toBe("applied");

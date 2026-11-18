@@ -987,7 +987,7 @@ namespace serakki {
         output.object(7);
         output.field("readSequence", sequence_);
         output.field("identityCursor", issuer_.cursor());
-        output.field("projectionSequence", sequence_);
+        output.field("hasBoardFacts", presentation_.has_board_facts());
         output.text("session");
         append_session_view(output, read);
         output.field("boardEpoch", presentation_.epoch());
@@ -1031,19 +1031,18 @@ namespace serakki {
                 if (!actors.is_array())
                     malformed("Previous Board actors must be an array.");
                 previous->actors.reserve(actors.size());
-                for (const auto actor : actors)
-                    previous->actors.push_back({integer(field(actor, "id"), true),
-                                                uid(field(actor, "itemUid")),
-                                                uid(field(actor, "materialUid"))});
+                for (const auto actor : actors) {
+                    if (!actor.is_array() || actor.size() != 3)
+                        malformed(
+                            "Previous Board actor requires an ID, Item UID and material UID.");
+                    previous->actors.push_back(
+                        {integer(actor.at(0), true), uid(actor.at(1)), uid(actor.at(2))});
+                }
             }
             output.begin_value();
-            output.object(10);
+            output.object(7);
             output.field("readSequence", sequence_);
-            output.field("identityCursor", issuer_.cursor());
-            output.text("session");
-            append_session_view(output, read);
             output.field("viewRevision", presentation_.revision());
-            output.field("boardEpoch", presentation_.epoch());
             output.field("simulationStep", presentation_.steps());
             output.field("reset", presentation_.reset_pending());
             output.field("resetRevision", presentation_.reset_revision());
