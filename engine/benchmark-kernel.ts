@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -25,7 +26,7 @@ const preferences = {
 	cheats: false,
 };
 const operationValue = {
-	op: "simulation.advance",
+	op: Skb2.Command["simulation.advance"],
 	payload: {
 		steps: 1,
 	},

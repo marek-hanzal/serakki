@@ -297,8 +297,24 @@ namespace {
             const WireInput message(bytes.view());
             return Engine::create(message.root());
         }();
+        const auto rejects_operation = [&](Fixture op, FailureWireCode code) {
+            engine->execute(FixtureInput({{"op", op}, {"payload", Fixture::object()}}));
+            bytes.clear();
+            engine->append_diagnostics(writer);
+            const auto last = read_fixture(bytes.view()).at("lastCommand");
+            require(
+                last.at("sequence") == 0 && last.at("error").at("code") == std::to_underlying(code),
+                "An invalid command code was accepted or returned the wrong failure"
+            );
+        };
+        rejects_operation(258, FailureWireCode::invalid_message);
+        rejects_operation(2.5, FailureWireCode::invalid_message);
+        rejects_operation("game.acknowledgeEntry", FailureWireCode::invalid_message);
+        rejects_operation(std::to_underlying(skb2::Query::publication_context), FailureWireCode::unsupported_operation);
+        rejects_operation(255, FailureWireCode::unsupported_operation);
         bytes.clear();
-        write_fixture(writer, {{"op", "game.acknowledgeEntry"}, {"payload", Fixture::object()}});
+        // Known wire assignment for game.acknowledgeEntry, independent of the native enum.
+        write_fixture(writer, {{"op", 2}, {"payload", Fixture::object()}});
         {
             const WireInput message(bytes.view());
             engine->execute(message.root());

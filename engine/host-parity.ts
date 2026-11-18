@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
@@ -107,15 +108,15 @@ export const runHostParityFx = (fixture: OutcomeFixture, bindings: readonly Pari
 				);
 				const commands = {
 					command: binding.encodeFn({
-						op: "game.acknowledgeEntry",
+						op: Skb2.Command["game.acknowledgeEntry"],
 						payload: {},
 					}),
 					query: binding.encodeFn({
-						op: "publication.context",
+						op: Skb2.Query["publication.context"],
 						payload: {},
 					}),
 					control: binding.encodeFn({
-						op: "publication.reset",
+						op: Skb2.Control["publication.reset"],
 						payload: {},
 					}),
 				};

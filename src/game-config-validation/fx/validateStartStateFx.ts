@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
@@ -51,7 +52,7 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 				binding.decodeFn(
 					engine.command(
 						binding.encodeFn({
-							op: "game.start",
+							op: Skb2.Command["game.start"],
 							payload: {},
 						}),
 					),

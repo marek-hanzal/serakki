@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
@@ -74,7 +75,7 @@ export const prepareEngineBenchmarkFx = (
 				return checkpoint;
 			});
 			yield* executeFx({
-				op: "game.start",
+				op: Skb2.Command["game.start"],
 				payload: {},
 			});
 			if (!input.ultra) {
@@ -84,7 +85,7 @@ export const prepareEngineBenchmarkFx = (
 						?.uid;
 					if (productionUid !== undefined)
 						yield* executeFx({
-							op: "production.start",
+							op: Skb2.Command["production.start"],
 							payload: {
 								origin: {
 									kind: "tool",

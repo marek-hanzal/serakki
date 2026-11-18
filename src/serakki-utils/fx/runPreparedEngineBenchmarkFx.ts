@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
@@ -168,7 +169,7 @@ export const runPreparedEngineBenchmarkFx = ({
 			yield* inspectFx(counterpart, other, input.checkpoint);
 		}
 		const operation = {
-			op: "simulation.advance",
+			op: Skb2.Command["simulation.advance"],
 			payload: {
 				steps: 1,
 			},

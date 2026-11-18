@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Cause, Effect, Exit } from "effect";
@@ -9,7 +10,9 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import type { NativeGameCommand } from "~/engine-worker/type/NativeGameCommand";
+import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { ItemHold } from "~/item-interaction/type/ItemHold";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
@@ -24,10 +27,9 @@ export const OutcomeFixtureSchema = z.strictObject({
 export type OutcomeFixture = z.infer<typeof OutcomeFixtureSchema>;
 export type Operation =
 	| Extract<
-			NativeGameCommand,
+			GameWorkerProtocolSchema.Operation,
 			{
 				op:
-					| "game.start"
 					| "session.preferences"
 					| "game.acknowledgeEntry"
 					| "cheat.setSpeedUp"
@@ -38,12 +40,25 @@ export type Operation =
 					| "production.cancelJob"
 					| "simulation.advance"
 					| "studio.resetSpace"
-					| "studio.relocateItem"
-					| "interaction.hold"
-					| "interaction.release"
-					| "interaction.drop";
+					| "studio.relocateItem";
 			}
 	  >
+	| {
+			readonly op: "game.start";
+			readonly payload: Record<string, never>;
+	  }
+	| {
+			readonly op: "interaction.hold";
+			readonly payload: BoardItemReference;
+	  }
+	| {
+			readonly op: "interaction.release";
+			readonly payload: ItemHold;
+	  }
+	| {
+			readonly op: "interaction.drop";
+			readonly payload: DropItemCommand;
+	  }
 	| {
 			readonly op: "internal.applyReceive";
 			readonly payload: {
@@ -269,7 +284,12 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 						for (const host of engines) {
 							const { binding, engine, readCheckpointFn } = host;
 							const raw = binding.decodeFn(
-								engine.command(binding.encodeFn(operation)),
+								engine.command(
+									binding.encodeFn({
+										op: Skb2.Command[operation.op],
+										payload: operation.payload,
+									}),
+								),
 							);
 							const reply = NativeCommandReplySchema.parse(raw);
 							assert.deepEqual(

@@ -73,6 +73,12 @@ objects are rejected. Negative zero, string BOMs and own `__proto__` keys retain
 their values. Readers validate complete consumption, lengths, tags and UTF-8;
 no partial reply escapes a failed decode.
 
+A command, query or control carries its explicit numeric `op` in a kind-0
+object with its `payload`. The existing SKB2 number encoding is float64.
+[C++](src/wire/schema/skb2.hpp) and [Worker](../src/engine-worker/constant/Skb2.ts)
+assign disjoint codes to the three channels. Unknown codes and codes from another
+channel are rejected. The public UI protocol and authored content use semantic names.
+
 The Node-API host copies every response into JavaScript-owned bytes before
 reusing retained native output capacity. Constructor and transport admission
 Failures attach one SKB2 `nativeError` buffer to the thrown Error. Errors carry a

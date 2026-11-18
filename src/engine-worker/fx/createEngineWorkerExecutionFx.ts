@@ -12,6 +12,7 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
@@ -221,12 +222,12 @@ export const createEngineWorkerExecutionFx = (
 				);
 			return cause;
 		};
-		const readFn = (op: string, payload: unknown = {}) => {
+		const readFn = (op: keyof typeof Skb2.Query, payload: unknown = {}) => {
 			try {
 				return binding.decodeFn(
 					native.query(
 						binding.encodeFn({
-							op,
+							op: Skb2.Query[op],
 							payload,
 						}),
 					),
@@ -235,13 +236,13 @@ export const createEngineWorkerExecutionFx = (
 				throw nativeErrorFn(cause);
 			}
 		};
-		const controlFn = (op: string, payload: unknown = {}) => {
+		const controlFn = (op: keyof typeof Skb2.Control, payload: unknown = {}) => {
 			try {
 				return controlReply.parse(
 					binding.decodeFn(
 						native.control(
 							binding.encodeFn({
-								op,
+								op: Skb2.Control[op],
 								payload,
 							}),
 						),
@@ -403,7 +404,11 @@ export const createEngineWorkerExecutionFx = (
 				if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
 			}
 		};
-		const commandFn = (op: string, payload: unknown, simulationSteps = 0) => {
+		const commandFn = (
+			op: keyof typeof Skb2.Command,
+			payload: unknown,
+			simulationSteps = 0,
+		) => {
 			const before = context;
 			const started = clock.monotonicTimeNanosUnsafe();
 			let reply: NativeCommandReplySchema.Type;
@@ -412,7 +417,7 @@ export const createEngineWorkerExecutionFx = (
 					binding.decodeFn(
 						native.command(
 							binding.encodeFn({
-								op,
+								op: Skb2.Command[op],
 								payload,
 							}),
 						),

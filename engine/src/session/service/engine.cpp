@@ -75,6 +75,16 @@ namespace serakki {
             return static_cast<Identity>(scalar);
         }
 
+        template <class Operation> Operation read_operation(WireValue request) {
+            const auto value = field(request, "op");
+            if (!value.is_number())
+                malformed("Operation code must be an unsigned byte.");
+            const auto code = value.number();
+            if (!(code >= 0 && code <= UINT8_MAX) || std::trunc(code) != code)
+                malformed("Operation code must be an unsigned byte.");
+            return static_cast<Operation>(static_cast<std::uint8_t>(code));
+        }
+
         DefinitionId
         uid(WireValue value, const char *error = "Message definition UID must be positive u32.") {
             const auto result = integer(value, true, error);
@@ -387,7 +397,7 @@ namespace serakki {
             keys(request, {"op", "payload", "measure"});
             if (request.contains("measure"))
                 static_cast<void>(flag(request.at("measure")));
-            const auto operation = text(field(request, "op"));
+            const auto operation = read_operation<skb2::Command>(request);
             const auto &payload = field(request, "payload");
             auto candidate = random_;
             const auto original_current = world_.read().current_space();
@@ -401,9 +411,9 @@ namespace serakki {
             const auto *activation = std::get_if<ActivationResult>(&result_);
             const auto *accepted = std::get_if<bool>(&result_);
             const bool ui_read_only =
-                (operation == "ui.item.activate" && activation &&
+                (operation == skb2::Command::ui_item_activate && activation &&
                  *activation != ActivationResult::accepted) ||
-                (operation == "ui.interaction.start" && accepted && !*accepted);
+                (operation == skb2::Command::ui_interaction_start && accepted && !*accepted);
             if (!ui_read_only) {
                 if (!advance)
                     world_.settle_history(original_current);
@@ -500,10 +510,17 @@ namespace serakki {
     }
 
     CommandResult
-    Engine::dispatch(std::string_view operation, WireValue payload, Random &candidate) {
-        if (operation.starts_with("ui."))
+    Engine::dispatch(skb2::Command operation, WireValue payload, Random &candidate) {
+        switch (operation) {
+        case skb2::Command::ui_item_activate:
+        case skb2::Command::ui_production_start:
+        case skb2::Command::ui_production_cancel_job:
+        case skb2::Command::ui_cheat_remove_item:
+        case skb2::Command::ui_interaction_start:
+        case skb2::Command::ui_interaction_cancel:
+        case skb2::Command::ui_interaction_execute:
             return ui_dispatch(operation, payload, candidate);
-        if (operation == "session.preferences") {
+        case skb2::Command::session_preferences: {
             keys(payload, {"simpleMode", "cheats"});
             candidate_simple_mode_ = flag(field(payload, "simpleMode"));
             candidate_cheats_ = flag(field(payload, "cheats"));
@@ -511,18 +528,18 @@ namespace serakki {
                 world_.acknowledge_cheats();
             return std::monostate{};
         }
-        if (operation == "game.acknowledgeEntry") {
+        case skb2::Command::game_acknowledge_entry: {
             keys(payload, {});
             const bool fresh = !world_.read().entry_seen();
             world_.acknowledge_entry();
             return fresh;
         }
-        if (operation == "cheat.setSpeedUp") {
+        case skb2::Command::cheat_set_speed_up: {
             keys(payload, {"enabled"});
             world_.set_speed_up(flag(field(payload, "enabled")));
             return CheatsResult{world_.read().cheats_ever_enabled(), world_.read().speed_up()};
         }
-        if (operation == "cheat.setWorldTime") {
+        case skb2::Command::cheat_set_world_time: {
             keys(payload, {"time"});
             const auto minutes = number(field(payload, "time"));
             if (!cheats_)
@@ -533,7 +550,7 @@ namespace serakki {
             world_.assign_time(*time);
             return std::monostate{};
         }
-        if (operation == "game.start") {
+        case skb2::Command::game_start: {
             keys(payload, {});
             if (world_.read().current_space() || world_.read().item_count() ||
                 world_.read().room_count())
@@ -552,7 +569,7 @@ namespace serakki {
             world_.navigate(world_.read().room_id(*home));
             return std::monostate{};
         }
-        if (operation == "cheat.spawnItem") {
+        case skb2::Command::cheat_spawn_item: {
             keys(payload, {"itemUid", "origin"});
             const auto definition = uid(field(payload, "itemUid"));
             std::optional<BoardLocation> supplied;
@@ -603,7 +620,7 @@ namespace serakki {
                 );
             return world_.create_item(item->slot, space, chosen->x, chosen->y);
         }
-        if (operation == "interaction.hold") {
+        case skb2::Command::interaction_hold: {
             const auto selected = reference(payload);
             if (selected.exact)
                 malformed("Hold requires Board reference.");
@@ -613,14 +630,14 @@ namespace serakki {
                 return std::monostate{};
             return HoldResult{selected.item, world_.acquire_hold(*item)};
         }
-        if (operation == "interaction.release") {
+        case skb2::Command::interaction_release: {
             keys(payload, {"itemId", "holdId"});
             const auto item = integer(field(payload, "itemId"), true);
             const auto hold = integer(field(payload, "holdId"), true);
             static_cast<void>(world_.release_hold(item, hold));
             return std::monostate{};
         }
-        if (operation == "cheat.removeItem") {
+        case skb2::Command::cheat_remove_item: {
             keys(payload, {"origin", "item"});
             const auto &command_origin = field(payload, "origin");
             origin(command_origin);
@@ -638,7 +655,7 @@ namespace serakki {
                 );
             return retire_item(item);
         }
-        if (operation == "studio.showSpace") {
+        case skb2::Command::studio_show_space: {
             keys(payload, {"space"});
             const auto space = integer(field(payload, "space"), true);
             if (!world_.read().find_room(space))
@@ -650,7 +667,7 @@ namespace serakki {
             world_.navigate(space);
             return std::monostate{};
         }
-        if (operation == "studio.relocateItem") {
+        case skb2::Command::studio_relocate_item: {
             keys(payload, {"itemId", "location"});
             const auto item_id = integer(field(payload, "itemId"), true);
             const auto destination = location(field(payload, "location"));
@@ -701,7 +718,7 @@ namespace serakki {
             );
             return RelocationResult{item_id, definition, previous, destination};
         }
-        if (operation == "studio.resetSpace") {
+        case skb2::Command::studio_reset_space: {
             keys(payload, {"space", "spaceUid"});
             const auto space = integer(field(payload, "space"), true);
             const auto definition = uid(field(payload, "spaceUid"));
@@ -725,8 +742,9 @@ namespace serakki {
             receipts_.append<ResetRecord>(ResetRecord{space, definition});
             return std::monostate{};
         }
-        if (operation == "production.start" || operation == "item.activate") {
-            const bool activation = operation == "item.activate";
+        case skb2::Command::production_start:
+        case skb2::Command::item_activate: {
+            const bool activation = operation == skb2::Command::item_activate;
             if (activation)
                 keys(payload, {"origin", "item"});
             else
@@ -778,7 +796,7 @@ namespace serakki {
             ReadFence fence(world_.memory());
             return start_line(world_.read(fence), *owner, recipe, activation);
         }
-        if (operation == "production.cancelJob") {
+        case skb2::Command::production_cancel_job: {
             keys(payload, {"origin", "ownerItemId", "jobId"});
             origin(field(payload, "origin"));
             const auto owner_id = integer(field(payload, "ownerItemId"), true);
@@ -789,7 +807,7 @@ namespace serakki {
             cancel_job(*job);
             return true;
         }
-        if (operation == "simulation.advance") {
+        case skb2::Command::simulation_advance: {
             keys(payload, {"steps"});
             const auto steps = integer(field(payload, "steps"));
             if (steps > 6000)
@@ -798,13 +816,13 @@ namespace serakki {
             simulation_.advance(world_, receipts_, candidate, steps);
             return AdvanceResult{steps, world_.read().timeline_ms() - before_ms};
         }
-        if (operation == "interaction.drop") {
+        case skb2::Command::interaction_drop: {
             const auto command = read_drop_command(payload);
             ReadFence observation(world_.memory());
             return movement_
                 .drop(world_, receipts_, command, world_.read(observation), candidate, executor_);
         }
-        if (operation == "internal.applyReceive") {
+        case skb2::Command::internal_apply_receive: {
             const auto command = read_receive_command(payload);
             ReadFence observation(world_.memory());
             return movement_.receive(
@@ -815,6 +833,7 @@ namespace serakki {
                 candidate,
                 executor_
             );
+        }
         }
         throw Failure(FailureCode::operation, "Unknown native operation.");
     }
@@ -869,8 +888,9 @@ namespace serakki {
     }
 
     CommandResult
-    Engine::ui_dispatch(std::string_view operation, WireValue payload, Random &candidate) {
-        if (operation == "ui.item.activate") {
+    Engine::ui_dispatch(skb2::Command operation, WireValue payload, Random &candidate) {
+        switch (operation) {
+        case skb2::Command::ui_item_activate: {
             keys(payload, {"origin", "item"});
             static_cast<void>(ui_origin(field(payload, "origin")));
             const auto selected = reference(field(payload, "item"));
@@ -906,8 +926,9 @@ namespace serakki {
             }
             return ActivationResult::accepted;
         }
-        if (operation == "ui.production.start" || operation == "ui.production.cancelJob") {
-            const bool cancel = operation == "ui.production.cancelJob";
+        case skb2::Command::ui_production_start:
+        case skb2::Command::ui_production_cancel_job: {
+            const bool cancel = operation == skb2::Command::ui_production_cancel_job;
             if (cancel)
                 keys(payload, {"origin", "ownerItemId", "ownerIdentity", "jobId"});
             else
@@ -953,7 +974,7 @@ namespace serakki {
             }
             return start_line(read, owner, recipe);
         }
-        if (operation == "ui.cheat.removeItem") {
+        case skb2::Command::ui_cheat_remove_item: {
             keys(payload, {"origin", "item"});
             const auto kind = ui_origin(field(payload, "origin"));
             const auto selected = reference(field(payload, "item"));
@@ -964,7 +985,7 @@ namespace serakki {
             const auto item = resolve(world_.read(), selected);
             return retire_item(item);
         }
-        if (operation == "ui.interaction.start") {
+        case skb2::Command::ui_interaction_start: {
             keys(payload, {"interactionId", "origin", "source"});
             static_cast<void>(ui_origin(field(payload, "origin")));
             const auto id = integer(field(payload, "interactionId"));
@@ -995,7 +1016,7 @@ namespace serakki {
                                               GameView::Invalidation::none};
             return true;
         }
-        if (operation == "ui.interaction.cancel") {
+        case skb2::Command::ui_interaction_cancel: {
             keys(payload, {"interactionId"});
             const auto id = integer(field(payload, "interactionId"));
             retire_ui_ = id;
@@ -1004,7 +1025,7 @@ namespace serakki {
                 static_cast<void>(world_.release_hold(value->source.id, value->hold));
             return std::monostate{};
         }
-        if (operation == "ui.interaction.execute") {
+        case skb2::Command::ui_interaction_execute: {
             const auto kind = text(field(payload, "kind"));
             DropCommand command;
             if (kind == "active") {
@@ -1036,7 +1057,9 @@ namespace serakki {
             return movement_
                 .drop(world_, receipts_, command, world_.read(fence), candidate, executor_);
         }
-        throw Failure(FailureCode::operation, "Unknown native UI operation.");
+        default:
+            throw Failure(FailureCode::operation, "Unknown native UI operation.");
+        }
     }
 
     void Engine::append_snapshot(BinaryReplyWriter &output, CheckpointMode mode) const {
@@ -1101,21 +1124,21 @@ namespace serakki {
     }
     void Engine::append_query(WireValue request, BinaryReplyWriter &output) try {
         keys(request, {"op", "payload"});
-        const auto operation = text(field(request, "op"));
+        const auto operation = read_operation<skb2::Query>(request);
         const auto payload = field(request, "payload");
-        if (operation == "checkpoint.save") {
+        if (operation == skb2::Query::checkpoint_save) {
             keys(payload, {});
             append_snapshot(output, CheckpointMode::durable);
             return;
         }
         ReadFence fence(world_.memory());
         const auto read = world_.read(fence);
-        if (operation == "publication.context") {
+        if (operation == skb2::Query::publication_context) {
             keys(payload, {});
             append_context(output, read);
             return;
         }
-        if (operation == "publication.read") {
+        if (operation == skb2::Query::publication_read) {
             keys(payload, {"previousBoard"});
             const auto previous_value = field(payload, "previousBoard");
             std::optional<Presentation::ObservedBoard> previous;
@@ -1163,7 +1186,8 @@ namespace serakki {
             return;
         }
         begin_read_reply(output);
-        if (operation == "board.read") {
+        switch (operation) {
+        case skb2::Query::board_read: {
             keys(payload, {"space"});
             const auto space = payload.contains("space") ? integer(payload.at("space"), true)
                                                          : read.current_space();
@@ -1174,7 +1198,9 @@ namespace serakki {
                 output.text("board");
                 GameView::append_board(output, view_.board(read, space), presentation_.epoch());
             }
-        } else if (operation == "studio.instances") {
+            break;
+        }
+        case skb2::Query::studio_instances: {
             keys(payload, {"itemIds", "itemUid", "itemUids", "space"});
             GameView::InstanceFilter filters;
             const auto identities = [&](const char *key, auto &output_values, auto admit) {
@@ -1197,19 +1223,25 @@ namespace serakki {
             if (const auto space = payload.find("space"))
                 filters.space = integer(*space, true);
             view_.append_instances(output, read, filters);
-        } else if (operation == "studio.productionStatus") {
+            break;
+        }
+        case skb2::Query::studio_production_status: {
             keys(payload, {"ownerItemId"});
             view_.append_production_status(
                 output,
                 read,
                 integer(field(payload, "ownerItemId"), true)
             );
-        } else if (operation == "studio.boardText") {
+            break;
+        }
+        case skb2::Query::studio_board_text: {
             keys(payload, {"space"});
             const auto space = payload.contains("space") ? integer(payload.at("space"), true)
                                                          : read.current_space();
             view_.append_board_text(output, read, space);
-        } else if (operation == "studio.inspectState") {
+            break;
+        }
+        case skb2::Query::studio_inspect_state: {
             keys(payload, {"focus"});
             const auto focus = field(payload, "focus");
             const auto kind = text(field(focus, "kind"));
@@ -1225,12 +1257,17 @@ namespace serakki {
                 keys(focus, {"kind", "itemId"});
                 view_.append_inspection(output, read, integer(field(focus, "itemId"), true));
             }
-        } else if (operation == "checkpoint.validate") {
+            break;
+        }
+        case skb2::Query::checkpoint_validate: {
             keys(payload, {"checkpoint"});
             static_cast<void>(WorldAdmission::checkpoint(field(payload, "checkpoint"), *catalog_));
             output.object(0);
-        } else
+            break;
+        }
+        default:
             throw Failure(FailureCode::operation, "Unknown native query.");
+        }
     } catch (const WireShapeError &) {
         malformed("Invalid native query shape.");
     } catch (const std::invalid_argument &) {
@@ -1238,10 +1275,11 @@ namespace serakki {
     }
     void Engine::append_control(WireValue request, BinaryReplyWriter &output) try {
         keys(request, {"op", "payload"});
-        const auto operation = text(field(request, "op"));
+        const auto operation = read_operation<skb2::Control>(request);
         const auto &payload = field(request, "payload");
         std::variant<std::monostate, std::uint64_t, bool> reply;
-        if (operation == "view.set") {
+        switch (operation) {
+        case skb2::Control::view_set: {
             keys(payload, {"viewRevision", "boardObservationRevision", "detail"});
             const auto revision = integer(field(payload, "viewRevision"));
             std::optional<std::uint64_t> observation, watch;
@@ -1264,7 +1302,9 @@ namespace serakki {
             }
             presentation_.set_selection(revision, observation, watch, target, sequence_);
             reply = presentation_.revision();
-        } else if (operation == "interaction.target") {
+            break;
+        }
+        case skb2::Control::interaction_target: {
             keys(payload, {"interactionId", "targetRevision", "target"});
             const auto id = integer(field(payload, "interactionId"));
             const auto revision = integer(field(payload, "targetRevision"));
@@ -1274,7 +1314,9 @@ namespace serakki {
                 revision,
                 target.is_null() ? std::nullopt : std::optional{ui_target(target)}
             );
-        } else if (operation == "publication.consume") {
+            break;
+        }
+        case skb2::Control::publication_consume: {
             keys(
                 payload,
                 {"throughSequence", "viewRevision", "resetRevision", "navigationSequence"}
@@ -1292,11 +1334,16 @@ namespace serakki {
                 malformed("Navigation receipt exceeds publication sequence.");
             presentation_.consume(through, revision, reset, selected);
             reply = presentation_.pending();
-        } else if (operation == "publication.reset") {
+            break;
+        }
+        case skb2::Control::publication_reset: {
             keys(payload, {});
             presentation_.reset();
-        } else
+            break;
+        }
+        default:
             throw Failure(FailureCode::operation, "Unknown native presentation control.");
+        }
         begin_read_reply(output);
         output.object(std::holds_alternative<std::monostate>(reply) ? 0U : 1U);
         if (const auto *revision = std::get_if<std::uint64_t>(&reply))

@@ -195,6 +195,25 @@ Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLT
 
 Průměr se změnil o −0,04 µs. Všechny běhy skončily stejným checkpointem a ve všech 14 blocích provedly shodnou práci. V samostatné kontrole jsme porovnali 1 371 nativních odpovědí přímo po bajtech, včetně 330 odpovědí na příkaz a všech 14 druhů událostí. Shodovaly se i vstupy zakódované oběma verzemi Workeru.
 
+## Číselné kódy operací Worker–C++ na gameplay-30
+
+Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) jsme 18. 11. 2026 porovnali řetězcové `op` z `5ec2b6a9d` s číselným kontraktem. Oba addony dostaly totožný vstup `gameplay-30` s 30 místnostmi, 2 583 Itemy a 30 Joby. Každý tick provedl jeden krok `simulation.advance` a bezprostředně potom `publication.context`. Časy zahrnují zakódování obou požadavků, volání přes Node-API a dekódování a načtení obou odpovědí schématy Workeru. Pořadí verzí se střídalo ve 12 párech samostatných procesů. Každý proces provedl 350 zahřívacích a 700 měřených ticků.
+
+| Požadavek | Před (B) | Po (B) | Průměr před (µs) | Průměr po (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| `simulation.advance` | 73 | 59 | 143,33 | 141,19 |
+| `publication.context` | 56 | 41 | 10,75 | 10,15 |
+| Celkem za tick | 129 | 100 | 154,07 | 151,34 |
+
+| Celý tick (µs) | Ticky | P50 | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Před | 8 400 | 108,79 | 792,88 | 1 158,83 | 2 802,83 |
+| Po | 8 400 | 108,21 | 790,50 | 1 114,00 | 2 147,67 |
+
+Úspora na vstupu je přesně 29 B za tick (22,5 %). Průměr celého volání klesl o 2,73 µs. V 8 z 12 párů byla číselná verze rychlejší a medián párové změny průměru byl −1,68 µs.
+
+Při samostatném přehrání všech 1 050 ticků jsme přímo po bajtech porovnali všech 2 100 odpovědí na příkaz a dotaz. Každý měřený proces skončil se shodným hashem odpovědí i konečného checkpointu. Dalších 1 371 odpovědí se shodovalo v korpusu 89 scénářů s doplňkovým odmítnutím a prohozením Itemů, včetně všech 14 druhů událostí. Doplňkový průchod na `gameplay-30` ověřil 17 odpovědí a výsledný snapshot. Společně tyto kontroly pokryly všech 38 kódů příkazů, dotazů a řídicích operací.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

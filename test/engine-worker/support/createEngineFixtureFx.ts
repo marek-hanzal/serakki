@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { loadNodeWasmGameEngineFx } from "~/engine-worker/fx/loadNodeWasmGameEngineFx";
@@ -9,32 +10,7 @@ import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 
 export namespace createEngineFixtureFx {
 	export interface Command {
-		readonly op:
-			| "session.preferences"
-			| "game.acknowledgeEntry"
-			| "game.start"
-			| "cheat.setSpeedUp"
-			| "cheat.setWorldTime"
-			| "cheat.spawnItem"
-			| "cheat.removeItem"
-			| "interaction.hold"
-			| "interaction.release"
-			| "interaction.drop"
-			| "internal.applyReceive"
-			| "studio.showSpace"
-			| "studio.relocateItem"
-			| "studio.resetSpace"
-			| "production.start"
-			| "production.cancelJob"
-			| "item.activate"
-			| "simulation.advance"
-			| "ui.item.activate"
-			| "ui.production.start"
-			| "ui.production.cancelJob"
-			| "ui.cheat.removeItem"
-			| "ui.interaction.start"
-			| "ui.interaction.cancel"
-			| "ui.interaction.execute";
+		readonly op: keyof typeof Skb2.Command;
 		/** The authoritative C++ operation admits these raw wire fields; this fixture never evaluates them. */
 		readonly payload: unknown;
 	}
@@ -92,7 +68,14 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 		engine,
 		commandFn: (request: createEngineFixtureFx.Command) =>
 			NativeCommandReplySchema.parse(
-				binding.decodeFn(engine.command(binding.encodeFn(request))),
+				binding.decodeFn(
+					engine.command(
+						binding.encodeFn({
+							op: Skb2.Command[request.op],
+							payload: request.payload,
+						}),
+					),
+				),
 			),
 		readCheckpointFn: () => CheckpointSchema.parse(binding.decodeFn(engine.snapshot())),
 	};

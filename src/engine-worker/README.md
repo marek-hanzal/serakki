@@ -7,7 +7,7 @@ and resources and retains bounded host state.
 
 | Concern | Owner |
 | --- | --- |
-| Strict SKB2 values and compact receipts | [C++ tags](../../engine/src/wire/schema/skb2.hpp), [Worker tags](constant/Skb2.ts), [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
+| SKB2 operation codes, value tags and compact receipts | [C++ tags](../../engine/src/wire/schema/skb2.hpp), [Worker tags](constant/Skb2.ts), [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
 | Numeric errors and deciding references | [EngineErrorCode](constant/EngineErrorCode.ts), [EngineErrorSchema](schema/EngineErrorSchema.ts) |
 | Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |

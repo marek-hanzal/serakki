@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -111,7 +112,7 @@ const setupFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
 				engine.binding.decodeFn(
 					engine.engine.query(
 						engine.binding.encodeFn({
-							op: "studio.productionStatus",
+							op: Skb2.Query["studio.productionStatus"],
 							payload: {
 								ownerItemId: owner.id,
 							},

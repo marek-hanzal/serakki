@@ -113,10 +113,10 @@ namespace {
         return read_fixture(bytes.view());
     }
 
-    Fixture query(Engine &engine, const char *op, const Fixture &payload = Fixture::object()) {
+    Fixture query(Engine &engine, skb2::Query op, const Fixture &payload = Fixture::object()) {
         WireBytes bytes;
         BinaryReplyWriter writer(bytes);
-        engine.append_query(FixtureInput({{"op", op}, {"payload", payload}}), writer);
+        engine.append_query(FixtureInput({{"op", std::to_underlying(op)}, {"payload", payload}}), writer);
         return read_fixture(bytes.view());
     }
 
@@ -127,15 +127,15 @@ namespace {
         return read_fixture(bytes.view());
     }
 
-    Fixture command(Engine &engine, const char *op, const Fixture &payload = Fixture::object()) {
-        engine.execute(FixtureInput({{"op", op}, {"payload", payload}}));
+    Fixture command(Engine &engine, skb2::Command op, const Fixture &payload = Fixture::object()) {
+        engine.execute(FixtureInput({{"op", std::to_underlying(op)}, {"payload", payload}}));
         return diagnostics(engine).at("lastCommand");
     }
 
-    Fixture control(Engine &engine, const char *op, const Fixture &payload) {
+    Fixture control(Engine &engine, skb2::Control op, const Fixture &payload) {
         WireBytes bytes;
         BinaryReplyWriter writer(bytes);
-        engine.append_control(FixtureInput({{"op", op}, {"payload", payload}}), writer);
+        engine.append_control(FixtureInput({{"op", std::to_underlying(op)}, {"payload", payload}}), writer);
         return read_fixture(bytes.view()).at("value");
     }
 
@@ -161,7 +161,7 @@ namespace {
     void select(Engine &engine, const Fixture &item) {
         static_cast<void>(control(
             engine,
-            "view.set",
+            skb2::Control::view_set,
             {{"viewRevision", 1},
              {"boardObservationRevision", 1},
              {"detail",
@@ -171,13 +171,13 @@ namespace {
 
     Fixture publication(Engine &engine, const Fixture &previous = nullptr) {
         if (previous.is_null())
-            return query(engine, "publication.read", {{"previousBoard", nullptr}});
+            return query(engine, skb2::Query::publication_read, {{"previousBoard", nullptr}});
         Fixture actors = Fixture::array();
         for (const auto &actor : previous.at("actors"))
             actors.push_back(Fixture::array({actor[0], actor[1], actor[4]}));
         return query(
             engine,
-            "publication.read",
+            skb2::Query::publication_read,
             {{"previousBoard",
               {{"boardEpoch", previous.at("boardEpoch")},
                {"space", previous.at("space")},
@@ -194,12 +194,12 @@ namespace {
         );
         config["spaces"][0]["board"].push_back({{"itemUid", 2}, {"x", 1}, {"y", 1}});
         auto engine = create(config);
-        require(!command(*engine, "game.start").at("failed"), "Production control fixture failed.");
+        require(!command(*engine, skb2::Command::game_start).at("failed"), "Production control fixture failed.");
         const auto owner = instance(snapshot(*engine), 1);
         select(*engine, owner);
         const auto baseline = publication(*engine);
         require(
-            query(*engine, "publication.context").at("hasBoardFacts") == false,
+            query(*engine, skb2::Query::publication_context).at("hasBoardFacts") == false,
             "A fresh selection unexpectedly requested previous Board actors."
         );
         const auto &board = baseline.at("view").at("board");
@@ -210,13 +210,13 @@ namespace {
         );
         static_cast<void>(control(
             *engine,
-            "publication.consume",
+            skb2::Control::publication_consume,
             {{"throughSequence", baseline.at("readSequence")},
              {"viewRevision", baseline.at("viewRevision")},
              {"resetRevision", baseline.at("resetRevision")},
              {"navigationSequence", nullptr}}
         ));
-        const auto ui = [&](const char *op, const char *field, const Fixture &value) {
+        const auto ui = [&](skb2::Command op, const char *field, const Fixture &value) {
             return command(
                 *engine,
                 op,
@@ -228,11 +228,11 @@ namespace {
             );
         };
         require(
-            !ui("ui.production.start", "productionUid", 40).at("failed"),
+            !ui(skb2::Command::ui_production_start, "productionUid", 40).at("failed"),
             "The selected Line could not start from the player control."
         );
         require(
-            query(*engine, "publication.context").at("hasBoardFacts") == true,
+            query(*engine, skb2::Query::publication_context).at("hasBoardFacts") == true,
             "Retained Board facts must request the previously published actor identities."
         );
         const auto started = publication(*engine, board).at("view");
@@ -248,7 +248,7 @@ namespace {
             "Starting a Line lost its paid controls or ordered start and material hints."
         );
         require(
-            !ui("ui.production.cancelJob", "jobId", job).at("failed"),
+            !ui(skb2::Command::ui_production_cancel_job, "jobId", job).at("failed"),
             "The player could not cancel the exact displayed Job."
         );
         const auto cancelled = publication(*engine, started.at("board")).at("view");
@@ -263,7 +263,7 @@ namespace {
         require(
             !command(
                  *engine,
-                 "production.start",
+                 skb2::Command::production_start,
                  {{"origin", {{"kind", "tool"}}},
                   {"ownerItemId", owner.at("id")},
                   {"productionUid", 40}}
@@ -274,12 +274,12 @@ namespace {
         const auto paid = snapshot(*engine).at("state").at("jobs");
         require(
             paid.size() == 1 && paid.front().at("id") != job &&
-                !ui("ui.production.cancelJob", "jobId", job).at("failed") &&
+                !ui(skb2::Command::ui_production_cancel_job, "jobId", job).at("failed") &&
                 snapshot(*engine).at("state").at("jobs") == paid,
             "A stale Stop request cancelled the replacement Job."
         );
         require(
-            !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+            !command(*engine, skb2::Command::simulation_advance, {{"steps", 1}}).at("failed"),
             "The second paid Job did not advance."
         );
         const auto idle = publication(*engine).at("view");
@@ -292,7 +292,7 @@ namespace {
 
     void query_and_terminal_lifetimes() {
         auto engine = create(authored());
-        require(!command(*engine, "game.start").at("failed"), "Native UI fixture did not start.");
+        require(!command(*engine, skb2::Command::game_start).at("failed"), "Native UI fixture did not start.");
         const auto initial = snapshot(*engine);
         const auto item = instance(initial, 1);
         select(*engine, item);
@@ -302,20 +302,20 @@ namespace {
             view.at("board").at("actors").size() == 4 &&
                 view.at("detail").at("target").at("kind") == "live" &&
                 view.at("detail").at("lines").front().at("playReady") == true &&
-                query(*engine, "publication.context").at("population") ==
+                query(*engine, skb2::Query::publication_context).at("population") ==
                     Fixture{{"items", 5}, {"jobs", 0}, {"initializedSpaces", 2}},
             "Native publication/context dropped numerical Board, Detail or O(1) population facts."
         );
         const auto before = snapshot(*engine);
         const auto diagnostic = diagnostics(*engine).at("lastCommand");
         static_cast<void>(
-            query(*engine, "studio.productionStatus", {{"ownerItemId", item.at("id")}})
+            query(*engine, skb2::Query::studio_production_status, {{"ownerItemId", item.at("id")}})
         );
         const auto other = instance(initial, 3).at("id");
         const auto filtered = instance(initial, 2).at("id");
         const auto instances = query(
                                    *engine,
-                                   "studio.instances",
+                                   skb2::Query::studio_instances,
                                    {{"itemIds", Fixture::array({900, other, item.at("id"), other, 800, filtered, 900})},
                                     {"itemUids", Fixture::array({1, 3})}}
         ).at("value");
@@ -328,11 +328,11 @@ namespace {
         );
         static_cast<void>(query(
             *engine,
-            "studio.inspectState",
+            skb2::Query::studio_inspect_state,
             {{"focus", {{"kind", "item"}, {"itemId", item.at("id")}}}}
         ));
-        static_cast<void>(query(*engine, "checkpoint.validate", {{"checkpoint", before}}));
-        static_cast<void>(query(*engine, "studio.boardText"));
+        static_cast<void>(query(*engine, skb2::Query::checkpoint_validate, {{"checkpoint", before}}));
+        static_cast<void>(query(*engine, skb2::Query::studio_board_text));
         require(
             snapshot(*engine) == before && diagnostics(*engine).at("lastCommand") == diagnostic,
             "Queries changed checkpoint, RNG, cursor, sequence or the previous command witness."
@@ -340,7 +340,7 @@ namespace {
         const auto consume = [&](const Fixture &frame) {
             return control(
                 *engine,
-                "publication.consume",
+                skb2::Control::publication_consume,
                 {{"throughSequence", frame.at("readSequence")},
                  {"viewRevision", frame.at("viewRevision")},
                  {"resetRevision", frame.at("resetRevision")},
@@ -351,7 +351,7 @@ namespace {
             consume(first).at("pending") == false,
             "An acknowledged empty publication caused an endless pending publication."
         );
-        static_cast<void>(control(*engine, "publication.reset", Fixture::object()));
+        static_cast<void>(control(*engine, skb2::Control::publication_reset, Fixture::object()));
         require(
             consume(first).at("pending") == true,
             "An older receipt consumed a newer reset generation."
@@ -360,7 +360,7 @@ namespace {
         require(
             !command(
                  *engine,
-                 "ui.item.activate",
+                 skb2::Command::ui_item_activate,
                  {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}}, {"item", reference(item)}}
             ).at("failed"),
             "Public activation rejected a live Action."
@@ -370,7 +370,7 @@ namespace {
             "Native Detail did not publish paid work."
         );
         require(
-            !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+            !command(*engine, skb2::Command::simulation_advance, {{"steps", 1}}).at("failed"),
             "Native view scenario did not complete its paid Job."
         );
         const auto completed = publication(*engine);
@@ -383,14 +383,14 @@ namespace {
         require(
             !command(
                  *engine,
-                 "ui.cheat.removeItem",
+                 skb2::Command::ui_cheat_remove_item,
                  {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}}, {"item", reference(item)}}
             ).at("failed"),
             "Public removal rejected an unchanged semantic source."
         );
         const auto removed_at = snapshot(*engine).at("sequence");
-        static_cast<void>(command(*engine, "game.acknowledgeEntry"));
-        static_cast<void>(command(*engine, "simulation.advance", {{"steps", 1}}));
+        static_cast<void>(command(*engine, skb2::Command::game_acknowledge_entry));
+        static_cast<void>(command(*engine, skb2::Command::simulation_advance, {{"steps", 1}}));
         const auto retained = publication(*engine).at("view").at("detail");
         require(
             retained.at("target").at("kind") == "removed" &&
@@ -402,13 +402,13 @@ namespace {
 
     void preview_and_failed_execute_cleanup() {
         auto engine = create(authored());
-        static_cast<void>(command(*engine, "game.start"));
+        static_cast<void>(command(*engine, skb2::Command::game_start));
         const auto state = snapshot(*engine);
         const auto source = instance(state, 3), receiver = instance(state, 2);
         require(
             !command(
                  *engine,
-                 "ui.interaction.start",
+                 skb2::Command::ui_interaction_start,
                  {{"interactionId", 7},
                   {"origin", {{"kind", "board"}, {"boardEpoch", 0}}},
                   {"source", reference(source)}}
@@ -417,7 +417,7 @@ namespace {
         );
         static_cast<void>(control(
             *engine,
-            "interaction.target",
+            skb2::Control::interaction_target,
             {{"interactionId", 7}, {"targetRevision", 1}, {"target", target(receiver)}}
         ));
         const auto held = snapshot(*engine);
@@ -438,7 +438,7 @@ namespace {
         );
         const auto failed = command(
             *engine,
-            "ui.interaction.execute",
+            skb2::Command::ui_interaction_execute,
             {{"kind", "active"}, {"interactionId", 7}, {"target", target(receiver)}}
         );
         const auto released = snapshot(*engine);
@@ -454,14 +454,14 @@ namespace {
             "Failed native execute lost its deciding error or did not commit exact lease cleanup."
         );
         require(
-            query(*engine, "publication.context").at("readSequence") == released.at("sequence"),
+            query(*engine, skb2::Query::publication_context).at("readSequence") == released.at("sequence"),
             "Native context failed to expose the cleanup commit sequence."
         );
     }
 
     void admitted_origin_survives_navigation() {
         auto engine = create(authored());
-        static_cast<void>(command(*engine, "game.start"));
+        static_cast<void>(command(*engine, skb2::Command::game_start));
         auto saved = snapshot(*engine);
         const auto owner = instance(saved, 1);
         for (auto &item : saved["state"]["items"])
@@ -483,14 +483,14 @@ namespace {
         const auto baseline = publication(*restored);
         static_cast<void>(control(
             *restored,
-            "publication.consume",
+            skb2::Control::publication_consume,
             {{"throughSequence", baseline.at("readSequence")},
              {"viewRevision", baseline.at("viewRevision")},
              {"resetRevision", baseline.at("resetRevision")},
              {"navigationSequence", nullptr}}
         ));
         require(
-            !command(*restored, "studio.showSpace", {{"space", remote}}).at("failed"),
+            !command(*restored, skb2::Command::studio_show_space, {{"space", remote}}).at("failed"),
             "Selecting an initialized exact Space was rejected."
         );
         const auto navigated = snapshot(*restored);
@@ -505,7 +505,7 @@ namespace {
                 frame.at("liveCurrentSpaceChanged").at("sequence") == navigated.at("sequence"),
             "Space selection lost canonical history/publication or issued identities/entropy."
         );
-        const auto missing = command(*restored, "studio.showSpace", {{"space", last_identity}});
+        const auto missing = command(*restored, skb2::Command::studio_show_space, {{"space", last_identity}});
         require(
             missing.at("failed") == true &&
                 missing.at("error") ==
@@ -518,7 +518,7 @@ namespace {
         require(
             !command(
                  *restored,
-                 "ui.item.activate",
+                 skb2::Command::ui_item_activate,
                  {{"origin", origin}, {"item", reference(owner)}}
             ).at("failed"),
             "Native activation revoked a once-admitted source after navigation."
@@ -526,7 +526,7 @@ namespace {
         require(
             !command(
                  *restored,
-                 "ui.cheat.removeItem",
+                 skb2::Command::ui_cheat_remove_item,
                  {{"origin", origin}, {"item", reference(owner)}}
             ).at("failed"),
             "Native public delete rechecked retired current Space after common origin admission."
@@ -553,7 +553,7 @@ namespace {
             recipe["outcome"] = {{"type", "sequence"}, {"outcome", effects}};
             auto engine = create(config);
             require(
-                !command(*engine, "game.start").at("failed"),
+                !command(*engine, skb2::Command::game_start).at("failed"),
                 "Native initial-Board notice fixture did not start."
             );
             const auto owner = instance(snapshot(*engine), 1);
@@ -561,7 +561,7 @@ namespace {
             const auto consume = [&](const Fixture &frame) {
                 static_cast<void>(control(
                     *engine,
-                    "publication.consume",
+                    skb2::Control::publication_consume,
                     {{"throughSequence", frame.at("readSequence")},
                      {"viewRevision", frame.at("viewRevision")},
                      {"resetRevision", frame.at("resetRevision")},
@@ -576,7 +576,7 @@ namespace {
             require(
                 !command(
                      *engine,
-                     "production.start",
+                     skb2::Command::production_start,
                      {{"origin", {{"kind", "tool"}}},
                       {"ownerItemId", owner.at("id")},
                       {"productionUid", 40}}
@@ -585,7 +585,7 @@ namespace {
                 "Native initial-Board notice fixture could not start its Line."
             );
             const auto paid = snapshot(*engine).at("state");
-            const auto advance = command(*engine, "simulation.advance", {{"steps", 1}});
+            const auto advance = command(*engine, skb2::Command::simulation_advance, {{"steps", 1}});
             require(!advance.at("failed"), "A blocked completion must still allow its Tick.");
             const auto entered = publication(*engine);
             const auto &board = entered.at("view").at("board");
@@ -631,7 +631,7 @@ namespace {
             require(
                 !command(
                      *engine,
-                     "studio.resetSpace",
+                     skb2::Command::studio_reset_space,
                      {{"space", board.at("space")}, {"spaceUid", 101}}
                 )
                      .at("failed"),

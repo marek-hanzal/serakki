@@ -11,6 +11,7 @@
 #include "session/schema/command_result.hpp"
 #include "session/service/presentation.hpp"
 #include "simulation/service/simulation.hpp"
+#include "wire/schema/skb2.hpp"
 #include "wire/service/binary_reply.hpp"
 #include "world/service/world.hpp"
 #include <memory>
@@ -44,9 +45,9 @@ namespace serakki {
         );
         Engine(std::unique_ptr<Catalog> catalog, AdmittedCheckpoint checkpoint, bool cheats);
         [[nodiscard]] CommandResult
-        dispatch(std::string_view operation, WireValue payload, Random &candidate);
+        dispatch(skb2::Command operation, WireValue payload, Random &candidate);
         [[nodiscard]] CommandResult
-        ui_dispatch(std::string_view operation, WireValue payload, Random &candidate);
+        ui_dispatch(skb2::Command operation, WireValue payload, Random &candidate);
         [[nodiscard]] PaidJob start_line(
             const WorldRead &read,
             ItemHandle owner,
