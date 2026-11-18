@@ -231,22 +231,6 @@ namespace serakki {
         return true;
     }
 
-    bool World::mark_job_ready(JobHandle handle) {
-        const auto point = header_.at(0);
-        if (point.phase != StepPhase::jobs || !point.job_credit_complete)
-            throw std::logic_error("Deadline settlement requires completed Job credit.");
-        if (!read().live(handle) || handle.id > point.cohort_cursor ||
-            job_clocks_.at(handle.slot).ready)
-            return false;
-        if (job_bodies_.at(handle.slot).conditional)
-            throw std::logic_error("Conditional readiness belongs to its admitted credit writer.");
-        if (read().job(handle).remaining_ms)
-            return false;
-        job_clocks_.write(handle.slot) = {0, true};
-        touch();
-        return true;
-    }
-
     Identity World::begin_step() {
         if (header_.at(0).phase != StepPhase::settled)
             throw std::logic_error("A fixed step must finish before the next begins.");

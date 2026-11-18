@@ -564,8 +564,10 @@ void run_import_tests() {
         const auto second_cutoff = world.begin_step();
         require(!world.credit_job(conditional, false), "A false RunWhile gate credited work");
         world.finish_job_credit();
+        std::vector<JobHandle> due_jobs;
+        world.collect_due_jobs(due_jobs);
         require(
-            world.mark_job_ready(unconditional) &&
+            due_jobs.size() == 1 && due_jobs.front() == unconditional &&
                 world.read().job(unconditional).remaining_ms == 0 &&
                 world.read().job(conditional).remaining_ms == 50 &&
                 world.read().job(fresh).remaining_ms == 400,
@@ -578,6 +580,12 @@ void run_import_tests() {
         );
         const auto third_cutoff = world.begin_step();
         world.finish_job_credit();
+        std::vector<JobHandle> retry_jobs;
+        world.collect_due_jobs(retry_jobs);
+        require(
+            retry_jobs == due_jobs && world.read().job(unconditional).remaining_ms == 0,
+            "The unfinished Job was not ready for retry on the very next tick"
+        );
         settle_step(world, third_cutoff);
         require(
             !atmosphere(world.read(), 31).transition && atmosphere(world.read(), 31).target == 201,

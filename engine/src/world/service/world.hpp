@@ -98,7 +98,6 @@ namespace serakki {
         [[nodiscard]] bool erase_job(JobHandle job);
         // The scheduler admits every conditional RunWhile gate before the first credit.
         [[nodiscard]] bool credit_job(JobHandle job, bool runnable);
-        [[nodiscard]] bool mark_job_ready(JobHandle job);
         [[nodiscard]] Identity begin_step();
         void finish_job_credit();
         void begin_intervals();
