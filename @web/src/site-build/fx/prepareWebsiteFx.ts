@@ -1,7 +1,7 @@
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { Clock, Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
@@ -42,14 +42,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		try: () =>
 			mkdir(outputRoot, {
 				recursive: true,
-			}),
-		catch: (cause) => cause,
-	}).pipe(Effect.uninterruptible);
-	yield* Effect.tryPromise({
-		try: () =>
-			cp(fileURLToPath(new URL("../../../static", import.meta.url)), publicRoot, {
-				recursive: true,
-				filter: (source) => basename(source) !== ".DS_Store",
 			}),
 		catch: (cause) => cause,
 	}).pipe(Effect.uninterruptible);

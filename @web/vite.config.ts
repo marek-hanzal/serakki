@@ -14,7 +14,7 @@ import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 
 const buildOutput = "./.out/build";
-const publicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
+const generatedPublicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
 const packRoot = new URL("../project/serakki-web/build/", import.meta.url);
 const packHash = createHash("sha256").update(readFileSync(new URL("pack.json", packRoot))).digest("hex");
 export default defineConfig(({ command }) => {
@@ -46,7 +46,6 @@ export default defineConfig(({ command }) => {
 				],
 			},
 		},
-		publicDir: publicRoot,
 		worker: {
 			format: "es",
 			plugins: () => [],
@@ -130,7 +129,7 @@ export default defineConfig(({ command }) => {
 				minify: true,
 				publicAssets: [
 					{
-						dir: publicRoot,
+						dir: generatedPublicRoot,
 					},
 					{
 						dir: fileURLToPath(packRoot),
