@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { basename, join } from "node:path";
@@ -13,7 +13,6 @@ import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSc
 import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
-import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
 
 /** CLI owns compilation and validation; Web derives its page data from that exact pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
@@ -54,46 +53,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 			}),
 		catch: (cause) => cause,
 	}).pipe(Effect.uninterruptible);
-	yield* Effect.tryPromise(() =>
-		cp(
-			new URL("../../../../@game/resources/licenses", import.meta.url),
-			join(publicRoot, "licenses"),
-			{
-				recursive: true,
-			},
-		),
-	).pipe(Effect.uninterruptible);
-	const legalRoot = join(publicRoot, "legal");
-	yield* Effect.tryPromise({
-		try: () =>
-			mkdir(legalRoot, {
-				recursive: true,
-			}),
-		catch: (cause) => cause,
-	}).pipe(Effect.uninterruptible);
-	yield* Effect.forEach(
-		[
-			"EULA.md",
-			"PRIVACY.md",
-		],
-		(name) =>
-			Effect.tryPromise({
-				try: () =>
-					copyFile(
-						fileURLToPath(new URL(`../../../../${name}`, import.meta.url)),
-						join(legalRoot, name),
-					),
-				catch: (cause) => cause,
-			}).pipe(Effect.uninterruptible),
-		{
-			concurrency: "unbounded",
-			discard: true,
-		},
-	);
-	yield* writeThirdPartyNoticesFx(
-		publicRoot,
-		fileURLToPath(new URL("../../../", import.meta.url)),
-	);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	yield* writeWikiPublicationFx(publicRoot);
 	const imageBindings: Record<string, number> = {};

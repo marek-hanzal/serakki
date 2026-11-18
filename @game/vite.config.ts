@@ -36,6 +36,7 @@ export default defineConfig({
 	},
 	build: {
 		outDir: clientOutput,
+		license: { fileName: "licenses/THIRD-PARTY-NOTICES.txt" },
 		rolldownOptions: {
 			checks: {
 				moduleLevelDirective: false,

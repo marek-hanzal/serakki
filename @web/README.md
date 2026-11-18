@@ -7,13 +7,13 @@ runs the standalone WASM engine.
 ## Setup
 
 Run inside `@web/` on macOS arm64 with mise and Xcode Command Line Tools. Node
-and npm plus the standalone srvx and sharp CLIs are pinned here. Prepare the
+and npm plus the standalone srvx, sharp and cpy CLIs are pinned here. Prepare the
 [CLI module](../@cli/README.md) for native pack compilation and the
 [WASM module](../@wasm/README.md) for browser demos.
 
 ```bash
 mise trust
-mise install node npm npm:srvx npm:sharp-cli
+mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli
 mise run install
 ```
 
@@ -51,6 +51,10 @@ all its resources a new URL namespace.
 and the 32 × 32 PNG favicon. Source UIDs come from the generated page metadata
 and the pack's configured icon through mise's JSON templates. Outputs live in
 `.out/site/public/media/`; Vite publishes them with the remaining public inputs.
+
+`legal` follows `prepare` and uses cpy-cli to copy the canonical root `EULA.md`
+and `PRIVACY.md` into generated public output at `/legal/`. Third-party notices
+belong to the Electron distribution; Web does not publish them or link to them.
 
 Use `mise run test` for Web tests or `mise run check` for tests, TypeScript,
 Biome/Grit and the complete Web dependency graph. The individual checks remain

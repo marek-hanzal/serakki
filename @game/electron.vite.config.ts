@@ -14,6 +14,7 @@ export default defineConfig({
 			alias: sourceAliases,
 		},
 		build: {
+			license: { fileName: "licenses/THIRD-PARTY-NOTICES.txt" },
 			externalizeDeps: false,
 			minify: true,
 			outDir: resolve(".out/desktop/build/main"),
@@ -38,6 +39,7 @@ export default defineConfig({
 			alias: sourceAliases,
 		},
 		build: {
+			license: { fileName: "licenses/THIRD-PARTY-NOTICES.txt" },
 			externalizeDeps: false,
 			minify: true,
 			outDir: resolve(".out/desktop/build/preload"),

@@ -627,23 +627,13 @@ The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `@game/.out/desktop/legal/`.
 Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
 game directories. The website pre-renders these same Markdown documents as native HTML.
-[`writeThirdPartyNoticesFx`](../../../@game/src/application-build/fx/writeThirdPartyNoticesFx.ts)
-generates each build's `licenses/THIRD-PARTY-NOTICES.txt` from
-installed production lockfile entries and direct dependencies. The inventory also
-includes node-gyp's linked Windows delay-load hook and the canonical
-`@game/resources/licenses/engine.txt` for Boost, LLVM/libc++ and the
-Microsoft C++ Standard Library. These static notices require no native toolchain
-during website preparation. It includes exact
-LICENSE, LICENCE, COPYING, NOTICE and PATENTS texts from package and codec subdirectories,
-excluding nested `node_modules`. This deliberately broad inventory covers browser
-workers, Nitro/server and desktop dependencies; some entries are build-only.
-Missing root license texts fail preparation unless an exact-version supplement
-exists at `public/licenses/dependency-supplements/<encodeURIComponent(name)>@<version>.txt`.
-Present supplements are always included; AVIF, JPEG, WebP and resvg require their
-versioned codec notices even when the npm wrapper has its own root license.
-The audio resampler reuses its canonical static notice; platform
-esbuild and rolldown bindings use the corresponding package's LICENSE only when
-versions match. Each build prepares its notices from its own lockfile and the shared source notices.
+Game uses Vite's native `build.license` to generate
+`licenses/THIRD-PARTY-NOTICES.txt` from each UI, Electron main and preload bundle's
+dependencies. Reports stay with their own production build output. Game's asset
+preparation also copies the canonical `@game/resources/licenses/` static notices
+into desktop public resources. Web does not publish third-party notices or link
+to them. Its mise `legal` task uses pinned cpy-cli to publish the root EULA/Privacy
+files at `/legal/EULA.md` and `/legal/PRIVACY.md`.
 Native packaging verifies the prepared `@game/.out/desktop/start/public/licenses/`
 tree alongside EULA and Privacy.
 Mini has no first-run EULA dialog: the official website presents the notice before

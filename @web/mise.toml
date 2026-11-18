@@ -3,6 +3,7 @@ node = "26.13.0"
 npm = "12.2.2"
 "npm:srvx" = "1.0.8"
 "npm:sharp-cli" = "6.1.0"
+"npm:cpy-cli" = "7.0.0"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -35,14 +36,19 @@ run = [
   "sharp --input ../project/serakki-web/build/{{ read_json(path='../project/serakki-web/build/pack.json')['config']['resources']['icon'] }}.avif --output .out/site/public/media/favicon.png --format png resize 32 32 --fit cover",
 ]
 
+[tasks.legal]
+dir = "{{ config_root }}"
+depends = ["prepare"]
+run = "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat"
+
 [tasks.build]
 dir = "{{ config_root }}"
-depends = ["wasm", "media"]
+depends = ["wasm", "media", "legal"]
 run = "./node_modules/.bin/vite build --app"
 
 [tasks.dev]
 dir = "{{ config_root }}"
-depends = ["wasm", "media"]
+depends = ["wasm", "media", "legal"]
 run = "./node_modules/.bin/vite"
 
 [tasks.preview]
