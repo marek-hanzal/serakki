@@ -1,4 +1,5 @@
 #include "catalog/service/catalog.hpp"
+#include "wire/service/wire_input.hpp"
 
 #include "session/schema/identity.hpp"
 
@@ -15,7 +16,6 @@
 
 namespace serakki {
 namespace {
-using Json = nlohmann::ordered_json;
 struct OutcomeSyntax final : std::exception {};
 [[noreturn]] void malformed_outcome() { throw OutcomeSyntax{}; }
 
@@ -25,8 +25,8 @@ std::uint32_t address(std::size_t size) {
         throw std::length_error("Compiled Catalog capacity exhausted.");
     return static_cast<std::uint32_t>(size);
 }
-double numeric(const Json &value) { return value.get<double>(); }
-std::uint64_t integer(const Json &value) {
+double numeric(WireValue value) { return value.number(); }
+std::uint64_t integer(WireValue value) {
     if (!value.is_number())
         invalid("Runtime ID must be a safe integer.");
     const auto number = numeric(value);
@@ -35,7 +35,7 @@ std::uint64_t integer(const Json &value) {
         invalid("Runtime ID is outside its safe integer range.");
     return static_cast<std::uint64_t>(number);
 }
-DefinitionId definition_id(const Json &value) {
+DefinitionId definition_id(WireValue value) {
     if (!value.is_number())
         invalid("Author UID is outside the u32 range.");
     const auto number = numeric(value);
@@ -52,24 +52,21 @@ DefinitionId definition_key(std::string_view text) {
         invalid("Author UID record key is not canonical decimal.");
     return uid;
 }
-std::string_view text(const Json &value) { return value.get_ref<const std::string &>(); }
-DefinitionId optional_id(const Json &value, const char *key, bool null_is_absent = false) {
+std::string_view text(WireValue value) { return value.string(); }
+DefinitionId optional_id(WireValue value, const char *key, bool null_is_absent = false) {
     const auto field = value.find(key);
-    return field == value.end() || (null_is_absent && field->is_null()) ? 0 : definition_id(*field);
+    return !field || (null_is_absent && field->is_null()) ? 0 : definition_id(*field);
 }
-const Json &collection(const Json &value, const char *key) {
-    static const Json empty = Json::array();
+WireValue collection(WireValue value, const char *key) {
     const auto field = value.find(key);
-    if (field == value.end())
-        return empty;
+    if (!field)
+        return {};
     if (!field->is_array())
         invalid("Functional collection must be an array.");
     return *field;
 }
-const Json &operand(const Json &value, const char *key) {
-    static const Json absent;
-    const auto field = value.find(key);
-    return field == value.end() ? absent : *field;
+WireValue operand(WireValue value, const char *key) {
+    return value.find(key).value_or(WireValue{});
 }
 template <typename Read>
 auto retain_fault(Read &&read, const char *message = "Invalid functional Config operand.")
@@ -78,25 +75,25 @@ auto retain_fault(Read &&read, const char *message = "Invalid functional Config 
         return read();
     } catch (const CatalogAdmissionError &) {
         throw;
-    } catch (const Json::exception &) {
+    } catch (const WireShapeError &) {
         return std::unexpected{ProgramFault{message}};
     } catch (const std::invalid_argument &) {
         return std::unexpected{ProgramFault{message}};
     }
 }
-CounterNumber counter_number(const Json &value) {
+CounterNumber counter_number(WireValue value) {
     const auto result = CounterNumber::admit(numeric(value));
     if (!result)
         invalid("Initial Counter is outside the canonical numeric range");
     return *result;
 }
-Clock clock_value(const Json &value) {
+Clock clock_value(WireValue value) {
     const auto result = Clock::admit(numeric(value));
     if (!result)
         invalid("Atmosphere phase time is outside the canonical clock");
     return *result;
 }
-Reach reach_value(const Json &value, bool global) {
+Reach reach_value(WireValue value, bool global) {
     const auto name = text(value);
     if (name == "any")
         return Reach::board;
@@ -159,7 +156,7 @@ struct CatalogLowering {
     CatalogReference playlist_ref(DefinitionId uid) const noexcept {
         return ref(uid, output.playlist_index_);
     }
-    Selector selector(const Json &value) const {
+    Selector selector(WireValue value) const {
         const auto kind = text(value.at("type"));
         if (kind == "any")
             return {};
@@ -170,23 +167,23 @@ struct CatalogLowering {
                     ref(definition_id(value.at("groupUid")), output.group_index_)};
         invalid("Selector type is invalid");
     }
-    Query query(const Json &value, bool global = false) const {
+    Query query(WireValue value, bool global = false) const {
         return {selector(value.at("selector")), reach_value(value.at("distance"), global)};
     }
-    Prepared<CatalogReference> gate(const Json &value, bool absent = false) const {
+    Prepared<CatalogReference> gate(WireValue value, bool absent = false) const {
         return effect_operand(
             [&] { return condition_ref(absent ? 0 : optional_id(value, "available")); });
     }
     template <typename Read> auto effect_operand(Read &&read) const -> Prepared<decltype(read())> {
         try {
             return read();
-        } catch (const Json::exception &) {
+        } catch (const WireShapeError &) {
             return std::unexpected{ProgramFault{"Invalid functional Outcome value."}};
         } catch (const OutcomeSyntax &) {
             return std::unexpected{ProgramFault{"Invalid functional Outcome value."}};
         }
     }
-    Selector effect_selector(const Json &value) const {
+    Selector effect_selector(WireValue value) const {
         const auto kind = text(value.at("type"));
         if (kind == "any")
             return {};
@@ -197,7 +194,7 @@ struct CatalogLowering {
                     ref(definition_id(value.at("groupUid")), output.group_index_)};
         malformed_outcome();
     }
-    Reach effect_reach(const Json &value) const {
+    Reach effect_reach(WireValue value) const {
         try {
             return reach_value(value, false);
         } catch (const std::invalid_argument &) {
@@ -205,7 +202,7 @@ struct CatalogLowering {
         }
     }
 
-    Destination destination(const Json &value, bool drop) const {
+    Destination destination(WireValue value, bool drop) const {
         if (value.is_string() && value == "previous")
             return {DestinationKind::previous, OwnerRole::self, CatalogReference{}};
         // Navigation's authored Space UID is read before its destination tag.
@@ -229,7 +226,7 @@ struct CatalogLowering {
         }
         malformed_outcome();
     }
-    EffectInstruction effect(const Json &value) const {
+    EffectInstruction effect(WireValue value) const {
         EffectInstruction result;
         result.available = gate(value);
         const auto tag = effect_operand([&] { return text(value.at("type")); });
@@ -271,8 +268,8 @@ struct CatalogLowering {
         } else if (*tag == "move") {
             result.effect = MoveEffect{effect_operand([&]() -> std::optional<Selector> {
                 const auto target = value.find("target");
-                return target == value.end() ? std::optional<Selector>{}
-                                             : std::optional{effect_selector(*target)};
+                return !target ? std::optional<Selector>{}
+                               : std::optional{effect_selector(*target)};
             })};
         } else if (*tag == "order") {
             result.effect = OrderEffect{
@@ -290,7 +287,7 @@ struct CatalogLowering {
             DropEffect drop;
             drop.placement = effect_operand([&] {
                 const auto selected = value.find("placement");
-                if (selected == value.end() || !selected->is_string() || *selected == "drop")
+                if (!selected || !selected->is_string() || *selected == "drop")
                     return Placement::nearest;
                 if (*selected == "random")
                     return Placement::random;
@@ -298,8 +295,8 @@ struct CatalogLowering {
             });
             drop.destination = effect_operand([&]() -> std::optional<Destination> {
                 const auto selected = value.find("destination");
-                return selected == value.end() ? std::optional<Destination>{}
-                                               : std::optional{destination(*selected, true)};
+                return !selected ? std::optional<Destination>{}
+                                 : std::optional{destination(*selected, true)};
             });
             drop.subject = effect_operand([&]() -> DropSubject {
                 const auto role = text(value.at("subject"));
@@ -310,7 +307,7 @@ struct CatalogLowering {
                 return SpawnSubject{
                     effect_operand([&]() -> std::optional<ExplicitTarget> {
                         const auto target = value.find("target");
-                        if (target == value.end())
+                        if (!target)
                             return {};
                         return ExplicitTarget{room_ref(definition_id(target->at("spaceUid"))),
                                               {integer(target->at("x")), integer(target->at("y"))}};
@@ -337,7 +334,7 @@ struct CatalogLowering {
         return result;
     }
 
-    ProgramRange lower_effects(const Json &values) {
+    ProgramRange lower_effects(WireValue values) {
         if (!values.is_array())
             malformed_outcome();
         const ProgramRange range{address(output.effects_.size()), address(values.size())};
@@ -345,7 +342,7 @@ struct CatalogLowering {
             output.effects_.push_back(effect(value));
         return range;
     }
-    ProgramRange lower_chances(const Json &values) {
+    ProgramRange lower_chances(WireValue values) {
         if (!values.is_array())
             malformed_outcome();
         const ProgramRange range{address(output.chances_.size()), address(values.size())};
@@ -363,7 +360,7 @@ struct CatalogLowering {
         }
         return range;
     }
-    OutcomeForm form(const Json &value, bool choice) const {
+    OutcomeForm form(WireValue value, bool choice) const {
         const auto kind = text(value.at("type"));
         if (kind == "sequence")
             return OutcomeForm::sequence;
@@ -373,7 +370,7 @@ struct CatalogLowering {
             return OutcomeForm::alternatives;
         malformed_outcome();
     }
-    CatalogSlot lower_outcome(const Json &source) {
+    CatalogSlot lower_outcome(WireValue source) {
         OutcomeProgram program;
         program.form = effect_operand([&] { return form(source, false); });
         program.available = gate(source);
@@ -383,7 +380,7 @@ struct CatalogLowering {
             program.choices = effect_operand([&] {
                 const bool weighted = *program.form == OutcomeForm::alternatives;
                 const auto begin = address(output.choices_.size());
-                const auto append = [&](const Json &value) {
+                const auto append = [&](WireValue value) {
                     ChoiceInstruction instruction;
                     instruction.form = effect_operand([&] { return form(value, true); });
                     instruction.available = gate(value, !weighted);
@@ -445,24 +442,26 @@ struct CatalogLowering {
         return slot;
     }
 
-    void lower_condition(const Json &source, CatalogSlot owner);
+    void lower_condition(WireValue source, CatalogSlot owner);
     void link();
-    void build(const Json &source);
+    void build(WireValue source);
 };
 
-void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
+void CatalogLowering::lower_condition(WireValue source, CatalogSlot owner) {
     struct Syntax final : std::exception {
         explicit Syntax(const char *value) noexcept : message(value) {}
         [[nodiscard]] const char *what() const noexcept override { return message; }
         const char *message;
     };
     struct Walk {
-        const Json *node;
+        WireValue node;
         DefinitionId group;
         std::uint32_t rule, depth;
         bool inverted;
         std::optional<std::uint32_t> head;
         std::size_t child = 0;
+        DefinitionId child_group = 0;
+        WireValue::Iterator next_child{}, end_child{};
     };
     ConditionProgram program;
     program.uid = definition_id(source.at("uid"));
@@ -470,7 +469,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
     program.code.begin = address(output.code_.size());
     program.probes.begin = address(output.probes_.size());
     program.prerequisites.begin = address(output.prerequisites_.size());
-    std::vector<Walk> walk{{&source.at("root"), 0, 0, 0, false, {}}};
+    std::vector<Walk> walk{{source.at("root"), 0, 0, 0, false, {}}};
     DefinitionId current_group = 0;
     std::uint32_t current_rule = 0;
     auto last_hint = missing_catalog_slot;
@@ -481,7 +480,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
         output.faults_.push_back(fault);
         output.probes_.push_back({ProbeKind::fault, instruction, slot, group, rule});
     };
-    const auto select = [&](const Json &value) -> Selector {
+    const auto select = [&](WireValue value) -> Selector {
         const auto kind = text(value.at("type"));
         if (kind == "any")
             return {};
@@ -492,22 +491,21 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
                     ref(definition_id(value.at("groupUid")), output.group_index_)};
         throw Syntax{"Selector type is invalid"};
     };
-    const auto counter_bound = [&](const Json &node,
+    const auto counter_bound = [&](WireValue node,
                                    const char *key) -> std::optional<CounterNumber> {
         const auto field = node.find(key);
-        if (field == node.end())
+        if (!field)
             return {};
         const auto value = CounterNumber::admit(numeric(*field));
         if (!value)
             throw Syntax{"Counter bound is outside the canonical numeric range"};
         return value;
     };
-    const auto count_bound = [&](const Json &node,
-                                 const char *key) -> std::optional<std::uint64_t> {
+    const auto count_bound = [&](WireValue node, const char *key) -> std::optional<std::uint64_t> {
         const auto field = node.find(key);
-        return field == node.end() ? std::optional<std::uint64_t>{} : integer(*field);
+        return !field ? std::optional<std::uint64_t>{} : integer(*field);
     };
-    const auto time_bound = [&](const Json &value) {
+    const auto time_bound = [&](WireValue value) {
         const auto time = Clock::admit(numeric(value));
         if (!time)
             throw Syntax{"Time bound is outside the canonical clock"};
@@ -524,14 +522,14 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
     try {
         while (!walk.empty()) {
             auto &frame = walk.back();
-            const auto &node = *frame.node;
+            const auto node = frame.node;
             if (frame.head) {
-                const auto &children = node.at("children");
-                if (frame.child != children.size()) {
-                    const auto child = frame.child++;
-                    walk.push_back({&children[child],
-                                    definition_id(node.at("uid")),
-                                    address(child),
+                if (frame.next_child != frame.end_child) {
+                    const auto child = *frame.next_child;
+                    ++frame.next_child;
+                    walk.push_back({child,
+                                    frame.child_group,
+                                    address(frame.child++),
                                     frame.depth + 1,
                                     frame.inverted,
                                     {}});
@@ -547,7 +545,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
             current_group = frame.group;
             current_rule = frame.rule;
             const auto kind = text(node.at("type"));
-            const bool inverted = frame.inverted != node.value("not", false);
+            const bool inverted = frame.inverted != node.flag("not", false);
             const auto instruction = address(output.code_.size());
             if (kind == "group") {
                 const auto uid = definition_id(node.at("uid"));
@@ -567,6 +565,9 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
                     (operation == "and") != inverted ? ConditionCode::every : ConditionCode::some;
                 output.code_.push_back(head);
                 frame.head = instruction;
+                frame.child_group = uid;
+                frame.next_child = children.begin();
+                frame.end_child = children.end();
                 frame.inverted = inverted;
                 if (frame.depth == missing_catalog_slot - 1)
                     throw Syntax{"Condition nesting capacity exhausted"};
@@ -589,7 +590,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
                 value =
                     NumberTest{counter_ref(definition_id(node.at("counterUid"))),
                                counter_bound(node, "min"), counter_bound(node, "max"),
-                               node.value("minInclusive", true), node.value("maxInclusive", true)};
+                               node.flag("minInclusive", true), node.flag("maxInclusive", true)};
             } else if (kind == "time") {
                 entry.code = ConditionCode::clock;
                 value = ClockTest{time_bound(node.at("min")), time_bound(node.at("max"))};
@@ -719,7 +720,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
                 output.probes_.push_back(
                     {ProbeKind::counter, instruction, entry.operand, current_group, current_rule});
             }
-            if (node.value("hasHint", false)) {
+            if (node.flag("hasHint", false)) {
                 output.code_.back().hint = true;
                 last_hint = instruction;
             }
@@ -728,7 +729,7 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
     } catch (const Syntax &failure) {
         fail(ProgramFault{failure.message}, address(output.code_.size()), current_group,
              current_rule);
-    } catch (const Json::exception &) {
+    } catch (const WireShapeError &) {
         fail(ProgramFault{"Invalid functional Condition shape."}, address(output.code_.size()),
              current_group, current_rule);
     }
@@ -739,29 +740,28 @@ void CatalogLowering::lower_condition(const Json &source, CatalogSlot owner) {
     output.conditions_.push_back(program);
 }
 
-void CatalogLowering::build(const Json &source) {
+void CatalogLowering::build(WireValue source) {
     const auto &authored_items = source.at("items");
     if (!authored_items.is_object())
         invalid("Functional Item catalog must be an object.");
     output.items_.reserve(authored_items.size());
-    for (auto entry = authored_items.begin(); entry != authored_items.end(); ++entry) {
+    for (const auto entry : authored_items) {
         CatalogItem item;
         item.uid = definition_key(entry.key());
         item.slot = address(output.items_.size());
         own(item.uid);
-        if (const auto uid = entry->find("uid");
-            uid != entry->end() && definition_id(*uid) != item.uid)
+        if (const auto uid = entry.find("uid"); uid && definition_id(*uid) != item.uid)
             invalid("Item record key and UID differ.");
         output.item_index_.emplace(item.uid, item.slot);
-        for (const auto &group : collection(*entry, "groups"))
+        for (const auto &group : collection(entry, "groups"))
             item.groups.push_back({definition_id(group), missing_catalog_slot});
-        for (const auto &counter : collection(*entry, "counters")) {
+        for (const auto &counter : collection(entry, "counters")) {
             CounterReceipt receipt{counter_number(counter.at("initial")), {}};
-            if (const auto bound = counter.find("min"); bound != counter.end()) {
+            if (const auto bound = counter.find("min"); bound) {
                 receipt.bounds.minimum = counter_number(*bound).units();
                 receipt.bounds.present |= CounterBounds::has_minimum;
             }
-            if (const auto bound = counter.find("max"); bound != counter.end()) {
+            if (const auto bound = counter.find("max"); bound) {
                 receipt.bounds.maximum = counter_number(*bound).units();
                 receipt.bounds.present |= CounterBounds::has_maximum;
             }
@@ -849,10 +849,12 @@ void CatalogLowering::build(const Json &source) {
     };
     definitions("counters", output.counters_, output.counter_index_);
     definitions("groups", output.groups_, output.group_index_);
-    if (const auto music = source.find("music"); music != source.end() && !music->is_null()) {
-        for (const auto &[key, ignored] : music->at("playlists").items()) {
-            static_cast<void>(ignored);
-            const auto uid = definition_key(key);
+    if (const auto music = source.find("music"); music && !music->is_null()) {
+        const auto playlists = music->at("playlists");
+        if (!playlists.is_object())
+            invalid("Functional playlists must be an object.");
+        for (const auto playlist : playlists) {
+            const auto uid = definition_key(playlist.key());
             own(uid);
             output.playlist_index_.emplace(uid, address(output.playlists_.size()));
             output.playlists_.push_back(uid);
@@ -874,9 +876,10 @@ void CatalogLowering::build(const Json &source) {
 
     auto authored = authored_items.begin();
     for (auto &item : output.items_) {
-        const auto &value = *authored++;
+        const auto value = *authored;
+        ++authored;
         if (const auto production = value.find("production");
-            production != value.end() && !production->is_null()) {
+            production && !production->is_null()) {
             item.production_present = true;
             const auto &lines = production->at("lines");
             if (!lines.is_array())
@@ -955,11 +958,9 @@ void CatalogLowering::build(const Json &source) {
                     return ContactHeader{uid, on == "apply" ? ContactOn::apply : ContactOn::receive,
                                          selector(entry.at("selector"))};
                 });
-                if (const auto branch = entry.find("dragged");
-                    branch != entry.end() && !branch->is_null())
+                if (const auto branch = entry.find("dragged"); branch && !branch->is_null())
                     contact.dragged = lower_outcome(*branch);
-                if (const auto branch = entry.find("receiver");
-                    branch != entry.end() && !branch->is_null())
+                if (const auto branch = entry.find("receiver"); branch && !branch->is_null())
                     contact.receiver = lower_outcome(*branch);
                 contacts.push_back(std::move(contact));
             }
@@ -1000,14 +1001,14 @@ void CatalogLowering::build(const Json &source) {
         for (const auto &condition : collection(value, "conditions")) {
             const auto uid = definition_id(condition.at("uid"));
             own(uid);
-            std::vector<const Json *> pending{&condition.at("root")};
+            std::vector<WireValue> pending{condition.at("root")};
             while (!pending.empty()) {
-                const auto &node = *pending.back();
+                const auto node = pending.back();
                 pending.pop_back();
                 if (node.at("type") == "group") {
                     own(definition_id(node.at("uid")));
                     for (const auto &child : node.at("children"))
-                        pending.push_back(&child);
+                        pending.push_back(child);
                 }
             }
             const auto slot = address(output.conditions_.size());
@@ -1179,12 +1180,12 @@ void CatalogLowering::link() {
     }
 }
 
-Catalog::Catalog(const Json &source) {
+Catalog::Catalog(WireValue source) {
     try {
         CatalogLowering{*this, {}}.build(source);
     } catch (const CatalogAdmissionError &) {
         throw;
-    } catch (const Json::exception &) {
+    } catch (const WireShapeError &) {
         throw CatalogAdmissionError("Invalid functional Config shape.");
     } catch (const std::invalid_argument &error) {
         throw CatalogAdmissionError(error.what());

@@ -38,6 +38,14 @@ a trial gameplay command, advance RNG/identity or clear the previous command's
 receipts. Preview shares the pure movement classifier with execution. Native UI
 commands recheck physical identity and live controls after the common server's
 one-time UI-origin admission; later panel or Space navigation cannot revoke them.
+Line start and Job cancellation admit their wire fields at the session boundary.
+UI and tool calls then share typed operations on exact Item, recipe and Job
+handles. Detail Line facts and pending presentation hints keep typed values
+until the reply is projected.
+The SKB2 input index borrows one message and validates the complete byte sequence
+before exposing fields. Catalog lowering and checkpoint admission consume that view
+into typed storage. Commands read their fields at the session boundary. Engine
+projections and typed failure records write directly into reusable SKB2 response bytes.
 JavaScript binds static authored text only. Full checkpoints are explicit cold reads,
 not a presentation cache or a second Runtime.
 

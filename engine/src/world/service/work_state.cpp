@@ -122,7 +122,8 @@ JobHandle World::create_job(ItemHandle owner, CatalogSlot recipe_slot) {
     const auto slot = exact_item(owner);
     const auto id = identities_.at(slot).id;
     if (holds_.at(slot))
-        throw Failure(FailureTag::held, {{"itemId", id}}, "The selected Item is held.");
+        throw Failure(FailureTag::held, {{FailureField::item_id, id}},
+                      "The selected Item is held.");
     const auto &recipe = catalog_.recipe_at(recipe_slot);
     if (recipe.owner != identities_.at(slot).definition || ownership_.at(slot).job != no_slot)
         throw std::logic_error(

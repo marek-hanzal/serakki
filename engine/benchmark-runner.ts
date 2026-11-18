@@ -137,7 +137,6 @@ for (const [manifest, roots] of [
 		nativeInputs,
 		[
 			"engine/src/",
-			"engine/vendor/",
 			"engine/native-addon/",
 			"test/engine/",
 		],
@@ -146,7 +145,6 @@ for (const [manifest, roots] of [
 		wasmInputs,
 		[
 			"engine/src/",
-			"engine/vendor/",
 			"engine/wasm/",
 		],
 	],

@@ -1,12 +1,16 @@
 #pragma once
 
+#include "condition/schema/condition_result.hpp"
+#include "world_admission/schema/world_issue.hpp"
+
 #include <cstdint>
 #include <exception>
-#include <nlohmann/json.hpp>
+#include <initializer_list>
 #include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <variant>
 
 namespace serakki {
 enum class FailureCode : std::uint8_t {
@@ -97,31 +101,74 @@ enum class FailureWireCode : std::uint32_t {
     native_resource_failure = 0x00090002,
 };
 
-// Expected errors own only their cold wire payload. Dispatch uses closed tags.
+enum class FailureField : std::uint8_t {
+    item_id,
+    item_uid,
+    item_count,
+    entity_id,
+    owner_item_id,
+    production_uid,
+    input_index,
+    space,
+    space_uid,
+    atmosphere_uid,
+    phase_uid,
+    counter_uid,
+    group_uid,
+    definitions_uid,
+    condition_uid,
+    ruleset_uid,
+    rule_index,
+    reason,
+    job_ids
+};
+struct SingleJobReference {
+    Identity id;
+};
+struct FailureReference {
+    FailureField field;
+    std::variant<std::uint64_t, std::string, SingleJobReference> value;
+
+    FailureReference(FailureField key, std::uint64_t number) : field(key), value(number) {}
+    FailureReference(FailureField key, const char *text) : field(key), value(std::string(text)) {}
+    FailureReference(FailureField key, SingleJobReference job) : field(key), value(job) {}
+};
+
+class BinaryReplyWriter;
+
+// Expected rejections retain the deciding references until the host asks for bytes.
 class Failure final : public std::exception {
   public:
+    struct Interaction {
+        DefinitionId rule;
+        bool receiver;
+        Identity changed_item;
+        ConditionResult condition;
+    };
+
     Failure(FailureCode code, std::string message) : code_(code), message_(std::move(message)) {}
-    Failure(FailureCode code, nlohmann::ordered_json data, std::string message)
-        : code_(code), data_(std::move(data)), message_(std::move(message)) {}
-    Failure(FailureTag tag, nlohmann::ordered_json data, std::string message)
-        : code_(domain_code(tag)), tag_(tag), data_(std::move(data)), message_(std::move(message)) {
-    }
+    Failure(FailureCode code, std::initializer_list<FailureReference> references,
+            std::string message)
+        : code_(code), data_(std::vector(references)), message_(std::move(message)) {}
+    Failure(FailureTag tag, std::string message)
+        : code_(domain_code(tag)), tag_(tag), message_(std::move(message)) {}
+    Failure(FailureTag tag, std::initializer_list<FailureReference> references, std::string message)
+        : Failure(tag, std::vector(references), std::move(message)) {}
+    Failure(FailureTag tag, std::vector<FailureReference> references, std::string message)
+        : code_(domain_code(tag)), tag_(tag), data_(std::move(references)),
+          message_(std::move(message)) {}
+    explicit Failure(Interaction detail, std::string message)
+        : code_(domain_code(FailureTag::interaction)), tag_(FailureTag::interaction), data_(detail),
+          message_(std::move(message)) {}
+    explicit Failure(std::vector<WorldIssue> issues)
+        : code_(domain_code(FailureTag::runtime)), tag_(FailureTag::runtime),
+          data_(std::move(issues)), message_("The Game runtime is invalid.") {}
     [[nodiscard]] const char *what() const noexcept override { return message_.c_str(); }
     [[nodiscard]] FailureCode code() const noexcept { return code_; }
     [[nodiscard]] std::optional<FailureTag> tag() const noexcept { return tag_; }
-    [[nodiscard]] const nlohmann::ordered_json &data() const noexcept { return data_; }
+    [[nodiscard]] std::optional<Identity> item_id() const noexcept;
     [[nodiscard]] std::uint32_t wire_code() const noexcept {
         return static_cast<std::uint32_t>(tag_ ? typed_wire_code(*tag_) : generic_wire_code(code_));
-    }
-    [[nodiscard]] nlohmann::ordered_json wire() const {
-        nlohmann::ordered_json result{{"code", wire_code()}};
-        if (tag_ || !data_.is_null()) {
-            if (!data_.is_object() || data_.contains("code"))
-                throw std::logic_error("Failure data must be an object without reserved code.");
-            for (const auto &entry : data_.items())
-                result[entry.key()] = entry.value();
-        }
-        return result;
     }
 
   private:
@@ -233,7 +280,10 @@ class Failure final : public std::exception {
     }
     FailureCode code_;
     std::optional<FailureTag> tag_;
-    nlohmann::ordered_json data_;
+    std::variant<std::monostate, std::vector<FailureReference>, Interaction,
+                 std::vector<WorldIssue>>
+        data_;
     std::string message_;
+    friend class BinaryReplyWriter;
 };
 } // namespace serakki

@@ -1,6 +1,7 @@
 #include "movement/service/movement.hpp"
 #include "outcome/service/outcome_executor.hpp"
 #include "production/service/production.hpp"
+#include "support/wire_fixture.hpp"
 #include "wire/service/world_encoding.hpp"
 #include "world/service/world_inspector.hpp"
 
@@ -9,42 +10,128 @@
 #include <utility>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
-Json authored() {
-    return Json::parse(R"({"items":{
-      "1":{"ui":"detail","trigger":"open","counters":[{"uid":10,"initial":5,"min":0,"max":10}],
-        "production":{"lines":[
-          {"uid":40,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"counter","counterUid":10,"delta":2},{"type":"replace","itemUid":2},
-            {"type":"counter-transfer","counterUid":10},{"type":"counter","counterUid":10,"delta":1}]}},
-          {"uid":41,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"counter","counterUid":10,"delta":1},{"type":"item","subject":"item","itemUid":3,
-              "quantity":{"min":1,"max":3},"destination":{"type":"inventory","owner":"self","spaceUid":101}}]}},
-          {"uid":42,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"counter","counterUid":10,"delta":1},{"type":"counter","counterUid":10,"delta":2}]}},
-          {"uid":43,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"item","subject":"item","itemUid":999,"quantity":{"min":1,"max":1},
-              "destination":{"type":"inventory","owner":"self","spaceUid":101}}]}},
-          {"uid":44,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[{"type":"replace","itemUid":999}]}},
-          {"uid":45,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"remove"},{"type":"item","subject":"item","itemUid":2,"quantity":{"min":1,"max":1}},
-            {"type":"counter","counterUid":10,"delta":1}]}},
-          {"uid":46,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"item","subject":"item","itemUid":3,"quantity":{"min":2,"max":2},"placement":"random"}]}},
-          {"uid":47,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"item","subject":"item","itemUid":3,"quantity":{"min":6,"max":6},
-              "target":{"spaceUid":100,"x":9007199254740991,"y":9007199254740991}}]}}
-        ]}},
-      "2":{"ui":"detail","trigger":"open","counters":[{"uid":10,"initial":0,"min":0,"max":100}]},
-      "3":{"ui":"detail","trigger":"open"}},
-      "spaces":[{"uid":100,"width":4,"height":4,"mask":[{"x":3,"y":3}],"board":[]},
-        {"uid":101,"width":1,"height":1,"board":[]}],"counters":[{"uid":10}],
-      "start":{"currentSpaceUid":100,"time":0,"initialSpaceUids":[100]}})");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 40},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome",
+                        Fixture::array(
+                            {{{"type", "counter"}, {"counterUid", 10}, {"delta", 2}},
+                             {{"type", "replace"}, {"itemUid", 2}},
+                             {{"type", "counter-transfer"}, {"counterUid", 10}},
+                             {{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}},
+                    {{"uid", 41},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                                        {{"type", "item"},
+                                         {"subject", "item"},
+                                         {"itemUid", 3},
+                                         {"quantity", {{"min", 1}, {"max", 3}}},
+                                         {"destination",
+                                          {{"type", "inventory"},
+                                           {"owner", "self"},
+                                           {"spaceUid", 101}}}}})}}}},
+                    {{"uid", 42},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome",
+                        Fixture::array(
+                            {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                             {{"type", "counter"}, {"counterUid", 10}, {"delta", 2}}})}}}},
+                    {{"uid", 43},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome", Fixture::array({{{"type", "item"},
+                                                    {"subject", "item"},
+                                                    {"itemUid", 999},
+                                                    {"quantity", {{"min", 1}, {"max", 1}}},
+                                                    {"destination",
+                                                     {{"type", "inventory"},
+                                                      {"owner", "self"},
+                                                      {"spaceUid", 101}}}}})}}}},
+                    {{"uid", 44},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome", Fixture::array({{{"type", "replace"}, {"itemUid", 999}}})}}}},
+                    {{"uid", 45},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome",
+                        Fixture::array(
+                            {{{"type", "remove"}},
+                             {{"type", "item"},
+                              {"subject", "item"},
+                              {"itemUid", 2},
+                              {"quantity", {{"min", 1}, {"max", 1}}}},
+                             {{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}},
+                    {{"uid", 46},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome", Fixture::array({{{"type", "item"},
+                                                    {"subject", "item"},
+                                                    {"itemUid", 3},
+                                                    {"quantity", {{"min", 2}, {"max", 2}}},
+                                                    {"placement", "random"}}})}}}},
+                    {{"uid", 47},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome",
+                      {{"type", "sequence"},
+                       {"outcome", Fixture::array({{{"type", "item"},
+                                                    {"subject", "item"},
+                                                    {"itemUid", 3},
+                                                    {"quantity", {{"min", 6}, {"max", 6}}},
+                                                    {"target",
+                                                     {{"spaceUid", 100},
+                                                      {"x", 9007199254740991},
+                                                      {"y", 9007199254740991}}}}})}}}}})}}}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"counters",
+             Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 100}}})}}},
+          {"3", {{"ui", "detail"}, {"trigger", "open"}}}}},
+        {"spaces", Fixture::array(
+                       {{{"uid", 100},
+                         {"width", 4},
+                         {"height", 4},
+                         {"mask", Fixture::array({{{"x", 3}, {"y", 3}}})},
+                         {"board", Fixture::array()}},
+                        {{"uid", 101}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"start",
+         {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 OutcomeFrame facts(const WorldRead &read, ItemHandle owner) {
     const auto slot = read.item_definition_slot(owner);
@@ -73,25 +160,24 @@ CatalogSlot program(const Catalog &catalog, DefinitionId recipe) {
 
 void held_mutation_rollback() {
     auto source = authored();
-    source["items"]["1"]["interval"] =
-        Json::parse(R"([{"uid":70,"intervalMs":1000,"type":"sequence","outcome":[]}])");
-    const auto mutations = Json::parse(R"([
-      {"type":"remove"},
-      {"type":"replace","itemUid":2},
-      {"type":"item","subject":"self","placement":"drop"},
-      {"type":"space","space":{"type":"inventory","spaceUid":101}},
-      {"type":"counter","counterUid":10,"delta":1}
-    ])");
+    source["items"]["1"]["interval"] = Fixture::array(
+        {{{"uid", 70}, {"intervalMs", 1000}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
+    const auto mutations =
+        Fixture::array({{{"type", "remove"}},
+                        {{"type", "replace"}, {"itemUid", 2}},
+                        {{"type", "item"}, {"subject", "self"}, {"placement", "drop"}},
+                        {{"type", "space"}, {"space", {{"type", "inventory"}, {"spaceUid", 101}}}},
+                        {{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}});
     DefinitionId uid = 60;
     for (const auto &mutation : mutations)
         source["items"]["1"]["production"]["lines"].push_back(
             {{"uid", uid++},
              {"runtimeMs", 0},
-             {"input", Json::array()},
+             {"input", Fixture::array()},
              {"outcome",
               {{"type", "sequence"},
-               {"outcome", Json::array({{{"type", "time"}, {"time", 123}}, mutation})}}}});
-    const Catalog catalog(source);
+               {"outcome", Fixture::array({{{"type", "time"}, {"time", 123}}, mutation})}}}});
+    const Catalog catalog{FixtureInput(source)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -117,7 +203,7 @@ void held_mutation_rollback() {
         WorldEncoding encoding;
         writer.begin_value();
         encoding.state(writer, world.read());
-        return BinaryReplyWriter::read(bytes.view());
+        return read_fixture(bytes.view());
     };
     const auto before = image();
     const auto id = world.read().item_id(owner);
@@ -148,7 +234,7 @@ void held_mutation_rollback() {
 
 void move_allowance_and_rejected_retry() {
     auto source = authored();
-    auto moves = Json::array();
+    auto moves = Fixture::array();
     for (unsigned index = 0; index < 130; ++index)
         moves.push_back({{"type", "move"}});
     moves.push_back({{"type", "counter"}, {"counterUid", 10}, {"delta", 1}});
@@ -162,9 +248,9 @@ void move_allowance_and_rejected_retry() {
         source["items"]["1"]["production"]["lines"].push_back(
             {{"uid", uid},
              {"runtimeMs", 0},
-             {"input", Json::array()},
+             {"input", Fixture::array()},
              {"outcome", {{"type", "sequence"}, {"outcome", body}}}});
-    const Catalog catalog(source);
+    const Catalog catalog{FixtureInput(source)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -216,7 +302,7 @@ void move_allowance_and_rejected_retry() {
 void run_outcome_application_tests() {
     held_mutation_rollback();
     move_allowance_and_rejected_retry();
-    Catalog catalog(authored());
+    Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -313,7 +399,8 @@ void run_outcome_application_tests() {
                         .has_value(),
                     "A missing Item definition unexpectedly became an Outcome refusal.");
         } catch (const Failure &failure) {
-            rejected = failure.tag() == FailureTag::item && failure.data().at("itemUid") == 999 &&
+            rejected = failure.tag() == FailureTag::item &&
+                       wire_failure(failure).at("itemUid") == 999 &&
                        std::string_view(failure.what()) == (recipe == 43
                                                                 ? "Drop Item definition is missing."
                                                                 : "Item definition is missing.");

@@ -4,10 +4,10 @@
 #include "game_random/service/random.hpp"
 #include "world_admission/schema/world_image.hpp"
 
-#include <nlohmann/json.hpp>
 #include <utility>
 
 namespace serakki {
+class WireValue;
 class WorldAdmission;
 
 class AdmittedWorld {
@@ -36,8 +36,7 @@ struct AdmittedCheckpoint {
 
 class WorldAdmission {
   public:
-    [[nodiscard]] static AdmittedCheckpoint checkpoint(const nlohmann::ordered_json &source,
-                                                       const Catalog &catalog);
+    [[nodiscard]] static AdmittedCheckpoint checkpoint(WireValue source, const Catalog &catalog);
     [[nodiscard]] static AdmittedWorld world(WorldImage &&values, const Catalog &catalog);
 };
 } // namespace serakki

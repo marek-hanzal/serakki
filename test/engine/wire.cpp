@@ -2,6 +2,7 @@
 #include "receipt/service/receipt_arena.hpp"
 #include "session/schema/identity.hpp"
 #include "session/service/engine.hpp"
+#include "support/wire_fixture.hpp"
 #include "wire/service/binary_reply.hpp"
 #include "wire/service/wire_bytes.hpp"
 #include "world/service/world.hpp"
@@ -13,6 +14,7 @@
 #include <stdexcept>
 
 namespace {
+using namespace serakki::test;
 void require(bool condition, const char *message) {
     if (!condition)
         throw std::runtime_error(message);
@@ -20,9 +22,12 @@ void require(bool condition, const char *message) {
 
 void binary_reply_layout() {
     using namespace serakki;
-    const Catalog catalog(nlohmann::ordered_json::parse(R"({"items":{},"spaces":[
-      {"uid":100,"width":1,"height":1,"board":[]}],"start":{
-      "time":0,"currentSpaceUid":100,"initialSpaceUids":[100]}})"));
+    const Catalog catalog{FixtureInput(Fixture{
+        {"items", Fixture::object()},
+        {"spaces", Fixture::array(
+                       {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}})},
+        {"start",
+         {{"time", 0}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}})};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     ReceiptArena arena;
@@ -60,25 +65,25 @@ void binary_reply_layout() {
             "Removal must use packed Item fields; terminal result must use a counted object with "
             "actual empty receipts");
     published.clear();
-    const Failure failure(
-        FailureTag::condition,
-        {{"nested", nlohmann::ordered_json::array({false, nullptr, -0.0, {{"__proto__", "š"}}})}},
-        "Codec error fixture");
+    const Failure failure(Failure::Interaction{17, false, 0, {false, 23, {0, 0}, true}},
+                          "Internal interaction diagnostic");
     output.clear();
     writer.reply(0, 0, published, arena, world.read(), result, &failure);
-    const std::string_view negative_zero("\x03\x00\x00\x00\x00\x00\x00\x00\x80", 9);
     require(output.view()[26] == 1 && output.view()[27] == 6 &&
-                output.view().find(negative_zero) != std::string_view::npos &&
-                output.view().find("__proto__") != std::string_view::npos &&
-                output.view().find("š") != std::string_view::npos &&
-                output.view().find("Codec error fixture") == std::string_view::npos &&
-                output.view().find("domainData") == std::string_view::npos &&
+                output.view().find("Internal interaction diagnostic") == std::string_view::npos &&
                 retained.size() == empty.size(),
-            "Cold counted error traversal lost nested values, raw UTF-8 keys or F64 negative zero");
-    writer.release();
+            "Compact refusal lost its counted object or exposed internal text");
+    std::string payload("SKB2\0", 5);
+    payload.append(output.view().substr(27));
+    require(
+        read_fixture(payload).at("detail") ==
+            Fixture{
+                {"reason", "availability-unmet"},
+                {"condition",
+                 {{"active", false}, {"hasHint", true}, {"conditionUid", 23}, {"ruleIndex", 0}}}},
+        "Compact refusal lost its typed Condition witness");
 }
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 
 std::string generic(std::initializer_list<unsigned char> body) {
     std::string bytes("\x53\x4b\x42\x32\0", 5);
@@ -90,7 +95,7 @@ std::string generic(std::initializer_list<unsigned char> body) {
 void rejects(std::string_view bytes) {
     bool refused = false;
     try {
-        static_cast<void>(BinaryReplyWriter::read(bytes));
+        static_cast<void>(WireInput(bytes));
     } catch (const Failure &failure) {
         refused = failure.code() == FailureCode::message;
     }
@@ -100,32 +105,34 @@ void rejects(std::string_view bytes) {
 void generic_values() {
     WireBytes output;
     BinaryReplyWriter writer(output);
-    const Json fixed = Json::array({nullptr, false, true, -0.0, "š", {{"x", Json::array()}}});
-    writer.value_message(fixed);
+    const Fixture fixed =
+        Fixture::array({nullptr, false, true, -0.0, "š", {{"x", Fixture::array()}}});
+    write_fixture(writer, fixed);
     const auto expected_bytes =
         generic({5, 6, 0,    0,    0, 0, 1, 2, 3, 0, 0, 0, 0, 0,   0, 0, 0x80, 4, 2, 0,
                  0, 0, 0xc5, 0xa1, 6, 1, 0, 0, 0, 1, 0, 0, 0, 'x', 5, 0, 0,    0, 0});
-    require(output.view() == expected_bytes && BinaryReplyWriter::read(expected_bytes) == fixed,
+    require(output.view() == expected_bytes && read_fixture(expected_bytes) == fixed,
             "SKB2 generic tags, counts, UTF-8 or little-endian F64 changed");
     for (std::size_t size = 0; size < expected_bytes.size(); ++size)
         rejects(std::string_view(expected_bytes).substr(0, size));
     output.clear();
-    const Json source{{"z", -0.0},
-                      {"10", 2},
-                      {"2", 3},
-                      {"01", 4},
-                      {"4294967295", 5},
-                      {"a", Json::array({false, true, nullptr, last_identity, "š",
-                                         std::string("\xef\xbb\xbf", 3), std::string("\0", 1)})},
-                      {"__proto__", {{"safe", true}}}};
-    writer.value_message(source);
+    const Fixture source{
+        {"z", -0.0},
+        {"10", 2},
+        {"2", 3},
+        {"01", 4},
+        {"4294967295", 5},
+        {"a", Fixture::array({false, true, nullptr, last_identity, "š",
+                              std::string("\xef\xbb\xbf", 3), std::string("\0", 1)})},
+        {"__proto__", {{"safe", true}}}};
+    write_fixture(writer, source);
     const auto retained = std::string(output.view());
-    const auto decoded = BinaryReplyWriter::read(retained);
+    const auto decoded = read_fixture(retained);
     const std::vector<std::string> expected{"2", "10", "z", "01", "4294967295", "a", "__proto__"};
     std::vector<std::string> keys;
-    for (const auto &entry : decoded.items())
-        keys.push_back(entry.key());
-    require(keys == expected && std::signbit(decoded.at("z").get<double>()) &&
+    for (const auto &entry : decoded.members())
+        keys.push_back(entry.first);
+    require(keys == expected && std::signbit(decoded.at("z").number<double>()) &&
                 decoded.at("a") == source.at("a") &&
                 decoded.at("__proto__") == source.at("__proto__"),
             "Generic values lost JS key order, signed zero, safe53, UTF-8/BOM/NUL or own prototype "
@@ -139,25 +146,21 @@ void generic_values() {
     writer.integer_value(1);
     writer.text("same");
     writer.integer_value(2);
-    require(BinaryReplyWriter::read(output.view()).at("same") == 2 &&
-                completed.bytes == retained.size() && BinaryReplyWriter::read(retained) == decoded,
+    require(read_fixture(output.view()).at("same") == 2 && completed.bytes == retained.size() &&
+                read_fixture(retained) == decoded,
             "Duplicate-key last-wins semantics or completed byte ownership changed");
-    Json deep;
-    auto *leaf = &deep;
-    for (unsigned index = 0; index < 8000; ++index) {
-        *leaf = Json::array({nullptr});
-        leaf = &leaf->front();
-    }
     output.clear();
-    writer.value_message(deep);
-    const auto traversed = BinaryReplyWriter::read(output.view());
-    const auto *entry = &traversed;
+    writer.begin_value();
+    for (unsigned index = 0; index < 8000; ++index)
+        writer.array(1);
+    writer.null_value();
+    const WireInput traversed(output.view());
+    auto entry = traversed.root();
     for (unsigned index = 0; index < 8000; ++index) {
-        require(entry->is_array() && entry->size() == 1, "Deep generic array lost a frame");
-        entry = &entry->front();
+        require(entry.is_array() && entry.size() == 1, "Deep generic array lost a frame");
+        entry = entry.at(0);
     }
-    require(entry->is_null(), "Deep generic traversal lost its leaf");
-    writer.release();
+    require(entry.is_null(), "Deep generic traversal lost its leaf");
     output.release();
     require(output.view().empty() && output.last_completed().bytes == 0,
             "Wire release retained a completed response");
@@ -198,53 +201,52 @@ void malformed_values() {
 }
 
 void error_projection() {
-    const Failure item(FailureTag::item, {{"itemId", 42}}, "Internal diagnostic only");
-    require(item.wire() == Json{{"code", 0x00060002}, {"itemId", 42}} &&
+    const Failure item(FailureTag::item, {{FailureField::item_id, 42}}, "Internal diagnostic only");
+    require(wire_failure(item) == Fixture{{"code", 0x00060002}, {"itemId", 42}} &&
                 item.wire_code() == static_cast<std::uint32_t>(FailureWireCode::item_not_found),
             "Typed errors must expose one stable code and flat references");
     const Failure generic_error(FailureCode::runtime, "Internal runtime diagnostic");
-    require(generic_error.wire() == Json{{"code", 0x00020001}},
+    require(wire_failure(generic_error) == Fixture{{"code", 0x00020001}},
             "Generic error wire leaked internal text or changed its stable code");
-    const Failure empty(FailureTag::cheat_mode, Json::object(), "Internal cheats diagnostic");
-    require(empty.wire() == Json{{"code", 0x00030002}},
+    const Failure empty(FailureTag::cheat_mode, "Internal cheats diagnostic");
+    require(wire_failure(empty) == Fixture{{"code", 0x00030002}},
             "An empty typed error changed its wire shape");
-    for (const auto &data :
-         std::array<Json, 3>{Json{{"code", "collision"}}, Json::array(), nullptr}) {
-        bool refused = false;
-        try {
-            static_cast<void>(Failure(FailureTag::item, data, "Internal defect").wire());
-        } catch (const std::logic_error &) {
-            refused = true;
-        }
-        require(refused,
-                "Nonobject data or a reserved error code collision was silently projected");
-    }
 }
 
 void binary_engine_ingress() {
-    // JSON here is only an authored internal test fixture. Every transport edge
-    // below uses the same binary reader/writer as the Node boundary.
-    const auto input = Json::parse(R"({"config":{"items":{},"spaces":[
-      {"uid":100,"width":1,"height":1,"board":[]}],"start":{
-      "time":0,"currentSpaceUid":100,"initialSpaceUids":[100]}},
-      "preferences":{"simpleMode":false,"cheats":false},
-      "initial":{"kind":"new","random":[1,2,3,4]}})");
+    // Native fixtures send SKB2 through the same admission as both hosts.
+    const auto input = Fixture{
+        {"config",
+         {{"items", Fixture::object()},
+          {"spaces",
+           Fixture::array(
+               {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}})},
+          {"start",
+           {{"time", 0}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}}},
+        {"preferences", {{"simpleMode", false}, {"cheats", false}}},
+        {"initial", {{"kind", "new"}, {"random", Fixture::array({1, 2, 3, 4})}}}};
     WireBytes bytes;
     BinaryReplyWriter writer(bytes);
-    writer.value_message(input);
-    auto engine = Engine::create(BinaryReplyWriter::read(bytes.view()));
+    write_fixture(writer, input);
+    auto engine = [&] {
+        const WireInput message(bytes.view());
+        return Engine::create(message.root());
+    }();
     bytes.clear();
-    writer.value_message({{"op", "game.acknowledgeEntry"}, {"payload", Json::object()}});
-    engine->execute(BinaryReplyWriter::read(bytes.view()));
+    write_fixture(writer, {{"op", "game.acknowledgeEntry"}, {"payload", Fixture::object()}});
+    {
+        const WireInput message(bytes.view());
+        engine->execute(message.root());
+    }
     bytes.clear();
     engine->append_snapshot(writer);
-    const auto snapshot = BinaryReplyWriter::read(bytes.view());
+    const auto snapshot = read_fixture(bytes.view());
     require(snapshot.at("sequence") == 1 && snapshot.at("state").at("entrySeen") == true &&
-                snapshot.at("random") == Json::array({1, 2, 3, 4}),
+                snapshot.at("random") == Fixture::array({1, 2, 3, 4}),
             "Binary constructor/command ingress or direct typed snapshot changed engine semantics");
     bytes.clear();
-    writer.value_message(engine->diagnostics());
-    require(BinaryReplyWriter::read(bytes.view()).contains("storage"),
+    engine->append_diagnostics(writer);
+    require(read_fixture(bytes.view()).contains("storage"),
             "Diagnostics did not use the generic SKB2 value");
 }
 } // namespace

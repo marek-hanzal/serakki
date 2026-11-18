@@ -90,14 +90,13 @@ export const readCoreGameConfigFn = (config: GameConfig): CoreGameConfig => ({
 			} satisfies CoreGameConfig.Item,
 		]),
 	),
-	spaces: config.spaces.map(({ uid, width, height, mask, board, atmosphereUid, topology }) => ({
+	spaces: config.spaces.map(({ uid, width, height, mask, board, atmosphereUid }) => ({
 		uid,
 		width,
 		height,
 		mask,
 		board,
 		atmosphereUid,
-		topology,
 	})),
 	atmospheres: config.atmospheres.map(({ uid, lighting }) => ({
 		uid,

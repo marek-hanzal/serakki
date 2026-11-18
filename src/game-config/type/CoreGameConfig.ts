@@ -19,7 +19,7 @@ export interface CoreGameConfig {
 	readonly items: Readonly<Record<number, CoreGameConfig.Item>>;
 	readonly spaces: readonly Pick<
 		GameConfig["spaces"][number],
-		"uid" | "width" | "height" | "mask" | "board" | "atmosphereUid" | "topology"
+		"uid" | "width" | "height" | "mask" | "board" | "atmosphereUid"
 	>[];
 	readonly atmospheres: readonly {
 		readonly uid: number;

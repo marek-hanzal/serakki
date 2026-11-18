@@ -1,6 +1,7 @@
 #pragma once
 
 #include "catalog/service/catalog.hpp"
+#include "condition/schema/condition_result.hpp"
 #include "condition/schema/frame_facts.hpp"
 
 #include <cstdint>

@@ -1,12 +1,14 @@
 #include "movement/service/movement.hpp"
 #include "outcome/service/outcome_executor.hpp"
 #include "production/service/production.hpp"
+#include "support/wire_fixture.hpp"
 
 #include <array>
 #include <stdexcept>
 #include <vector>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
 void require(bool value, const char *message) {
     if (!value)
@@ -18,35 +20,110 @@ CounterReceipt counter(const WorldRead &read, ItemHandle item) {
         throw std::runtime_error("Movement proof lost its Counter receipt");
     return *value;
 }
-nlohmann::ordered_json authored() {
-    return nlohmann::ordered_json::parse(R"({
-      "items":{
-        "1":{"ui":"detail","trigger":"open","counters":[{"uid":10,"initial":0,"min":0,"max":10}],
-          "conditions":[{"uid":30,"root":{"type":"counter","counterUid":10,"max":0}}],
-          "interactions":[{"uid":40,"on":"apply","selector":{"type":"item","itemUid":2},
-            "dragged":{"type":"sequence","available":30,"outcome":[{"type":"counter","counterUid":10,"delta":1}]},
-            "receiver":{"type":"sequence","available":30,"outcome":[{"type":"counter","counterUid":10,"delta":1}]}}]},
-        "2":{"ui":"detail","trigger":"open","counters":[{"uid":10,"initial":0,"min":0,"max":10}]},
-        "3":{"ui":"detail","trigger":"open"},
-        "4":{"ui":"detail","trigger":"open","interactions":[
-          {"uid":41,"on":"apply","selector":{"type":"item","itemUid":2},
-            "dragged":{"type":"roll","roll":[{"chance":0.5,"outcome":[{"type":"remove"}]}]},
-            "receiver":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}}]},
-        "5":{"ui":"detail","trigger":"open","counters":[{"uid":10,"initial":0,"min":0,"max":10}],
-          "conditions":[{"uid":31,"root":{"type":"counter","counterUid":10,"max":0}}],
-          "interactions":[{"uid":42,"on":"receive","selector":{"type":"item","itemUid":1},
-            "dragged":{"type":"sequence","available":31,"outcome":[{"type":"counter","counterUid":10,"delta":1}]},
-            "receiver":{"type":"sequence","available":31,"outcome":[{"type":"counter","counterUid":10,"delta":1}]}}]},
-        "6":{"ui":"detail","trigger":"open","interactions":[
-          {"uid":43,"on":"apply","selector":{"type":"item","itemUid":2},
-            "dragged":{"type":"roll","roll":[{"chance":0.5,"outcome":[
-              {"type":"item","subject":"item","itemUid":3,"quantity":{"min":1000,"max":1000}}]}]}}]}},
-      "spaces":[{"uid":100,"width":5,"height":5,"board":[]},
-        {"uid":101,"width":5,"height":5,"mask":[{"x":1,"y":0},{"x":0,"y":1}],"board":[]},
-        {"uid":102,"width":5,"height":5,"board":[]},
-        {"uid":103,"width":3,"height":3,"board":[]}],
-      "counters":[{"uid":10}],"start":{"currentSpaceUid":100,"time":0,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 10}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 30}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}})},
+            {"interactions",
+             Fixture::array(
+                 {{{"uid", 40},
+                   {"on", "apply"},
+                   {"selector", {{"type", "item"}, {"itemUid", 2}}},
+                   {"dragged",
+                    {{"type", "sequence"},
+                     {"available", 30},
+                     {"outcome",
+                      Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}},
+                   {"receiver",
+                    {{"type", "sequence"},
+                     {"available", 30},
+                     {"outcome",
+                      Fixture::array(
+                          {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"counters",
+             Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 10}}})}}},
+          {"3", {{"ui", "detail"}, {"trigger", "open"}}},
+          {"4",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"interactions",
+             Fixture::array(
+                 {{{"uid", 41},
+                   {"on", "apply"},
+                   {"selector", {{"type", "item"}, {"itemUid", 2}}},
+                   {"dragged",
+                    {{"type", "roll"},
+                     {"roll",
+                      Fixture::array({{{"chance", 0.5},
+                                       {"outcome", Fixture::array({{{"type", "remove"}}})}}})}}},
+                   {"receiver",
+                    {{"type", "sequence"},
+                     {"outcome",
+                      Fixture::array(
+                          {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+          {"5",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 10}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}})},
+            {"interactions",
+             Fixture::array(
+                 {{{"uid", 42},
+                   {"on", "receive"},
+                   {"selector", {{"type", "item"}, {"itemUid", 1}}},
+                   {"dragged",
+                    {{"type", "sequence"},
+                     {"available", 31},
+                     {"outcome",
+                      Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}},
+                   {"receiver",
+                    {{"type", "sequence"},
+                     {"available", 31},
+                     {"outcome",
+                      Fixture::array(
+                          {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+          {"6",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"interactions",
+             Fixture::array(
+                 {{{"uid", 43},
+                   {"on", "apply"},
+                   {"selector", {{"type", "item"}, {"itemUid", 2}}},
+                   {"dragged",
+                    {{"type", "roll"},
+                     {"roll",
+                      Fixture::array(
+                          {{{"chance", 0.5},
+                            {"outcome",
+                             Fixture::array(
+                                 {{{"type", "item"},
+                                   {"subject", "item"},
+                                   {"itemUid", 3},
+                                   {"quantity", {{"min", 1000}, {"max", 1000}}}}})}}})}}}}})}}}}},
+        {"spaces", Fixture::array(
+                       {{{"uid", 100}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
+                        {{"uid", 101},
+                         {"width", 5},
+                         {"height", 5},
+                         {"mask", Fixture::array({{{"x", 1}, {"y", 0}}, {{"x", 0}, {"y", 1}}})},
+                         {"board", Fixture::array()}},
+                        {{"uid", 102}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
+                        {{"uid", 103}, {"width", 3}, {"height", 3}, {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"start",
+         {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 
 void sealed_nearer_target_does_not_hide_reachable_target() {
@@ -54,11 +131,11 @@ void sealed_nearer_target_does_not_hide_reachable_target() {
     auto &board = definitions["spaces"][0];
     board["width"] = 7;
     board["height"] = 9;
-    board["mask"] = nlohmann::ordered_json::array();
+    board["mask"] = Fixture::array();
     for (const auto point :
          std::array<GridPoint, 8>{{{1, 3}, {2, 3}, {3, 3}, {1, 4}, {3, 4}, {1, 5}, {2, 5}, {3, 5}}})
         board["mask"].push_back({{"x", point.x}, {"y", point.y}});
-    const Catalog catalog(definitions);
+    const Catalog catalog{FixtureInput(definitions)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -104,8 +181,8 @@ void blocked_diagonal_then_open_orthogonal_contact() {
     auto &board = definitions["spaces"][0];
     board["width"] = 2;
     board["height"] = 2;
-    board["mask"] = nlohmann::ordered_json::array({{{"x", 0}, {"y", 1}}});
-    const Catalog catalog(definitions);
+    board["mask"] = Fixture::array({{{"x", 0}, {"y", 1}}});
+    const Catalog catalog{FixtureInput(definitions)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -152,7 +229,7 @@ void blocked_diagonal_then_open_orthogonal_contact() {
 }
 
 void route_read_observation_and_reuse() {
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     ItemHandle source, target;
@@ -212,12 +289,11 @@ void route_read_observation_and_reuse() {
 
 void provisional_route_keeps_actual_rows() {
     auto config = authored();
-    config["spaces"][0]["board"] =
-        nlohmann::ordered_json::array({{{"itemUid", 1}, {"x", 0}, {"y", 1}},
-                                       {{"itemUid", 2}, {"x", 1}, {"y", 1}},
-                                       {{"itemUid", 2}, {"x", 1}, {"y", 1}},
-                                       {{"itemUid", 2}, {"x", 255}, {"y", 0}}});
-    const Catalog catalog(config);
+    config["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 1}},
+                                                   {{"itemUid", 2}, {"x", 1}, {"y", 1}},
+                                                   {{"itemUid", 2}, {"x", 1}, {"y", 1}},
+                                                   {{"itemUid", 2}, {"x", 255}, {"y", 0}}});
+    const Catalog catalog{FixtureInput(config)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -314,7 +390,7 @@ void run_movement_tests() {
     blocked_diagonal_then_open_orthogonal_contact();
     route_read_observation_and_reuse();
     provisional_route_keeps_actual_rows();
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -495,8 +571,8 @@ void run_movement_tests() {
                 world.read(), candidate, executor));
         } catch (const Failure &error) {
             refused = error.tag() == FailureTag::interaction &&
-                      error.data().at("detail").at("reason") == "subject-changed" &&
-                      error.data().at("detail").at("itemId") == child_id;
+                      wire_failure(error).at("detail").at("reason") == "subject-changed" &&
+                      wire_failure(error).at("detail").at("itemId") == child_id;
         }
         receipts.clear();
         require(

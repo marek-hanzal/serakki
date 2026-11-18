@@ -59,7 +59,7 @@ Self captured(const OutcomeFrame &frame) {
 }
 void require_self(Self self) {
     if (!self.id)
-        throw Failure(FailureTag::context, {{"reason", "missing-self"}},
+        throw Failure(FailureTag::context, {{FailureField::reason, "missing-self"}},
                       "Outcome Self context is missing.");
 }
 bool distance(Reach reach, BoardLocation origin, BoardLocation candidate) noexcept {
@@ -190,7 +190,8 @@ class Selection {
             if (result.owner_is_self)
                 require_self(self_);
             else if (!frame_.interaction_target)
-                throw Failure(FailureTag::context, {{"reason", "missing-interaction-target"}},
+                throw Failure(FailureTag::context,
+                              {{FailureField::reason, "missing-interaction-target"}},
                               "Interaction target context is missing.");
             result.owner = result.owner_is_self ? self_.id : frame_.interaction_target;
             result.room = read(target->room);
@@ -203,9 +204,9 @@ class Selection {
         const auto reference = read(effect.counter);
         if (!reference.found())
             throw Failure(FailureTag::counter,
-                          {{"itemId", self_.id},
-                           {"counterUid", reference.uid},
-                           {"reason", "missing-counter"}},
+                          {{FailureField::item_id, self_.id},
+                           {FailureField::counter_uid, reference.uid},
+                           {FailureField::reason, "missing-counter"}},
                           "Counter is missing from the project catalog.");
         const CounterWrite change{reference, read(effect.delta)};
         if (storage_.packet)
@@ -250,9 +251,10 @@ class Selection {
             }
         }
         if (!item.found() || !recipe.found() || catalog_.recipe_at(recipe.slot).owner != item.slot)
-            throw Failure(FailureTag::order_reference,
-                          {{"itemUid", item.uid}, {"productionUid", recipe.uid}},
-                          "The selected Item has no referenced Production.");
+            throw Failure(
+                FailureTag::order_reference,
+                {{FailureField::item_uid, item.uid}, {FailureField::production_uid, recipe.uid}},
+                "The selected Item has no referenced Production.");
         const auto rank = [&](const OrderCandidate &candidate) {
             const auto origin = storage_.origin;
             const auto x = candidate.origin.x, y = candidate.origin.y;
@@ -320,10 +322,10 @@ class Selection {
                 else if constexpr (std::is_same_v<Effect, TransferEffect>) {
                     const auto reference = read(value.counter);
                     if (!reference.found())
-                        throw Failure(
-                            FailureTag::counter,
-                            {{"counterUid", reference.uid}, {"reason", "missing-counter"}},
-                            "Transferred Counter is missing from the project catalog.");
+                        throw Failure(FailureTag::counter,
+                                      {{FailureField::counter_uid, reference.uid},
+                                       {FailureField::reason, "missing-counter"}},
+                                      "Transferred Counter is missing from the project catalog.");
                     storage_.effects.emplace_back(SelectedTransfer{self_.id, reference});
                 } else if constexpr (std::is_same_v<Effect, ClockEffect>)
                     storage_.effects.emplace_back(SelectedClock{read(value.time)});

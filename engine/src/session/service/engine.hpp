@@ -14,37 +14,41 @@
 #include "wire/service/world_encoding.hpp"
 #include "world/service/world.hpp"
 #include <memory>
-#include <nlohmann/json.hpp>
 #include <optional>
 #include <string_view>
 #include <vector>
 
 namespace serakki {
 class BinaryReplyWriter;
+class WireValue;
 struct AdmittedCheckpoint;
 class Engine {
   public:
-    [[nodiscard]] static std::unique_ptr<Engine> create(const nlohmann::ordered_json &input);
-    void execute(const nlohmann::ordered_json &request);
+    [[nodiscard]] static std::unique_ptr<Engine> create(WireValue input);
+    void execute(WireValue request);
     void append_binary_response(BinaryReplyWriter &output,
                                 std::optional<double> core_ms = {}) const;
     void append_snapshot(BinaryReplyWriter &output) const;
-    void append_query(const nlohmann::ordered_json &request, BinaryReplyWriter &output);
-    [[nodiscard]] nlohmann::ordered_json control(const nlohmann::ordered_json &request);
-    [[nodiscard]] nlohmann::ordered_json diagnostics() const;
-    [[nodiscard]] nlohmann::ordered_json inspect_world() const;
+    void append_query(WireValue request, BinaryReplyWriter &output);
+    void append_control(WireValue request, BinaryReplyWriter &output);
+    void append_diagnostics(BinaryReplyWriter &output) const;
+    void append_world_inspection(BinaryReplyWriter &output) const;
 
   private:
     Engine(std::unique_ptr<Catalog> catalog, Random::Words random, Identity cursor,
            std::uint64_t sequence, bool cheats);
     Engine(std::unique_ptr<Catalog> catalog, AdmittedCheckpoint checkpoint, bool cheats);
-    [[nodiscard]] CommandResult dispatch(std::string_view operation,
-                                         const nlohmann::ordered_json &payload, Random &candidate);
-    [[nodiscard]] CommandResult ui_dispatch(std::string_view operation,
-                                            const nlohmann::ordered_json &payload,
+    [[nodiscard]] CommandResult dispatch(std::string_view operation, WireValue payload,
+                                         Random &candidate);
+    [[nodiscard]] CommandResult ui_dispatch(std::string_view operation, WireValue payload,
                                             Random &candidate);
-    [[nodiscard]] nlohmann::ordered_json session_view(const WorldRead &read) const;
-    [[nodiscard]] nlohmann::ordered_json context(const WorldRead &read) const;
+    [[nodiscard]] PaidJob start_line(const WorldRead &read, ItemHandle owner, CatalogSlot recipe,
+                                     bool require_visible = false);
+    void cancel_job(JobHandle job);
+    void append_session_view(BinaryReplyWriter &output, const WorldRead &read) const;
+    void append_context(BinaryReplyWriter &output, const WorldRead &read) const;
+    void begin_read_reply(BinaryReplyWriter &output) const;
+    [[nodiscard]] TerminalResult retire_item(ItemHandle item);
     void cleanup_interaction(std::uint64_t id);
     void project_receipts(Identity original_current);
     std::unique_ptr<Catalog> catalog_;

@@ -1,5 +1,6 @@
 #include "catalog/service/catalog.hpp"
 #include "game_error/error/failure.hpp"
+#include "support/wire_fixture.hpp"
 #include "world/service/world.hpp"
 #include "world/service/world_inspector.hpp"
 #include "world_admission/service/world_admission.hpp"
@@ -12,6 +13,7 @@
 #include <stdexcept>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
 void require(bool value, const char *message) {
     if (!value)
@@ -53,27 +55,72 @@ AtmosphereTransitionReceipt transition(const WorldRead &read, Identity id) {
         throw std::runtime_error("Import proof lost an active transition");
     return *value.transition;
 }
-nlohmann::ordered_json authored() {
-    return nlohmann::ordered_json::parse(R"({
-      "items":{"1":{"ui":"detail","trigger":"open","groups":[20,20],
-        "counters":[{"uid":10,"initial":5,"min":0,"max":10}],
-        "conditions":[{"uid":50,"root":{"type":"time","min":0,"max":1439}}],
-        "production":{"lines":[
-          {"uid":40,"runtimeMs":100,"input":[],"outcome":{"type":"sequence","outcome":[]}},
-          {"uid":41,"runtimeMs":300,"runWhile":50,"input":[],"outcome":{"type":"sequence","outcome":[]}}]},
-        "interval":[{"uid":30,"intervalMs":1000,"type":"sequence","outcome":[]}]},
-        "2":{"ui":"detail","trigger":"open","production":{"lines":[
-          {"uid":42,"runtimeMs":500,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}}},
-      "spaces":[{"uid":100,"width":4,"height":4,"atmosphereUid":200,"board":[]},
-        {"uid":101,"width":4,"height":4,"atmosphereUid":200,"board":[]},
-        {"uid":102,"width":4,"height":4,"atmosphereUid":200,"board":[]},
-        {"uid":103,"width":4,"height":4,"atmosphereUid":200,"board":[]}],
-      "counters":[{"uid":10}],"groups":[{"uid":20}],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[]}},
-        {"uid":201,"lighting":{"phases":[]}},{"uid":202,"lighting":{"phases":[]}}],
-      "music":{"playlists":{"300":{}},"defaultPlaylistUid":300},
-      "start":{"currentSpaceUid":100,"time":1500,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20, 20})},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 50}, {"root", {{"type", "time"}, {"min", 0}, {"max", 1439}}}}})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 40},
+                     {"runtimeMs", 100},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 41},
+                     {"runtimeMs", 300},
+                     {"runWhile", 50},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
+            {"interval", Fixture::array({{{"uid", 30},
+                                          {"intervalMs", 1000},
+                                          {"type", "sequence"},
+                                          {"outcome", Fixture::array()}}})}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 42},
+                     {"runtimeMs", 500},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
+        {"spaces", Fixture::array({{{"uid", 100},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 101},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 102},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 103},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"groups", Fixture::array({{{"uid", 20}}})},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
+                         {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}},
+                         {{"uid", 202}, {"lighting", {{"phases", Fixture::array()}}}}})},
+        {"music", {{"playlists", {{"300", Fixture::object()}}}, {"defaultPlaylistUid", 300}}},
+        {"start",
+         {{"currentSpaceUid", 100}, {"time", 1500}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 constexpr Identity wide_room = UINT64_C(4294967345);
 WorldImage image() {
@@ -106,7 +153,7 @@ void settle_step(World &world, Identity cutoff) {
 void provisional_atmosphere_source() {
     auto source = authored();
     source["spaces"][0]["atmosphereUid"] = 999;
-    const Catalog catalog(source);
+    const Catalog catalog{FixtureInput(source)};
     WorldImage values;
     values.current = 1;
     values.spaces = {{1, 0, 100, 100}};
@@ -131,10 +178,9 @@ void provisional_atmosphere_source() {
         try {
             world.settle_construction();
         } catch (const Failure &failure) {
-            rejected =
-                failure.tag() == FailureTag::runtime &&
-                failure.data().at("result").at("issues") ==
-                    nlohmann::ordered_json::array({{{"type", "atmosphere:state"}, {"space", 1}}});
+            rejected = failure.tag() == FailureTag::runtime &&
+                       wire_failure(failure).at("result").at("issues") ==
+                           Fixture::array({{{"type", "atmosphere:state"}, {"space", 1}}});
         }
         require(rejected, "Complete settlement did not diagnose the actual invalid source receipt");
         {
@@ -187,7 +233,7 @@ void provisional_atmosphere_source() {
 // The same due cohort exercises sparse exact rekeys and deferred membership.
 // Child rejection must restore both agendas before the parent continues/rolls back.
 void agenda_batch_membership_and_rollback() {
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     constexpr std::array<unsigned, 16> order{0, 2, 1, 3, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14};
     for (const std::size_t population : {4U, 16U}) {
         WorldImage values;
@@ -315,7 +361,7 @@ void agenda_batch_membership_and_rollback() {
 void run_import_tests() {
     agenda_batch_membership_and_rollback();
     provisional_atmosphere_source();
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     const auto admitted = WorldAdmission::world(image(), catalog);
     IdentityIssuer issuer(wide_room);
     World world(admitted, issuer);

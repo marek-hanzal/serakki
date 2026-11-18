@@ -1,4 +1,5 @@
 #include "simulation/service/simulation.hpp"
+#include "support/wire_fixture.hpp"
 
 #include "condition/service/conditions.hpp"
 #include "game_error/error/failure.hpp"
@@ -13,32 +14,58 @@
 #include <string_view>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 void require(bool condition, const char *message) {
     if (!condition)
         throw std::runtime_error(message);
 }
-Json authored() {
-    return Json::parse(R"({
-      "items":{
-        "1":{"ui":"detail","trigger":"open","conditions":[],
-          "counters":[{"uid":10,"initial":0,"min":0,"max":1000}],"interval":[]},
-        "2":{"ui":"detail","trigger":"open","conditions":[],"interval":[]},
-        "3":{"ui":"detail","trigger":"open","conditions":[],
-          "counters":[{"uid":10,"initial":0,"min":0,"max":1000}],"interval":[]}},
-      "spaces":[
-        {"uid":100,"width":6,"height":6,"mask":[],"atmosphereUid":200,"board":[]},
-        {"uid":101,"width":2,"height":2,"mask":[],"atmosphereUid":200,"board":[]}],
-      "counters":[{"uid":10}],"groups":[],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[]}},{"uid":201,"lighting":{"phases":[]}}],
-      "start":{"time":0,"currentSpaceUid":100,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"conditions", Fixture::array()},
+            {"counters",
+             Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 1000}}})},
+            {"interval", Fixture::array()}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"conditions", Fixture::array()},
+            {"interval", Fixture::array()}}},
+          {"3",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"conditions", Fixture::array()},
+            {"counters",
+             Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 1000}}})},
+            {"interval", Fixture::array()}}}}},
+        {"spaces", Fixture::array({{{"uid", 100},
+                                    {"width", 6},
+                                    {"height", 6},
+                                    {"mask", Fixture::array()},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 101},
+                                    {"width", 2},
+                                    {"height", 2},
+                                    {"mask", Fixture::array()},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"groups", Fixture::array()},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
+                         {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}}})},
+        {"start",
+         {{"time", 0}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 
 struct Session {
-    explicit Session(const Json &source)
-        : catalog(source), conditions(catalog), planner(catalog, conditions),
+    explicit Session(const Fixture &source)
+        : catalog(FixtureInput(source)), conditions(catalog), planner(catalog, conditions),
           production(catalog, conditions), movement(catalog, conditions, planner),
           executor(catalog, planner, production, movement),
           simulation(catalog, conditions, planner, executor), world(catalog, issuer),
@@ -80,13 +107,13 @@ struct Session {
             throw std::runtime_error("Simulation proof lost an expected Counter.");
         return value->number();
     }
-    Json state() const {
+    Fixture state() const {
         WireBytes bytes;
         BinaryReplyWriter writer(bytes);
         writer.begin_value();
         WorldEncoding encoding;
         encoding.state(writer, world.read());
-        return BinaryReplyWriter::read(bytes.view());
+        return read_fixture(bytes.view());
     }
     Catalog catalog;
     Conditions conditions;
@@ -106,11 +133,22 @@ struct Session {
 void held_work_and_period_remainder() {
     for (const std::uint32_t copies : {1U, 4U}) {
         auto source = authored();
-        source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":101,
-          "type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}])");
-        source["items"]["1"]["production"] = Json::parse(R"({"lines":[{"uid":40,"runtimeMs":100,
-          "input":[],"outcome":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":10}]}}]})");
-        source["spaces"][0]["board"] = Json::array();
+        source["items"]["1"]["interval"] = Fixture::array(
+            {{{"uid", 30},
+              {"intervalMs", 101},
+              {"type", "sequence"},
+              {"outcome",
+               Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}});
+        source["items"]["1"]["production"] = Fixture{
+            {"lines", Fixture::array({{{"uid", 40},
+                                       {"runtimeMs", 100},
+                                       {"input", Fixture::array()},
+                                       {"outcome",
+                                        {{"type", "sequence"},
+                                         {"outcome", Fixture::array({{{"type", "counter"},
+                                                                      {"counterUid", 10},
+                                                                      {"delta", 10}}})}}}}})}};
+        source["spaces"][0]["board"] = Fixture::array();
         for (std::uint32_t index = 0; index < copies; ++index)
             source["spaces"][0]["board"].push_back({{"itemUid", 1}, {"x", index}, {"y", 0}});
         Session session(source);
@@ -171,26 +209,59 @@ void held_work_and_period_remainder() {
     }
 }
 
-Json barrier_source() {
+Fixture barrier_source() {
     auto source = authored();
-    source["items"]["1"]["production"] = Json::parse(R"({"lines":[{"uid":40,"runtimeMs":100,
-      "input":[],"outcome":{"type":"sequence","outcome":[{"type":"remove"}]}}]})");
+    source["items"]["1"]["production"] = Fixture{
+        {"lines", Fixture::array({{{"uid", 40},
+                                   {"runtimeMs", 100},
+                                   {"input", Fixture::array()},
+                                   {"outcome",
+                                    {{"type", "sequence"},
+                                     {"outcome", Fixture::array({{{"type", "remove"}}})}}}}})}};
     source["items"]["2"]["counters"] =
-        Json::parse(R"([{"uid":10,"initial":0,"min":0,"max":1000}])");
-    source["items"]["2"]["conditions"] = Json::parse(R"([{"uid":50,"root":{"type":"range","min":1,
-      "query":{"selector":{"type":"item","itemUid":1},"distance":"any"}}}])");
-    source["items"]["2"]["production"] = Json::parse(R"({"lines":[{"uid":41,"runtimeMs":100,
-      "runWhile":50,"input":[],"outcome":{"type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}}]})");
-    source["items"]["3"]["production"] = Json::parse(R"({"lines":[
-      {"uid":42,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","available":999,
-        "outcome":[{"type":"order","productionUid":43,"target":{"type":"self"}},
-          {"type":"space","space":{"type":"space","spaceUid":101}},
-          {"type":"atmosphere","atmosphereUid":201,"duration":1},{"type":"time","time":720}]}},
-      {"uid":43,"runtimeMs":0,"input":[],"outcome":{"type":"sequence",
-        "outcome":[{"type":"counter","counterUid":10,"delta":1}]}}]})");
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
-                                                {{"itemUid", 2}, {"x", 1}, {"y", 0}},
-                                                {{"itemUid", 3}, {"x", 2}, {"y", 0}}});
+        Fixture::array({{{"uid", 10}, {"initial", 0}, {"min", 0}, {"max", 1000}}});
+    source["items"]["2"]["conditions"] = Fixture::array(
+        {{{"uid", 50},
+          {"root",
+           {{"type", "range"},
+            {"min", 1},
+            {"query", {{"selector", {{"type", "item"}, {"itemUid", 1}}}, {"distance", "any"}}}}}}});
+    source["items"]["2"]["production"] = Fixture{
+        {"lines",
+         Fixture::array(
+             {{{"uid", 41},
+               {"runtimeMs", 100},
+               {"runWhile", 50},
+               {"input", Fixture::array()},
+               {"outcome",
+                {{"type", "sequence"},
+                 {"outcome",
+                  Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}};
+    source["items"]["3"]["production"] = Fixture{
+        {"lines",
+         Fixture::array(
+             {{{"uid", 42},
+               {"runtimeMs", 0},
+               {"input", Fixture::array()},
+               {"outcome",
+                {{"type", "sequence"},
+                 {"available", 999},
+                 {"outcome",
+                  Fixture::array(
+                      {{{"type", "order"}, {"productionUid", 43}, {"target", {{"type", "self"}}}},
+                       {{"type", "space"}, {"space", {{"type", "space"}, {"spaceUid", 101}}}},
+                       {{"type", "atmosphere"}, {"atmosphereUid", 201}, {"duration", 1}},
+                       {{"type", "time"}, {"time", 720}}})}}}},
+              {{"uid", 43},
+               {"runtimeMs", 0},
+               {"input", Fixture::array()},
+               {"outcome",
+                {{"type", "sequence"},
+                 {"outcome",
+                  Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}};
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
+                                                   {{"itemUid", 2}, {"x", 1}, {"y", 0}},
+                                                   {{"itemUid", 3}, {"x", 2}, {"y", 0}}});
     return source;
 }
 void start_barrier_jobs(Session &session) {
@@ -269,18 +340,31 @@ void job_barrier_birth_environment_and_history() {
             "A ready conditional Job retried after its next-step RunWhile became false.");
 }
 
-Json frontier_source(bool material_first) {
+Fixture frontier_source(bool material_first) {
     auto source = authored();
-    source["items"]["1"]["production"] = Json::parse(R"({"lines":[{"uid":40,"runtimeMs":0,
-      "input":[{"type":"materials","quantity":1,"query":{"selector":{"type":"item","itemUid":2},"distance":"any"}}],
-      "outcome":{"type":"sequence","outcome":[]}}]})");
-    source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":100,"type":"sequence",
-      "outcome":[{"type":"order","productionUid":40,"target":{"type":"self"}}]}])");
-    source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":1000,
-      "type":"sequence","outcome":[]}])");
+    source["items"]["1"]["production"] = Fixture{
+        {"lines",
+         Fixture::array(
+             {{{"uid", 40},
+               {"runtimeMs", 0},
+               {"input", Fixture::array({{{"type", "materials"},
+                                          {"quantity", 1},
+                                          {"query",
+                                           {{"selector", {{"type", "item"}, {"itemUid", 2}}},
+                                            {"distance", "any"}}}}})},
+               {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}};
+    source["items"]["1"]["interval"] = Fixture::array(
+        {{{"uid", 30},
+          {"intervalMs", 100},
+          {"type", "sequence"},
+          {"outcome",
+           Fixture::array(
+               {{{"type", "order"}, {"productionUid", 40}, {"target", {{"type", "self"}}}}})}}});
+    source["items"]["2"]["interval"] = Fixture::array(
+        {{{"uid", 31}, {"intervalMs", 1000}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
     source["spaces"][0]["board"] =
-        Json::array({{{"itemUid", material_first ? 2 : 1}, {"x", 0}, {"y", 0}},
-                     {{"itemUid", material_first ? 1 : 2}, {"x", 1}, {"y", 0}}});
+        Fixture::array({{{"itemUid", material_first ? 2 : 1}, {"x", 0}, {"y", 0}},
+                        {{"itemUid", material_first ? 1 : 2}, {"x", 1}, {"y", 0}}});
     return source;
 }
 void frontier_terminal_capture_and_slot_reuse() {
@@ -308,8 +392,11 @@ void frontier_terminal_capture_and_slot_reuse() {
          {"itemUid", 3},
          {"quantity", {{"min", 1}, {"max", 1}}}});
     source["items"]["2"]["interval"][0]["intervalMs"] = 100;
-    source["items"]["3"]["interval"] = Json::parse(R"([{"uid":32,"intervalMs":100,
-      "type":"sequence","outcome":[{"type":"counter","counterUid":10,"delta":1}]}])");
+    source["items"]["3"]["interval"] = Fixture::array(
+        {{{"uid", 32},
+          {"intervalMs", 100},
+          {"type", "sequence"},
+          {"outcome", Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}});
     Session reused_before_turn(source);
     const auto retired = reused_before_turn.item(2);
     const auto retired_id = reused_before_turn.world.read().item_id(retired);
@@ -327,38 +414,56 @@ void frontier_terminal_capture_and_slot_reuse() {
             "A reused-slot newborn lost its own next-step timer agenda entry.");
 }
 
-Json blocked_source(bool missing_condition) {
+Fixture blocked_source(bool missing_condition) {
     auto source = authored();
     source["spaces"][0]["width"] = 2;
     source["spaces"][0]["height"] = 2;
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
-                                                {{"itemUid", 2}, {"x", 1}, {"y", 0}},
-                                                {{"itemUid", 3}, {"x", 0}, {"y", 1}},
-                                                {{"itemUid", 3}, {"x", 1}, {"y", 1}}});
-    source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":100,"type":"sequence",
-      "outcome":[{"type":"counter","counterUid":10,"delta":1},
-        {"type":"item","subject":"item","itemUid":3,"quantity":{"min":1,"max":2}}]}])");
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
+                                                   {{"itemUid", 2}, {"x", 1}, {"y", 0}},
+                                                   {{"itemUid", 3}, {"x", 0}, {"y", 1}},
+                                                   {{"itemUid", 3}, {"x", 1}, {"y", 1}}});
+    source["items"]["1"]["interval"] = Fixture::array(
+        {{{"uid", 30},
+          {"intervalMs", 100},
+          {"type", "sequence"},
+          {"outcome", Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                                      {{"type", "item"},
+                                       {"subject", "item"},
+                                       {"itemUid", 3},
+                                       {"quantity", {{"min", 1}, {"max", 2}}}}})}}});
     // Empty peers keep the failed-attempt trace inside a dense timer agenda.
-    source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":100,
-      "type":"sequence","outcome":[]}])");
-    source["items"]["3"]["interval"] = Json::parse(R"([{"uid":32,"intervalMs":100,
-      "type":"sequence","outcome":[]}])");
+    source["items"]["2"]["interval"] = Fixture::array(
+        {{{"uid", 31}, {"intervalMs", 100}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
+    source["items"]["3"]["interval"] = Fixture::array(
+        {{{"uid", 32}, {"intervalMs", 100}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
     if (missing_condition)
-        source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":200,
-          "available":999,"type":"sequence","outcome":[]}])");
+        source["items"]["2"]["interval"] = Fixture::array({{{"uid", 31},
+                                                            {"intervalMs", 200},
+                                                            {"available", 999},
+                                                            {"type", "sequence"},
+                                                            {"outcome", Fixture::array()}}});
     return source;
 }
 
-Json period_birth_source(bool consumed) {
+Fixture period_birth_source(bool consumed) {
     auto source = consumed ? frontier_source(false) : blocked_source(false);
     source["items"]["1"]["interval"][0]["intervalMs"] = consumed ? 200 : 100;
-    source["items"]["2"]["interval"] = Json::parse(R"([{"uid":31,"intervalMs":50,
-      "type":"sequence","outcome":[]}])");
-    source["items"]["3"]["production"] = Json::parse(R"({"lines":[{"uid":60,"runtimeMs":0,
-      "input":[],"outcome":{"type":"sequence","outcome":[{"type":"item","subject":"item",
-        "itemUid":2,"quantity":{"min":1,"max":1}}]}}]})");
+    source["items"]["2"]["interval"] = Fixture::array(
+        {{{"uid", 31}, {"intervalMs", 50}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
+    source["items"]["3"]["production"] = Fixture{
+        {"lines",
+         Fixture::array(
+             {{{"uid", 60},
+               {"runtimeMs", 0},
+               {"input", Fixture::array()},
+               {"outcome",
+                {{"type", "sequence"},
+                 {"outcome", Fixture::array({{{"type", "item"},
+                                              {"subject", "item"},
+                                              {"itemUid", 2},
+                                              {"quantity", {{"min", 1}, {"max", 1}}}}})}}}}})}};
     if (consumed) {
-        source["spaces"][0]["board"] = Json::array(
+        source["spaces"][0]["board"] = Fixture::array(
             {{{"itemUid", 1}, {"x", 0}, {"y", 0}}, {{"itemUid", 3}, {"x", 1}, {"y", 0}}});
     } else {
         source["spaces"][0]["width"] = 3;
@@ -469,8 +574,8 @@ void blocked_entropy_and_failed_replay() {
     try {
         failed.advance(2);
     } catch (const Failure &failure) {
-        rejected =
-            failure.tag() == FailureTag::condition && failure.data().at("conditionUid") == 999;
+        rejected = failure.tag() == FailureTag::condition &&
+                   wire_failure(failure).at("conditionUid") == 999;
     }
     require(rejected && failed.state() == before && failed.random.words() == before_words &&
                 failed.issuer.cursor() == before_cursor + 2 && failed.receipts.size() == 0,

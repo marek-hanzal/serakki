@@ -6,12 +6,12 @@
 #include <array>
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <cstdint>
-#include <nlohmann/json.hpp>
 #include <optional>
 #include <span>
 #include <vector>
 
 namespace serakki {
+class WireValue;
 struct CatalogInitialCounter {
     CatalogReference counter;
     CounterReceipt receipt;
@@ -109,11 +109,11 @@ struct CatalogStartup {
     std::vector<CatalogReference> initial_spaces;
 };
 
-// Immutable authored definitions plus flat typed executable pools. No retained
-// JSON tree, runtime observation, handler registry or original-engine owner.
+// Immutable authored definitions and typed executable pools outlive the borrowed
+// message used during construction.
 class Catalog {
   public:
-    explicit Catalog(const nlohmann::ordered_json &source);
+    explicit Catalog(WireValue source);
     Catalog(const Catalog &) = delete;
     Catalog &operator=(const Catalog &) = delete;
     [[nodiscard]] std::span<const CatalogItem> items() const noexcept { return items_; }

@@ -342,7 +342,7 @@ const manifestBytes = await readFile(manifestPath);
 const receiptBytes = await readFile(receiptPath);
 const manifest = JSON.parse(manifestBytes), receipt = JSON.parse(receiptBytes);
 assert.equal(receipt.buildInputSha256, manifest.sha256, "Native image and source manifest differ");
-const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|native-addon\/|vendor\/|dependencies\.json$|build-(?:macos|windows)\.sh$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
+const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|native-addon\/|dependencies\.json$|build-(?:macos|windows)\.sh$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
 assert(sourceFiles.some(file => file.path === "engine/native-addon/addon.cpp"), "C++ source manifest is incomplete");
 const sourceHash = createHash("sha256");
 for (const file of sourceFiles.sort((a, b) => a.path.localeCompare(b.path))) {
@@ -898,7 +898,7 @@ engine-lint() {
 		if [[ "$source" == *.cpp ]]; then
 			run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --header-filter="$root/engine/src/.*" --quiet "$root/$source" -- \
 				-std=c++23 -arch arm64 -mmacosx-version-min=14.0 -ffp-contract=off -isysroot "$sdk" -nostdinc++ -isystem "$sdk/usr/include/c++/v1" \
-				-I "$root/engine/src" -isystem "$root/engine/vendor" -isystem "$node_root/include/node" \
+				-I "$root/engine/src" -isystem "$node_root/include/node" \
 				-isystem "$(engine_boost_directory)/include" || result=1
 		fi
 	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)

@@ -1,10 +1,12 @@
 #include "world/service/world.hpp"
 #include "catalog/service/catalog.hpp"
 #include "game_error/error/failure.hpp"
+#include "support/wire_fixture.hpp"
 #include "world/service/world_inspector.hpp"
 #include <stdexcept>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
 void require(bool condition, const char *message) {
     if (!condition)
@@ -22,24 +24,49 @@ CounterReceipt observed_counter(const WorldRead &read, ItemHandle item, CatalogS
         throw std::runtime_error("World proof lost an expected Counter member");
     return *value;
 }
-nlohmann::ordered_json config() {
-    return nlohmann::ordered_json::parse(R"({
-      "items":{
-        "1":{"uid":1,"ui":"detail","trigger":"open","groups":[20,20,21],"counters":[
-          {"uid":10,"initial":5,"min":0,"max":10}],"conditions":[],"interval":[],"interactions":[]},
-        "2":{"uid":2,"ui":"detail","trigger":"open","groups":[20],"conditions":[],"interval":[],"interactions":[]}},
-      "spaces":[
-        {"uid":100,"width":64,"height":64,"mask":[{"x":1,"y":1}],"atmosphereUid":200,"board":[]},
-        {"uid":101,"width":5,"height":5,"mask":[],"atmosphereUid":200,"board":[]}],
-      "counters":[{"uid":10}],"groups":[{"uid":20},{"uid":21}],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[]}}],
-      "start":{"time":900,"currentSpaceUid":100,"initialSpaceUids":[100]}
-    })");
+Fixture config() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"uid", 1},
+            {"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20, 20, 21})},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"conditions", Fixture::array()},
+            {"interval", Fixture::array()},
+            {"interactions", Fixture::array()}}},
+          {"2",
+           {{"uid", 2},
+            {"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20})},
+            {"conditions", Fixture::array()},
+            {"interval", Fixture::array()},
+            {"interactions", Fixture::array()}}}}},
+        {"spaces", Fixture::array({{{"uid", 100},
+                                    {"width", 64},
+                                    {"height", 64},
+                                    {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 101},
+                                    {"width", 5},
+                                    {"height", 5},
+                                    {"mask", Fixture::array()},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}})},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}}})},
+        {"start",
+         {{"time", 900}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 } // namespace
 
 void run_world_tests() {
-    const Catalog catalog(config());
+    const Catalog catalog{FixtureInput(config())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Identity home = 0, inventory = 0, nested = 0;

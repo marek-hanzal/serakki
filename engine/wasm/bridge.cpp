@@ -2,6 +2,7 @@
 #include "session/service/engine.hpp"
 #include "wire/service/binary_reply.hpp"
 #include "wire/service/wire_bytes.hpp"
+#include "wire/service/wire_input.hpp"
 
 #include <array>
 #include <bit>
@@ -15,6 +16,7 @@
 
 namespace {
 using serakki::FailureWireCode;
+using serakki::WireInput;
 
 // One WebAssembly.Instance owns one engine and its reusable byte capacity. No
 // exported pointer is an engine handle or an independently issued identity.
@@ -63,7 +65,8 @@ template <typename Operation> std::uint32_t protect(Operation operation) noexcep
     } catch (const serakki::Failure &failure) {
         try {
             session.bytes.clear();
-            session.writer.value_message(failure.wire());
+            session.writer.begin_value();
+            session.writer.failure(failure);
             session.bytes.complete();
         } catch (const std::bad_alloc &) {
             session.error(FailureWireCode::native_resource_failure);
@@ -107,8 +110,8 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
     return protect([&] {
         if (session.closed || session.engine)
             throw serakki::Failure(serakki::FailureCode::message, "WASM instance already used.");
-        session.engine =
-            serakki::Engine::create(serakki::BinaryReplyWriter::read(session.take(length)));
+        const WireInput input(session.take(length));
+        session.engine = serakki::Engine::create(input.root());
     });
 }
 
@@ -120,10 +123,10 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         auto &engine = *session.engine;
         switch (operation) {
         case 1: {
-            const auto request = serakki::BinaryReplyWriter::read(input);
-            const auto flag = request.is_object() ? request.find("measure") : request.end();
-            const bool measure = request.is_object() && flag != request.end() &&
-                                 flag->is_boolean() && flag->get<bool>();
+            const WireInput decoded(input);
+            const auto request = decoded.root();
+            const auto flag = request.find("measure");
+            const bool measure = flag && flag->is_boolean() && flag->boolean();
             std::optional<double> core_ms;
             if (measure) {
                 const auto started = std::chrono::steady_clock::now();
@@ -136,12 +139,16 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
             engine.append_binary_response(session.writer, core_ms);
             break;
         }
-        case 2:
-            engine.append_query(serakki::BinaryReplyWriter::read(input), session.writer);
+        case 2: {
+            const WireInput request(input);
+            engine.append_query(request.root(), session.writer);
             break;
-        case 3:
-            session.writer.value_message(engine.control(serakki::BinaryReplyWriter::read(input)));
+        }
+        case 3: {
+            const WireInput request(input);
+            engine.append_control(request.root(), session.writer);
             break;
+        }
         case 4:
         case 5:
         case 6:
@@ -149,15 +156,10 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
                 throw serakki::Failure(serakki::FailureCode::message, "WASM read has no input.");
             if (operation == 4)
                 engine.append_snapshot(session.writer);
-            else if (operation == 5) {
-                auto result = engine.diagnostics();
-                const auto last = session.bytes.last_completed();
-                result["output"] = {{"lastCompletedBytes", last.bytes},
-                                    {"lastCompletedCapacity", last.capacity},
-                                    {"lastCompletedGrowths", last.growths}};
-                session.writer.value_message(result);
-            } else
-                session.writer.value_message(engine.inspect_world());
+            else if (operation == 5)
+                engine.append_diagnostics(session.writer);
+            else
+                engine.append_world_inspection(session.writer);
             break;
         default:
             throw serakki::Failure(serakki::FailureCode::operation, "Unknown WASM operation.");
@@ -179,7 +181,6 @@ std::uint32_t serakki_close() noexcept {
         session.input.reset();
         session.capacity = 0;
         session.length = 0;
-        session.writer.release();
         session.bytes.release();
     });
 }

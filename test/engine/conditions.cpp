@@ -1,82 +1,194 @@
 #include "condition/service/conditions.hpp"
 #include "game_error/error/failure.hpp"
+#include "support/wire_fixture.hpp"
 
 #include <stdexcept>
 #include <tuple>
 #include <utility>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
-Json authored() {
-    return Json::parse(R"({
-      "items":{"1":{"ui":"detail","trigger":"open","groups":[20],
-        "counters":[{"uid":10,"initial":5,"min":0,"max":10}],
-        "conditions":[
-          {"uid":30,"root":{"type":"counter","counterUid":10,"max":5}},
-          {"uid":31,"root":{"type":"counter","counterUid":10,"min":7}},
-          {"uid":32,"root":{"type":"group","uid":33,"operator":"and","children":[
-            {"type":"counter","counterUid":10,"max":5},
-            {"type":"range","query":{"selector":{"type":"any"},"distance":"any"},"max":0},
-            {"type":"in-space","spaceUid":101},
-            {"type":"atmosphere-phase","atmosphereUid":200,"phaseUid":202,"space":{"type":"origin"}}]}},
-          {"uid":40,"root":{"type":"group","uid":41,"operator":"or","children":[
-            {"type":"time","min":0,"max":1439},
-            {"type":"counter","counterUid":10,"not":true},
-            {"type":"counter","counterUid":11,"hasHint":true}]}},
-          {"uid":50,"root":{"type":"counter","counterUid":999}},
-          {"uid":51,"root":{"type":"group","uid":52,"operator":"or","children":[
-            {"type":"time","min":0,"max":1439},
-            {"type":"range","query":{"selector":{"type":"group","groupUid":999},"distance":"any"}}]}},
-          {"uid":60,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"item","itemUid":1}},
-            {"dx":1,"dy":0,"expect":"empty"}]}},
-          {"uid":61,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"any"}},
-            {"dx":1,"dy":0,"expect":"empty"}]}},
-          {"uid":70,"root":{"type":"group","uid":71,"operator":"and","children":[
-            {"type":"counter","counterUid":10,"min":9},
-            {"type":"counter","counterUid":10,"min":8,"hasHint":true}]}},
-          {"uid":80,"root":{"type":"range","query":{"selector":{"type":"group","groupUid":20},"distance":"far"},"min":1,"max":1}},
-          {"uid":90,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"any"}},
-            {"dx":1,"dy":0,"expect":{"type":"any"}},
-            {"dx":-1,"dy":0,"expect":"empty"},{"dx":0,"dy":-1,"expect":"empty"}]}},
-          {"uid":91,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"any"}},
-            {"dx":-1,"dy":0,"expect":{"type":"any"}},
-            {"dx":1,"dy":0,"expect":"empty"},{"dx":0,"dy":1,"expect":"empty"}]}},
-          {"uid":92,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"group","groupUid":20}},
-            {"dx":1,"dy":0,"expect":{"type":"item","itemUid":1}},
-            {"dx":-1,"dy":0,"expect":"empty"},{"dx":0,"dy":-1,"expect":"empty"}]}},
-          {"uid":93,"root":{"type":"pattern","cells":[
-            {"dx":0,"dy":0,"expect":{"type":"group","groupUid":20}},
-            {"dx":-1,"dy":0,"expect":{"type":"item","itemUid":1}},
-            {"dx":1,"dy":0,"expect":"empty"},{"dx":0,"dy":1,"expect":"empty"}]}},
-          {"uid":94,"root":{"type":"pattern","cells":[
-            {"dx":1,"dy":0,"expect":"empty"},{"dx":1,"dy":0,"expect":{"type":"any"}}]}},
-          {"uid":95,"root":{"type":"pattern","cells":[
-            {"dx":1,"dy":0,"expect":{"type":"any"}},{"dx":1,"dy":0,"expect":"empty"}]}},
-          {"uid":96,"root":{"type":"pattern","cells":[
-            {"dx":1,"dy":0,"expect":{"type":"item","itemUid":2}},
-            {"dx":1,"dy":0,"expect":{"type":"group","groupUid":20}}]}},
-          {"uid":97,"root":{"type":"pattern","cells":[
-            {"dx":1,"dy":0,"expect":{"type":"group","groupUid":20}},
-            {"dx":1,"dy":0,"expect":{"type":"item","itemUid":2}}]}}
-        ]},"2":{"ui":"detail","trigger":"open"}},
-      "spaces":[
-        {"uid":100,"width":4,"height":4,"mask":[{"x":1,"y":1}],"board":[],"atmosphereUid":200},
-        {"uid":101,"width":3,"height":3,"board":[],"atmosphereUid":200},
-        {"uid":102,"width":64,"height":64,"board":[],"atmosphereUid":200}],
-      "counters":[{"uid":10},{"uid":11}],"groups":[{"uid":20}],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[{"uid":201,"time":0},{"uid":202,"time":800}]}}],
-      "start":{"currentSpaceUid":100,"time":900,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20})},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 30}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 5}}}},
+                  {{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 7}}}},
+                  {{"uid", 32},
+                   {"root",
+                    {{"type", "group"},
+                     {"uid", 33},
+                     {"operator", "and"},
+                     {"children",
+                      Fixture::array(
+                          {{{"type", "counter"}, {"counterUid", 10}, {"max", 5}},
+                           {{"type", "range"},
+                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "any"}}},
+                            {"max", 0}},
+                           {{"type", "in-space"}, {"spaceUid", 101}},
+                           {{"type", "atmosphere-phase"},
+                            {"atmosphereUid", 200},
+                            {"phaseUid", 202},
+                            {"space", {{"type", "origin"}}}}})}}}},
+                  {{"uid", 40},
+                   {"root",
+                    {{"type", "group"},
+                     {"uid", 41},
+                     {"operator", "or"},
+                     {"children",
+                      Fixture::array(
+                          {{{"type", "time"}, {"min", 0}, {"max", 1439}},
+                           {{"type", "counter"}, {"counterUid", 10}, {"not", true}},
+                           {{"type", "counter"}, {"counterUid", 11}, {"hasHint", true}}})}}}},
+                  {{"uid", 50}, {"root", {{"type", "counter"}, {"counterUid", 999}}}},
+                  {{"uid", 51},
+                   {"root",
+                    {{"type", "group"},
+                     {"uid", 52},
+                     {"operator", "or"},
+                     {"children",
+                      Fixture::array({{{"type", "time"}, {"min", 0}, {"max", 1439}},
+                                      {{"type", "range"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 999}}},
+                                         {"distance", "any"}}}}})}}}},
+                  {{"uid", 60},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array(
+                          {{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 1}}}},
+                           {{"dx", 1}, {"dy", 0}, {"expect", "empty"}}})}}}},
+                  {{"uid", 61},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", 1}, {"dy", 0}, {"expect", "empty"}}})}}}},
+                  {{"uid", 70},
+                   {"root",
+                    {{"type", "group"},
+                     {"uid", 71},
+                     {"operator", "and"},
+                     {"children",
+                      Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 9}},
+                                      {{"type", "counter"},
+                                       {"counterUid", 10},
+                                       {"min", 8},
+                                       {"hasHint", true}}})}}}},
+                  {{"uid", 80},
+                   {"root",
+                    {{"type", "range"},
+                     {"query",
+                      {{"selector", {{"type", "group"}, {"groupUid", 20}}}, {"distance", "far"}}},
+                     {"min", 1},
+                     {"max", 1}}}},
+                  {{"uid", 90},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", 1}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", -1}, {"dy", 0}, {"expect", "empty"}},
+                                      {{"dx", 0}, {"dy", -1}, {"expect", "empty"}}})}}}},
+                  {{"uid", 91},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", -1}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", 1}, {"dy", 0}, {"expect", "empty"}},
+                                      {{"dx", 0}, {"dy", 1}, {"expect", "empty"}}})}}}},
+                  {{"uid", 92},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array(
+                          {{{"dx", 0},
+                            {"dy", 0},
+                            {"expect", {{"type", "group"}, {"groupUid", 20}}}},
+                           {{"dx", 1}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 1}}}},
+                           {{"dx", -1}, {"dy", 0}, {"expect", "empty"}},
+                           {{"dx", 0}, {"dy", -1}, {"expect", "empty"}}})}}}},
+                  {{"uid", 93},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array(
+                          {{{"dx", 0},
+                            {"dy", 0},
+                            {"expect", {{"type", "group"}, {"groupUid", 20}}}},
+                           {{"dx", -1}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 1}}}},
+                           {{"dx", 1}, {"dy", 0}, {"expect", "empty"}},
+                           {{"dx", 0}, {"dy", 1}, {"expect", "empty"}}})}}}},
+                  {{"uid", 94},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 1}, {"dy", 0}, {"expect", "empty"}},
+                                      {{"dx", 1}, {"dy", 0}, {"expect", {{"type", "any"}}}}})}}}},
+                  {{"uid", 95},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 1}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                                      {{"dx", 1}, {"dy", 0}, {"expect", "empty"}}})}}}},
+                  {{"uid", 96},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array(
+                          {{{"dx", 1}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 2}}}},
+                           {{"dx", 1},
+                            {"dy", 0},
+                            {"expect", {{"type", "group"}, {"groupUid", 20}}}}})}}}},
+                  {{"uid", 97},
+                   {"root",
+                    {{"type", "pattern"},
+                     {"cells",
+                      Fixture::array({{{"dx", 1},
+                                       {"dy", 0},
+                                       {"expect", {{"type", "group"}, {"groupUid", 20}}}},
+                                      {{"dx", 1},
+                                       {"dy", 0},
+                                       {"expect", {{"type", "item"}, {"itemUid", 2}}}}})}}}}})}}},
+          {"2", {{"ui", "detail"}, {"trigger", "open"}}}}},
+        {"spaces", Fixture::array({{{"uid", 100},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                                    {"board", Fixture::array()},
+                                    {"atmosphereUid", 200}},
+                                   {{"uid", 101},
+                                    {"width", 3},
+                                    {"height", 3},
+                                    {"board", Fixture::array()},
+                                    {"atmosphereUid", 200}},
+                                   {{"uid", 102},
+                                    {"width", 64},
+                                    {"height", 64},
+                                    {"board", Fixture::array()},
+                                    {"atmosphereUid", 200}}})},
+        {"counters", Fixture::array({{{"uid", 10}}, {{"uid", 11}}})},
+        {"groups", Fixture::array({{{"uid", 20}}})},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200},
+                          {"lighting",
+                           {{"phases", Fixture::array({{{"uid", 201}, {"time", 0}},
+                                                       {{"uid", 202}, {"time", 800}}})}}}}})},
+        {"start",
+         {{"currentSpaceUid", 100}, {"time", 900}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 
 // These are the retired Condition reader's product risks. Exercise the actual
@@ -84,47 +196,121 @@ Json authored() {
 void ordered_boolean_and_admission() {
     auto definitions = authored();
     definitions["start"]["time"] = 360.25;
-    definitions["items"]["1"]["conditions"] = Json::parse(R"([
-      {"uid":300,"root":{"type":"group","uid":301,"operator":"and","children":[
-        {"type":"time","min":600,"max":900,"not":true,"hasHint":true},
-        {"type":"time","min":0,"max":360.25,"hasHint":true}]}},
-      {"uid":302,"root":{"type":"group","uid":303,"operator":"and","children":[
-        {"type":"time","min":0,"max":360.25,"hasHint":true},
-        {"type":"time","min":0,"max":360.25,"not":true,"hasHint":true}]}},
-      {"uid":304,"root":{"type":"group","uid":305,"operator":"or","not":true,"children":[
-        {"type":"time","min":0,"max":360.25},
-        {"type":"time","min":600,"max":900,"hasHint":true}]}},
-      {"uid":306,"root":{"type":"group","uid":307,"operator":"and","children":[
-        {"type":"time","min":360.25,"max":360.25,"not":true},
-        {"type":"group","uid":308,"operator":"or","not":true,"children":[
-          {"type":"time","min":360.25,"max":360.25},
-          {"type":"group","uid":309,"operator":"and","children":[
-            {"type":"time","min":360.25,"max":360.25,"hasHint":true},
-            {"type":"time","min":360.25,"max":360.25,"hasHint":true}]}]}]}},
-      {"uid":310,"root":{"type":"time","min":1320,"max":360.25}},
-      {"uid":311,"root":{"type":"time","min":360.25,"max":360.25}},
-      {"uid":312,"root":{"type":"group","uid":313,"operator":"or","children":[
-        {"type":"time","min":0,"max":1439},
-        {"type":"counter","counterUid":10,"min":0}]}},
-      {"uid":314,"root":{"type":"group","uid":315,"operator":"and","not":true,"children":[
-        {"type":"counter","counterUid":10,"min":0}]}},
-      {"uid":316,"root":{"type":"has-counter","counterUid":10,"not":true}},
-      {"uid":317,"root":{"type":"group","uid":318,"operator":"or","children":[
-        {"type":"has-counter","counterUid":10,"not":true},
-        {"type":"counter","counterUid":10,"min":0}]}},
-      {"uid":319,"root":{"type":"group","uid":320,"operator":"or","children":[
-        {"type":"counter","counterUid":10,"min":1},
-        {"type":"counter","counterUid":11,"min":1,"hasHint":true},
-        {"type":"counter","counterUid":10,"min":1,"hasHint":true}]}},
-      {"uid":321,"root":{"type":"group","uid":322,"operator":"or","children":[
-        {"type":"time","min":0,"max":1439},
-        {"type":"in-space","spaceUid":100}]}},
-      {"uid":323,"root":{"type":"group","uid":324,"operator":"or","children":[
-        {"type":"time","min":0,"max":1439},
-        {"type":"in-space","spaceUid":999}]}},
-      {"uid":325,"root":{"type":"range","min":1,"query":{"selector":{"type":"item","itemUid":999},"distance":"any"}}}
-    ])");
-    const Catalog catalog(definitions);
+    definitions["items"]["1"]["conditions"] = Fixture::array(
+        {{{"uid", 300},
+          {"root",
+           {{"type", "group"},
+            {"uid", 301},
+            {"operator", "and"},
+            {"children",
+             Fixture::array(
+                 {{{"type", "time"}, {"min", 600}, {"max", 900}, {"not", true}, {"hasHint", true}},
+                  {{"type", "time"}, {"min", 0}, {"max", 360.25}, {"hasHint", true}}})}}}},
+         {{"uid", 302},
+          {"root",
+           {{"type", "group"},
+            {"uid", 303},
+            {"operator", "and"},
+            {"children",
+             Fixture::array({{{"type", "time"}, {"min", 0}, {"max", 360.25}, {"hasHint", true}},
+                             {{"type", "time"},
+                              {"min", 0},
+                              {"max", 360.25},
+                              {"not", true},
+                              {"hasHint", true}}})}}}},
+         {{"uid", 304},
+          {"root",
+           {{"type", "group"},
+            {"uid", 305},
+            {"operator", "or"},
+            {"not", true},
+            {"children",
+             Fixture::array(
+                 {{{"type", "time"}, {"min", 0}, {"max", 360.25}},
+                  {{"type", "time"}, {"min", 600}, {"max", 900}, {"hasHint", true}}})}}}},
+         {{"uid", 306},
+          {"root",
+           {{"type", "group"},
+            {"uid", 307},
+            {"operator", "and"},
+            {"children",
+             Fixture::array(
+                 {{{"type", "time"}, {"min", 360.25}, {"max", 360.25}, {"not", true}},
+                  {{"type", "group"},
+                   {"uid", 308},
+                   {"operator", "or"},
+                   {"not", true},
+                   {"children",
+                    Fixture::array({{{"type", "time"}, {"min", 360.25}, {"max", 360.25}},
+                                    {{"type", "group"},
+                                     {"uid", 309},
+                                     {"operator", "and"},
+                                     {"children", Fixture::array({{{"type", "time"},
+                                                                   {"min", 360.25},
+                                                                   {"max", 360.25},
+                                                                   {"hasHint", true}},
+                                                                  {{"type", "time"},
+                                                                   {"min", 360.25},
+                                                                   {"max", 360.25},
+                                                                   {"hasHint", true}}})}}})}}})}}}},
+         {{"uid", 310}, {"root", {{"type", "time"}, {"min", 1320}, {"max", 360.25}}}},
+         {{"uid", 311}, {"root", {{"type", "time"}, {"min", 360.25}, {"max", 360.25}}}},
+         {{"uid", 312},
+          {"root",
+           {{"type", "group"},
+            {"uid", 313},
+            {"operator", "or"},
+            {"children",
+             Fixture::array({{{"type", "time"}, {"min", 0}, {"max", 1439}},
+                             {{"type", "counter"}, {"counterUid", 10}, {"min", 0}}})}}}},
+         {{"uid", 314},
+          {"root",
+           {{"type", "group"},
+            {"uid", 315},
+            {"operator", "and"},
+            {"not", true},
+            {"children",
+             Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 0}}})}}}},
+         {{"uid", 316}, {"root", {{"type", "has-counter"}, {"counterUid", 10}, {"not", true}}}},
+         {{"uid", 317},
+          {"root",
+           {{"type", "group"},
+            {"uid", 318},
+            {"operator", "or"},
+            {"children",
+             Fixture::array({{{"type", "has-counter"}, {"counterUid", 10}, {"not", true}},
+                             {{"type", "counter"}, {"counterUid", 10}, {"min", 0}}})}}}},
+         {{"uid", 319},
+          {"root",
+           {{"type", "group"},
+            {"uid", 320},
+            {"operator", "or"},
+            {"children",
+             Fixture::array(
+                 {{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
+                  {{"type", "counter"}, {"counterUid", 11}, {"min", 1}, {"hasHint", true}},
+                  {{"type", "counter"}, {"counterUid", 10}, {"min", 1}, {"hasHint", true}}})}}}},
+         {{"uid", 321},
+          {"root",
+           {{"type", "group"},
+            {"uid", 322},
+            {"operator", "or"},
+            {"children", Fixture::array({{{"type", "time"}, {"min", 0}, {"max", 1439}},
+                                         {{"type", "in-space"}, {"spaceUid", 100}}})}}}},
+         {{"uid", 323},
+          {"root",
+           {{"type", "group"},
+            {"uid", 324},
+            {"operator", "or"},
+            {"children", Fixture::array({{{"type", "time"}, {"min", 0}, {"max", 1439}},
+                                         {{"type", "in-space"}, {"spaceUid", 999}}})}}}},
+         {{"uid", 325},
+          {"root",
+           {{"type", "range"},
+            {"min", 1},
+            {"query",
+             {{"selector", {{"type", "item"}, {"itemUid", 999}}}, {"distance", "any"}}}}}}});
+    const Catalog catalog{FixtureInput(definitions)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     UndoScope setup(world.memory());
@@ -190,11 +376,13 @@ void ordered_boolean_and_admission() {
             conditions.evaluate(319, no_counter, false).witness.rule_index == 0,
         "Missing numeric explanation must select the first hinted prerequisite after a silent one");
     const auto rejects = [&](DefinitionId uid, FrameFacts candidate, FailureTag tag,
-                             const Json &expected) {
+                             const Fixture &expected) {
         try {
             static_cast<void>(conditions.evaluate(uid, candidate));
         } catch (const Failure &failure) {
-            return failure.tag() == tag && failure.data() == expected;
+            auto fields = wire_failure(failure);
+            fields.erase("code");
+            return failure.tag() == tag && fields == expected;
         }
         return false;
     };
@@ -244,31 +432,51 @@ void population_ranges_and_directional_patterns() {
     auto definitions = authored();
     definitions["spaces"][0]["width"] = 10;
     definitions["spaces"][0]["height"] = 10;
-    definitions["spaces"][0]["mask"] = Json::array();
+    definitions["spaces"][0]["mask"] = Fixture::array();
     auto &programs = definitions["items"]["1"]["conditions"];
-    programs = Json::array();
-    const Json query{{"selector", {{"type", "item"}, {"itemUid", 2}}}, {"distance", "any"}};
-    const Json bounds = Json::parse(R"([
-      {"max":0},{"min":0},{"min":2},{"max":2},{"min":2,"max":2},
-      {"min":1,"max":3},{"min":1}])");
+    programs = Fixture::array();
+    const Fixture query{{"selector", {{"type", "item"}, {"itemUid", 2}}}, {"distance", "any"}};
+    const Fixture bounds = Fixture::array({{{"max", 0}},
+                                           {{"min", 0}},
+                                           {{"min", 2}},
+                                           {{"max", 2}},
+                                           {{"min", 2}, {"max", 2}},
+                                           {{"min", 1}, {"max", 3}},
+                                           {{"min", 1}}});
     DefinitionId uid = 400;
     for (const auto &bound : bounds) {
-        Json root{{"type", "range"}, {"query", query}};
-        root.update(bound);
+        Fixture root{{"type", "range"}, {"query", query}};
+        for (const auto &[key, value] : bound.members())
+            root[key] = value;
         programs.push_back({{"uid", uid++}, {"root", root}});
     }
-    programs.push_back(Json::parse(R"({"uid":410,"root":{"type":"pattern","hasHint":true,"cells":[
-      {"dx":1,"dy":0,"expect":{"type":"item","itemUid":2}},
-      {"dx":-1,"dy":0,"expect":{"type":"any"}},
-      {"dx":1,"dy":1,"expect":"empty"}]}})"));
-    programs.push_back(Json::parse(R"({"uid":411,"root":{"type":"pattern","cells":[
-      {"dx":-1,"dy":-1,"expect":"empty"},{"dx":0,"dy":-1,"expect":"empty"},
-      {"dx":1,"dy":-1,"expect":"empty"},{"dx":-1,"dy":0,"expect":"empty"},
-      {"dx":1,"dy":0,"expect":"empty"},{"dx":-1,"dy":1,"expect":"empty"},
-      {"dx":0,"dy":1,"expect":"empty"},{"dx":1,"dy":1,"expect":"empty"}]}})"));
-    programs.push_back(Json::parse(R"({"uid":412,"root":{"type":"pattern","cells":[
-      {"dx":1,"dy":0,"expect":{"type":"any"}}]}})"));
-    const Catalog catalog(definitions);
+    programs.push_back(Fixture{
+        {"uid", 410},
+        {"root",
+         {{"type", "pattern"},
+          {"hasHint", true},
+          {"cells",
+           Fixture::array({{{"dx", 1}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 2}}}},
+                           {{"dx", -1}, {"dy", 0}, {"expect", {{"type", "any"}}}},
+                           {{"dx", 1}, {"dy", 1}, {"expect", "empty"}}})}}}});
+    programs.push_back(
+        Fixture{{"uid", 411},
+                {"root",
+                 {{"type", "pattern"},
+                  {"cells", Fixture::array({{{"dx", -1}, {"dy", -1}, {"expect", "empty"}},
+                                            {{"dx", 0}, {"dy", -1}, {"expect", "empty"}},
+                                            {{"dx", 1}, {"dy", -1}, {"expect", "empty"}},
+                                            {{"dx", -1}, {"dy", 0}, {"expect", "empty"}},
+                                            {{"dx", 1}, {"dy", 0}, {"expect", "empty"}},
+                                            {{"dx", -1}, {"dy", 1}, {"expect", "empty"}},
+                                            {{"dx", 0}, {"dy", 1}, {"expect", "empty"}},
+                                            {{"dx", 1}, {"dy", 1}, {"expect", "empty"}}})}}}});
+    programs.push_back(Fixture{
+        {"uid", 412},
+        {"root",
+         {{"type", "pattern"},
+          {"cells", Fixture::array({{{"dx", 1}, {"dy", 0}, {"expect", {{"type", "any"}}}}})}}}});
+    const Catalog catalog{FixtureInput(definitions)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     UndoScope setup(world.memory());
@@ -353,28 +561,77 @@ void population_ranges_and_directional_patterns() {
 
 void exact_space_and_atmosphere_context() {
     auto definitions = authored();
-    definitions["atmospheres"] = Json::parse(R"([
-      {"uid":200,"lighting":{"phases":[
-        {"uid":201,"time":0.1,"blend":{"duration":30.2}},
-        {"uid":202,"time":720,"blend":{"duration":30}},
-        {"uid":203,"time":1080,"blend":{"duration":0}}]}},
-      {"uid":210,"lighting":{"phases":[]}}])");
+    definitions["atmospheres"] = Fixture::array(
+        {{{"uid", 200},
+          {"lighting",
+           {{"phases",
+             Fixture::array({{{"uid", 201}, {"time", 0.1}, {"blend", {{"duration", 30.2}}}},
+                             {{"uid", 202}, {"time", 720}, {"blend", {{"duration", 30}}}},
+                             {{"uid", 203}, {"time", 1080}, {"blend", {{"duration", 0}}}}})}}}},
+         {{"uid", 210}, {"lighting", {{"phases", Fixture::array()}}}}});
     auto &programs = definitions["items"]["1"]["conditions"];
-    programs = Json::parse(R"([
-      {"uid":500,"root":{"type":"in-space","spaceUid":100}},
-      {"uid":501,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":200,"phaseUid":201}},
-      {"uid":502,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":200,"phaseUid":202}},
-      {"uid":503,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":200,"phaseUid":203}},
-      {"uid":504,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":200}},
-      {"uid":505,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":210}},
-      {"uid":506,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":210,"not":true}},
-      {"uid":507,"root":{"type":"atmosphere-phase","space":{"type":"space","spaceUid":100},"atmosphereUid":200}},
-      {"uid":508,"root":{"type":"atmosphere-phase","space":{"type":"space","spaceUid":102},"atmosphereUid":200}},
-      {"uid":509,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":999}},
-      {"uid":510,"root":{"type":"atmosphere-phase","space":{"type":"origin"},"atmosphereUid":210,"phaseUid":202}},
-      {"uid":511,"root":{"type":"atmosphere-phase","space":{"type":"space","spaceUid":999},"atmosphereUid":200}}
-    ])");
-    const Catalog catalog(definitions);
+    programs = Fixture::array({{{"uid", 500}, {"root", {{"type", "in-space"}, {"spaceUid", 100}}}},
+                               {{"uid", 501},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 200},
+                                  {"phaseUid", 201}}}},
+                               {{"uid", 502},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 200},
+                                  {"phaseUid", 202}}}},
+                               {{"uid", 503},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 200},
+                                  {"phaseUid", 203}}}},
+                               {{"uid", 504},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 200}}}},
+                               {{"uid", 505},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 210}}}},
+                               {{"uid", 506},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 210},
+                                  {"not", true}}}},
+                               {{"uid", 507},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "space"}, {"spaceUid", 100}}},
+                                  {"atmosphereUid", 200}}}},
+                               {{"uid", 508},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "space"}, {"spaceUid", 102}}},
+                                  {"atmosphereUid", 200}}}},
+                               {{"uid", 509},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 999}}}},
+                               {{"uid", 510},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "origin"}}},
+                                  {"atmosphereUid", 210},
+                                  {"phaseUid", 202}}}},
+                               {{"uid", 511},
+                                {"root",
+                                 {{"type", "atmosphere-phase"},
+                                  {"space", {{"type", "space"}, {"spaceUid", 999}}},
+                                  {"atmosphereUid", 200}}}}});
+    const Catalog catalog{FixtureInput(definitions)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     UndoScope setup(world.memory());
@@ -464,9 +721,10 @@ void exact_space_and_atmosphere_context() {
             static_cast<void>(conditions.evaluate(uid, facts(home)));
         } catch (const Failure &failure) {
             rejected = failure.tag() == FailureTag::condition &&
-                       failure.data().at("reason") == reason && failure.data().at(field) == value &&
-                       failure.data().at("conditionUid") == uid &&
-                       failure.data().at("definitionsUid") == 1;
+                       wire_failure(failure).at("reason") == reason &&
+                       wire_failure(failure).at(field) == value &&
+                       wire_failure(failure).at("conditionUid") == uid &&
+                       wire_failure(failure).at("definitionsUid") == 1;
         }
         require(rejected, "Atmosphere-only admission must reject absent definitions and phase "
                           "references rather than returning false");
@@ -481,7 +739,7 @@ void run_condition_tests() {
     ordered_boolean_and_admission();
     population_ranges_and_directional_patterns();
     exact_space_and_atmosphere_context();
-    Catalog catalog(authored());
+    Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -567,8 +825,8 @@ void run_condition_tests() {
         static_cast<void>(conditions.evaluate(50, missing_frame));
     } catch (const Failure &failure) {
         rejected = failure.tag() == FailureTag::condition &&
-                   failure.data().at("reason") == "missing-subject" &&
-                   failure.data().at("counterUid") == 999;
+                   wire_failure(failure).at("reason") == "missing-subject" &&
+                   wire_failure(failure).at("counterUid") == 999;
     }
     require(rejected, "Missing Self admission must precede missing Counter catalogue admission");
     rejected = false;
@@ -576,9 +834,10 @@ void run_condition_tests() {
         static_cast<void>(conditions.evaluate(51, missing_frame));
     } catch (const Failure &failure) {
         rejected = failure.tag() == FailureTag::condition &&
-                   failure.data().at("reason") == "missing-group" &&
-                   failure.data().at("groupUid") == 999 && failure.data().at("ruleSetUid") == 52 &&
-                   failure.data().at("ruleIndex") == 1;
+                   wire_failure(failure).at("reason") == "missing-group" &&
+                   wire_failure(failure).at("groupUid") == 999 &&
+                   wire_failure(failure).at("ruleSetUid") == 52 &&
+                   wire_failure(failure).at("ruleIndex") == 1;
     }
     require(
         rejected,
@@ -589,7 +848,7 @@ void run_condition_tests() {
     try {
         static_cast<void>(conditions.evaluate(60, invalid_origin));
     } catch (const Failure &failure) {
-        rejected = failure.data().at("reason") == "invalid-origin";
+        rejected = wire_failure(failure).at("reason") == "invalid-origin";
     }
     require(
         rejected,

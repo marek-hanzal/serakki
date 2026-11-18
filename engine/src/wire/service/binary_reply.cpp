@@ -16,194 +16,7 @@
 
 namespace serakki {
 namespace {
-using Json = nlohmann::ordered_json;
 constexpr std::uint32_t magic = UINT32_C(0x32424b53);
-
-[[noreturn]] void malformed() {
-    throw Failure(FailureCode::message, "Input must be a complete SKB2 generic value.");
-}
-
-void require_utf8(std::string_view text) {
-    for (std::size_t index = 0; index < text.size();) {
-        const auto first = static_cast<unsigned char>(text[index]);
-        if (first < 0x80) {
-            ++index;
-            continue;
-        }
-        const std::size_t width = first >= 0xc2 && first <= 0xdf   ? 2
-                                  : first >= 0xe0 && first <= 0xef ? 3
-                                  : first >= 0xf0 && first <= 0xf4 ? 4
-                                                                   : 0;
-        if (width == 0 || width > text.size() - index)
-            malformed();
-        for (std::size_t offset = 1; offset < width; ++offset) {
-            const auto byte = static_cast<unsigned char>(text[index + offset]);
-            if (byte < 0x80 || byte > 0xbf ||
-                (offset == 1 && ((first == 0xe0 && byte < 0xa0) || (first == 0xed && byte > 0x9f) ||
-                                 (first == 0xf0 && byte < 0x90) || (first == 0xf4 && byte > 0x8f))))
-                malformed();
-        }
-        index += width;
-    }
-}
-
-std::optional<std::uint32_t> array_index(std::string_view key) noexcept {
-    if (key.empty() || key.size() > 10 || (key.size() != 1 && key.front() == '0'))
-        return {};
-    std::uint64_t index = 0;
-    for (const auto character : key) {
-        if (character < '0' || character > '9')
-            return {};
-        index = index * 10 + static_cast<unsigned>(character - '0');
-    }
-    if (index >= UINT32_MAX)
-        return {};
-    return static_cast<std::uint32_t>(index);
-}
-
-// Binary object insertion follows JS own-key enumeration, including objects
-// authored by another binary producer rather than the canonical JS encoder.
-void order_object(Json &object) {
-    bool ordinary_seen = false, reorder = false;
-    std::optional<std::uint32_t> previous;
-    for (auto entry = object.begin(); entry != object.end(); ++entry) {
-        if (const auto index = array_index(entry.key())) {
-            reorder = reorder || ordinary_seen || (previous && *index < *previous);
-            previous = index;
-        } else
-            ordinary_seen = true;
-    }
-    if (!reorder)
-        return;
-    std::vector<std::pair<std::uint32_t, std::string_view>> indices;
-    indices.reserve(object.size());
-    for (auto entry = object.begin(); entry != object.end(); ++entry)
-        if (const auto index = array_index(entry.key()))
-            indices.emplace_back(*index, entry.key());
-    std::ranges::sort(indices, {}, &std::pair<std::uint32_t, std::string_view>::first);
-    Json ordered = Json::object();
-    ordered.get_ref<Json::object_t &>().reserve(object.size());
-    for (const auto &[index, key] : indices) {
-        static_cast<void>(index);
-        ordered[std::string(key)] = std::move(object.at(key));
-    }
-    for (auto entry = object.begin(); entry != object.end(); ++entry)
-        if (!array_index(entry.key()))
-            ordered[entry.key()] = std::move(entry.value());
-    object = std::move(ordered);
-}
-
-class ValueReader {
-  public:
-    explicit ValueReader(std::string_view input) : input_(input) {}
-    Json read() {
-        if (word() != magic || byte() != 0)
-            malformed();
-        Json result;
-        Json *pending = &result;
-        std::vector<Frame> frames;
-        while (pending) {
-            const auto tag = byte();
-            switch (tag) {
-            case 0:
-                *pending = nullptr;
-                break;
-            case 1:
-                *pending = false;
-                break;
-            case 2:
-                *pending = true;
-                break;
-            case 3:
-                *pending = number();
-                break;
-            case 4:
-                *pending = text();
-                break;
-            case 5:
-            case 6: {
-                const bool object = tag == 6;
-                const auto count = word();
-                // Every array value needs a tag; every object entry also needs
-                // a key length. Validate before reserving from an untrusted u32.
-                if (count > (input_.size() - position_) / (object ? 5U : 1U))
-                    malformed();
-                *pending = object ? Json::object() : Json::array();
-                if (object)
-                    pending->get_ref<Json::object_t &>().reserve(count);
-                else
-                    pending->get_ref<Json::array_t &>().reserve(count);
-                frames.push_back({pending, count, object});
-                break;
-            }
-            default:
-                malformed();
-            }
-            pending = nullptr;
-            while (!frames.empty()) {
-                auto &frame = frames.back();
-                if (frame.remaining == 0) {
-                    if (frame.object)
-                        order_object(*frame.value);
-                    frames.pop_back();
-                } else {
-                    --frame.remaining;
-                    if (frame.object)
-                        pending = &(*frame.value)[text()];
-                    else {
-                        frame.value->push_back(nullptr);
-                        pending = &frame.value->back();
-                    }
-                    break;
-                }
-            }
-        }
-        if (position_ != input_.size())
-            malformed();
-        return result;
-    }
-
-  private:
-    struct Frame {
-        Json *value;
-        std::uint32_t remaining;
-        bool object;
-    };
-    std::string_view take(std::size_t count) {
-        if (count > input_.size() - position_)
-            malformed();
-        const auto value = input_.substr(position_, count);
-        position_ += count;
-        return value;
-    }
-    std::uint8_t byte() { return static_cast<std::uint8_t>(take(1).front()); }
-    std::uint32_t word() {
-        std::uint32_t value = 0;
-        const auto bytes = take(sizeof(value));
-        std::memcpy(&value, bytes.data(), sizeof(value));
-        if constexpr (std::endian::native == std::endian::big)
-            value = std::byteswap(value);
-        return value;
-    }
-    double number() {
-        std::uint64_t bits = 0;
-        const auto bytes = take(sizeof(bits));
-        std::memcpy(&bits, bytes.data(), sizeof(bits));
-        if constexpr (std::endian::native == std::endian::big)
-            bits = std::byteswap(bits);
-        const auto value = std::bit_cast<double>(bits);
-        if (!std::isfinite(value))
-            malformed();
-        return value;
-    }
-    std::string text() {
-        const auto value = take(word());
-        require_utf8(value);
-        return std::string(value);
-    }
-    std::string_view input_;
-    std::size_t position_ = 0;
-};
 
 std::string_view drop_reason(DropRejectedReason reason) {
     switch (reason) {
@@ -222,14 +35,23 @@ std::string_view drop_reason(DropRejectedReason reason) {
 }
 } // namespace
 
-Json BinaryReplyWriter::read(std::string_view input) { return ValueReader(input).read(); }
 void BinaryReplyWriter::begin_value() {
     word(magic);
     byte(0);
 }
-void BinaryReplyWriter::value_message(const Json &root) {
-    begin_value();
-    value(root);
+std::size_t BinaryReplyWriter::open_array() {
+    byte(5);
+    const auto offset = output_.view().size();
+    word(0);
+    return offset;
+}
+void BinaryReplyWriter::close_array(std::size_t offset, std::size_t values) {
+    if (values > UINT32_MAX)
+        throw std::length_error("SKB2 collection exceeds its counted range.");
+    auto count = static_cast<std::uint32_t>(values);
+    if constexpr (std::endian::native == std::endian::big)
+        count = std::byteswap(count);
+    output_.write_at(offset, {reinterpret_cast<const char *>(&count), sizeof(count)});
 }
 void BinaryReplyWriter::byte(std::uint8_t value) {
     output_.raw({reinterpret_cast<const char *>(&value), sizeof(value)});
@@ -259,7 +81,8 @@ void BinaryReplyWriter::count(std::size_t value) {
     word(static_cast<std::uint32_t>(value));
 }
 void BinaryReplyWriter::text(std::string_view value) {
-    require_utf8(value);
+    if (!valid_wire_utf8(value))
+        throw Failure(FailureCode::message, "Invalid SKB2 UTF-8 output.");
     count(value.size());
     output_.raw(value);
 }
@@ -714,19 +537,9 @@ void BinaryReplyWriter::result(const CommandResult &reply, const WorldRead &read
                 value_item(read, entry);
             else if constexpr (std::is_same_v<T, TerminalResult>)
                 value_item(arena.capture(entry.capture));
-            else if constexpr (std::is_same_v<T, PaidJob>) {
-                object(5);
-                text("id");
-                integer_value(entry.id);
-                text("ownerItemId");
-                integer_value(entry.owner);
-                text("productionUid");
-                integer_value(entry.recipe);
-                text("durationMs");
-                integer_value(entry.duration_ms);
-                text("remainingMs");
-                integer_value(entry.remaining_ms);
-            } else if constexpr (std::is_same_v<T, HoldResult>) {
+            else if constexpr (std::is_same_v<T, PaidJob>)
+                value_job(entry);
+            else if constexpr (std::is_same_v<T, HoldResult>) {
                 object(2);
                 text("itemId");
                 integer_value(entry.item);
@@ -763,59 +576,13 @@ void BinaryReplyWriter::result(const CommandResult &reply, const WorldRead &read
         },
         reply);
 }
-void BinaryReplyWriter::value(const nlohmann::ordered_json &root) {
-    cursors_.clear();
-    try {
-        const auto *current = &root;
-        while (current) {
-            using Kind = nlohmann::ordered_json::value_t;
-            switch (current->type()) {
-            case Kind::null:
-                byte(0);
-                break;
-            case Kind::boolean:
-                boolean_value(current->get<bool>());
-                break;
-            case Kind::number_integer:
-            case Kind::number_unsigned:
-            case Kind::number_float:
-                byte(3);
-                number(current->get<double>());
-                break;
-            case Kind::string:
-                string_value(current->get_ref<const std::string &>());
-                break;
-            case Kind::array:
-            case Kind::object: {
-                const bool is_object = current->is_object();
-                byte(is_object ? 6 : 5);
-                count(current->size());
-                if (!current->empty())
-                    cursors_.push_back({current->begin(), current->end(), is_object});
-                break;
-            }
-            case Kind::binary:
-            case Kind::discarded:
-                throw std::logic_error("A non-data value cannot enter SKB2.");
-            }
-            current = nullptr;
-            while (!cursors_.empty()) {
-                auto &cursor = cursors_.back();
-                if (cursor.next == cursor.end) {
-                    cursors_.pop_back();
-                    continue;
-                }
-                const auto entry = cursor.next++;
-                if (cursor.object)
-                    text(entry.key());
-                current = &*entry;
-                break;
-            }
-        }
-    } catch (...) {
-        cursors_.clear();
-        throw;
-    }
+void BinaryReplyWriter::value_job(const PaidJob &job) {
+    object(5);
+    field("id", job.id);
+    field("ownerItemId", job.owner);
+    field("productionUid", job.recipe);
+    field("durationMs", job.duration_ms);
+    field("remainingMs", job.remaining_ms);
 }
 void BinaryReplyWriter::reply(std::uint64_t sequence, Identity cursor,
                               std::span<const std::uint32_t> published, const ReceiptArena &arena,
@@ -831,7 +598,7 @@ void BinaryReplyWriter::reply(std::uint64_t sequence, Identity cursor,
         event(arena.at(index), arena);
     byte(failure ? 1 : 0);
     if (failure)
-        value(failure->wire());
+        this->failure(*failure);
     else
         result(command_result, read, arena);
     if (core_ms) {
@@ -840,5 +607,4 @@ void BinaryReplyWriter::reply(std::uint64_t sequence, Identity cursor,
         number(*core_ms);
     }
 }
-void BinaryReplyWriter::release() noexcept { std::vector<Cursor>{}.swap(cursors_); }
 } // namespace serakki

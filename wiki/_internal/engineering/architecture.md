@@ -149,8 +149,9 @@ All core calls use the single strict SKB2 codec and numeric error fields.
 
 `GameConfigSchema` is the authored JSON/IPC value. `prepareGameConfigFn` creates a
 detached static `GameConfig` with its read-only Item catalog;
-`serializeGameConfigFn` produces the transport value. C++ compiles its immutable
-Catalog once per World. `State` is the serializable gameplay value; a complete
+`readCoreGameConfigFn` projects the gameplay subset into SKB2 for the engine.
+C++ lowers the validated byte view into its immutable Catalog once per World.
+Native projections and failures write SKB2 directly from typed engine state. `State` is the serializable gameplay value; a complete
 Checkpoint adds sequence, RNG and the identity issuance cursor. These values cross
 only explicit save, restore, inspection or diagnostic boundaries.
 

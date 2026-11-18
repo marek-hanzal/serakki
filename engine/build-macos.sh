@@ -177,7 +177,6 @@ try {
 } catch (cause) {
   if (cause?.code !== "ENOENT") throw cause;
 }
-await collect(resolve(root, "engine/vendor"));
 await collect(resolve(sdk, "usr/include/c++/v1"));
 await collect(resolve(nodeRoot, "include/node"));
 await collect(resource);
@@ -333,7 +332,7 @@ const admitted = new Set(manifest.files.map(file => resolve(root, file.path)));
 assert(admitted.has(resolve(sdk, "SDKSettings.json")), "Selected SDK is missing from guarded inputs");
 const pin = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
 const boost = resolve(root, `.out/engine/dependencies/boost-${pin.version}`);
-const project = ["engine/src", "engine/native-addon", "engine/vendor", "test/engine"]
+const project = ["engine/src", "engine/native-addon", "test/engine"]
   .map(directory => resolve(root, directory));
 const within = (path, directory) => path.startsWith(`${directory}/`);
 for (const dependencyFile of dependencyFiles) {
@@ -363,7 +362,7 @@ engine_macos_flags() {
 		-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wnon-virtual-dtor
 		-Wold-style-cast -Woverloaded-virtual -Wnull-dereference -isysroot "$sdk" -nostdinc++
 		-isystem "$sdk/usr/include/c++/v1" -I "$root/engine/src"
-		-isystem "$root/engine/vendor" -isystem "$(engine_boost_directory)/include")
+		-isystem "$(engine_boost_directory)/include")
 	case "${SERAKKI_ENGINE_LTO:-thin}" in
 		off) ;;
 		thin) flags+=(-flto=thin) ;;

@@ -210,25 +210,22 @@ void World::change_global_population(CatalogSlot definition_slot, bool adding) {
 
 PhysicalSlot World::exact_item(ItemHandle item) const {
     if (!read().live(item))
-        throw Failure(FailureTag::item, nlohmann::ordered_json::object(),
-                      "The selected Item no longer exists.");
+        throw Failure(FailureTag::item, "The selected Item no longer exists.");
     return item.slot;
 }
 PhysicalSlot World::exact_room(Identity id) const {
     const auto found = read().find_room(id);
     if (!found)
-        throw Failure(FailureTag::space, {{"space", id}}, "Space instance is missing.");
+        throw Failure(FailureTag::space, {{FailureField::space, id}}, "Space instance is missing.");
     return *found;
 }
 void World::assert_placement(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
                              PhysicalSlot ignored) const {
     const auto &definition = catalog_.space_at(room_state_.at(room).active);
     if (!definition.contains({x, y}))
-        throw Failure(FailureTag::placement, nlohmann::ordered_json::object(),
-                      "Item destination is outside the Board.");
+        throw Failure(FailureTag::placement, "Item destination is outside the Board.");
     if (!cell_free(room, x, y, ignored))
-        throw Failure(FailureTag::placement, nlohmann::ordered_json::object(),
-                      "Item destination is occupied.");
+        throw Failure(FailureTag::placement, "Item destination is occupied.");
 }
 bool World::cell_free(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
                       PhysicalSlot ignored) const {
@@ -251,7 +248,7 @@ void World::assert_ancestry(PhysicalSlot item, PhysicalSlot destination) const {
     while (room_ids_.at(room).owner) {
         const auto owner = room_ids_.at(room).owner;
         if (owner == id)
-            throw Failure(FailureTag::destination, nlohmann::ordered_json::object(),
+            throw Failure(FailureTag::destination,
                           "An Item cannot enter its own Inventory descendant.");
         const auto parent = read().find_item(owner);
         if (!parent)
@@ -436,10 +433,11 @@ Identity World::initialize_space(CatalogSlot definition_slot, Identity owner) {
     if (owner) {
         owner_handle = read().find_item(owner);
         if (!owner_handle)
-            throw Failure(FailureTag::item, {{"itemId", owner}},
+            throw Failure(FailureTag::item, {{FailureField::item_id, owner}},
                           "The selected Item no longer exists.");
         if (read().hold(*owner_handle))
-            throw Failure(FailureTag::held, {{"itemId", owner}}, "The selected Item is held.");
+            throw Failure(FailureTag::held, {{FailureField::item_id, owner}},
+                          "The selected Item is held.");
     }
     const auto id = issuer_.issue();
     auto slot = header_.at(0).free_room;
@@ -487,7 +485,7 @@ Identity World::initialize_space(CatalogSlot definition_slot, Identity owner) {
 void World::relocate_item(ItemHandle item, BoardLocation destination) {
     const auto slot = exact_item(item);
     if (holds_.at(slot))
-        throw Failure(FailureTag::held, {{"itemId", identities_.at(slot).id}},
+        throw Failure(FailureTag::held, {{FailureField::item_id, identities_.at(slot).id}},
                       "The selected Item is held.");
     if (read().location(item) == destination)
         return;
@@ -519,7 +517,7 @@ void World::relocate_item(ItemHandle item, BoardLocation destination) {
 void World::revise_item(ItemHandle item) {
     const auto slot = exact_item(item);
     if (holds_.at(slot))
-        throw Failure(FailureTag::held, {{"itemId", identities_.at(slot).id}},
+        throw Failure(FailureTag::held, {{FailureField::item_id, identities_.at(slot).id}},
                       "The selected Item is held.");
     revisions_.write(slot) = issuer_.issue();
     touch();
@@ -533,7 +531,7 @@ void World::swap_items(ItemHandle source, ItemHandle target) {
         throw std::logic_error("Swap requires two distinct Items in the same Board.");
     if (holds_.at(first) || holds_.at(second)) {
         const auto held = holds_.at(first) ? first : second;
-        throw Failure(FailureTag::held, {{"itemId", identities_.at(held).id}},
+        throw Failure(FailureTag::held, {{FailureField::item_id, identities_.at(held).id}},
                       "The selected Item is held.");
     }
     const auto source_revision = issuer_.issue();
@@ -588,7 +586,8 @@ RetiredItems World::retire_item_tree(ItemHandle item) {
     const auto root = exact_item(item);
     const auto root_id = identities_.at(root).id;
     if (holds_.at(root))
-        throw Failure(FailureTag::held, {{"itemId", root_id}}, "The selected Item is held.");
+        throw Failure(FailureTag::held, {{FailureField::item_id, root_id}},
+                      "The selected Item is held.");
     return force_retire_item_tree(item);
 }
 std::expected<ReplacementResult, ReplacementBlock>
@@ -600,7 +599,7 @@ World::replace_item(ItemHandle source, CatalogReference replacement) {
     const auto point = captured.location;
     const auto id = issuer_.issue();
     if (!replacement.found())
-        throw Failure(FailureTag::item, {{"itemUid", replacement.uid}},
+        throw Failure(FailureTag::item, {{FailureField::item_uid, replacement.uid}},
                       "Item definition is missing.");
     static_cast<void>(catalog_.item_at(replacement.slot));
     const auto revision = issuer_.issue();
@@ -691,7 +690,7 @@ RetiredItems World::force_retire_item_tree(ItemHandle item,
 bool World::change_counter(ItemHandle item, CatalogSlot counter, CounterNumber delta) {
     const auto slot = exact_item(item);
     if (holds_.at(slot))
-        throw Failure(FailureTag::held, {{"itemId", identities_.at(slot).id}},
+        throw Failure(FailureTag::held, {{FailureField::item_id, identities_.at(slot).id}},
                       "The selected Item is held.");
     const auto previous = read().counter(item, counter);
     if (!previous)
@@ -708,7 +707,7 @@ bool World::change_counter(ItemHandle item, CatalogSlot counter, CounterNumber d
 void World::transfer_counter(ItemHandle item, CatalogSlot counter, CounterReceipt value) {
     const auto slot = exact_item(item);
     if (holds_.at(slot))
-        throw Failure(FailureTag::held, {{"itemId", identities_.at(slot).id}},
+        throw Failure(FailureTag::held, {{FailureField::item_id, identities_.at(slot).id}},
                       "The selected Item is held.");
     if (read().counter(item, counter) == value)
         return;

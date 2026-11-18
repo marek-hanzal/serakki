@@ -3,19 +3,74 @@
 #include "game_view/service/game_view.hpp"
 #include "receipt/service/receipt_arena.hpp"
 #include <span>
+#include <variant>
 
 namespace serakki {
 // Only finite UI leases and cosmetic receipts live here. World reads always
 // return to World; a terminal watch owns one exact removed Item, not a snapshot.
 class Presentation {
+    enum class Sound : std::uint8_t {
+        job_started,
+        job_completed,
+        job_aborted,
+        item_consumed,
+        item_interacted,
+        item_spawned,
+        item_placed,
+        item_moved,
+        item_swapped,
+        item_disappeared,
+        space_changed,
+    };
+    struct ProductionStarted {
+        Identity owner;
+        DefinitionId recipe;
+    };
+    struct MaterialConsumed {
+        Identity source, owner;
+        DefinitionId definition;
+    };
+    struct MoveContact {
+        SemanticDropSource source, target;
+    };
+    struct PlacementOrigin {
+        struct Origin {
+            Identity item;
+            BoardLocation location;
+        };
+        SemanticDropSource item;
+        std::optional<Origin> origin;
+    };
+    struct Audio {
+        Sound event;
+        double strength;
+    };
+    using FactValue =
+        std::variant<ProductionStarted, MaterialConsumed, MoveContact, PlacementOrigin, Audio>;
+    struct Fact {
+        std::uint64_t sequence;
+        Identity space;
+        FactValue value;
+    };
+
   public:
+    struct ObservedBoard {
+        struct Actor {
+            Identity id;
+            DefinitionId definition, material;
+        };
+        std::uint64_t epoch;
+        Identity space;
+        std::vector<Actor> actors;
+    };
+
     struct Delta {
         bool reset = false, board_retired = false;
         std::optional<GameView::DetailSubject> subject;
         std::optional<GameView::Invalidation> invalidation;
-        std::optional<nlohmann::ordered_json> notice;
+        std::optional<GameView::BoardNotice> notice;
         std::optional<std::uint64_t> navigation;
-        std::vector<nlohmann::ordered_json> facts;
+        std::vector<Fact> facts;
         std::uint64_t steps = 0;
     };
     Presentation() { facts_.reserve(128); }
@@ -24,10 +79,9 @@ class Presentation {
                                 std::uint64_t sequence, std::uint64_t steps,
                                 DefinitionId home) const;
     void committed(Delta delta) noexcept;
-    [[nodiscard]] nlohmann::ordered_json projection(GameView &view, const WorldRead &read,
-                                                    const nlohmann::ordered_json &previous,
-                                                    bool simple);
-    [[nodiscard]] nlohmann::ordered_json detail_context() const;
+    void append_projection(BinaryReplyWriter &output, GameView &view, const WorldRead &read,
+                           const ObservedBoard *previous, bool simple);
+    void append_detail_context(BinaryReplyWriter &output) const;
     [[nodiscard]] std::uint64_t epoch() const noexcept { return epoch_; }
     [[nodiscard]] std::uint64_t revision() const noexcept { return revision_; }
     [[nodiscard]] std::uint64_t reset_revision() const noexcept { return reset_revision_; }
@@ -61,7 +115,8 @@ class Presentation {
     std::optional<std::uint64_t> observation_, watch_, navigation_, retired_;
     GameView::DetailSubject subject_;
     std::optional<GameView::Interaction> interaction_;
-    nlohmann::ordered_json notice_;
-    std::vector<nlohmann::ordered_json> facts_;
+    std::optional<GameView::BoardNotice> notice_;
+    std::vector<Fact> facts_;
+    [[nodiscard]] static std::string_view sound_name(Sound event);
 };
 } // namespace serakki

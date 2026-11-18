@@ -1,3 +1,4 @@
+#include "support/wire_fixture.hpp"
 #include "world/service/world.hpp"
 
 #include "catalog/service/catalog.hpp"
@@ -7,8 +8,8 @@
 #include <string_view>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 
 void require(bool condition, const char *message) {
     if (!condition)
@@ -22,23 +23,54 @@ template <typename Operation> Failure rejection(Operation operation) {
     }
     throw std::runtime_error("The construction proof expected rejection.");
 }
-Json authored() {
-    return Json::parse(R"({
-      "items":{
-        "1":{"ui":"detail","trigger":"open","groups":[],
-          "counters":[{"uid":10,"initial":5,"min":0,"max":10}],
-          "production":{"lines":[{"uid":40,"runtimeMs":100,"input":[],
-            "outcome":{"type":"sequence","outcome":[]}}]},"interval":[]},
-        "2":{"ui":"detail","trigger":"open","groups":[],"interval":[]}},
-      "spaces":[
-        {"uid":100,"width":4,"height":4,"mask":[{"x":1,"y":1}],"atmosphereUid":200,"board":[]},
-        {"uid":101,"width":2,"height":2,"mask":[],"atmosphereUid":200,"board":[]},
-        {"uid":102,"width":3,"height":3,"mask":[],"atmosphereUid":201,"board":[
-          {"itemUid":1,"x":0,"y":0},{"itemUid":2,"x":2,"y":2}]}],
-      "counters":[{"uid":10}],"groups":[],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[]}},{"uid":201,"lighting":{"phases":[]}}],
-      "start":{"time":900,"currentSpaceUid":100,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array()},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 40},
+                     {"runtimeMs", 100},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
+            {"interval", Fixture::array()}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array()},
+            {"interval", Fixture::array()}}}}},
+        {"spaces",
+         Fixture::array({{{"uid", 100},
+                          {"width", 4},
+                          {"height", 4},
+                          {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                          {"atmosphereUid", 200},
+                          {"board", Fixture::array()}},
+                         {{"uid", 101},
+                          {"width", 2},
+                          {"height", 2},
+                          {"mask", Fixture::array()},
+                          {"atmosphereUid", 200},
+                          {"board", Fixture::array()}},
+                         {{"uid", 102},
+                          {"width", 3},
+                          {"height", 3},
+                          {"mask", Fixture::array()},
+                          {"atmosphereUid", 201},
+                          {"board", Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
+                                                    {{"itemUid", 2}, {"x", 2}, {"y", 2}}})}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"groups", Fixture::array()},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
+                         {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}}})},
+        {"start",
+         {{"time", 900}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 Identity start(World &world) {
     for (const auto reference : world.catalog().startup().initial_spaces)
@@ -55,10 +87,10 @@ Identity start(World &world) {
 // the new raw-row construction boundary rather than another ingress-shape matrix.
 void actual_birth_prefixes() {
     auto source = authored();
-    source["spaces"][0]["board"] = Json::array(
+    source["spaces"][0]["board"] = Fixture::array(
         {{{"itemUid", 1}, {"x", 0}, {"y", 0}}, {{"itemUid", 2}, {"x", "invalid"}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -70,23 +102,23 @@ void actual_birth_prefixes() {
                 "Deferred whole-Board decoding must precede every Item birth in that Board.");
     }
     source = authored();
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 999}, {"x", 0}, {"y", 0}}});
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 999}, {"x", 0}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
             UndoScope command(world.memory());
             static_cast<void>(start(world));
         });
-        require(failure.tag() == FailureTag::item && failure.data().at("itemUid") == 999 &&
+        require(failure.tag() == FailureTag::item && wire_failure(failure).at("itemUid") == 999 &&
                     issuer.cursor() == 2 && world.read().room_count() == 0,
                 "A missing initial Item must consume its actual Item ID after the Space ID.");
     }
     source = authored();
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 256}, {"y", 0}}});
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 256}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -100,13 +132,13 @@ void actual_birth_prefixes() {
                 "Wide initial storage rejection must follow Item and revision issuance.");
     }
     source = authored();
-    source["items"]["1"]["interval"] = Json::array({{{"uid", "invalid"},
-                                                     {"intervalMs", 100},
-                                                     {"type", "sequence"},
-                                                     {"outcome", Json::array()}}});
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
+    source["items"]["1"]["interval"] = Fixture::array({{{"uid", "invalid"},
+                                                        {"intervalMs", 100},
+                                                        {"type", "sequence"},
+                                                        {"outcome", Fixture::array()}}});
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -118,11 +150,11 @@ void actual_birth_prefixes() {
                 "A deferred Interval UID fault must keep its actual fresh-birth prefix.");
     }
     source = authored();
-    source["items"]["1"]["interval"] = Json::array(
-        {{{"uid", 30}, {"intervalMs", 50}, {"type", "sequence"}, {"outcome", Json::array()}}});
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
+    source["items"]["1"]["interval"] = Fixture::array(
+        {{{"uid", 30}, {"intervalMs", 50}, {"type", "sequence"}, {"outcome", Fixture::array()}}});
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -140,12 +172,12 @@ void actual_birth_prefixes() {
                 "Interval period domain admission moved before canonical construction.");
     }
     source = authored();
-    source["start"]["initialSpaceUids"] = Json::array({100, 101});
-    source["spaces"][0]["board"] =
-        Json::array({{{"itemUid", 1}, {"x", 1}, {"y", 1}}, {{"itemUid", 2}, {"x", 0}, {"y", 0}}});
-    source["spaces"][1]["board"] = Json::array({{{"itemUid", 2}, {"x", 2}, {"y", 0}}});
+    source["start"]["initialSpaceUids"] = Fixture::array({100, 101});
+    source["spaces"][0]["board"] = Fixture::array(
+        {{{"itemUid", 1}, {"x", 1}, {"y", 1}}, {{"itemUid", 2}, {"x", 0}, {"y", 0}}});
+    source["spaces"][1]["board"] = Fixture::array({{{"itemUid", 2}, {"x", 2}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -153,7 +185,7 @@ void actual_birth_prefixes() {
             static_cast<void>(start(world));
             world.settle_construction();
         });
-        const auto &issues = failure.data().at("result").at("issues");
+        const auto issues = wire_failure(failure).at("result").at("issues");
         require(failure.tag() == FailureTag::runtime && issuer.cursor() == 8 &&
                     issues.size() == 2 && issues[0].at("itemId") == 2 &&
                     issues[1].at("itemId") == 7 &&
@@ -162,11 +194,11 @@ void actual_birth_prefixes() {
                 "Geometry and mask admission must follow every actual initial-Space birth.");
     }
     source = authored();
-    source["start"]["initialSpaceUids"] = Json::array({100, 101});
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 64}, {"y", 0}}});
-    source["spaces"][1]["board"] = Json::array({{{"itemUid", 999}, {"x", 0}, {"y", 0}}});
+    source["start"]["initialSpaceUids"] = Fixture::array({100, 101});
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 64}, {"y", 0}}});
+    source["spaces"][1]["board"] = Fixture::array({{{"itemUid", 999}, {"x", 0}, {"y", 0}}});
     {
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         const auto failure = rejection([&] {
@@ -174,7 +206,7 @@ void actual_birth_prefixes() {
             static_cast<void>(start(world));
             world.settle_construction();
         });
-        require(failure.tag() == FailureTag::item && failure.data().at("itemUid") == 999 &&
+        require(failure.tag() == FailureTag::item && wire_failure(failure).at("itemUid") == 999 &&
                     issuer.cursor() == 5 && world.read().room_count() == 0,
                 "Earlier geometry must not hide a later initial-Space birth fault.");
     }
@@ -182,10 +214,10 @@ void actual_birth_prefixes() {
 
 void provisional_observation_and_settlement() {
     auto source = authored();
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 255}, {"y", 0}},
-                                                {{"itemUid", 2}, {"x", 255}, {"y", 0}},
-                                                {{"itemUid", 2}, {"x", 254}, {"y", 0}}});
-    const Catalog catalog(source);
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 255}, {"y", 0}},
+                                                   {{"itemUid", 2}, {"x", 255}, {"y", 0}},
+                                                   {{"itemUid", 2}, {"x", 254}, {"y", 0}}});
+    const Catalog catalog{FixtureInput(source)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     UndoScope command(world.memory());
@@ -201,12 +233,12 @@ void provisional_observation_and_settlement() {
                 world.read().cell_matches(*room, 255, 0, second),
             "Provisional cell facts must inspect every actual row without compact-grid aliasing.");
     const auto failure = rejection([&] { world.settle_construction(); });
-    const auto &issues = failure.data().at("result").at("issues");
+    const auto issues = wire_failure(failure).at("result").at("issues");
     require(issuer.cursor() == 7 && failure.tag() == FailureTag::runtime && issues.size() == 4 &&
                 issues[0].at("itemId") == 2 &&
                 issues[0].at("location").at("position").at("x") == 255 &&
                 issues[3].at("type") == "location:occupied" &&
-                issues[3].at("itemIds") == Json::array({2, 4}),
+                issues[3].at("itemIds") == Fixture::array({2, 4}),
             "Complete construction admission lost actual wide coordinates, roles or issue order.");
     ReadFence fence(world.memory());
     const auto old = world.read(fence);
@@ -225,10 +257,10 @@ void provisional_observation_and_settlement() {
 
 void actual_foreign_counter_defaults() {
     auto source = authored();
-    source["items"]["1"]["counters"] = Json::array(
+    source["items"]["1"]["counters"] = Fixture::array(
         {{{"uid", 999}, {"initial", 1}, {"min", 0}}, {{"uid", 999}, {"initial", 2}, {"min", 0}}});
-    source["spaces"][0]["board"] = Json::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
-    const Catalog catalog(source);
+    source["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}}});
+    const Catalog catalog{FixtureInput(source)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     UndoScope command(world.memory());
@@ -240,7 +272,7 @@ void actual_foreign_counter_defaults() {
                 captured.counters->front().state.value.number() == 2,
             "Foreign initial Counters must retain one actual last-authored canonical receipt.");
     const auto failure = rejection([&] { world.settle_construction(); });
-    const auto &issue = failure.data().at("result").at("issues").front();
+    const auto issue = wire_failure(failure).at("result").at("issues").front();
     require(
         failure.tag() == FailureTag::runtime && issue.at("type") == "item:counter" &&
             issue.at("counterUid") == 999 && issue.at("reason") == "unexpected" &&
@@ -254,7 +286,7 @@ void actual_foreign_counter_defaults() {
 }
 
 void reset_lifetime_and_rollback() {
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Identity home = 0, inventory = 0, nested = 0;
@@ -325,14 +357,17 @@ void reset_lifetime_and_rollback() {
 
 void certified_grid_and_clean_steps() {
     auto source = authored();
-    source["music"] = {{"playlists", {{"300", Json::object()}, {"301", Json::object()}}},
+    source["music"] = {{"playlists", {{"300", Fixture::object()}, {"301", Fixture::object()}}},
                        {"defaultPlaylistUid", 300}};
-    source["items"]["1"]["groups"] = Json::array({999});
-    source["items"]["1"]["conditions"] = Json::parse(R"([{"uid":50,"root":{
-      "type":"counter","counterUid":999,"min":0}}])");
-    source["items"]["1"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":1000,
-      "available":50,"type":"sequence","outcome":"deferred malformed body"}])");
-    const Catalog catalog(source);
+    source["items"]["1"]["groups"] = Fixture::array({999});
+    source["items"]["1"]["conditions"] = Fixture::array(
+        {{{"uid", 50}, {"root", {{"type", "counter"}, {"counterUid", 999}, {"min", 0}}}}});
+    source["items"]["1"]["interval"] = Fixture::array({{{"uid", 30},
+                                                        {"intervalMs", 1000},
+                                                        {"available", 50},
+                                                        {"type", "sequence"},
+                                                        {"outcome", "deferred malformed body"}}});
+    const Catalog catalog{FixtureInput(source)};
     require(catalog.item(1)->default_receipts_valid && catalog.space(102)->initial_board_valid,
             "Unexecuted Conditions, Outcome bodies and unknown groups are not invalid default "
             "receipts.");
@@ -387,15 +422,18 @@ void certified_grid_and_clean_steps() {
 void semantic_obligation_after_clean_settlement() {
     for (const bool short_period : {false, true}) {
         auto source = authored();
-        source["music"] = {{"playlists", {{"300", Json::object()}}}, {"defaultPlaylistUid", 300}};
+        source["music"] = {{"playlists", {{"300", Fixture::object()}}},
+                           {"defaultPlaylistUid", 300}};
         if (short_period)
-            source["items"]["2"]["interval"] = Json::parse(R"([{"uid":30,"intervalMs":50,
-              "type":"sequence","outcome":[]}])");
+            source["items"]["2"]["interval"] = Fixture::array({{{"uid", 30},
+                                                                {"intervalMs", 50},
+                                                                {"type", "sequence"},
+                                                                {"outcome", Fixture::array()}}});
         else
             source["items"]["2"]["counters"] =
-                Json::array({{{"uid", 999}, {"initial", 1}, {"min", 0}}});
+                Fixture::array({{{"uid", 999}, {"initial", 1}, {"min", 0}}});
         source["spaces"][2]["board"][1]["itemUid"] = 1;
-        const Catalog catalog(source);
+        const Catalog catalog{FixtureInput(source)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         Identity home = 0;
@@ -420,16 +458,18 @@ void semantic_obligation_after_clean_settlement() {
                     "Short-period birth must defer its real domain error until final admission.");
         else
             require(failure.tag() == FailureTag::runtime &&
-                        failure.data().at("result").at("issues")[0].at("type") == "item:counter",
+                        wire_failure(failure).at("result").at("issues")[0].at("type") ==
+                            "item:counter",
                     "A foreign actual default escaped admission because its Board was indexed.");
 
         world.assign_playlist(999);
         static_cast<void>(world.retire_item_tree(bad));
         const auto playlist_error = rejection([&] { world.settle_construction(); });
-        require(playlist_error.tag() == FailureTag::runtime &&
-                    playlist_error.data().at("result").at("issues") ==
-                        Json::array({{{"type", "music:playlist-missing"}, {"playlistUid", 999}}}),
-                "Removing one invalid lifetime must not clear another deferred obligation.");
+        require(
+            playlist_error.tag() == FailureTag::runtime &&
+                wire_failure(playlist_error).at("result").at("issues") ==
+                    Fixture::array({{{"type", "music:playlist-missing"}, {"playlistUid", 999}}}),
+            "Removing one invalid lifetime must not clear another deferred obligation.");
         {
             UndoScope repair(world.memory());
             world.assign_playlist(300);
@@ -440,7 +480,8 @@ void semantic_obligation_after_clean_settlement() {
         }
         const auto restored_error = rejection([&] { world.settle_construction(); });
         require(restored_error.tag() == FailureTag::runtime &&
-                    restored_error.data().at("result").at("issues")[0].at("playlistUid") == 999 &&
+                    wire_failure(restored_error).at("result").at("issues")[0].at("playlistUid") ==
+                        999 &&
                     world.read().item_count() == 0,
                 "Rolling back a successful repair must restore its pending admission and grids.");
         world.assign_playlist(300);
@@ -452,14 +493,14 @@ void semantic_obligation_after_clean_settlement() {
 
 void empty_new_and_current_zero_admission() {
     auto source = authored();
-    source["music"] = {{"playlists", {{"300", Json::object()}}}, {"defaultPlaylistUid", 999}};
-    const Catalog catalog(source);
+    source["music"] = {{"playlists", {{"300", Fixture::object()}}}, {"defaultPlaylistUid", 999}};
+    const Catalog catalog{FixtureInput(source)};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     const auto playlist_error = rejection([&] { world.settle_construction(); });
     require(issuer.cursor() == 0 && world.read().room_count() == 0 &&
                 playlist_error.tag() == FailureTag::runtime &&
-                playlist_error.data().at("result").at("issues")[0].at("playlistUid") == 999,
+                wire_failure(playlist_error).at("result").at("issues")[0].at("playlistUid") == 999,
             "An empty new World must retain its deferred unknown default playlist.");
     world.assign_playlist(300);
     world.settle_construction();

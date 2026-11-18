@@ -5,6 +5,7 @@
 #include "session/service/engine.hpp"
 #include "wire/service/binary_reply.hpp"
 #include "wire/service/wire_bytes.hpp"
+#include "wire/service/wire_input.hpp"
 
 #include <array>
 #include <chrono>
@@ -21,6 +22,7 @@ using serakki::Engine;
 using serakki::Failure;
 using serakki::FailureWireCode;
 using serakki::WireBytes;
+using serakki::WireInput;
 
 // A different native layout must never unwrap an original-engine receiver.
 constexpr napi_type_tag native_tag{0xa1d35a6604b74be1ULL, 0x9eff0ea136314721ULL};
@@ -100,8 +102,8 @@ template <typename Operation> napi_value protect(napi_env env, Operation operati
         try {
             WireBytes bytes;
             serakki::BinaryReplyWriter writer(bytes);
-            const auto payload = failure.wire();
-            writer.value_message(payload);
+            writer.begin_value();
+            writer.failure(failure);
             napi_value error = nullptr;
             require_status(env, error_value(env, failure.wire_code(), false, &error));
             // A data descriptor bypasses inherited setters. The direct code
@@ -221,9 +223,9 @@ napi_value NAPI_CDECL construct(napi_env env, napi_callback_info info) noexcept 
         require_status(env, napi_get_new_target(env, info, &target));
         if (!target)
             reject_type(env, FailureWireCode::invalid_native_arguments);
-        const auto input = serakki::BinaryReplyWriter::read(input_bytes(env, arguments));
+        const WireInput input(input_bytes(env, arguments));
         auto owned = std::make_unique<NativeSession>();
-        owned->engine = Engine::create(input);
+        owned->engine = Engine::create(input.root());
         require_status(env, napi_type_tag_object(env, arguments.receiver, &native_tag));
         require_status(env, napi_wrap(env, arguments.receiver, owned.get(), destroy_session,
                                       nullptr, nullptr));
@@ -235,12 +237,12 @@ napi_value NAPI_CDECL construct(napi_env env, napi_callback_info info) noexcept 
 napi_value NAPI_CDECL command(napi_env env, napi_callback_info info) noexcept {
     return protect(env, [&] {
         const Arguments arguments(env, info);
-        const auto request = serakki::BinaryReplyWriter::read(input_bytes(env, arguments));
+        const WireInput input(input_bytes(env, arguments));
+        const auto request = input.root();
         auto &native = session(env, arguments.receiver);
         auto &engine = native.require_engine();
-        const auto flag = request.is_object() ? request.find("measure") : request.end();
-        const bool measure =
-            request.is_object() && flag != request.end() && flag->is_boolean() && flag->get<bool>();
+        const auto flag = request.find("measure");
+        const bool measure = flag && flag->is_boolean() && flag->boolean();
         std::optional<double> core_ms;
         if (measure) {
             const auto started = std::chrono::steady_clock::now();
@@ -271,7 +273,8 @@ napi_value NAPI_CDECL snapshot(napi_env env, napi_callback_info info) noexcept {
 napi_value NAPI_CDECL query(napi_env env, napi_callback_info info) noexcept {
     return protect(env, [&] {
         const Arguments arguments(env, info);
-        const auto request = serakki::BinaryReplyWriter::read(input_bytes(env, arguments));
+        const WireInput input(input_bytes(env, arguments));
+        const auto request = input.root();
         auto &native = session(env, arguments.receiver);
         native.bytes.clear();
         native.require_engine().append_query(request, native.binary);
@@ -282,11 +285,11 @@ napi_value NAPI_CDECL query(napi_env env, napi_callback_info info) noexcept {
 napi_value NAPI_CDECL control(napi_env env, napi_callback_info info) noexcept {
     return protect(env, [&] {
         const Arguments arguments(env, info);
-        const auto request = serakki::BinaryReplyWriter::read(input_bytes(env, arguments));
+        const WireInput input(input_bytes(env, arguments));
+        const auto request = input.root();
         auto &native = session(env, arguments.receiver);
-        const auto result = native.require_engine().control(request);
         native.bytes.clear();
-        native.binary.value_message(result);
+        native.require_engine().append_control(request, native.binary);
         return copy_reply(env, native.bytes);
     });
 }
@@ -295,13 +298,8 @@ napi_value NAPI_CDECL diagnostics(napi_env env, napi_callback_info info) noexcep
     return protect(env, [&] {
         const Arguments arguments(env, info);
         auto &native = session(env, arguments.receiver);
-        auto result = native.require_engine().diagnostics();
-        const auto last = native.bytes.last_completed();
-        result["output"] = {{"lastCompletedBytes", last.bytes},
-                            {"lastCompletedCapacity", last.capacity},
-                            {"lastCompletedGrowths", last.growths}};
         native.bytes.clear();
-        native.binary.value_message(result);
+        native.require_engine().append_diagnostics(native.binary);
         return copy_reply(env, native.bytes);
     });
 }
@@ -312,7 +310,6 @@ napi_value NAPI_CDECL free_session(napi_env env, napi_callback_info info) noexce
         auto &native = session(env, arguments.receiver);
         native.engine.reset();
         native.bytes.release();
-        native.binary.release();
         napi_value result = nullptr;
         require_status(env, napi_get_undefined(env, &result));
         return result;
@@ -323,9 +320,8 @@ napi_value NAPI_CDECL inspect_world(napi_env env, napi_callback_info info) noexc
     return protect(env, [&] {
         const Arguments arguments(env, info);
         auto &native = session(env, arguments.receiver);
-        const auto result = native.require_engine().inspect_world();
         native.bytes.clear();
-        native.binary.value_message(result);
+        native.require_engine().append_world_inspection(native.binary);
         return copy_reply(env, native.bytes);
     });
 }

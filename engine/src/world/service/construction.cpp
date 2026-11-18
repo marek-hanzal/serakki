@@ -23,7 +23,7 @@ ItemHandle World::initial_item(CatalogReference reference, PhysicalSlot room, st
                                std::uint64_t y) {
     const auto id = issuer_.issue();
     if (!reference.found())
-        throw Failure(FailureTag::item, {{"itemUid", reference.uid}},
+        throw Failure(FailureTag::item, {{FailureField::item_uid, reference.uid}},
                       "Item definition is missing.");
     static_cast<void>(catalog_.item_at(reference.slot));
     const auto revision = issuer_.issue();

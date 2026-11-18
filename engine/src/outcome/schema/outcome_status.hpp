@@ -1,7 +1,8 @@
 #pragma once
 
-#include "condition/schema/frame_facts.hpp"
+#include "condition/schema/condition_result.hpp"
 #include "game_error/error/failure.hpp"
+#include "session/schema/identity.hpp"
 
 #include <expected>
 #include <variant>

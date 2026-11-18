@@ -26,8 +26,6 @@
 !engine/dependencies.json
 !engine/src/
 !engine/src/**
-!engine/vendor/
-!engine/vendor/**
 !engine/wasm/
 !engine/wasm/**
 !.out/

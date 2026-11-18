@@ -626,7 +626,7 @@ game directories. The website pre-renders these same Markdown documents as nativ
 also generates `licenses/THIRD-PARTY-NOTICES.txt` during website preparation from
 installed production lockfile entries and direct dependencies. The inventory also
 includes node-gyp's linked Windows delay-load hook and the canonical
-`public/licenses/engine.txt` for nlohmann/json, Boost, LLVM/libc++ and the
+`public/licenses/engine.txt` for Boost, LLVM/libc++ and the
 Microsoft C++ Standard Library. These static notices require no native toolchain
 during website preparation. It includes exact
 LICENSE, LICENCE, COPYING, NOTICE and PATENTS texts from package and codec subdirectories,

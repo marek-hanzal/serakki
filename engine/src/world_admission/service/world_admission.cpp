@@ -1,4 +1,6 @@
 #include "world_admission/service/world_admission.hpp"
+#include "wire/service/wire_input.hpp"
+#include "world_admission/schema/world_issue.hpp"
 
 #include "game_error/error/failure.hpp"
 
@@ -16,37 +18,36 @@
 
 namespace serakki {
 namespace {
-using Json = nlohmann::ordered_json;
 
 [[noreturn]] void malformed() {
     throw Failure(FailureCode::runtime, "Invalid numeric checkpoint.");
 }
 [[noreturn]] void invalid(const char *message) { throw Failure(FailureCode::runtime, message); }
-void fields(const Json &value, std::initializer_list<std::string_view> allowed) {
+void fields(WireValue value, std::initializer_list<std::string_view> allowed) {
     if (!value.is_object())
         malformed();
-    for (const auto &[key, ignored] : value.items()) {
-        static_cast<void>(ignored);
+    for (const auto field : value) {
+        const auto key = field.key();
         if (std::ranges::find(allowed, key) == allowed.end())
             malformed();
     }
 }
-double number(const Json &value) {
+double number(WireValue value) {
     if (!value.is_number())
         malformed();
-    const auto result = value.get<double>();
+    const auto result = value.number();
     if (!std::isfinite(result))
         malformed();
     return result;
 }
-std::uint64_t integer(const Json &value, bool zero = true) {
+std::uint64_t integer(WireValue value, bool zero = true) {
     const auto result = number(value);
     if (result < (zero ? 0 : 1) || result > static_cast<double>(last_identity) ||
         std::trunc(result) != result)
         malformed();
     return static_cast<std::uint64_t>(result);
 }
-DefinitionId definition(const Json &value) {
+DefinitionId definition(WireValue value) {
     const auto result = integer(value, false);
     if (result > std::numeric_limits<DefinitionId>::max())
         malformed();
@@ -60,20 +61,20 @@ std::uint64_t record_key(std::string_view text, std::uint64_t maximum) {
         malformed();
     return result;
 }
-CounterNumber counter_number(const Json &value) {
+CounterNumber counter_number(WireValue value) {
     const auto result = CounterNumber::admit(number(value));
     if (!result)
         malformed();
     return *result;
 }
-CounterReceipt counter(const Json &value) {
+CounterReceipt counter(WireValue value) {
     fields(value, {"value", "min", "max"});
     CounterReceipt result{counter_number(value.at("value")), {}};
-    if (const auto minimum = value.find("min"); minimum != value.end()) {
+    if (const auto minimum = value.find("min"); minimum) {
         result.bounds.minimum = counter_number(*minimum).units();
         result.bounds.present |= CounterBounds::has_minimum;
     }
-    if (const auto maximum = value.find("max"); maximum != value.end()) {
+    if (const auto maximum = value.find("max"); maximum) {
         result.bounds.maximum = counter_number(*maximum).units();
         result.bounds.present |= CounterBounds::has_maximum;
     }
@@ -81,14 +82,14 @@ CounterReceipt counter(const Json &value) {
         malformed();
     return result;
 }
-const Json &array(const Json &source, const char *key) {
+WireValue array(WireValue source, const char *key) {
     const auto &value = source.at(key);
     if (!value.is_array())
         malformed();
     return value;
 }
 
-WorldImage decode_world(const Json &source) {
+WorldImage decode_world(WireValue source) {
     fields(source, {"time", "entrySeen", "cheats", "currentSpace", "previousSpace",
                     "currentPlaylistUid", "spaces", "items", "jobs", "atmosphereBySpace"});
     WorldImage image;
@@ -96,11 +97,11 @@ WorldImage decode_world(const Json &source) {
     if (!time)
         malformed();
     image.time = *time;
-    image.entry_seen = source.value("entrySeen", false);
+    image.entry_seen = source.flag("entrySeen", false);
     const auto &cheats = source.at("cheats");
     fields(cheats, {"everEnabled", "speedUpGameplay"});
-    image.cheats_ever_enabled = cheats.at("everEnabled").get<bool>();
-    image.speed_up = cheats.at("speedUpGameplay").get<bool>();
+    image.cheats_ever_enabled = cheats.at("everEnabled").boolean();
+    image.speed_up = cheats.at("speedUpGameplay").boolean();
     image.current = integer(source.at("currentSpace"));
     if (source.contains("previousSpace"))
         image.previous = integer(source.at("previousSpace"), false);
@@ -129,25 +130,27 @@ WorldImage decode_world(const Json &source) {
         fields(position, {"x", "y"});
         item.location.x = integer(position.at("x"));
         item.location.y = integer(position.at("y"));
-        if (const auto values = value.find("counters"); values != value.end()) {
+        if (const auto values = value.find("counters"); values) {
             if (!values->is_object())
                 malformed();
             item.counters.emplace();
             item.counters->reserve(values->size());
-            for (const auto &[key, receipt] : values->items())
+            for (const auto receipt : *values)
                 item.counters->push_back(
-                    {static_cast<DefinitionId>(record_key(key, UINT32_MAX)), counter(receipt)});
+                    {static_cast<DefinitionId>(record_key(receipt.key(), UINT32_MAX)),
+                     counter(receipt)});
             std::ranges::sort(*item.counters, {}, &NamedCounter::uid);
         }
-        if (const auto values = value.find("schedule"); values != value.end()) {
+        if (const auto values = value.find("schedule"); values) {
             if (!values->is_object())
                 malformed();
             item.schedule.emplace();
             item.schedule->reserve(values->size());
-            for (const auto &[key, receipt] : values->items()) {
+            for (const auto receipt : *values) {
                 fields(receipt, {"remainingMs"});
-                item.schedule->push_back({static_cast<DefinitionId>(record_key(key, UINT32_MAX)),
-                                          integer(receipt.at("remainingMs"))});
+                item.schedule->push_back(
+                    {static_cast<DefinitionId>(record_key(receipt.key(), UINT32_MAX)),
+                     integer(receipt.at("remainingMs"))});
             }
             std::ranges::sort(*item.schedule, {}, &NamedPhase::uid);
         }
@@ -160,16 +163,16 @@ WorldImage decode_world(const Json &source) {
                               definition(value.at("productionUid")),
                               integer(value.at("durationMs")), integer(value.at("remainingMs"))});
     }
-    if (const auto values = source.find("atmosphereBySpace"); values != source.end()) {
+    if (const auto values = source.find("atmosphereBySpace"); values) {
         if (!values->is_object())
             malformed();
         image.atmospheres.emplace();
         image.atmospheres->reserve(values->size());
-        for (const auto &[key, value] : values->items()) {
+        for (const auto value : *values) {
             fields(value, {"atmosphereUid", "transition"});
             AtmosphereReceipt receipt{
-                record_key(key, last_identity), definition(value.at("atmosphereUid")), {}};
-            if (const auto transition = value.find("transition"); transition != value.end()) {
+                record_key(value.key(), last_identity), definition(value.at("atmosphereUid")), {}};
+            if (const auto transition = value.find("transition"); transition) {
                 fields(*transition, {"fromAtmosphereUid", "duration", "elapsed"});
                 receipt.transition = AtmosphereTransitionReceipt{
                     definition(transition->at("fromAtmosphereUid")),
@@ -225,9 +228,6 @@ template <typename T> const T &prepared(const Prepared<T> &value) {
         invalid(value.error().message);
     return *value;
 }
-Json location(BoardLocation value) {
-    return {{"space", value.space}, {"position", {{"x", value.x}, {"y", value.y}}}};
-}
 bool canonical(CounterReceipt value) noexcept {
     constexpr std::int32_t guard = 100'000'000;
     return value.value.units() >= -guard && value.value.units() <= guard &&
@@ -257,7 +257,7 @@ void check_world(const WorldImage &image, const Catalog &catalog) {
     for (std::size_t index = 0; index < image.items.size(); ++index) {
         const auto &item = image.items[index];
         if (!catalog.item(item.definition))
-            throw Failure(FailureTag::item, {{"itemUid", item.definition}},
+            throw Failure(FailureTag::item, {{FailureField::item_uid, item.definition}},
                           "Runtime Item definition is missing.");
         own(item.id, Role::item, index);
         own(item.revision, Role::revision, index);
@@ -315,17 +315,14 @@ void check_world(const WorldImage &image, const Catalog &catalog) {
             colors[visited] = 2;
     }
 
-    auto issues = Json::array();
+    std::vector<WorldIssue> issues;
     for (const auto &item : image.items) {
         std::unordered_set<DefinitionId> seen_counters;
         if (item.counters)
             for (const auto &receipt : *item.counters) {
                 const bool known = catalog.counter_reference(receipt.uid).found();
                 if (!known || !canonical(receipt.state))
-                    issues.push_back({{"type", "item:counter"},
-                                      {"itemId", item.id},
-                                      {"counterUid", receipt.uid},
-                                      {"reason", known ? "invalid" : "unexpected"}});
+                    issues.emplace_back(CounterIssue{item.id, receipt.uid, known});
                 if (!seen_counters.insert(receipt.uid).second)
                     invalid("Counter receipt UID is duplicated.");
             }
@@ -349,16 +346,12 @@ void check_world(const WorldImage &image, const Catalog &catalog) {
                 found->second->remaining_ms > period)
                 invalid_phase = true;
         }
-        const char *schedule_issue = nullptr;
         if (timers.empty() && item.schedule)
-            schedule_issue = "unexpected-state";
+            issues.emplace_back(ScheduleIssue{item.id, ScheduleIssueReason::unexpected});
         else if (!timers.empty() && !item.schedule)
-            schedule_issue = "missing-state";
+            issues.emplace_back(ScheduleIssue{item.id, ScheduleIssueReason::missing});
         else if (invalid_phase)
-            schedule_issue = "invalid-phase";
-        if (schedule_issue)
-            issues.push_back(
-                {{"type", "item:schedule"}, {"itemId", item.id}, {"reason", schedule_issue}});
+            issues.emplace_back(ScheduleIssue{item.id, ScheduleIssueReason::invalid_phase});
     }
     std::unordered_set<Identity> seen_atmospheres;
     if (image.atmospheres)
@@ -373,34 +366,24 @@ void check_world(const WorldImage &image, const Catalog &catalog) {
                         transition.elapsed >= 0 && transition.elapsed < transition.duration;
             }
             if (!valid)
-                issues.push_back({{"type", "atmosphere:state"}, {"space", receipt.space}});
+                issues.emplace_back(AtmosphereIssue{receipt.space});
             if (!seen_atmospheres.insert(receipt.space).second)
                 invalid("Atmosphere Space is duplicated.");
         }
     if (image.playlist &&
         std::ranges::find(catalog.playlists(), image.playlist) == catalog.playlists().end())
-        issues.push_back({{"type", "music:playlist-missing"}, {"playlistUid", image.playlist}});
+        issues.emplace_back(PlaylistIssue{image.playlist});
     std::unordered_set<Identity> job_owners;
     for (const auto &job : image.jobs) {
         const auto owner = role(job.owner, Role::item);
         if (!owner)
-            issues.push_back(
-                {{"type", "job:owner-missing"}, {"jobId", job.id}, {"ownerItemId", job.owner}});
+            issues.emplace_back(JobReferenceIssue{job.id, job.owner, {}});
         else if (!catalog.recipe(catalog.item_slot(image.items[*owner].definition), job.recipe))
-            issues.push_back({{"type", "job:line-missing"},
-                              {"jobId", job.id},
-                              {"ownerItemId", job.owner},
-                              {"productionUid", job.recipe}});
+            issues.emplace_back(JobReferenceIssue{job.id, job.owner, job.recipe});
         if (!job_owners.insert(job.owner).second)
             invalid("Job owner has multiple active Jobs.");
         if (job.duration_ms > last_identity || job.remaining_ms > job.duration_ms)
-            issues.push_back(
-                {{"type", "job:time-invalid"},
-                 {"jobId", job.id},
-                 {"durationMs", job.duration_ms},
-                 {"remainingMs", job.remaining_ms},
-                 {"reason", job.duration_ms > last_identity ? "invalid-duration"
-                                                            : "remaining-exceeds-duration"}});
+            issues.emplace_back(JobTimeIssue{job.id, job.duration_ms, job.remaining_ms});
     }
 
     std::unordered_map<BoardLocation, CellEntry, CellHash> cells;
@@ -421,18 +404,14 @@ void check_world(const WorldImage &image, const Catalog &catalog) {
             invalid("Item Space is not initialized.");
         const auto *geometry = catalog.space(image.spaces[*space].active);
         if (!geometry || !geometry->contains({item.location.x, item.location.y}))
-            issues.push_back({{"type", "location:unavailable"},
-                              {"itemId", item.id},
-                              {"location", location(item.location)}});
+            issues.emplace_back(LocationIssue{item.id, item.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);
     for (auto &conflict : conflicts)
-        issues.push_back({{"type", "location:occupied"},
-                          {"itemIds", std::move(conflict.items)},
-                          {"location", location(image.items[conflict.first].location)}});
+        issues.emplace_back(
+            OccupiedLocationIssue{std::move(conflict.items), image.items[conflict.first].location});
     if (!issues.empty())
-        throw Failure(FailureTag::runtime, {{"result", {{"issues", std::move(issues)}}}},
-                      "The Game runtime is invalid.");
+        throw Failure(std::move(issues));
 }
 } // namespace
 
@@ -441,7 +420,7 @@ AdmittedWorld WorldAdmission::world(WorldImage &&values, const Catalog &catalog)
     return AdmittedWorld(catalog, std::move(values));
 }
 
-AdmittedCheckpoint WorldAdmission::checkpoint(const Json &source, const Catalog &catalog) {
+AdmittedCheckpoint WorldAdmission::checkpoint(WireValue source, const Catalog &catalog) {
     try {
         fields(source, {"sequence", "identityCursor", "random", "state"});
         const auto sequence = integer(source.at("sequence"));
@@ -474,7 +453,7 @@ AdmittedCheckpoint WorldAdmission::checkpoint(const Json &source, const Catalog 
         for (const auto &job : values.jobs)
             issued(job.id);
         return {std::move(admitted), cursor, sequence, words};
-    } catch (const Json::exception &) {
+    } catch (const WireShapeError &) {
         malformed();
     } catch (const std::invalid_argument &) {
         malformed();

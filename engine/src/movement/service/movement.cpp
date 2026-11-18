@@ -385,14 +385,13 @@ ReceiveResult Movement::receive(World &world, ReceiptArena &receipts, const Rece
                                 const WorldRead &population, Random &random,
                                 OutcomeExecutor &executor) {
     if (command.source == command.target)
-        throw Failure(FailureTag::same_item, nlohmann::ordered_json::object(),
-                      "Interaction requires distinct Items.");
+        throw Failure(FailureTag::same_item, "Interaction requires distinct Items.");
     ReadFence before(world.memory());
     const auto subjects = world.read(before);
     const auto participant = [&](Identity id) {
         const auto found = subjects.find_item(id);
         if (!found)
-            throw Failure(FailureTag::item, {{"itemId", id}},
+            throw Failure(FailureTag::item, {{FailureField::item_id, id}},
                           "Interaction participant is missing.");
         return *found;
     };
@@ -401,14 +400,15 @@ ReceiveResult Movement::receive(World &world, ReceiptArena &receipts, const Rece
     for (const auto pair :
          {std::pair{source, command.source_revision}, std::pair{target, command.target_revision}})
         if (subjects.revision(pair.first) != pair.second)
-            throw Failure(FailureTag::revision, {{"entityId", subjects.item_id(pair.first)}},
+            throw Failure(FailureTag::revision,
+                          {{FailureField::entity_id, subjects.item_id(pair.first)}},
                           "Interaction participant revision is stale.");
     for (const auto item : {source, target})
         if (subjects.hold(item))
             throw outcome_error(held(subjects.item_id(item)).error());
     const auto selected = select(subjects, source, target);
     if (!selected)
-        throw Failure(FailureTag::interaction_rule, nlohmann::ordered_json::object(),
+        throw Failure(FailureTag::interaction_rule,
                       "No interaction rule matches the participants.");
     ReceiveResult result;
     result.source_before = receipts.capture(subjects.capture(source));
@@ -585,7 +585,7 @@ DropResult Movement::drop_command(World &world, ReceiptArena &receipts, const Co
             return rejected(DropRejectedReason::invalid_target);
         if (error.tag() == FailureTag::item) {
             const auto target = command.occupant ? command.occupant->id : 0;
-            const auto missing = error.data().value("itemId", Identity{0});
+            const auto missing = error.item_id().value_or(0);
             return rejected(missing == target ? DropRejectedReason::stale_target
                                               : DropRejectedReason::stale_source);
         }

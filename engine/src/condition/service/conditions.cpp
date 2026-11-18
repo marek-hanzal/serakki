@@ -34,23 +34,23 @@ class Admission {
 
     [[noreturn]] void reject(const char *reason, RuleWitness witness = {},
                              FailureDetails details = {}) const {
-        nlohmann::ordered_json data{{"definitionsUid", facts_.author.uid},
-                                    {"conditionUid", condition_}};
+        std::vector<FailureReference> data{{FailureField::definitions_uid, facts_.author.uid},
+                                           {FailureField::condition_uid, condition_}};
         if (witness.group_uid)
-            data["ruleSetUid"] = witness.group_uid;
+            data.emplace_back(FailureField::ruleset_uid, witness.group_uid);
         if (witness.rule_index != missing_catalog_slot)
-            data["ruleIndex"] = witness.rule_index;
-        data["reason"] = reason;
+            data.emplace_back(FailureField::rule_index, witness.rule_index);
+        data.emplace_back(FailureField::reason, reason);
         if (details.group)
-            data["groupUid"] = details.group;
+            data.emplace_back(FailureField::group_uid, details.group);
         if (details.space)
-            data["spaceUid"] = details.space;
+            data.emplace_back(FailureField::space_uid, details.space);
         if (details.counter)
-            data["counterUid"] = details.counter;
+            data.emplace_back(FailureField::counter_uid, details.counter);
         if (details.atmosphere)
-            data["atmosphereUid"] = details.atmosphere;
+            data.emplace_back(FailureField::atmosphere_uid, details.atmosphere);
         if (details.phase)
-            data["phaseUid"] = details.phase;
+            data.emplace_back(FailureField::phase_uid, details.phase);
         throw Failure(FailureTag::condition, std::move(data), "Condition evaluation failed.");
     }
 
@@ -59,9 +59,9 @@ class Admission {
             reject("missing-origin", witness);
         const auto room = facts_.context.find_room(facts_.origin->space);
         if (!room) {
-            auto data = nlohmann::ordered_json::object();
+            std::vector<FailureReference> data;
             if (facts_.origin->space)
-                data["space"] = facts_.origin->space;
+                data.emplace_back(FailureField::space, facts_.origin->space);
             throw Failure(FailureTag::space, std::move(data), "Condition origin Space is missing.");
         }
         const auto &geometry = catalog.space_at(facts_.context.room_active_definition(*room));
@@ -86,7 +86,7 @@ class Admission {
         case FaultReason::empty_group:
             reject("empty-ruleset", witness);
         case FaultReason::missing_item:
-            throw Failure(FailureTag::item, {{"itemUid", fault.reference}},
+            throw Failure(FailureTag::item, {{FailureField::item_uid, fault.reference}},
                           "Condition Item definition is missing.");
         case FaultReason::missing_group:
             details.group = fault.reference;
@@ -259,7 +259,7 @@ ConditionResult Conditions::execute(const ConditionProgram *program, DefinitionI
             admission.reject("invalid-subject");
     }
     if (!facts.author.found())
-        throw Failure(FailureTag::item, {{"itemUid", facts.author.uid}},
+        throw Failure(FailureTag::item, {{FailureField::item_uid, facts.author.uid}},
                       "Condition Item definition is missing.");
     if (!program)
         admission.reject("missing-condition");

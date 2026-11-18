@@ -1,40 +1,85 @@
 #include "catalog/service/catalog.hpp"
+#include "support/wire_fixture.hpp"
 
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
-using Json = nlohmann::ordered_json;
 void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
-Json authored() {
-    return Json::parse(R"({
-      "items":{"1":{"ui":"detail","trigger":"action","groups":[20],
-        "counters":[{"uid":10,"initial":1,"min":0,"max":5}],
-        "production":{"lines":[{"uid":40,"runtimeMs":100,"available":30,
-          "input":[],"outcome":{"type":"sequence","outcome":[
-            {"type":"counter","counterUid":10,"delta":1}]}}]},
-        "interval":[
-          {"uid":52,"intervalMs":1000,"type":"sequence","available":30,
-            "outcome":[{"type":"counter","counterUid":10,"delta":1}]},
-          {"uid":51,"intervalMs":500,"type":"roll","roll":[{"chance":0,"outcome":null}]}],
-        "interactions":[{"uid":60,"on":"apply","selector":{"type":"any"},
-          "dragged":{"type":"sequence","outcome":[]}}],
-        "conditions":[{"uid":30,"root":{"type":"group","uid":31,"operator":"and","not":true,
-          "children":[{"type":"counter","counterUid":10,"min":1},
-            {"type":"range","query":{"selector":{"type":"group","groupUid":20},
-              "distance":"spaces"},"min":1,"hasHint":true}]}}]}},
-      "spaces":[{"uid":2,"width":2,"height":2,"mask":[{"x":1,"y":1}],
-        "board":[{"x":0,"y":0,"itemUid":1}],"atmosphereUid":70}],
-      "atmospheres":[{"uid":70,"lighting":{"phases":[{"uid":71,"time":0}]}}],
-      "counters":[{"uid":10}],"groups":[{"uid":20}],
-      "music":{"playlists":{"80":{}},"defaultPlaylistUid":80},
-      "start":{"currentSpaceUid":2,"time":0,"initialSpaceUids":[2]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "detail"},
+            {"trigger", "action"},
+            {"groups", Fixture::array({20})},
+            {"counters", Fixture::array({{{"uid", 10}, {"initial", 1}, {"min", 0}, {"max", 5}}})},
+            {"production",
+             {{"lines", Fixture::array({{{"uid", 40},
+                                         {"runtimeMs", 100},
+                                         {"available", 30},
+                                         {"input", Fixture::array()},
+                                         {"outcome",
+                                          {{"type", "sequence"},
+                                           {"outcome", Fixture::array({{{"type", "counter"},
+                                                                        {"counterUid", 10},
+                                                                        {"delta", 1}}})}}}}})}}},
+            {"interval",
+             Fixture::array(
+                 {{{"uid", 52},
+                   {"intervalMs", 1000},
+                   {"type", "sequence"},
+                   {"available", 30},
+                   {"outcome",
+                    Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}},
+                  {{"uid", 51},
+                   {"intervalMs", 500},
+                   {"type", "roll"},
+                   {"roll", Fixture::array({{{"chance", 0}, {"outcome", nullptr}}})}}})},
+            {"interactions",
+             Fixture::array(
+                 {{{"uid", 60},
+                   {"on", "apply"},
+                   {"selector", {{"type", "any"}}},
+                   {"dragged", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 30},
+                   {"root",
+                    {{"type", "group"},
+                     {"uid", 31},
+                     {"operator", "and"},
+                     {"not", true},
+                     {"children",
+                      Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
+                                      {{"type", "range"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                         {"distance", "spaces"}}},
+                                       {"min", 1},
+                                       {"hasHint", true}}})}}}}})}}}}},
+        {"spaces",
+         Fixture::array({{{"uid", 2},
+                          {"width", 2},
+                          {"height", 2},
+                          {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                          {"board", Fixture::array({{{"x", 0}, {"y", 0}, {"itemUid", 1}}})},
+                          {"atmosphereUid", 70}}})},
+        {"atmospheres",
+         Fixture::array(
+             {{{"uid", 70},
+               {"lighting", {{"phases", Fixture::array({{{"uid", 71}, {"time", 0}}})}}}}})},
+        {"counters", Fixture::array({{{"uid", 10}}})},
+        {"groups", Fixture::array({{{"uid", 20}}})},
+        {"music", {{"playlists", {{"80", Fixture::object()}}}, {"defaultPlaylistUid", 80}}},
+        {"start",
+         {{"currentSpaceUid", 2}, {"time", 0}, {"initialSpaceUids", Fixture::array({2})}}}};
 }
 } // namespace
 
@@ -49,7 +94,7 @@ void run_catalog_tests() {
         {{"uid", 10}, {"initial", 3}, {"min", 0}, {"max", 5}});
     constexpr auto largest_uid = std::numeric_limits<std::uint32_t>::max();
     source["items"]["4294967295"] = {{"uid", largest_uid}, {"ui", "detail"}, {"trigger", "open"}};
-    Catalog catalog(source);
+    Catalog catalog{FixtureInput(source)};
     const auto &item = *catalog.item(1);
     const auto *sparse = catalog.item(largest_uid);
     require(sparse && sparse->uid == largest_uid && sparse->slot != item.slot &&
@@ -95,17 +140,19 @@ void run_catalog_tests() {
     source["items"]["1"]["interval"][0]["intervalMs"] = "later";
     source["items"]["1"]["ui"] = "later";
     source["start"]["time"] = 1500;
-    Catalog deferred(source);
+    Catalog deferred{FixtureInput(source)};
     require(
         !deferred.item(1)->intervals->at(0).period_ms && !deferred.item(1)->ui &&
             !deferred.startup().time,
         "Timer headers, Item presentation and startup Clock must retain their exact read boundary");
 
     source = authored();
-    source["items"]["1"]["conditions"][0]["root"] = Json::parse(R"({"type":"pattern","cells":[
-      {"dx":0,"dy":0,"expect":{"type":"item","itemUid":999}},
-      {"dx":0,"dy":0,"expect":{"type":"any"}}]})");
-    Catalog missing(source);
+    source["items"]["1"]["conditions"][0]["root"] = Fixture{
+        {"type", "pattern"},
+        {"cells",
+         Fixture::array({{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 999}}}},
+                         {{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}}})}};
+    Catalog missing{FixtureInput(source)};
     const auto &missing_program = *missing.condition(missing.item_slot(1), 30);
     const auto missing_probes = missing.probes(missing_program.probes);
     require(
@@ -115,11 +162,15 @@ void run_catalog_tests() {
         "A later overwrite of a Pattern cell must not hide its earlier selector admission failure");
 
     source = authored();
-    source["items"]["1"]["interval"][0] = Json::parse(
-        R"({"uid":52,"intervalMs":1000,"type":"roll-set","sets":[{"type":"sequence","weight":0,"outcome":[]}]})");
+    source["items"]["1"]["interval"][0] = Fixture{
+        {"uid", 52},
+        {"intervalMs", 1000},
+        {"type", "roll-set"},
+        {"sets",
+         Fixture::array({{{"type", "sequence"}, {"weight", 0}, {"outcome", Fixture::array()}}})}};
     bool rejected = false;
     try {
-        Catalog invalid(source);
+        Catalog invalid{FixtureInput(source)};
     } catch (const CatalogAdmissionError &error) {
         rejected = error.invalid_message;
     }
@@ -127,11 +178,16 @@ void run_catalog_tests() {
             "Invalid weighted alternatives remain eager even inside a deferred interval owner");
 
     source = authored();
-    source["items"]["1"]["interval"][0] = Json::parse(
-        R"({"uid":52,"intervalMs":1000,"type":"roll-set","sets":[{"type":"sequence","weight":1e308,"outcome":[]},{"type":"sequence","weight":1e308,"outcome":[]}]})");
+    source["items"]["1"]["interval"][0] = Fixture{
+        {"uid", 52},
+        {"intervalMs", 1000},
+        {"type", "roll-set"},
+        {"sets", Fixture::array(
+                     {{{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}},
+                      {{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}}})}};
     rejected = false;
     try {
-        Catalog invalid(source);
+        Catalog invalid{FixtureInput(source)};
     } catch (const CatalogAdmissionError &error) {
         rejected = error.invalid_message;
     }
@@ -141,7 +197,7 @@ void run_catalog_tests() {
     source["items"]["1"]["production"]["lines"][0]["outcome"]["outcome"][0]["counterUid"] = 0;
     rejected = false;
     try {
-        Catalog invalid(source);
+        Catalog invalid{FixtureInput(source)};
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }
@@ -149,7 +205,7 @@ void run_catalog_tests() {
                       "Config admission");
     source = authored();
     source["items"]["1"]["interval"][0]["outcome"][0]["counterUid"] = 0;
-    Catalog invalid_interval(source);
+    Catalog invalid_interval{FixtureInput(source)};
     require(!invalid_interval.item(1)->intervals,
             "The same malformed Outcome UID in an Interval belongs to its enclosing deferred array "
             "boundary");
@@ -161,7 +217,7 @@ void run_catalog_tests() {
     source["items"]["1"]["counters"][0].erase("max");
     rejected = false;
     try {
-        Catalog invalid(source);
+        Catalog invalid{FixtureInput(source)};
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }

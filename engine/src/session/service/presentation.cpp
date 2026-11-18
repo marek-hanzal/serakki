@@ -1,5 +1,6 @@
 #include "session/service/presentation.hpp"
 #include "game_error/error/failure.hpp"
+#include "wire/service/binary_reply.hpp"
 #include <algorithm>
 #include <array>
 #include <type_traits>
@@ -8,36 +9,36 @@
 
 namespace serakki {
 namespace {
-using Json = nlohmann::ordered_json;
-Json location(BoardLocation value) {
-    return {{"space", value.space}, {"position", {{"x", value.x}, {"y", value.y}}}};
-}
 DefinitionId current_definition(const WorldRead &read) {
     const auto room = read.find_room(read.current_space());
     return room ? read.catalog().space_at(read.room_active_definition(*room)).uid : 0;
 }
-Json actor_location(Identity id, DefinitionId uid, BoardLocation value) {
-    return {{"itemId", id}, {"itemUid", uid}, {"location", location(value)}};
+template <typename Actor>
+const Actor *find_actor(const std::vector<Actor> &actors, Identity id, DefinitionId definition) {
+    const auto found = std::ranges::find_if(actors, [&](const auto &value) {
+        return value.id == id && value.definition == definition;
+    });
+    return found != actors.end() ? &*found : nullptr;
 }
-struct Cue {
-    std::string_view event;
-    double strength = 1;
-    unsigned priority = 2;
-};
-const Json *actor(const Json &board, Identity id, DefinitionId definition) {
-    if (board.is_null())
-        return nullptr;
-    for (const auto &value : board.at("actors"))
-        if (value.at("id") == id && value.at("itemUid") == definition)
-            return &value;
-    return nullptr;
+std::optional<DefinitionId> material_for(const Presentation::ObservedBoard &previous,
+                                         const GameView::Board &current,
+                                         const SemanticDropSource &actor) {
+    if (const auto *before = find_actor(previous.actors, actor.id, actor.definition))
+        return before->material;
+    if (const auto *after = find_actor(current.actors, actor.id, actor.definition))
+        return after->material;
+    return {};
 }
-Json appearance(const Json &previous, const Json &current, Identity id, DefinitionId uid) {
-    auto selected = actor(previous, id, uid);
-    if (!selected)
-        selected = actor(current, id, uid);
-    return selected ? Json{{"itemUid", uid}, {"materialUid", selected->at("materialUid")}}
-                    : Json(nullptr);
+void append_hint_actor(BinaryReplyWriter &output, const SemanticDropSource &actor,
+                       DefinitionId material) {
+    output.object(3);
+    output.field("itemId", actor.id);
+    output.text("location");
+    output.value_location(actor.location);
+    output.text("appearance");
+    output.object(2);
+    output.field("itemUid", actor.definition);
+    output.field("materialUid", material);
 }
 } // namespace
 
@@ -93,23 +94,17 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
                           current_definition(before) != current_definition(after) || board_reset;
     delta.reset = delta.board_retired;
     if (observation_ && sequence > observed_after_ && (navigation || rebuilt)) {
-        delta.notice = Json(nullptr);
         if (navigation) {
             delta.navigation = sequence;
             if (navigation->destroyed_definition) {
                 const auto root = after.find_address(0, home);
-                delta.notice =
-                    Json{{"sequence", sequence},
-                         {"reason", "destroyed"},
-                         {"destroyedSpaceUid", navigation->destroyed_definition},
-                         {"destinationSpaceUid", current_definition(after)},
-                         {"home", root && after.room_id(*root) == after.current_space()}};
+                delta.notice = GameView::BoardNotice{
+                    sequence, current_definition(after), navigation->destroyed_definition,
+                    root && after.room_id(*root) == after.current_space()};
             }
         }
-        if (rebuilt && (!navigation || !navigation->destroyed_definition))
-            delta.notice = Json{{"sequence", sequence},
-                                {"reason", "rebuilt"},
-                                {"destinationSpaceUid", current_definition(after)}};
+        if (rebuilt && !delta.notice)
+            delta.notice = GameView::BoardNotice{sequence, current_definition(after)};
     }
     if ((delta.reset && (epoch_ == last_identity || reset_revision_ == last_identity)) ||
         steps > last_identity - steps_)
@@ -120,20 +115,25 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
     const auto watched = delta.subject
                              ? (delta.subject->removed ? Identity{0} : delta.subject->item)
                              : (subject_.removed ? Identity{0} : subject_.item);
-    const auto push = [&](Json value) {
+    const auto push = [&](Identity space, FactValue value) {
         if (facts_.size() + delta.facts.size() == 128) {
             delta.facts.clear();
             delta.reset = true;
         } else if (!delta.reset)
-            delta.facts.push_back(std::move(value));
+            delta.facts.push_back({sequence, space, value});
     };
     const auto old_location = [&](Identity id) -> std::optional<BoardLocation> {
         const auto item = before.find_item(id);
         return item ? std::optional{before.location(*item)} : std::nullopt;
     };
+    struct Cue {
+        Sound event;
+        double strength;
+        unsigned priority;
+    };
     std::array<Cue, 11> cues{};
     std::size_t cue_count = 0;
-    const auto cue = [&](std::string_view event, double strength = 1, unsigned priority = 2) {
+    const auto cue = [&](Sound event, double strength = 1, unsigned priority = 2) {
         for (std::size_t index = 0; index < cue_count; ++index)
             if (cues[index].event == event) {
                 cues[index].strength =
@@ -158,26 +158,18 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
                         return;
                     if (entry.event == WorkEvent::admitted) {
                         if (watch_ && entry.owner == watched)
-                            push({{"kind", "production-started"},
-                                  {"sequence", sequence},
-                                  {"space", entry.space},
-                                  {"ownerItemId", entry.owner},
-                                  {"productionUid", entry.recipe}});
-                        cue("job:started");
+                            push(entry.space, ProductionStarted{entry.owner, entry.recipe});
+                        cue(Sound::job_started);
                     } else if (entry.event == WorkEvent::completed)
-                        cue("job:completed", 2, 3);
+                        cue(Sound::job_completed, 2, 3);
                     else
-                        cue("job:aborted", 2, 3);
+                        cue(Sound::job_aborted, 2, 3);
                 } else if constexpr (std::is_same_v<T, ConsumptionRecord>) {
                     if (entry.space != after.current_space())
                         return;
-                    push({{"kind", "material-consumed"},
-                          {"sequence", sequence},
-                          {"space", entry.space},
-                          {"sourceItemId", entry.source},
-                          {"ownerItemId", entry.consumer},
-                          {"sourceItemUid", entry.definition}});
-                    cue("item:consumed");
+                    push(entry.space,
+                         MaterialConsumed{entry.source, entry.consumer, entry.definition});
+                    cue(Sound::item_consumed);
                 } else if constexpr (std::is_same_v<T, InteractionRecord>) {
                     if (entry.space != after.current_space())
                         return;
@@ -186,44 +178,36 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
                         const auto target =
                             old_location(entry.target).value_or(entry.target_location);
                         if (source && target.space)
-                            push({{"kind", "move-contact"},
-                                  {"sequence", sequence},
-                                  {"space", entry.space},
-                                  {"source",
-                                   actor_location(entry.source, entry.source_definition, *source)},
-                                  {"target",
-                                   actor_location(entry.target, entry.target_definition, target)}});
+                            push(entry.space,
+                                 MoveContact{{entry.source, entry.source_definition, *source},
+                                             {entry.target, entry.target_definition, target}});
                     }
-                    cue("item:interacted", 2, 3);
+                    cue(Sound::item_interacted, 2, 3);
                 } else if constexpr (std::is_same_v<T, PlacementRecord> ||
                                      std::is_same_v<T, CreationRecord>) {
                     if (entry.location.space != after.current_space())
                         return;
-                    Json value{
-                        {"kind", "placement-origin"},
-                        {"sequence", sequence},
-                        {"space", entry.location.space},
-                        {"item", actor_location(entry.item, entry.definition, entry.location)}};
-                    if (entry.origin)
-                        if (const auto origin = old_location(entry.origin))
-                            value["origin"] = {{"itemId", entry.origin},
-                                               {"location", location(*origin)}};
-                    push(std::move(value));
+                    const auto origin = entry.origin ? old_location(entry.origin) : std::nullopt;
+                    push(entry.location.space,
+                         PlacementOrigin{
+                             {entry.item, entry.definition, entry.location},
+                             origin ? std::optional{PlacementOrigin::Origin{entry.origin, *origin}}
+                                    : std::nullopt});
                     if constexpr (std::is_same_v<T, CreationRecord>)
-                        cue("item:spawned");
+                        cue(Sound::item_spawned);
                     else if (!moved.contains(entry.item))
-                        cue("item:placed");
+                        cue(Sound::item_placed);
                 } else if constexpr (std::is_same_v<T, MovementRecord>) {
                     if (entry.location.space == after.current_space())
-                        cue("item:moved");
+                        cue(Sound::item_moved);
                 } else if constexpr (std::is_same_v<T, SwapRecord>) {
                     if (entry.source_location.space == after.current_space())
-                        cue("item:swapped");
+                        cue(Sound::item_swapped);
                 } else if constexpr (std::is_same_v<T, RetirementRecord>) {
                     if (entry.location.space == after.current_space())
-                        cue("item:disappeared", 1, 3);
+                        cue(Sound::item_disappeared, 1, 3);
                 } else if constexpr (std::is_same_v<T, NavigationRecord>)
-                    cue("current-space:changed", 1, 1);
+                    cue(Sound::space_changed, 1, 1);
             },
             arena.at(index));
     std::vector<std::size_t> order;
@@ -238,18 +222,14 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
         std::ranges::sort(order);
     }
     for (const auto index : order)
-        push({{"kind", "audio"},
-              {"sequence", sequence},
-              {"space", after.current_space()},
-              {"event", cues[index].event},
-              {"strength", cues[index].strength}});
+        push(after.current_space(), Audio{cues[index].event, cues[index].strength});
     if (delta.reset && reset_revision_ == last_identity)
         throw Failure(FailureCode::runtime, "Presentation reset counter exhausted.");
     return delta;
 }
 
 // prepare() caps pending plus new facts at 128; construction reserves that capacity.
-// JSON moves within it cannot allocate, so publication remains nonthrowing after World commit.
+// Copying scalar facts within it cannot allocate after World commit.
 // NOLINTNEXTLINE(bugprone-exception-escape)
 void Presentation::committed(Delta delta) noexcept {
     steps_ += delta.steps;
@@ -259,8 +239,9 @@ void Presentation::committed(Delta delta) noexcept {
         interaction_->invalidated = *delta.invalidation;
         interaction_->hold = 0;
     }
-    if (delta.notice)
-        notice_ = std::move(*delta.notice);
+    // Ordinary navigation clears an old notice; a rebuild or evacuation replaces it.
+    if (delta.navigation || delta.notice)
+        notice_ = delta.notice;
     if (delta.navigation)
         navigation_ = delta.navigation;
     if (delta.board_retired)
@@ -270,8 +251,8 @@ void Presentation::committed(Delta delta) noexcept {
         ++reset_revision_;
         facts_.clear();
     } else
-        for (auto &fact : delta.facts)
-            facts_.push_back(std::move(fact));
+        for (const auto &fact : delta.facts)
+            facts_.push_back(fact);
 }
 void Presentation::set_selection(std::uint64_t revision, std::optional<std::uint64_t> observation,
                                  std::optional<std::uint64_t> watch, Identity target,
@@ -280,7 +261,7 @@ void Presentation::set_selection(std::uint64_t revision, std::optional<std::uint
         return;
     if (observation != observation_) {
         reset();
-        notice_ = nullptr;
+        notice_.reset();
         navigation_.reset();
         observed_after_ = sequence;
     }
@@ -306,9 +287,7 @@ void Presentation::retire(std::uint64_t id) noexcept {
 }
 void Presentation::consume(std::uint64_t sequence, std::uint64_t revision,
                            std::uint64_t reset_revision, std::optional<std::uint64_t> navigation) {
-    std::erase_if(facts_, [&](const auto &fact) {
-        return fact.at("sequence").template get<std::uint64_t>() <= sequence;
-    });
+    std::erase_if(facts_, [&](const auto &fact) { return fact.sequence <= sequence; });
     if (revision == revision_ && reset_revision == reset_revision_) {
         reset_ = false;
         navigation_baseline_ = false;
@@ -324,96 +303,145 @@ void Presentation::reset() {
     navigation_baseline_ = true;
     facts_.clear();
 }
-Json Presentation::detail_context() const {
-    return {{"watchId", watch_ ? Json(*watch_) : Json(nullptr)},
-            {"ownerItemId", watch_ && !subject_.removed ? Json(subject_.item) : Json(nullptr)}};
+std::string_view Presentation::sound_name(Sound event) {
+    switch (event) {
+    case Sound::job_started:
+        return "job:started";
+    case Sound::job_completed:
+        return "job:completed";
+    case Sound::job_aborted:
+        return "job:aborted";
+    case Sound::item_consumed:
+        return "item:consumed";
+    case Sound::item_interacted:
+        return "item:interacted";
+    case Sound::item_spawned:
+        return "item:spawned";
+    case Sound::item_placed:
+        return "item:placed";
+    case Sound::item_moved:
+        return "item:moved";
+    case Sound::item_swapped:
+        return "item:swapped";
+    case Sound::item_disappeared:
+        return "item:disappeared";
+    case Sound::space_changed:
+        return "current-space:changed";
+    }
+    std::unreachable();
 }
-Json Presentation::projection(GameView &view, const WorldRead &read, const Json &previous,
-                              bool simple) {
-    Json board =
-        observation_ ? view.board(read, read.current_space(), epoch_, notice_) : Json(nullptr);
-    Json detail = watch_ ? view.detail(read, *watch_, subject_) : Json(nullptr);
-    Json interaction = interaction_ ? view.interaction(read, *interaction_, simple) : Json(nullptr);
-    Json hints = Json::array();
+void Presentation::append_detail_context(BinaryReplyWriter &output) const {
+    output.object(2);
+    if (watch_)
+        output.field("watchId", *watch_);
+    else
+        output.field("watchId", nullptr);
+    if (watch_ && !subject_.removed)
+        output.field("ownerItemId", subject_.item);
+    else
+        output.field("ownerItemId", nullptr);
+}
+void Presentation::append_projection(BinaryReplyWriter &output, GameView &view,
+                                     const WorldRead &read, const ObservedBoard *previous,
+                                     bool simple) {
+    const auto space = read.current_space();
+    const auto board = observation_ ? std::optional{view.board(read, space)} : std::nullopt;
+    output.object(4);
+    output.text("board");
+    if (board)
+        GameView::append_board(output, *board, epoch_, notice_);
+    else
+        output.null_value();
+    output.text("detail");
+    if (watch_)
+        view.append_detail(output, read, *watch_, subject_);
+    else
+        output.null_value();
+    output.text("interaction");
+    if (interaction_)
+        view.append_interaction(output, read, *interaction_, simple);
+    else
+        output.null_value();
+    output.text("hints");
+    const auto offset = output.open_array();
+    std::size_t count = 0;
+    const auto on_board = [&](Identity item) {
+        const auto live = read.find_item(item);
+        return live && read.location(*live).space == space;
+    };
     if (!reset_)
         for (const auto &fact : facts_) {
-            if (board.is_null()) {
-                if (fact.at("kind") == "production-started" && watch_ && !subject_.removed &&
-                    fact.at("ownerItemId") == subject_.item)
-                    hints.push_back(fact);
-                continue;
-            }
-            if (previous.is_null() || previous.at("boardEpoch") != epoch_ ||
-                fact.at("space") != read.current_space())
-                continue;
-            const auto &kind = fact.at("kind").get_ref<const std::string &>();
-            if (kind == "audio" || kind == "production-started") {
-                hints.push_back(fact);
-                continue;
-            }
-            if (kind == "material-consumed") {
-                if (previous.at("space") != read.current_space() ||
-                    !actor(previous, fact.at("sourceItemId").get<Identity>(),
-                           fact.at("sourceItemUid").get<DefinitionId>()))
+            if (board) {
+                if (!previous || previous->epoch != epoch_ || fact.space != space)
                     continue;
-                const bool source_live =
-                    std::ranges::any_of(board.at("actors"), [&](const auto &value) {
-                        return value.at("id") == fact.at("sourceItemId");
-                    });
-                const bool owner_live =
-                    std::ranges::any_of(board.at("actors"), [&](const auto &value) {
-                        return value.at("id") == fact.at("ownerItemId");
-                    });
-                if (source_live || !owner_live)
+            } else {
+                const auto *started = std::get_if<ProductionStarted>(&fact.value);
+                if (!started || !watch_ || subject_.removed || started->owner != subject_.item)
                     continue;
-                auto hint = fact;
-                hint.erase("sourceItemUid");
-                hints.push_back(std::move(hint));
-            } else if (kind == "move-contact") {
-                auto hint = fact;
-                bool visible = true;
-                for (const auto *key : {"source", "target"}) {
-                    auto &value = hint.at(key);
-                    const auto image =
-                        appearance(previous, board, value.at("itemId").get<Identity>(),
-                                   value.at("itemUid").get<DefinitionId>());
-                    if (image.is_null()) {
-                        visible = false;
-                        break;
-                    }
-                    value.erase("itemUid");
-                    value["appearance"] = image;
-                }
-                if (visible)
-                    hints.push_back(std::move(hint));
-            } else if (kind == "placement-origin") {
-                const auto &item = fact.at("item");
-                const auto *visible = actor(board, item.at("itemId").get<Identity>(),
-                                            item.at("itemUid").get<DefinitionId>());
-                if (!visible || visible->at("position") != item.at("location").at("position"))
-                    continue;
-                auto hint = fact;
-                hint["item"].erase("itemUid");
-                hint["item"]["appearance"] = {{"itemUid", visible->at("itemUid")},
-                                              {"materialUid", visible->at("materialUid")}};
-                if (hint.contains("origin")) {
-                    const auto &origin = hint.at("origin");
-                    const auto id = origin.at("itemId").get<Identity>();
-                    const auto visible_id = [&](const Json &value) {
-                        return std::ranges::any_of(value.at("actors"), [&](const auto &entry) {
-                            return entry.at("id") == id;
-                        });
-                    };
-                    if (origin.at("location").at("space") != read.current_space() ||
-                        (!visible_id(previous) && !visible_id(board)))
-                        hint.erase("origin");
-                }
-                hints.push_back(std::move(hint));
             }
+            const auto header = [&](std::string_view kind, std::size_t fields) {
+                output.object(3 + fields);
+                output.field("kind", kind);
+                output.field("sequence", fact.sequence);
+                output.field("space", fact.space);
+                ++count;
+            };
+            std::visit(
+                [&](const auto &value) {
+                    using T = std::decay_t<decltype(value)>;
+                    if constexpr (std::is_same_v<T, ProductionStarted>) {
+                        header("production-started", 2);
+                        output.field("ownerItemId", value.owner);
+                        output.field("productionUid", value.recipe);
+                    } else if constexpr (std::is_same_v<T, Audio>) {
+                        header("audio", 2);
+                        output.field("event", sound_name(value.event));
+                        output.field("strength", value.strength);
+                    } else if constexpr (std::is_same_v<T, MaterialConsumed>) {
+                        if (previous->space != space ||
+                            !find_actor(previous->actors, value.source, value.definition) ||
+                            on_board(value.source) || !on_board(value.owner))
+                            return;
+                        header("material-consumed", 2);
+                        output.field("sourceItemId", value.source);
+                        output.field("ownerItemId", value.owner);
+                    } else if constexpr (std::is_same_v<T, MoveContact>) {
+                        const auto source = material_for(*previous, *board, value.source);
+                        const auto target = material_for(*previous, *board, value.target);
+                        if (!source || !target)
+                            return;
+                        header("move-contact", 2);
+                        output.text("source");
+                        append_hint_actor(output, value.source, *source);
+                        output.text("target");
+                        append_hint_actor(output, value.target, *target);
+                    } else if constexpr (std::is_same_v<T, PlacementOrigin>) {
+                        const auto &item = value.item;
+                        const auto *visible = find_actor(board->actors, item.id, item.definition);
+                        if (!visible ||
+                            visible->position != GridPoint{item.location.x, item.location.y})
+                            return;
+                        const auto &origin = value.origin;
+                        const bool show_origin =
+                            origin && origin->location.space == space &&
+                            (std::ranges::contains(previous->actors, origin->item,
+                                                   &ObservedBoard::Actor::id) ||
+                             on_board(origin->item));
+                        header("placement-origin", show_origin ? 2 : 1);
+                        output.text("item");
+                        append_hint_actor(output, item, visible->material);
+                        if (show_origin) {
+                            output.text("origin");
+                            output.object(2);
+                            output.field("itemId", origin->item);
+                            output.text("location");
+                            output.value_location(origin->location);
+                        }
+                    } else
+                        static_assert(std::is_same_v<T, void>);
+                },
+                fact.value);
         }
-    return {{"board", std::move(board)},
-            {"detail", std::move(detail)},
-            {"interaction", std::move(interaction)},
-            {"hints", std::move(hints)}};
+    output.close_array(offset, count);
 }
 } // namespace serakki

@@ -25,7 +25,7 @@ const output = resolve(".out/engine/wasm");
 const tar = process.platform === "win32" ? resolve(process.env.SystemRoot,"System32/tar.exe") : "tar";
 const compilerName = process.platform === "win32" ? "clang++.exe" : "clang++";
 const compiler = resolve(preparedRoot,"sdk/bin",compilerName);
-const include = ["-I",resolve("engine/src"),"-isystem",resolve("engine/vendor"),"-isystem",resolve(preparedRoot,"boost/include")];
+const include = ["-I",resolve("engine/src"),"-isystem",resolve(preparedRoot,"boost/include")];
 const boost = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
 for (const name of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"])
   assert(!process.env[name], `Unset ${name}: WASM admits no ambient include/flag overrides`);
@@ -126,11 +126,11 @@ if (host === "win32_x64" && mode === "build") {
     assert.equal(receipt.buildInputSha256,digest,"Imported WASM receipt has different inputs");
     assert.equal(receipt.schema,1); assert.equal(receipt.platform,"wasm32");
     assert.equal(receipt.abi,1); assert.equal(receipt.wireFormat,"serakki-binary-2");
-    const sourceMember=path=>/^(?:engine\/src|engine\/vendor|engine\/wasm)\//.test(path) ||
+    const sourceMember=path=>/^(?:engine\/src|engine\/wasm)\//.test(path) ||
       path==="Argcfile.sh" || path==="engine/build-wasm.sh" || path==="engine/dependencies.json";
     const verifySource=async()=>{
       const current=[];
-      for(const directory of ["engine/src","engine/vendor","engine/wasm"])
+      for(const directory of ["engine/src","engine/wasm"])
         current.push(...await collect(resolve(directory),root));
       for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
         current.push({path,sha256:await hash(path)});
@@ -215,7 +215,7 @@ if (mode === "setup") {
       const current=await collect(preparedRoot);
       assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run argc engine-wasm-setup");
       const files=[];
-      for(const directory of ["engine/src","engine/vendor","engine/wasm"])
+      for(const directory of ["engine/src","engine/wasm"])
         for(const file of await collect(resolve(directory),root)) files.push(file);
       for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
         files.push({path,sha256:await hash(path)});

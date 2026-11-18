@@ -133,7 +133,7 @@ assert.deepEqual(prepared.boost,JSON.parse(await readFile("engine/dependencies.j
 assert.equal(prepared.compiler,tool("clang-cl"));
 assert.equal(JSON.parse(await readFile("package.json","utf8")).devDependencies.electron,pin.electronVersion);
 const compiler=prepared.compiler,linker=tool("lld-link"),readobj=tool("llvm-readobj");
-const include=[resolve(dependencies,"sysroot/crt/include"),...["ucrt","shared","um","winrt","cppwinrt"].map(path=>resolve(dependencies,"sysroot/sdk/include",path)),resolve(prepared.resource,"include"),resolve(dependencies,"boost/include"),resolve(dependencies,"electron/include/node"),resolve("engine/vendor")];
+const include=[resolve(dependencies,"sysroot/crt/include"),...["ucrt","shared","um","winrt","cppwinrt"].map(path=>resolve(dependencies,"sysroot/sdk/include",path)),resolve(prepared.resource,"include"),resolve(dependencies,"boost/include"),resolve(dependencies,"electron/include/node")];
 const common=[`--target=${pin.target}`,"/nologo","/c","/EHsc","/MT","/O2","/Ob3","/DNDEBUG","/D_ITERATOR_DEBUG_LEVEL=0","/D_WIN32_WINNT=0x0a00","/DWINVER=0x0a00","/Z7","/Zc:__cplusplus","/X","/clang:-std=c++23","/clang:-fms-compatibility-version=19.44","/clang:-O3","/clang:-ffp-contract=off","/clang:-fno-omit-frame-pointer",`/I${resolve("engine/src")}`,...include.map(path=>`/imsvc${path}`)];
 const lto=process.env.SERAKKI_ENGINE_LTO||"thin";assert(["thin","off"].includes(lto),"SERAKKI_ENGINE_LTO must be thin or off");if(lto==="thin")common.push("/clang:-flto=thin");
 const warnings=["/W4","/WX","/clang:-Wconversion","/clang:-Wsign-conversion","/clang:-Wshadow","/clang:-Wold-style-cast","/clang:-Wnon-virtual-dtor","/clang:-Woverloaded-virtual","/clang:-Wnull-dereference"];
@@ -158,7 +158,7 @@ if (mode === "commands") {
   process.exit(0);
 }
 assert.equal(mode,"build");
-const sourceFiles = [...authored,...await collect("engine/vendor"),
+const sourceFiles = [...authored,
   ...["Argcfile.sh","mise.toml","engine/build-macos.sh","engine/build-windows.sh","engine/dependencies.json","package.json","package-lock.json"].map(file => resolve(root,file))];
 const expected=new Map(prepared.files.filter(file=>file.sha256).map(file=>[resolve(dependencies,file.path),file.sha256]));
 for(const input of prepared.externalInputs)expected.set(input.path,input.sha256);

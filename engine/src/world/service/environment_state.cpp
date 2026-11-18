@@ -98,7 +98,9 @@ void World::install_atmosphere(PhysicalSlot room, const AtmosphereReceipt &value
 void World::select_atmosphere(Identity space, DefinitionId target, double duration) {
     const auto failure = [&](const char *reason) {
         return Failure(FailureTag::atmosphere,
-                       {{"space", space}, {"atmosphereUid", target}, {"reason", reason}},
+                       {{FailureField::space, space},
+                        {FailureField::atmosphere_uid, target},
+                        {FailureField::reason, reason}},
                        "Atmosphere transition cannot resolve its context.");
     };
     if (!catalog_.atmosphere(target))

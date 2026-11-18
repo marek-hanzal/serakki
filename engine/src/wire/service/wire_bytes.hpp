@@ -5,6 +5,8 @@
 #include <string_view>
 
 namespace serakki {
+[[nodiscard]] bool valid_wire_utf8(std::string_view text);
+
 struct WireBytesStatistics {
     std::size_t bytes = 0, capacity = 0, growths = 0;
 };
@@ -18,6 +20,7 @@ class WireBytes {
     WireBytes &operator=(const WireBytes &) = delete;
     void clear() noexcept;
     void raw(std::string_view bytes);
+    void write_at(std::size_t offset, std::string_view bytes);
     [[nodiscard]] std::string_view view() const noexcept { return bytes_; }
     void release() noexcept;
     [[nodiscard]] WireBytesStatistics last_completed() const noexcept { return completed_; }

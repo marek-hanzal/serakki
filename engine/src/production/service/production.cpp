@@ -10,13 +10,15 @@ std::expected<JobHandle, StartRefusal> Production::start(World &world, ReceiptAr
     const auto current = world.read();
     const auto owner_id = current.item_id(owner);
     if (!owner_id)
-        throw Failure(FailureTag::item, {{"itemId", facts.subject_id}},
+        throw Failure(FailureTag::item, {{FailureField::item_id, facts.subject_id}},
                       "Production owner is missing.");
     const auto definition = current.item_definition_slot(owner);
     const auto &recipe = catalog_.recipe_at(recipe_slot);
     if (recipe.owner != definition)
-        throw Failure(FailureTag::recipe, {{"itemId", owner_id}, {"productionUid", recipe.uid}},
-                      "Production recipe is missing.");
+        throw Failure(
+            FailureTag::recipe,
+            {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe.uid}},
+            "Production recipe is missing.");
     auto gates = facts;
     gates.author = {catalog_.item_at(definition).uid, definition};
     const bool available =
@@ -51,6 +53,23 @@ std::expected<JobHandle, StartRefusal> Production::start(World &world, ReceiptAr
                                          catalog_.item_at(definition).uid, recipe.uid});
     return job;
 }
+std::expected<void, Production::HeldOwner> Production::cancel(World &world, ReceiptArena &receipts,
+                                                              JobHandle handle) {
+    const auto read = world.read();
+    const auto job = read.job(handle);
+    const auto owner = read.find_item(job.owner);
+    if (!owner)
+        throw std::logic_error("A paid Job lost its live owner.");
+    if (read.hold(*owner))
+        return std::unexpected(HeldOwner{job.owner});
+    const auto space = read.location(*owner).space;
+    const auto definition = read.item_definition(*owner);
+    if (!world.erase_job(handle))
+        throw std::logic_error("An admitted cancellation lost its paid Job.");
+    receipts.append<WorkRecord>(
+        WorkRecord{WorkEvent::cancelled, space, job.id, job.owner, definition, job.recipe});
+    return {};
+}
 void Production::pay(World &world, ReceiptArena &receipts, Identity consumer) {
     for (const auto &claim : materials_.claims()) {
         const auto current = world.read();
@@ -81,26 +100,26 @@ void Production::pay(World &world, ReceiptArena &receipts, Identity consumer) {
 Failure start_error(StartRefusal refusal) {
     switch (refusal.block) {
     case StartBlock::held:
-        return Failure(FailureTag::held, {{"itemId", refusal.owner}},
+        return Failure(FailureTag::held, {{FailureField::item_id, refusal.owner}},
                        "The Item is held by an interaction.");
     case StartBlock::busy:
         return Failure(FailureTag::busy,
-                       {{"ownerItemId", refusal.owner},
-                        {"jobIds", nlohmann::ordered_json::array({refusal.job})}},
+                       {{FailureField::owner_item_id, refusal.owner},
+                        {FailureField::job_ids, SingleJobReference{refusal.job}}},
                        "Production owner already has paid work.");
     case StartBlock::available:
     case StartBlock::run_while:
         return Failure(FailureTag::run_gate,
-                       {{"ownerItemId", refusal.owner},
-                        {"productionUid", refusal.recipe},
-                        {"reason", "disabled"}},
+                       {{FailureField::owner_item_id, refusal.owner},
+                        {FailureField::production_uid, refusal.recipe},
+                        {FailureField::reason, "disabled"}},
                        "Production cannot start.");
     case StartBlock::shortage:
         return Failure(FailureTag::run_gate,
-                       {{"ownerItemId", refusal.owner},
-                        {"productionUid", refusal.recipe},
-                        {"reason", "input-unavailable"},
-                        {"inputIndex", refusal.input_index}},
+                       {{FailureField::owner_item_id, refusal.owner},
+                        {FailureField::production_uid, refusal.recipe},
+                        {FailureField::reason, "input-unavailable"},
+                        {FailureField::input_index, refusal.input_index}},
                        "Production cannot start.");
     }
     std::unreachable();

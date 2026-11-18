@@ -11,6 +11,10 @@
 namespace serakki {
 class Production {
   public:
+    struct HeldOwner {
+        Identity id;
+    };
+
     Production(const Catalog &catalog, Conditions &conditions)
         : catalog_(catalog), conditions_(conditions), materials_(catalog) {}
     Production(const Production &) = delete;
@@ -22,6 +26,8 @@ class Production {
     [[nodiscard]] std::expected<JobHandle, StartRefusal> start(World &world, ReceiptArena &receipts,
                                                                ItemHandle owner, CatalogSlot recipe,
                                                                const FrameFacts &facts);
+    [[nodiscard]] std::expected<void, HeldOwner> cancel(World &world, ReceiptArena &receipts,
+                                                        JobHandle job);
 
   private:
     void pay(World &world, ReceiptArena &receipts, Identity consumer);
@@ -30,6 +36,6 @@ class Production {
     MaterialAllocator materials_;
 };
 
-// Only the outer reporting boundary materializes public error JSON.
+// Session callers convert an expected start refusal to the public failure code.
 [[nodiscard]] Failure start_error(StartRefusal refusal);
 } // namespace serakki

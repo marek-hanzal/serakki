@@ -1,4 +1,5 @@
 #include "production/service/production.hpp"
+#include "support/wire_fixture.hpp"
 
 #include <array>
 #include <stdexcept>
@@ -6,65 +7,185 @@
 #include <vector>
 
 namespace {
+using namespace serakki::test;
 using namespace serakki;
 void require(bool value, const char *message) {
     if (!value)
         throw std::runtime_error(message);
 }
-nlohmann::ordered_json authored() {
-    return nlohmann::ordered_json::parse(R"({
-      "items":{
-        "1":{"ui":"production","trigger":"open","counters":[{"uid":90,"initial":5,"min":0,"max":10}],
-          "conditions":[
-            {"uid":30,"root":{"type":"time","min":100,"max":100}},
-            {"uid":31,"root":{"type":"counter","counterUid":999}},
-            {"uid":32,"root":{"type":"time","min":0,"max":1439}},
-            {"uid":33,"root":{"type":"counter","counterUid":90,"max":5}}],
-          "production":{"lines":[
-            {"uid":40,"runtimeMs":1000,"input":[
-              {"type":"materials","query":{"selector":{"type":"group","groupUid":20},"distance":"any"},"quantity":2},
-              {"type":"materials","query":{"selector":{"type":"group","groupUid":21},"distance":"any"},"quantity":2},
-              {"type":"materials","query":{"selector":{"type":"group","groupUid":22},"distance":"any"},"quantity":1},
-              {"type":"materials","query":{"selector":{"type":"group","groupUid":22},"distance":"any"},"quantity":1}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":41,"runtimeMs":100,"available":30,"runWhile":31,"input":[
-              {"type":"materials","query":{"selector":{"type":"any"},"distance":"any"},"quantity":0}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":42,"runtimeMs":100,"available":30,"runWhile":32,"input":[
-              {"type":"materials","query":{"selector":{"type":"group","groupUid":20},"distance":"any"},"quantity":1}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":43,"runtimeMs":100,"available":32,"runWhile":30,"input":[
-              {"type":"materials","query":{"selector":{"type":"item","itemUid":2},"distance":"any"},"quantity":1}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":44,"runtimeMs":100,"input":[
-              {"type":"materials","query":{"selector":{"type":"any"},"distance":"far"},"quantity":9007199254740991}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":45,"runtimeMs":100,"input":[],"outcome":{"type":"sequence","outcome":[]}},
-            {"uid":46,"runtimeMs":100,"available":30,"input":[
-              {"type":"materials","query":{"selector":{"type":"any"},"distance":"self"},"quantity":0}],
-              "outcome":{"type":"sequence","outcome":[]}},
-            {"uid":47,"runtimeMs":100,"available":33,"input":[
-              {"type":"materials","query":{"selector":{"type":"item","itemUid":2},"distance":"near-close"},"quantity":1}],
-              "outcome":{"type":"sequence","outcome":[]}}]}},
-        "2":{"ui":"detail","trigger":"open","groups":[20,21],
-          "conditions":[{"uid":50,"root":{"type":"time","min":100,"max":100}}],
-          "production":{"lines":[{"uid":60,"runtimeMs":500,"runWhile":50,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}},
-        "3":{"ui":"detail","trigger":"open","groups":[20],
-          "production":{"lines":[{"uid":61,"runtimeMs":0,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}},
-        "4":{"ui":"detail","trigger":"open","groups":[20],
-          "production":{"lines":[{"uid":62,"runtimeMs":100,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}},
-        "5":{"ui":"detail","trigger":"open","groups":[21,22]},
-        "6":{"ui":"detail","trigger":"open","groups":[21,22]},
-        "7":{"ui":"detail","trigger":"open","groups":[22]},
-        "8":{"ui":"detail","trigger":"open","production":{"lines":[
-          {"uid":63,"runtimeMs":500,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}}},
-      "spaces":[{"uid":100,"width":16,"height":4,"atmosphereUid":200,"board":[]},
-        {"uid":101,"width":4,"height":4,"atmosphereUid":200,"board":[]},
-        {"uid":102,"width":4,"height":4,"atmosphereUid":200,"board":[]}],
-      "counters":[{"uid":90}],"groups":[{"uid":20},{"uid":21},{"uid":22}],
-      "atmospheres":[{"uid":200,"lighting":{"phases":[]}},{"uid":201,"lighting":{"phases":[]}}],
-      "start":{"currentSpaceUid":100,"time":0,"initialSpaceUids":[100]}
-    })");
+Fixture authored() {
+    return Fixture{
+        {"items",
+         {{"1",
+           {{"ui", "production"},
+            {"trigger", "open"},
+            {"counters", Fixture::array({{{"uid", 90}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 30}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}},
+                  {{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 999}}}},
+                  {{"uid", 32}, {"root", {{"type", "time"}, {"min", 0}, {"max", 1439}}}},
+                  {{"uid", 33}, {"root", {{"type", "counter"}, {"counterUid", 90}, {"max", 5}}}}})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 40},
+                     {"runtimeMs", 1000},
+                     {"input",
+                      Fixture::array({{{"type", "materials"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                         {"distance", "any"}}},
+                                       {"quantity", 2}},
+                                      {{"type", "materials"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 21}}},
+                                         {"distance", "any"}}},
+                                       {"quantity", 2}},
+                                      {{"type", "materials"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 22}}},
+                                         {"distance", "any"}}},
+                                       {"quantity", 1}},
+                                      {{"type", "materials"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 22}}},
+                                         {"distance", "any"}}},
+                                       {"quantity", 1}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 41},
+                     {"runtimeMs", 100},
+                     {"available", 30},
+                     {"runWhile", 31},
+                     {"input",
+                      Fixture::array(
+                          {{{"type", "materials"},
+                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "any"}}},
+                            {"quantity", 0}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 42},
+                     {"runtimeMs", 100},
+                     {"available", 30},
+                     {"runWhile", 32},
+                     {"input",
+                      Fixture::array({{{"type", "materials"},
+                                       {"query",
+                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                         {"distance", "any"}}},
+                                       {"quantity", 1}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 43},
+                     {"runtimeMs", 100},
+                     {"available", 32},
+                     {"runWhile", 30},
+                     {"input", Fixture::array({{{"type", "materials"},
+                                                {"query",
+                                                 {{"selector", {{"type", "item"}, {"itemUid", 2}}},
+                                                  {"distance", "any"}}},
+                                                {"quantity", 1}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 44},
+                     {"runtimeMs", 100},
+                     {"input",
+                      Fixture::array(
+                          {{{"type", "materials"},
+                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "far"}}},
+                            {"quantity", 9007199254740991}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 45},
+                     {"runtimeMs", 100},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 46},
+                     {"runtimeMs", 100},
+                     {"available", 30},
+                     {"input",
+                      Fixture::array(
+                          {{{"type", "materials"},
+                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "self"}}},
+                            {"quantity", 0}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                    {{"uid", 47},
+                     {"runtimeMs", 100},
+                     {"available", 33},
+                     {"input", Fixture::array({{{"type", "materials"},
+                                                {"query",
+                                                 {{"selector", {{"type", "item"}, {"itemUid", 2}}},
+                                                  {"distance", "near-close"}}},
+                                                {"quantity", 1}}})},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+          {"2",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20, 21})},
+            {"conditions",
+             Fixture::array(
+                 {{{"uid", 50}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}}})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 60},
+                     {"runtimeMs", 500},
+                     {"runWhile", 50},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+          {"3",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 61},
+                     {"runtimeMs", 0},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+          {"4",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"groups", Fixture::array({20})},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 62},
+                     {"runtimeMs", 100},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+          {"5", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
+          {"6", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
+          {"7", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({22})}}},
+          {"8",
+           {{"ui", "detail"},
+            {"trigger", "open"},
+            {"production",
+             {{"lines",
+               Fixture::array(
+                   {{{"uid", 63},
+                     {"runtimeMs", 500},
+                     {"input", Fixture::array()},
+                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
+        {"spaces", Fixture::array({{{"uid", 100},
+                                    {"width", 16},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 101},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}},
+                                   {{"uid", 102},
+                                    {"width", 4},
+                                    {"height", 4},
+                                    {"atmosphereUid", 200},
+                                    {"board", Fixture::array()}}})},
+        {"counters", Fixture::array({{{"uid", 90}}})},
+        {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}, {{"uid", 22}}})},
+        {"atmospheres",
+         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
+                         {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}}})},
+        {"start",
+         {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
 }
 FrameFacts facts(const WorldRead &read, ItemHandle owner) {
     const auto definition = read.item_definition_slot(owner);
@@ -100,7 +221,7 @@ void require_quantity_error(Production &production, World &world, ReceiptArena &
 } // namespace
 
 void run_production_tests() {
-    const Catalog catalog(authored());
+    const Catalog catalog{FixtureInput(authored())};
     IdentityIssuer issuer;
     World world(catalog, issuer);
     Conditions conditions(catalog);
@@ -150,8 +271,8 @@ void run_production_tests() {
         try {
             static_cast<void>(refused(production, world, receipts, owner, 41));
         } catch (const Failure &failure) {
-            gate_fault =
-                failure.tag() == FailureTag::condition && failure.data().at("conditionUid") == 31;
+            gate_fault = failure.tag() == FailureTag::condition &&
+                         wire_failure(failure).at("conditionUid") == 31;
         }
         require(gate_fault, "False Available hid RunWhile admission or yielded to held/busy state");
         require_quantity_error(
@@ -180,8 +301,8 @@ void run_production_tests() {
                 world.read().item_count() == initial_items && world.read().job_count() == 4,
             "Huge demand allocated by quantity or an expected refusal changed World/IDs/receipts");
         const auto error = start_error(busy_refusal);
-        require(error.data().at("jobIds")[0] == busy.id &&
-                    start_error(shortage).data().at("reason") == "input-unavailable",
+        require(wire_failure(error).at("jobIds")[0] == busy.id &&
+                    wire_failure(start_error(shortage)).at("reason") == "input-unavailable",
                 "Refusal diagnostics borrowed later scratch or mutable paid membership");
     }
     {

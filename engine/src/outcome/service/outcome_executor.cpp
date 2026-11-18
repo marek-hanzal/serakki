@@ -309,7 +309,7 @@ OutcomeStatus OutcomeExecutor::spawn(World &world, ReceiptArena &receipts,
         return std::unexpected(resolved.error());
     // Destination initialization and its actual ID prefix precede this lookup.
     if (!selected.item.found())
-        throw Failure(FailureTag::item, {{"itemUid", selected.item.uid}},
+        throw Failure(FailureTag::item, {{FailureField::item_uid, selected.item.uid}},
                       "Drop Item definition is missing.");
     auto chosen =
         positions(world.read(), resolved->origin, selected.quantity, selected.placement, 0, random);
