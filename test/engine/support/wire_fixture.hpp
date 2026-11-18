@@ -192,7 +192,8 @@ namespace serakki::test {
                     } else
                         static_assert(std::is_same_v<T, void>);
                 },
-                value_);
+                value_
+            );
         }
 
       private:

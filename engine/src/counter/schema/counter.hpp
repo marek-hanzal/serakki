@@ -60,8 +60,11 @@ namespace serakki {
                 sum = std::max(sum, static_cast<std::int64_t>(minimum));
             if (present & has_maximum)
                 sum = std::min(sum, static_cast<std::int64_t>(maximum));
-            return CounterNumber(static_cast<std::int32_t>(
-                std::clamp(sum, std::int64_t{-100'000'000}, std::int64_t{100'000'000})));
+            return CounterNumber(
+                static_cast<std::int32_t>(
+                    std::clamp(sum, std::int64_t{-100'000'000}, std::int64_t{100'000'000})
+                )
+            );
         }
 
         friend bool operator==(CounterBounds, CounterBounds) = default;

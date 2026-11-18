@@ -157,8 +157,11 @@ namespace serakki {
         Failure(FailureCode code, std::string message) : code_(code), message_(std::move(message)) {
         }
 
-        Failure(FailureCode code, std::initializer_list<FailureReference> references,
-                std::string message)
+        Failure(
+            FailureCode code,
+            std::initializer_list<FailureReference> references,
+            std::string message
+        )
             : code_(code), data_(std::vector(references)), message_(std::move(message)) {
         }
 
@@ -166,8 +169,11 @@ namespace serakki {
             : code_(domain_code(tag)), tag_(tag), message_(std::move(message)) {
         }
 
-        Failure(FailureTag tag, std::initializer_list<FailureReference> references,
-                std::string message)
+        Failure(
+            FailureTag tag,
+            std::initializer_list<FailureReference> references,
+            std::string message
+        )
             : Failure(tag, std::vector(references), std::move(message)) {
         }
 
@@ -201,8 +207,9 @@ namespace serakki {
         [[nodiscard]] std::optional<Identity> item_id() const noexcept;
 
         [[nodiscard]] std::uint32_t wire_code() const noexcept {
-            return static_cast<std::uint32_t>(tag_ ? typed_wire_code(*tag_)
-                                                   : generic_wire_code(code_));
+            return static_cast<std::uint32_t>(
+                tag_ ? typed_wire_code(*tag_) : generic_wire_code(code_)
+            );
         }
 
       private:
@@ -317,8 +324,11 @@ namespace serakki {
 
         FailureCode code_;
         std::optional<FailureTag> tag_;
-        std::variant<std::monostate, std::vector<FailureReference>, Interaction,
-                     std::vector<WorldIssue>>
+        std::variant<
+            std::monostate,
+            std::vector<FailureReference>,
+            Interaction,
+            std::vector<WorldIssue>>
             data_;
         std::string message_;
         friend class BinaryReplyWriter;

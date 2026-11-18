@@ -188,7 +188,8 @@ namespace serakki {
                 if (cell.key == key) {
                     if (cell.role != LookupRole::population || !cell.value)
                         throw std::logic_error(
-                            "Closed World has an invalid population index entry.");
+                            "Closed World has an invalid population index entry."
+                        );
                     if (!adding && cell.value == 1)
                         index_erase(key);
                     else
@@ -209,8 +210,10 @@ namespace serakki {
         const auto room_id = room_ids_.at(room).id;
         change_population_pair({room_id, item_population_tag(definition.uid)}, adding);
         for (const auto group : definition.indexed_groups)
-            change_population_pair({room_id, group_population_tag(catalog_.groups()[group])},
-                                   adding);
+            change_population_pair(
+                {room_id, group_population_tag(catalog_.groups()[group])},
+                adding
+            );
         auto &count = room_state_.write(room).item_count;
         if (adding)
             ++count;
@@ -242,14 +245,20 @@ namespace serakki {
     PhysicalSlot World::exact_room(Identity id) const {
         const auto found = read().find_room(id);
         if (!found)
-            throw Failure(FailureTag::space,
-                          {{FailureField::space, id}},
-                          "Space instance is missing.");
+            throw Failure(
+                FailureTag::space,
+                {{FailureField::space, id}},
+                "Space instance is missing."
+            );
         return *found;
     }
 
-    void World::assert_placement(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                                 PhysicalSlot ignored) const {
+    void World::assert_placement(
+        PhysicalSlot room,
+        std::uint64_t x,
+        std::uint64_t y,
+        PhysicalSlot ignored
+    ) const {
         const auto &definition = catalog_.space_at(room_state_.at(room).active);
         if (!definition.contains({x, y}))
             throw Failure(FailureTag::placement, "Item destination is outside the Board.");
@@ -257,8 +266,12 @@ namespace serakki {
             throw Failure(FailureTag::placement, "Item destination is occupied.");
     }
 
-    bool World::cell_free(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                          PhysicalSlot ignored) const {
+    bool World::cell_free(
+        PhysicalSlot room,
+        std::uint64_t x,
+        std::uint64_t y,
+        PhysicalSlot ignored
+    ) const {
         if (room_state_.at(room).unsettled) {
             for (auto item = room_state_.at(room).item_head; item != no_slot;
                  item = board_order_.at(item).next) {
@@ -268,9 +281,10 @@ namespace serakki {
             }
             return true;
         }
-        const auto occupant =
-            grid_.at(static_cast<std::size_t>(room) * 4096 + static_cast<std::size_t>(y) * 64U +
-                     static_cast<std::size_t>(x));
+        const auto occupant = grid_.at(
+            static_cast<std::size_t>(room) * 4096 + static_cast<std::size_t>(y) * 64U +
+            static_cast<std::size_t>(x)
+        );
         return !occupant || occupant - 1 == ignored;
     }
 
@@ -280,8 +294,10 @@ namespace serakki {
         while (room_ids_.at(room).owner) {
             const auto owner = room_ids_.at(room).owner;
             if (owner == id)
-                throw Failure(FailureTag::destination,
-                              "An Item cannot enter its own Inventory descendant.");
+                throw Failure(
+                    FailureTag::destination,
+                    "An Item cannot enter its own Inventory descendant."
+                );
             const auto parent = read().find_item(owner);
             if (!parent)
                 throw std::logic_error("Closed World contains an orphan Inventory.");
@@ -310,8 +326,10 @@ namespace serakki {
             room_state_.write(room).item_tail = item;
         if (!room_state_.at(room).unsettled) {
             const auto location = locations_.at(item);
-            grid_.write(static_cast<std::size_t>(room) * 4096 +
-                        static_cast<std::size_t>(location.y) * 64 + location.x) = item + 1;
+            grid_.write(
+                static_cast<std::size_t>(room) * 4096 + static_cast<std::size_t>(location.y) * 64 +
+                location.x
+            ) = item + 1;
             occupied_.write(static_cast<std::size_t>(room) * 64 + location.y) |= std::uint64_t{1}
                                                                                  << location.x;
         }
@@ -330,8 +348,10 @@ namespace serakki {
             board_order_.write(order.next).previous = order.previous;
         if (!room_state_.at(room).unsettled) {
             const auto location = locations_.at(item);
-            grid_.write(static_cast<std::size_t>(room) * 4096 +
-                        static_cast<std::size_t>(location.y) * 64 + location.x) = 0;
+            grid_.write(
+                static_cast<std::size_t>(room) * 4096 + static_cast<std::size_t>(location.y) * 64 +
+                location.x
+            ) = 0;
             occupied_.write(static_cast<std::size_t>(room) * 64 + location.y) &=
                 ~(std::uint64_t{1} << location.x);
         }
@@ -394,8 +414,12 @@ namespace serakki {
         ownership_.write(item).counter_count = 0;
     }
 
-    ItemHandle World::create_item(CatalogSlot definition_slot, Identity space, std::uint64_t x,
-                                  std::uint64_t y) {
+    ItemHandle World::create_item(
+        CatalogSlot definition_slot,
+        Identity space,
+        std::uint64_t x,
+        std::uint64_t y
+    ) {
         const auto room = exact_room(space);
         assert_placement(room, x, y);
         const auto id = issuer_.issue();
@@ -404,8 +428,14 @@ namespace serakki {
         return append_birth(definition_slot, room, x, y, id, revision);
     }
 
-    ItemHandle World::append_birth(CatalogSlot definition_slot, PhysicalSlot room, std::uint64_t x,
-                                   std::uint64_t y, Identity id, Identity revision) {
+    ItemHandle World::append_birth(
+        CatalogSlot definition_slot,
+        PhysicalSlot room,
+        std::uint64_t x,
+        std::uint64_t y,
+        Identity id,
+        Identity revision
+    ) {
         const auto &definition = catalog_.item_at(definition_slot);
         admit_birth_headers(definition_slot);
         if (!definition.default_receipts_valid)
@@ -468,13 +498,17 @@ namespace serakki {
         if (owner) {
             owner_handle = read().find_item(owner);
             if (!owner_handle)
-                throw Failure(FailureTag::item,
-                              {{FailureField::item_id, owner}},
-                              "The selected Item no longer exists.");
+                throw Failure(
+                    FailureTag::item,
+                    {{FailureField::item_id, owner}},
+                    "The selected Item no longer exists."
+                );
             if (read().hold(*owner_handle))
-                throw Failure(FailureTag::held,
-                              {{FailureField::item_id, owner}},
-                              "The selected Item is held.");
+                throw Failure(
+                    FailureTag::held,
+                    {{FailureField::item_id, owner}},
+                    "The selected Item is held."
+                );
         }
         const auto id = issuer_.issue();
         auto slot = header_.at(0).free_room;
@@ -522,9 +556,11 @@ namespace serakki {
     void World::relocate_item(ItemHandle item, BoardLocation destination) {
         const auto slot = exact_item(item);
         if (holds_.at(slot))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, identities_.at(slot).id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, identities_.at(slot).id}},
+                "The selected Item is held."
+            );
         if (read().location(item) == destination)
             return;
         const auto room = exact_room(destination.space);
@@ -558,9 +594,11 @@ namespace serakki {
     void World::revise_item(ItemHandle item) {
         const auto slot = exact_item(item);
         if (holds_.at(slot))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, identities_.at(slot).id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, identities_.at(slot).id}},
+                "The selected Item is held."
+            );
         revisions_.write(slot) = issuer_.issue();
         touch();
     }
@@ -574,19 +612,23 @@ namespace serakki {
             throw std::logic_error("Swap requires two distinct Items in the same Board.");
         if (holds_.at(first) || holds_.at(second)) {
             const auto held = holds_.at(first) ? first : second;
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, identities_.at(held).id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, identities_.at(held).id}},
+                "The selected Item is held."
+            );
         }
         const auto source_revision = issuer_.issue();
         const auto target_revision = issuer_.issue();
         // The same two cells remain occupied; only their exact occupants change.
         if (!room_state_.at(source_location.room).unsettled) {
             const auto grid_begin = static_cast<std::size_t>(source_location.room) * 4096;
-            grid_.write(grid_begin + static_cast<std::size_t>(source_location.y) * 64 +
-                        source_location.x) = second + 1;
-            grid_.write(grid_begin + static_cast<std::size_t>(target_location.y) * 64 +
-                        target_location.x) = first + 1;
+            grid_.write(
+                grid_begin + static_cast<std::size_t>(source_location.y) * 64 + source_location.x
+            ) = second + 1;
+            grid_.write(
+                grid_begin + static_cast<std::size_t>(target_location.y) * 64 + target_location.x
+            ) = first + 1;
         }
         locations_.write(first) = target_location;
         locations_.write(second) = source_location;
@@ -632,9 +674,11 @@ namespace serakki {
         const auto root = exact_item(item);
         const auto root_id = identities_.at(root).id;
         if (holds_.at(root))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, root_id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, root_id}},
+                "The selected Item is held."
+            );
         return force_retire_item_tree(item);
     }
 
@@ -647,14 +691,18 @@ namespace serakki {
         const auto point = captured.location;
         const auto id = issuer_.issue();
         if (!replacement.found())
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_uid, replacement.uid}},
-                          "Item definition is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_uid, replacement.uid}},
+                "Item definition is missing."
+            );
         static_cast<void>(catalog_.item_at(replacement.slot));
         const auto revision = issuer_.issue();
         if (point.x > UINT8_MAX || point.y > UINT8_MAX)
-            throw Failure(FailureCode::runtime,
-                          "Fresh Item position exceeds admitted Board storage.");
+            throw Failure(
+                FailureCode::runtime,
+                "Fresh Item position exceeds admitted Board storage."
+            );
         admit_birth_headers(replacement.slot);
         const auto room = exact_room(point.space);
         // Containment is acyclic, so retiring Self cannot remove another occupant
@@ -668,8 +716,8 @@ namespace serakki {
         return result;
     }
 
-    RetiredItems World::force_retire_item_tree(ItemHandle item,
-                                               std::optional<CapturedItem> root_capture) {
+    RetiredItems
+    World::force_retire_item_tree(ItemHandle item, std::optional<CapturedItem> root_capture) {
         const auto root = exact_item(item);
         RetiredItems result;
         const auto original_current = header_.at(0).current;
@@ -699,7 +747,8 @@ namespace serakki {
                 result.aborted_jobs.push_back(
                     {read().job(*job),
                      room_ids_.at(location.room).id,
-                     catalog_.item_at(identities_.at(slot).definition).uid});
+                     catalog_.item_at(identities_.at(slot).definition).uid}
+                );
                 static_cast<void>(erase_job(*job));
             }
             unlink_item(slot, location.room);
@@ -746,9 +795,11 @@ namespace serakki {
     bool World::change_counter(ItemHandle item, CatalogSlot counter, CounterNumber delta) {
         const auto slot = exact_item(item);
         if (holds_.at(slot))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, identities_.at(slot).id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, identities_.at(slot).id}},
+                "The selected Item is held."
+            );
         const auto previous = read().counter(item, counter);
         if (!previous)
             return false;
@@ -765,9 +816,11 @@ namespace serakki {
     void World::transfer_counter(ItemHandle item, CatalogSlot counter, CounterReceipt value) {
         const auto slot = exact_item(item);
         if (holds_.at(slot))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, identities_.at(slot).id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, identities_.at(slot).id}},
+                "The selected Item is held."
+            );
         if (read().counter(item, counter) == value)
             return;
         write_counter(slot, counter, value);
@@ -893,7 +946,9 @@ namespace serakki {
                     {admitted(timer.uid),
                      timer_remaining_at(
                          item,
-                         at(world_.timers_.at(timer.receipt_slot).deadlines, item.slot))});
+                         at(world_.timers_.at(timer.receipt_slot).deadlines, item.slot)
+                     )}
+                );
             }
         }
         return captured;
@@ -956,8 +1011,8 @@ namespace serakki {
         std::unreachable();
     }
 
-    std::uint64_t WorldRead::population_count(const Selector &selector, Reach reach,
-                                              BoardLocation origin) const {
+    std::uint64_t
+    WorldRead::population_count(const Selector &selector, Reach reach, BoardLocation origin) const {
         if (selector.kind != SelectorKind::any && !selector.definition.found())
             return 0;
         if (reach == Reach::world) {
@@ -1002,7 +1057,8 @@ namespace serakki {
             case SelectorKind::item: {
                 const auto found = lookup(
                     {origin.space,
-                     item_population_tag(world_.catalog_.item_at(selector.definition.slot).uid)});
+                     item_population_tag(world_.catalog_.item_at(selector.definition.slot).uid)}
+                );
                 if (found)
                     count = found->value;
                 break;
@@ -1010,16 +1066,19 @@ namespace serakki {
             case SelectorKind::group: {
                 const auto found = lookup(
                     {origin.space,
-                     group_population_tag(world_.catalog_.groups()[selector.definition.slot])});
+                     group_population_tag(world_.catalog_.groups()[selector.definition.slot])}
+                );
                 if (found)
                     count = found->value;
                 break;
             }
             }
             if (reach == Reach::away && origin.x < 64 && origin.y < 64) {
-                const auto self = occupant_at(*room,
-                                              static_cast<std::uint8_t>(origin.x),
-                                              static_cast<std::uint8_t>(origin.y));
+                const auto self = occupant_at(
+                    *room,
+                    static_cast<std::uint8_t>(origin.x),
+                    static_cast<std::uint8_t>(origin.y)
+                );
                 if (self && population_selected(selector, *self))
                     --count;
             }
@@ -1028,9 +1087,11 @@ namespace serakki {
         if (reach == Reach::self) {
             if (origin.x >= 64 || origin.y >= 64)
                 return 0;
-            const auto self = occupant_at(*room,
-                                          static_cast<std::uint8_t>(origin.x),
-                                          static_cast<std::uint8_t>(origin.y));
+            const auto self = occupant_at(
+                *room,
+                static_cast<std::uint8_t>(origin.x),
+                static_cast<std::uint8_t>(origin.y)
+            );
             return self && population_selected(selector, *self) ? 1 : 0;
         }
 
@@ -1053,9 +1114,10 @@ namespace serakki {
                 const auto distance = std::max(dx, dy);
                 if (!distance || (reach == Reach::two && distance != 2))
                     continue;
-                const auto slot = at(world_.grid_,
-                                     static_cast<std::size_t>(*room) * 4096 +
-                                         static_cast<std::size_t>(y) * 64 + x);
+                const auto slot =
+                    at(world_.grid_,
+                       static_cast<std::size_t>(*room) * 4096 + static_cast<std::size_t>(y) * 64 +
+                           x);
                 if (slot && population_selected(selector, handle(slot - 1)))
                     ++count;
             }
@@ -1089,8 +1151,8 @@ namespace serakki {
         return found->value;
     }
 
-    std::optional<PhysicalSlot> WorldRead::find_address(Identity owner,
-                                                        DefinitionId creating) const {
+    std::optional<PhysicalSlot>
+    WorldRead::find_address(Identity owner, DefinitionId creating) const {
         const auto found = lookup(World::space_address(owner, creating));
         return found ? std::optional(found->value) : std::nullopt;
     }
@@ -1146,8 +1208,8 @@ namespace serakki {
                at(world_.counters_[counter].presence, item.slot) != 0;
     }
 
-    std::optional<CounterNumber> WorldRead::counter_value(ItemHandle item,
-                                                          CatalogSlot counter) const {
+    std::optional<CounterNumber>
+    WorldRead::counter_value(ItemHandle item, CatalogSlot counter) const {
         return has_counter(item, counter)
                    ? std::optional(at(world_.counters_[counter].values, item.slot))
                    : std::nullopt;
@@ -1169,8 +1231,8 @@ namespace serakki {
         return handle(at(world_.board_order_, item.slot).next);
     }
 
-    std::optional<ItemHandle> WorldRead::occupant(Identity room, std::uint64_t x,
-                                                  std::uint64_t y) const {
+    std::optional<ItemHandle>
+    WorldRead::occupant(Identity room, std::uint64_t x, std::uint64_t y) const {
         const auto slot = find_room(room);
         if (!slot)
             return {};
@@ -1188,8 +1250,8 @@ namespace serakki {
         return occupant_at(*slot, static_cast<std::uint8_t>(x), static_cast<std::uint8_t>(y));
     }
 
-    std::optional<ItemHandle> WorldRead::occupant_at(PhysicalSlot room, std::uint8_t x,
-                                                     std::uint8_t y) const {
+    std::optional<ItemHandle>
+    WorldRead::occupant_at(PhysicalSlot room, std::uint8_t x, std::uint8_t y) const {
         if (room == no_slot || !room_id(room))
             return {};
         if (!board_indexed(room))
@@ -1221,8 +1283,12 @@ namespace serakki {
         return room != no_slot && room_id(room) && !at(world_.room_state_, room).unsettled;
     }
 
-    bool WorldRead::cell_matches(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                                 const Selector &selector) const {
+    bool WorldRead::cell_matches(
+        PhysicalSlot room,
+        std::uint64_t x,
+        std::uint64_t y,
+        const Selector &selector
+    ) const {
         if (room == no_slot || !room_id(room))
             return false;
         if (board_indexed(room)) {
@@ -1263,8 +1329,10 @@ namespace serakki {
     std::uint64_t WorldRead::timer_remaining(ItemHandle item, CatalogSlot receipt) const {
         const auto &timer =
             world_.catalog_.interval_at_receipt(item_definition_slot(item), receipt);
-        return timer_remaining_at(item,
-                                  at(world_.timers_.at(timer.receipt_slot).deadlines, item.slot));
+        return timer_remaining_at(
+            item,
+            at(world_.timers_.at(timer.receipt_slot).deadlines, item.slot)
+        );
     }
 
     std::uint64_t WorldRead::timer_remaining_at(ItemHandle item, std::uint64_t deadline) const {

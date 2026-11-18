@@ -65,12 +65,16 @@ namespace serakki {
             const auto &point = field(value, "position");
             object(point, {"x", "y"});
             return {identity(field(value, "space")),
-                    integer(field(point, "x"),
-                            false,
-                            "Item command coordinate must be a safe nonnegative integer."),
-                    integer(field(point, "y"),
-                            false,
-                            "Item command coordinate must be a safe nonnegative integer.")};
+                    integer(
+                        field(point, "x"),
+                        false,
+                        "Item command coordinate must be a safe nonnegative integer."
+                    ),
+                    integer(
+                        field(point, "y"),
+                        false,
+                        "Item command coordinate must be a safe nonnegative integer."
+                    )};
         }
 
         WireValue target_occupant(WireValue target) {
@@ -80,8 +84,8 @@ namespace serakki {
             return field(target, "occupant");
         }
 
-        SemanticDropCommand semantic_drop(WireValue actor, WireValue target, WireValue occupant,
-                                          Identity hold) {
+        SemanticDropCommand
+        semantic_drop(WireValue actor, WireValue target, WireValue occupant, Identity hold) {
             object(actor, {"itemId", "itemUid", "location"});
             SemanticDropCommand command{hold,
                                         {identity(field(actor, "itemId")),

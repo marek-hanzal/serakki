@@ -101,17 +101,19 @@ namespace serakki {
         }
 
         WorldImage decode_world(WireValue source) {
-            fields(source,
-                   {"time",
-                    "entrySeen",
-                    "cheats",
-                    "currentSpace",
-                    "previousSpace",
-                    "currentPlaylistUid",
-                    "spaces",
-                    "items",
-                    "jobs",
-                    "atmosphereBySpace"});
+            fields(
+                source,
+                {"time",
+                 "entrySeen",
+                 "cheats",
+                 "currentSpace",
+                 "previousSpace",
+                 "currentPlaylistUid",
+                 "spaces",
+                 "items",
+                 "jobs",
+                 "atmosphereBySpace"}
+            );
             WorldImage image;
             const auto time = Clock::admit(number(source.at("time")));
             if (!time)
@@ -130,20 +132,18 @@ namespace serakki {
 
             for (const auto &value : array(source, "spaces")) {
                 fields(value, {"id", "ownerId", "creatingDef", "activeDef"});
-                image.spaces.push_back({integer(value.at("id"), false),
-                                        integer(value.at("ownerId")),
-                                        definition(value.at("creatingDef")),
-                                        definition(value.at("activeDef"))});
+                image.spaces.push_back(
+                    {integer(value.at("id"), false),
+                     integer(value.at("ownerId")),
+                     definition(value.at("creatingDef")),
+                     definition(value.at("activeDef"))}
+                );
             }
             for (const auto &value : array(source, "items")) {
-                fields(value,
-                       {"id",
-                        "revision",
-                        "itemHoldId",
-                        "itemUid",
-                        "location",
-                        "counters",
-                        "schedule"});
+                fields(
+                    value,
+                    {"id", "revision", "itemHoldId", "itemUid", "location", "counters", "schedule"}
+                );
                 CapturedItem item;
                 item.id = integer(value.at("id"), false);
                 item.revision = integer(value.at("revision"), false);
@@ -165,7 +165,8 @@ namespace serakki {
                     for (const auto receipt : *values)
                         item.counters->push_back(
                             {static_cast<DefinitionId>(record_key(receipt.key(), UINT32_MAX)),
-                             counter(receipt)});
+                             counter(receipt)}
+                        );
                     std::ranges::sort(*item.counters, {}, &NamedCounter::uid);
                 }
                 if (const auto values = value.find("schedule"); values) {
@@ -177,7 +178,8 @@ namespace serakki {
                         fields(receipt, {"remainingMs"});
                         item.schedule->push_back(
                             {static_cast<DefinitionId>(record_key(receipt.key(), UINT32_MAX)),
-                             integer(receipt.at("remainingMs"))});
+                             integer(receipt.at("remainingMs"))}
+                        );
                     }
                     std::ranges::sort(*item.schedule, {}, &NamedPhase::uid);
                 }
@@ -185,11 +187,13 @@ namespace serakki {
             }
             for (const auto &value : array(source, "jobs")) {
                 fields(value, {"id", "ownerItemId", "productionUid", "durationMs", "remainingMs"});
-                image.jobs.push_back({integer(value.at("id"), false),
-                                      integer(value.at("ownerItemId"), false),
-                                      definition(value.at("productionUid")),
-                                      integer(value.at("durationMs")),
-                                      integer(value.at("remainingMs"))});
+                image.jobs.push_back(
+                    {integer(value.at("id"), false),
+                     integer(value.at("ownerItemId"), false),
+                     definition(value.at("productionUid")),
+                     integer(value.at("durationMs")),
+                     integer(value.at("remainingMs"))}
+                );
             }
             if (const auto values = source.find("atmosphereBySpace"); values) {
                 if (!values->is_object())
@@ -212,15 +216,16 @@ namespace serakki {
                 }
                 // Array-index properties precede ordinary properties in JS record order.
                 // UINT32_MAX itself belongs to the authored-order suffix.
-                std::stable_sort(image.atmospheres->begin(),
-                                 image.atmospheres->end(),
-                                 [](const auto &left, const auto &right) {
-                                     const bool left_index = left.space < UINT32_MAX;
-                                     const bool right_index = right.space < UINT32_MAX;
-                                     return left_index != right_index
-                                                ? left_index
-                                                : left_index && left.space < right.space;
-                                 });
+                std::stable_sort(
+                    image.atmospheres->begin(),
+                    image.atmospheres->end(),
+                    [](const auto &left, const auto &right) {
+                        const bool left_index = left.space < UINT32_MAX;
+                        const bool right_index = right.space < UINT32_MAX;
+                        return left_index != right_index ? left_index
+                                                         : left_index && left.space < right.space;
+                    }
+                );
             }
             return image;
         }
@@ -240,15 +245,17 @@ namespace serakki {
 
         struct AddressHash {
             std::size_t operator()(Address value) const noexcept {
-                return std::hash<Identity>{}(value.owner ^
-                                             std::rotl(static_cast<Identity>(value.creating), 23));
+                return std::hash<Identity>{}(
+                    value.owner ^ std::rotl(static_cast<Identity>(value.creating), 23)
+                );
             }
         };
 
         struct CellHash {
             std::size_t operator()(BoardLocation value) const noexcept {
-                return std::hash<Identity>{}(value.space ^ std::rotl(value.x, 21) ^
-                                             std::rotl(value.y, 42));
+                return std::hash<Identity>{}(
+                    value.space ^ std::rotl(value.x, 21) ^ std::rotl(value.y, 42)
+                );
             }
         };
 
@@ -298,9 +305,11 @@ namespace serakki {
             for (std::size_t index = 0; index < image.items.size(); ++index) {
                 const auto &item = image.items[index];
                 if (!catalog.item(item.definition))
-                    throw Failure(FailureTag::item,
-                                  {{FailureField::item_uid, item.definition}},
-                                  "Runtime Item definition is missing.");
+                    throw Failure(
+                        FailureTag::item,
+                        {{FailureField::item_uid, item.definition}},
+                        "Runtime Item definition is missing."
+                    );
                 own(item.id, Role::item, index);
                 own(item.revision, Role::revision, index);
                 if (item.hold)
@@ -421,8 +430,10 @@ namespace serakki {
                 const auto owner = role(job.owner, Role::item);
                 if (!owner)
                     issues.emplace_back(JobReferenceIssue{job.id, job.owner, {}});
-                else if (!catalog.recipe(catalog.item_slot(image.items[*owner].definition),
-                                         job.recipe))
+                else if (!catalog.recipe(
+                             catalog.item_slot(image.items[*owner].definition),
+                             job.recipe
+                         ))
                     issues.emplace_back(JobReferenceIssue{job.id, job.owner, job.recipe});
                 if (!job_owners.insert(job.owner).second)
                     invalid("Job owner has multiple active Jobs.");
@@ -439,7 +450,8 @@ namespace serakki {
                     if (cell->second.conflict == std::numeric_limits<std::size_t>::max()) {
                         cell->second.conflict = conflicts.size();
                         conflicts.push_back(
-                            {cell->second.first, {image.items[cell->second.first].id, item.id}});
+                            {cell->second.first, {image.items[cell->second.first].id, item.id}}
+                        );
                     } else
                         conflicts[cell->second.conflict].items.push_back(item.id);
                 }
@@ -452,8 +464,10 @@ namespace serakki {
             }
             std::ranges::sort(conflicts, {}, &Conflict::first);
             for (auto &conflict : conflicts)
-                issues.emplace_back(OccupiedLocationIssue{std::move(conflict.items),
-                                                          image.items[conflict.first].location});
+                issues.emplace_back(
+                    OccupiedLocationIssue{std::move(conflict.items),
+                                          image.items[conflict.first].location}
+                );
             if (!issues.empty())
                 throw Failure(std::move(issues));
         }

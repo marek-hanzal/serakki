@@ -28,24 +28,29 @@ namespace {
                 {"conditions",
                  Fixture::array(
                      {{{"uid", 30},
-                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 1}}}}})},
+                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 1}}}}}
+                 )},
                 {"interval",
-                 Fixture::array({{{"uid", 60},
-                                  {"intervalMs", 1000},
-                                  {"type", "sequence"},
-                                  {"outcome", Fixture::array()}}})},
+                 Fixture::array(
+                     {{{"uid", 60},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome", Fixture::array()}}}
+                 )},
                 {"production",
                  {{"lines",
-                   Fixture::array({{{"uid", 40},
-                                    {"ui", "default"},
-                                    {"runtimeMs", 100},
-                                    {"input", Fixture::array()},
-                                    {"outcome",
-                                     {{"type", "sequence"},
-                                      {"outcome",
-                                       Fixture::array({{{"type", "counter"},
-                                                        {"counterUid", 10},
-                                                        {"delta", 1}}})}}}}})}}}}},
+                   Fixture::array(
+                       {{{"uid", 40},
+                         {"ui", "default"},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome",
+                          {{"type", "sequence"},
+                           {"outcome",
+                            Fixture::array(
+                                {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                            )}}}}}
+                   )}}}}},
               {"2",
                {{"ui", "detail"},
                 {"trigger", "open"},
@@ -55,28 +60,34 @@ namespace {
                 {"trigger", "open"},
                 {"artwork", {{"materialUid", 200}, {"alternatives", Fixture::array()}}},
                 {"interactions",
-                 Fixture::array({{{"uid", 50},
-                                  {"on", "apply"},
-                                  {"selector", {{"type", "item"}, {"itemUid", 2}}},
-                                  {"dragged",
-                                   {{"type", "sequence"},
-                                    {"outcome",
-                                     Fixture::array({{{"type", "counter"},
-                                                      {"counterUid", 999},
-                                                      {"delta", 1}}})}}}}})}}}}},
+                 Fixture::array(
+                     {{{"uid", 50},
+                       {"on", "apply"},
+                       {"selector", {{"type", "item"}, {"itemUid", 2}}},
+                       {"dragged",
+                        {{"type", "sequence"},
+                         {"outcome",
+                          Fixture::array(
+                              {{{"type", "counter"}, {"counterUid", 999}, {"delta", 1}}}
+                          )}}}}}
+                 )}}}}},
             {"spaces",
-             Fixture::array({{{"uid", 100},
-                              {"width", 5},
-                              {"height", 2},
-                              {"board",
-                               Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 0}},
-                                               {{"itemUid", 2}, {"x", 1}, {"y", 0}},
-                                               {{"itemUid", 3}, {"x", 2}, {"y", 0}},
-                                               {{"itemUid", 2}, {"x", 3}, {"y", 0}}})}},
-                             {{"uid", 101},
-                              {"width", 2},
-                              {"height", 2},
-                              {"board", Fixture::array({{{"itemUid", 2}, {"x", 0}, {"y", 0}}})}}})},
+             Fixture::array(
+                 {{{"uid", 100},
+                   {"width", 5},
+                   {"height", 2},
+                   {"board",
+                    Fixture::array(
+                        {{{"itemUid", 1}, {"x", 0}, {"y", 0}},
+                         {{"itemUid", 2}, {"x", 1}, {"y", 0}},
+                         {{"itemUid", 3}, {"x", 2}, {"y", 0}},
+                         {{"itemUid", 2}, {"x", 3}, {"y", 0}}}
+                    )}},
+                  {{"uid", 101},
+                   {"width", 2},
+                   {"height", 2},
+                   {"board", Fixture::array({{{"itemUid", 2}, {"x", 0}, {"y", 0}}})}}}
+             )},
             {"counters", Fixture::array({{{"uid", 10}}, {{"uid", 888}}})},
             {"start",
              {{"time", 0},
@@ -84,13 +95,15 @@ namespace {
               {"initialSpaceUids", Fixture::array({100, 101})}}}};
     }
 
-    std::unique_ptr<Engine> create(const Fixture &config,
-                                   const Fixture &initial = {
-                                       {"kind", "new"}, {"random", Fixture::array({1, 2, 3, 4})}}) {
-        return Engine::create(
-            FixtureInput({{"config", config},
-                          {"preferences", {{"simpleMode", true}, {"cheats", true}}},
-                          {"initial", initial}}));
+    std::unique_ptr<Engine> create(
+        const Fixture &config,
+        const Fixture &initial = {{"kind", "new"}, {"random", Fixture::array({1, 2, 3, 4})}}
+    ) {
+        return Engine::create(FixtureInput(
+            {{"config", config},
+             {"preferences", {{"simpleMode", true}, {"cheats", true}}},
+             {"initial", initial}}
+        ));
     }
 
     Fixture snapshot(Engine &engine) {
@@ -152,7 +165,8 @@ namespace {
             {{"viewRevision", 1},
              {"boardObservationRevision", 1},
              {"detail",
-              {{"watchId", 1}, {"target", {{"kind", "instance"}, {"itemId", item.at("id")}}}}}}));
+              {{"watchId", 1}, {"target", {{"kind", "instance"}, {"itemId", item.at("id")}}}}}}
+        ));
     }
 
     Fixture publication(Engine &engine, const Fixture &previous = nullptr) {
@@ -161,12 +175,14 @@ namespace {
         Fixture actors = Fixture::array();
         for (const auto &actor : previous.at("actors"))
             actors.push_back(Fixture::array({actor[0], actor[1], actor[4]}));
-        return query(engine,
-                     "publication.read",
-                     {{"previousBoard",
-                       {{"boardEpoch", previous.at("boardEpoch")},
-                        {"space", previous.at("space")},
-                        {"actors", actors}}}});
+        return query(
+            engine,
+            "publication.read",
+            {{"previousBoard",
+              {{"boardEpoch", previous.at("boardEpoch")},
+               {"space", previous.at("space")},
+               {"actors", actors}}}}
+        );
     }
 
     void production_control_keeps_exact_job_and_projected_work() {
@@ -174,25 +190,32 @@ namespace {
         config["items"]["1"]["production"]["lines"][0]["input"] = Fixture::array(
             {{{"type", "materials"},
               {"query", {{"selector", {{"type", "item"}, {"itemUid", 2}}}, {"distance", "close"}}},
-              {"quantity", 1}}});
+              {"quantity", 1}}}
+        );
         config["spaces"][0]["board"].push_back({{"itemUid", 2}, {"x", 1}, {"y", 1}});
         auto engine = create(config);
         require(!command(*engine, "game.start").at("failed"), "Production control fixture failed.");
         const auto owner = instance(snapshot(*engine), 1);
         select(*engine, owner);
         const auto baseline = publication(*engine);
-        require(query(*engine, "publication.context").at("hasBoardFacts") == false,
-                "A fresh selection unexpectedly requested previous Board actors.");
+        require(
+            query(*engine, "publication.context").at("hasBoardFacts") == false,
+            "A fresh selection unexpectedly requested previous Board actors."
+        );
         const auto &board = baseline.at("view").at("board");
         constexpr std::size_t shortcut_column = 6;
-        require(board.at("actors").front().at(shortcut_column) == true,
-                "A Board owner with a payable neighboring material lost its Action shortcut.");
-        static_cast<void>(control(*engine,
-                                  "publication.consume",
-                                  {{"throughSequence", baseline.at("readSequence")},
-                                   {"viewRevision", baseline.at("viewRevision")},
-                                   {"resetRevision", baseline.at("resetRevision")},
-                                   {"navigationSequence", nullptr}}));
+        require(
+            board.at("actors").front().at(shortcut_column) == true,
+            "A Board owner with a payable neighboring material lost its Action shortcut."
+        );
+        static_cast<void>(control(
+            *engine,
+            "publication.consume",
+            {{"throughSequence", baseline.at("readSequence")},
+             {"viewRevision", baseline.at("viewRevision")},
+             {"resetRevision", baseline.at("resetRevision")},
+             {"navigationSequence", nullptr}}
+        ));
         const auto ui = [&](const char *op, const char *field, const Fixture &value) {
             return command(
                 *engine,
@@ -201,50 +224,70 @@ namespace {
                  {"ownerItemId", owner.at("id")},
                  {"ownerIdentity",
                   {{"itemUid", owner.at("itemUid")}, {"location", owner.at("location")}}},
-                 {field, value}});
+                 {field, value}}
+            );
         };
-        require(!ui("ui.production.start", "productionUid", 40).at("failed"),
-                "The selected Line could not start from the player control.");
-        require(query(*engine, "publication.context").at("hasBoardFacts") == true,
-                "Retained Board facts must request the previously published actor identities.");
+        require(
+            !ui("ui.production.start", "productionUid", 40).at("failed"),
+            "The selected Line could not start from the player control."
+        );
+        require(
+            query(*engine, "publication.context").at("hasBoardFacts") == true,
+            "Retained Board facts must request the previously published actor identities."
+        );
         const auto started = publication(*engine, board).at("view");
         const auto &line = started.at("detail").at("lines").front();
         const auto job = line.at("work").at("jobId");
         const auto &hints = started.at("hints");
-        require(line.at("controls").at("canCancel") == true &&
-                    line.at("inputs").front().at("paid") == true &&
-                    hints[0].at("kind") == "production-started" &&
-                    hints[0].at("ownerItemId") == owner.at("id") &&
-                    hints[1].at("kind") == "material-consumed",
-                "Starting a Line lost its paid controls or ordered start and material hints.");
-        require(!ui("ui.production.cancelJob", "jobId", job).at("failed"),
-                "The player could not cancel the exact displayed Job.");
+        require(
+            line.at("controls").at("canCancel") == true &&
+                line.at("inputs").front().at("paid") == true &&
+                hints[0].at("kind") == "production-started" &&
+                hints[0].at("ownerItemId") == owner.at("id") &&
+                hints[1].at("kind") == "material-consumed",
+            "Starting a Line lost its paid controls or ordered start and material hints."
+        );
+        require(
+            !ui("ui.production.cancelJob", "jobId", job).at("failed"),
+            "The player could not cancel the exact displayed Job."
+        );
         const auto cancelled = publication(*engine, started.at("board")).at("view");
         require(
             cancelled.at("detail").at("lines").front().at("work").at("status") == "idle" &&
                 cancelled.at("hints").back().at("event") == "job:aborted" &&
                 cancelled.at("board").at("actors").size() == board.at("actors").size() - 1 &&
                 cancelled.at("board").at("actors").front().at(shortcut_column) == true,
-            "Cancel must return to idle, report an abort and retain paid material consumption.");
+            "Cancel must return to idle, report an abort and retain paid material consumption."
+        );
 
-        require(!command(*engine,
-                         "production.start",
-                         {{"origin", {{"kind", "tool"}}},
-                          {"ownerItemId", owner.at("id")},
-                          {"productionUid", 40}})
-                     .at("failed"),
-                "The tool path could not start the same Line after cancellation.");
+        require(
+            !command(
+                 *engine,
+                 "production.start",
+                 {{"origin", {{"kind", "tool"}}},
+                  {"ownerItemId", owner.at("id")},
+                  {"productionUid", 40}}
+            )
+                 .at("failed"),
+            "The tool path could not start the same Line after cancellation."
+        );
         const auto paid = snapshot(*engine).at("state").at("jobs");
-        require(paid.size() == 1 && paid.front().at("id") != job &&
-                    !ui("ui.production.cancelJob", "jobId", job).at("failed") &&
-                    snapshot(*engine).at("state").at("jobs") == paid,
-                "A stale Stop request cancelled the replacement Job.");
-        require(!command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
-                "The second paid Job did not advance.");
+        require(
+            paid.size() == 1 && paid.front().at("id") != job &&
+                !ui("ui.production.cancelJob", "jobId", job).at("failed") &&
+                snapshot(*engine).at("state").at("jobs") == paid,
+            "A stale Stop request cancelled the replacement Job."
+        );
+        require(
+            !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+            "The second paid Job did not advance."
+        );
         const auto idle = publication(*engine).at("view");
-        require(idle.at("board").at("actors").front().at(shortcut_column) == false &&
-                    idle.at("detail").at("lines").front().at("work").at("status") == "idle",
-                "An idle Action still advertised a start after consuming both neighbors.");
+        require(
+            idle.at("board").at("actors").front().at(shortcut_column) == false &&
+                idle.at("detail").at("lines").front().at("work").at("status") == "idle",
+            "An idle Action still advertised a start after consuming both neighbors."
+        );
     }
 
     void query_and_terminal_lifetimes() {
@@ -261,69 +304,96 @@ namespace {
                 view.at("detail").at("lines").front().at("playReady") == true &&
                 query(*engine, "publication.context").at("population") ==
                     Fixture{{"items", 5}, {"jobs", 0}, {"initializedSpaces", 2}},
-            "Native publication/context dropped numerical Board, Detail or O(1) population facts.");
+            "Native publication/context dropped numerical Board, Detail or O(1) population facts."
+        );
         const auto before = snapshot(*engine);
         const auto diagnostic = diagnostics(*engine).at("lastCommand");
         static_cast<void>(
-            query(*engine, "studio.productionStatus", {{"ownerItemId", item.at("id")}}));
-        const auto instances =
-            query(*engine, "studio.instances", {{"itemIds", Fixture::array({item.at("id"), 900})}})
-                .at("value");
-        require(instances.at("instances").front().at("schedule") == item.at("schedule") &&
-                    instances.at("missingItemIds") == Fixture::array({900}),
-                "Direct instances reads lost exact saved timer membership/phase or requested "
-                "missing IDs.");
-        static_cast<void>(query(*engine,
-                                "studio.inspectState",
-                                {{"focus", {{"kind", "item"}, {"itemId", item.at("id")}}}}));
+            query(*engine, "studio.productionStatus", {{"ownerItemId", item.at("id")}})
+        );
+        const auto instances = query(
+                                   *engine,
+                                   "studio.instances",
+                                   {{"itemIds", Fixture::array({item.at("id"), 900})}}
+        ).at("value");
+        require(
+            instances.at("instances").front().at("schedule") == item.at("schedule") &&
+                instances.at("missingItemIds") == Fixture::array({900}),
+            "Direct instances reads lost exact saved timer membership/phase or requested "
+            "missing IDs."
+        );
+        static_cast<void>(query(
+            *engine,
+            "studio.inspectState",
+            {{"focus", {{"kind", "item"}, {"itemId", item.at("id")}}}}
+        ));
         static_cast<void>(query(*engine, "checkpoint.validate", {{"checkpoint", before}}));
         static_cast<void>(query(*engine, "studio.boardText"));
         require(
             snapshot(*engine) == before && diagnostics(*engine).at("lastCommand") == diagnostic,
-            "Queries changed checkpoint, RNG, cursor, sequence or the previous command witness.");
+            "Queries changed checkpoint, RNG, cursor, sequence or the previous command witness."
+        );
         const auto consume = [&](const Fixture &frame) {
-            return control(*engine,
-                           "publication.consume",
-                           {{"throughSequence", frame.at("readSequence")},
-                            {"viewRevision", frame.at("viewRevision")},
-                            {"resetRevision", frame.at("resetRevision")},
-                            {"navigationSequence", nullptr}});
+            return control(
+                *engine,
+                "publication.consume",
+                {{"throughSequence", frame.at("readSequence")},
+                 {"viewRevision", frame.at("viewRevision")},
+                 {"resetRevision", frame.at("resetRevision")},
+                 {"navigationSequence", nullptr}}
+            );
         };
-        require(consume(first).at("pending") == false,
-                "An acknowledged empty publication caused an endless pending publication.");
+        require(
+            consume(first).at("pending") == false,
+            "An acknowledged empty publication caused an endless pending publication."
+        );
         static_cast<void>(control(*engine, "publication.reset", Fixture::object()));
-        require(consume(first).at("pending") == true,
-                "An older receipt consumed a newer reset generation.");
+        require(
+            consume(first).at("pending") == true,
+            "An older receipt consumed a newer reset generation."
+        );
         static_cast<void>(consume(publication(*engine)));
-        require(!command(*engine,
-                         "ui.item.activate",
-                         {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}},
-                          {"item", reference(item)}})
-                     .at("failed"),
-                "Public activation rejected a live Action.");
-        require(publication(*engine).at("view").at("detail").contains("activeJob"),
-                "Native Detail did not publish paid work.");
-        require(!command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
-                "Native view scenario did not complete its paid Job.");
+        require(
+            !command(
+                 *engine,
+                 "ui.item.activate",
+                 {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}}, {"item", reference(item)}}
+            ).at("failed"),
+            "Public activation rejected a live Action."
+        );
+        require(
+            publication(*engine).at("view").at("detail").contains("activeJob"),
+            "Native Detail did not publish paid work."
+        );
+        require(
+            !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+            "Native view scenario did not complete its paid Job."
+        );
         const auto completed = publication(*engine);
-        require(completed.at("view").at("detail").at("materialUid") == 201 &&
-                    completed.at("view").at("detail").at("counters").front().at("value") == 1,
-                "Native material alternatives or terminal Counter values diverged from canonical "
-                "Conditions.");
-        require(!command(*engine,
-                         "ui.cheat.removeItem",
-                         {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}},
-                          {"item", reference(item)}})
-                     .at("failed"),
-                "Public removal rejected an unchanged semantic source.");
+        require(
+            completed.at("view").at("detail").at("materialUid") == 201 &&
+                completed.at("view").at("detail").at("counters").front().at("value") == 1,
+            "Native material alternatives or terminal Counter values diverged from canonical "
+            "Conditions."
+        );
+        require(
+            !command(
+                 *engine,
+                 "ui.cheat.removeItem",
+                 {{"origin", {{"kind", "board"}, {"boardEpoch", 0}}}, {"item", reference(item)}}
+            ).at("failed"),
+            "Public removal rejected an unchanged semantic source."
+        );
         const auto removed_at = snapshot(*engine).at("sequence");
         static_cast<void>(command(*engine, "game.acknowledgeEntry"));
         static_cast<void>(command(*engine, "simulation.advance", {{"steps", 1}}));
         const auto retained = publication(*engine).at("view").at("detail");
-        require(retained.at("target").at("kind") == "removed" &&
-                    retained.at("target").at("removedAtSequence") == removed_at &&
-                    retained.at("counters").front().at("value") == 1,
-                "A later command cleared or reconstructed the selected terminal Detail capture.");
+        require(
+            retained.at("target").at("kind") == "removed" &&
+                retained.at("target").at("removedAtSequence") == removed_at &&
+                retained.at("counters").front().at("value") == 1,
+            "A later command cleared or reconstructed the selected terminal Detail capture."
+        );
     }
 
     void preview_and_failed_execute_cleanup() {
@@ -331,17 +401,21 @@ namespace {
         static_cast<void>(command(*engine, "game.start"));
         const auto state = snapshot(*engine);
         const auto source = instance(state, 3), receiver = instance(state, 2);
-        require(!command(*engine,
-                         "ui.interaction.start",
-                         {{"interactionId", 7},
-                          {"origin", {{"kind", "board"}, {"boardEpoch", 0}}},
-                          {"source", reference(source)}})
-                     .at("failed"),
-                "Native interaction failed to acquire its source hold.");
-        static_cast<void>(
-            control(*engine,
-                    "interaction.target",
-                    {{"interactionId", 7}, {"targetRevision", 1}, {"target", target(receiver)}}));
+        require(
+            !command(
+                 *engine,
+                 "ui.interaction.start",
+                 {{"interactionId", 7},
+                  {"origin", {{"kind", "board"}, {"boardEpoch", 0}}},
+                  {"source", reference(source)}}
+            ).at("failed"),
+            "Native interaction failed to acquire its source hold."
+        );
+        static_cast<void>(control(
+            *engine,
+            "interaction.target",
+            {{"interactionId", 7}, {"targetRevision", 1}, {"target", target(receiver)}}
+        ));
         const auto held = snapshot(*engine);
         const auto before_reply = diagnostics(*engine).at("lastCommand");
         const auto frame = publication(*engine);
@@ -356,11 +430,13 @@ namespace {
                     candidates &&
                 candidates.size() == 2 && snapshot(*engine) == held &&
                 diagnostics(*engine).at("lastCommand") == before_reply,
-            "Preview executed an Outcome, released its matching hold or burned identities/RNG.");
-        const auto failed =
-            command(*engine,
-                    "ui.interaction.execute",
-                    {{"kind", "active"}, {"interactionId", 7}, {"target", target(receiver)}});
+            "Preview executed an Outcome, released its matching hold or burned identities/RNG."
+        );
+        const auto failed = command(
+            *engine,
+            "ui.interaction.execute",
+            {{"kind", "active"}, {"interactionId", 7}, {"target", target(receiver)}}
+        );
         const auto released = snapshot(*engine);
         require(
             failed.at("failed") == true &&
@@ -371,9 +447,12 @@ namespace {
                     held.at("sequence").number<std::uint64_t>() + 1 &&
                 released.at("random") == held.at("random") &&
                 publication(*engine).at("view").at("interaction").is_null(),
-            "Failed native execute lost its deciding error or did not commit exact lease cleanup.");
-        require(query(*engine, "publication.context").at("readSequence") == released.at("sequence"),
-                "Native context failed to expose the cleanup commit sequence.");
+            "Failed native execute lost its deciding error or did not commit exact lease cleanup."
+        );
+        require(
+            query(*engine, "publication.context").at("readSequence") == released.at("sequence"),
+            "Native context failed to expose the cleanup commit sequence."
+        );
     }
 
     void admitted_origin_survives_navigation() {
@@ -392,29 +471,36 @@ namespace {
         auto restored = create(authored(), {{"kind", "restore"}, {"checkpoint", saved}});
         select(*restored, owner);
         const auto counters = publication(*restored).at("view").at("detail").at("counters");
-        require(counters.size() == 2 && counters[0].at("uid") == 10 &&
-                    counters[1] == Fixture{{"uid", 888}, {"value", 2.5}, {"min", -1}},
-                "Direct live Detail counter reads lost foreign membership, UID order or bounds.");
+        require(
+            counters.size() == 2 && counters[0].at("uid") == 10 &&
+                counters[1] == Fixture{{"uid", 888}, {"value", 2.5}, {"min", -1}},
+            "Direct live Detail counter reads lost foreign membership, UID order or bounds."
+        );
         const auto baseline = publication(*restored);
-        static_cast<void>(control(*restored,
-                                  "publication.consume",
-                                  {{"throughSequence", baseline.at("readSequence")},
-                                   {"viewRevision", baseline.at("viewRevision")},
-                                   {"resetRevision", baseline.at("resetRevision")},
-                                   {"navigationSequence", nullptr}}));
-        require(!command(*restored, "studio.showSpace", {{"space", remote}}).at("failed"),
-                "Selecting an initialized exact Space was rejected.");
+        static_cast<void>(control(
+            *restored,
+            "publication.consume",
+            {{"throughSequence", baseline.at("readSequence")},
+             {"viewRevision", baseline.at("viewRevision")},
+             {"resetRevision", baseline.at("resetRevision")},
+             {"navigationSequence", nullptr}}
+        ));
+        require(
+            !command(*restored, "studio.showSpace", {{"space", remote}}).at("failed"),
+            "Selecting an initialized exact Space was rejected."
+        );
         const auto navigated = snapshot(*restored);
         const auto frame = publication(*restored);
-        require(navigated.at("state").at("currentSpace") == remote &&
-                    navigated.at("state").at("previousSpace") ==
-                        saved.at("state").at("currentSpace") &&
-                    navigated.at("identityCursor") == saved.at("identityCursor") &&
-                    navigated.at("random") == saved.at("random") &&
-                    frame.at("view").at("board").at("space") == remote &&
-                    frame.at("view").at("board").at("spaceUid") == 101 &&
-                    frame.at("liveCurrentSpaceChanged").at("sequence") == navigated.at("sequence"),
-                "Space selection lost canonical history/publication or issued identities/entropy.");
+        require(
+            navigated.at("state").at("currentSpace") == remote &&
+                navigated.at("state").at("previousSpace") == saved.at("state").at("currentSpace") &&
+                navigated.at("identityCursor") == saved.at("identityCursor") &&
+                navigated.at("random") == saved.at("random") &&
+                frame.at("view").at("board").at("space") == remote &&
+                frame.at("view").at("board").at("spaceUid") == 101 &&
+                frame.at("liveCurrentSpaceChanged").at("sequence") == navigated.at("sequence"),
+            "Space selection lost canonical history/publication or issued identities/entropy."
+        );
         const auto missing = command(*restored, "studio.showSpace", {{"space", last_identity}});
         require(
             missing.at("failed") == true &&
@@ -422,19 +508,25 @@ namespace {
                     Fixture{{"code", static_cast<std::uint32_t>(FailureWireCode::space_not_found)},
                             {"space", last_identity}} &&
                 snapshot(*restored) == navigated,
-            "Missing exact Space selection initialized a destination or changed canonical state.");
+            "Missing exact Space selection initialized a destination or changed canonical state."
+        );
         const Fixture origin{{"kind", "board"}, {"boardEpoch", 0}};
-        require(!command(*restored,
-                         "ui.item.activate",
-                         {{"origin", origin}, {"item", reference(owner)}})
-                     .at("failed"),
-                "Native activation revoked a once-admitted source after navigation.");
         require(
-            !command(*restored,
-                     "ui.cheat.removeItem",
-                     {{"origin", origin}, {"item", reference(owner)}})
-                 .at("failed"),
-            "Native public delete rechecked retired current Space after common origin admission.");
+            !command(
+                 *restored,
+                 "ui.item.activate",
+                 {{"origin", origin}, {"item", reference(owner)}}
+            ).at("failed"),
+            "Native activation revoked a once-admitted source after navigation."
+        );
+        require(
+            !command(
+                 *restored,
+                 "ui.cheat.removeItem",
+                 {{"origin", origin}, {"item", reference(owner)}}
+            ).at("failed"),
+            "Native public delete rechecked retired current Space after common origin admission."
+        );
     }
 
     void initial_board_and_explicit_rebuild_notices() {
@@ -452,34 +544,42 @@ namespace {
             Fixture effects = Fixture::array({{{"type", "space"}, {"space", destination}}});
             if (named_reset)
                 effects.push_back(
-                    {{"type", "space-reset"}, {"spaceUid", 101}, {"targetSpaceUid", 101}});
+                    {{"type", "space-reset"}, {"spaceUid", 101}, {"targetSpaceUid", 101}}
+                );
             recipe["outcome"] = {{"type", "sequence"}, {"outcome", effects}};
             auto engine = create(config);
-            require(!command(*engine, "game.start").at("failed"),
-                    "Native initial-Board notice fixture did not start.");
+            require(
+                !command(*engine, "game.start").at("failed"),
+                "Native initial-Board notice fixture did not start."
+            );
             const auto owner = instance(snapshot(*engine), 1);
             select(*engine, owner);
             const auto consume = [&](const Fixture &frame) {
-                static_cast<void>(
-                    control(*engine,
-                            "publication.consume",
-                            {{"throughSequence", frame.at("readSequence")},
-                             {"viewRevision", frame.at("viewRevision")},
-                             {"resetRevision", frame.at("resetRevision")},
-                             {"navigationSequence",
-                              frame.at("liveCurrentSpaceChanged").is_null()
-                                  ? Fixture(nullptr)
-                                  : frame.at("liveCurrentSpaceChanged").at("sequence")}}));
+                static_cast<void>(control(
+                    *engine,
+                    "publication.consume",
+                    {{"throughSequence", frame.at("readSequence")},
+                     {"viewRevision", frame.at("viewRevision")},
+                     {"resetRevision", frame.at("resetRevision")},
+                     {"navigationSequence",
+                      frame.at("liveCurrentSpaceChanged").is_null()
+                          ? Fixture(nullptr)
+                          : frame.at("liveCurrentSpaceChanged").at("sequence")}}
+                ));
             };
             const auto baseline = publication(*engine);
             consume(baseline);
-            require(!command(*engine,
-                             "production.start",
-                             {{"origin", {{"kind", "tool"}}},
-                              {"ownerItemId", owner.at("id")},
-                              {"productionUid", 40}})
-                         .at("failed"),
-                    "Native initial-Board notice fixture could not start its Line.");
+            require(
+                !command(
+                     *engine,
+                     "production.start",
+                     {{"origin", {{"kind", "tool"}}},
+                      {"ownerItemId", owner.at("id")},
+                      {"productionUid", 40}}
+                )
+                     .at("failed"),
+                "Native initial-Board notice fixture could not start its Line."
+            );
             const auto paid = snapshot(*engine).at("state");
             const auto advance = command(*engine, "simulation.advance", {{"steps", 1}});
             require(!advance.at("failed"), "A blocked completion must still allow its Tick.");
@@ -488,49 +588,63 @@ namespace {
             if (target == Destination::missing_global) {
                 const auto state = snapshot(*engine).at("state");
                 const auto &jobs = state.at("jobs");
-                require(state.at("spaces") == paid.at("spaces") &&
-                            state.at("currentSpace") == paid.at("currentSpace") &&
-                            state.at("items").size() == paid.at("items").size(),
-                        "Navigation before a missing named reset must roll back its new room.");
-                require(jobs == paid.at("jobs") && jobs.size() == 1 &&
-                            jobs[0].at("remainingMs") == 0,
-                        "A missing named reset must retain the same ready paid Job.");
-                require(advance.at("events") == 0 &&
-                            entered.at("liveCurrentSpaceChanged").is_null() &&
-                            board.at("navigationNotice").is_null(),
-                        "A blocked reset must publish no events, navigation cue or notice.");
+                require(
+                    state.at("spaces") == paid.at("spaces") &&
+                        state.at("currentSpace") == paid.at("currentSpace") &&
+                        state.at("items").size() == paid.at("items").size(),
+                    "Navigation before a missing named reset must roll back its new room."
+                );
+                require(
+                    jobs == paid.at("jobs") && jobs.size() == 1 && jobs[0].at("remainingMs") == 0,
+                    "A missing named reset must retain the same ready paid Job."
+                );
+                require(
+                    advance.at("events") == 0 && entered.at("liveCurrentSpaceChanged").is_null() &&
+                        board.at("navigationNotice").is_null(),
+                    "A blocked reset must publish no events, navigation cue or notice."
+                );
                 continue;
             }
             const auto &sequence = entered.at("readSequence");
-            require(board.at("space") != baseline.at("view").at("board").at("space") &&
-                        board.at("spaceUid") == 101 && entered.at("reset") == true &&
-                        board.at("boardEpoch").number<Identity>() >
-                            baseline.at("view").at("board").at("boardEpoch").number<Identity>() &&
-                        entered.at("liveCurrentSpaceChanged") == Fixture{{"sequence", sequence}},
-                    "Navigation lost its destination Board, visual reset, epoch or live cue.");
+            require(
+                board.at("space") != baseline.at("view").at("board").at("space") &&
+                    board.at("spaceUid") == 101 && entered.at("reset") == true &&
+                    board.at("boardEpoch").number<Identity>() >
+                        baseline.at("view").at("board").at("boardEpoch").number<Identity>() &&
+                    entered.at("liveCurrentSpaceChanged") == Fixture{{"sequence", sequence}},
+                "Navigation lost its destination Board, visual reset, epoch or live cue."
+            );
             const Fixture rebuilt{{"sequence", sequence},
                                   {"reason", "rebuilt"},
                                   {"destinationSpaceUid", 101}};
-            require(board.at("navigationNotice") == (named_reset ? rebuilt : Fixture(nullptr)),
-                    "Only an explicit rebuild of an existing destination should publish a notice.");
+            require(
+                board.at("navigationNotice") == (named_reset ? rebuilt : Fixture(nullptr)),
+                "Only an explicit rebuild of an existing destination should publish a notice."
+            );
             if (named_reset)
                 continue;
             consume(entered);
-            require(!command(*engine,
-                             "studio.resetSpace",
-                             {{"space", board.at("space")}, {"spaceUid", 101}})
-                         .at("failed"),
-                    "Native notice fixture could not rebuild its existing Inventory.");
+            require(
+                !command(
+                     *engine,
+                     "studio.resetSpace",
+                     {{"space", board.at("space")}, {"spaceUid", 101}}
+                )
+                     .at("failed"),
+                "Native notice fixture could not rebuild its existing Inventory."
+            );
             const auto reset = publication(*engine);
-            require(reset.at("view").at("board").at("navigationNotice") ==
-                            Fixture{{"sequence", reset.at("readSequence")},
-                                    {"reason", "rebuilt"},
-                                    {"destinationSpaceUid", 101}} &&
-                        reset.at("reset") == true &&
-                        reset.at("view").at("board").at("boardEpoch").number<Identity>() >
-                            board.at("boardEpoch").number<Identity>() &&
-                        reset.at("liveCurrentSpaceChanged").is_null(),
-                    "An explicit existing-room reset lost its notice or fabricated navigation.");
+            require(
+                reset.at("view").at("board").at("navigationNotice") ==
+                        Fixture{{"sequence", reset.at("readSequence")},
+                                {"reason", "rebuilt"},
+                                {"destinationSpaceUid", 101}} &&
+                    reset.at("reset") == true &&
+                    reset.at("view").at("board").at("boardEpoch").number<Identity>() >
+                        board.at("boardEpoch").number<Identity>() &&
+                    reset.at("liveCurrentSpaceChanged").is_null(),
+                "An explicit existing-room reset lost its notice or fabricated navigation."
+            );
         }
     }
 
@@ -559,19 +673,23 @@ namespace {
             ReceiptArena receipts;
             const std::array<std::uint32_t, 1> published{
                 receipts.append<NavigationRecord>(NavigationRecord{previous, destination, 0})};
-            auto delta = presentation.prepare(world.before(command),
-                                              world.read(),
-                                              receipts,
-                                              published,
-                                              sequence,
-                                              0,
-                                              100);
+            auto delta = presentation.prepare(
+                world.before(command),
+                world.read(),
+                receipts,
+                published,
+                sequence,
+                0,
+                100
+            );
             command.commit();
             presentation.committed(std::move(delta));
         };
         navigate(remote, 1);
-        require(presentation.navigation() == 1,
-                "A normal visual reset incorrectly silenced its live navigation cue.");
+        require(
+            presentation.navigation() == 1,
+            "A normal visual reset incorrectly silenced its live navigation cue."
+        );
         // Posting A already consumes its cue before the renderer can reject it.
         presentation.consume(1, 1, presentation.reset_revision(), 1);
         navigate(home, 2);
@@ -579,13 +697,16 @@ namespace {
         presentation.reset();
         require(!presentation.navigation(), "A resync snapshot was not silent.");
         presentation.consume(2, 1, presentation.reset_revision(), {});
-        require(presentation.pending() && presentation.navigation() == 2,
-                "Resync of posted A discarded newer unpublished navigation B.");
+        require(
+            presentation.pending() && presentation.navigation() == 2,
+            "Resync of posted A discarded newer unpublished navigation B."
+        );
         presentation.consume(2, 1, presentation.reset_revision(), 2);
         require(
             !presentation.pending() && !presentation.navigation() &&
                 world.read().mutation_stamp() == stamp && issuer.cursor() == cursor,
-            "Navigation B replayed after consumption or presentation controls mutated the World.");
+            "Navigation B replayed after consumption or presentation controls mutated the World."
+        );
     }
 } // namespace
 

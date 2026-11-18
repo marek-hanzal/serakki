@@ -8,6 +8,11 @@ AllowShortIfStatementsOnASingleLine: Never
 AllowShortLambdasOnASingleLine: None
 SeparateDefinitionBlocks: Always
 AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+BreakAfterOpenBracketFunction: true
+BreakBeforeCloseBracketFunction: true
 PackArguments:
+  BinPack: OnePerLine
+PackParameters:
   BinPack: OnePerLine
 SortIncludes: CaseSensitive

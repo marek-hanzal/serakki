@@ -72,8 +72,8 @@ namespace serakki {
         return upstream_->allocate(bytes, alignment);
     }
 
-    void PageStore::Resource::do_deallocate(void *memory, std::size_t bytes,
-                                            std::size_t alignment) {
+    void
+    PageStore::Resource::do_deallocate(void *memory, std::size_t bytes, std::size_t alignment) {
         upstream_->deallocate(memory, bytes, alignment);
     }
 
@@ -160,8 +160,11 @@ namespace serakki {
             throw std::logic_error("Observation guard is no longer active");
     }
 
-    const PageStore::Page *PageStore::observed_page(const Directory &directory,
-                                                    std::size_t page_index, GuardKey guard) const {
+    const PageStore::Page *PageStore::observed_page(
+        const Directory &directory,
+        std::size_t page_index,
+        GuardKey guard
+    ) const {
         check_guard(guard);
         if (page_index < directory.keys.size()) {
             const auto key = directory.keys[page_index];

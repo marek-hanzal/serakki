@@ -17,9 +17,12 @@ namespace serakki {
             throw Failure(FailureCode::message, message);
         }
 
-        void keys(WireValue value, std::initializer_list<std::string_view> allowed,
-                  const char *wrong = "Message fields must be objects.",
-                  const char *unknown = "Message contains unknown field.") {
+        void keys(
+            WireValue value,
+            std::initializer_list<std::string_view> allowed,
+            const char *wrong = "Message fields must be objects.",
+            const char *unknown = "Message contains unknown field."
+        ) {
             if (!value.is_object())
                 malformed(wrong);
             for (const auto entry : value) {
@@ -29,8 +32,11 @@ namespace serakki {
             }
         }
 
-        WireValue field(WireValue value, std::string_view key,
-                        const char *missing = "Message is missing a required field.") {
+        WireValue field(
+            WireValue value,
+            std::string_view key,
+            const char *missing = "Message is missing a required field."
+        ) {
             const auto found = value.find(key);
             if (!found)
                 malformed(missing);
@@ -68,8 +74,8 @@ namespace serakki {
             return static_cast<Identity>(scalar);
         }
 
-        DefinitionId uid(WireValue value,
-                         const char *error = "Message definition UID must be positive u32.") {
+        DefinitionId
+        uid(WireValue value, const char *error = "Message definition UID must be positive u32.") {
             const auto result = integer(value, true, error);
             if (result > UINT32_MAX)
                 malformed(error);
@@ -77,37 +83,45 @@ namespace serakki {
         }
 
         BoardLocation location(WireValue value, bool item = false) {
-            const auto object =
-                [&](WireValue source, std::initializer_list<std::string_view> allowed) {
-                    if (item)
-                        keys(source,
-                             allowed,
-                             "Item command must be an object.",
-                             "Item command contains an unknown field.");
-                    else
-                        keys(source, allowed);
-                };
+            const auto object = [&](WireValue source,
+                                    std::initializer_list<std::string_view> allowed) {
+                if (item)
+                    keys(
+                        source,
+                        allowed,
+                        "Item command must be an object.",
+                        "Item command contains an unknown field."
+                    );
+                else
+                    keys(source, allowed);
+            };
             const auto read = [&](WireValue source, std::string_view key) -> WireValue {
-                return field(source,
-                             key,
-                             item ? "Item command is missing a required field."
-                                  : "Message is missing a required field.");
+                return field(
+                    source,
+                    key,
+                    item ? "Item command is missing a required field."
+                         : "Message is missing a required field."
+                );
             };
             object(value, {"space", "position"});
             const auto &point = read(value, "position");
             object(point, {"x", "y"});
             return {
-                integer(read(value, "space"),
-                        true,
-                        item ? "Item command identity must be a positive safe integer." : nullptr),
-                integer(read(point, "x"),
-                        false,
-                        item ? "Item command coordinate must be a safe nonnegative integer."
-                             : nullptr),
-                integer(read(point, "y"),
-                        false,
-                        item ? "Item command coordinate must be a safe nonnegative integer."
-                             : nullptr)};
+                integer(
+                    read(value, "space"),
+                    true,
+                    item ? "Item command identity must be a positive safe integer." : nullptr
+                ),
+                integer(
+                    read(point, "x"),
+                    false,
+                    item ? "Item command coordinate must be a safe nonnegative integer." : nullptr
+                ),
+                integer(
+                    read(point, "y"),
+                    false,
+                    item ? "Item command coordinate must be a safe nonnegative integer." : nullptr
+                )};
         }
 
         void origin(WireValue value) {
@@ -131,24 +145,34 @@ namespace serakki {
             ItemReference result;
             result.exact = value.contains("revision");
             if (result.exact) {
-                keys(value,
-                     {"itemId", "revision"},
-                     "Item command must be an object.",
-                     "Item command contains an unknown field.");
-                result.item = integer(read("itemId"),
-                                      true,
-                                      "Item command identity must be a positive safe integer.");
-                result.revision = integer(read("revision"),
-                                          true,
-                                          "Item command identity must be a positive safe integer.");
+                keys(
+                    value,
+                    {"itemId", "revision"},
+                    "Item command must be an object.",
+                    "Item command contains an unknown field."
+                );
+                result.item = integer(
+                    read("itemId"),
+                    true,
+                    "Item command identity must be a positive safe integer."
+                );
+                result.revision = integer(
+                    read("revision"),
+                    true,
+                    "Item command identity must be a positive safe integer."
+                );
             } else {
-                keys(value,
-                     {"itemId", "itemUid", "location"},
-                     "Item command must be an object.",
-                     "Item command contains an unknown field.");
-                result.item = integer(read("itemId"),
-                                      true,
-                                      "Item command identity must be a positive safe integer.");
+                keys(
+                    value,
+                    {"itemId", "itemUid", "location"},
+                    "Item command must be an object.",
+                    "Item command contains an unknown field."
+                );
+                result.item = integer(
+                    read("itemId"),
+                    true,
+                    "Item command identity must be a positive safe integer."
+                );
                 result.definition =
                     uid(read("itemUid"), "Item command UID must be a positive u32 number.");
                 result.location = location(read("location"), true);
@@ -160,18 +184,24 @@ namespace serakki {
             const auto item = read.find_item(selected.item);
             if (selected.exact) {
                 if (!item)
-                    throw Failure(FailureTag::item,
-                                  {{FailureField::item_id, selected.item}},
-                                  "The command Item is missing.");
+                    throw Failure(
+                        FailureTag::item,
+                        {{FailureField::item_id, selected.item}},
+                        "The command Item is missing."
+                    );
                 if (read.revision(*item) != selected.revision)
-                    throw Failure(FailureTag::revision,
-                                  {{FailureField::entity_id, selected.item}},
-                                  "The Item reference is stale.");
+                    throw Failure(
+                        FailureTag::revision,
+                        {{FailureField::entity_id, selected.item}},
+                        "The Item reference is stale."
+                    );
             } else if (!item || read.item_definition(*item) != selected.definition ||
                        read.location(*item) != selected.location) {
-                throw Failure(FailureTag::board_reference,
-                              {{FailureField::item_id, selected.item}},
-                              "The Item no longer has the selected identity and location.");
+                throw Failure(
+                    FailureTag::board_reference,
+                    {{FailureField::item_id, selected.item}},
+                    "The Item no longer has the selected identity and location."
+                );
             }
             if (!item)
                 throw std::logic_error("Reference admission lost its exact Item.");
@@ -180,9 +210,11 @@ namespace serakki {
 
         void unheld(const WorldRead &read, ItemHandle item) {
             if (read.hold(item))
-                throw Failure(FailureTag::held,
-                              {{FailureField::item_id, read.item_id(item)}},
-                              "The Item is held by an interaction.");
+                throw Failure(
+                    FailureTag::held,
+                    {{FailureField::item_id, read.item_id(item)}},
+                    "The Item is held by an interaction."
+                );
         }
 
         std::optional<JobHandle> owned_job(const WorldRead &read, Identity owner, Identity id) {
@@ -196,9 +228,11 @@ namespace serakki {
                 std::vector<FailureReference> data;
                 if (space)
                     data.emplace_back(FailureField::space, space);
-                throw Failure(FailureTag::space,
-                              std::move(data),
-                              "Space has no active Board geometry.");
+                throw Failure(
+                    FailureTag::space,
+                    std::move(data),
+                    "Space has no active Board geometry."
+                );
             }
             return read.catalog().space_at(read.room_active_definition(*room));
         }
@@ -243,8 +277,13 @@ namespace serakki {
         }
     } // namespace
 
-    Engine::Engine(std::unique_ptr<Catalog> catalog, Random::Words random, Identity cursor,
-                   std::uint64_t sequence, bool cheats)
+    Engine::Engine(
+        std::unique_ptr<Catalog> catalog,
+        Random::Words random,
+        Identity cursor,
+        std::uint64_t sequence,
+        bool cheats
+    )
         : catalog_(std::move(catalog)), issuer_(cursor), world_(*catalog_, issuer_),
           conditions_(*catalog_), planner_(*catalog_, conditions_),
           production_(*catalog_, conditions_), movement_(*catalog_, conditions_, planner_),
@@ -320,8 +359,10 @@ namespace serakki {
             engine->profile_trace_.resize(capacity);
         return engine;
     } catch (const CatalogAdmissionError &error) {
-        throw Failure(error.invalid_message ? FailureCode::message : FailureCode::runtime,
-                      error.what());
+        throw Failure(
+            error.invalid_message ? FailureCode::message : FailureCode::runtime,
+            error.what()
+        );
     } catch (const WireShapeError &) {
         malformed("Invalid numeric Engine input.");
     } catch (const std::invalid_argument &) {
@@ -373,13 +414,15 @@ namespace serakki {
                 throw Failure(FailureCode::runtime, "Commit sequence exhausted.");
             const auto steps =
                 operation == "simulation.advance" ? integer(field(payload, "steps")) : 0;
-            auto presentation = presentation_.prepare(world_.before(command),
-                                                      world_.read(),
-                                                      receipts_,
-                                                      published_,
-                                                      sequence_ + (changed ? 1U : 0U),
-                                                      steps,
-                                                      catalog_->startup().current_space.uid);
+            auto presentation = presentation_.prepare(
+                world_.before(command),
+                world_.read(),
+                receipts_,
+                published_,
+                sequence_ + (changed ? 1U : 0U),
+                steps,
+                catalog_->startup().current_space.uid
+            );
             command.commit();
             if (changed)
                 ++sequence_;
@@ -409,7 +452,8 @@ namespace serakki {
         if (profiling) {
             const auto elapsed =
                 static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                               std::chrono::steady_clock::now() - began)
+                                               std::chrono::steady_clock::now() - began
+                )
                                                .count());
             ++profile_calls_;
             profile_elapsed_ns_ += elapsed;
@@ -432,16 +476,20 @@ namespace serakki {
                 world_.settle_history(previous);
                 world_.settle_construction();
                 if (sequence_ == last_identity)
-                    throw Failure(FailureCode::runtime,
-                                  "Commit sequence exhausted during release.");
+                    throw Failure(
+                        FailureCode::runtime,
+                        "Commit sequence exhausted during release."
+                    );
                 ReceiptArena empty;
-                auto delta = presentation_.prepare(world_.before(cleanup),
-                                                   world_.read(),
-                                                   empty,
-                                                   {},
-                                                   sequence_ + 1,
-                                                   0,
-                                                   catalog_->startup().current_space.uid);
+                auto delta = presentation_.prepare(
+                    world_.before(cleanup),
+                    world_.read(),
+                    empty,
+                    {},
+                    sequence_ + 1,
+                    0,
+                    catalog_->startup().current_space.uid
+                );
                 cleanup.commit();
                 ++sequence_;
                 presentation_.committed(std::move(delta));
@@ -451,8 +499,8 @@ namespace serakki {
         presentation_.retire(id);
     }
 
-    CommandResult Engine::dispatch(std::string_view operation, WireValue payload,
-                                   Random &candidate) {
+    CommandResult
+    Engine::dispatch(std::string_view operation, WireValue payload, Random &candidate) {
         if (operation.starts_with("ui."))
             return ui_dispatch(operation, payload, candidate);
         if (operation == "session.preferences") {
@@ -489,9 +537,11 @@ namespace serakki {
             keys(payload, {});
             if (world_.read().current_space() || world_.read().item_count() ||
                 world_.read().room_count())
-                throw Failure(FailureTag::not_empty,
-                              {{FailureField::item_count, world_.read().item_count()}},
-                              "The Game runtime is already initialized.");
+                throw Failure(
+                    FailureTag::not_empty,
+                    {{FailureField::item_count, world_.read().item_count()}},
+                    "The Game runtime is already initialized."
+                );
             for (const auto &room : catalog_->startup().initial_spaces) {
                 const auto id = world_.initialize_space(room.slot, 0);
                 receipts_.append<ResetRecord>(ResetRecord{id, room.uid, true});
@@ -510,9 +560,11 @@ namespace serakki {
                 supplied = location(*found);
             const auto *item = catalog_->item(definition);
             if (!item)
-                throw Failure(FailureTag::item,
-                              {{FailureField::item_uid, definition}},
-                              "Cheat Item definition is missing.");
+                throw Failure(
+                    FailureTag::item,
+                    {{FailureField::item_uid, definition}},
+                    "Cheat Item definition is missing."
+                );
             if (!cheats_)
                 throw Failure(FailureTag::cheat_mode, "Cheats are disabled.");
             const auto space = supplied ? supplied->space : world_.read().current_space();
@@ -544,9 +596,11 @@ namespace serakki {
                 }
             }
             if (!chosen)
-                throw Failure(FailureTag::placement,
-                              {{FailureField::reason, "board:full"}},
-                              "board:full");
+                throw Failure(
+                    FailureTag::placement,
+                    {{FailureField::reason, "board:full"}},
+                    "board:full"
+                );
             return world_.create_item(item->slot, space, chosen->x, chosen->y);
         }
         if (operation == "interaction.hold") {
@@ -577,18 +631,22 @@ namespace serakki {
                 throw Failure(FailureTag::cheat_mode, "Cheats are disabled.");
             const auto item = resolve(world_.read(), selected);
             if (!selected.exact && selected.location.space != world_.read().current_space())
-                throw Failure(FailureTag::board_reference,
-                              {{FailureField::item_id, selected.item}},
-                              "The Item is no longer in the active Space.");
+                throw Failure(
+                    FailureTag::board_reference,
+                    {{FailureField::item_id, selected.item}},
+                    "The Item is no longer in the active Space."
+                );
             return retire_item(item);
         }
         if (operation == "studio.showSpace") {
             keys(payload, {"space"});
             const auto space = integer(field(payload, "space"), true);
             if (!world_.read().find_room(space))
-                throw Failure(FailureTag::space,
-                              {{FailureField::space, space}},
-                              "The selected Space is not initialized.");
+                throw Failure(
+                    FailureTag::space,
+                    {{FailureField::space, space}},
+                    "The selected Space is not initialized."
+                );
             world_.navigate(space);
             return std::monostate{};
         }
@@ -598,9 +656,11 @@ namespace serakki {
             const auto destination = location(field(payload, "location"));
             const auto item = world_.read().find_item(item_id);
             if (!item)
-                throw Failure(FailureTag::item,
-                              {{FailureField::item_id, item_id}},
-                              "The fixture Item does not exist.");
+                throw Failure(
+                    FailureTag::item,
+                    {{FailureField::item_id, item_id}},
+                    "The fixture Item does not exist."
+                );
             unheld(world_.read(), *item);
             auto ancestor = destination.space;
             while (const auto room = world_.read().find_room(ancestor)) {
@@ -608,9 +668,11 @@ namespace serakki {
                 if (!owner)
                     break;
                 if (owner == item_id)
-                    throw Failure(FailureTag::placement,
-                                  {{FailureField::reason, "inventory:self"}},
-                                  "inventory:self");
+                    throw Failure(
+                        FailureTag::placement,
+                        {{FailureField::reason, "inventory:self"}},
+                        "inventory:self"
+                    );
                 const auto parent = world_.read().find_item(owner);
                 if (!parent)
                     break;
@@ -623,9 +685,11 @@ namespace serakki {
                 !(board.enabled_rows[static_cast<std::size_t>(destination.y)] &
                   (UINT64_C(1) << destination.x)) ||
                 (occupied && *occupied != *item))
-                throw Failure(FailureTag::placement,
-                              {{FailureField::reason, "board:full"}},
-                              "board:full");
+                throw Failure(
+                    FailureTag::placement,
+                    {{FailureField::reason, "board:full"}},
+                    "board:full"
+                );
             const auto previous = world_.read().location(*item);
             const auto definition = world_.read().item_definition(*item);
             if (previous == destination)
@@ -633,7 +697,8 @@ namespace serakki {
             else
                 world_.relocate_item(*item, destination);
             receipts_.append<PlacementRecord>(
-                PlacementRecord{item_id, item_id, definition, previous, destination});
+                PlacementRecord{item_id, item_id, definition, previous, destination}
+            );
             return RelocationResult{item_id, definition, previous, destination};
         }
         if (operation == "studio.resetSpace") {
@@ -642,16 +707,21 @@ namespace serakki {
             const auto definition = uid(field(payload, "spaceUid"));
             const auto *board = catalog_->space(definition);
             if (!board)
-                throw Failure(FailureTag::space,
-                              {{FailureField::space_uid, definition}},
-                              "Space definition is missing.");
+                throw Failure(
+                    FailureTag::space,
+                    {{FailureField::space_uid, definition}},
+                    "Space definition is missing."
+                );
             if (!world_.read().find_room(space))
-                throw Failure(FailureTag::space,
-                              {{FailureField::space, space}},
-                              "Space instance is missing.");
+                throw Failure(
+                    FailureTag::space,
+                    {{FailureField::space, space}},
+                    "Space instance is missing."
+                );
             auto reset = world_.reset_space(space, board->slot);
             static_cast<void>(
-                append_retired(receipts_, std::move(reset.retired), 0, reset.evacuated_definition));
+                append_retired(receipts_, std::move(reset.retired), 0, reset.evacuated_definition)
+            );
             receipts_.append<ResetRecord>(ResetRecord{space, definition});
             return std::monostate{};
         }
@@ -672,32 +742,39 @@ namespace serakki {
                 owner_id = selected->item;
                 static_cast<void>(resolve(world_.read(), *selected));
                 if (selected->location.space != world_.read().current_space())
-                    throw Failure(FailureTag::board_reference,
-                                  {{FailureField::item_id, owner_id}},
-                                  "The Item is no longer in the active Space.");
+                    throw Failure(
+                        FailureTag::board_reference,
+                        {{FailureField::item_id, owner_id}},
+                        "The Item is no longer in the active Space."
+                    );
             } else {
                 owner_id = integer(field(payload, "ownerItemId"), true);
                 recipe_id = uid(field(payload, "productionUid"));
             }
             const auto owner = world_.read().find_item(owner_id);
             if (!owner)
-                throw Failure(FailureTag::item,
-                              {{FailureField::item_id, owner_id}},
-                              "Production owner is missing.");
+                throw Failure(
+                    FailureTag::item,
+                    {{FailureField::item_id, owner_id}},
+                    "Production owner is missing."
+                );
             const auto definition = world_.read().item_definition_slot(*owner);
             auto recipe = catalog_->recipe_slot(definition, recipe_id);
             if (activation) {
                 const auto &authored = catalog_->item_at(definition);
                 if (!authored.production_present || authored.recipes.size() != 1)
-                    throw Failure(FailureTag::action_line,
-                                  "Action requires exactly one Production recipe.");
+                    throw Failure(
+                        FailureTag::action_line,
+                        "Action requires exactly one Production recipe."
+                    );
                 recipe = authored.recipes.front();
             }
             if (recipe == missing_catalog_slot)
                 throw Failure(
                     FailureTag::recipe,
                     {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe_id}},
-                    "Production recipe is missing.");
+                    "Production recipe is missing."
+                );
             ReadFence fence(world_.memory());
             return start_line(world_.read(fence), *owner, recipe, activation);
         }
@@ -729,12 +806,14 @@ namespace serakki {
         if (operation == "internal.applyReceive") {
             const auto command = read_receive_command(payload);
             ReadFence observation(world_.memory());
-            return movement_.receive(world_,
-                                     receipts_,
-                                     command,
-                                     world_.read(observation),
-                                     candidate,
-                                     executor_);
+            return movement_.receive(
+                world_,
+                receipts_,
+                command,
+                world_.read(observation),
+                candidate,
+                executor_
+            );
         }
         throw Failure(FailureCode::operation, "Unknown native operation.");
     }
@@ -756,8 +835,12 @@ namespace serakki {
         return TerminalResult{*terminal};
     }
 
-    PaidJob Engine::start_line(const WorldRead &read, ItemHandle owner, CatalogSlot recipe,
-                               bool require_visible) {
+    PaidJob Engine::start_line(
+        const WorldRead &read,
+        ItemHandle owner,
+        CatalogSlot recipe,
+        bool require_visible
+    ) {
         const FrameFacts facts{read,
                                SelfReceipt{read, owner},
                                read.item_id(owner),
@@ -777,13 +860,15 @@ namespace serakki {
 
     void Engine::cancel_job(JobHandle job) {
         if (const auto cancelled = production_.cancel(world_, receipts_, job); !cancelled)
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, cancelled.error().id}},
-                          "The Item is held by an interaction.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, cancelled.error().id}},
+                "The Item is held by an interaction."
+            );
     }
 
-    CommandResult Engine::ui_dispatch(std::string_view operation, WireValue payload,
-                                      Random &candidate) {
+    CommandResult
+    Engine::ui_dispatch(std::string_view operation, WireValue payload, Random &candidate) {
         if (operation == "ui.item.activate") {
             keys(payload, {"origin", "item"});
             static_cast<void>(ui_origin(field(payload, "origin")));
@@ -850,15 +935,17 @@ namespace serakki {
                 catalog_->recipe_slot(world_.read().item_definition_slot(owner), recipe_id);
             ReadFence fence(world_.memory());
             const auto read = world_.read(fence);
-            if (recipe == missing_catalog_slot ||
-                !view_.control_enabled(read,
-                                       owner,
-                                       recipe,
-                                       job ? std::optional{job->id} : std::nullopt))
+            if (recipe == missing_catalog_slot || !view_.control_enabled(
+                                                      read,
+                                                      owner,
+                                                      recipe,
+                                                      job ? std::optional{job->id} : std::nullopt
+                                                  ))
                 throw Failure(
                     FailureCode::control,
                     {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe_id}},
-                    "Line control is unavailable.");
+                    "Line control is unavailable."
+                );
             if (job) {
                 cancel_job(*job);
                 return true;
@@ -886,9 +973,11 @@ namespace serakki {
             if (presentation_.is_retired(id))
                 return false;
             if (presentation_.interaction())
-                throw Failure(FailureTag::interaction_busy,
-                              {{FailureField::item_id, source.item}},
-                              "Another interaction owns the source.");
+                throw Failure(
+                    FailureTag::interaction_busy,
+                    {{FailureField::item_id, source.item}},
+                    "Another interaction owns the source."
+                );
             retire_ui_ = id;
             const auto owner = world_.read().find_item(source.item);
             if (!owner || world_.read().item_definition(*owner) != source.definition ||
@@ -924,8 +1013,10 @@ namespace serakki {
                 const auto &value = presentation_.interaction();
                 if (!value || value->id != id ||
                     value->invalidated != GameView::Invalidation::none || !value->hold)
-                    throw Failure(FailureTag::interaction_retired,
-                                  "Interaction no longer owns its source.");
+                    throw Failure(
+                        FailureTag::interaction_retired,
+                        "Interaction no longer owns its source."
+                    );
                 const auto target = ui_target(field(payload, "target"));
                 command = SemanticDropCommand{value->hold,
                                               value->source,
@@ -1026,7 +1117,8 @@ namespace serakki {
                 previous.emplace(
                     Presentation::ObservedBoard{integer(field(previous_value, "boardEpoch")),
                                                 integer(field(previous_value, "space"), true),
-                                                {}});
+                                                {}}
+                );
                 const auto actors = field(previous_value, "actors");
                 if (!actors.is_array())
                     malformed("Previous Board actors must be an array.");
@@ -1034,9 +1126,11 @@ namespace serakki {
                 for (const auto actor : actors) {
                     if (!actor.is_array() || actor.size() != 3)
                         malformed(
-                            "Previous Board actor requires an ID, Item UID and material UID.");
+                            "Previous Board actor requires an ID, Item UID and material UID."
+                        );
                     previous->actors.push_back(
-                        {integer(actor.at(0), true), uid(actor.at(1)), uid(actor.at(2))});
+                        {integer(actor.at(0), true), uid(actor.at(1)), uid(actor.at(2))}
+                    );
                 }
             }
             output.begin_value();
@@ -1053,11 +1147,13 @@ namespace serakki {
             } else
                 output.null_value();
             output.text("view");
-            presentation_.append_projection(output,
-                                            view_,
-                                            read,
-                                            previous ? &*previous : nullptr,
-                                            simple_mode_);
+            presentation_.append_projection(
+                output,
+                view_,
+                read,
+                previous ? &*previous : nullptr,
+                simple_mode_
+            );
             return;
         }
         begin_read_reply(output);
@@ -1097,9 +1193,11 @@ namespace serakki {
             view_.append_instances(output, read, filters);
         } else if (operation == "studio.productionStatus") {
             keys(payload, {"ownerItemId"});
-            view_.append_production_status(output,
-                                           read,
-                                           integer(field(payload, "ownerItemId"), true));
+            view_.append_production_status(
+                output,
+                read,
+                integer(field(payload, "ownerItemId"), true)
+            );
         } else if (operation == "studio.boardText") {
             keys(payload, {"space"});
             const auto space = payload.contains("space") ? integer(payload.at("space"), true)
@@ -1165,13 +1263,16 @@ namespace serakki {
             const auto id = integer(field(payload, "interactionId"));
             const auto revision = integer(field(payload, "targetRevision"));
             const auto &target = field(payload, "target");
-            presentation_.target(id,
-                                 revision,
-                                 target.is_null() ? std::nullopt
-                                                  : std::optional{ui_target(target)});
+            presentation_.target(
+                id,
+                revision,
+                target.is_null() ? std::nullopt : std::optional{ui_target(target)}
+            );
         } else if (operation == "publication.consume") {
-            keys(payload,
-                 {"throughSequence", "viewRevision", "resetRevision", "navigationSequence"});
+            keys(
+                payload,
+                {"throughSequence", "viewRevision", "resetRevision", "navigationSequence"}
+            );
             const auto through = integer(field(payload, "throughSequence"));
             const auto revision = integer(field(payload, "viewRevision"));
             const auto reset = integer(field(payload, "resetRevision"));
@@ -1273,10 +1374,12 @@ namespace serakki {
             output.field("elapsedNs", record.elapsed_ns);
             output.field("failed", record.failed);
         }
-        output.field("overwrittenRecords",
-                     profile_trace_.empty() || profile_calls_ <= profile_trace_.size()
-                         ? 0
-                         : profile_calls_ - profile_trace_.size());
+        output.field(
+            "overwrittenRecords",
+            profile_trace_.empty() || profile_calls_ <= profile_trace_.size()
+                ? 0
+                : profile_calls_ - profile_trace_.size()
+        );
         const auto last = output.last_completed();
         output.text("output");
         output.object(3);

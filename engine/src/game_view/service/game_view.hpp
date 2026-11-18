@@ -69,24 +69,43 @@ namespace serakki {
         };
 
         [[nodiscard]] Board board(const WorldRead &read, Identity space);
-        static void append_board(BinaryReplyWriter &output, const Board &board, std::uint64_t epoch,
-                                 const std::optional<BoardNotice> &notice = {});
-        void append_detail(BinaryReplyWriter &output, const WorldRead &read, std::uint64_t watch,
-                           const DetailSubject &subject);
-        void append_interaction(BinaryReplyWriter &output, const WorldRead &read,
-                                const Interaction &interaction, bool simple);
-        void append_production_status(BinaryReplyWriter &output, const WorldRead &read,
-                                      Identity owner);
-        void append_instances(BinaryReplyWriter &output, const WorldRead &read,
-                              const InstanceFilter &filters) const;
-        void append_inspection(BinaryReplyWriter &output, const WorldRead &read,
-                               Identity item) const;
-        void append_board_text(BinaryReplyWriter &output, const WorldRead &read,
-                               Identity space) const;
+        static void append_board(
+            BinaryReplyWriter &output,
+            const Board &board,
+            std::uint64_t epoch,
+            const std::optional<BoardNotice> &notice = {}
+        );
+        void append_detail(
+            BinaryReplyWriter &output,
+            const WorldRead &read,
+            std::uint64_t watch,
+            const DetailSubject &subject
+        );
+        void append_interaction(
+            BinaryReplyWriter &output,
+            const WorldRead &read,
+            const Interaction &interaction,
+            bool simple
+        );
+        void
+        append_production_status(BinaryReplyWriter &output, const WorldRead &read, Identity owner);
+        void append_instances(
+            BinaryReplyWriter &output,
+            const WorldRead &read,
+            const InstanceFilter &filters
+        ) const;
+        void
+        append_inspection(BinaryReplyWriter &output, const WorldRead &read, Identity item) const;
+        void
+        append_board_text(BinaryReplyWriter &output, const WorldRead &read, Identity space) const;
         [[nodiscard]] DefinitionId material(const WorldRead &read, ItemHandle item);
         [[nodiscard]] bool shortcut(const WorldRead &read, ItemHandle item);
-        [[nodiscard]] bool control_enabled(const WorldRead &read, ItemHandle owner,
-                                           CatalogSlot recipe, std::optional<Identity> job);
+        [[nodiscard]] bool control_enabled(
+            const WorldRead &read,
+            ItemHandle owner,
+            CatalogSlot recipe,
+            std::optional<Identity> job
+        );
 
       private:
         struct LineState {
@@ -100,12 +119,15 @@ namespace serakki {
         };
 
         static void append_line(BinaryReplyWriter &output, const LineState &line);
-        [[nodiscard]] ConditionResult gate(const WorldRead &read, ItemHandle owner,
-                                           CatalogReference condition, bool explain);
-        [[nodiscard]] LineState detail_line(const WorldRead &read, const CatalogItem &item,
-                                            const CatalogRecipe &line,
-                                            std::optional<ItemHandle> owner,
-                                            std::optional<PaidJob> job);
+        [[nodiscard]] ConditionResult
+        gate(const WorldRead &read, ItemHandle owner, CatalogReference condition, bool explain);
+        [[nodiscard]] LineState detail_line(
+            const WorldRead &read,
+            const CatalogItem &item,
+            const CatalogRecipe &line,
+            std::optional<ItemHandle> owner,
+            std::optional<PaidJob> job
+        );
         const Catalog &catalog_;
         Conditions &conditions_;
         Movement &movement_;

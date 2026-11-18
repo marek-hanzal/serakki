@@ -48,8 +48,10 @@ int main() {
         run_outcome_application_tests();
         std::fputs("[engine] due-only fixed-step credit and birth cohorts\n", stderr);
         run_simulation_tests();
-        std::fputs("[engine] native publication, Detail and finite interaction authority\n",
-                   stderr);
+        std::fputs(
+            "[engine] native publication, Detail and finite interaction authority\n",
+            stderr
+        );
         run_game_view_tests();
         std::puts("C++ engine ownership scenarios passed");
         return 0;

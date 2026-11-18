@@ -102,10 +102,20 @@ namespace serakki {
         ProgramFault fault;
     };
 
-    using EffectValue =
-        std::variant<CounterEffect, TransferEffect, ClockEffect, EnvironmentEffect, PlaylistEffect,
-                     RetireEffect, ReplaceEffect, MoveEffect, OrderEffect, DropEffect,
-                     NavigationEffect, ResetEffect, InvalidEffect>;
+    using EffectValue = std::variant<
+        CounterEffect,
+        TransferEffect,
+        ClockEffect,
+        EnvironmentEffect,
+        PlaylistEffect,
+        RetireEffect,
+        ReplaceEffect,
+        MoveEffect,
+        OrderEffect,
+        DropEffect,
+        NavigationEffect,
+        ResetEffect,
+        InvalidEffect>;
 
     struct EffectInstruction {
         Prepared<CatalogReference> available;

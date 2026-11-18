@@ -7,7 +7,10 @@
 namespace serakki {
     // Direct-root work abort precedes evacuation and terminal removals. Recursive
     // work disappears silently; the caller owns any lifecycle settlement marker.
-    [[nodiscard]] std::optional<std::uint32_t>
-    append_retired(ReceiptArena &receipts, RetiredItems &&retired, Identity root_job_owner = 0,
-                   DefinitionId evacuated_definition = 0);
+    [[nodiscard]] std::optional<std::uint32_t> append_retired(
+        ReceiptArena &receipts,
+        RetiredItems &&retired,
+        Identity root_job_owner = 0,
+        DefinitionId evacuated_definition = 0
+    );
 } // namespace serakki

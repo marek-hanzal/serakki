@@ -36,25 +36,34 @@ namespace {
 // These fixed boundary values protect saved numeric truth, the public random
 // stream and identity exhaustion independently of whole-command replay parity.
 void run_numeric_tests() {
-    require(counter(0.005).units() == 1 && counter(-0.005).units() == 0 &&
-                counter(std::nextafter(0.005, 0.0)).units() == 0,
-            "Counter half ties must round toward positive infinity without rounding early");
-    require(std::bit_cast<std::uint64_t>(counter(-0.0).number()) == 0,
-            "Canonical Counter zero must be positive");
-    require(counter(1'000'000).units() == 100'000'000 &&
-                counter(-1'000'000).units() == -100'000'000 &&
-                !CounterNumber::admit(
-                    std::nextafter(1'000'000.0, std::numeric_limits<double>::infinity())) &&
-                !CounterNumber::admit(std::numeric_limits<double>::quiet_NaN()),
-            "Counter admission must retain technical endpoints and reject raw invalid input");
-    require(CounterBounds{0, 300, 3}.admits(counter(2)) &&
-                !CounterBounds{300, 400, 3}.admits(counter(2)) &&
-                !CounterBounds{}.admits(counter(2)),
-            "Saved Counter bounds must contain the value and have an actual endpoint");
-    require(clock(1439.99999).units() == 0 && clock(0).next_step().units() == 375 &&
-                !Clock::admit(-0.000001) && !Clock::admit(1440) &&
-                !Clock::admit(std::numeric_limits<double>::infinity()),
-            "Clock admission and rounded midnight must retain canonical integer time");
+    require(
+        counter(0.005).units() == 1 && counter(-0.005).units() == 0 &&
+            counter(std::nextafter(0.005, 0.0)).units() == 0,
+        "Counter half ties must round toward positive infinity without rounding early"
+    );
+    require(
+        std::bit_cast<std::uint64_t>(counter(-0.0).number()) == 0,
+        "Canonical Counter zero must be positive"
+    );
+    require(
+        counter(1'000'000).units() == 100'000'000 && counter(-1'000'000).units() == -100'000'000 &&
+            !CounterNumber::admit(
+                std::nextafter(1'000'000.0, std::numeric_limits<double>::infinity())
+            ) &&
+            !CounterNumber::admit(std::numeric_limits<double>::quiet_NaN()),
+        "Counter admission must retain technical endpoints and reject raw invalid input"
+    );
+    require(
+        CounterBounds{0, 300, 3}.admits(counter(2)) &&
+            !CounterBounds{300, 400, 3}.admits(counter(2)) && !CounterBounds{}.admits(counter(2)),
+        "Saved Counter bounds must contain the value and have an actual endpoint"
+    );
+    require(
+        clock(1439.99999).units() == 0 && clock(0).next_step().units() == 375 &&
+            !Clock::admit(-0.000001) && !Clock::admit(1440) &&
+            !Clock::admit(std::numeric_limits<double>::infinity()),
+        "Clock admission and rounded midnight must retain canonical integer time"
+    );
     auto day = clock(720);
     for (int step = 0; step < 38'400; ++step)
         day = day.next_step();
@@ -76,25 +85,33 @@ void run_numeric_tests() {
     for (const auto word : expected)
         require(stream.word() == word, "Published xoshiro stream mismatch");
     auto candidate = retained;
-    require(candidate.unit() == 11520.0 / 4294967296.0 && candidate.word() == 0,
-            "A unit draw must consume exactly one random word");
+    require(
+        candidate.unit() == 11520.0 / 4294967296.0 && candidate.word() == 0,
+        "A unit draw must consume exactly one random word"
+    );
     candidate = retained;
-    require(candidate.integer(7, 7) == 7 && candidate.integer(7, 8, true) == 7 &&
-                candidate.words() == retained.words(),
-            "Singleton integer ranges must not consume entropy");
+    require(
+        candidate.integer(7, 7) == 7 && candidate.integer(7, 8, true) == 7 &&
+            candidate.words() == retained.words(),
+        "Singleton integer ranges must not consume entropy"
+    );
     bool rejected = false;
     try {
         static_cast<void>(candidate.integer(0, 9'007'199'254'740'991ULL));
     } catch (const std::invalid_argument &) {
         rejected = true;
     }
-    require(rejected && candidate.words() == retained.words(),
-            "An invalid integer span must reject before consuming entropy");
+    require(
+        rejected && candidate.words() == retained.words(),
+        "An invalid integer span must reject before consuming entropy"
+    );
     for (const auto upper : std::array{1.0, -1.0, 0.0}) {
         const auto lower = std::nextafter(upper, -std::numeric_limits<double>::infinity());
         auto bounded = retained;
-        require(bounded.between(lower, upper) == lower,
-                "A floating random range must preserve its half-open endpoint");
+        require(
+            bounded.between(lower, upper) == lower,
+            "A floating random range must preserve its half-open endpoint"
+        );
     }
     rejected = false;
     try {
@@ -105,11 +122,15 @@ void run_numeric_tests() {
     require(rejected, "An all-zero random state must be rejected");
 
     IdentityIssuer issuer;
-    require(issuer.issue() == 1 && issuer.issue() == 2 && issuer.cursor() == 2,
-            "Identity issuance must advance the session cursor");
+    require(
+        issuer.issue() == 1 && issuer.issue() == 2 && issuer.cursor() == 2,
+        "Identity issuance must advance the session cursor"
+    );
     const auto discarded = issuer.issue();
-    require(discarded == 3 && issuer.cursor() == 3,
-            "Discarding issued work must not rewind its session cursor");
+    require(
+        discarded == 3 && issuer.cursor() == 3,
+        "Discarding issued work must not rewind its session cursor"
+    );
     IdentityIssuer tail(last_identity - 1);
     require(tail.issue() == last_identity, "The final safe runtime identity must be issuable");
     rejected = false;
@@ -118,6 +139,8 @@ void run_numeric_tests() {
     } catch (const std::overflow_error &) {
         rejected = true;
     }
-    require(rejected && tail.cursor() == last_identity,
-            "Identity exhaustion must reject before incrementing the cursor");
+    require(
+        rejected && tail.cursor() == last_identity,
+        "Identity exhaustion must reject before incrementing the cursor"
+    );
 }

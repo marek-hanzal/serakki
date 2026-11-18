@@ -77,8 +77,14 @@ namespace serakki {
         CatalogReference named_room;
     };
 
-    using ConditionOperand = std::variant<PresenceTest, NumberTest, ClockTest, PopulationTest,
-                                          NeighborhoodTest, RoomTest, EnvironmentTest>;
+    using ConditionOperand = std::variant<
+        PresenceTest,
+        NumberTest,
+        ClockTest,
+        PopulationTest,
+        NeighborhoodTest,
+        RoomTest,
+        EnvironmentTest>;
     enum class ProbeKind : std::uint8_t { origin, counter, fault };
 
     struct AdmissionProbe {

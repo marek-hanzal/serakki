@@ -27,8 +27,8 @@ namespace serakki {
       public:
         [[nodiscard]] static std::unique_ptr<Engine> create(WireValue input);
         void execute(WireValue request);
-        void append_binary_response(BinaryReplyWriter &output,
-                                    std::optional<double> core_ms = {}) const;
+        void
+        append_binary_response(BinaryReplyWriter &output, std::optional<double> core_ms = {}) const;
         void append_snapshot(BinaryReplyWriter &output) const;
         void append_query(WireValue request, BinaryReplyWriter &output);
         void append_control(WireValue request, BinaryReplyWriter &output);
@@ -36,15 +36,24 @@ namespace serakki {
         void append_world_inspection(BinaryReplyWriter &output) const;
 
       private:
-        Engine(std::unique_ptr<Catalog> catalog, Random::Words random, Identity cursor,
-               std::uint64_t sequence, bool cheats);
+        Engine(
+            std::unique_ptr<Catalog> catalog,
+            Random::Words random,
+            Identity cursor,
+            std::uint64_t sequence,
+            bool cheats
+        );
         Engine(std::unique_ptr<Catalog> catalog, AdmittedCheckpoint checkpoint, bool cheats);
-        [[nodiscard]] CommandResult dispatch(std::string_view operation, WireValue payload,
-                                             Random &candidate);
-        [[nodiscard]] CommandResult ui_dispatch(std::string_view operation, WireValue payload,
-                                                Random &candidate);
-        [[nodiscard]] PaidJob start_line(const WorldRead &read, ItemHandle owner,
-                                         CatalogSlot recipe, bool require_visible = false);
+        [[nodiscard]] CommandResult
+        dispatch(std::string_view operation, WireValue payload, Random &candidate);
+        [[nodiscard]] CommandResult
+        ui_dispatch(std::string_view operation, WireValue payload, Random &candidate);
+        [[nodiscard]] PaidJob start_line(
+            const WorldRead &read,
+            ItemHandle owner,
+            CatalogSlot recipe,
+            bool require_visible = false
+        );
         void cancel_job(JobHandle job);
         void append_session_view(BinaryReplyWriter &output, const WorldRead &read) const;
         void append_context(BinaryReplyWriter &output, const WorldRead &read) const;

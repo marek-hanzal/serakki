@@ -39,8 +39,8 @@ namespace serakki {
             return word() / 4'294'967'296.0;
         }
 
-        [[nodiscard]] std::uint64_t integer(std::uint64_t first, std::uint64_t last,
-                                            bool exclusive = false) {
+        [[nodiscard]] std::uint64_t
+        integer(std::uint64_t first, std::uint64_t last, bool exclusive = false) {
             constexpr std::uint64_t max_safe = 9'007'199'254'740'991;
             if (first > last || last > max_safe || (exclusive && first == last))
                 throw std::invalid_argument("Random integer bounds are invalid.");
@@ -49,9 +49,10 @@ namespace serakki {
                 throw std::invalid_argument("Random integer span exceeds the safe-integer range.");
             if (count == 1)
                 return first;
-            return std::min(exclusive ? last - 1 : last,
-                            first + static_cast<std::uint64_t>(
-                                        std::floor(unit() * static_cast<double>(count))));
+            return std::min(
+                exclusive ? last - 1 : last,
+                first + static_cast<std::uint64_t>(std::floor(unit() * static_cast<double>(count)))
+            );
         }
 
         [[nodiscard]] double between(double first, double last) noexcept {

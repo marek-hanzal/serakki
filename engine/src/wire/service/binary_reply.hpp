@@ -76,10 +76,16 @@ namespace serakki {
             return output_.last_completed();
         }
 
-        void reply(std::uint64_t sequence, Identity cursor,
-                   std::span<const std::uint32_t> published, const ReceiptArena &arena,
-                   const WorldRead &read, const CommandResult &result, const Failure *failure,
-                   std::optional<double> core_ms = {});
+        void reply(
+            std::uint64_t sequence,
+            Identity cursor,
+            std::span<const std::uint32_t> published,
+            const ReceiptArena &arena,
+            const WorldRead &read,
+            const CommandResult &result,
+            const Failure *failure,
+            std::optional<double> core_ms = {}
+        );
 
       private:
         void byte(std::uint8_t value);
@@ -94,8 +100,8 @@ namespace serakki {
         void value_interaction(const InteractionRecord &value);
         void value_moved(const MovedActor &value);
         void value_current(const CurrentActor &value);
-        void value_interacted(const InteractedActor &value,
-                              std::optional<DefinitionId> definition = {});
+        void
+        value_interacted(const InteractedActor &value, std::optional<DefinitionId> definition = {});
         void value_drop(const DropResult &value);
         void value_receive(const ReceiveResult &value, const ReceiptArena &arena);
         void event(const Receipt &value, const ReceiptArena &arena);

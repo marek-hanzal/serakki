@@ -25,17 +25,31 @@ namespace serakki {
         Movement(const Movement &) = delete;
         Movement &operator=(const Movement &) = delete;
 
-        [[nodiscard]] OutcomeStatus move(World &world, ReceiptArena &receipts,
-                                         const SelectedMove &movement, const WorldRead &population,
-                                         Random &random, std::uint16_t &remaining_moves,
-                                         OutcomeExecutor &executor);
-        [[nodiscard]] ReceiveResult receive(World &world, ReceiptArena &receipts,
-                                            const ReceiveCommand &command,
-                                            const WorldRead &population, Random &random,
-                                            OutcomeExecutor &executor);
-        [[nodiscard]] DropResult drop(World &world, ReceiptArena &receipts,
-                                      const DropCommand &command, const WorldRead &population,
-                                      Random &random, OutcomeExecutor &executor);
+        [[nodiscard]] OutcomeStatus move(
+            World &world,
+            ReceiptArena &receipts,
+            const SelectedMove &movement,
+            const WorldRead &population,
+            Random &random,
+            std::uint16_t &remaining_moves,
+            OutcomeExecutor &executor
+        );
+        [[nodiscard]] ReceiveResult receive(
+            World &world,
+            ReceiptArena &receipts,
+            const ReceiveCommand &command,
+            const WorldRead &population,
+            Random &random,
+            OutcomeExecutor &executor
+        );
+        [[nodiscard]] DropResult drop(
+            World &world,
+            ReceiptArena &receipts,
+            const DropCommand &command,
+            const WorldRead &population,
+            Random &random,
+            OutcomeExecutor &executor
+        );
         [[nodiscard]] DropKind preview(const WorldRead &read, const DropCommand &command) const;
 
       private:
@@ -72,13 +86,19 @@ namespace serakki {
 
         [[nodiscard]] std::optional<SelectedContact>
         select(const WorldRead &subjects, ItemHandle source, ItemHandle target) const;
-        [[nodiscard]] std::optional<SelectedContact> select(const CatalogItem &source,
-                                                            const CatalogItem &target) const;
-        [[nodiscard]] OutcomeStatus interact(World &world, ReceiptArena &receipts,
-                                             const WorldRead &population, const WorldRead &subjects,
-                                             ItemHandle source, ItemHandle target,
-                                             const SelectedContact &selected, Random &random,
-                                             OutcomeExecutor &executor);
+        [[nodiscard]] std::optional<SelectedContact>
+        select(const CatalogItem &source, const CatalogItem &target) const;
+        [[nodiscard]] OutcomeStatus interact(
+            World &world,
+            ReceiptArena &receipts,
+            const WorldRead &population,
+            const WorldRead &subjects,
+            ItemHandle source,
+            ItemHandle target,
+            const SelectedContact &selected,
+            Random &random,
+            OutcomeExecutor &executor
+        );
         [[nodiscard]] std::optional<Step>
         route(const RouteRead &board, const std::optional<Selector> &target, Random &random);
         [[nodiscard]] Neighbors neighbors(std::uint16_t cell, const CatalogSpace &geometry) const;
@@ -86,9 +106,14 @@ namespace serakki {
         template <typename Command>
         [[nodiscard]] DropPlan classify_drop(const WorldRead &read, const Command &command) const;
         template <typename Command>
-        [[nodiscard]] DropResult drop_command(World &world, ReceiptArena &receipts,
-                                              const Command &command, const WorldRead &population,
-                                              Random &random, OutcomeExecutor &executor);
+        [[nodiscard]] DropResult drop_command(
+            World &world,
+            ReceiptArena &receipts,
+            const Command &command,
+            const WorldRead &population,
+            Random &random,
+            OutcomeExecutor &executor
+        );
         const Catalog &catalog_;
         Conditions &conditions_;
         OutcomePlanner &planner_;

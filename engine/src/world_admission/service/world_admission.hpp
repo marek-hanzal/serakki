@@ -44,8 +44,8 @@ namespace serakki {
 
     class WorldAdmission {
       public:
-        [[nodiscard]] static AdmittedCheckpoint checkpoint(WireValue source,
-                                                           const Catalog &catalog);
+        [[nodiscard]] static AdmittedCheckpoint
+        checkpoint(WireValue source, const Catalog &catalog);
         [[nodiscard]] static AdmittedWorld world(WorldImage &&values, const Catalog &catalog);
     };
 } // namespace serakki

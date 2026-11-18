@@ -119,7 +119,8 @@ namespace serakki {
             header_.write(0).free_job = job_state_.at(slot).free_next;
         const bool conditional = catalog_.recipe_at(recipe_slot).run_while.uid != 0;
         job_bodies_.write(
-            slot) = {value.id, owner->slot, recipe_slot, value.duration_ms, conditional};
+            slot
+        ) = {value.id, owner->slot, recipe_slot, value.duration_ms, conditional};
         job_clocks_.write(slot) = {conditional ? value.remaining_ms
                                                : header_.at(0).timeline_ms + value.remaining_ms,
                                    value.remaining_ms == 0};
@@ -156,13 +157,16 @@ namespace serakki {
         const auto slot = exact_item(owner);
         const auto id = identities_.at(slot).id;
         if (holds_.at(slot))
-            throw Failure(FailureTag::held,
-                          {{FailureField::item_id, id}},
-                          "The selected Item is held.");
+            throw Failure(
+                FailureTag::held,
+                {{FailureField::item_id, id}},
+                "The selected Item is held."
+            );
         const auto &recipe = catalog_.recipe_at(recipe_slot);
         if (recipe.owner != identities_.at(slot).definition || ownership_.at(slot).job != no_slot)
             throw std::logic_error(
-                "Job admission must settle recipe ownership and paid-work exclusion.");
+                "Job admission must settle recipe ownership and paid-work exclusion."
+            );
         const PaidJob value{issuer_.issue(),
                             id,
                             recipe.uid,

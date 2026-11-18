@@ -34,7 +34,8 @@ namespace {
                 {"conditions",
                  Fixture::array(
                      {{{"uid", 30},
-                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}})},
+                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}}
+                 )},
                 {"interactions",
                  Fixture::array(
                      {{{"uid", 40},
@@ -45,13 +46,16 @@ namespace {
                          {"available", 30},
                          {"outcome",
                           Fixture::array(
-                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}},
+                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                          )}}},
                        {"receiver",
                         {{"type", "sequence"},
                          {"available", 30},
                          {"outcome",
                           Fixture::array(
-                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                          )}}}}}
+                 )}}},
               {"2",
                {{"ui", "detail"},
                 {"trigger", "open"},
@@ -71,12 +75,15 @@ namespace {
                          {"roll",
                           Fixture::array(
                               {{{"chance", 0.5},
-                                {"outcome", Fixture::array({{{"type", "remove"}}})}}})}}},
+                                {"outcome", Fixture::array({{{"type", "remove"}}})}}}
+                          )}}},
                        {"receiver",
                         {{"type", "sequence"},
                          {"outcome",
                           Fixture::array(
-                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                          )}}}}}
+                 )}}},
               {"5",
                {{"ui", "detail"},
                 {"trigger", "open"},
@@ -85,7 +92,8 @@ namespace {
                 {"conditions",
                  Fixture::array(
                      {{{"uid", 31},
-                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}})},
+                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"max", 0}}}}}
+                 )},
                 {"interactions",
                  Fixture::array(
                      {{{"uid", 42},
@@ -96,13 +104,16 @@ namespace {
                          {"available", 31},
                          {"outcome",
                           Fixture::array(
-                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}},
+                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                          )}}},
                        {"receiver",
                         {{"type", "sequence"},
                          {"available", 31},
                          {"outcome",
                           Fixture::array(
-                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+                              {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                          )}}}}}
+                 )}}},
               {"6",
                {{"ui", "detail"},
                 {"trigger", "open"},
@@ -114,14 +125,17 @@ namespace {
                        {"dragged",
                         {{"type", "roll"},
                          {"roll",
-                          Fixture::array({{{"chance", 0.5},
-                                           {"outcome",
-                                            Fixture::array({{{"type", "item"},
-                                                             {"subject", "item"},
-                                                             {"itemUid", 3},
-                                                             {"quantity",
-                                                              {{"min", 1000},
-                                                               {"max", 1000}}}}})}}})}}}}})}}}}},
+                          Fixture::array(
+                              {{{"chance", 0.5},
+                                {"outcome",
+                                 Fixture::array(
+                                     {{{"type", "item"},
+                                       {"subject", "item"},
+                                       {"itemUid", 3},
+                                       {"quantity", {{"min", 1000}, {"max", 1000}}}}}
+                                 )}}}
+                          )}}}}}
+                 )}}}}},
             {"spaces",
              Fixture::array(
                  {{{"uid", 100}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
@@ -131,7 +145,8 @@ namespace {
                    {"mask", Fixture::array({{{"x", 1}, {"y", 0}}, {{"x", 0}, {"y", 1}}})},
                    {"board", Fixture::array()}},
                   {{"uid", 102}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
-                  {{"uid", 103}, {"width", 3}, {"height", 3}, {"board", Fixture::array()}}})},
+                  {{"uid", 103}, {"width", 3}, {"height", 3}, {"board", Fixture::array()}}}
+             )},
             {"counters", Fixture::array({{{"uid", 10}}})},
             {"start",
              {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
@@ -170,21 +185,29 @@ namespace {
                                 {1, catalog.item_slot(1)},
                                 Selector{SelectorKind::item, {2, catalog.item_slot(2)}}};
         for (unsigned step = 0; step < 8; ++step) {
-            require(movement.move(world, receipts, move, world.read(), random, budget, executor)
-                        .has_value(),
-                    "A sealed nearer target hid a reachable route");
+            require(
+                movement.move(world, receipts, move, world.read(), random, budget, executor)
+                    .has_value(),
+                "A sealed nearer target hid a reachable route"
+            );
             if (step == 0)
-                require(world.read().location(source) == BoardLocation{home, 0, 3},
-                        "Equal route lengths lost the row-first initial step");
+                require(
+                    world.read().location(source) == BoardLocation{home, 0, 3},
+                    "Equal route lengths lost the row-first initial step"
+                );
             if (step < 7)
-                require(counter(world.read(), upper).value.number() == 0,
-                        "The reachable target received contact before its eighth move");
+                require(
+                    counter(world.read(), upper).value.number() == 0,
+                    "The reachable target received contact before its eighth move"
+                );
         }
-        require(counter(world.read(), source).value.number() == 1 &&
-                    counter(world.read(), upper).value.number() == 1 &&
-                    counter(world.read(), lower).value.number() == 0 &&
-                    counter(world.read(), sealed).value.number() == 0 && random.words() == words,
-                "Routing lost the reachable row-first target or consumed selection entropy");
+        require(
+            counter(world.read(), source).value.number() == 1 &&
+                counter(world.read(), upper).value.number() == 1 &&
+                counter(world.read(), lower).value.number() == 0 &&
+                counter(world.read(), sealed).value.number() == 0 && random.words() == words,
+            "Routing lost the reachable row-first target or consumed selection entropy"
+        );
     }
 
     void blocked_diagonal_then_open_orthogonal_contact() {
@@ -217,18 +240,22 @@ namespace {
                                 Selector{SelectorKind::item, {2, catalog.item_slot(2)}}};
         const auto blocked =
             movement.move(world, receipts, move, world.read(), random, budget, executor);
-        require(!blocked &&
-                    std::get<MoveOutcome>(blocked.error().reason).reason == MoveReason::no_route &&
-                    world.read().location(source) == BoardLocation{home, 0, 0} &&
-                    random.words() == words && receipts.size() == 0,
-                "A claimed orthogonal cell admitted an otherwise blocked diagonal route");
+        require(
+            !blocked &&
+                std::get<MoveOutcome>(blocked.error().reason).reason == MoveReason::no_route &&
+                world.read().location(source) == BoardLocation{home, 0, 0} &&
+                random.words() == words && receipts.size() == 0,
+            "A claimed orthogonal cell admitted an otherwise blocked diagonal route"
+        );
         static_cast<void>(world.retire_item_tree(blocker));
-        require(movement.move(world, receipts, move, world.read(), random, budget, executor)
-                        .has_value() &&
-                    world.read().location(source) == BoardLocation{home, 1, 0} &&
-                    counter(world.read(), source).value.number() == 0 &&
-                    counter(world.read(), target).value.number() == 0,
-                "Opening the orthogonal cell must admit the first move without early contact");
+        require(
+            movement.move(world, receipts, move, world.read(), random, budget, executor)
+                    .has_value() &&
+                world.read().location(source) == BoardLocation{home, 1, 0} &&
+                counter(world.read(), source).value.number() == 0 &&
+                counter(world.read(), target).value.number() == 0,
+            "Opening the orthogonal cell must admit the first move without early contact"
+        );
         receipts.clear();
         require(
             movement.move(world, receipts, move, world.read(), random, budget, executor)
@@ -237,7 +264,8 @@ namespace {
                 counter(world.read(), source).value.number() == 1 &&
                 counter(world.read(), target).value.number() == 1 && random.words() == words &&
                 std::get<InteractionRecord>(receipts.at(1)).target == world.read().item_id(target),
-            "A second move did not contact the diagonal target through the open orthogonal path");
+            "A second move did not contact the diagonal target through the open orthogonal path"
+        );
     }
 
     void route_read_observation_and_reuse() {
@@ -265,11 +293,13 @@ namespace {
             const auto endpoint = board->occupant(2, 0);
             if (!endpoint)
                 throw std::runtime_error("The route read proof lost its occupied endpoint.");
-            require(board->indexed() && board->geometry().uid == 100 &&
-                        board->occupied_rows()[0] == 4 && board->occupied_rows()[1] == 1 &&
-                        endpoint->handle == target && board->held(*endpoint) &&
-                        board->position(*endpoint) == GridPoint{2, 0},
-                    "Resolved route rows/facts did not share one pinned observation.");
+            require(
+                board->indexed() && board->geometry().uid == 100 &&
+                    board->occupied_rows()[0] == 4 && board->occupied_rows()[1] == 1 &&
+                    endpoint->handle == target && board->held(*endpoint) &&
+                    board->position(*endpoint) == GridPoint{2, 0},
+                "Resolved route rows/facts did not share one pinned observation."
+            );
         }
         UndoScope reset(world.memory());
         static_cast<void>(world.reset_space(home, catalog.space_slot(102)));
@@ -282,29 +312,35 @@ namespace {
             const auto endpoint = board->occupant(2, 0);
             if (!endpoint)
                 throw std::runtime_error("An old route frame lost its retired endpoint.");
-            require(board->geometry().uid == 100 && endpoint->handle == target &&
-                        board->held(*endpoint) && board->occupied_rows()[0] == 4 &&
-                        board->occupied_rows()[4] == 0 &&
-                        (successor.slot == source.slot || successor.slot == target.slot),
-                    "Reset/physical reuse changed a later borrow from the pinned old route frame.");
+            require(
+                board->geometry().uid == 100 && endpoint->handle == target &&
+                    board->held(*endpoint) && board->occupied_rows()[0] == 4 &&
+                    board->occupied_rows()[4] == 0 &&
+                    (successor.slot == source.slot || successor.slot == target.slot),
+                "Reset/physical reuse changed a later borrow from the pinned old route frame."
+            );
         }
         {
             const auto current = world.read();
             const auto board = current.route_read(successor);
             if (!board)
                 throw std::runtime_error("The current route frame lost its successor.");
-            require(board->geometry().uid == 102 && board->occupied_rows()[0] == 0 &&
-                        board->occupied_rows()[4] == 16 && !board->occupant(2, 0),
-                    "The current route frame retained old occupied cells or geometry.");
+            require(
+                board->geometry().uid == 102 && board->occupied_rows()[0] == 0 &&
+                    board->occupied_rows()[4] == 16 && !board->occupant(2, 0),
+                "The current route frame retained old occupied cells or geometry."
+            );
         }
     }
 
     void provisional_route_keeps_actual_rows() {
         auto config = authored();
-        config["spaces"][0]["board"] = Fixture::array({{{"itemUid", 1}, {"x", 0}, {"y", 1}},
-                                                       {{"itemUid", 2}, {"x", 1}, {"y", 1}},
-                                                       {{"itemUid", 2}, {"x", 1}, {"y", 1}},
-                                                       {{"itemUid", 2}, {"x", 255}, {"y", 0}}});
+        config["spaces"][0]["board"] = Fixture::array(
+            {{{"itemUid", 1}, {"x", 0}, {"y", 1}},
+             {{"itemUid", 2}, {"x", 1}, {"y", 1}},
+             {{"itemUid", 2}, {"x", 1}, {"y", 1}},
+             {{"itemUid", 2}, {"x", 255}, {"y", 0}}}
+        );
         const Catalog catalog{FixtureInput(config)};
         IdentityIssuer issuer;
         World world(catalog, issuer);
@@ -333,9 +369,11 @@ namespace {
                 duplicates += point == GridPoint{1, 1};
                 wide = wide || point.x == 255;
             }
-            require(!board->indexed() && rows == 4 && duplicates == 2 && wide,
-                    "Provisional routing collapsed duplicate/wide canonical rows into an indexed "
-                    "grid.");
+            require(
+                !board->indexed() && rows == 4 && duplicates == 2 && wide,
+                "Provisional routing collapsed duplicate/wide canonical rows into an indexed "
+                "grid."
+            );
         }
         {
             const auto wide = current.next_local_item(last);
@@ -363,7 +401,8 @@ namespace {
                     old.location(first) == BoardLocation{home, 1, 1} &&
                     old.location(wide) == BoardLocation{home, 255, 0} &&
                     old.occupied_row(room, 1) == 3 && old.occupied_row(room, 2) == 0,
-                "Provisional coordinates substituted grid facts or collapsed duplicate/wide rows");
+                "Provisional coordinates substituted grid facts or collapsed duplicate/wide rows"
+            );
             const auto cursor = issuer.cursor();
             bool refused = false;
             try {
@@ -371,8 +410,10 @@ namespace {
             } catch (const Failure &error) {
                 refused = error.tag() == FailureTag::placement;
             }
-            require(refused && issuer.cursor() == cursor,
-                    "Provisional same-Board placement ignored an actual duplicate occupant");
+            require(
+                refused && issuer.cursor() == cursor,
+                "Provisional same-Board placement ignored an actual duplicate occupant"
+            );
             attempt.rollback();
             require(
                 current.location(first) == old.location(first) &&
@@ -382,7 +423,8 @@ namespace {
                     current.next_local_item(first) == last &&
                     current.next_local_item(last) == wide && current.occupied_row(room, 1) == 3 &&
                     current.occupied_row(room, 2) == 0 && !current.board_indexed(room),
-                "Provisional same-Board rollback lost exact rows, revisions or canonical order");
+                "Provisional same-Board rollback lost exact rows, revisions or canonical order"
+            );
         }
         Random random({1, 2, 3, 4});
         const auto words = random.words();
@@ -391,11 +433,13 @@ namespace {
                                 {1, catalog.item_slot(1)},
                                 Selector{SelectorKind::item, {2, catalog.item_slot(2)}}};
         const auto status = movement.move(world, receipts, move, current, random, budget, executor);
-        require(status.has_value() &&
-                    std::get<InteractionRecord>(receipts.at(1)).target == current.item_id(last) &&
-                    counter(world.read(), first).value.number() == 0 &&
-                    counter(world.read(), last).value.number() == 1 && random.words() == words,
-                "Provisional route changed last-matching endpoint order or invented a draw.");
+        require(
+            status.has_value() &&
+                std::get<InteractionRecord>(receipts.at(1)).target == current.item_id(last) &&
+                counter(world.read(), first).value.number() == 0 &&
+                counter(world.read(), last).value.number() == 1 && random.words() == words,
+            "Provisional route changed last-matching endpoint order or invented a draw."
+        );
     }
 } // namespace
 
@@ -447,11 +491,13 @@ void run_movement_tests() {
         const auto words = random.words();
         std::uint16_t budget = 128;
         const SelectedMove move{source_id, source_definition, item_target};
-        require(movement.move(world, receipts, move, world.read(), random, budget, executor)
-                        .has_value() &&
-                    world.read().location(source) == BoardLocation{home, 1, 0} && budget == 127 &&
-                    random.words() == words && receipts.size() == 2,
-                "Nearest routing changed row-major target/first-step ties or consumed entropy");
+        require(
+            movement.move(world, receipts, move, world.read(), random, budget, executor)
+                    .has_value() &&
+                world.read().location(source) == BoardLocation{home, 1, 0} && budget == 127 &&
+                random.words() == words && receipts.size() == 2,
+            "Nearest routing changed row-major target/first-step ties or consumed entropy"
+        );
         const auto cursor = issuer.cursor();
         require(
             movement.move(world, receipts, move, world.read(), random, budget, executor)
@@ -460,12 +506,15 @@ void run_movement_tests() {
                 counter(world.read(), top).value.number() == 1 &&
                 world.read().location(source) == BoardLocation{home, 1, 0} &&
                 issuer.cursor() == cursor + 3,
-            "Contact did not prepare both captured gates before owner revision and branch writes");
-        require(std::holds_alternative<MovementRecord>(receipts.at(2)) &&
-                    std::holds_alternative<InteractionRecord>(receipts.at(3)) &&
-                    std::get<InteractionRecord>(receipts.at(3)).via_move &&
-                    std::get<InteractionRecord>(receipts.at(3)).target == top_id,
-                "Contact prefixes followed branch facts or rebound an endpoint after mutation");
+            "Contact did not prepare both captured gates before owner revision and branch writes"
+        );
+        require(
+            std::holds_alternative<MovementRecord>(receipts.at(2)) &&
+                std::holds_alternative<InteractionRecord>(receipts.at(3)) &&
+                std::get<InteractionRecord>(receipts.at(3)).via_move &&
+                std::get<InteractionRecord>(receipts.at(3)).target == top_id,
+            "Contact prefixes followed branch facts or rebound an endpoint after mutation"
+        );
         receipts.clear();
     }
     {
@@ -476,12 +525,14 @@ void run_movement_tests() {
         const auto choice = expected.integer(0, neighbors.size(), true);
         std::uint16_t budget = 128;
         const SelectedMove wander{world.read().item_id(wanderer), {3, catalog.item_slot(3)}, {}};
-        require(movement.move(world, receipts, wander, world.read(), random, budget, executor)
-                        .has_value() &&
-                    world.read().location(wanderer) ==
-                        BoardLocation{open, neighbors[choice].x, neighbors[choice].y} &&
-                    random.words() == expected.words(),
-                "Wander must choose one row-major legal neighbor with exactly one ordinary draw");
+        require(
+            movement.move(world, receipts, wander, world.read(), random, budget, executor)
+                    .has_value() &&
+                world.read().location(wanderer) ==
+                    BoardLocation{open, neighbors[choice].x, neighbors[choice].y} &&
+                random.words() == expected.words(),
+            "Wander must choose one row-major legal neighbor with exactly one ordinary draw"
+        );
         const auto words = random.words();
         const auto cursor = issuer.cursor();
         const SelectedMove trapped{world.read().item_id(corner_source),
@@ -489,38 +540,45 @@ void run_movement_tests() {
                                    item_target};
         const auto status =
             movement.move(world, receipts, trapped, world.read(), random, budget, executor);
-        require(!status &&
-                    std::get<MoveOutcome>(status.error().reason).reason == MoveReason::no_route &&
-                    world.read().location(corner_source) == BoardLocation{corner, 0, 0} &&
-                    random.words() == words && issuer.cursor() == cursor,
-                "Diagonal routing crossed blocked orthogonal cells or drew on a blocked route");
+        require(
+            !status &&
+                std::get<MoveOutcome>(status.error().reason).reason == MoveReason::no_route &&
+                world.read().location(corner_source) == BoardLocation{corner, 0, 0} &&
+                random.words() == words && issuer.cursor() == cursor,
+            "Diagonal routing crossed blocked orthogonal cells or drew on a blocked route"
+        );
         receipts.clear();
     }
     {
         UndoScope attempt(world.memory());
         Random random({1, 2, 3, 4});
-        const auto result = movement.receive(world,
-                                             receipts,
-                                             {source_id,
-                                              world.read().revision(source),
-                                              world.read().item_id(receiver),
-                                              world.read().revision(receiver)},
-                                             world.read(),
-                                             random,
-                                             executor);
-        require(result.event.receive && counter(world.read(), source).value.number() == 1 &&
-                    counter(world.read(), receiver).value.number() == 1 && result.source_after &&
-                    result.target_after &&
-                    receipts.capture(result.source_before).revision !=
-                        world.read().revision(source),
-                "Receive lost captured Self gates, independent terminal values or receiver-owner "
-                "ordering");
+        const auto result = movement.receive(
+            world,
+            receipts,
+            {source_id,
+             world.read().revision(source),
+             world.read().item_id(receiver),
+             world.read().revision(receiver)},
+            world.read(),
+            random,
+            executor
+        );
+        require(
+            result.event.receive && counter(world.read(), source).value.number() == 1 &&
+                counter(world.read(), receiver).value.number() == 1 && result.source_after &&
+                result.target_after &&
+                receipts.capture(result.source_before).revision != world.read().revision(source),
+            "Receive lost captured Self gates, independent terminal values or receiver-owner "
+            "ordering"
+        );
         std::vector<Identity> changes;
         for (std::size_t index = 0; index < receipts.size(); ++index)
             if (const auto *value = std::get_if<CounterRecord>(&receipts.at(index)))
                 changes.push_back(value->item);
-        require(changes == std::vector<Identity>{world.read().item_id(receiver), source_id},
-                "Receive must apply receiver then dragged after preparing both branches");
+        require(
+            changes == std::vector<Identity>{world.read().item_id(receiver), source_id},
+            "Receive must apply receiver then dragged after preparing both branches"
+        );
         receipts.clear();
     }
     {
@@ -535,27 +593,34 @@ void run_movement_tests() {
                              ExactDropOccupant{top_id, world.read().revision(top) + 1}};
         const auto cursor = issuer.cursor();
         const auto rejected = movement.drop(world, receipts, stale, world.read(), random, executor);
-        require(std::get<DropRejected>(rejected).reason == DropRejectedReason::stale_target &&
-                    !world.read().hold(source) && issuer.cursor() == cursor && receipts.size() == 0,
-                "A rejected player drop did not retain its successful hold release");
+        require(
+            std::get<DropRejected>(rejected).reason == DropRejectedReason::stale_target &&
+                !world.read().hold(source) && issuer.cursor() == cursor && receipts.size() == 0,
+            "A rejected player drop did not retain its successful hold release"
+        );
         const DropCommand ignored =
             ExactDropCommand{0,
                              {source_id, revision + 1, world.read().location(source)},
                              world.read().location(source),
                              {}};
-        require(std::holds_alternative<DropIgnored>(
-                    movement.drop(world, receipts, ignored, world.read(), random, executor)),
-                "Exact same-location drop incorrectly admitted its stale reference first");
+        require(
+            std::holds_alternative<DropIgnored>(
+                movement.drop(world, receipts, ignored, world.read(), random, executor)
+            ),
+            "Exact same-location drop incorrectly admitted its stale reference first"
+        );
         const DropCommand swap =
             SemanticDropCommand{0,
                                 {world.read().item_id(inert), 3, world.read().location(inert)},
                                 world.read().location(bottom),
                                 SemanticDropOccupant{world.read().item_id(bottom), 2}};
         const auto swapped = movement.drop(world, receipts, swap, world.read(), random, executor);
-        require(std::holds_alternative<DropSwapped>(swapped) && issuer.cursor() == cursor + 2 &&
-                    world.read().location(inert) == BoardLocation{home, 2, 2} &&
-                    world.read().location(bottom) == BoardLocation{home, 4, 4},
-                "Player swap failed atomic occupancy or exact source/target revision issuance");
+        require(
+            std::holds_alternative<DropSwapped>(swapped) && issuer.cursor() == cursor + 2 &&
+                world.read().location(inert) == BoardLocation{home, 2, 2} &&
+                world.read().location(bottom) == BoardLocation{home, 4, 4},
+            "Player swap failed atomic occupancy or exact source/target revision issuance"
+        );
         receipts.clear();
     }
     {
@@ -570,11 +635,13 @@ void run_movement_tests() {
             world.read().location(top),
             SemanticDropOccupant{top_id, 2}};
         const auto result = movement.drop(world, receipts, command, world.read(), random, executor);
-        require(std::get<DropRejected>(result).reason == DropRejectedReason::blocked &&
-                    issuer.cursor() == cursor + 1 && random.words() != words &&
-                    world.read().revision(blocked_source) == revision && receipts.size() == 0,
-                "Blocked contact lost retained preparation entropy/burned ID or leaked its "
-                "World/receipt writes");
+        require(
+            std::get<DropRejected>(result).reason == DropRejectedReason::blocked &&
+                issuer.cursor() == cursor + 1 && random.words() != words &&
+                world.read().revision(blocked_source) == revision && receipts.size() == 0,
+            "Blocked contact lost retained preparation entropy/burned ID or leaked its "
+            "World/receipt writes"
+        );
     }
     {
         UndoScope command(world.memory());
@@ -590,7 +657,8 @@ void run_movement_tests() {
                 {parent_id, world.read().revision(parent), child_id, world.read().revision(child)},
                 world.read(),
                 candidate,
-                executor));
+                executor
+            ));
         } catch (const Failure &error) {
             refused = error.tag() == FailureTag::interaction &&
                       wire_failure(error).at("detail").at("reason") == "subject-changed" &&
@@ -601,6 +669,7 @@ void run_movement_tests() {
             refused && issuer.cursor() == cursor + 1 && candidate.words() != words &&
                 world.read().find_item(parent_id) == parent &&
                 world.read().find_item(child_id) == child && world.read().find_room(inventory),
-            "A later changed interaction subject did not reject the whole prepared sibling scope");
+            "A later changed interaction subject did not reject the whole prepared sibling scope"
+        );
     }
 }

@@ -187,16 +187,16 @@ namespace serakki {
         [[nodiscard]] CatalogSlot counter_slot(DefinitionId uid) const noexcept;
         [[nodiscard]] CatalogSlot group_slot(DefinitionId uid) const noexcept;
         [[nodiscard]] CatalogReference counter_reference(DefinitionId uid) const noexcept;
-        [[nodiscard]] const CatalogRecipe *recipe(CatalogSlot owner,
-                                                  DefinitionId uid) const noexcept;
+        [[nodiscard]] const CatalogRecipe *
+        recipe(CatalogSlot owner, DefinitionId uid) const noexcept;
         [[nodiscard]] CatalogSlot recipe_slot(CatalogSlot owner, DefinitionId uid) const noexcept;
 
         [[nodiscard]] const CatalogRecipe &recipe_at(CatalogSlot slot) const {
             return recipes_.at(slot);
         }
 
-        [[nodiscard]] const ConditionProgram *condition(CatalogSlot owner,
-                                                        DefinitionId uid) const noexcept;
+        [[nodiscard]] const ConditionProgram *
+        condition(CatalogSlot owner, DefinitionId uid) const noexcept;
 
         [[nodiscard]] const ConditionProgram &condition_at(CatalogSlot slot) const {
             return conditions_.at(slot);
@@ -206,8 +206,8 @@ namespace serakki {
             return outcomes_.at(slot);
         }
 
-        [[nodiscard]] const CatalogInterval &interval_at_receipt(CatalogSlot owner,
-                                                                 CatalogSlot receipt) const {
+        [[nodiscard]] const CatalogInterval &
+        interval_at_receipt(CatalogSlot owner, CatalogSlot receipt) const {
             const auto &item = items_.at(owner);
             return item.intervals.value().at(item.interval_receipts.at(receipt));
         }

@@ -67,8 +67,8 @@ namespace serakki {
         [[nodiscard]] WorldRead read(const ReadFence &fence) const noexcept;
         [[nodiscard]] WorldRead before(const UndoScope &scope) const noexcept;
 
-        [[nodiscard]] ItemHandle create_item(CatalogSlot definition, Identity space,
-                                             std::uint64_t x, std::uint64_t y);
+        [[nodiscard]] ItemHandle
+        create_item(CatalogSlot definition, Identity space, std::uint64_t x, std::uint64_t y);
         [[nodiscard]] Identity initialize_space(CatalogSlot definition, Identity owner);
         [[nodiscard]] SpaceResetResult reset_space(Identity space, CatalogSlot definition);
         // Discharge deferred admission, then rebuild only provisional Board grids.
@@ -79,8 +79,8 @@ namespace serakki {
         void revise_item(ItemHandle item);
         void relocate_item(ItemHandle item, BoardLocation destination);
         void swap_items(ItemHandle source, ItemHandle target);
-        [[nodiscard]] bool change_counter(ItemHandle item, CatalogSlot counter,
-                                          CounterNumber delta);
+        [[nodiscard]] bool
+        change_counter(ItemHandle item, CatalogSlot counter, CounterNumber delta);
         void transfer_counter(ItemHandle item, CatalogSlot counter, CounterReceipt value);
         [[nodiscard]] Identity acquire_hold(ItemHandle item);
         [[nodiscard]] bool release_hold(Identity item, Identity hold);
@@ -307,8 +307,8 @@ namespace serakki {
         };
 
         [[nodiscard]] std::optional<LookupCell> lookup(LookupKey key) const;
-        [[nodiscard]] static LookupKey space_address(Identity owner,
-                                                     DefinitionId creating) noexcept;
+        [[nodiscard]] static LookupKey
+        space_address(Identity owner, DefinitionId creating) noexcept;
         void index_insert(LookupKey key, std::uint32_t value, LookupRole role);
         void index_erase(LookupKey key);
         void change_population_pair(LookupKey key, bool adding);
@@ -317,18 +317,31 @@ namespace serakki {
         void reserve_index(std::size_t size);
         [[nodiscard]] PhysicalSlot exact_item(ItemHandle item) const;
         [[nodiscard]] PhysicalSlot exact_room(Identity id) const;
-        void assert_placement(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                              PhysicalSlot ignored = no_slot) const;
-        [[nodiscard]] bool cell_free(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                                     PhysicalSlot ignored) const;
+        void assert_placement(
+            PhysicalSlot room,
+            std::uint64_t x,
+            std::uint64_t y,
+            PhysicalSlot ignored = no_slot
+        ) const;
+        [[nodiscard]] bool
+        cell_free(PhysicalSlot room, std::uint64_t x, std::uint64_t y, PhysicalSlot ignored) const;
         void assert_ancestry(PhysicalSlot item, PhysicalSlot destination) const;
         void link_item(PhysicalSlot item, PhysicalSlot room);
         void unlink_item(PhysicalSlot item, PhysicalSlot room);
-        [[nodiscard]] ItemHandle initial_item(CatalogReference definition, PhysicalSlot room,
-                                              std::uint64_t x, std::uint64_t y);
-        [[nodiscard]] ItemHandle append_birth(CatalogSlot definition, PhysicalSlot room,
-                                              std::uint64_t x, std::uint64_t y, Identity id,
-                                              Identity revision);
+        [[nodiscard]] ItemHandle initial_item(
+            CatalogReference definition,
+            PhysicalSlot room,
+            std::uint64_t x,
+            std::uint64_t y
+        );
+        [[nodiscard]] ItemHandle append_birth(
+            CatalogSlot definition,
+            PhysicalSlot room,
+            std::uint64_t x,
+            std::uint64_t y,
+            Identity id,
+            Identity revision
+        );
         void admit_birth_headers(CatalogSlot definition) const;
         void request_admission();
         void mark_board_unsettled(PhysicalSlot room);
@@ -337,8 +350,8 @@ namespace serakki {
         void rebuild_board(PhysicalSlot room);
         [[nodiscard]] WorldImage construction_image() const;
         void write_counter(PhysicalSlot item, CatalogSlot counter, CounterReceipt value);
-        void write_initial_counter(PhysicalSlot item, CatalogReference counter,
-                                   CounterReceipt value);
+        void
+        write_initial_counter(PhysicalSlot item, CatalogReference counter, CounterReceipt value);
         void erase_counter_members(PhysicalSlot item);
         void retire_room(PhysicalSlot room);
         [[nodiscard]] RetiredItems
@@ -448,12 +461,12 @@ namespace serakki {
         [[nodiscard]] PhysicalSlot first_atmosphere() const;
         [[nodiscard]] PhysicalSlot next_atmosphere(PhysicalSlot room) const;
         // Origin admission belongs to the caller's context; these facts use this reader's grid.
-        [[nodiscard]] std::uint64_t population_count(const Selector &selector, Reach reach,
-                                                     BoardLocation origin) const;
+        [[nodiscard]] std::uint64_t
+        population_count(const Selector &selector, Reach reach, BoardLocation origin) const;
         [[nodiscard]] std::optional<ItemHandle> find_item(Identity id) const;
         [[nodiscard]] std::optional<PhysicalSlot> find_room(Identity id) const;
-        [[nodiscard]] std::optional<PhysicalSlot> find_address(Identity owner,
-                                                               DefinitionId creating) const;
+        [[nodiscard]] std::optional<PhysicalSlot>
+        find_address(Identity owner, DefinitionId creating) const;
         [[nodiscard]] Identity item_id(ItemHandle item) const;
         [[nodiscard]] std::uint64_t item_order_key(ItemHandle item) const;
         [[nodiscard]] DefinitionId item_definition(ItemHandle item) const;
@@ -462,10 +475,10 @@ namespace serakki {
         [[nodiscard]] Identity hold(ItemHandle item) const;
         [[nodiscard]] BoardLocation location(ItemHandle item) const;
         [[nodiscard]] bool has_counter(ItemHandle item, CatalogSlot counter) const;
-        [[nodiscard]] std::optional<CounterNumber> counter_value(ItemHandle item,
-                                                                 CatalogSlot counter) const;
-        [[nodiscard]] std::optional<CounterReceipt> counter(ItemHandle item,
-                                                            CatalogSlot counter) const;
+        [[nodiscard]] std::optional<CounterNumber>
+        counter_value(ItemHandle item, CatalogSlot counter) const;
+        [[nodiscard]] std::optional<CounterReceipt>
+        counter(ItemHandle item, CatalogSlot counter) const;
         // Exact saved membership includes foreign Counter UIDs, in numeric UID order.
         [[nodiscard]] PhysicalSlot first_counter(ItemHandle item) const;
         [[nodiscard]] PhysicalSlot next_counter(PhysicalSlot member) const;
@@ -477,13 +490,17 @@ namespace serakki {
         [[nodiscard]] ItemHandle next_item(ItemHandle item) const;
         [[nodiscard]] ItemHandle first_item(PhysicalSlot room) const;
         [[nodiscard]] ItemHandle next_local_item(ItemHandle item) const;
-        [[nodiscard]] std::optional<ItemHandle> occupant(Identity room, std::uint64_t x,
-                                                         std::uint64_t y) const;
-        [[nodiscard]] std::optional<ItemHandle> occupant_at(PhysicalSlot room, std::uint8_t x,
-                                                            std::uint8_t y) const;
+        [[nodiscard]] std::optional<ItemHandle>
+        occupant(Identity room, std::uint64_t x, std::uint64_t y) const;
+        [[nodiscard]] std::optional<ItemHandle>
+        occupant_at(PhysicalSlot room, std::uint8_t x, std::uint8_t y) const;
         [[nodiscard]] bool board_indexed(PhysicalSlot room) const;
-        [[nodiscard]] bool cell_matches(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
-                                        const Selector &selector) const;
+        [[nodiscard]] bool cell_matches(
+            PhysicalSlot room,
+            std::uint64_t x,
+            std::uint64_t y,
+            const Selector &selector
+        ) const;
         [[nodiscard]] std::uint64_t occupied_row(PhysicalSlot room, std::uint8_t y) const;
         [[nodiscard]] Identity room_id(PhysicalSlot room) const;
         [[nodiscard]] Identity room_owner(PhysicalSlot room) const;
@@ -494,8 +511,11 @@ namespace serakki {
         [[nodiscard]] PhysicalSlot next_room(PhysicalSlot room) const;
 
       private:
-        explicit WorldRead(const World &world, const ReadFence *fence = nullptr,
-                           const UndoScope *before = nullptr) noexcept
+        explicit WorldRead(
+            const World &world,
+            const ReadFence *fence = nullptr,
+            const UndoScope *before = nullptr
+        ) noexcept
             : world_(world), fence_(fence), before_(before) {
         }
 
@@ -517,8 +537,8 @@ namespace serakki {
         [[nodiscard]] ItemHandle handle(PhysicalSlot slot) const;
         [[nodiscard]] JobHandle job_handle(PhysicalSlot slot) const;
         [[nodiscard]] bool live(JobHandle job) const;
-        [[nodiscard]] std::uint64_t timer_remaining_at(ItemHandle item,
-                                                       std::uint64_t deadline) const;
+        [[nodiscard]] std::uint64_t
+        timer_remaining_at(ItemHandle item, std::uint64_t deadline) const;
         [[nodiscard]] bool population_selected(const Selector &selector, ItemHandle item) const;
         const World &world_;
         const ReadFence *fence_;

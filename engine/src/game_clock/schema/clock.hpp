@@ -12,8 +12,9 @@ namespace serakki {
                 return {};
             const double scaled = minutes * 10'000.0;
             const double integral = std::floor(scaled);
-            return Clock(static_cast<std::uint32_t>(integral + (scaled - integral >= 0.5)) %
-                         day_units);
+            return Clock(
+                static_cast<std::uint32_t>(integral + (scaled - integral >= 0.5)) % day_units
+            );
         }
 
         [[nodiscard]] double minutes() const noexcept {

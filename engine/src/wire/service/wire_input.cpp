@@ -101,9 +101,11 @@ namespace serakki {
                 auto next = first + 1;
                 while (next < members.size() && key(members[next]) == key(members[first]))
                     ++next;
-                ordered.push_back({members[next - 1],
-                                   members[first],
-                                   array_index(key(members[first])).value_or(UINT32_MAX)});
+                ordered.push_back(
+                    {members[next - 1],
+                     members[first],
+                     array_index(key(members[first])).value_or(UINT32_MAX)}
+                );
                 first = next;
             }
             std::ranges::sort(ordered, [](const Member &left, const Member &right) {
@@ -208,7 +210,8 @@ namespace serakki {
         if (!is_number())
             throw WireShapeError{};
         return std::bit_cast<double>(little_endian<std::uint64_t>(
-            input_->bytes_.substr(node().offset, sizeof(std::uint64_t))));
+            input_->bytes_.substr(node().offset, sizeof(std::uint64_t))
+        ));
     }
 
     std::string_view WireValue::string() const {

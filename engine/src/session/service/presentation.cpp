@@ -15,17 +15,19 @@ namespace serakki {
         }
 
         template <typename Actor>
-        const Actor *find_actor(const std::vector<Actor> &actors, Identity id,
-                                DefinitionId definition) {
+        const Actor *
+        find_actor(const std::vector<Actor> &actors, Identity id, DefinitionId definition) {
             const auto found = std::ranges::find_if(actors, [&](const auto &value) {
                 return value.id == id && value.definition == definition;
             });
             return found != actors.end() ? &*found : nullptr;
         }
 
-        std::optional<DefinitionId> material_for(const Presentation::ObservedBoard &previous,
-                                                 const GameView::Board &current,
-                                                 const SemanticDropSource &actor) {
+        std::optional<DefinitionId> material_for(
+            const Presentation::ObservedBoard &previous,
+            const GameView::Board &current,
+            const SemanticDropSource &actor
+        ) {
             if (const auto *before = find_actor(previous.actors, actor.id, actor.definition))
                 return before->material;
             if (const auto *after = find_actor(current.actors, actor.id, actor.definition))
@@ -33,8 +35,11 @@ namespace serakki {
             return {};
         }
 
-        void append_hint_actor(BinaryReplyWriter &output, const SemanticDropSource &actor,
-                               DefinitionId material) {
+        void append_hint_actor(
+            BinaryReplyWriter &output,
+            const SemanticDropSource &actor,
+            DefinitionId material
+        ) {
             output.object(3);
             output.field("itemId", actor.id);
             output.text("location");
@@ -59,11 +64,15 @@ namespace serakki {
                                                             : GameView::Invalidation::none;
     }
 
-    Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRead &after,
-                                              const ReceiptArena &arena,
-                                              std::span<const std::uint32_t> published,
-                                              std::uint64_t sequence, std::uint64_t steps,
-                                              DefinitionId home) const {
+    Presentation::Delta Presentation::prepare(
+        const WorldRead &before,
+        const WorldRead &after,
+        const ReceiptArena &arena,
+        std::span<const std::uint32_t> published,
+        std::uint64_t sequence,
+        std::uint64_t steps,
+        DefinitionId home
+    ) const {
         Delta delta;
         delta.steps = steps;
         const auto invalid = invalidation(after);
@@ -76,9 +85,11 @@ namespace serakki {
                     entry && arena.capture(entry->capture).id == subject_.item)
                     removed = &arena.capture(entry->capture);
             if (removed) {
-                const auto successor = after.occupant(removed->location.space,
-                                                      removed->location.x,
-                                                      removed->location.y);
+                const auto successor = after.occupant(
+                    removed->location.space,
+                    removed->location.x,
+                    removed->location.y
+                );
                 delta.subject = successor
                                     ? GameView::DetailSubject{after.item_id(*successor), {}, 0}
                                     : GameView::DetailSubject{removed->id, *removed, sequence};
@@ -178,8 +189,10 @@ namespace serakki {
                     } else if constexpr (std::is_same_v<T, ConsumptionRecord>) {
                         if (entry.space != after.current_space())
                             return;
-                        push(entry.space,
-                             MaterialConsumed{entry.source, entry.consumer, entry.definition});
+                        push(
+                            entry.space,
+                            MaterialConsumed{entry.source, entry.consumer, entry.definition}
+                        );
                         cue(Sound::item_consumed);
                     } else if constexpr (std::is_same_v<T, InteractionRecord>) {
                         if (entry.space != after.current_space())
@@ -189,9 +202,11 @@ namespace serakki {
                             const auto target =
                                 old_location(entry.target).value_or(entry.target_location);
                             if (source && target.space)
-                                push(entry.space,
-                                     MoveContact{{entry.source, entry.source_definition, *source},
-                                                 {entry.target, entry.target_definition, target}});
+                                push(
+                                    entry.space,
+                                    MoveContact{{entry.source, entry.source_definition, *source},
+                                                {entry.target, entry.target_definition, target}}
+                                );
                         }
                         cue(Sound::item_interacted, 2, 3);
                     } else if constexpr (std::is_same_v<T, PlacementRecord> ||
@@ -200,12 +215,14 @@ namespace serakki {
                             return;
                         const auto origin =
                             entry.origin ? old_location(entry.origin) : std::nullopt;
-                        push(entry.location.space,
-                             PlacementOrigin{
-                                 {entry.item, entry.definition, entry.location},
-                                 origin
-                                     ? std::optional{PlacementOrigin::Origin{entry.origin, *origin}}
-                                     : std::nullopt});
+                        push(
+                            entry.location.space,
+                            PlacementOrigin{
+                                {entry.item, entry.definition, entry.location},
+                                origin
+                                    ? std::optional{PlacementOrigin::Origin{entry.origin, *origin}}
+                                    : std::nullopt}
+                        );
                         if constexpr (std::is_same_v<T, CreationRecord>)
                             cue(Sound::item_spawned);
                         else if (!moved.contains(entry.item))
@@ -222,7 +239,8 @@ namespace serakki {
                     } else if constexpr (std::is_same_v<T, NavigationRecord>)
                         cue(Sound::space_changed, 1, 1);
                 },
-                arena.at(index));
+                arena.at(index)
+            );
         std::vector<std::size_t> order;
         order.reserve(cue_count);
         for (std::size_t index = 0; index < cue_count; ++index)
@@ -268,10 +286,13 @@ namespace serakki {
                 facts_.push_back(fact);
     }
 
-    void Presentation::set_selection(std::uint64_t revision,
-                                     std::optional<std::uint64_t> observation,
-                                     std::optional<std::uint64_t> watch, Identity target,
-                                     std::uint64_t sequence) {
+    void Presentation::set_selection(
+        std::uint64_t revision,
+        std::optional<std::uint64_t> observation,
+        std::optional<std::uint64_t> watch,
+        Identity target,
+        std::uint64_t sequence
+    ) {
         if (revision <= revision_)
             return;
         if (observation != observation_) {
@@ -287,8 +308,11 @@ namespace serakki {
         watch_ = watch;
     }
 
-    void Presentation::target(std::uint64_t id, std::uint64_t revision,
-                              std::optional<GameView::Target> target) {
+    void Presentation::target(
+        std::uint64_t id,
+        std::uint64_t revision,
+        std::optional<GameView::Target> target
+    ) {
         if (!interaction_ || interaction_->id != id ||
             interaction_->invalidated != GameView::Invalidation::none ||
             revision <= interaction_->target_revision)
@@ -303,9 +327,12 @@ namespace serakki {
             interaction_.reset();
     }
 
-    void Presentation::consume(std::uint64_t sequence, std::uint64_t revision,
-                               std::uint64_t reset_revision,
-                               std::optional<std::uint64_t> navigation) {
+    void Presentation::consume(
+        std::uint64_t sequence,
+        std::uint64_t revision,
+        std::uint64_t reset_revision,
+        std::optional<std::uint64_t> navigation
+    ) {
         std::erase_if(facts_, [&](const auto &fact) {
             return fact.sequence <= sequence;
         });
@@ -366,9 +393,13 @@ namespace serakki {
             output.field("ownerItemId", nullptr);
     }
 
-    void Presentation::append_projection(BinaryReplyWriter &output, GameView &view,
-                                         const WorldRead &read, const ObservedBoard *previous,
-                                         bool simple) {
+    void Presentation::append_projection(
+        BinaryReplyWriter &output,
+        GameView &view,
+        const WorldRead &read,
+        const ObservedBoard *previous,
+        bool simple
+    ) {
         const auto space = read.current_space();
         const auto board = observation_ ? std::optional{view.board(read, space)} : std::nullopt;
         output.object(4);
@@ -448,12 +479,13 @@ namespace serakki {
                                 visible->position != GridPoint{item.location.x, item.location.y})
                                 return;
                             const auto &origin = value.origin;
-                            const bool show_origin =
-                                origin && origin->location.space == space &&
-                                (std::ranges::contains(previous->actors,
-                                                       origin->item,
-                                                       &ObservedBoard::Actor::id) ||
-                                 on_board(origin->item));
+                            const bool show_origin = origin && origin->location.space == space &&
+                                                     (std::ranges::contains(
+                                                          previous->actors,
+                                                          origin->item,
+                                                          &ObservedBoard::Actor::id
+                                                      ) ||
+                                                      on_board(origin->item));
                             header("placement-origin", show_origin ? 2 : 1);
                             output.text("item");
                             append_hint_actor(output, item, visible->material);
@@ -467,7 +499,8 @@ namespace serakki {
                         } else
                             static_assert(std::is_same_v<T, void>);
                     },
-                    fact.value);
+                    fact.value
+                );
             }
         output.close_array(offset, count);
     }

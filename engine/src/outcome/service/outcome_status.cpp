@@ -8,9 +8,11 @@ namespace serakki {
             [&](const auto &reason) -> Failure {
                 using Reason = std::remove_cvref_t<decltype(reason)>;
                 if constexpr (std::is_same_v<Reason, HeldOutcome>) {
-                    return Failure(FailureTag::held,
-                                   {{FailureField::item_id, reason.item}},
-                                   refusal.message);
+                    return Failure(
+                        FailureTag::held,
+                        {{FailureField::item_id, reason.item}},
+                        refusal.message
+                    );
                 } else if constexpr (std::is_same_v<Reason, OrderOutcome>) {
                     return Failure(FailureTag::order, refusal.message);
                 } else if constexpr (std::is_same_v<Reason, MoveOutcome>) {
@@ -18,11 +20,14 @@ namespace serakki {
                         FailureTag::move,
                         {{FailureField::reason,
                           reason.reason == MoveReason::no_route ? "no-route" : "no-interaction"}},
-                        refusal.message);
+                        refusal.message
+                    );
                 } else if constexpr (std::is_same_v<Reason, FullOutcome>) {
-                    return Failure(FailureTag::placement,
-                                   {{FailureField::reason, "board:full"}},
-                                   refusal.message);
+                    return Failure(
+                        FailureTag::placement,
+                        {{FailureField::reason, "board:full"}},
+                        refusal.message
+                    );
                 } else if constexpr (std::is_same_v<Reason, SpaceOutcome>) {
                     std::vector<FailureReference> data;
                     if (reason.space)
@@ -44,18 +49,23 @@ namespace serakki {
                         }
                         std::unreachable();
                     }();
-                    return Failure(FailureTag::destination,
-                                   {{FailureField::reason, message}},
-                                   refusal.message);
+                    return Failure(
+                        FailureTag::destination,
+                        {{FailureField::reason, message}},
+                        refusal.message
+                    );
                 } else if constexpr (std::is_same_v<Reason, InteractionOutcome>) {
-                    return Failure(Failure::Interaction{reason.rule,
-                                                        reason.receiver,
-                                                        reason.changed_item,
-                                                        reason.condition},
-                                   refusal.message);
+                    return Failure(
+                        Failure::Interaction{reason.rule,
+                                             reason.receiver,
+                                             reason.changed_item,
+                                             reason.condition},
+                        refusal.message
+                    );
                 } else
                     static_assert(std::is_same_v<Reason, void>);
             },
-            refusal.reason);
+            refusal.reason
+        );
     }
 } // namespace serakki

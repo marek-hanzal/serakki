@@ -110,11 +110,13 @@ namespace serakki {
 
     void World::select_atmosphere(Identity space, DefinitionId target, double duration) {
         const auto failure = [&](const char *reason) {
-            return Failure(FailureTag::atmosphere,
-                           {{FailureField::space, space},
-                            {FailureField::atmosphere_uid, target},
-                            {FailureField::reason, reason}},
-                           "Atmosphere transition cannot resolve its context.");
+            return Failure(
+                FailureTag::atmosphere,
+                {{FailureField::space, space},
+                 {FailureField::atmosphere_uid, target},
+                 {FailureField::reason, reason}},
+                "Atmosphere transition cannot resolve its context."
+            );
         };
         if (!catalog_.atmosphere(target))
             throw failure("missing-atmosphere");

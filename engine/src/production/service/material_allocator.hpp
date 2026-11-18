@@ -46,11 +46,11 @@ namespace serakki {
             return claims_;
         }
 
-        [[nodiscard]] bool ready(const WorldRead &current, ItemHandle owner,
-                                 const CatalogRecipe &recipe);
+        [[nodiscard]] bool
+        ready(const WorldRead &current, ItemHandle owner, const CatalogRecipe &recipe);
         // Detail and Studio also need per-input counts from the same disjoint allocation.
-        [[nodiscard]] std::vector<Availability> inspect(const WorldRead &current, ItemHandle owner,
-                                                        const CatalogRecipe &recipe);
+        [[nodiscard]] std::vector<Availability>
+        inspect(const WorldRead &current, ItemHandle owner, const CatalogRecipe &recipe);
 
       private:
         static constexpr auto absent = std::numeric_limits<std::size_t>::max();
@@ -71,10 +71,13 @@ namespace serakki {
         };
 
         [[nodiscard]] bool selected(const Selector &selector, CatalogSlot definition) const;
-        [[nodiscard]] std::uint64_t count_single(const WorldRead &current, ItemHandle owner,
-                                                 const CatalogMaterial &material) const;
-        [[nodiscard]] std::optional<std::size_t> match(const WorldRead &current, ItemHandle owner,
-                                                       const CatalogRecipe &recipe);
+        [[nodiscard]] std::uint64_t count_single(
+            const WorldRead &current,
+            ItemHandle owner,
+            const CatalogMaterial &material
+        ) const;
+        [[nodiscard]] std::optional<std::size_t>
+        match(const WorldRead &current, ItemHandle owner, const CatalogRecipe &recipe);
         [[nodiscard]] bool augment(std::size_t input);
         const Catalog &catalog_;
         std::vector<Source> stock_;

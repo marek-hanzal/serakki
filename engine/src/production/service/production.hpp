@@ -25,11 +25,15 @@ namespace serakki {
         // Caller owns the World undo/receipt scope. Every expected refusal precedes
         // writes and ID issuance. Fatal/allocation errors propagate to that rollback;
         // callers must never convert them into another candidate's expected skip.
-        [[nodiscard]] std::expected<JobHandle, StartRefusal>
-        start(World &world, ReceiptArena &receipts, ItemHandle owner, CatalogSlot recipe,
-              const FrameFacts &facts);
-        [[nodiscard]] std::expected<void, HeldOwner> cancel(World &world, ReceiptArena &receipts,
-                                                            JobHandle job);
+        [[nodiscard]] std::expected<JobHandle, StartRefusal> start(
+            World &world,
+            ReceiptArena &receipts,
+            ItemHandle owner,
+            CatalogSlot recipe,
+            const FrameFacts &facts
+        );
+        [[nodiscard]] std::expected<void, HeldOwner>
+        cancel(World &world, ReceiptArena &receipts, JobHandle job);
 
       private:
         void pay(World &world, ReceiptArena &receipts, Identity consumer);

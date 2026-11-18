@@ -44,7 +44,13 @@ namespace serakki {
         BoardLocation location;
     };
 
-    using WorldIssue =
-        std::variant<CounterIssue, ScheduleIssue, AtmosphereIssue, PlaylistIssue, JobReferenceIssue,
-                     JobTimeIssue, LocationIssue, OccupiedLocationIssue>;
+    using WorldIssue = std::variant<
+        CounterIssue,
+        ScheduleIssue,
+        AtmosphereIssue,
+        PlaylistIssue,
+        JobReferenceIssue,
+        JobTimeIssue,
+        LocationIssue,
+        OccupiedLocationIssue>;
 } // namespace serakki

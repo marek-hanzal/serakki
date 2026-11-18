@@ -26,8 +26,8 @@ namespace serakki {
         }
     } // namespace
 
-    void Simulation::complete(World &world, ReceiptArena &receipts, Random &random,
-                              JobHandle handle) {
+    void
+    Simulation::complete(World &world, ReceiptArena &receipts, Random &random, JobHandle handle) {
         const auto live = world.read().find_job(handle.id);
         if (!live || *live != handle)
             return;
@@ -61,13 +61,15 @@ namespace serakki {
                 const auto applied = executor_.apply(world, receipts, plan, random);
                 if (!applied)
                     throw std::logic_error("A read-free completion retained an expected refusal.");
-                receipts.fill<WorkRecord>(prefix,
-                                          WorkRecord{WorkEvent::completed,
-                                                     origin.space,
-                                                     job.id,
-                                                     job.owner,
-                                                     definition,
-                                                     job.recipe});
+                receipts.fill<WorkRecord>(
+                    prefix,
+                    WorkRecord{WorkEvent::completed,
+                               origin.space,
+                               job.id,
+                               job.owner,
+                               definition,
+                               job.recipe}
+                );
                 return;
             }
             UndoScope attempt(world.memory());
@@ -79,13 +81,15 @@ namespace serakki {
                 receipts.truncate(mark);
                 return;
             }
-            receipts.fill<WorkRecord>(prefix,
-                                      WorkRecord{WorkEvent::completed,
-                                                 origin.space,
-                                                 job.id,
-                                                 job.owner,
-                                                 definition,
-                                                 job.recipe});
+            receipts.fill<WorkRecord>(
+                prefix,
+                WorkRecord{WorkEvent::completed,
+                           origin.space,
+                           job.id,
+                           job.owner,
+                           definition,
+                           job.recipe}
+            );
             attempt.commit();
         } catch (...) {
             receipts.truncate(mark);
@@ -93,8 +97,13 @@ namespace serakki {
         }
     }
 
-    void Simulation::pulse(World &world, ReceiptArena &receipts, Random &random, ItemHandle owner,
-                           CatalogSlot interval) {
+    void Simulation::pulse(
+        World &world,
+        ReceiptArena &receipts,
+        Random &random,
+        ItemHandle owner,
+        CatalogSlot interval
+    ) {
         const auto definition = world.read().item_definition_slot(owner);
         const auto &timers = catalog_.item_at(definition).intervals.value();
         const auto program = timers.at(interval).outcome;
@@ -109,8 +118,8 @@ namespace serakki {
             return;
     }
 
-    void Simulation::advance(World &world, ReceiptArena &receipts, Random &random,
-                             std::uint64_t steps) {
+    void
+    Simulation::advance(World &world, ReceiptArena &receipts, Random &random, std::uint64_t steps) {
         if (&world.catalog() != &catalog_)
             throw std::logic_error("Simulation belongs to another immutable Catalog.");
         runnable_.clear();

@@ -4,23 +4,29 @@
 #include <utility>
 
 namespace serakki {
-    std::expected<JobHandle, StartRefusal> Production::start(World &world, ReceiptArena &receipts,
-                                                             ItemHandle owner,
-                                                             CatalogSlot recipe_slot,
-                                                             const FrameFacts &facts) {
+    std::expected<JobHandle, StartRefusal> Production::start(
+        World &world,
+        ReceiptArena &receipts,
+        ItemHandle owner,
+        CatalogSlot recipe_slot,
+        const FrameFacts &facts
+    ) {
         const auto current = world.read();
         const auto owner_id = current.item_id(owner);
         if (!owner_id)
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_id, facts.subject_id}},
-                          "Production owner is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_id, facts.subject_id}},
+                "Production owner is missing."
+            );
         const auto definition = current.item_definition_slot(owner);
         const auto &recipe = catalog_.recipe_at(recipe_slot);
         if (recipe.owner != definition)
             throw Failure(
                 FailureTag::recipe,
                 {{FailureField::item_id, owner_id}, {FailureField::production_uid, recipe.uid}},
-                "Production recipe is missing.");
+                "Production recipe is missing."
+            );
         auto gates = facts;
         gates.author = {catalog_.item_at(definition).uid, definition};
         const bool available =
@@ -39,7 +45,8 @@ namespace serakki {
         const auto shortage = materials_.resolve_admitted(current, owner, recipe);
         if (shortage)
             return std::unexpected(
-                StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage});
+                StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage}
+            );
 
         const auto origin = current.location(owner);
         const auto prefix = receipts.reserve();
@@ -50,13 +57,15 @@ namespace serakki {
         // invalidate that cohort after its complete admission.
         if (!world.read().find_job(job.id))
             throw std::logic_error("Board material cleanup destroyed its admitted consumer.");
-        receipts.fill<WorkRecord>(prefix,
-                                  WorkRecord{WorkEvent::admitted,
-                                             origin.space,
-                                             job.id,
-                                             owner_id,
-                                             catalog_.item_at(definition).uid,
-                                             recipe.uid});
+        receipts.fill<WorkRecord>(
+            prefix,
+            WorkRecord{WorkEvent::admitted,
+                       origin.space,
+                       job.id,
+                       owner_id,
+                       catalog_.item_at(definition).uid,
+                       recipe.uid}
+        );
         return job;
     }
 
@@ -74,7 +83,8 @@ namespace serakki {
         if (!world.erase_job(handle))
             throw std::logic_error("An admitted cancellation lost its paid Job.");
         receipts.append<WorkRecord>(
-            WorkRecord{WorkEvent::cancelled, space, job.id, job.owner, definition, job.recipe});
+            WorkRecord{WorkEvent::cancelled, space, job.id, job.owner, definition, job.recipe}
+        );
         return {};
     }
 
@@ -99,41 +109,51 @@ namespace serakki {
                                                            work.job.recipe});
             if (removed.evacuated_from)
                 receipts.append<NavigationRecord>(
-                    NavigationRecord{removed.evacuated_from, removed.evacuated_to, destroyed});
+                    NavigationRecord{removed.evacuated_from, removed.evacuated_to, destroyed}
+                );
             for (auto &item : removed.items) {
                 const auto captured = receipts.capture(std::move(item));
                 receipts.append<RemovalRecord>(RemovalRecord{captured});
             }
             receipts.append<ConsumptionRecord>(
-                ConsumptionRecord{location.space, claim.id, consumer, definition, location});
+                ConsumptionRecord{location.space, claim.id, consumer, definition, location}
+            );
         }
     }
 
     Failure start_error(StartRefusal refusal) {
         switch (refusal.block) {
         case StartBlock::held:
-            return Failure(FailureTag::held,
-                           {{FailureField::item_id, refusal.owner}},
-                           "The Item is held by an interaction.");
+            return Failure(
+                FailureTag::held,
+                {{FailureField::item_id, refusal.owner}},
+                "The Item is held by an interaction."
+            );
         case StartBlock::busy:
-            return Failure(FailureTag::busy,
-                           {{FailureField::owner_item_id, refusal.owner},
-                            {FailureField::job_ids, SingleJobReference{refusal.job}}},
-                           "Production owner already has paid work.");
+            return Failure(
+                FailureTag::busy,
+                {{FailureField::owner_item_id, refusal.owner},
+                 {FailureField::job_ids, SingleJobReference{refusal.job}}},
+                "Production owner already has paid work."
+            );
         case StartBlock::available:
         case StartBlock::run_while:
-            return Failure(FailureTag::run_gate,
-                           {{FailureField::owner_item_id, refusal.owner},
-                            {FailureField::production_uid, refusal.recipe},
-                            {FailureField::reason, "disabled"}},
-                           "Production cannot start.");
+            return Failure(
+                FailureTag::run_gate,
+                {{FailureField::owner_item_id, refusal.owner},
+                 {FailureField::production_uid, refusal.recipe},
+                 {FailureField::reason, "disabled"}},
+                "Production cannot start."
+            );
         case StartBlock::shortage:
-            return Failure(FailureTag::run_gate,
-                           {{FailureField::owner_item_id, refusal.owner},
-                            {FailureField::production_uid, refusal.recipe},
-                            {FailureField::reason, "input-unavailable"},
-                            {FailureField::input_index, refusal.input_index}},
-                           "Production cannot start.");
+            return Failure(
+                FailureTag::run_gate,
+                {{FailureField::owner_item_id, refusal.owner},
+                 {FailureField::production_uid, refusal.recipe},
+                 {FailureField::reason, "input-unavailable"},
+                 {FailureField::input_index, refusal.input_index}},
+                "Production cannot start."
+            );
         }
         std::unreachable();
     }

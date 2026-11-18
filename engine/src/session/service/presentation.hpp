@@ -87,14 +87,23 @@ namespace serakki {
             facts_.reserve(128);
         }
 
-        [[nodiscard]] Delta prepare(const WorldRead &before, const WorldRead &after,
-                                    const ReceiptArena &arena,
-                                    std::span<const std::uint32_t> published,
-                                    std::uint64_t sequence, std::uint64_t steps,
-                                    DefinitionId home) const;
+        [[nodiscard]] Delta prepare(
+            const WorldRead &before,
+            const WorldRead &after,
+            const ReceiptArena &arena,
+            std::span<const std::uint32_t> published,
+            std::uint64_t sequence,
+            std::uint64_t steps,
+            DefinitionId home
+        ) const;
         void committed(Delta delta) noexcept;
-        void append_projection(BinaryReplyWriter &output, GameView &view, const WorldRead &read,
-                               const ObservedBoard *previous, bool simple);
+        void append_projection(
+            BinaryReplyWriter &output,
+            GameView &view,
+            const WorldRead &read,
+            const ObservedBoard *previous,
+            bool simple
+        );
         void append_detail_context(BinaryReplyWriter &output) const;
 
         [[nodiscard]] std::uint64_t epoch() const noexcept {
@@ -144,13 +153,21 @@ namespace serakki {
         }
 
         void retire(std::uint64_t id) noexcept;
-        void set_selection(std::uint64_t revision, std::optional<std::uint64_t> observation,
-                           std::optional<std::uint64_t> watch, Identity target,
-                           std::uint64_t sequence);
-        void target(std::uint64_t id, std::uint64_t revision,
-                    std::optional<GameView::Target> target);
-        void consume(std::uint64_t sequence, std::uint64_t revision, std::uint64_t reset_revision,
-                     std::optional<std::uint64_t> navigation);
+        void set_selection(
+            std::uint64_t revision,
+            std::optional<std::uint64_t> observation,
+            std::optional<std::uint64_t> watch,
+            Identity target,
+            std::uint64_t sequence
+        );
+        void
+        target(std::uint64_t id, std::uint64_t revision, std::optional<GameView::Target> target);
+        void consume(
+            std::uint64_t sequence,
+            std::uint64_t revision,
+            std::uint64_t reset_revision,
+            std::optional<std::uint64_t> navigation
+        );
         void reset();
 
       private:

@@ -23,15 +23,17 @@ namespace {
 
     void binary_reply_layout() {
         using namespace serakki;
-        const Catalog catalog{FixtureInput(Fixture{
-            {"items", Fixture::object()},
-            {"spaces",
-             Fixture::array(
-                 {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}})},
-            {"start",
-             {{"time", 0},
-              {"currentSpaceUid", 100},
-              {"initialSpaceUids", Fixture::array({100})}}}})};
+        const Catalog catalog{FixtureInput(
+            Fixture{{"items", Fixture::object()},
+                    {"spaces",
+                     Fixture::array(
+                         {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}}
+                     )},
+                    {"start",
+                     {{"time", 0},
+                      {"currentSpaceUid", 100},
+                      {"initialSpaceUids", Fixture::array({100})}}}}
+        )};
         IdentityIssuer issuer;
         World world(catalog, issuer);
         ReceiptArena arena;
@@ -57,16 +59,19 @@ namespace {
         require(
             output.view().size() == empty.size() &&
                 std::memcmp(output.view().data(), empty.data(), empty.size()) == 0,
-            "SKB2 compact reply lost fixed field widths, little endian order or safe53 exactness");
+            "SKB2 compact reply lost fixed field widths, little endian order or safe53 exactness"
+        );
         const auto retained = std::string(output.view());
         output.complete();
         const auto completed = output.last_completed();
         output.clear();
         writer.reply(0, 0, published, arena, world.read(), result, nullptr, -0.0);
-        require(output.view().size() == 36 && output.view()[5] == 1 &&
-                    static_cast<unsigned char>(output.view().back()) == 0x80 &&
-                    completed.bytes == retained.size(),
-                "Binary reply normalized signed zero or invalidated the completed output boundary");
+        require(
+            output.view().size() == 36 && output.view()[5] == 1 &&
+                static_cast<unsigned char>(output.view().back()) == 0x80 &&
+                completed.bytes == retained.size(),
+            "Binary reply normalized signed zero or invalidated the completed output boundary"
+        );
 
         CapturedItem captured{last_identity,
                               3,
@@ -86,26 +91,32 @@ namespace {
                 bytes.substr(80, 8) == std::string_view("\0\0\0\0\0\0\0\0", 8) && bytes[88] == 0 &&
                 bytes[89] == 6 && bytes[90] == 7,
             "Removal must use packed Item fields; terminal result must use a counted object with "
-            "actual empty receipts");
+            "actual empty receipts"
+        );
         published.clear();
-        const Failure failure(Failure::Interaction{17, false, 0, {false, 23, {0, 0}, true}},
-                              "Internal interaction diagnostic");
+        const Failure failure(
+            Failure::Interaction{17, false, 0, {false, 23, {0, 0}, true}},
+            "Internal interaction diagnostic"
+        );
         output.clear();
         writer.reply(0, 0, published, arena, world.read(), result, &failure);
-        require(output.view()[26] == 1 && output.view()[27] == 6 &&
-                    output.view().find("Internal interaction diagnostic") ==
-                        std::string_view::npos &&
-                    retained.size() == empty.size(),
-                "Compact refusal lost its counted object or exposed internal text");
+        require(
+            output.view()[26] == 1 && output.view()[27] == 6 &&
+                output.view().find("Internal interaction diagnostic") == std::string_view::npos &&
+                retained.size() == empty.size(),
+            "Compact refusal lost its counted object or exposed internal text"
+        );
         std::string payload("SKB2\0", 5);
         payload.append(output.view().substr(27));
-        require(read_fixture(payload).at("detail") == Fixture{{"reason", "availability-unmet"},
-                                                              {"condition",
-                                                               {{"active", false},
-                                                                {"hasHint", true},
-                                                                {"conditionUid", 23},
-                                                                {"ruleIndex", 0}}}},
-                "Compact refusal lost its typed Condition witness");
+        require(
+            read_fixture(payload).at("detail") == Fixture{{"reason", "availability-unmet"},
+                                                          {"condition",
+                                                           {{"active", false},
+                                                            {"hasHint", true},
+                                                            {"conditionUid", 23},
+                                                            {"ruleIndex", 0}}}},
+            "Compact refusal lost its typed Condition witness"
+        );
     }
 
     using namespace serakki;
@@ -136,8 +147,10 @@ namespace {
         const auto expected_bytes =
             generic({5, 6, 0,    0,    0, 0, 1, 2, 3, 0, 0, 0, 0, 0,   0, 0, 0x80, 4, 2, 0,
                      0, 0, 0xc5, 0xa1, 6, 1, 0, 0, 0, 1, 0, 0, 0, 'x', 5, 0, 0,    0, 0});
-        require(output.view() == expected_bytes && read_fixture(expected_bytes) == fixed,
-                "SKB2 generic tags, counts, UTF-8 or little-endian F64 changed");
+        require(
+            output.view() == expected_bytes && read_fixture(expected_bytes) == fixed,
+            "SKB2 generic tags, counts, UTF-8 or little-endian F64 changed"
+        );
         for (std::size_t size = 0; size < expected_bytes.size(); ++size)
             rejects(std::string_view(expected_bytes).substr(0, size));
         output.clear();
@@ -147,13 +160,15 @@ namespace {
                              {"01", 4},
                              {"4294967295", 5},
                              {"a",
-                              Fixture::array({false,
-                                              true,
-                                              nullptr,
-                                              last_identity,
-                                              "š",
-                                              std::string("\xef\xbb\xbf", 3),
-                                              std::string("\0", 1)})},
+                              Fixture::array(
+                                  {false,
+                                   true,
+                                   nullptr,
+                                   last_identity,
+                                   "š",
+                                   std::string("\xef\xbb\xbf", 3),
+                                   std::string("\0", 1)}
+                              )},
                              {"__proto__", {{"safe", true}}}};
         write_fixture(writer, source);
         const auto retained = std::string(output.view());
@@ -168,7 +183,8 @@ namespace {
                 decoded.at("a") == source.at("a") &&
                 decoded.at("__proto__") == source.at("__proto__"),
             "Generic values lost JS key order, signed zero, safe53, UTF-8/BOM/NUL or own prototype "
-            "key");
+            "key"
+        );
         output.complete();
         const auto completed = output.last_completed();
         output.clear();
@@ -178,9 +194,11 @@ namespace {
         writer.integer_value(1);
         writer.text("same");
         writer.integer_value(2);
-        require(read_fixture(output.view()).at("same") == 2 && completed.bytes == retained.size() &&
-                    read_fixture(retained) == decoded,
-                "Duplicate-key last-wins semantics or completed byte ownership changed");
+        require(
+            read_fixture(output.view()).at("same") == 2 && completed.bytes == retained.size() &&
+                read_fixture(retained) == decoded,
+            "Duplicate-key last-wins semantics or completed byte ownership changed"
+        );
         output.clear();
         writer.begin_value();
         for (unsigned index = 0; index < 8000; ++index)
@@ -194,8 +212,10 @@ namespace {
         }
         require(entry.is_null(), "Deep generic traversal lost its leaf");
         output.release();
-        require(output.view().empty() && output.last_completed().bytes == 0,
-                "Wire release retained a completed response");
+        require(
+            output.view().empty() && output.last_completed().bytes == 0,
+            "Wire release retained a completed response"
+        );
     }
 
     void malformed_values() {
@@ -233,18 +253,26 @@ namespace {
     }
 
     void error_projection() {
-        const Failure item(FailureTag::item,
-                           {{FailureField::item_id, 42}},
-                           "Internal diagnostic only");
-        require(wire_failure(item) == Fixture{{"code", 0x00060002}, {"itemId", 42}} &&
-                    item.wire_code() == static_cast<std::uint32_t>(FailureWireCode::item_not_found),
-                "Typed errors must expose one stable code and flat references");
+        const Failure item(
+            FailureTag::item,
+            {{FailureField::item_id, 42}},
+            "Internal diagnostic only"
+        );
+        require(
+            wire_failure(item) == Fixture{{"code", 0x00060002}, {"itemId", 42}} &&
+                item.wire_code() == static_cast<std::uint32_t>(FailureWireCode::item_not_found),
+            "Typed errors must expose one stable code and flat references"
+        );
         const Failure generic_error(FailureCode::runtime, "Internal runtime diagnostic");
-        require(wire_failure(generic_error) == Fixture{{"code", 0x00020001}},
-                "Generic error wire leaked internal text or changed its stable code");
+        require(
+            wire_failure(generic_error) == Fixture{{"code", 0x00020001}},
+            "Generic error wire leaked internal text or changed its stable code"
+        );
         const Failure empty(FailureTag::cheat_mode, "Internal cheats diagnostic");
-        require(wire_failure(empty) == Fixture{{"code", 0x00030002}},
-                "An empty typed error changed its wire shape");
+        require(
+            wire_failure(empty) == Fixture{{"code", 0x00030002}},
+            "An empty typed error changed its wire shape"
+        );
     }
 
     void binary_engine_ingress() {
@@ -254,7 +282,8 @@ namespace {
              {{"items", Fixture::object()},
               {"spaces",
                Fixture::array(
-                   {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}})},
+                   {{{"uid", 100}, {"width", 1}, {"height", 1}, {"board", Fixture::array()}}}
+               )},
               {"start",
                {{"time", 0},
                 {"currentSpaceUid", 100},
@@ -280,11 +309,14 @@ namespace {
         require(
             snapshot.at("sequence") == 1 && snapshot.at("state").at("entrySeen") == true &&
                 snapshot.at("random") == Fixture::array({1, 2, 3, 4}),
-            "Binary constructor/command ingress or direct typed snapshot changed engine semantics");
+            "Binary constructor/command ingress or direct typed snapshot changed engine semantics"
+        );
         bytes.clear();
         engine->append_diagnostics(writer);
-        require(read_fixture(bytes.view()).contains("storage"),
-                "Diagnostics did not use the generic SKB2 value");
+        require(
+            read_fixture(bytes.view()).contains("storage"),
+            "Diagnostics did not use the generic SKB2 value"
+        );
     }
 } // namespace
 

@@ -205,8 +205,9 @@ namespace serakki {
     }
 
     void BinaryReplyWriter::value_item(const CapturedItem &value) {
-        object(4U + (value.hold ? 1U : 0U) + (value.counters ? 1U : 0U) +
-               (value.schedule ? 1U : 0U));
+        object(
+            4U + (value.hold ? 1U : 0U) + (value.counters ? 1U : 0U) + (value.schedule ? 1U : 0U)
+        );
         text("id");
         integer_value(value.id);
         text("revision");
@@ -273,7 +274,8 @@ namespace serakki {
                 else {
                     const auto &column = world.counters_[row.counter];
                     value_counter(
-                        {read.at(column.values, handle.slot), read.at(column.bounds, handle.slot)});
+                        {read.at(column.values, handle.slot), read.at(column.bounds, handle.slot)}
+                    );
                 }
                 member = row.next;
             }
@@ -396,7 +398,8 @@ namespace serakki {
                 } else
                     static_assert(std::is_same_v<T, void>);
             },
-            receipt);
+            receipt
+        );
     }
 
     void BinaryReplyWriter::value_interaction(const InteractionRecord &entry) {
@@ -451,8 +454,10 @@ namespace serakki {
         value_location(entry.location);
     }
 
-    void BinaryReplyWriter::value_interacted(const InteractedActor &entry,
-                                             std::optional<DefinitionId> definition) {
+    void BinaryReplyWriter::value_interacted(
+        const InteractedActor &entry,
+        std::optional<DefinitionId> definition
+    ) {
         object(definition ? 5 : 4);
         text("itemId");
         integer_value(entry.id);
@@ -532,7 +537,8 @@ namespace serakki {
                 } else
                     static_assert(std::is_same_v<T, void>);
             },
-            drop);
+            drop
+        );
     }
 
     void BinaryReplyWriter::value_receive(const ReceiveResult &entry, const ReceiptArena &arena) {
@@ -553,8 +559,11 @@ namespace serakki {
         }
     }
 
-    void BinaryReplyWriter::result(const CommandResult &reply, const WorldRead &read,
-                                   const ReceiptArena &arena) {
+    void BinaryReplyWriter::result(
+        const CommandResult &reply,
+        const WorldRead &read,
+        const ReceiptArena &arena
+    ) {
         std::visit(
             [&](const auto &entry) {
                 using T = std::decay_t<decltype(entry)>;
@@ -609,7 +618,8 @@ namespace serakki {
                 } else
                     static_assert(std::is_same_v<T, void>);
             },
-            reply);
+            reply
+        );
     }
 
     void BinaryReplyWriter::value_job(const PaidJob &job) {
@@ -621,11 +631,16 @@ namespace serakki {
         field("remainingMs", job.remaining_ms);
     }
 
-    void BinaryReplyWriter::reply(std::uint64_t sequence, Identity cursor,
-                                  std::span<const std::uint32_t> published,
-                                  const ReceiptArena &arena, const WorldRead &read,
-                                  const CommandResult &command_result, const Failure *failure,
-                                  std::optional<double> core_ms) {
+    void BinaryReplyWriter::reply(
+        std::uint64_t sequence,
+        Identity cursor,
+        std::span<const std::uint32_t> published,
+        const ReceiptArena &arena,
+        const WorldRead &read,
+        const CommandResult &command_result,
+        const Failure *failure,
+        std::optional<double> core_ms
+    ) {
         word(magic);
         byte(1);
         byte(core_ms ? 1 : 0);

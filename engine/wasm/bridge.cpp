@@ -51,8 +51,10 @@ namespace {
 
         [[nodiscard]] std::string_view take(std::uint32_t size) {
             if (!input || size != length)
-                throw serakki::Failure(serakki::FailureCode::message,
-                                       "WASM input was not reserved.");
+                throw serakki::Failure(
+                    serakki::FailureCode::message,
+                    "WASM input was not reserved."
+                );
             length = 0;
             return {input.get(), size};
         }
@@ -139,7 +141,8 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
                 const auto started = std::chrono::steady_clock::now();
                 engine.execute(request);
                 core_ms = std::chrono::duration<double, std::milli>(
-                              std::chrono::steady_clock::now() - started)
+                              std::chrono::steady_clock::now() - started
+                )
                               .count();
             } else
                 engine.execute(request);

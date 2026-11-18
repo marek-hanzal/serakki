@@ -13,10 +13,10 @@ namespace serakki {
     class Conditions {
       public:
         explicit Conditions(const Catalog &catalog);
-        [[nodiscard]] ConditionResult evaluate(CatalogReference condition, const FrameFacts &facts,
-                                               bool explain = false);
-        [[nodiscard]] ConditionResult evaluate(DefinitionId uid, const FrameFacts &facts,
-                                               bool explain = false);
+        [[nodiscard]] ConditionResult
+        evaluate(CatalogReference condition, const FrameFacts &facts, bool explain = false);
+        [[nodiscard]] ConditionResult
+        evaluate(DefinitionId uid, const FrameFacts &facts, bool explain = false);
 
       private:
         struct GroupReduction {
@@ -25,8 +25,12 @@ namespace serakki {
             std::uint32_t rejected = missing_catalog_slot;
         };
 
-        [[nodiscard]] ConditionResult execute(const ConditionProgram *program, DefinitionId uid,
-                                              const FrameFacts &facts, bool explain);
+        [[nodiscard]] ConditionResult execute(
+            const ConditionProgram *program,
+            DefinitionId uid,
+            const FrameFacts &facts,
+            bool explain
+        );
         const Catalog &catalog_;
         std::vector<GroupReduction> groups_;
     };

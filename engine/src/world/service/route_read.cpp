@@ -71,9 +71,10 @@ namespace serakki {
             throw std::logic_error("A provisional route must inspect actual Item rows.");
         if (x >= 64 || y >= occupied_.size() || !(occupied_[y] & (UINT64_C(1) << x)))
             return {};
-        const auto slot =
-            read_.at(read_.world_.grid_,
-                     static_cast<std::size_t>(room_) * 4096 + static_cast<std::size_t>(y) * 64 + x);
+        const auto slot = read_.at(
+            read_.world_.grid_,
+            static_cast<std::size_t>(room_) * 4096 + static_cast<std::size_t>(y) * 64 + x
+        );
         if (!slot)
             throw std::logic_error("A route occupied bit lost its indexed Item.");
         return item(slot - 1);

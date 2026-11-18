@@ -112,9 +112,10 @@ namespace serakki {
             auto next = static_cast<std::size_t>(position) * 2 + 1;
             if (next >= size)
                 break;
-            if (next + 1 < size &&
-                agenda_precedes(agenda_entry(kind, static_cast<PhysicalSlot>(next + 1)),
-                                agenda_entry(kind, static_cast<PhysicalSlot>(next))))
+            if (next + 1 < size && agenda_precedes(
+                                       agenda_entry(kind, static_cast<PhysicalSlot>(next + 1)),
+                                       agenda_entry(kind, static_cast<PhysicalSlot>(next))
+                                   ))
                 ++next;
             const auto candidate = agenda_entry(kind, static_cast<PhysicalSlot>(next));
             if (!agenda_precedes(candidate, entry))
@@ -350,9 +351,10 @@ namespace serakki {
         for (std::size_t index = 0; index < timers.size(); ++index) {
             const auto &timer = timers[index];
             const auto period = *timer.period_ms;
-            const auto remaining =
-                snapshot.timer_remaining_at(owner,
-                                            timers_.at(timer.receipt_slot).deadlines.at(slot));
+            const auto remaining = snapshot.timer_remaining_at(
+                owner,
+                timers_.at(timer.receipt_slot).deadlines.at(slot)
+            );
             if (period < 100 || period > last_identity || !remaining || remaining > period)
                 throw Failure(FailureCode::runtime, "Interval phase is invalid.");
             if (remaining <= 100)

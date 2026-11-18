@@ -62,9 +62,11 @@ namespace serakki {
 
         void require_self(Self self) {
             if (!self.id)
-                throw Failure(FailureTag::context,
-                              {{FailureField::reason, "missing-self"}},
-                              "Outcome Self context is missing.");
+                throw Failure(
+                    FailureTag::context,
+                    {{FailureField::reason, "missing-self"}},
+                    "Outcome Self context is missing."
+                );
         }
 
         bool distance(Reach reach, BoardLocation origin, BoardLocation candidate) noexcept {
@@ -98,8 +100,13 @@ namespace serakki {
 
         class Selection {
           public:
-            Selection(const Catalog &catalog, Conditions &conditions, const OutcomeFrame &frame,
-                      Random &random, SelectionStorage &storage)
+            Selection(
+                const Catalog &catalog,
+                Conditions &conditions,
+                const OutcomeFrame &frame,
+                Random &random,
+                SelectionStorage &storage
+            )
                 : catalog_(catalog), conditions_(conditions), frame_(frame), random_(random),
                   storage_(storage) {
             }
@@ -204,9 +211,11 @@ namespace serakki {
                     if (result.owner_is_self)
                         require_self(self_);
                     else if (!frame_.interaction_target)
-                        throw Failure(FailureTag::context,
-                                      {{FailureField::reason, "missing-interaction-target"}},
-                                      "Interaction target context is missing.");
+                        throw Failure(
+                            FailureTag::context,
+                            {{FailureField::reason, "missing-interaction-target"}},
+                            "Interaction target context is missing."
+                        );
                     result.owner = result.owner_is_self ? self_.id : frame_.interaction_target;
                     result.room = read(target->room);
                     break;
@@ -218,17 +227,20 @@ namespace serakki {
                 require_self(self_);
                 const auto reference = read(effect.counter);
                 if (!reference.found())
-                    throw Failure(FailureTag::counter,
-                                  {{FailureField::item_id, self_.id},
-                                   {FailureField::counter_uid, reference.uid},
-                                   {FailureField::reason, "missing-counter"}},
-                                  "Counter is missing from the project catalog.");
+                    throw Failure(
+                        FailureTag::counter,
+                        {{FailureField::item_id, self_.id},
+                         {FailureField::counter_uid, reference.uid},
+                         {FailureField::reason, "missing-counter"}},
+                        "Counter is missing from the project catalog."
+                    );
                 const CounterWrite change{reference, read(effect.delta)};
                 if (storage_.packet)
                     storage_.counters.push_back(change);
                 else
                     storage_.effects.emplace_back(
-                        SelectedCounter{self_.id, self_.handle, self_.definition, change});
+                        SelectedCounter{self_.id, self_.handle, self_.definition, change}
+                    );
             }
 
             void order(const OrderEffect &effect) {
@@ -243,10 +255,12 @@ namespace serakki {
                     item = self_.definition;
                     selected.self = self_.id;
                     selected.subject = OrderSubject::captured_self;
-                    storage_.candidates.push_back({self_.id,
-                                                   self_.handle,
-                                                   self_.definition,
-                                                   self_receipt().world.location(self_.handle)});
+                    storage_.candidates.push_back(
+                        {self_.id,
+                         self_.handle,
+                         self_.definition,
+                         self_receipt().world.location(self_.handle)}
+                    );
                 } else {
                     const auto inspect = [&](ItemHandle handle) {
                         const auto &population = frame_.reads.population;
@@ -255,7 +269,8 @@ namespace serakki {
                         const auto origin = population.location(handle);
                         if (distance(target.reach, storage_.origin, origin))
                             storage_.candidates.push_back(
-                                {population.item_id(handle), handle, item, origin});
+                                {population.item_id(handle), handle, item, origin}
+                            );
                     };
                     if (target.reach == Reach::world) {
                         for (auto handle = frame_.reads.population.first_item();
@@ -272,10 +287,12 @@ namespace serakki {
                 }
                 if (!item.found() || !recipe.found() ||
                     catalog_.recipe_at(recipe.slot).owner != item.slot)
-                    throw Failure(FailureTag::order_reference,
-                                  {{FailureField::item_uid, item.uid},
-                                   {FailureField::production_uid, recipe.uid}},
-                                  "The selected Item has no referenced Production.");
+                    throw Failure(
+                        FailureTag::order_reference,
+                        {{FailureField::item_uid, item.uid},
+                         {FailureField::production_uid, recipe.uid}},
+                        "The selected Item has no referenced Production."
+                    );
                 const auto rank = [&](const OrderCandidate &candidate) {
                     const auto origin = storage_.origin;
                     const auto x = candidate.origin.x, y = candidate.origin.y;
@@ -287,11 +304,13 @@ namespace serakki {
                                    static_cast<std::ptrdiff_t>(selected.candidates.begin);
                 // Checked ingress and the single issuer make live IDs unique, so the
                 // physical-origin rank needs no copied world ordinal as a tie breaker.
-                std::sort(begin,
-                          storage_.candidates.end(),
-                          [&](const auto &left, const auto &right) {
-                              return rank(left) < rank(right);
-                          });
+                std::sort(
+                    begin,
+                    storage_.candidates.end(),
+                    [&](const auto &left, const auto &right) {
+                        return rank(left) < rank(right);
+                    }
+                );
                 selected.candidates.count = storage_.candidates.size() - selected.candidates.begin;
                 storage_.effects.emplace_back(selected);
             }
@@ -303,7 +322,8 @@ namespace serakki {
                 if (std::holds_alternative<SelfSubject>(subject)) {
                     require_self(self_);
                     storage_.effects.emplace_back(
-                        SelectedSelfDrop{self_.id, placement, selected_destination});
+                        SelectedSelfDrop{self_.id, placement, selected_destination}
+                    );
                     return;
                 }
                 const auto &spawn = std::get<SpawnSubject>(subject);
@@ -312,7 +332,8 @@ namespace serakki {
                 const auto bounds = read(spawn.quantity);
                 const auto quantity = random_.integer(bounds.minimum, bounds.maximum);
                 storage_.effects.emplace_back(
-                    SelectedSpawn{item, quantity, placement, selected_destination, target});
+                    SelectedSpawn{item, quantity, placement, selected_destination, target}
+                );
             }
 
             void navigation(const NavigationEffect &effect) {
@@ -322,23 +343,28 @@ namespace serakki {
                     const auto instance = frame_.reads.population.previous_space();
                     if (instance)
                         storage_.effects.emplace_back(
-                            SelectedNavigation{NavigationKind::captured_instance, instance, 0, {}});
+                            SelectedNavigation{NavigationKind::captured_instance, instance, 0, {}}
+                        );
                     return;
                 }
                 case DestinationKind::global:
                     storage_.effects.emplace_back(
-                        SelectedNavigation{NavigationKind::global, 0, 0, read(target.room)});
+                        SelectedNavigation{NavigationKind::global, 0, 0, read(target.room)}
+                    );
                     return;
                 case DestinationKind::inventory:
                     require_self(self_);
-                    storage_.effects.emplace_back(SelectedNavigation{NavigationKind::inventory,
-                                                                     0,
-                                                                     self_.id,
-                                                                     read(target.room)});
+                    storage_.effects.emplace_back(
+                        SelectedNavigation{NavigationKind::inventory,
+                                           0,
+                                           self_.id,
+                                           read(target.room)}
+                    );
                     return;
                 case DestinationKind::parent:
                     throw std::logic_error(
-                        "A Drop parent destination reached Navigation preparation.");
+                        "A Drop parent destination reached Navigation preparation."
+                    );
                 }
                 std::unreachable();
             }
@@ -369,7 +395,8 @@ namespace serakki {
                                     FailureTag::counter,
                                     {{FailureField::counter_uid, reference.uid},
                                      {FailureField::reason, "missing-counter"}},
-                                    "Transferred Counter is missing from the project catalog.");
+                                    "Transferred Counter is missing from the project catalog."
+                                );
                             storage_.effects.emplace_back(SelectedTransfer{self_.id, reference});
                         } else if constexpr (std::is_same_v<Effect, ClockEffect>)
                             storage_.effects.emplace_back(SelectedClock{read(value.time)});
@@ -378,21 +405,26 @@ namespace serakki {
                             storage_.effects.emplace_back(
                                 SelectedEnvironment{storage_.origin.space,
                                                     environment,
-                                                    read(value.duration)});
+                                                    read(value.duration)}
+                            );
                         } else if constexpr (std::is_same_v<Effect, PlaylistEffect>)
                             storage_.effects.emplace_back(SelectedPlaylist{read(value.playlist)});
                         else if constexpr (std::is_same_v<Effect, RetireEffect>)
                             storage_.effects.emplace_back(SelectedRetire{self_.id});
                         else if constexpr (std::is_same_v<Effect, ReplaceEffect>)
                             storage_.effects.emplace_back(
-                                SelectedReplace{self_.id, read(value.item)});
+                                SelectedReplace{self_.id, read(value.item)}
+                            );
                         else if constexpr (std::is_same_v<Effect, MoveEffect>) {
                             if (frame_.interaction_target)
-                                throw Failure(FailureCode::runtime,
-                                              "Move is unavailable in Apply/Receive branches.");
+                                throw Failure(
+                                    FailureCode::runtime,
+                                    "Move is unavailable in Apply/Receive branches."
+                                );
                             require_self(self_);
                             storage_.effects.emplace_back(
-                                SelectedMove{self_.id, self_.definition, read(value.target)});
+                                SelectedMove{self_.id, self_.definition, read(value.target)}
+                            );
                         } else if constexpr (std::is_same_v<Effect, OrderEffect>)
                             order(value);
                         else if constexpr (std::is_same_v<Effect, DropEffect>)
@@ -406,7 +438,8 @@ namespace serakki {
                         else
                             static_assert(std::is_same_v<Effect, void>);
                     },
-                    effect);
+                    effect
+                );
             }
 
             void group(std::span<const EffectInstruction> effects) {
@@ -439,18 +472,25 @@ namespace serakki {
 
     OutcomePlanner::~OutcomePlanner() = default;
 
-    SelectedPlan OutcomePlanner::prepare(CatalogSlot program, const OutcomeFrame &frame,
-                                         Random &random) {
+    SelectedPlan
+    OutcomePlanner::prepare(CatalogSlot program, const OutcomeFrame &frame, Random &random) {
         return select(program, frame, random, true);
     }
 
-    SelectedPlan OutcomePlanner::prepare_admitted(CatalogSlot program, const OutcomeFrame &frame,
-                                                  Random &random) {
+    SelectedPlan OutcomePlanner::prepare_admitted(
+        CatalogSlot program,
+        const OutcomeFrame &frame,
+        Random &random
+    ) {
         return select(program, frame, random, false);
     }
 
-    SelectedPlan OutcomePlanner::select(CatalogSlot program, const OutcomeFrame &frame,
-                                        Random &random, bool header) {
+    SelectedPlan OutcomePlanner::select(
+        CatalogSlot program,
+        const OutcomeFrame &frame,
+        Random &random,
+        bool header
+    ) {
         const auto depth = active_;
         if (depth == depths_.size())
             depths_.push_back(std::make_unique<SelectionStorage>());
@@ -478,8 +518,11 @@ namespace serakki {
         --active_;
     }
 
-    SelectedPlan::SelectedPlan(OutcomePlanner &owner, SelectionStorage &storage,
-                               std::size_t depth) noexcept
+    SelectedPlan::SelectedPlan(
+        OutcomePlanner &owner,
+        SelectionStorage &storage,
+        std::size_t depth
+    ) noexcept
         : owner_(&owner), storage_(&storage), depth_(depth) {
     }
 

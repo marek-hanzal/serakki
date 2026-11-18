@@ -85,8 +85,10 @@ namespace serakki {
                         output.field("playlistUid", entry.playlist);
                     } else if constexpr (std::is_same_v<T, JobReferenceIssue>) {
                         output.object(entry.recipe ? 4 : 3);
-                        output.field("type",
-                                     entry.recipe ? "job:line-missing" : "job:owner-missing");
+                        output.field(
+                            "type",
+                            entry.recipe ? "job:line-missing" : "job:owner-missing"
+                        );
                         output.field("jobId", entry.job);
                         output.field("ownerItemId", entry.owner);
                         if (entry.recipe)
@@ -97,9 +99,11 @@ namespace serakki {
                         output.field("jobId", entry.job);
                         output.field("durationMs", entry.duration);
                         output.field("remainingMs", entry.remaining);
-                        output.field("reason",
-                                     entry.duration > last_identity ? "invalid-duration"
-                                                                    : "remaining-exceeds-duration");
+                        output.field(
+                            "reason",
+                            entry.duration > last_identity ? "invalid-duration"
+                                                           : "remaining-exceeds-duration"
+                        );
                     } else if constexpr (std::is_same_v<T, LocationIssue>) {
                         output.object(3);
                         output.field("type", "location:unavailable");
@@ -118,7 +122,8 @@ namespace serakki {
                     } else
                         static_assert(std::is_same_v<T, void>);
                 },
-                value);
+                value
+            );
         }
     } // namespace
 
@@ -138,7 +143,8 @@ namespace serakki {
                         } else
                             field(key, value);
                     },
-                    entry.value);
+                    entry.value
+                );
             }
         } else if (const auto *interaction = std::get_if<Failure::Interaction>(&error.data_)) {
             object(4);
@@ -154,8 +160,10 @@ namespace serakki {
                 field("reason", "availability-unmet");
                 text("condition");
                 const auto &gate = interaction->condition;
-                object(2U + (gate.condition_uid ? 1U : 0U) + (gate.witness.group_uid ? 1U : 0U) +
-                       (gate.witness.rule_index != missing_catalog_slot ? 1U : 0U));
+                object(
+                    2U + (gate.condition_uid ? 1U : 0U) + (gate.witness.group_uid ? 1U : 0U) +
+                    (gate.witness.rule_index != missing_catalog_slot ? 1U : 0U)
+                );
                 field("active", gate.active);
                 field("hasHint", gate.has_hint);
                 if (gate.condition_uid)

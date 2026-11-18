@@ -66,19 +66,25 @@ namespace serakki {
         }
     } // namespace
 
-    ConditionResult GameView::gate(const WorldRead &read, ItemHandle owner,
-                                   CatalogReference condition, bool explain) {
+    ConditionResult GameView::gate(
+        const WorldRead &read,
+        ItemHandle owner,
+        CatalogReference condition,
+        bool explain
+    ) {
         if (!condition.uid)
             return {true, 0, {}, false};
         const auto definition = read.item_definition_slot(owner);
-        return conditions_.evaluate(condition,
-                                    {read,
-                                     SelfReceipt{read, owner},
-                                     read.item_id(owner),
-                                     read.location(owner),
-                                     read,
-                                     {read.item_definition(owner), definition}},
-                                    explain);
+        return conditions_.evaluate(
+            condition,
+            {read,
+             SelfReceipt{read, owner},
+             read.item_id(owner),
+             read.location(owner),
+             read,
+             {read.item_definition(owner), definition}},
+            explain
+        );
     }
 
     DefinitionId GameView::material(const WorldRead &read, ItemHandle owner) {
@@ -104,8 +110,12 @@ namespace serakki {
                !read.item_job(owner) && material_ready;
     }
 
-    bool GameView::control_enabled(const WorldRead &read, ItemHandle owner, CatalogSlot recipe,
-                                   std::optional<Identity> job) {
+    bool GameView::control_enabled(
+        const WorldRead &read,
+        ItemHandle owner,
+        CatalogSlot recipe,
+        std::optional<Identity> job
+    ) {
         const auto &item = catalog_.item_at(read.item_definition_slot(owner));
         const auto ui = admitted(item.ui);
         if (ui == ItemUi::detail ||
@@ -129,9 +139,11 @@ namespace serakki {
     GameView::Board GameView::board(const WorldRead &read, Identity space) {
         const auto room = read.find_room(space);
         if (!room)
-            throw Failure(FailureTag::space,
-                          {{FailureField::space, space}},
-                          "Board Space is missing.");
+            throw Failure(
+                FailureTag::space,
+                {{FailureField::space, space}},
+                "Board Space is missing."
+            );
         const auto &definition = catalog_.space_at(read.room_active_definition(*room));
         Board result{space, definition.uid, definition.atmosphere.uid, {}, {}};
         for (auto item = read.first_item(*room); item.slot != no_slot;
@@ -149,18 +161,22 @@ namespace serakki {
                 const auto recipe =
                     catalog_.recipe_slot(read.item_definition_slot(item), job.recipe);
                 if (recipe == missing_catalog_slot)
-                    throw Failure(FailureTag::recipe,
-                                  {{FailureField::item_id, actor.id},
-                                   {FailureField::production_uid, job.recipe}},
-                                  "Live Job recipe is missing.");
+                    throw Failure(
+                        FailureTag::recipe,
+                        {{FailureField::item_id, actor.id},
+                         {FailureField::production_uid, job.recipe}},
+                        "Live Job recipe is missing."
+                    );
                 actor.running =
                     gate(read, item, catalog_.recipe_at(recipe).run_while, false).active &&
                     job.duration_ms > 0;
                 if (job.duration_ms > 0)
-                    actor.progress = std::clamp(1.0 - static_cast<double>(job.remaining_ms) /
-                                                          static_cast<double>(job.duration_ms),
-                                                0.0,
-                                                1.0);
+                    actor.progress = std::clamp(
+                        1.0 - static_cast<double>(job.remaining_ms) /
+                                  static_cast<double>(job.duration_ms),
+                        0.0,
+                        1.0
+                    );
             }
             actor.material = material(read, item);
             actor.shortcut = shortcut(read, item);
@@ -176,8 +192,12 @@ namespace serakki {
         return result;
     }
 
-    void GameView::append_board(BinaryReplyWriter &output, const Board &board, std::uint64_t epoch,
-                                const std::optional<BoardNotice> &notice) {
+    void GameView::append_board(
+        BinaryReplyWriter &output,
+        const Board &board,
+        std::uint64_t epoch,
+        const std::optional<BoardNotice> &notice
+    ) {
         output.object(6);
         output.field("boardEpoch", epoch);
         output.field("space", board.space);
@@ -222,10 +242,13 @@ namespace serakki {
         }
     }
 
-    GameView::LineState GameView::detail_line(const WorldRead &read, const CatalogItem &item,
-                                              const CatalogRecipe &line,
-                                              std::optional<ItemHandle> owner,
-                                              std::optional<PaidJob> active) {
+    GameView::LineState GameView::detail_line(
+        const WorldRead &read,
+        const CatalogItem &item,
+        const CatalogRecipe &line,
+        std::optional<ItemHandle> owner,
+        std::optional<PaidJob> active
+    ) {
         const bool paid = active && active->recipe == line.uid;
         ConditionResult visibility{true, 0, {}, false}, available{false, 0, {}, false},
             run{false, 0, {}, false};
@@ -299,8 +322,12 @@ namespace serakki {
         }
     }
 
-    void GameView::append_detail(BinaryReplyWriter &output, const WorldRead &read,
-                                 std::uint64_t watch, const DetailSubject &subject) {
+    void GameView::append_detail(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        std::uint64_t watch,
+        const DetailSubject &subject
+    ) {
         const auto live =
             subject.removed ? std::optional<ItemHandle>{} : read.find_item(subject.item);
         if (!live && !subject.removed) {
@@ -323,9 +350,11 @@ namespace serakki {
         const auto definition = live ? read.item_definition(*live) : retained->definition;
         const auto *item = catalog_.item(definition);
         if (!item)
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_uid, definition}},
-                          "Detail Item is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_uid, definition}},
+                "Detail Item is missing."
+            );
         const auto ui = admitted(item->ui);
         std::optional<PaidJob> job;
         if (live)
@@ -362,8 +391,10 @@ namespace serakki {
             output.value_location(read.location(*live));
         } else
             output.field("removedAtSequence", subject.removed_at);
-        output.field("materialUid",
-                     live ? material(read, *live) : admitted(item->artwork).material);
+        output.field(
+            "materialUid",
+            live ? material(read, *live) : admitted(item->artwork).material
+        );
 
         output.text("counters");
         const auto count_offset = output.open_array();
@@ -412,13 +443,18 @@ namespace serakki {
         }
     }
 
-    void GameView::append_production_status(BinaryReplyWriter &output, const WorldRead &read,
-                                            Identity owner_id) {
+    void GameView::append_production_status(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        Identity owner_id
+    ) {
         const auto owner = read.find_item(owner_id);
         if (!owner)
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_id, owner_id}},
-                          "Production owner is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_id, owner_id}},
+                "Production owner is missing."
+            );
         const auto &item = catalog_.item_at(read.item_definition_slot(*owner));
         const auto active = read.item_job(*owner);
         output.object(5);
@@ -435,7 +471,8 @@ namespace serakki {
                 throw Failure(
                     FailureTag::recipe,
                     {{FailureField::item_id, owner_id}, {FailureField::production_uid, job.recipe}},
-                    "Paid Job recipe is missing.");
+                    "Paid Job recipe is missing."
+                );
             const auto run = gate(read, *owner, catalog_.recipe_at(slot).run_while, true);
             output.object(7);
             output.field("jobId", job.id);
@@ -458,7 +495,8 @@ namespace serakki {
             const auto input = materials_.inspect(read, *owner, line);
             const auto shown = gate(read, *owner, line.visible, false);
             const auto missing = static_cast<std::size_t>(
-                std::ranges::count(input, false, &MaterialAllocator::Availability::ready));
+                std::ranges::count(input, false, &MaterialAllocator::Availability::ready)
+            );
             const auto rules = (available.active ? 0U : 1U) + (run.active ? 0U : 1U);
             const auto append_rules = [&] {
                 if (!available.active)
@@ -506,15 +544,20 @@ namespace serakki {
         }
     }
 
-    void GameView::append_interaction(BinaryReplyWriter &output, const WorldRead &read,
-                                      const Interaction &value, bool simple) {
+    void GameView::append_interaction(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        const Interaction &value,
+        bool simple
+    ) {
         if (value.invalidated != Invalidation::none) {
             output.object(3);
             output.field("interactionId", value.id);
             output.field("state", "invalidated");
-            output.field("reason",
-                         value.invalidated == Invalidation::moved ? "source-moved"
-                                                                  : "source-unavailable");
+            output.field(
+                "reason",
+                value.invalidated == Invalidation::moved ? "source-moved" : "source-unavailable"
+            );
             return;
         }
         const auto source = read.find_item(value.source.id);
@@ -529,11 +572,13 @@ namespace serakki {
         output.field("targetRevision", value.target_revision);
         output.text("preview");
         if (value.target) {
-            const auto kind = movement_.preview(read,
-                                                SemanticDropCommand{value.hold,
-                                                                    value.source,
-                                                                    value.target->location,
-                                                                    value.target->occupant});
+            const auto kind = movement_.preview(
+                read,
+                SemanticDropCommand{value.hold,
+                                    value.source,
+                                    value.target->location,
+                                    value.target->occupant}
+            );
             const auto name = [&] {
                 switch (kind) {
                 case Movement::DropKind::move:
@@ -573,11 +618,16 @@ namespace serakki {
         output.close_array(offset, candidates);
     }
 
-    void GameView::append_instances(BinaryReplyWriter &output, const WorldRead &read,
-                                    const InstanceFilter &filters) const {
+    void GameView::append_instances(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        const InstanceFilter &filters
+    ) const {
         const std::unordered_set<Identity> requested(filters.items.begin(), filters.items.end());
-        const std::unordered_set<DefinitionId> definitions(filters.definitions.begin(),
-                                                           filters.definitions.end());
+        const std::unordered_set<DefinitionId> definitions(
+            filters.definitions.begin(),
+            filters.definitions.end()
+        );
         output.object(2);
         output.text("instances");
         const auto offset = output.open_array();
@@ -621,8 +671,11 @@ namespace serakki {
         output.close_array(missing, reported.size());
     }
 
-    void GameView::append_inspection(BinaryReplyWriter &output, const WorldRead &read,
-                                     Identity selected_item) const {
+    void GameView::append_inspection(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        Identity selected_item
+    ) const {
         const auto selected_handle = read.find_item(selected_item);
         if (!selected_handle) {
             output.object(1);
@@ -670,15 +723,20 @@ namespace serakki {
                 output.field("ownerItemId", read.room_owner(room));
                 output.field("spaceUid", read.room_creating_definition(room));
                 output.field("space", read.room_id(room));
-                output.field("activeSpaceUid",
-                             catalog_.space_at(read.room_active_definition(room)).uid);
+                output.field(
+                    "activeSpaceUid",
+                    catalog_.space_at(read.room_active_definition(room)).uid
+                );
                 ++rooms;
             }
         output.close_array(rooms_offset, rooms);
     }
 
-    void GameView::append_board_text(BinaryReplyWriter &output, const WorldRead &read,
-                                     Identity space) const {
+    void GameView::append_board_text(
+        BinaryReplyWriter &output,
+        const WorldRead &read,
+        Identity space
+    ) const {
         const auto room = read.find_room(space);
         if (!room) {
             output.object(2);

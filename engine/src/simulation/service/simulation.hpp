@@ -16,8 +16,12 @@ namespace serakki {
     // authored ordinals; World owns all live clocks, eligibility and agenda locators.
     class Simulation {
       public:
-        Simulation(const Catalog &catalog, Conditions &conditions, OutcomePlanner &planner,
-                   OutcomeExecutor &executor)
+        Simulation(
+            const Catalog &catalog,
+            Conditions &conditions,
+            OutcomePlanner &planner,
+            OutcomeExecutor &executor
+        )
             : catalog_(catalog), conditions_(conditions), planner_(planner), executor_(executor) {
         }
 
@@ -25,8 +29,13 @@ namespace serakki {
 
       private:
         void complete(World &world, ReceiptArena &receipts, Random &random, JobHandle job);
-        void pulse(World &world, ReceiptArena &receipts, Random &random, ItemHandle owner,
-                   CatalogSlot interval);
+        void pulse(
+            World &world,
+            ReceiptArena &receipts,
+            Random &random,
+            ItemHandle owner,
+            CatalogSlot interval
+        );
         const Catalog &catalog_;
         Conditions &conditions_;
         OutcomePlanner &planner_;

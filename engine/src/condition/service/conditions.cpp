@@ -17,14 +17,16 @@ namespace serakki {
         const BoardLocation &admitted_origin(const FrameFacts &facts) {
             if (!facts.origin)
                 throw std::logic_error(
-                    "A spatial primitive reached execution before origin admission.");
+                    "A spatial primitive reached execution before origin admission."
+                );
             return *facts.origin;
         }
 
         const SelfReceipt &admitted_self(const std::optional<SelfReceipt> &self) {
             if (!self)
                 throw std::logic_error(
-                    "A Counter primitive reached execution before Self admission.");
+                    "A Counter primitive reached execution before Self admission."
+                );
             return *self;
         }
 
@@ -36,8 +38,11 @@ namespace serakki {
                 : condition_(condition), facts_(facts) {
             }
 
-            [[noreturn]] void reject(const char *reason, RuleWitness witness = {},
-                                     FailureDetails details = {}) const {
+            [[noreturn]] void reject(
+                const char *reason,
+                RuleWitness witness = {},
+                FailureDetails details = {}
+            ) const {
                 std::vector<FailureReference> data{
                     {FailureField::definitions_uid, facts_.author.uid},
                     {FailureField::condition_uid, condition_}};
@@ -56,9 +61,11 @@ namespace serakki {
                     data.emplace_back(FailureField::atmosphere_uid, details.atmosphere);
                 if (details.phase)
                     data.emplace_back(FailureField::phase_uid, details.phase);
-                throw Failure(FailureTag::condition,
-                              std::move(data),
-                              "Condition evaluation failed.");
+                throw Failure(
+                    FailureTag::condition,
+                    std::move(data),
+                    "Condition evaluation failed."
+                );
             }
 
             void origin(RuleWitness witness, const Catalog &catalog) const {
@@ -69,9 +76,11 @@ namespace serakki {
                     std::vector<FailureReference> data;
                     if (facts_.origin->space)
                         data.emplace_back(FailureField::space, facts_.origin->space);
-                    throw Failure(FailureTag::space,
-                                  std::move(data),
-                                  "Condition origin Space is missing.");
+                    throw Failure(
+                        FailureTag::space,
+                        std::move(data),
+                        "Condition origin Space is missing."
+                    );
                 }
                 const auto &geometry =
                     catalog.space_at(facts_.context.room_active_definition(*room));
@@ -79,14 +88,18 @@ namespace serakki {
                     reject("invalid-origin", witness);
             }
 
-            [[noreturn]] void fault(const ProgramFault &fault, const AdmissionProbe &probe,
-                                    const ConditionInstruction *instruction,
-                                    const Catalog &catalog) const {
+            [[noreturn]] void fault(
+                const ProgramFault &fault,
+                const AdmissionProbe &probe,
+                const ConditionInstruction *instruction,
+                const Catalog &catalog
+            ) const {
                 const RuleWitness witness{probe.group_uid, probe.rule_index};
                 FailureDetails details;
                 if (instruction)
                     if (const auto *environment = std::get_if<EnvironmentTest>(
-                            &catalog.condition_operand(instruction->operand))) {
+                            &catalog.condition_operand(instruction->operand)
+                        )) {
                         details.space = environment->named_room.uid;
                         details.atmosphere = environment->environment.uid;
                         details.phase = environment->phase.uid;
@@ -97,9 +110,11 @@ namespace serakki {
                 case FaultReason::empty_group:
                     reject("empty-ruleset", witness);
                 case FaultReason::missing_item:
-                    throw Failure(FailureTag::item,
-                                  {{FailureField::item_uid, fault.reference}},
-                                  "Condition Item definition is missing.");
+                    throw Failure(
+                        FailureTag::item,
+                        {{FailureField::item_uid, fault.reference}},
+                        "Condition Item definition is missing."
+                    );
                 case FaultReason::missing_group:
                     details.group = fault.reference;
                     reject("missing-group", witness, details);
@@ -129,8 +144,11 @@ namespace serakki {
                    (!test.maximum || count <= *test.maximum);
         }
 
-        bool neighborhood_matches(const NeighborhoodTest &test, const FrameFacts &facts,
-                                  const Catalog &catalog) {
+        bool neighborhood_matches(
+            const NeighborhoodTest &test,
+            const FrameFacts &facts,
+            const Catalog &catalog
+        ) {
             if (!test.cells.count)
                 return false;
             const auto &origin = admitted_origin(facts);
@@ -146,7 +164,8 @@ namespace serakki {
                             facts.population.occupied_row(*room, static_cast<std::uint8_t>(y));
                         const auto nearby = origin.x == 0 ? row << 1U : row >> (origin.x - 1U);
                         window |= static_cast<std::uint16_t>(
-                            (nearby & 7U) << static_cast<unsigned>((dy + 1) * 3));
+                            (nearby & 7U) << static_cast<unsigned>((dy + 1) * 3)
+                        );
                     }
                 return (window & test.required) == test.required && (window & test.empty) == 0;
             }
@@ -158,20 +177,24 @@ namespace serakki {
                     continue;
                 const auto x = static_cast<std::int64_t>(origin.x) + cell->dx;
                 const auto y = static_cast<std::int64_t>(origin.y) + cell->dy;
-                const bool match =
-                    room && x >= 0 && y >= 0 &&
-                    facts.population.cell_matches(*room,
-                                                  static_cast<std::uint64_t>(x),
-                                                  static_cast<std::uint64_t>(y),
-                                                  cell->empty ? Selector{} : cell->selector);
+                const bool match = room && x >= 0 && y >= 0 &&
+                                   facts.population.cell_matches(
+                                       *room,
+                                       static_cast<std::uint64_t>(x),
+                                       static_cast<std::uint64_t>(y),
+                                       cell->empty ? Selector{} : cell->selector
+                                   );
                 if (cell->empty ? match : !match)
                     return false;
             }
             return true;
         }
 
-        bool environment_matches(const EnvironmentTest &test, const FrameFacts &facts,
-                                 const Catalog &catalog) {
+        bool environment_matches(
+            const EnvironmentTest &test,
+            const FrameFacts &facts,
+            const Catalog &catalog
+        ) {
             const auto room = test.named_room.uid
                                   ? facts.context.find_address(0, test.named_room.uid)
                                   : facts.context.find_room(admitted_origin(facts).space);
@@ -192,8 +215,12 @@ namespace serakki {
             return phase == test.phase.slot;
         }
 
-        bool primitive(const ConditionInstruction &instruction, const FrameFacts &facts,
-                       const std::optional<SelfReceipt> &self, const Catalog &catalog) {
+        bool primitive(
+            const ConditionInstruction &instruction,
+            const FrameFacts &facts,
+            const std::optional<SelfReceipt> &self,
+            const Catalog &catalog
+        ) {
             const auto &value = catalog.condition_operand(instruction.operand);
             switch (instruction.code) {
             case ConditionCode::presence: {
@@ -207,7 +234,8 @@ namespace serakki {
                 const auto receipt = subject.world.counter_value(subject.item, test.counter.slot);
                 if (!receipt)
                     throw std::logic_error(
-                        "A pinned numeric prerequisite changed during Condition evaluation.");
+                        "A pinned numeric prerequisite changed during Condition evaluation."
+                    );
                 const auto units = receipt->units();
                 return (!test.minimum ||
                         (test.minimum_inclusive ? units >= test.minimum->units()
@@ -240,8 +268,8 @@ namespace serakki {
             std::unreachable();
         }
 
-        ConditionResult result(DefinitionId uid, bool active, const ConditionInstruction &witness,
-                               bool explain) {
+        ConditionResult
+        result(DefinitionId uid, bool active, const ConditionInstruction &witness, bool explain) {
             return {active,
                     uid,
                     {witness.group_uid, witness.rule_index},
@@ -257,8 +285,8 @@ namespace serakki {
         groups_.reserve(depth);
     }
 
-    ConditionResult Conditions::evaluate(CatalogReference condition, const FrameFacts &facts,
-                                         bool explain) {
+    ConditionResult
+    Conditions::evaluate(CatalogReference condition, const FrameFacts &facts, bool explain) {
         const auto *program = condition.found() ? &catalog_.condition_at(condition.slot) : nullptr;
         if (program && (program->owner != facts.author.slot || program->uid != condition.uid))
             program = nullptr;
@@ -269,8 +297,12 @@ namespace serakki {
         return execute(catalog_.condition(facts.author.slot, uid), uid, facts, explain);
     }
 
-    ConditionResult Conditions::execute(const ConditionProgram *program, DefinitionId uid,
-                                        const FrameFacts &facts, bool explain) {
+    ConditionResult Conditions::execute(
+        const ConditionProgram *program,
+        DefinitionId uid,
+        const FrameFacts &facts,
+        bool explain
+    ) {
         const Admission admission(uid, facts);
         auto self = facts.self;
         if (self) {
@@ -279,9 +311,11 @@ namespace serakki {
                 admission.reject("invalid-subject");
         }
         if (!facts.author.found())
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_uid, facts.author.uid}},
-                          "Condition Item definition is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_uid, facts.author.uid}},
+                "Condition Item definition is missing."
+            );
         if (!program)
             admission.reject("missing-condition");
         const auto code = catalog_.code(program->code);

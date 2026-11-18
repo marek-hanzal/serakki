@@ -123,10 +123,20 @@ namespace serakki {
         DefinitionId target_space_uid = 0;
     };
 
-    using SelectedEffect =
-        std::variant<SelectedCounter, SelectedTransfer, SelectedClock, SelectedEnvironment,
-                     SelectedPlaylist, SelectedRetire, SelectedReplace, SelectedMove, SelectedOrder,
-                     SelectedSpawn, SelectedSelfDrop, SelectedNavigation, SelectedReset>;
+    using SelectedEffect = std::variant<
+        SelectedCounter,
+        SelectedTransfer,
+        SelectedClock,
+        SelectedEnvironment,
+        SelectedPlaylist,
+        SelectedRetire,
+        SelectedReplace,
+        SelectedMove,
+        SelectedOrder,
+        SelectedSpawn,
+        SelectedSelfDrop,
+        SelectedNavigation,
+        SelectedReset>;
 
     class OutcomePlanner;
     struct SelectionStorage;

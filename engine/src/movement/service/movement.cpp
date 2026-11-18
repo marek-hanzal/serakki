@@ -24,8 +24,10 @@ namespace serakki {
                 return item.uid == selector.definition.uid;
             case SelectorKind::group:
                 if (selector.definition.found())
-                    return std::ranges::binary_search(item.indexed_groups,
-                                                      selector.definition.slot);
+                    return std::ranges::binary_search(
+                        item.indexed_groups,
+                        selector.definition.slot
+                    );
                 return std::ranges::any_of(item.groups, [&](const auto &group) {
                     return group.uid == selector.definition.uid;
                 });
@@ -43,7 +45,8 @@ namespace serakki {
 
         OutcomeStatus held(Identity item) {
             return std::unexpected(
-                OutcomeRefusal{HeldOutcome{item}, "The Item is held by an interaction."});
+                OutcomeRefusal{HeldOutcome{item}, "The Item is held by an interaction."}
+            );
         }
 
         OutcomeStatus no_route() {
@@ -71,8 +74,8 @@ namespace serakki {
         return select(dragged, receiver);
     }
 
-    std::optional<Movement::SelectedContact> Movement::select(const CatalogItem &dragged,
-                                                              const CatalogItem &receiver) const {
+    std::optional<Movement::SelectedContact>
+    Movement::select(const CatalogItem &dragged, const CatalogItem &receiver) const {
         for (const auto &rule : admitted(dragged.interactions)) {
             const auto &header = admitted(rule.header);
             if (header.on == ContactOn::apply && matches(receiver, header.selector))
@@ -92,8 +95,8 @@ namespace serakki {
                !(occupied_[y] & (UINT64_C(1) << x));
     }
 
-    Movement::Neighbors Movement::neighbors(std::uint16_t cell,
-                                            const CatalogSpace &geometry) const {
+    Movement::Neighbors
+    Movement::neighbors(std::uint16_t cell, const CatalogSpace &geometry) const {
         Neighbors result;
         const auto x = static_cast<int>(cell % 64U);
         const auto y = static_cast<int>(cell / 64U);
@@ -169,12 +172,16 @@ namespace serakki {
                         if ((!dx && !dy) || x + dx < 0 || y + dy < 0 || x + dx >= geometry.width ||
                             y + dy >= geometry.height)
                             continue;
-                        if (const auto item = board.occupant(static_cast<std::uint8_t>(x + dx),
-                                                             static_cast<std::uint8_t>(y + dy)))
+                        if (const auto item = board.occupant(
+                                static_cast<std::uint8_t>(x + dx),
+                                static_cast<std::uint8_t>(y + dy)
+                            ))
                             contacts[count++] = {*item,
                                                  0,
-                                                 cell_index({static_cast<std::uint64_t>(x + dx),
-                                                             static_cast<std::uint64_t>(y + dy)})};
+                                                 cell_index(
+                                                     {static_cast<std::uint64_t>(x + dx),
+                                                      static_cast<std::uint64_t>(y + dy)}
+                                                 )};
                     }
                 auto found = std::span{contacts}.first(count);
                 if (count > 1) {
@@ -215,9 +222,11 @@ namespace serakki {
                 const auto cell = adjacent.cells[index];
                 const auto point = point_at(cell);
                 const bool contact = cells_[cell].endpoint_epoch == epoch_;
-                if (!contact && !free(static_cast<std::uint8_t>(point.x),
-                                      static_cast<std::uint8_t>(point.y),
-                                      geometry))
+                if (!contact && !free(
+                                    static_cast<std::uint8_t>(point.x),
+                                    static_cast<std::uint8_t>(point.y),
+                                    geometry
+                                ))
                     continue;
                 choices[count++] = {point,
                                     contact ? std::optional(cells_[cell].endpoint) : std::nullopt};
@@ -254,9 +263,11 @@ namespace serakki {
                         continue;
                     }
                     const auto point = point_at(next);
-                    if (!free(static_cast<std::uint8_t>(point.x),
-                              static_cast<std::uint8_t>(point.y),
-                              geometry))
+                    if (!free(
+                            static_cast<std::uint8_t>(point.x),
+                            static_cast<std::uint8_t>(point.y),
+                            geometry
+                        ))
                         continue;
                     cells_[next].seen = epoch_;
                     queue_[tail++] = {next, first};
@@ -269,11 +280,17 @@ namespace serakki {
         return {};
     }
 
-    OutcomeStatus Movement::interact(World &world, ReceiptArena &receipts,
-                                     const WorldRead &population, const WorldRead &subjects,
-                                     ItemHandle source, ItemHandle target,
-                                     const SelectedContact &selected, Random &random,
-                                     OutcomeExecutor &executor) {
+    OutcomeStatus Movement::interact(
+        World &world,
+        ReceiptArena &receipts,
+        const WorldRead &population,
+        const WorldRead &subjects,
+        ItemHandle source,
+        ItemHandle target,
+        const SelectedContact &selected,
+        Random &random,
+        OutcomeExecutor &executor
+    ) {
         for (const auto participant : {source, target}) {
             const auto id = subjects.item_id(participant);
             const auto live = world.read().find_item(id);
@@ -307,7 +324,8 @@ namespace serakki {
                 if (!gate.active)
                     return std::unexpected(
                         OutcomeRefusal{InteractionOutcome{selected.header.uid, receiver, 0, gate},
-                                       "Selected interaction is unavailable."});
+                                       "Selected interaction is unavailable."}
+                    );
             }
             const OutcomeFrame frame{facts, subjects.location(target), subjects.item_id(target)};
             plans[count].emplace(planner_.prepare_admitted(*program, frame, random));
@@ -332,14 +350,17 @@ namespace serakki {
                 if (!live || world.read().item_definition_slot(*live) !=
                                  subjects.item_definition_slot(subject)) {
                     receipts.truncate(mark);
-                    return std::unexpected(OutcomeRefusal{
-                        InteractionOutcome{selected.header.uid, receivers[index], id, {}},
-                        "Selected interaction is unavailable."});
+                    return std::unexpected(
+                        OutcomeRefusal{
+                            InteractionOutcome{selected.header.uid, receivers[index], id, {}},
+                            "Selected interaction is unavailable."}
+                    );
                 }
                 const auto &plan = plans[index];
                 if (!plan)
                     throw std::logic_error(
-                        "An admitted interaction branch lost its prepared lease.");
+                        "An admitted interaction branch lost its prepared lease."
+                    );
                 auto status = executor.apply(world, receipts, *plan, random);
                 if (!status) {
                     receipts.truncate(mark);
@@ -354,9 +375,15 @@ namespace serakki {
         return {};
     }
 
-    OutcomeStatus Movement::move(World &world, ReceiptArena &receipts, const SelectedMove &movement,
-                                 const WorldRead &population, Random &random,
-                                 std::uint16_t &remaining_moves, OutcomeExecutor &executor) {
+    OutcomeStatus Movement::move(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedMove &movement,
+        const WorldRead &population,
+        Random &random,
+        std::uint16_t &remaining_moves,
+        OutcomeExecutor &executor
+    ) {
         const auto source = world.read().find_item(movement.owner);
         if (!source || world.read().item_definition_slot(*source) != movement.definition.slot)
             return {};
@@ -382,7 +409,8 @@ namespace serakki {
         if (!step->contact) {
             world.relocate_item(*source, location);
             receipts.append<MovementRecord>(
-                MovementRecord{movement.owner, movement.definition.uid, previous, location});
+                MovementRecord{movement.owner, movement.definition.uid, previous, location}
+            );
             receipts.append<PlacementRecord>(PlacementRecord{movement.owner,
                                                              movement.owner,
                                                              movement.definition.uid,
@@ -394,26 +422,30 @@ namespace serakki {
         const auto selected = select(subjects, *source, target);
         if (!selected)
             return std::unexpected(
-                OutcomeRefusal{MoveOutcome{MoveReason::no_interaction}, "no-interaction"});
+                OutcomeRefusal{MoveOutcome{MoveReason::no_interaction}, "no-interaction"}
+            );
         const auto mark = receipts.mark();
         const auto moved = receipts.reserve();
         const auto contacted = receipts.reserve();
-        auto status = interact(world,
-                               receipts,
-                               population,
-                               subjects,
-                               *source,
-                               target,
-                               *selected,
-                               random,
-                               executor);
+        auto status = interact(
+            world,
+            receipts,
+            population,
+            subjects,
+            *source,
+            target,
+            *selected,
+            random,
+            executor
+        );
         if (!status) {
             receipts.truncate(mark);
             return status;
         }
         receipts.fill<MovementRecord>(
             moved,
-            MovementRecord{movement.owner, movement.definition.uid, previous, location});
+            MovementRecord{movement.owner, movement.definition.uid, previous, location}
+        );
         receipts.fill<InteractionRecord>(
             contacted,
             InteractionRecord{previous.space,
@@ -424,13 +456,19 @@ namespace serakki {
                               selected->header.uid,
                               selected->header.on == ContactOn::receive,
                               true,
-                              subjects.location(target)});
+                              subjects.location(target)}
+        );
         return {};
     }
 
-    ReceiveResult Movement::receive(World &world, ReceiptArena &receipts,
-                                    const ReceiveCommand &command, const WorldRead &population,
-                                    Random &random, OutcomeExecutor &executor) {
+    ReceiveResult Movement::receive(
+        World &world,
+        ReceiptArena &receipts,
+        const ReceiveCommand &command,
+        const WorldRead &population,
+        Random &random,
+        OutcomeExecutor &executor
+    ) {
         if (command.source == command.target)
             throw Failure(FailureTag::same_item, "Interaction requires distinct Items.");
         ReadFence before(world.memory());
@@ -438,9 +476,11 @@ namespace serakki {
         const auto participant = [&](Identity id) {
             const auto found = subjects.find_item(id);
             if (!found)
-                throw Failure(FailureTag::item,
-                              {{FailureField::item_id, id}},
-                              "Interaction participant is missing.");
+                throw Failure(
+                    FailureTag::item,
+                    {{FailureField::item_id, id}},
+                    "Interaction participant is missing."
+                );
             return *found;
         };
         const auto source = participant(command.source);
@@ -448,29 +488,35 @@ namespace serakki {
         for (const auto pair : {std::pair{source, command.source_revision},
                                 std::pair{target, command.target_revision}})
             if (subjects.revision(pair.first) != pair.second)
-                throw Failure(FailureTag::revision,
-                              {{FailureField::entity_id, subjects.item_id(pair.first)}},
-                              "Interaction participant revision is stale.");
+                throw Failure(
+                    FailureTag::revision,
+                    {{FailureField::entity_id, subjects.item_id(pair.first)}},
+                    "Interaction participant revision is stale."
+                );
         for (const auto item : {source, target})
             if (subjects.hold(item))
                 throw outcome_error(held(subjects.item_id(item)).error());
         const auto selected = select(subjects, source, target);
         if (!selected)
-            throw Failure(FailureTag::interaction_rule,
-                          "No interaction rule matches the participants.");
+            throw Failure(
+                FailureTag::interaction_rule,
+                "No interaction rule matches the participants."
+            );
         ReceiveResult result;
         result.source_before = receipts.capture(subjects.capture(source));
         result.target_before = receipts.capture(subjects.capture(target));
         const auto prefix = receipts.reserve();
-        auto status = interact(world,
-                               receipts,
-                               population,
-                               subjects,
-                               source,
-                               target,
-                               *selected,
-                               random,
-                               executor);
+        auto status = interact(
+            world,
+            receipts,
+            population,
+            subjects,
+            source,
+            target,
+            *selected,
+            random,
+            executor
+        );
         if (!status)
             throw outcome_error(status.error());
         result.event = {subjects.location(source).space,
@@ -491,8 +537,8 @@ namespace serakki {
     }
 
     template <typename Command>
-    Movement::DropPlan Movement::classify_drop(const WorldRead &read,
-                                               const Command &command) const {
+    Movement::DropPlan
+    Movement::classify_drop(const WorldRead &read, const Command &command) const {
         constexpr bool exact = std::is_same_v<Command, ExactDropCommand>;
         const auto rejected = [](DropRejectedReason reason) {
             return DropPlan{DropKind::reject, reason, {}, {}, {}};
@@ -531,7 +577,8 @@ namespace serakki {
             const auto room = read.find_room(command.target.space);
             if (!room)
                 throw outcome_error(
-                    {SpaceOutcome{command.target.space, 0}, "Space instance is missing."});
+                    {SpaceOutcome{command.target.space, 0}, "Space instance is missing."}
+                );
             if (!catalog_.space_at(read.room_active_definition(*room))
                      .contains({command.target.x, command.target.y}))
                 return rejected(DropRejectedReason::invalid_target);
@@ -562,13 +609,19 @@ namespace serakki {
             [&](const auto &value) {
                 return classify_drop(read, value).kind;
             },
-            command);
+            command
+        );
     }
 
     template <typename Command>
-    DropResult Movement::drop_command(World &world, ReceiptArena &receipts, const Command &command,
-                                      const WorldRead &population, Random &random,
-                                      OutcomeExecutor &executor) {
+    DropResult Movement::drop_command(
+        World &world,
+        ReceiptArena &receipts,
+        const Command &command,
+        const WorldRead &population,
+        Random &random,
+        OutcomeExecutor &executor
+    ) {
         constexpr bool exact = std::is_same_v<Command, ExactDropCommand>;
         static_assert(exact || std::is_same_v<Command, SemanticDropCommand>);
         const auto rejected = [&](DropRejectedReason reason) -> DropResult {
@@ -627,15 +680,17 @@ namespace serakki {
                 throw std::logic_error("An interaction drop lost its selected contact.");
             const auto &selected = *plan.contact;
             const auto prefix = receipts.reserve();
-            auto status = interact(world,
-                                   receipts,
-                                   population,
-                                   subjects,
-                                   source,
-                                   target,
-                                   selected,
-                                   random,
-                                   executor);
+            auto status = interact(
+                world,
+                receipts,
+                population,
+                subjects,
+                source,
+                target,
+                selected,
+                random,
+                executor
+            );
             if (!status) {
                 receipts.truncate(mark);
                 return rejected(DropRejectedReason::blocked);
@@ -650,7 +705,8 @@ namespace serakki {
                                   selected.header.uid,
                                   selected.header.on == ContactOn::receive,
                                   false,
-                                  {}});
+                                  {}}
+            );
             return DropInteracted{
                 selected.header.uid,
                 selected.header.on,
@@ -665,20 +721,28 @@ namespace serakki {
             if (error.tag() == FailureTag::item) {
                 const auto target = command.occupant ? command.occupant->id : 0;
                 const auto missing = error.item_id().value_or(0);
-                return rejected(missing == target ? DropRejectedReason::stale_target
-                                                  : DropRejectedReason::stale_source);
+                return rejected(
+                    missing == target ? DropRejectedReason::stale_target
+                                      : DropRejectedReason::stale_source
+                );
             }
             throw;
         }
     }
 
-    DropResult Movement::drop(World &world, ReceiptArena &receipts, const DropCommand &command,
-                              const WorldRead &population, Random &random,
-                              OutcomeExecutor &executor) {
+    DropResult Movement::drop(
+        World &world,
+        ReceiptArena &receipts,
+        const DropCommand &command,
+        const WorldRead &population,
+        Random &random,
+        OutcomeExecutor &executor
+    ) {
         return std::visit(
             [&](const auto &value) {
                 return drop_command(world, receipts, value, population, random, executor);
             },
-            command);
+            command
+        );
     }
 } // namespace serakki

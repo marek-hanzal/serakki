@@ -131,8 +131,9 @@ namespace serakki {
                 return Reach::away;
             if (global && name == "spaces")
                 return Reach::world;
-            invalid(global ? "Query distance is invalid"
-                           : "Material input requires a Board distance");
+            invalid(
+                global ? "Query distance is invalid" : "Material input requires a Board distance"
+            );
         }
 
         template <typename T>
@@ -144,8 +145,10 @@ namespace serakki {
             return std::span<const T>{values}.subspan(begin, count);
         }
 
-        CatalogSlot lookup(const boost::unordered_flat_map<DefinitionId, CatalogSlot> &index,
-                           DefinitionId uid) noexcept {
+        CatalogSlot lookup(
+            const boost::unordered_flat_map<DefinitionId, CatalogSlot> &index,
+            DefinitionId uid
+        ) noexcept {
             const auto found = index.find(uid);
             return found == index.end() ? missing_catalog_slot : found->second;
         }
@@ -487,7 +490,8 @@ namespace serakki {
                     if (!choice.weight)
                         throw CatalogAdmissionError(
                             "Weighted alternatives require valid positive weights.",
-                            true);
+                            true
+                        );
                     total += *choice.weight;
                     if (!std::isfinite(total))
                         throw CatalogAdmissionError("Maximum weighted sum must be finite.", true);
@@ -503,7 +507,8 @@ namespace serakki {
                         [](const auto &entry) {
                             return entry.available && entry.available->uid == 0 &&
                                    std::holds_alternative<CounterEffect>(entry.effect);
-                        });
+                        }
+                    );
                 }
             }
             const auto slot = address(output.outcomes_.size());
@@ -606,12 +611,14 @@ namespace serakki {
                     if (frame.next_child != frame.end_child) {
                         const auto child = *frame.next_child;
                         ++frame.next_child;
-                        walk.push_back({child,
-                                        frame.child_group,
-                                        address(frame.child++),
-                                        frame.depth + 1,
-                                        frame.inverted,
-                                        {}});
+                        walk.push_back(
+                            {child,
+                             frame.child_group,
+                             address(frame.child++),
+                             frame.depth + 1,
+                             frame.inverted,
+                             {}}
+                        );
                     } else {
                         auto &head = output.code_.at(*frame.head);
                         head.end = address(output.code_.size());
@@ -632,10 +639,12 @@ namespace serakki {
                     if (!children.is_array())
                         throw Syntax{"Group children are missing"};
                     if (children.empty()) {
-                        fail(ProgramFault{"", FaultReason::empty_group},
-                             instruction,
-                             uid,
-                             missing_catalog_slot);
+                        fail(
+                            ProgramFault{"", FaultReason::empty_group},
+                            instruction,
+                            uid,
+                            missing_catalog_slot
+                        );
                         break;
                     }
                     const auto operation = text(node.at("operator"));
@@ -716,7 +725,8 @@ namespace serakki {
                         if (!prepared.empty)
                             prepared.selector = select(expected);
                         const auto bit = static_cast<std::uint16_t>(
-                            1U << static_cast<unsigned>((dy + 1) * 3 + dx + 1));
+                            1U << static_cast<unsigned>((dy + 1) * 3 + dx + 1)
+                        );
                         const auto clear = static_cast<std::uint16_t>(~bit);
                         pattern.required &= clear;
                         pattern.empty &= clear;
@@ -780,9 +790,11 @@ namespace serakki {
                                              FaultReason::missing_atmosphere,
                                              environment->environment.uid};
                     else if (environment->phase.uid) {
-                        const auto phase = std::ranges::find(atmosphere->phases,
-                                                             environment->phase.uid,
-                                                             &CatalogPhase::uid);
+                        const auto phase = std::ranges::find(
+                            atmosphere->phases,
+                            environment->phase.uid,
+                            &CatalogPhase::uid
+                        );
                         if (phase == atmosphere->phases.end())
                             fault = ProgramFault{"",
                                                  FaultReason::missing_phase,
@@ -792,33 +804,37 @@ namespace serakki {
                 }
                 if (fault) {
                     const bool item_failure = fault->reason == FaultReason::missing_item;
-                    fail(*fault,
-                         instruction,
-                         item_failure ? 0 : current_group,
-                         item_failure ? missing_catalog_slot : current_rule);
+                    fail(
+                        *fault,
+                        instruction,
+                        item_failure ? 0 : current_group,
+                        item_failure ? missing_catalog_slot : current_rule
+                    );
                     break;
                 }
                 if (spatial && !origin) {
-                    output.probes_.push_back({ProbeKind::origin,
-                                              instruction,
-                                              entry.operand,
-                                              current_group,
-                                              current_rule});
+                    output.probes_.push_back(
+                        {ProbeKind::origin, instruction, entry.operand, current_group, current_rule}
+                    );
                     origin = true;
                 }
                 if (const auto *counter = std::get_if<NumberTest>(&value)) {
-                    output.probes_.push_back({ProbeKind::counter,
-                                              instruction,
-                                              entry.operand,
-                                              current_group,
-                                              current_rule});
+                    output.probes_.push_back(
+                        {ProbeKind::counter,
+                         instruction,
+                         entry.operand,
+                         current_group,
+                         current_rule}
+                    );
                     output.prerequisites_.push_back({counter->counter, instruction});
                 } else if (std::holds_alternative<PresenceTest>(value)) {
-                    output.probes_.push_back({ProbeKind::counter,
-                                              instruction,
-                                              entry.operand,
-                                              current_group,
-                                              current_rule});
+                    output.probes_.push_back(
+                        {ProbeKind::counter,
+                         instruction,
+                         entry.operand,
+                         current_group,
+                         current_rule}
+                    );
                 }
                 if (node.flag("hasHint", false)) {
                     output.code_.back().hint = true;
@@ -827,15 +843,19 @@ namespace serakki {
                 walk.pop_back();
             }
         } catch (const Syntax &failure) {
-            fail(ProgramFault{failure.message},
-                 address(output.code_.size()),
-                 current_group,
-                 current_rule);
+            fail(
+                ProgramFault{failure.message},
+                address(output.code_.size()),
+                current_group,
+                current_rule
+            );
         } catch (const WireShapeError &) {
-            fail(ProgramFault{"Invalid functional Condition shape."},
-                 address(output.code_.size()),
-                 current_group,
-                 current_rule);
+            fail(
+                ProgramFault{"Invalid functional Condition shape."},
+                address(output.code_.size()),
+                current_group,
+                current_rule
+            );
         }
         program.code.count = address(output.code_.size() - program.code.begin);
         program.probes.count = address(output.probes_.size() - program.probes.begin);
@@ -875,11 +895,13 @@ namespace serakki {
             }
             // Every authored row has already been admitted in source order. Fresh
             // Items share this immutable last-value, UID-sorted default membership.
-            std::stable_sort(item.counters.begin(),
-                             item.counters.end(),
-                             [](const auto &left, const auto &right) {
-                                 return left.counter.uid < right.counter.uid;
-                             });
+            std::stable_sort(
+                item.counters.begin(),
+                item.counters.end(),
+                [](const auto &left, const auto &right) {
+                    return left.counter.uid < right.counter.uid;
+                }
+            );
             std::size_t distinct = 0;
             for (std::size_t index = 0; index < item.counters.size(); ++index) {
                 const auto &counter = item.counters[index];
@@ -927,8 +949,10 @@ namespace serakki {
                 std::vector<CatalogSpawn> initial;
                 initial.reserve(board.size());
                 for (const auto &cell : board)
-                    initial.push_back({{integer(cell.at("x")), integer(cell.at("y"))},
-                                       item_ref(definition_id(cell.at("itemUid")))});
+                    initial.push_back(
+                        {{integer(cell.at("x")), integer(cell.at("y"))},
+                         item_ref(definition_id(cell.at("itemUid")))}
+                    );
                 return initial;
             });
             output.spaces_.push_back(std::move(room));
@@ -1016,7 +1040,8 @@ namespace serakki {
                         if (material.at("type") != "materials")
                             invalid("Production input type is invalid");
                         recipe.materials.push_back(
-                            {query(material.at("query")), integer(material.at("quantity"))});
+                            {query(material.at("query")), integer(material.at("quantity"))}
+                        );
                     }
                     recipe.outcome = lower_outcome(operand(line, "outcome"));
                     const auto slot = address(output.recipes_.size());
@@ -1030,14 +1055,16 @@ namespace serakki {
             item.intervals = retain_fault([&] {
                 std::vector<CatalogInterval> intervals;
                 for (const auto &entry : collection(value, "interval")) {
-                    intervals.push_back({retain_fault([&] {
-                                             return definition_id(entry.at("uid"));
-                                         }),
-                                         retain_fault([&] {
-                                             return integer(entry.at("intervalMs"));
-                                         }),
-                                         lower_outcome(entry),
-                                         missing_catalog_slot});
+                    intervals.push_back(
+                        {retain_fault([&] {
+                             return definition_id(entry.at("uid"));
+                         }),
+                         retain_fault([&] {
+                             return integer(entry.at("intervalMs"));
+                         }),
+                         lower_outcome(entry),
+                         missing_catalog_slot}
+                    );
                 }
                 return intervals;
             });
@@ -1054,8 +1081,11 @@ namespace serakki {
                      ++interval_index) {
                     auto &interval = (*item.intervals)[interval_index];
                     if (interval.uid) {
-                        interval.receipt_slot = address(static_cast<std::size_t>(
-                            std::ranges::lower_bound(ids, *interval.uid) - ids.begin()));
+                        interval.receipt_slot = address(
+                            static_cast<std::size_t>(
+                                std::ranges::lower_bound(ids, *interval.uid) - ids.begin()
+                            )
+                        );
                         item.interval_receipts[interval.receipt_slot] = address(interval_index);
                     }
                 }
@@ -1110,7 +1140,8 @@ namespace serakki {
                 for (const auto &entry : collection(artwork, "alternatives"))
                     result.alternatives.push_back(
                         {condition_ref(definition_id(entry.at("conditionUid"))),
-                         definition_id(entry.at("materialUid"))});
+                         definition_id(entry.at("materialUid"))}
+                    );
                 return result;
             });
             for (const auto &condition : collection(value, "conditions")) {
@@ -1168,11 +1199,13 @@ namespace serakki {
                 for (auto &alternative : item.artwork->alternatives)
                     resolve(alternative.condition, output.condition_index_);
             item.default_receipts_valid =
-                std::ranges::all_of(item.counters,
-                                    [](const auto &counter) {
-                                        return counter.counter.found() &&
-                                               counter.receipt.bounds.admits(counter.receipt.value);
-                                    }) &&
+                std::ranges::all_of(
+                    item.counters,
+                    [](const auto &counter) {
+                        return counter.counter.found() &&
+                               counter.receipt.bounds.admits(counter.receipt.value);
+                    }
+                ) &&
                 item.intervals && item.interval_receipts.size() == item.intervals->size() &&
                 std::ranges::all_of(*item.intervals, [](const auto &interval) {
                     return interval.uid && interval.period_ms && *interval.period_ms >= 100 &&
@@ -1228,16 +1261,20 @@ namespace serakki {
                         resolve(test.environment, output.atmosphere_index_);
                         resolve(test.named_room, output.space_index_);
                         if (const auto *atmosphere = output.atmosphere(test.environment.uid)) {
-                            const auto phase = std::ranges::find(atmosphere->phases,
-                                                                 test.phase.uid,
-                                                                 &CatalogPhase::uid);
+                            const auto phase = std::ranges::find(
+                                atmosphere->phases,
+                                test.phase.uid,
+                                &CatalogPhase::uid
+                            );
                             if (phase != atmosphere->phases.end())
                                 test.phase.slot = address(
-                                    static_cast<std::size_t>(phase - atmosphere->phases.begin()));
+                                    static_cast<std::size_t>(phase - atmosphere->phases.begin())
+                                );
                         }
                     }
                 },
-                value);
+                value
+            );
         }
         for (auto &cell : output.neighborhood_)
             selected(cell.selector);
@@ -1293,7 +1330,8 @@ namespace serakki {
                             resolve(*effect.room, output.space_index_);
                     }
                 },
-                entry.effect);
+                entry.effect
+            );
         }
     }
 

@@ -17,8 +17,10 @@ namespace serakki {
             }
         } clear_scratch{atmosphere_order_};
 
-        output.object(7U + (read.previous_space() ? 1U : 0U) + (read.playlist() ? 1U : 0U) +
-                      (read.has_atmosphere_map() ? 1U : 0U));
+        output.object(
+            7U + (read.previous_space() ? 1U : 0U) + (read.playlist() ? 1U : 0U) +
+            (read.has_atmosphere_map() ? 1U : 0U)
+        );
         output.text("time");
         output.number_value(read.time().minutes());
         output.text("entrySeen");
@@ -42,11 +44,13 @@ namespace serakki {
         output.text("spaces");
         output.array(read.room_count());
         for (auto room = read.first_room(); room != no_slot; room = read.next_room(room))
-            append_space(output,
-                         {read.room_id(room),
-                          read.room_owner(room),
-                          read.room_creating_definition(room),
-                          read.catalog().space_at(read.room_active_definition(room)).uid});
+            append_space(
+                output,
+                {read.room_id(room),
+                 read.room_owner(room),
+                 read.room_creating_definition(room),
+                 read.catalog().space_at(read.room_active_definition(room)).uid}
+            );
         output.text("items");
         output.array(read.item_count());
         for (auto handle = read.first_item(); handle.slot != no_slot;

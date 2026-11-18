@@ -18,8 +18,8 @@ namespace serakki {
             return {HeldOutcome{id}, "The Item is held by an interaction."};
         }
 
-        OutcomeRefusal missing_space(Identity instance, DefinitionId definition,
-                                     const char *message) {
+        OutcomeRefusal
+        missing_space(Identity instance, DefinitionId definition, const char *message) {
             return {SpaceOutcome{instance, definition}, message};
         }
 
@@ -41,7 +41,8 @@ namespace serakki {
         initialize(World &world, CatalogReference definition, Identity owner) {
             if (!definition.found())
                 return std::unexpected(
-                    missing_space(0, definition.uid, "Space definition is missing."));
+                    missing_space(0, definition.uid, "Space definition is missing.")
+                );
             const auto read = world.read();
             const auto item = owner ? read.find_item(owner) : std::optional<ItemHandle>{};
             if (owner && !item)
@@ -81,14 +82,22 @@ namespace serakki {
         }
     } // namespace
 
-    OutcomeExecutor::OutcomeExecutor(const Catalog &catalog, OutcomePlanner &planner,
-                                     Production &production, Movement &movement)
+    OutcomeExecutor::OutcomeExecutor(
+        const Catalog &catalog,
+        OutcomePlanner &planner,
+        Production &production,
+        Movement &movement
+    )
         : catalog_(catalog), planner_(planner), production_(production), movement_(movement) {
     }
 
-    OutcomeStatus OutcomeExecutor::attempt(World &world, ReceiptArena &receipts,
-                                           CatalogSlot program, const OutcomeFrame &frame,
-                                           Random &random) {
+    OutcomeStatus OutcomeExecutor::attempt(
+        World &world,
+        ReceiptArena &receipts,
+        CatalogSlot program,
+        const OutcomeFrame &frame,
+        Random &random
+    ) {
         auto selected = planner_.prepare(program, frame, random);
         if (const auto pure = selected.counter_packet())
             return packet(world, receipts, selected, *pure);
@@ -109,8 +118,8 @@ namespace serakki {
         }
     }
 
-    OutcomeStatus OutcomeExecutor::counter(World &world, ReceiptArena &receipts,
-                                           const SelectedCounter &change) {
+    OutcomeStatus
+    OutcomeExecutor::counter(World &world, ReceiptArena &receipts, const SelectedCounter &change) {
         const auto current = world.read();
         const auto live = current.find_item(change.owner);
         if (!live || *live != change.handle ||
@@ -124,17 +133,23 @@ namespace serakki {
         if (world.change_counter(change.handle, change.change.counter.slot, change.change.delta)) {
             auto state = *previous;
             state.value = state.bounds.apply(state.value, change.change.delta);
-            receipts.append<CounterRecord>(change.owner,
-                                           change.definition.uid,
-                                           change.change.counter.uid,
-                                           *previous,
-                                           state);
+            receipts.append<CounterRecord>(
+                change.owner,
+                change.definition.uid,
+                change.change.counter.uid,
+                *previous,
+                state
+            );
         }
         return {};
     }
 
-    OutcomeStatus OutcomeExecutor::packet(World &world, ReceiptArena &receipts,
-                                          const SelectedPlan &plan, CounterPacket changes) {
+    OutcomeStatus OutcomeExecutor::packet(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedPlan &plan,
+        CounterPacket changes
+    ) {
         const auto current = world.read();
         const auto live = current.find_item(changes.owner);
         if (!current.find_room(plan.origin().space) ||
@@ -152,20 +167,26 @@ namespace serakki {
             if (world.change_counter(changes.handle, change.counter.slot, change.delta)) {
                 auto state = *previous;
                 state.value = state.bounds.apply(state.value, change.delta);
-                receipts.append<CounterRecord>(changes.owner,
-                                               changes.definition.uid,
-                                               change.counter.uid,
-                                               *previous,
-                                               state);
+                receipts.append<CounterRecord>(
+                    changes.owner,
+                    changes.definition.uid,
+                    change.counter.uid,
+                    *previous,
+                    state
+                );
             }
         }
         return {};
     }
 
     std::expected<OutcomeExecutor::DestinationPlacement, OutcomeRefusal>
-    OutcomeExecutor::destination(World &world, const std::optional<SelectedDestination> &selected,
-                                 const std::optional<ExplicitTarget> &target, BoardLocation origin,
-                                 Placement placement) {
+    OutcomeExecutor::destination(
+        World &world,
+        const std::optional<SelectedDestination> &selected,
+        const std::optional<ExplicitTarget> &target,
+        BoardLocation origin,
+        Placement placement
+    ) {
         DestinationPlacement result;
         CatalogReference definition;
         Identity owner = 0;
@@ -182,13 +203,15 @@ namespace serakki {
                     room ? read.find_item(read.room_owner(*room)) : std::optional<ItemHandle>{};
                 if (!parent)
                     return std::unexpected(
-                        destination_block(DestinationReason::missing_owner, "missing-owner"));
+                        destination_block(DestinationReason::missing_owner, "missing-owner")
+                    );
                 return DestinationPlacement{read.location(*parent), {}};
             }
             case DestinationKind::previous:
                 if (!selected->captured_space)
                     return std::unexpected(
-                        destination_block(DestinationReason::missing_previous, "missing-previous"));
+                        destination_block(DestinationReason::missing_previous, "missing-previous")
+                    );
                 result.origin.space = selected->captured_space;
                 break;
             case DestinationKind::global:
@@ -199,7 +222,8 @@ namespace serakki {
                 definition = selected->room;
                 if (!world.read().find_item(owner))
                     return std::unexpected(
-                        destination_block(DestinationReason::missing_owner, "missing-owner"));
+                        destination_block(DestinationReason::missing_owner, "missing-owner")
+                    );
                 break;
             }
         }
@@ -209,7 +233,8 @@ namespace serakki {
                 return std::unexpected(resolved.error());
             if (!resolved->instance)
                 return std::unexpected(
-                    destination_block(DestinationReason::missing_owner, "missing-owner"));
+                    destination_block(DestinationReason::missing_owner, "missing-owner")
+                );
             result.origin.space = resolved->instance;
             result.initialized = resolved->receipt;
         }
@@ -224,7 +249,8 @@ namespace serakki {
             const auto room = read.find_room(result.origin.space);
             if (!room)
                 return std::unexpected(
-                    missing_space(result.origin.space, 0, "Space has no active Board geometry."));
+                    missing_space(result.origin.space, 0, "Space has no active Board geometry.")
+                );
             const auto &geometry = catalog_.space_at(read.room_active_definition(*room));
             result.origin.x = geometry.width / 2;
             result.origin.y = geometry.height / 2;
@@ -232,13 +258,19 @@ namespace serakki {
         return result;
     }
 
-    std::expected<std::span<const GridPoint>, OutcomeRefusal>
-    OutcomeExecutor::positions(const WorldRead &read, BoardLocation origin, std::uint64_t quantity,
-                               Placement placement, Identity except, Random &random) {
+    std::expected<std::span<const GridPoint>, OutcomeRefusal> OutcomeExecutor::positions(
+        const WorldRead &read,
+        BoardLocation origin,
+        std::uint64_t quantity,
+        Placement placement,
+        Identity except,
+        Random &random
+    ) {
         const auto room = read.find_room(origin.space);
         if (!room)
             return std::unexpected(
-                missing_space(origin.space, 0, "Space has no active Board geometry."));
+                missing_space(origin.space, 0, "Space has no active Board geometry.")
+            );
         const auto &geometry = catalog_.space_at(read.room_active_definition(*room));
         auto &scratch = placement_;
         scratch.board.clear();
@@ -290,10 +322,12 @@ namespace serakki {
                 const auto nearest = std::ranges::min_element(scratch.free, less);
                 std::iter_swap(scratch.free.begin(), nearest);
             } else
-                std::partial_sort(scratch.free.begin(),
-                                  scratch.free.begin() + static_cast<std::ptrdiff_t>(count),
-                                  scratch.free.end(),
-                                  less);
+                std::partial_sort(
+                    scratch.free.begin(),
+                    scratch.free.begin() + static_cast<std::ptrdiff_t>(count),
+                    scratch.free.end(),
+                    less
+                );
             scratch.free.resize(count);
             return std::span<const GridPoint>{scratch.free};
         }
@@ -316,9 +350,14 @@ namespace serakki {
         return std::span<const GridPoint>{scratch.selected};
     }
 
-    OutcomeStatus OutcomeExecutor::spawn(World &world, ReceiptArena &receipts,
-                                         const SelectedSpawn &selected, BoardLocation origin,
-                                         Identity origin_item, Random &random) {
+    OutcomeStatus OutcomeExecutor::spawn(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedSpawn &selected,
+        BoardLocation origin,
+        Identity origin_item,
+        Random &random
+    ) {
         if (selected.destination && selected.destination->kind == DestinationKind::inventory &&
             selected.destination->owner_is_self &&
             !world.read().find_item(selected.destination->owner))
@@ -331,15 +370,19 @@ namespace serakki {
             return std::unexpected(resolved.error());
         // Destination initialization and its actual ID prefix precede this lookup.
         if (!selected.item.found())
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_uid, selected.item.uid}},
-                          "Drop Item definition is missing.");
-        auto chosen = positions(world.read(),
-                                resolved->origin,
-                                selected.quantity,
-                                selected.placement,
-                                0,
-                                random);
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_uid, selected.item.uid}},
+                "Drop Item definition is missing."
+            );
+        auto chosen = positions(
+            world.read(),
+            resolved->origin,
+            selected.quantity,
+            selected.placement,
+            0,
+            random
+        );
         if (!chosen)
             return std::unexpected(chosen.error());
         for (const auto point : *chosen) {
@@ -349,16 +392,21 @@ namespace serakki {
                 world.read().item_id(item),
                 origin_item,
                 selected.item.uid,
-                BoardLocation{resolved->origin.space, point.x, point.y});
+                BoardLocation{resolved->origin.space, point.x, point.y}
+            );
         }
         if (resolved->initialized)
             receipts.append<ResetRecord>(*resolved->initialized);
         return {};
     }
 
-    OutcomeStatus OutcomeExecutor::self_drop(World &world, ReceiptArena &receipts,
-                                             const SelectedSelfDrop &selected, BoardLocation origin,
-                                             Random &random) {
+    OutcomeStatus OutcomeExecutor::self_drop(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedSelfDrop &selected,
+        BoardLocation origin,
+        Random &random
+    ) {
         if (!world.read().find_item(selected.owner))
             return {};
         auto resolved = destination(world, selected.destination, {}, origin, selected.placement);
@@ -372,7 +420,8 @@ namespace serakki {
             return std::unexpected(held(selected.owner));
         if (contains_owner(read, selected.owner, resolved->origin.space))
             return std::unexpected(
-                destination_block(DestinationReason::self_inventory, "self-inventory"));
+                destination_block(DestinationReason::self_inventory, "self-inventory")
+            );
         auto chosen =
             positions(read, resolved->origin, 1, selected.placement, selected.owner, random);
         if (!chosen) {
@@ -390,24 +439,26 @@ namespace serakki {
             world.relocate_item(*owner, next);
         if (resolved->initialized)
             receipts.append<ResetRecord>(*resolved->initialized);
-        receipts.append<PlacementRecord>(selected.owner,
-                                         selected.owner,
-                                         definition,
-                                         previous,
-                                         next);
+        receipts
+            .append<PlacementRecord>(selected.owner, selected.owner, definition, previous, next);
         return {};
     }
 
-    OutcomeStatus OutcomeExecutor::navigation(World &world, ReceiptArena &receipts,
-                                              const SelectedNavigation &selected) {
+    OutcomeStatus OutcomeExecutor::navigation(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedNavigation &selected
+    ) {
         if (selected.kind == NavigationKind::captured_instance) {
             if (world.read().find_room(selected.space))
                 world.navigate(selected.space);
             return {};
         }
-        auto resolved = initialize(world,
-                                   selected.room,
-                                   selected.kind == NavigationKind::inventory ? selected.owner : 0);
+        auto resolved = initialize(
+            world,
+            selected.room,
+            selected.kind == NavigationKind::inventory ? selected.owner : 0
+        );
         if (!resolved)
             return std::unexpected(resolved.error());
         if (resolved->instance)
@@ -417,8 +468,12 @@ namespace serakki {
         return {};
     }
 
-    OutcomeStatus OutcomeExecutor::order(World &world, ReceiptArena &receipts,
-                                         const SelectedOrder &selected, const SelectedPlan &plan) {
+    OutcomeStatus OutcomeExecutor::order(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedOrder &selected,
+        const SelectedPlan &plan
+    ) {
         if (selected.self && !world.read().find_item(selected.self))
             return {};
         const auto &reads = plan.frame().reads;
@@ -445,12 +500,18 @@ namespace serakki {
             if (production_.start(world, receipts, candidate.handle, selected.recipe.slot, facts))
                 return {};
         }
-        return std::unexpected(OutcomeRefusal{OrderOutcome{selected.recipe.uid},
-                                              "No captured Production candidate can start."});
+        return std::unexpected(
+            OutcomeRefusal{OrderOutcome{selected.recipe.uid},
+                           "No captured Production candidate can start."}
+        );
     }
 
-    OutcomeStatus OutcomeExecutor::apply(World &world, ReceiptArena &receipts,
-                                         const SelectedPlan &plan, Random &random) {
+    OutcomeStatus OutcomeExecutor::apply(
+        World &world,
+        ReceiptArena &receipts,
+        const SelectedPlan &plan,
+        Random &random
+    ) {
         if (const auto pure = plan.counter_packet())
             return packet(world, receipts, plan, *pure);
 
@@ -477,10 +538,12 @@ namespace serakki {
                         const auto &source = receipts.capture(replacement->capture);
                         if (source.id != selected.owner || !source.counters)
                             return {};
-                        const auto receipt = std::ranges::lower_bound(*source.counters,
-                                                                      selected.counter.uid,
-                                                                      {},
-                                                                      &NamedCounter::uid);
+                        const auto receipt = std::ranges::lower_bound(
+                            *source.counters,
+                            selected.counter.uid,
+                            {},
+                            &NamedCounter::uid
+                        );
                         if (receipt == source.counters->end() ||
                             receipt->uid != selected.counter.uid)
                             return {};
@@ -496,9 +559,11 @@ namespace serakki {
                         world.assign_playlist(selected.playlist.uid);
                     else if constexpr (std::is_same_v<Effect, SelectedEnvironment>) {
                         if (world.read().find_room(selected.space))
-                            world.select_atmosphere(selected.space,
-                                                    selected.environment.uid,
-                                                    selected.duration);
+                            world.select_atmosphere(
+                                selected.space,
+                                selected.environment.uid,
+                                selected.duration
+                            );
                     } else if constexpr (std::is_same_v<Effect, SelectedRetire>) {
                         const auto owner = world.read().find_item(selected.owner);
                         if (!owner)
@@ -509,15 +574,19 @@ namespace serakki {
                         const auto location = read.location(*owner);
                         const auto definition = read.item_definition(*owner);
                         const auto destroyed = view_definition(read);
-                        static_cast<void>(append_retired(receipts,
-                                                         world.retire_item_tree(*owner),
-                                                         selected.owner,
-                                                         destroyed));
-                        receipts.append<RetirementRecord>(selected.owner,
-                                                          0,
-                                                          definition,
-                                                          location,
-                                                          true);
+                        static_cast<void>(append_retired(
+                            receipts,
+                            world.retire_item_tree(*owner),
+                            selected.owner,
+                            destroyed
+                        ));
+                        receipts.append<RetirementRecord>(
+                            selected.owner,
+                            0,
+                            definition,
+                            location,
+                            true
+                        );
                     } else if constexpr (std::is_same_v<Effect, SelectedReplace>) {
                         const auto owner = world.read().find_item(selected.owner);
                         if (!owner)
@@ -531,68 +600,85 @@ namespace serakki {
                         }
                         const auto read = world.read();
                         const auto successor = read.item_id(replaced->successor);
-                        const auto capture = append_retired(receipts,
-                                                            std::move(replaced->retired),
-                                                            selected.owner,
-                                                            destroyed);
+                        const auto capture = append_retired(
+                            receipts,
+                            std::move(replaced->retired),
+                            selected.owner,
+                            destroyed
+                        );
                         if (!capture)
                             throw std::logic_error("Replacement lost its exact source capture.");
                         const auto &source = receipts.capture(*capture);
-                        receipts.append<CreationRecord>(successor,
-                                                        source.id,
-                                                        read.item_definition(replaced->successor),
-                                                        read.location(replaced->successor));
-                        receipts.append<RetirementRecord>(source.id,
-                                                          successor,
-                                                          source.definition,
-                                                          source.location,
-                                                          true);
+                        receipts.append<CreationRecord>(
+                            successor,
+                            source.id,
+                            read.item_definition(replaced->successor),
+                            read.location(replaced->successor)
+                        );
+                        receipts.append<RetirementRecord>(
+                            source.id,
+                            successor,
+                            source.definition,
+                            source.location,
+                            true
+                        );
                         replacement = Replacement{*capture, successor};
                     } else if constexpr (std::is_same_v<Effect, SelectedOrder>)
                         return order(world, receipts, selected, plan);
                     else if constexpr (std::is_same_v<Effect, SelectedMove>)
-                        return movement_.move(world,
-                                              receipts,
-                                              selected,
-                                              plan.frame().reads.population,
-                                              random,
-                                              moves,
-                                              *this);
+                        return movement_.move(
+                            world,
+                            receipts,
+                            selected,
+                            plan.frame().reads.population,
+                            random,
+                            moves,
+                            *this
+                        );
                     else if constexpr (std::is_same_v<Effect, SelectedSpawn>)
-                        return spawn(world,
-                                     receipts,
-                                     selected,
-                                     plan.placement_origin(),
-                                     plan.origin_item(),
-                                     random);
+                        return spawn(
+                            world,
+                            receipts,
+                            selected,
+                            plan.placement_origin(),
+                            plan.origin_item(),
+                            random
+                        );
                     else if constexpr (std::is_same_v<Effect, SelectedSelfDrop>)
-                        return self_drop(world,
-                                         receipts,
-                                         selected,
-                                         plan.placement_origin(),
-                                         random);
+                        return self_drop(
+                            world,
+                            receipts,
+                            selected,
+                            plan.placement_origin(),
+                            random
+                        );
                     else if constexpr (std::is_same_v<Effect, SelectedNavigation>)
                         return navigation(world, receipts, selected);
                     else if constexpr (std::is_same_v<Effect, SelectedReset>) {
                         if (!selected.space || !world.read().find_room(selected.space))
-                            return std::unexpected(missing_space(selected.space,
-                                                                 selected.target_space_uid,
-                                                                 "Reset target Space is missing."));
+                            return std::unexpected(missing_space(
+                                selected.space,
+                                selected.target_space_uid,
+                                "Reset target Space is missing."
+                            ));
                         if (!selected.room.found())
-                            return std::unexpected(missing_space(0,
-                                                                 selected.room.uid,
-                                                                 "Space definition is missing."));
+                            return std::unexpected(
+                                missing_space(0, selected.room.uid, "Space definition is missing.")
+                            );
                         auto reset = world.reset_space(selected.space, selected.room.slot);
-                        static_cast<void>(append_retired(receipts,
-                                                         std::move(reset.retired),
-                                                         0,
-                                                         reset.evacuated_definition));
+                        static_cast<void>(append_retired(
+                            receipts,
+                            std::move(reset.retired),
+                            0,
+                            reset.evacuated_definition
+                        ));
                         receipts.append<ResetRecord>(reset.space, selected.room.uid);
                     } else
                         static_assert(std::is_same_v<Effect, void>);
                     return {};
                 },
-                effect);
+                effect
+            );
             if (!status)
                 return status;
         }

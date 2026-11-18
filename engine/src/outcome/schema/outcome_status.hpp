@@ -45,8 +45,14 @@ namespace serakki {
         ConditionResult condition;
     };
 
-    using OutcomeReason = std::variant<HeldOutcome, OrderOutcome, MoveOutcome, FullOutcome,
-                                       SpaceOutcome, DestinationOutcome, InteractionOutcome>;
+    using OutcomeReason = std::variant<
+        HeldOutcome,
+        OrderOutcome,
+        MoveOutcome,
+        FullOutcome,
+        SpaceOutcome,
+        DestinationOutcome,
+        InteractionOutcome>;
 
     struct OutcomeRefusal {
         OutcomeReason reason;

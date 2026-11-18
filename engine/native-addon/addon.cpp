@@ -57,8 +57,8 @@ namespace {
     }
 
     // Both host and domain errors own an empty message and a numeric data property.
-    napi_status error_value(napi_env env, std::uint32_t code, bool type,
-                            napi_value *error) noexcept {
+    napi_status
+    error_value(napi_env env, std::uint32_t code, bool type, napi_value *error) noexcept {
         napi_value message = nullptr, number = nullptr;
         auto status = napi_create_string_utf8(env, "", 0, &message);
         if (status != napi_ok)
@@ -139,8 +139,10 @@ namespace {
     struct Arguments {
         explicit Arguments(napi_env env, napi_callback_info info) {
             count = values.size();
-            require_status(env,
-                           napi_get_cb_info(env, info, &count, values.data(), &receiver, nullptr));
+            require_status(
+                env,
+                napi_get_cb_info(env, info, &count, values.data(), &receiver, nullptr)
+            );
         }
 
         // A second entry distinguishes exactly one argument from any larger count.
@@ -160,14 +162,18 @@ namespace {
         std::size_t length = 0, offset = 0;
         void *view_data = nullptr;
         napi_value backing = nullptr;
-        require_status(env,
-                       napi_get_typedarray_info(env,
-                                                arguments.values[0],
-                                                &type,
-                                                &length,
-                                                &view_data,
-                                                &backing,
-                                                &offset));
+        require_status(
+            env,
+            napi_get_typedarray_info(
+                env,
+                arguments.values[0],
+                &type,
+                &length,
+                &view_data,
+                &backing,
+                &offset
+            )
+        );
         if (type != napi_uint8_array)
             reject_type(env, FailureWireCode::invalid_native_arguments);
         bool ordinary = false;
@@ -180,8 +186,10 @@ namespace {
             reject_type(env, FailureWireCode::invalid_native_arguments);
         void *backing_data = nullptr;
         std::size_t backing_length = 0;
-        require_status(env,
-                       napi_get_arraybuffer_info(env, backing, &backing_data, &backing_length));
+        require_status(
+            env,
+            napi_get_arraybuffer_info(env, backing, &backing_data, &backing_length)
+        );
         if (offset > backing_length || length > backing_length - offset ||
             (length != 0 && (!view_data || !backing_data)))
             reject_type(env, FailureWireCode::invalid_native_arguments);
@@ -221,7 +229,8 @@ namespace {
             std::memcpy(destination, view.data(), view.size());
         require_status(
             env,
-            napi_create_typedarray(env, napi_uint8_array, view.size(), backing, 0, &result));
+            napi_create_typedarray(env, napi_uint8_array, view.size(), backing, 0, &result)
+        );
         // Completion describes a response that actually acquired independent JS
         // ownership. No returned view borrows later producer capacity or World data.
         output.complete();
@@ -245,7 +254,8 @@ namespace {
             require_status(env, napi_type_tag_object(env, arguments.receiver, &native_tag));
             require_status(
                 env,
-                napi_wrap(env, arguments.receiver, owned.get(), destroy_session, nullptr, nullptr));
+                napi_wrap(env, arguments.receiver, owned.get(), destroy_session, nullptr, nullptr)
+            );
             [[maybe_unused]] auto *const attached = owned.release();
             return arguments.receiver;
         });
@@ -265,7 +275,8 @@ namespace {
                 const auto started = std::chrono::steady_clock::now();
                 engine.execute(request);
                 core_ms = std::chrono::duration<double, std::milli>(
-                              std::chrono::steady_clock::now() - started)
+                              std::chrono::steady_clock::now() - started
+                )
                               .count();
             } else {
                 engine.execute(request);
@@ -397,20 +408,25 @@ namespace {
                  nullptr},
             }};
             napi_value constructor = nullptr;
-            require_status(env,
-                           napi_define_class(env,
-                                             "NativeEngine",
-                                             NAPI_AUTO_LENGTH,
-                                             construct,
-                                             nullptr,
-                                             methods.size(),
-                                             methods.data(),
-                                             &constructor));
+            require_status(
+                env,
+                napi_define_class(
+                    env,
+                    "NativeEngine",
+                    NAPI_AUTO_LENGTH,
+                    construct,
+                    nullptr,
+                    methods.size(),
+                    methods.data(),
+                    &constructor
+                )
+            );
             require_status(env, napi_set_named_property(env, exports, "NativeEngine", constructor));
             napi_value format = nullptr;
             require_status(
                 env,
-                napi_create_string_utf8(env, "serakki-binary-2", NAPI_AUTO_LENGTH, &format));
+                napi_create_string_utf8(env, "serakki-binary-2", NAPI_AUTO_LENGTH, &format)
+            );
             require_status(env, napi_set_named_property(env, exports, "wireFormat", format));
             return exports;
         });

@@ -117,8 +117,8 @@ namespace serakki {
         [[nodiscard]] Directory *create_directory(PageOps operations);
         [[nodiscard]] PageKey ensure_page(Directory &directory, std::size_t page_index);
         [[nodiscard]] Page *prepare_page(PageKey key);
-        [[nodiscard]] const Page *observed_page(const Directory &directory, std::size_t page_index,
-                                                GuardKey guard) const;
+        [[nodiscard]] const Page *
+        observed_page(const Directory &directory, std::size_t page_index, GuardKey guard) const;
         [[nodiscard]] GuardKey open_guard(bool undo);
         void close_guard(GuardKey guard, bool restore) noexcept;
         void release_page(Page *page, const Directory &directory) noexcept;
@@ -264,13 +264,15 @@ namespace serakki {
                 throw std::logic_error("Cannot use a moved-from Column");
         }
 
-        static PageStore::Page *create_page(std::pmr::memory_resource &memory,
-                                            const PageStore::Page *source) {
+        static PageStore::Page *
+        create_page(std::pmr::memory_resource &memory, const PageStore::Page *source) {
             auto *storage = memory.allocate(sizeof(TypedPage), alignof(TypedPage));
             try {
                 if (source)
-                    return std::construct_at(static_cast<TypedPage *>(storage),
-                                             *static_cast<const TypedPage *>(source));
+                    return std::construct_at(
+                        static_cast<TypedPage *>(storage),
+                        *static_cast<const TypedPage *>(source)
+                    );
                 return std::construct_at(static_cast<TypedPage *>(storage));
             } catch (...) {
                 memory.deallocate(storage, sizeof(TypedPage), alignof(TypedPage));
@@ -278,8 +280,8 @@ namespace serakki {
             }
         }
 
-        static void destroy_page(std::pmr::memory_resource &memory,
-                                 PageStore::Page *page) noexcept {
+        static void
+        destroy_page(std::pmr::memory_resource &memory, PageStore::Page *page) noexcept {
             auto *typed = static_cast<TypedPage *>(page);
             std::destroy_at(typed);
             memory.deallocate(typed, sizeof(TypedPage), alignof(TypedPage));

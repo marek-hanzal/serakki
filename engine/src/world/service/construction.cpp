@@ -19,23 +19,34 @@ namespace serakki {
         }
     } // namespace
 
-    ItemHandle World::initial_item(CatalogReference reference, PhysicalSlot room, std::uint64_t x,
-                                   std::uint64_t y) {
+    ItemHandle World::initial_item(
+        CatalogReference reference,
+        PhysicalSlot room,
+        std::uint64_t x,
+        std::uint64_t y
+    ) {
         const auto id = issuer_.issue();
         if (!reference.found())
-            throw Failure(FailureTag::item,
-                          {{FailureField::item_uid, reference.uid}},
-                          "Item definition is missing.");
+            throw Failure(
+                FailureTag::item,
+                {{FailureField::item_uid, reference.uid}},
+                "Item definition is missing."
+            );
         static_cast<void>(catalog_.item_at(reference.slot));
         const auto revision = issuer_.issue();
         if (x > UINT8_MAX || y > UINT8_MAX)
-            throw Failure(FailureCode::runtime,
-                          "Fresh Item position exceeds admitted Board storage.");
+            throw Failure(
+                FailureCode::runtime,
+                "Fresh Item position exceeds admitted Board storage."
+            );
         return append_birth(reference.slot, room, x, y, id, revision);
     }
 
-    void World::write_initial_counter(PhysicalSlot item, CatalogReference counter,
-                                      CounterReceipt value) {
+    void World::write_initial_counter(
+        PhysicalSlot item,
+        CatalogReference counter,
+        CounterReceipt value
+    ) {
         if (counter.found()) {
             write_counter(item, counter.slot, value);
             return;
@@ -124,8 +135,10 @@ namespace serakki {
         for (auto item = room_state_.at(room).item_head; item != no_slot;
              item = board_order_.at(item).next) {
             const auto point = locations_.at(item);
-            grid_.write(static_cast<std::size_t>(room) * 4096 +
-                        static_cast<std::size_t>(point.y) * 64 + point.x) = item + 1;
+            grid_.write(
+                static_cast<std::size_t>(room) * 4096 + static_cast<std::size_t>(point.y) * 64 +
+                point.x
+            ) = item + 1;
             occupied_.write(static_cast<std::size_t>(room) * 64 + point.y) |= UINT64_C(1)
                                                                               << point.x;
         }
@@ -153,10 +166,12 @@ namespace serakki {
                 image.spaces.size() >= physical || room_state_.at(room).order.previous != previous)
                 throw std::logic_error("Canonical Space order lost a physical live row.");
             const auto row = room_ids_.at(room);
-            image.spaces.push_back({row.id,
-                                    row.owner,
-                                    catalog_.space_at(row.creating).uid,
-                                    catalog_.space_at(room_state_.at(room).active).uid});
+            image.spaces.push_back(
+                {row.id,
+                 row.owner,
+                 catalog_.space_at(row.creating).uid,
+                 catalog_.space_at(room_state_.at(room).active).uid}
+            );
             previous = room;
         }
         if (image.spaces.size() != physical || physical != header.rooms ||
@@ -176,7 +191,8 @@ namespace serakki {
                  member = counter_members_.at(member).next)
                 if (member >= header.counter_slots || ++members > header.counter_slots)
                     throw std::logic_error(
-                        "Canonical Counter membership contains an invalid cursor.");
+                        "Canonical Counter membership contains an invalid cursor."
+                    );
             if (members != ownership_.at(item).counter_count)
                 throw std::logic_error("Canonical Counter membership disagrees with its count.");
             image.items.push_back(view.capture({item, identities_.at(item).generation}));
@@ -220,7 +236,8 @@ namespace serakki {
             }
             if (image.atmospheres->size() != physical || previous != header.atmosphere_tail)
                 throw std::logic_error(
-                    "Canonical Atmosphere order disagrees with live membership.");
+                    "Canonical Atmosphere order disagrees with live membership."
+                );
         }
         return image;
     }
@@ -273,7 +290,8 @@ namespace serakki {
                 if (!handle)
                     throw std::logic_error("Reset descendant lost its captured before identity.");
                 descendants.push_back(
-                    {order_keys_.at(handle->slot, original), std::move(removed.items[index])});
+                    {order_keys_.at(handle->slot, original), std::move(removed.items[index])}
+                );
             }
             for (const auto &job : removed.aborted_jobs)
                 result.retired.aborted_jobs.push_back(job);

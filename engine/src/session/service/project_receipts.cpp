@@ -76,7 +76,8 @@ namespace serakki {
                         return true;
                     }
                 },
-                receipt);
+                receipt
+            );
             if (keep)
                 published_.push_back(static_cast<std::uint32_t>(i));
         }
@@ -84,7 +85,8 @@ namespace serakki {
             if (final.find_room(original_current))
                 destroyed = 0;
             published_.push_back(receipts_.append<NavigationRecord>(
-                NavigationRecord{original_current, final.current_space(), destroyed}));
+                NavigationRecord{original_current, final.current_space(), destroyed}
+            ));
         }
     }
 } // namespace serakki

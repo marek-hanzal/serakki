@@ -75,7 +75,8 @@ namespace serakki {
                 while (size_ > size) {
                     --size_;
                     std::destroy_at(
-                        std::launder(std::addressof(blocks_[size_ / N]->slots[size_ % N].value)));
+                        std::launder(std::addressof(blocks_[size_ / N]->slots[size_ % N].value))
+                    );
                 }
             }
 

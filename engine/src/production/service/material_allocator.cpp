@@ -116,8 +116,11 @@ namespace serakki {
                 throw Failure(FailureCode::runtime, "Material quantity must be positive.");
     }
 
-    std::uint64_t MaterialAllocator::count_single(const WorldRead &current, ItemHandle owner,
-                                                  const CatalogMaterial &material) const {
+    std::uint64_t MaterialAllocator::count_single(
+        const WorldRead &current,
+        ItemHandle owner,
+        const CatalogMaterial &material
+    ) const {
         const auto origin = current.location(owner);
         const auto room = current.find_room(origin.space);
         if (!room)
@@ -156,9 +159,11 @@ namespace serakki {
                 const int range = std::max(std::abs(x - cx), std::abs(y - cy));
                 if (!within(reach, static_cast<std::uint8_t>(range)))
                     continue;
-                const auto item = current.occupant_at(*room,
-                                                      static_cast<std::uint8_t>(x),
-                                                      static_cast<std::uint8_t>(y));
+                const auto item = current.occupant_at(
+                    *room,
+                    static_cast<std::uint8_t>(x),
+                    static_cast<std::uint8_t>(y)
+                );
                 if (item && eligible(*item) && ++count == material.quantity)
                     return count;
             }
@@ -166,8 +171,11 @@ namespace serakki {
         return count;
     }
 
-    std::optional<std::size_t> MaterialAllocator::match(const WorldRead &current, ItemHandle owner,
-                                                        const CatalogRecipe &recipe) {
+    std::optional<std::size_t> MaterialAllocator::match(
+        const WorldRead &current,
+        ItemHandle owner,
+        const CatalogRecipe &recipe
+    ) {
         stock_.clear();
         candidates_.clear();
         requests_.assign(recipe.materials.size(), {});
@@ -187,12 +195,14 @@ namespace serakki {
             if (id == owner_id || current.hold(item))
                 continue;
             const auto location = current.location(item);
-            stock_.push_back({item,
-                              id,
-                              current.item_definition_slot(item),
-                              static_cast<std::uint8_t>(location.x),
-                              static_cast<std::uint8_t>(location.y),
-                              distance(origin, location)});
+            stock_.push_back(
+                {item,
+                 id,
+                 current.item_definition_slot(item),
+                 static_cast<std::uint8_t>(location.x),
+                 static_cast<std::uint8_t>(location.y),
+                 distance(origin, location)}
+            );
         }
         std::ranges::sort(stock_, [](const Source &left, const Source &right) {
             return std::tie(left.distance, left.y, left.x, left.id) <
@@ -227,9 +237,11 @@ namespace serakki {
         return {};
     }
 
-    std::optional<std::size_t> MaterialAllocator::resolve_admitted(const WorldRead &current,
-                                                                   ItemHandle owner,
-                                                                   const CatalogRecipe &recipe) {
+    std::optional<std::size_t> MaterialAllocator::resolve_admitted(
+        const WorldRead &current,
+        ItemHandle owner,
+        const CatalogRecipe &recipe
+    ) {
         claims_.clear();
         if (const auto shortage = match(current, owner, recipe))
             return shortage;
@@ -245,8 +257,11 @@ namespace serakki {
         return {};
     }
 
-    bool MaterialAllocator::ready(const WorldRead &current, ItemHandle owner,
-                                  const CatalogRecipe &recipe) {
+    bool MaterialAllocator::ready(
+        const WorldRead &current,
+        ItemHandle owner,
+        const CatalogRecipe &recipe
+    ) {
         admit(recipe);
         if (recipe.materials.empty())
             return true;
@@ -257,9 +272,11 @@ namespace serakki {
         return !match(current, owner, recipe);
     }
 
-    std::vector<MaterialAllocator::Availability>
-    MaterialAllocator::inspect(const WorldRead &current, ItemHandle owner,
-                               const CatalogRecipe &recipe) {
+    std::vector<MaterialAllocator::Availability> MaterialAllocator::inspect(
+        const WorldRead &current,
+        ItemHandle owner,
+        const CatalogRecipe &recipe
+    ) {
         admit(recipe);
         if (recipe.materials.size() == 1) {
             const auto &material = recipe.materials.front();
@@ -272,7 +289,8 @@ namespace serakki {
         for (const auto &request : requests_) {
             const auto available = static_cast<std::uint64_t>(request.assigned);
             result.push_back(
-                {available, request.quantity - available, available == request.quantity});
+                {available, request.quantity - available, available == request.quantity}
+            );
         }
         return result;
     }

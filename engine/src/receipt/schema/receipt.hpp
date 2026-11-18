@@ -79,8 +79,18 @@ namespace serakki {
         bool visible = true;
     };
 
-    using Receipt =
-        std::variant<std::monostate, PlacementRecord, CreationRecord, RemovalRecord, CounterRecord,
-                     MovementRecord, SwapRecord, InteractionRecord, ConsumptionRecord, WorkRecord,
-                     ResetRecord, NavigationRecord, RetirementRecord>;
+    using Receipt = std::variant<
+        std::monostate,
+        PlacementRecord,
+        CreationRecord,
+        RemovalRecord,
+        CounterRecord,
+        MovementRecord,
+        SwapRecord,
+        InteractionRecord,
+        ConsumptionRecord,
+        WorkRecord,
+        ResetRecord,
+        NavigationRecord,
+        RetirementRecord>;
 } // namespace serakki

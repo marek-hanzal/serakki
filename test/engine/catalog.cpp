@@ -34,7 +34,9 @@ namespace {
                           {{"type", "sequence"},
                            {"outcome",
                             Fixture::array(
-                                {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+                                {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}}
+                            )}}}}}
+                   )}}},
                 {"interval",
                  Fixture::array(
                      {{{"uid", 52},
@@ -46,13 +48,15 @@ namespace {
                       {{"uid", 51},
                        {"intervalMs", 500},
                        {"type", "roll"},
-                       {"roll", Fixture::array({{{"chance", 0}, {"outcome", nullptr}}})}}})},
+                       {"roll", Fixture::array({{{"chance", 0}, {"outcome", nullptr}}})}}}
+                 )},
                 {"interactions",
                  Fixture::array(
                      {{{"uid", 60},
                        {"on", "apply"},
                        {"selector", {{"type", "any"}}},
-                       {"dragged", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})},
+                       {"dragged", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}}
+                 )},
                 {"conditions",
                  Fixture::array(
                      {{{"uid", 30},
@@ -62,24 +66,30 @@ namespace {
                          {"operator", "and"},
                          {"not", true},
                          {"children",
-                          Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
-                                          {{"type", "range"},
-                                           {"query",
-                                            {{"selector", {{"type", "group"}, {"groupUid", 20}}},
-                                             {"distance", "spaces"}}},
-                                           {"min", 1},
-                                           {"hasHint", true}}})}}}}})}}}}},
+                          Fixture::array(
+                              {{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
+                               {{"type", "range"},
+                                {"query",
+                                 {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                  {"distance", "spaces"}}},
+                                {"min", 1},
+                                {"hasHint", true}}}
+                          )}}}}}
+                 )}}}}},
             {"spaces",
-             Fixture::array({{{"uid", 2},
-                              {"width", 2},
-                              {"height", 2},
-                              {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
-                              {"board", Fixture::array({{{"x", 0}, {"y", 0}, {"itemUid", 1}}})},
-                              {"atmosphereUid", 70}}})},
+             Fixture::array(
+                 {{{"uid", 2},
+                   {"width", 2},
+                   {"height", 2},
+                   {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                   {"board", Fixture::array({{{"x", 0}, {"y", 0}, {"itemUid", 1}}})},
+                   {"atmosphereUid", 70}}}
+             )},
             {"atmospheres",
              Fixture::array(
                  {{{"uid", 70},
-                   {"lighting", {{"phases", Fixture::array({{{"uid", 71}, {"time", 0}}})}}}}})},
+                   {"lighting", {{"phases", Fixture::array({{{"uid", 71}, {"time", 0}}})}}}}}
+             )},
             {"counters", Fixture::array({{{"uid", 10}}})},
             {"groups", Fixture::array({{{"uid", 20}}})},
             {"music", {{"playlists", {{"80", Fixture::object()}}}, {"defaultPlaylistUid", 80}}},
@@ -96,27 +106,36 @@ void run_catalog_tests() {
     source["items"]["1"]["groups"].push_back(20);
     source["items"]["1"]["groups"].push_back(999);
     source["items"]["1"]["counters"].push_back(
-        {{"uid", 10}, {"initial", 3}, {"min", 0}, {"max", 5}});
+        {{"uid", 10}, {"initial", 3}, {"min", 0}, {"max", 5}}
+    );
     constexpr auto largest_uid = std::numeric_limits<std::uint32_t>::max();
     source["items"]["4294967295"] = {{"uid", largest_uid}, {"ui", "detail"}, {"trigger", "open"}};
     Catalog catalog{FixtureInput(source)};
     const auto &item = *catalog.item(1);
     const auto *sparse = catalog.item(largest_uid);
-    require(sparse && sparse->uid == largest_uid && sparse->slot != item.slot &&
-                catalog.item_at(catalog.item_slot(largest_uid)).uid == largest_uid &&
-                catalog.item_at(catalog.item_slot(1)).uid == 1,
-            "A maximum-u32 authored UID must resolve exactly beside an ordinary Item UID");
-    require(item.counters[0].counter.slot == 0 && item.groups[0].slot == 0 &&
-                item.counters[0].receipt.bounds.present == 3,
-            "Authored sparse identities must resolve to the exact canonical counter/group lanes");
-    require(item.groups.size() == 3 && !item.groups.back().found() &&
-                item.indexed_groups.size() == 1 && item.indexed_groups[0] == 0 &&
-                item.counters.size() == 1 && item.counters[0].receipt.value.number() == 3,
-            "Compiled membership must deduplicate known groups and last-value Counter defaults "
-            "while retaining authored group references");
+    require(
+        sparse && sparse->uid == largest_uid && sparse->slot != item.slot &&
+            catalog.item_at(catalog.item_slot(largest_uid)).uid == largest_uid &&
+            catalog.item_at(catalog.item_slot(1)).uid == 1,
+        "A maximum-u32 authored UID must resolve exactly beside an ordinary Item UID"
+    );
+    require(
+        item.counters[0].counter.slot == 0 && item.groups[0].slot == 0 &&
+            item.counters[0].receipt.bounds.present == 3,
+        "Authored sparse identities must resolve to the exact canonical counter/group lanes"
+    );
+    require(
+        item.groups.size() == 3 && !item.groups.back().found() && item.indexed_groups.size() == 1 &&
+            item.indexed_groups[0] == 0 && item.counters.size() == 1 &&
+            item.counters[0].receipt.value.number() == 3,
+        "Compiled membership must deduplicate known groups and last-value Counter defaults "
+        "while retaining authored group references"
+    );
     const auto &recipe = catalog.recipe_at(item.recipes[0]);
-    require(recipe.available.slot == item.conditions[0] && recipe.owner == item.slot,
-            "An Outcome compiled before Conditions must link its forward gate in the same owner");
+    require(
+        recipe.available.slot == item.conditions[0] && recipe.owner == item.slot,
+        "An Outcome compiled before Conditions must link its forward gate in the same owner"
+    );
     const auto &program = catalog.condition_at(item.conditions[0]);
     const auto code = catalog.code(program.code);
     const auto probes = catalog.probes(program.probes);
@@ -126,13 +145,15 @@ void run_catalog_tests() {
             code[0].last_hint == program.code.begin + 2 && probes.size() == 2 &&
             probes[0].kind == ProbeKind::counter && probes[1].kind == ProbeKind::origin &&
             catalog.prerequisites(program.prerequisites).size() == 1,
-        "Negation lowering must retain independent authored admission and numeric prerequisites");
+        "Negation lowering must retain independent authored admission and numeric prerequisites"
+    );
     require(
         item.intervals && (*item.intervals)[0].receipt_slot == 1 &&
             (*item.intervals)[1].receipt_slot == 0 &&
             *catalog.interval_at_receipt(item.slot, 0).uid == 51 &&
             *catalog.interval_at_receipt(item.slot, 1).uid == 52,
-        "Timer receipt addresses must preserve UID sorting without reordering authored execution");
+        "Timer receipt addresses must preserve UID sorting without reordering authored execution"
+    );
     const auto &missed = catalog.outcome((*item.intervals)[1].outcome);
     const auto &chance_choice = catalog.choices(*missed.choices)[0];
     const auto &chance = catalog.chances(*chance_choice.entries)[0];
@@ -140,7 +161,8 @@ void run_catalog_tests() {
         chance.chance && *chance.chance == 0 && !chance.effects &&
             catalog.space(2)->contains({0, 0}) && !catalog.space(2)->contains({1, 1}) &&
             catalog.space(2)->board->at(0).item.slot == item.slot,
-        "An unselected roll body must remain deferred while initial Board addresses are concrete");
+        "An unselected roll body must remain deferred while initial Board addresses are concrete"
+    );
 
     source["items"]["1"]["interval"][0]["intervalMs"] = "later";
     source["items"]["1"]["ui"] = "later";
@@ -149,14 +171,17 @@ void run_catalog_tests() {
     require(
         !deferred.item(1)->intervals->at(0).period_ms && !deferred.item(1)->ui &&
             !deferred.startup().time,
-        "Timer headers, Item presentation and startup Clock must retain their exact read boundary");
+        "Timer headers, Item presentation and startup Clock must retain their exact read boundary"
+    );
 
     source = authored();
-    source["items"]["1"]["conditions"][0]["root"] = Fixture{
-        {"type", "pattern"},
-        {"cells",
-         Fixture::array({{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 999}}}},
-                         {{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}}})}};
+    source["items"]["1"]["conditions"][0]["root"] =
+        Fixture{{"type", "pattern"},
+                {"cells",
+                 Fixture::array(
+                     {{{"dx", 0}, {"dy", 0}, {"expect", {{"type", "item"}, {"itemUid", 999}}}},
+                      {{"dx", 0}, {"dy", 0}, {"expect", {{"type", "any"}}}}}
+                 )}};
     Catalog missing{FixtureInput(source)};
     const auto &missing_program = *missing.condition(missing.item_slot(1), 30);
     const auto missing_probes = missing.probes(missing_program.probes);
@@ -164,7 +189,8 @@ void run_catalog_tests() {
         missing_probes.size() == 1 && missing_probes[0].kind == ProbeKind::fault &&
             missing.fault(missing_probes[0].operand).reason == FaultReason::missing_item &&
             missing.fault(missing_probes[0].operand).reference == 999,
-        "A later overwrite of a Pattern cell must not hide its earlier selector admission failure");
+        "A later overwrite of a Pattern cell must not hide its earlier selector admission failure"
+    );
 
     source = authored();
     source["items"]["1"]["interval"][0] = Fixture{
@@ -179,8 +205,10 @@ void run_catalog_tests() {
     } catch (const CatalogAdmissionError &error) {
         rejected = error.invalid_message;
     }
-    require(rejected,
-            "Invalid weighted alternatives remain eager even inside a deferred interval owner");
+    require(
+        rejected,
+        "Invalid weighted alternatives remain eager even inside a deferred interval owner"
+    );
 
     source = authored();
     source["items"]["1"]["interval"][0] =
@@ -190,7 +218,8 @@ void run_catalog_tests() {
                 {"sets",
                  Fixture::array(
                      {{{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}},
-                      {{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}}})}};
+                      {{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}}}
+                 )}};
     rejected = false;
     try {
         Catalog invalid{FixtureInput(source)};
@@ -207,19 +236,24 @@ void run_catalog_tests() {
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }
-    require(rejected,
-            "An invalid authored UID in Production must escape operand lowering during "
-            "Config admission");
+    require(
+        rejected,
+        "An invalid authored UID in Production must escape operand lowering during "
+        "Config admission"
+    );
     source = authored();
     source["items"]["1"]["interval"][0]["outcome"][0]["counterUid"] = 0;
     Catalog invalid_interval{FixtureInput(source)};
-    require(!invalid_interval.item(1)->intervals,
-            "The same malformed Outcome UID in an Interval belongs to its enclosing deferred array "
-            "boundary");
+    require(
+        !invalid_interval.item(1)->intervals,
+        "The same malformed Outcome UID in an Interval belongs to its enclosing deferred array "
+        "boundary"
+    );
 
     source = authored();
     source["items"]["1"]["counters"].push_back(
-        {{"uid", 10}, {"initial", 3}, {"min", 0}, {"max", 5}});
+        {{"uid", 10}, {"initial", 3}, {"min", 0}, {"max", 5}}
+    );
     source["items"]["1"]["counters"][0].erase("min");
     source["items"]["1"]["counters"][0].erase("max");
     rejected = false;
@@ -228,7 +262,9 @@ void run_catalog_tests() {
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }
-    require(rejected,
-            "An invalid earlier Counter row must fail before a later duplicate can "
-            "replace its default value");
+    require(
+        rejected,
+        "An invalid earlier Counter row must fail before a later duplicate can "
+        "replace its default value"
+    );
 }
