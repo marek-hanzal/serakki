@@ -19,8 +19,12 @@ mise run install
 
 Imported Game source uses Game's own npm dependencies. Prepare them once with
 `mise exec -- npm --prefix ../@game ci` when setting up a fresh checkout. Web's lockfile,
-dependency patches, Biome/Grit, Dependency Cruiser and TypeScript configuration
+Biome/Grit, Dependency Cruiser and TypeScript configuration
 stay in this module.
+
+Web uses unpatched TanStack packages. Prerendered timestamps may change between
+builds. The pinned upstream Router can leave rejected navigation promises pending;
+this known limitation is accepted for the browser Studio demo.
 
 Web owns its `vendor/jsquash-webp/` archive and test setup/fixtures under `test/`.
 Its `~test` alias resolves locally. Engine-backed tests use the Web's WASM build;
