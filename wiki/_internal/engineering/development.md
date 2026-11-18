@@ -88,11 +88,12 @@ arm64 or Windows x64. Electron runs live Worlds in its utility process. The CLI
 and validation use the same binding in the executing Node process. Each session
 owns an independent World and exchanges SKB2 with the binding.
 
-Web is the sole consumer of the WASM engine. Its build validates the demo project
-with the reactor in Node. In a browser, each playable demo runs it in a dedicated
-Worker. `mise -C @wasm run build` compiles the reactor on macOS arm64 using the
-pinned WASI SDK. Web's `build` and `test` tasks build that dependency before use;
-the latter includes the standalone memory-growth check. Both Web readers consume
+Web is the sole consumer of the WASM engine. Its build delegates demo project
+compilation and validation to the CLI's native engine. In a browser, each playable
+demo runs the reactor in a dedicated Worker. `mise -C @wasm run build` compiles it
+on macOS arm64 using the pinned WASI SDK. Web's `build` and `test` tasks build
+that dependency before use; the latter includes the standalone memory-growth
+check. Both Web WASM readers consume
 the image from `@wasm/.out/release/wasm/wasm32/release/serakki-engine.wasm`.
 Native desktop validation needs only the Node-API addon.
 
@@ -919,6 +920,6 @@ release packaging requires signing and notarization. Steam delivery uses the art
 
 ## Landing inputs and demos
 
-`project/serakki-web` is the website's portable authored project. Web builds validate and compile it and emit `@web/.out/site` metadata and prepared public inputs. `mise -C @web run build` invokes this preparation before building the site; `mise -C @web run preview` serves the prepared output without repeating any content preparation.
+`project/serakki-web` is the website's portable authored project. `mise -C @web run pack` builds the CLI and uses its native engine to compile and validate the project into `project/serakki-web/build/`. Web reads that exact pack for page metadata; Nitro publishes its unchanged manifest and flat resources under `/__packs/site/<pack SHA-256>/`. Remaining media, wiki and legal preparation emits `@web/.out/site` inputs. `mise -C @web run build` runs these prerequisites before building the site; `mise -C @web run preview` serves the prepared output without repeating content preparation. Restart `dev` after authored pack changes.
 
-The public build prerenders landing, legal, wiki and demo entry documents. The Electron build emits its own local SPA shell. Board, production and memory-router Studio frames are routes in the Web build with independent physical document lifetimes. `@web/src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats ; it never changes authored sources or the game resource contract. `@web/static/` holds static site inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `@game/assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; public site preparation never stages these native assets. [Brand artwork ownership](../../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.
+The public build prerenders landing, legal, wiki and demo entry documents. The Electron build emits its own local SPA shell. Board, production and memory-router Studio frames are routes in the Web build with independent physical document lifetimes. `@web/src/site-home/README.md` owns exact slot/Image bindings. Nitro copies admitted opaque pack bodies; remaining website media preparation creates the favicon and social formats without changing authored sources or the game resource contract. `@web/static/` holds static site inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `@game/assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; public site preparation never stages these native assets. [Brand artwork ownership](../../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.

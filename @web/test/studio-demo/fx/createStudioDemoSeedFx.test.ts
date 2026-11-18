@@ -84,7 +84,7 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 			({ identity }) => identity.resourceUid === StudioTestUids.waterArtwork,
 		)?.source,
 	).toEqual({
-		url: `https://example.test/demo/assets/${"c".repeat(64)}.avif`,
+		url: `https://example.test/demo/${StudioTestUids.waterArtwork}.avif`,
 	});
 	expect(snapshot.sources.map((resource) => resource.pack)).toEqual([
 		snapshot.sources[0]?.source,

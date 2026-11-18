@@ -1,7 +1,8 @@
 # Serakki WebAssembly reactor
 
 [`src/wasm.cpp`](src/wasm.cpp) exposes the [C++ core](../@engine/README.md)
-through the SKB2 C ABI for the public website, its demo pack and Web tests.
+through the SKB2 C ABI for the public website's browser demos and Web tests.
+The website's authored pack is compiled and validated by the native CLI.
 
 Build on macOS arm64 with Xcode Command Line Tools and mise. Keep `@wasm/` next
 to `@engine/`; no npm installation or other repository module is required.
@@ -21,7 +22,7 @@ also stays in `.out/`. Xmake handles dependencies and incremental compilation.
 
 Boost is prepared by its standard host B2 package and consumed only as headers;
 native archives and libraries do not enter the WASM link. The result needs no
-generated JavaScript runtime or Embind. Website staging is restored separately.
+generated JavaScript runtime or Embind. Web's Vite build consumes the reactor.
 
 The wasm32 reactor uses C++23, `-ffp-contract=off` and standard WebAssembly
 exception handling at compilation and linking. Its pinned libc++/libunwind use

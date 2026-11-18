@@ -7,8 +7,9 @@ runs the standalone WASM engine.
 ## Setup
 
 Run inside `@web/` on macOS arm64 with mise and Xcode Command Line Tools. Node
-and npm plus the standalone srvx CLI are pinned here. Prepare xmake and WASI SDK
-through the [WASM module setup](../@wasm/README.md).
+and npm plus the standalone srvx CLI are pinned here. Prepare the
+[CLI module](../@cli/README.md) for native pack compilation and the
+[WASM module](../@wasm/README.md) for browser demos.
 
 ```bash
 mise trust
@@ -21,7 +22,7 @@ Imported Game source uses Game's own npm dependencies. Prepare them once with
 dependency patches, Biome/Grit, Dependency Cruiser and TypeScript configuration
 stay in this module.
 
-Canonical inputs remain in their owners: `@game/`, `@wasm/` and `@engine/`, public
+Canonical inputs remain in their owners: `@cli/`, `@game/`, `@napi/`, `@wasm/` and `@engine/`, public
 Markdown under `wiki/`, the authored `project/serakki-web` demo and the repository
 legal/changelog documents. Repository `tools/` and a root npm project are not
 required.
@@ -33,17 +34,25 @@ mise run build
 mise run preview
 ```
 
-`build` depends on WASM compilation and the existing demo/publication preparation,
-then runs `vite build --app`. `dev` performs the same preparation before starting
-Vite with HMR. `preview` serves the prepared static site with srvx at
-http://127.0.0.1:4173. After changing authored demo inputs, rerun preparation.
+`build` builds the CLI, compiles and validates `project/serakki-web` through its
+native engine, prepares the remaining page inputs, and builds WASM for the browser
+demos before running `vite build --app`. `dev` performs the same preparation
+before starting Vite with HMR. `preview` serves the prepared static site with srvx
+at http://127.0.0.1:4173. Restart `dev` after changing authored demo inputs.
+
+`pack` runs the CLI build and `game build --project ../project/serakki-web`.
+Nitro mounts that project's exact `build/` directory under
+`/__packs/site/<pack SHA-256>/` in development and copies it into the static build.
+The manifest and flat resource filenames stay unchanged. A changed pack gives
+all its resources a new URL namespace.
 
 Use `mise run test` for Web tests or `mise run check` for tests, TypeScript,
 Biome/Grit and the complete Web dependency graph. The individual checks remain
 available as `typecheck`, `lint` and `deps`. From the repository root, use
 `mise -C @web run <task>`.
 
-Generated public/demo inputs live in `.out/site/`, production output in
+Remaining generated page metadata and public inputs live in `.out/site/`; the
+compiled pack stays in `project/serakki-web/build/`. Production output lives in
 `.out/build/`, development output in `.out/dev/` and tool caches in `.out/cache/`.
 TanStack Start generates its native `src/routeTree.gen.ts`; the router imports
 that output directly. Route generation belongs to the Start plugin.

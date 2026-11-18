@@ -14,8 +14,8 @@ and resources and retains bounded host state.
 | Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
 | WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](../../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) |
-| Web browser and build-time image loading | [loadWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadWasmGameEngineFx.ts), [loadNodeWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadNodeWasmGameEngineFx.ts) |
-| Mandatory lazy image capability for cold validation | [EngineImage](service/EngineImage.ts), [desktop layer](layer/createNativeEngineImageLayer.ts), [Web build layer](../../../@web/src/engine-worker/layer/NodeWasmEngineLayer.ts) |
+| Web browser and standalone WASM test image loading | [loadWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadWasmGameEngineFx.ts), [loadNodeWasmGameEngineFx](../../../@web/src/engine-worker/fx/loadNodeWasmGameEngineFx.ts) |
+| Mandatory lazy image capability for Game and CLI cold validation | [EngineImage](service/EngineImage.ts), [native layer](layer/createNativeEngineImageLayer.ts) |
 | Shared pacing, save settlement and first-failure lifecycle | [createEngineWorkerExecutionFx](fx/createEngineWorkerExecutionFx.ts) |
 | Cheap scalar facts and semantic view values | [EngineWorkerContextSchema](schema/EngineWorkerContextSchema.ts), [EngineWorkerViewSchema](schema/EngineWorkerViewSchema.ts) |
 | Static label binding | [bindEngineWorkerViewFn](fn/bindEngineWorkerViewFn.ts), [readEngineConditionHintFn](fn/readEngineConditionHintFn.ts), [readEngineWorkerQueryFn](fn/readEngineWorkerQueryFn.ts) |
@@ -64,7 +64,7 @@ checkpoint after quiescence. Their `semanticTransitions` scalar counts successfu
 commit-producing command-history rows, excluding idle steps and error-only rows.
 
 [C++ tests](../../../@engine/test) own gameplay, admission and SKB2 invariants.
-[`engine-desktop-check`](../../../Argcfile.sh) runs the actual Node addon through
+Native host scenarios exercise the actual Node addon through
 [byte ownership and admission](../../test/engine-worker/fx/loadNativeGameEngineFx.test.ts)
 and the [Worker lifecycle](../../test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts).
 The [WASM host test](../../../@web/test/engine-worker/fx/createWasmGameEngineFx.test.ts)

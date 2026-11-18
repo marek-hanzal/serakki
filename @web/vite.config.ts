@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -14,6 +15,8 @@ import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 
 const buildOutput = "./.out/build";
 const publicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
+const packRoot = new URL("../project/serakki-web/build/", import.meta.url);
+const packHash = createHash("sha256").update(readFileSync(new URL("pack.json", packRoot))).digest("hex");
 export default defineConfig(({ command }) => {
 	const output = fileURLToPath(
 		new URL(command === "serve" ? "./.out/dev" : buildOutput, import.meta.url),
@@ -128,6 +131,10 @@ export default defineConfig(({ command }) => {
 				publicAssets: [
 					{
 						dir: publicRoot,
+					},
+					{
+						dir: fileURLToPath(packRoot),
+						baseURL: `/__packs/site/${packHash}`,
 					},
 				],
 				inlineDynamicImports: true,

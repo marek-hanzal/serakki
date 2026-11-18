@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Console, Effect, Pull, Stream } from "effect";
 import * as ChildProcess from "effect/process/ChildProcess";
-import { prepareWebsiteFx } from "~web/site-build/fx/prepareWebsiteFx";
 import { WebDeploymentError } from "../error/WebDeploymentError";
 import type { WebBuildInputSchema } from "../schema/WebBuildInputSchema";
 import { prepareWebDeploymentFx } from "./prepareWebDeploymentFx";
@@ -52,7 +51,7 @@ const compileFx = (command: string, arguments_: readonly string[], logFile: stri
 		}),
 	);
 
-/** One disposable compiler process prepares the public site; HCL owns placement and publication. */
+/** The module task graph builds the public site; HCL owns placement and publication. */
 export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function* (
 	props: WebBuildInputSchema.Type,
 ) {
@@ -74,26 +73,7 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 			force: true,
 		}),
 	).pipe(Effect.uninterruptible);
-	yield* compileFx(
-		"mise",
-		[
-			"-C",
-			fileURLToPath(new URL("../../../../@wasm", import.meta.url)),
-			"run",
-			"build",
-		],
-		logFile,
-	);
-	yield* prepareWebsiteFx({});
-	yield* compileFx(
-		"node",
-		[
-			"node_modules/vite/bin/vite.js",
-			"build",
-			"--app",
-		],
-		logFile,
-	);
+	yield* compileFx("mise", ["run", "build"], logFile);
 	return yield* prepareWebDeploymentFx({
 		environment: props.environment,
 		sourceDirectory: resolve(root, ".."),

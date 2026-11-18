@@ -11,19 +11,28 @@ run = "npm ci"
 dir = "{{ config_root }}"
 run = "mise -C ../@wasm run build"
 
+[tasks.cli]
+dir = "{{ config_root }}"
+run = "mise -C ../@cli run build"
+
+[tasks.pack]
+dir = "{{ config_root }}"
+depends = ["cli"]
+run = "mise -C ../@cli run run -- game build --project ../project/serakki-web"
+
 [tasks.prepare]
 dir = "{{ config_root }}"
-depends = ["wasm"]
+depends = ["pack"]
 run = "./node_modules/.bin/tsx src/site-build/main.ts"
 
 [tasks.build]
 dir = "{{ config_root }}"
-depends = ["prepare"]
+depends = ["wasm", "prepare"]
 run = "./node_modules/.bin/vite build --app"
 
 [tasks.dev]
 dir = "{{ config_root }}"
-depends = ["prepare"]
+depends = ["wasm", "prepare"]
 run = "./node_modules/.bin/vite"
 
 [tasks.preview]

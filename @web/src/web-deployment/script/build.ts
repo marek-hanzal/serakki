@@ -1,8 +1,8 @@
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFileSync } from "node:fs";
-import { Cause, Console, Effect, Layer, Logger } from "effect";
-import { NodeWasmEngineLayer } from "~web/engine-worker/layer/NodeWasmEngineLayer";
+import { fileURLToPath } from "node:url";
+import { Cause, Console, Effect, Logger } from "effect";
 import { buildWebApplicationFx } from "../fx/buildWebApplicationFx";
 import { WebBuildInputSchema } from "../schema/WebBuildInputSchema";
 
@@ -31,13 +31,15 @@ Effect.gen(function* () {
 	for (const name of Object.keys(process.env)) delete process.env[name];
 	Object.assign(process.env, toolchain, {
 		SERAKKI_APP_ORIGIN: props.origin,
+		// Module configs own compilation; root dotenv must not reload publication credentials.
+		MISE_IGNORED_CONFIG_PATHS: fileURLToPath(new URL("../../../../mise.toml", import.meta.url)),
 	});
 	const result = yield* buildWebApplicationFx(props);
 	yield* Console.log(JSON.stringify(result));
 }).pipe(
 	Effect.tapCause((cause) => Console.error(Cause.pretty(cause))),
 	Effect.provideService(Logger.LogToStderr, true),
-	Effect.provide(NodeWasmEngineLayer.pipe(Layer.provideMerge(NodeServices.layer))),
+	Effect.provide(NodeServices.layer),
 	NodeRuntime.runMain({
 		disableErrorReporting: true,
 	}),
