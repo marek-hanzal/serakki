@@ -75,7 +75,7 @@ if (mode === "commands") {
   const sysroot = resolve(preparedRoot,"sdk/share/wasi-sysroot");
   await Promise.all([compiler, sysroot, include.at(-1)].map(path => access(path)));
   const commands = [];
-  for (const source of ["engine/src", "engine/wasm"]) {
+  for (const source of ["engine/src", "engine/bridge/wasm"]) {
     for (const entry of await readdir(source, {recursive:true,withFileTypes:true})) {
       if (!entry.isFile() || !entry.name.endsWith(".cpp")) continue;
       const file = resolve(entry.parentPath,entry.name);
@@ -126,11 +126,11 @@ if (host === "win32_x64" && mode === "build") {
     assert.equal(receipt.buildInputSha256,digest,"Imported WASM receipt has different inputs");
     assert.equal(receipt.schema,1); assert.equal(receipt.platform,"wasm32");
     assert.equal(receipt.abi,1); assert.equal(receipt.wireFormat,"serakki-binary-2");
-    const sourceMember=path=>/^(?:engine\/src|engine\/wasm)\//.test(path) ||
+    const sourceMember=path=>/^engine\/(?:src|bridge\/wasm)\//.test(path) ||
       path==="Argcfile.sh" || path==="engine/build-wasm.sh" || path==="engine/dependencies.json";
     const verifySource=async()=>{
       const current=[];
-      for(const directory of ["engine/src","engine/wasm"])
+      for(const directory of ["engine/src","engine/bridge/wasm"])
         current.push(...await collect(resolve(directory),root));
       for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
         current.push({path,sha256:await hash(path)});
@@ -215,7 +215,7 @@ if (mode === "setup") {
       const current=await collect(preparedRoot);
       assert.deepEqual(current.filter(file=>file.path!=="prepared.json"),prepared.files,"Prepared WASM dependency bytes changed; run argc engine-wasm-setup");
       const files=[];
-      for(const directory of ["engine/src","engine/wasm"])
+      for(const directory of ["engine/src","engine/bridge/wasm"])
         for(const file of await collect(resolve(directory),root)) files.push(file);
       for(const path of ["Argcfile.sh","engine/build-wasm.sh","engine/dependencies.json"])
         files.push({path,sha256:await hash(path)});
@@ -242,7 +242,7 @@ if (mode === "setup") {
         await rename(resolve(stage,name),resolve(output,name));
       console.log(`Verified unchanged source-bound WASM ${previous.sha256}`);
     } else {
-    const sources=before.files.filter(file=>/^(?:engine\/src|engine\/wasm)\/.*\.cpp$/.test(file.path)).map(file=>file.path);
+    const sources=before.files.filter(file=>/^engine\/(?:src|bridge\/wasm)\/.*\.cpp$/.test(file.path)).map(file=>file.path);
     const objects=[], dependencyFiles=[];
     for(const source of sources) {
       const object=resolve(stage,source.replaceAll("/",".")+".o"), dependency=object+".d";

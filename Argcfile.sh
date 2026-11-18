@@ -342,8 +342,8 @@ const manifestBytes = await readFile(manifestPath);
 const receiptBytes = await readFile(receiptPath);
 const manifest = JSON.parse(manifestBytes), receipt = JSON.parse(receiptBytes);
 assert.equal(receipt.buildInputSha256, manifest.sha256, "Native image and source manifest differ");
-const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|native-addon\/|dependencies\.json$|build-(?:macos|windows)\.sh$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
-assert(sourceFiles.some(file => file.path === "engine/native-addon/addon.cpp"), "C++ source manifest is incomplete");
+const sourceFiles = manifest.files.filter(file => /^(?:engine\/(?:src\/|bridge\/node\/|dependencies\.json$|build-(?:macos|windows)\.sh$)|Argcfile\.sh$|mise\.toml$)/.test(file.path));
+assert(sourceFiles.some(file => file.path === "engine/bridge/node/addon.cpp"), "C++ source manifest is incomplete");
 const sourceHash = createHash("sha256");
 for (const file of sourceFiles.sort((a, b) => a.path.localeCompare(b.path))) {
   const hash = createHash("sha256").update(await readFile(file.path)).digest("hex");
@@ -878,8 +878,8 @@ JS
 engine-format() {
 	local source
 	local -a directories=(engine/src test/engine)
-	if [[ -d engine/native-addon ]]; then directories+=(engine/native-addon); fi
-	if [[ -d engine/wasm ]]; then directories+=(engine/wasm); fi
+	if [[ -d engine/bridge/node ]]; then directories+=(engine/bridge/node); fi
+	if [[ -d engine/bridge/wasm ]]; then directories+=(engine/bridge/wasm); fi
 	while IFS= read -r source; do
 		run_engine clang-format --style="file:$PWD/engine/.clang-format" -i "$PWD/$source" || return $?
 	done < <(rg --files "${directories[@]}" -g '*.cpp' -g '*.hpp' | sort)
@@ -889,7 +889,7 @@ engine-format() {
 engine-lint() {
 	local source sdk node_root result=0 root="$PWD"
 	local -a directories=(engine/src test/engine)
-	if [[ -d engine/native-addon ]]; then directories+=(engine/native-addon); fi
+	if [[ -d engine/bridge/node ]]; then directories+=(engine/bridge/node); fi
 	sdk=$(xcrun --sdk macosx --show-sdk-path) || return $?
 	node_root=$(mise where node) || return $?
 	run_engine clang-tidy --config-file="$root/engine/.clang-tidy" --verify-config || return $?

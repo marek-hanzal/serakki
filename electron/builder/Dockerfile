@@ -91,7 +91,7 @@ COPY electron/builder/beforeBuild.mjs electron/builder/afterPack.mjs electron/bu
 COPY electron/resources/ electron/resources/
 COPY src/ src/
 COPY engine/src/ engine/src/
-COPY engine/wasm/ engine/wasm/
+COPY engine/bridge/wasm/ engine/bridge/wasm/
 COPY engine/build-*.sh engine/dependencies.json engine/
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/

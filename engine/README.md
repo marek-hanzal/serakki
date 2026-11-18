@@ -20,6 +20,9 @@ The core uses C++23 and the established flat native grammar:
 `src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,
 RAII and closed variants. The implementation owns storage, transactions,
 catalogue, domain execution and the byte boundary independently.
+The two host entrypoints live alongside the core under `bridge/`.
+[`bridge/node/addon.cpp`](bridge/node/addon.cpp) owns the Node-API binding and
+[`bridge/wasm/bridge.cpp`](bridge/wasm/bridge.cpp) owns the WASM C ABI.
 
 `space`, `work` and `atmosphere` own their small typed saved receipts. They
 are consumed by complete `world_admission`, canonical `world` storage and the
@@ -104,7 +107,7 @@ arm64 or Linux x64 and an independent wasm32 Boost header closure under
 never download a compiler or use an unpinned host fallback. The Windows packaging
 container selects Linux x64 and performs setup in its dependency image layer.
 `argc engine-wasm-build` compiles the same
-`src/` implementation and [`wasm/bridge.cpp`](wasm/bridge.cpp) into
+`src/` implementation and [`bridge/wasm/bridge.cpp`](bridge/wasm/bridge.cpp) into
 `.out/engine/wasm/serakki-engine.wasm`, with an artifact receipt and before/after
 input manifests. Repeated calls reuse output only after its original receipt,
 actual module SHA/import/export table and complete current input fingerprint

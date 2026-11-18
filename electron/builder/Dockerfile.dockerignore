@@ -26,8 +26,9 @@
 !engine/dependencies.json
 !engine/src/
 !engine/src/**
-!engine/wasm/
-!engine/wasm/**
+!engine/bridge/
+!engine/bridge/wasm/
+!engine/bridge/wasm/**
 !.out/
 !.out/desktop/
 !.out/desktop/build/

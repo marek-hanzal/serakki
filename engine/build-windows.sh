@@ -147,7 +147,7 @@ const collect = async directory => {
   }
   return files;
 };
-const authored = [...await collect("engine/src"),...await collect("engine/native-addon")];
+const authored = [...await collect("engine/src"),...await collect("engine/bridge/node")];
 const sources = authored.filter(path => path.endsWith(".cpp"));
 if (mode === "commands") {
   await Promise.all([compiler,...include].map(path => access(path)));

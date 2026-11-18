@@ -100,7 +100,7 @@ const fingerprintFn = async () => {
 			0,
 			[
 				"engine/src/",
-				"engine/native-addon/",
+				"engine/bridge/node/",
 				"test/engine/",
 			],
 		],
@@ -108,7 +108,7 @@ const fingerprintFn = async () => {
 			3,
 			[
 				"engine/src/",
-				"engine/wasm/",
+				"engine/bridge/wasm/",
 			],
 		],
 	] as const) {

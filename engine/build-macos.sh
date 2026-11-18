@@ -173,7 +173,7 @@ files.add(pinPath);
 for (const directory of ["engine/src", "test/engine"])
   await collect(resolve(root, directory), path => /\.(?:cpp|hpp|json)$/.test(path));
 try {
-  await collect(resolve(root, "engine/native-addon"), path => /\.(?:cpp|hpp)$/.test(path));
+  await collect(resolve(root, "engine/bridge/node"), path => /\.(?:cpp|hpp)$/.test(path));
 } catch (cause) {
   if (cause?.code !== "ENOENT") throw cause;
 }
@@ -332,7 +332,7 @@ const admitted = new Set(manifest.files.map(file => resolve(root, file.path)));
 assert(admitted.has(resolve(sdk, "SDKSettings.json")), "Selected SDK is missing from guarded inputs");
 const pin = JSON.parse(await readFile("engine/dependencies.json", "utf8")).boost;
 const boost = resolve(root, `.out/engine/dependencies/boost-${pin.version}`);
-const project = ["engine/src", "engine/native-addon", "test/engine"]
+const project = ["engine/src", "engine/bridge/node", "test/engine"]
   .map(directory => resolve(root, directory));
 const within = (path, directory) => path.startsWith(`${directory}/`);
 for (const dependencyFile of dependencyFiles) {
@@ -385,8 +385,8 @@ const directory = process.cwd();
 for (const argument of [compiler, nodeHeaders, ...flags.flatMap((flag, index) => flag === "-isystem" ? [flags[index + 1]] : [])])
   await access(argument);
 const commands = [];
-for (const source of ["engine/src", "test/engine", "engine/native-addon"]) {
-  const compileFlags = source === "engine/native-addon" ? [...flags, "-isystem", nodeHeaders] : flags;
+for (const source of ["engine/src", "test/engine", "engine/bridge/node"]) {
+  const compileFlags = source === "engine/bridge/node" ? [...flags, "-isystem", nodeHeaders] : flags;
   for (const entry of await readdir(source, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith(".cpp")) continue;
     const file = resolve(entry.parentPath, entry.name);
@@ -463,8 +463,8 @@ build_engine_core() (
 
 engine_macos_addon_build() (
 	local root="$PWD" output="$PWD/.out/engine/native" sdk llvm node_root resource linker before after engine_build_lock engine_core_copy_lock=""
-	[[ -f engine/native-addon/addon.cpp ]] || {
-		echo 'The C++ native-addon/addon.cpp source is not ready.' >&2; return 2;
+	[[ -f engine/bridge/node/addon.cpp ]] || {
+		echo 'Missing engine/bridge/node/addon.cpp.' >&2; return 2;
 	}
 	[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] || {
 		echo 'The C++ addon build targets macOS arm64.' >&2; return 2;
@@ -509,7 +509,7 @@ JS
 	local -a flags
 	engine_macos_flags "$sdk" || return $?
 	flags+=(-O3 -DNDEBUG -isystem "$node_root/include/node")
-	run_engine clang++ "${flags[@]}" -MD -MF "$output/.link/addon.d" -c "$root/engine/native-addon/addon.cpp" -o "$output/.link/addon.o" || return $?
+	run_engine clang++ "${flags[@]}" -MD -MF "$output/.link/addon.d" -c "$root/engine/bridge/node/addon.cpp" -o "$output/.link/addon.o" || return $?
 	engine_check_dependencies "$node_root" "$output/.link/build-inputs.before.json" "$sdk" "$output/.link/addon.d" || return $?
 	if [[ "${1:-0}" != 1 ]]; then
 		if [[ "${SERAKKI_ENGINE_LTO:-thin}" == thin ]]; then flags+=(-Wl,-object_path_lto,"$output/.link/lto"); fi
