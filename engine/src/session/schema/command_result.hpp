@@ -27,7 +27,8 @@ namespace serakki {
         DefinitionId definition = 0;
         BoardLocation previous, location;
     };
-    enum class ActivationResult : std::uint8_t { open_detail, accepted, stale };
+    // Stable SKB2 result codes for ui.item.activate.
+    enum class ActivationResult : std::uint8_t { open_detail = 1, accepted = 2, stale = 3 };
     // Live handles borrow only until this synchronous command's byte encoding ends.
     // Terminal results instead name owned command-arena captures.
     using CommandResult = std::variant<

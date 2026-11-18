@@ -96,7 +96,7 @@ describe("Board Item semantic identity", () => {
 								},
 							}),
 						),
-					).toBe("accepted");
+					).toBe(Skb2.ActivationResult.Accepted);
 					const queued = fixture.readCheckpointFn();
 					expect(queued.state.items.find(({ id }) => id === owner.id)?.revision).not.toBe(
 						owner.revision,
@@ -124,7 +124,7 @@ describe("Board Item semantic identity", () => {
 								},
 							}),
 						),
-					).toBe("stale");
+					).toBe(Skb2.ActivationResult.Stale);
 					expect(
 						fixture
 							.readCheckpointFn()
@@ -334,7 +334,7 @@ describe("Board Item semantic identity", () => {
 									},
 								}),
 							),
-						).toBe("stale");
+						).toBe(Skb2.ActivationResult.Stale);
 						expect(
 							fixture.commandFn({
 								op: "ui.cheat.removeItem",

@@ -273,6 +273,29 @@ Náhled jsme měřili v Electronu 45.2.3 při aktivním přetažení Itemu 12. P
 
 Ve čtyřech párech procesů se střídalo pořadí verzí. Každý proces provedl pro každý druh 12 zahřívacích a 48 měřených publikací, celkem 960 měřených ACK na verzi. P50 a P95 jsou mediány příslušných procesních percentilů. Průměr přes všechny vzorky klesl o 12 µs, ve třech ze čtyř párů ale stoupl. Párové rozdíly byly +44, +51, −163 a +19 µs. Soustavné zrychlení náhledu se tedy neprokázalo. Všech 1 920 měřených publikací dostalo svůj ACK do 10 ms. Shodovaly se celé veřejné rámce včetně pořadí a ID i historie stavů aplikovaných do cache. U všech pěti nativních odpovědí se změnily výhradně bajty hodnoty `preview`.
 
+## Číselný výsledek aktivace Itemu na gameplay-30
+
+Dne 18. 11. 2026 jsme na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) porovnali `e826ab763` s číselným `ActivationResult`. Obě verze obnovily tentýž checkpoint s 30 místnostmi, 2 583 Itemy a 30 Joby. V původním katalogu mají všechny definice Itemu `trigger: open`. Proto jsme měřili dvě série. První použila přesný původní vstup pro `open-detail` a `stale`. Ve druhé jsme v obou verzích změnili jediný trigger Itemu UID 106 z `open` na `action`, aby šlo na stejném checkpointu měřit i zahájení produkce. SHA-256 konstrukčního vstupu byl `0af9ce267274fb48d4021d455e07201187a3c6f3b04cab60ad70bc9049328735` pro původní a `261df97233f396d1a385653f954d0c6c9f2b2d8cadeebb10db112bd6e90dcc00` pro upravený katalog.
+
+Aktivace Itemu 2 vrátila `open-detail`. Item 38 vrátil `accepted` a založil jeden Job pro recept 109. Použití původní reference na Item 4 po přesunu z (3, 16) na (2, 0) vrátilo `stale`. Při kontrole obou původů požadavku (`board` a `tool`) se ve všech deseti párech příkazových odpovědí lišila jen zakódovaná hodnota výsledku. Požadavky, události, odpovídající 421B rámce `publication.context` a checkpointy po příkazech byly shodné. `open-detail` a `stale` zachovaly stav světa.
+
+| Veřejný výsledek | Kód | Nativní odpověď před → po (B) | Původní katalog, průměr před → po (µs) | Katalog s jedním triggerem `action`, průměr před → po (µs) |
+| --- | ---: | ---: | ---: | ---: |
+| `open-detail` | 1 | 43 → 36 | 21,28 → 18,70 | 20,93 → 18,03 |
+| `accepted` | 2 | 73 → 69 | — | 22,54 → 19,52 |
+| `stale` | 3 | 37 → 36 | 21,16 → 18,56 | 21,50 → 18,82 |
+
+Každá série měla 12 párů samostatných procesů se střídavým pořadím verzí. Proces provedl pro každý dosažitelný výsledek 500 zahřívacích a 2 000 měřených aktivací z Boardu v rotujícím pořadí. Stopky běžely od zavolání produkčního Workeru do vrácení pojmenovaného výsledku, včetně zakódování požadavků, obou volání přes Node-API a dekódování a zpracování obou odpovědí. Přemístění Itemu a uvolnění linky zrušením původního Jobu proběhlo před měřením. Po každém `accepted` jsme mimo stopky načetli nový Job a zrušili ho. Ve zvláštním průchodu obdržel společný klient hry a Studia přes MessageChannel ve všech třech případech stejné názvy před i po změně.
+
+| Katalog a verze | Volání | Průměr (µs) | P50 (µs) | P95 (µs) | P99 (µs) | Maximum (µs) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Původní, před | 48 000 | 21,22 | 19,54 | 25,71 | 34,04 | 923,67 |
+| Původní, po | 48 000 | 18,63 | 17,13 | 23,21 | 32,75 | 550,21 |
+| Jeden trigger `action`, před | 72 000 | 21,66 | 20,13 | 26,54 | 35,08 | 827,71 |
+| Jeden trigger `action`, po | 72 000 | 18,79 | 17,63 | 22,75 | 30,17 | 669,58 |
+
+V obou sériích klesl průměr ve všech 12 párech. Pro tři výsledky dohromady klesl o 2,87 µs (13,3 %), medián párové změny byl −2,73 µs. Na přesném původním vstupu klesl průměr o 2,59 µs (12,2 %), medián párové změny byl −2,75 µs. Všechny měřené běhy skončily shodným checkpointem pro svůj katalog, žádné volání nepřesáhlo 100 ms.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

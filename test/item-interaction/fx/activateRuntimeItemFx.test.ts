@@ -1,3 +1,4 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -48,7 +49,7 @@ describe("C++ Item activation", () => {
 									},
 								}),
 							);
-					expect(activateFn()).toBe("open-detail");
+					expect(activateFn()).toBe(Skb2.ActivationResult.OpenDetail);
 					fixture.resultFn(
 						fixture.commandFn({
 							op: "simulation.advance",
@@ -74,7 +75,7 @@ describe("C++ Item activation", () => {
 						}),
 					);
 					expect(fixture.readCheckpointFn().state.jobs).toEqual([]);
-					expect(activateFn()).toBe("accepted");
+					expect(activateFn()).toBe(Skb2.ActivationResult.Accepted);
 					expect(fixture.readCheckpointFn().state.jobs).toHaveLength(1);
 					fixture.resultFn(
 						fixture.commandFn({
@@ -120,7 +121,7 @@ describe("C++ Item activation", () => {
 								},
 							}),
 						),
-					).toBe("open-detail");
+					).toBe(Skb2.ActivationResult.OpenDetail);
 					expect(fixture.readCheckpointFn()).toEqual(before);
 					fixture.controlFn("view.set", {
 						viewRevision: 1,
@@ -202,10 +203,10 @@ describe("C++ Item activation", () => {
 								U.tool,
 							].entries())
 								fixture.spawnFn(uid, index + 1);
-							expect(activateFn()).toBe("accepted");
+							expect(activateFn()).toBe(Skb2.ActivationResult.Accepted);
 						}
 						const before = fixture.readCheckpointFn();
-						expect(activateFn(), scenario).toBe("open-detail");
+						expect(activateFn(), scenario).toBe(Skb2.ActivationResult.OpenDetail);
 						expect(fixture.readCheckpointFn(), scenario).toEqual(before);
 						fixture.controlFn("view.set", {
 							viewRevision: 1,
@@ -269,7 +270,7 @@ describe("C++ Item activation", () => {
 								},
 							}),
 						),
-					).toBe("stale");
+					).toBe(Skb2.ActivationResult.Stale);
 					expect(
 						fixture.commandFn({
 							op: "ui.item.activate",

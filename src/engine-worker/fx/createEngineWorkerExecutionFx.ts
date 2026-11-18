@@ -52,6 +52,12 @@ const publication = z.strictObject({
 const publicationConsumed = z.strictObject({
 	pending: z.boolean(),
 });
+const activationNames = {
+	[Skb2.ActivationResult.OpenDetail]: "open-detail",
+	[Skb2.ActivationResult.Accepted]: "accepted",
+	[Skb2.ActivationResult.Stale]: "stale",
+} as const;
+const activationResult = z.enum(Skb2.ActivationResult).transform((code) => activationNames[code]);
 const relocation = z.strictObject({
 	itemId: RuntimeIdSchema,
 	itemUid: IdSchema,
@@ -633,13 +639,9 @@ export const createEngineWorkerExecutionFx = (
 								},
 								({ op, payload }) => ({
 									op,
-									value: z
-										.enum([
-											"open-detail",
-											"accepted",
-											"stale",
-										])
-										.parse(commandFn("ui.item.activate", payload)),
+									value: activationResult.parse(
+										commandFn("ui.item.activate", payload),
+									),
 								}),
 							)
 							.with(

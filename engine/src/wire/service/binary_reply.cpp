@@ -577,19 +577,9 @@ namespace serakki {
                     value_drop(entry);
                 else if constexpr (std::is_same_v<T, ReceiveResult>)
                     value_receive(entry, arena);
-                else if constexpr (std::is_same_v<T, ActivationResult>) {
-                    switch (entry) {
-                    case ActivationResult::open_detail:
-                        string_value("open-detail");
-                        break;
-                    case ActivationResult::accepted:
-                        string_value("accepted");
-                        break;
-                    case ActivationResult::stale:
-                        string_value("stale");
-                        break;
-                    }
-                } else
+                else if constexpr (std::is_same_v<T, ActivationResult>)
+                    integer_value(std::to_underlying(entry));
+                else
                     static_assert(std::is_same_v<T, void>);
             },
             reply

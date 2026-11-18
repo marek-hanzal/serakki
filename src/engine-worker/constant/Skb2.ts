@@ -65,6 +65,11 @@ export const Skb2 = {
 		ignored: 4,
 		reject: 5,
 	},
+	ActivationResult: {
+		OpenDetail: 1,
+		Accepted: 2,
+		Stale: 3,
+	},
 	EventTag: {
 		JobStarted: 0,
 		JobCompleted: 1,
