@@ -25,4 +25,4 @@ C++ ABI. Windows builds and desktop staging are restored separately.
 
 The existing native binding and Worker lifecycle tests belong to
 [`game/test/engine-worker/`](../game/test/engine-worker). They select an explicit
-addon path through `SERAKKI_ENGINE_ADDON`.
+engine path through `SERAKKI_ENGINE`.

@@ -4,7 +4,7 @@ import { Console, Effect, FileSystem, Path } from "effect";
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnosticsForCliFx";
+import { printGameDiagnosticsForCliFx } from "~cli/serakki-cli/fx/printGameDiagnosticsForCliFx";
 
 export namespace ValidateCommand {
 	export interface Props {

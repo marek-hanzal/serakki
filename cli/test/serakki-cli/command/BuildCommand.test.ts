@@ -1,4 +1,4 @@
-import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import { U } from "./fixture";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { execFile } from "node:child_process";
 import { readFile, rm, writeFile } from "node:fs/promises";
@@ -10,10 +10,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
-} from "~test/project-authoring/filesystem/support/createProjectTestHarness";
+} from "./fixture";
 
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
+import { TestNodeServicesLayer } from "./fixture";
 
 const execFileAsync = promisify(execFile);
 let harness: ProjectTestHarness;
@@ -28,8 +28,7 @@ const runBuild = (root: string, skipValidation = false) =>
 	execFileAsync(
 		process.execPath,
 		[
-			"node_modules/tsx/dist/cli.mjs",
-			"src/serakki-cli/serakki.ts",
+			".out/serakki.mjs",
 			"game",
 			"build",
 			"--project",
@@ -49,8 +48,7 @@ const runValidate = (root: string) =>
 	execFileAsync(
 		process.execPath,
 		[
-			"node_modules/tsx/dist/cli.mjs",
-			"src/serakki-cli/serakki.ts",
+			".out/serakki.mjs",
 			"game",
 			"validate",
 			"--project",

@@ -1,0 +1,32 @@
+{
+	"name": "serakki-cli",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "npm@12.2.2",
+	"engines": {
+		"node": "26.13.0",
+		"npm": "12.2.2"
+	},
+	"dependencies": {
+		"@effect/platform-node": "4.1.2",
+		"@jsquash/avif": "2.1.1",
+		"@jsquash/jpeg": "1.6.0",
+		"@jsquash/png": "3.1.1",
+		"@jsquash/resize": "2.1.1",
+		"@jsquash/webp": "file:vendor/jsquash-webp/webp-1.5.0-libwebp-1.6.0.tgz",
+		"effect": "4.1.2",
+		"ts-pattern": "5.9.2",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.6",
+		"@effect/vitest": "4.1.2",
+		"@types/node": "26.6.6",
+		"dependency-cruiser": "18.7.2",
+		"tsx": "4.23.15",
+		"typescript": "npm:@typescript/typescript6@6.0.2",
+		"vite": "8.3.6",
+		"vitest": "5.1.0"
+	}
+}

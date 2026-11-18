@@ -11,11 +11,9 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					"^src/(?:client|router|server|start|_route)[.]tsx?$",
-					"^src/serakki-cli/serakki[.]ts$",
 					"^(?:main|preload)/index[.]ts$|^utility/game-engine[.]ts$",
 					"^builder/(?:beforeBuild|afterPack|gameBundleReceipt)[.]mjs$",
 					"^src/application-build/script/(?:build|prepareDesktopAssets|gameDirectory)[.]ts$",
-					"^src/application-build/config/CliViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					// The public home page consumes this breakpoint from Game.
 					"^src/ui/constant/mobileMediaQuery[.]ts$",

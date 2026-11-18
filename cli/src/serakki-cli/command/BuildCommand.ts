@@ -2,7 +2,7 @@ import { Command, Flag } from "effect/cli";
 import { Console, Effect } from "effect";
 
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
-import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnosticsForCliFx";
+import { printGameDiagnosticsForCliFx } from "~cli/serakki-cli/fx/printGameDiagnosticsForCliFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 
 namespace runBuildCommandFx {

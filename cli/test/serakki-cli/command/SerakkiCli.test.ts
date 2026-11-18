@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
+import { TestNodeServicesLayer } from "./fixture";
 import { Effect } from "effect";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { cliTestPayload } from "./fixture";
 
 const readRejectedOutputFn = (
 	cause: unknown,
@@ -63,15 +63,14 @@ describe("game incident CLI", () => {
 		try {
 			const project = await Effect.runPromise(
 				repository.createProjectFx({
-					version: parseVersionFn(studioTestPayload.version),
-					config: studioTestPayload.config,
-					resources: studioTestPayload.resources,
+					version: parseVersionFn(cliTestPayload.version),
+					config: cliTestPayload.config,
+					resources: cliTestPayload.resources,
 				}),
 			);
 			await Effect.runPromise(repository.closeFx);
 			const output = await execFileAsync(process.execPath, [
-				"node_modules/tsx/dist/cli.mjs",
-				"src/serakki-cli/serakki.ts",
+				".out/serakki.mjs",
 				"project",
 				"list",
 				"--data",
@@ -90,8 +89,7 @@ describe("game incident CLI", () => {
 			execFileAsync(
 				process.execPath,
 				[
-					"node_modules/tsx/dist/cli.mjs",
-					"src/serakki-cli/serakki.ts",
+					".out/serakki.mjs",
 					"game",
 					"replay",
 					...args,

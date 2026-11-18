@@ -3,25 +3,23 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { Command, Flag } from "effect/cli";
 
-import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
-import { StudioImportCommand } from "~/serakki-cli/command/StudioImportCommand";
-import { StudioReplaceCommand } from "~/serakki-cli/command/StudioReplaceCommand";
-import { BuildCommand } from "~/serakki-cli/command/BuildCommand";
-import { ProjectCommand } from "~/serakki-cli/command/ProjectCommand";
-import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
-import { SchemaCommand } from "~/serakki-cli/command/SchemaCommand";
-import { ValidateCommand } from "~/serakki-cli/command/ValidateCommand";
+import { DiagnosticsCommand } from "~cli/serakki-cli/command/DiagnosticsCommand";
+import { StudioImportCommand } from "~cli/serakki-cli/command/StudioImportCommand";
+import { StudioReplaceCommand } from "~cli/serakki-cli/command/StudioReplaceCommand";
+import { BuildCommand } from "~cli/serakki-cli/command/BuildCommand";
+import { ProjectCommand } from "~cli/serakki-cli/command/ProjectCommand";
+import { ReplayCommand } from "~cli/serakki-cli/command/ReplayCommand";
+import { SchemaCommand } from "~cli/serakki-cli/command/SchemaCommand";
+import { ValidateCommand } from "~cli/serakki-cli/command/ValidateCommand";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createNativeEngineImageLayer } from "~/engine-worker/layer/createNativeEngineImageLayer";
 import { Layer } from "effect";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const addonPathFx = Effect.sync(() =>
-	process.versions.electron === undefined
-		? (process.env.SERAKKI_ENGINE_ADDON ??
-			join(dirname(fileURLToPath(import.meta.url)), "serakki-engine.node"))
-		: join(process.resourcesPath, "engine", "serakki-engine.node"),
+const enginePathFx = Effect.sync(() =>
+	process.env.SERAKKI_ENGINE ??
+	join(dirname(fileURLToPath(import.meta.url)), "serakki-engine.node"),
 );
 
 const GameCommand = Command.make("game")
@@ -75,7 +73,7 @@ Command.run(SerakkiCommand, {
 	version: SerakkiAppVersion,
 }).pipe(
 	Effect.provide(
-		createNativeEngineImageLayer(addonPathFx).pipe(Layer.provideMerge(NodeServices.layer)),
+		createNativeEngineImageLayer(enginePathFx).pipe(Layer.provideMerge(NodeServices.layer)),
 	),
 	NodeRuntime.runMain,
 );

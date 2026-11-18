@@ -6,7 +6,7 @@ export const loadTestEngineBindingFx = () =>
 	Effect.flatMap(
 		Effect.sync(
 			() =>
-				process.env.SERAKKI_ENGINE_ADDON ??
+				process.env.SERAKKI_ENGINE ??
 				resolve(
 					import.meta.dirname,
 					"../../../../.out/engine",

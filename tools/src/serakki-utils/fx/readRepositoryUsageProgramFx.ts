@@ -38,11 +38,11 @@ const repositoryEntrypoints = [
 	"game/builder/beforeBuild.mjs",
 	"game/builder/gameBundleReceipt.mjs",
 	"game/src/application-build/constant/SerakkiBuild.ts",
-	"game/src/application-build/config/CliViteConfig.ts",
+	"cli/vite.config.ts",
 	"game/src/application-build/script/build.ts",
 	"game/src/application-build/script/gameDirectory.ts",
 	"game/src/application-build/script/prepareDesktopAssets.ts",
-	"game/src/serakki-cli/serakki.ts",
+	"cli/src/serakki.ts",
 	"tools/src/serakki-utils/serakki-utils.ts",
 	"web/src/application-build/script/build.ts",
 	"web/src/site-build/main.ts",
@@ -82,6 +82,8 @@ const sourceExtensions = [
 	".cjs",
 ];
 const sourceDirectories = [
+	"cli/src",
+	"cli/test",
 	"game/src",
 	"game/main",
 	"game/preload",
@@ -105,7 +107,7 @@ const sourceExclusions = [
 ];
 
 const isTestPathFn = (path: string) =>
-	/^(?:game|web)\/(?:test\/|vitest\.config\.ts$)/u.test(path) ||
+	/^(?:cli|game|web)\/(?:test\/|vitest\.config\.ts$)/u.test(path) ||
 	/[.](?:test|spec)[.](?:[cm]?[jt]s|[jt]sx)$/u.test(path);
 
 const isImportMetaFn = (node: ts.Node): node is ts.MetaProperty =>
@@ -118,7 +120,7 @@ const isImportMetaUrlFn = (node: ts.Node | undefined) =>
 	node.name.text === "url";
 
 const isRepoSpecifierFn = (name: string) =>
-	/^(?:[.]\.?\/|\/|~(?:electron|test|web|tools)?\/|~(?:game|web)-route-tree$)/u.test(name);
+	/^(?:[.]\.?\/|\/|~(?:cli|electron|test|web|tools)?\/|~(?:game|web)-route-tree$)/u.test(name);
 
 const isCodeSpecifierFn = (name: string) =>
 	!/[.][^/.]+$/u.test(name) || sourceExtensions.some((extension) => name.endsWith(extension));
@@ -301,6 +303,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 				relative(repository, fileName).replaceAll("\\", "/");
 			const rootsOnDisk = [
 				...repositoryEntrypoints,
+				"cli/vitest.config.ts",
 				"game/vitest.config.ts",
 				"web/vitest.config.ts",
 			]
@@ -360,6 +363,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 			let electronBuilderConfig: string | undefined;
 			for (const path of [
 				...[
+					"cli",
 					"game",
 					"web",
 					"tools",

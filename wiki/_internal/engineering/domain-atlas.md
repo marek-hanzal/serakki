@@ -123,7 +123,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-directory` | Compiled pack admission, lazy flat media inventory and artifact verification | [`src/game-directory/fx/readGameDirectoryFx.ts`](../../../game/src/game-directory/fx/readGameDirectoryFx.ts) |
 | `game-catalog` | HTTP catalog, backend directory admission and client resource lifetime | [`src/game-catalog/README.md`](../../../game/src/game-catalog/README.md) |
 | `game-selector` | Launcher game-list projection across Studio projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](../../../game/src/game-selector/ui/YourGamesList.tsx) |
-| `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](../../../game/src/serakki-cli/serakki.ts) |
+| `serakki-cli` | Standalone product CLI, replay, diagnostic slicing and Node root; consumes Game domains | [`CLI module`](../../../cli/README.md), [`src/serakki.ts`](../../../cli/src/serakki.ts) |
 
 [`CONFIG.md`](../engine/config.md) owns portable authoring semantics. [`VERSION.md`](version.md) owns compatibility and external envelopes.
 

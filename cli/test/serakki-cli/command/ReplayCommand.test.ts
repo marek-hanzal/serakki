@@ -11,13 +11,13 @@ import * as ReplayText from "~/game-incident/fn/formatGameReplayTextFn";
 import * as ExecutionFactory from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
-import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { ReplayCommand } from "~cli/serakki-cli/command/ReplayCommand";
+import { U, createCliTestConfig } from "./fixture";
 
 const createReplayHarnessFx = Effect.fnUntraced(function* (
 	cleanupFx: Effect.Effect<void, unknown> = Effect.void,
 ) {
-	const config = createJobTestConfig();
+	const config = createCliTestConfig();
 	const home = 1;
 	const checkpoint = CheckpointSchema.parse({
 		sequence: 0,

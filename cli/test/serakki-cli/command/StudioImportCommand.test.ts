@@ -1,4 +1,4 @@
-import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
+import { TestNodeServicesLayer } from "./fixture";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Cause, Console, Deferred, Effect, Exit, FileSystem, Logger, PlatformError } from "effect";
@@ -6,14 +6,14 @@ import { CliError, Command } from "effect/cli";
 import { TestClock } from "effect/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { StudioImportCommand } from "~/serakki-cli/command/StudioImportCommand";
+import { StudioImportCommand } from "~cli/serakki-cli/command/StudioImportCommand";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
+import { createTestPngBytes } from "./fixture";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
-} from "~test/project-authoring/filesystem/support/createProjectTestHarness";
+} from "./fixture";
 
 const paths = vi.hoisted(() => ({
 	catalog: "",

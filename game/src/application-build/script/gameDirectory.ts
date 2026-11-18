@@ -7,7 +7,7 @@ import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVers
 import { GameDirectoryCommand } from "./GameDirectoryCommand";
 
 const addonPathFx = Effect.try(() => {
-	const addon = process.env.SERAKKI_ENGINE_ADDON;
+	const addon = process.env.SERAKKI_ENGINE;
 	if (addon === undefined) throw new Error("Select a native addon for game-directory admission.");
 	return addon;
 });

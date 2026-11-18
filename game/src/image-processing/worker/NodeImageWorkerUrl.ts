@@ -1,2 +1,5 @@
-/** The Node build emits this entry as an ESM worker and replaces only this URL bridge. */
-export const NodeImageWorkerUrl = new URL("./imageProcessing.node.worker.ts", import.meta.url);
+/** CLI emits flat .mjs entries; source tools use the adjacent TypeScript worker through tsx. */
+export const NodeImageWorkerUrl = new URL(
+	import.meta.url.endsWith(".mjs") ? "./imageProcessing.worker.mjs" : "./imageProcessing.node.worker.ts",
+	import.meta.url,
+);

@@ -18,7 +18,7 @@ The independent reviewer checks necessity, the named failure, the proof gap and 
 
 ## Permanent test ownership
 
-- C++ owning scenarios and their fixtures live in [`engine/test/`](../../../engine/test) and run through `argc engine test`. TypeScript product and host tests currently live in the top-level `test/` tree. Keep test support alongside its owning tests and mirror the production domain/type path where it improves navigation.
+- C++ owning scenarios and their fixtures live in [`engine/test/`](../../../engine/test). TypeScript product and host tests belong to their modules under `game/test/`, `web/test/` and `cli/test/`. Run the restored module-owned mise tasks. CLI owns its fixtures and consumes only Game production domains. Keep test support alongside its owning tests and mirror the production domain/type path where it improves navigation.
 - Every test protects one named Serakki regression: a high-risk behavior, invariant, failure boundary, or lifecycle contract. If that regression cannot be stated, do not add the test.
 - Repository-only tooling has no permanent test suites: build/bundler configuration, packaging, release/deployment/infra orchestration, offline publication and artifact generation, repository utilities. Validate a changed tool through its actual operation when needed. Shipped Game, Studio and CLI behavior, runtime boundaries and player/project data operations retain their product tests.
 - Test the authoritative lower layer. A higher-layer test must prove a distinct boundary risk such as admission, exact identity wiring, cancellation, stale-result suppression, destructive navigation, or settlement—not repeat engine/schema/selector facts through React DOM.

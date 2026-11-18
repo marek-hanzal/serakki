@@ -1,0 +1,24 @@
+import { readFile } from "node:fs/promises";
+import * as NodeWorkerRunner from "@effect/platform-node/NodeWorkerRunner";
+import { Effect, Layer } from "effect";
+import * as RpcServer from "effect/rpc/RpcServer";
+import { createImageWorkerLayerFx } from "~/image-processing/fx/createImageWorkerLayerFx";
+import { ImageCodecFiles } from "~/image-processing/constant/ImageCodecFiles";
+import { ImageProcessingRpc } from "~/image-processing/schema/ImageProcessingRpc";
+
+RpcServer.layer(ImageProcessingRpc).pipe(
+	Layer.provide(
+		createImageWorkerLayerFx((codec) =>
+			Effect.tryPromise({
+				try: async () =>
+					Uint8Array.from(await readFile(new URL(import.meta.resolve(ImageCodecFiles[codec])))),
+				catch: (cause) =>
+					new Error(`Image codec ${codec} could not be loaded.`, { cause }),
+			}),
+		),
+	),
+	Layer.provide(RpcServer.layerProtocolWorkerRunner),
+	Layer.provide(NodeWorkerRunner.layer),
+	Layer.launch,
+	Effect.runFork,
+);

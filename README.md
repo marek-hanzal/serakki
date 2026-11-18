@@ -10,18 +10,13 @@ The public website includes interactive examples and a temporary Studio preview.
 
 ## Run locally
 
-[`mise.toml`](mise.toml) pins the toolchain. Install it, then run:
+Each software module owns its tools and mise tasks. Follow the local setup for
+[Engine](engine/README.md), [Node-API](napi/README.md), [WASM](wasm/README.md),
+[CLI](cli/README.md) or [Web](web/README.md). Desktop tooling in `game/` is being rebuilt.
 
-```bash
-mise install
-argc napi setup
-argc game dev --project project/serakki --project project/serakki-mini
-```
-
-The mise postinstall hook runs `argc install`, which installs JavaScript dependencies
-and the available host Terraform provider binaries. See [setup details](wiki/_internal/engineering/development.md).
-
-Run `argc --help` to discover commands and `argc check --project project/serakki --project project/serakki-mini` for the complete repository gate. The [root Argcfile](Argcfile.sh) delegates to the modules. Desktop lives in [game/](game/), the website in [web/](web/), repository commands in [tools/](tools/), and authored content in [project/](project/).
+The standalone product CLI lives in [cli/](cli/README.md), the desktop application
+in [game/](game/), the website in [web/](web/README.md), repository commands in
+[tools/](tools/), and authored content in [project/](project/).
 
 ## Find your way
 

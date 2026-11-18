@@ -219,15 +219,15 @@ typed members. A reference inside a reachable module can still come from a
 function that never runs.
 
 ```bash
-argc game build-cli
-argc game preview-cli -- --help
+mise -C cli run build
+mise -C cli run run -- --help
 argc tools utils -- --help
 ```
 
-`build-cli` compiles only the product CLI into `game/.out/cli/serakki.mjs`, independently
-of Start, Electron and bundled game preparation. `preview-cli` runs that exact
-prepared output and fails if it is missing. After an explicit build, drill into
-its commands with `argc game preview-cli -- <command> --help`. The CLI defaults to
+The standalone [CLI module](../../../cli/README.md) compiles into `cli/.out/serakki.mjs`,
+independently of Start, Electron and bundled game preparation. Its `run` task
+executes that exact prepared output and fails if it is missing. After an explicit
+build, drill into its commands with `mise -C cli run run -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
@@ -247,7 +247,7 @@ including Game data, Studio catalog and runtime metadata, preferences, and diagn
 ```bash
 argc game build-macos --project project/serakki --project project/serakki-mini
 argc game preview-macos --data "$HOME/serakki-sandbox" --port 32342
-argc game preview-cli -- --data "$HOME/serakki-sandbox" project list
+mise -C cli run run -- --data "$HOME/serakki-sandbox" project list
 ```
 
 The path is the root itself; no suffix is appended. Relative paths resolve against
@@ -554,13 +554,13 @@ The public build commands name their output:
 | --- | --- |
 | `game build --project PATH [--project PATH ...]` | Compile Start/Electron and selected games, then verify and export unsigned local installers to `game/.out/release/`; optional `--platform`, with a fixed architecture for each platform. |
 | `game build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
-| `game build-cli` | Standalone `game/.out/cli/serakki.mjs`, independent of desktop and bundled games. |
+| `mise -C cli run build` | Standalone `cli/.out/serakki.mjs`, independent of desktop and bundled games. |
 | `game build-project --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
 | `web build` | Replace the shared web output with a local static site build. |
 
 `argc game build --skip-game` compiles only the application, without games or installers.
 It does not reuse previous staged games. `argc game build-project` writes only the selected portable build.
-After `argc game build-cli`, `argc game preview-cli -- game build --project <directory>` builds a
+After `mise -C cli run build`, `mise -C cli run run -- game build --project <directory>` builds a
 playable pack.json plus flat media at `<directory>/build/`; the authoring
 project.json remains unchanged. Build copies required visual `.pack.avif` siblings
 and audio without conversion. Import/replacement initializes pack siblings from
