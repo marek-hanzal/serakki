@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createDropFixtureFx } from "../support/dropItemFixture";
 import { configFn, HoldTestUids as H } from "./ItemHold.test/fixture";
@@ -579,8 +579,18 @@ describe("player Item hold", () => {
 						hold = fixture.holdFn(source),
 						checkpoint = fixture.readCheckpointFn();
 					expect(checkpoint.state.items[0]?.itemHoldId).toBe(hold.holdId);
-					const savable = readSavableCheckpointFn(checkpoint);
+					const savable = CheckpointSchema.parse(
+						fixture.binding.decodeFn(
+							fixture.engine.query(
+								fixture.binding.encodeFn({
+									op: "checkpoint.save",
+									payload: {},
+								}),
+							),
+						),
+					);
 					expect(savable.state.items[0]).not.toHaveProperty("itemHoldId");
+					expect(fixture.readCheckpointFn()).toEqual(checkpoint);
 					const restored = yield* createDropFixtureFx(configFn(), savable);
 					expect(restored.readCheckpointFn().state.items[0]?.itemHoldId).toBeUndefined();
 					expect(restored.readCheckpointFn().identityCursor).toBe(

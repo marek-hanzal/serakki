@@ -1,4 +1,3 @@
-import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { SerakkiSaveSchema } from "~/game-persistence/schema/SerakkiSaveSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
@@ -9,12 +8,12 @@ interface Props {
 	readonly checkpoint: CheckpointSchema.Type;
 }
 
-/** Encodes one complete canonical gameplay state with its compatibility provenance. */
+/** Wraps the engine's durable checkpoint with its compatibility provenance. */
 export const encodeSerakkiSaveFn = ({ version, checkpoint }: Props) =>
 	new TextEncoder().encode(
 		JSON.stringify({
 			version,
 			serakki: SerakkiAppVersion,
-			checkpoint: readSavableCheckpointFn(checkpoint),
+			checkpoint,
 		} satisfies SerakkiSaveSchema.Type),
 	);

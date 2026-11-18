@@ -393,6 +393,7 @@ namespace serakki {
             const auto before = world_.read().mutation_stamp();
             UndoScope command(world_.memory());
             result_ = dispatch(operation, payload, candidate);
+            const auto *advance = std::get_if<AdvanceResult>(&result_);
             if (presentation_.invalidation(world_.read()) != GameView::Invalidation::none)
                 if (const auto &lease = presentation_.interaction(); lease && lease->hold)
                     static_cast<void>(world_.release_hold(lease->source.id, lease->hold));
@@ -403,7 +404,7 @@ namespace serakki {
                  *activation != ActivationResult::accepted) ||
                 (operation == "ui.interaction.start" && accepted && !*accepted);
             if (!ui_read_only) {
-                if (operation != "simulation.advance")
+                if (!advance)
                     world_.settle_history(original_current);
                 world_.settle_construction();
                 project_receipts(original_current);
@@ -412,15 +413,13 @@ namespace serakki {
                                  candidate.words() != random_.words();
             if (changed && sequence_ == last_identity)
                 throw Failure(FailureCode::runtime, "Commit sequence exhausted.");
-            const auto steps =
-                operation == "simulation.advance" ? integer(field(payload, "steps")) : 0;
             auto presentation = presentation_.prepare(
                 world_.before(command),
                 world_.read(),
                 receipts_,
                 published_,
                 sequence_ + (changed ? 1U : 0U),
-                steps,
+                advance ? advance->steps : 0,
                 catalog_->startup().current_space.uid
             );
             command.commit();
@@ -794,8 +793,9 @@ namespace serakki {
             const auto steps = integer(field(payload, "steps"));
             if (steps > 6000)
                 malformed("Simulation advancement exceeds 6000 steps.");
+            const auto before_ms = world_.read().timeline_ms();
             simulation_.advance(world_, receipts_, candidate, steps);
-            return std::monostate{};
+            return AdvanceResult{steps, world_.read().timeline_ms() - before_ms};
         }
         if (operation == "interaction.drop") {
             const auto command = read_drop_command(payload);
@@ -1038,7 +1038,7 @@ namespace serakki {
         throw Failure(FailureCode::operation, "Unknown native UI operation.");
     }
 
-    void Engine::append_snapshot(BinaryReplyWriter &output) const {
+    void Engine::append_snapshot(BinaryReplyWriter &output, CheckpointMode mode) const {
         output.begin_value();
         output.object(4);
         output.text("sequence");
@@ -1050,7 +1050,7 @@ namespace serakki {
         for (const auto word : random_.words())
             output.integer_value(word);
         output.text("state");
-        encoding_.state(output, world_.read());
+        encoding_.state(output, world_.read(), mode);
     }
 
     void Engine::append_session_view(BinaryReplyWriter &output, const WorldRead &read) const {
@@ -1102,6 +1102,11 @@ namespace serakki {
         keys(request, {"op", "payload"});
         const auto operation = text(field(request, "op"));
         const auto payload = field(request, "payload");
+        if (operation == "checkpoint.save") {
+            keys(payload, {});
+            append_snapshot(output, CheckpointMode::durable);
+            return;
+        }
         ReadFence fence(world_.memory());
         const auto read = world_.read(fence);
         if (operation == "publication.context") {

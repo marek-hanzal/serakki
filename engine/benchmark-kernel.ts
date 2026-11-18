@@ -33,7 +33,7 @@ const operationValue = {
 };
 const outcome = {
 	kind: "ok",
-	result: null,
+	result: SimulationStepMs,
 };
 const readReplyFn = (raw: unknown) => {
 	const parsed = NativeCommandReplySchema.parse(raw);

@@ -6,6 +6,10 @@
 #include <variant>
 
 namespace serakki {
+    struct AdvanceResult {
+        std::uint64_t steps, simulated_ms;
+    };
+
     struct CheatsResult {
         bool ever_enabled = false, speed_up = false;
     };
@@ -37,5 +41,6 @@ namespace serakki {
         RelocationResult,
         DropResult,
         ReceiveResult,
-        ActivationResult>;
+        ActivationResult,
+        AdvanceResult>;
 } // namespace serakki

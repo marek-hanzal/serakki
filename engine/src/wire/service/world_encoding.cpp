@@ -6,7 +6,7 @@
 #include <utility>
 
 namespace serakki {
-    void WorldEncoding::state(BinaryReplyWriter &output, const WorldRead &read) {
+    void WorldEncoding::state(BinaryReplyWriter &output, const WorldRead &read, CheckpointMode mode) {
         atmosphere_order_.clear();
 
         struct ClearScratch {
@@ -55,7 +55,7 @@ namespace serakki {
         output.array(read.item_count());
         for (auto handle = read.first_item(); handle.slot != no_slot;
              handle = read.next_item(handle))
-            output.value_item(read, handle);
+            output.value_item(read, handle, mode);
         output.text("jobs");
         output.array(read.job_count());
         for (auto job = read.first_job(); job.slot != no_slot; job = read.next_job(job))

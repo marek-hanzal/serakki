@@ -214,8 +214,9 @@ the Worker never derives them from time gaps. A native resume does not close Gam
 Close stops new gameplay admission and automatic work, cancels uncommitted queued work,
 joins protected work, and performs the requested final flush or discard. It never waits
 for the final view ACK. Save requests carry one checkpoint captured at the backend's
-canonical read boundary, including RNG and the outside-rollback issuance cursor. Durable saves preserve
-revisions and retire only transient holds; exact diagnostic checkpoints can retain holds.
+canonical read boundary, including RNG and the outside-rollback issuance cursor. C++ omits
+transient holds from durable saves and incident archives while preserving live holds and revisions.
+Exact diagnostic checkpoints retain holds.
 Only an actual accepted host write advances its durable receipt. The host owns encoding/storage.
 Failed flush keeps
 the frozen session available for the owner's retry or explicit discard policy. An explicit

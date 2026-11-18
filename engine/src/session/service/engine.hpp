@@ -29,7 +29,7 @@ namespace serakki {
         void execute(WireValue request);
         void
         append_binary_response(BinaryReplyWriter &output, std::optional<double> core_ms = {}) const;
-        void append_snapshot(BinaryReplyWriter &output) const;
+        void append_snapshot(BinaryReplyWriter &output, CheckpointMode mode = CheckpointMode::exact) const;
         void append_query(WireValue request, BinaryReplyWriter &output);
         void append_control(WireValue request, BinaryReplyWriter &output);
         void append_diagnostics(BinaryReplyWriter &output) const;

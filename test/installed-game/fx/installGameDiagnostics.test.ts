@@ -18,7 +18,25 @@ it("archives the exact terminal capture and settles its write before the host re
 			sessionId: "archive:seed",
 		}).pipe(Scope.provide(scope)),
 	);
+	const item = (await Effect.runPromise(seed.checkpointFx)).state.items[0]!;
+	await Effect.runPromise(
+		seed.commandFx({
+			op: "interaction.start",
+			payload: {
+				interactionId: 1,
+				origin: {
+					kind: "tool",
+				},
+				source: {
+					itemId: item.id,
+					itemUid: item.itemUid,
+					location: item.location,
+				},
+			},
+		}),
+	);
 	const checkpoint = await Effect.runPromise(seed.checkpointFx);
+	expect(checkpoint.state.items[0]?.itemHoldId).toBeDefined();
 	await Effect.runPromise(seed.execution.closeFx("discard"));
 	const fixture = await Effect.runPromise(
 		createDiagnosticExecutionFx({
@@ -73,7 +91,10 @@ it("archives the exact terminal capture and settles its write before the host re
 		);
 		fixture.execution.freezeFn("ui", new Error("Original engine failure"));
 		await Effect.runPromise(fixture.execution.quiesceFx);
+		expect(await Effect.runPromise(fixture.checkpointFx)).toEqual(checkpoint);
 		const capture = await Effect.runPromise(fixture.captureFx);
+		expect(capture.checkpoint.state.items[0]).not.toHaveProperty("itemHoldId");
+		expect(capture.checkpoint.identityCursor).toBe(checkpoint.identityCursor);
 		let accepted = false;
 		const accepting = host.acceptFn(structuredClone(capture)).then(() => {
 			accepted = true;

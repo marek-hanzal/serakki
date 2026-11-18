@@ -240,12 +240,12 @@ namespace serakki {
         }
     }
 
-    void BinaryReplyWriter::value_item(const WorldRead &read, ItemHandle handle) {
+    void BinaryReplyWriter::value_item(const WorldRead &read, ItemHandle handle, CheckpointMode mode) {
         if (!read.live(handle))
             throw std::logic_error("A stale Item cannot enter a binary result.");
         const auto &world = read.world_;
         const auto identity = read.at(world.identities_, handle.slot);
-        const auto hold = read.at(world.holds_, handle.slot);
+        const auto hold = mode == CheckpointMode::exact ? read.at(world.holds_, handle.slot) : 0;
         const auto owned = read.at(world.ownership_, handle.slot);
         const auto flags = static_cast<unsigned>(owned.presence);
         const bool counters = (flags & static_cast<unsigned>(World::ItemOwnership::counters)) != 0;
@@ -571,6 +571,8 @@ namespace serakki {
                     byte(0);
                 else if constexpr (std::is_same_v<T, bool>)
                     boolean_value(entry);
+                else if constexpr (std::is_same_v<T, AdvanceResult>)
+                    integer_value(entry.simulated_ms);
                 else if constexpr (std::is_same_v<T, CheatsResult>) {
                     object(2);
                     text("everEnabled");

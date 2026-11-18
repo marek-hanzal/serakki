@@ -193,7 +193,7 @@ export const runPreparedEngineBenchmarkFx = ({
 			assert.deepEqual(reply, raw, "Benchmark reply reader repaired data");
 			assert.deepEqual(reply.outcome, {
 				kind: "ok",
-				result: null,
+				result: SimulationStepMs,
 			});
 			assert.ok(reply.coreMs !== undefined);
 			const checkpoint =

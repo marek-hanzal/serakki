@@ -169,7 +169,8 @@ same World. Candidate selection excludes unavailable identities; mandatory
 concrete actions reject the enclosing atomic attempt. Physical queries retain held
 Items. Job clocks and Interval phases continue, while held-owner completion waits
 and Interval actions consume their pulses without execution. Space destruction
-supersedes holds. Exact checkpoints may retain holds; durable saves retire them.
+supersedes holds. C++ preserves holds in exact checkpoints and omits them when
+encoding a durable save or incident archive. Saving leaves the live gesture intact.
 [GAME.MD](../engine/game.md#ordered-application-and-move) owns this lifecycle policy.
 
 The private World is bound to one immutable Catalog. Scoped read fences, closed
@@ -183,7 +184,7 @@ Failure publishes no World, RNG or events; the session identity issuer remains
 outside rollback. Settlement projects ordered facts, admits sequence and commits
 once. Events describe that commit and never become another gameplay store.
 
-The compact command receipt may carry `simulationElapsedMs`, the successfully accepted fixed-step replay budget; initial/ordinary publications omit it (zero). Tick supplies it only after successful replay through the existing mutation boundary. It is neither Runtime nor saved State and adds no Tick phase or Engine fact. Worker publication accumulates these accepted budgets into `simulationStep` before coalescing. Scene acquisition takes decorative time, world time and lighting from the same applied projection, then retains its received tail through asynchronous preparation. A newer control status never advances scene time ahead of its Board. Shared clock arithmetic distinguishes natural progression from a changed assigned final clock, including tiny assignments and midnight. Canonical Conditions, Outcomes and timers never read presentation interpolation.
+A successful `simulation.advance` returns elapsed milliseconds from the native simulation timeline. The Worker forwards this value as `simulatedMs` in the manual advance reply. C++ presentation separately counts committed steps and publishes them as `simulationStep`. Scene acquisition takes decorative time, world time and lighting from the same applied projection, then retains its received tail through asynchronous preparation. A newer control status never advances scene time ahead of its Board. Shared clock arithmetic distinguishes natural progression from a changed assigned final clock, including tiny assignments and midnight. Canonical Conditions, Outcomes and timers never read presentation interpolation.
 
 Execution subscribers observe current scalar session facts and subsequent changed notifications. Each listener receives a notification generation once, including subscriptions created by another listener. Callback failure cannot roll back the committed World; it freezes the session through the existing first-failure owner. Publication reads current C++ projections and coalesces their delivery independently of simulation.
 

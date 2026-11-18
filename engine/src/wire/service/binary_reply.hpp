@@ -11,6 +11,7 @@ namespace serakki {
     class ReceiptArena;
     class WorldRead;
     struct PaidJob;
+    enum class CheckpointMode { exact, durable };
 
     // SKB2 is the sole native transport: kind 0 carries generic values and kind 1
     // carries compact command receipts. Producers append directly to owned bytes.
@@ -68,7 +69,7 @@ namespace serakki {
 
         void value_location(BoardLocation value);
         void value_item(const CapturedItem &value);
-        void value_item(const WorldRead &read, ItemHandle value);
+        void value_item(const WorldRead &read, ItemHandle value, CheckpointMode mode = CheckpointMode::exact);
         void value_job(const PaidJob &value);
         void failure(const Failure &error);
 

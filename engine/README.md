@@ -46,8 +46,10 @@ The SKB2 input index borrows one message and validates the complete byte sequenc
 before exposing fields. Catalog lowering and checkpoint admission consume that view
 into typed storage. Commands read their fields at the session boundary. Engine
 projections and typed failure records write directly into reusable SKB2 response bytes.
-JavaScript binds static authored text only. Full checkpoints are explicit cold reads,
-not a presentation cache or a second Runtime.
+JavaScript binds static authored text. `snapshot()` reads an exact checkpoint with live
+Item holds. The `checkpoint.save` query takes an empty payload and returns the same
+checkpoint with transient holds omitted during encoding. Both reads preserve the live World.
+A successful `simulation.advance` returns the elapsed simulation milliseconds as its SKB2 result.
 
 ## Required result
 

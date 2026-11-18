@@ -7,7 +7,7 @@
 namespace serakki {
     class WorldEncoding {
       public:
-        void state(BinaryReplyWriter &output, const WorldRead &read);
+        void state(BinaryReplyWriter &output, const WorldRead &read, CheckpointMode mode = CheckpointMode::exact);
 
       private:
         struct AtmosphereKey {

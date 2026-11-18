@@ -7,7 +7,6 @@ import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { createGameRandomStateFx } from "~/game-random/fx/createGameRandomStateFx";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
-import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
@@ -251,7 +250,7 @@ export const createEngineWorkerExecutionFx = (
 		};
 		const readContextFn = () => EngineWorkerContextSchema.parse(readFn("publication.context"));
 		const readCheckpointFn = () => CheckpointSchema.parse(binding.decodeFn(native.snapshot()));
-		const checkpointFx = Effect.try(readCheckpointFn);
+		const readSaveCheckpointFn = () => CheckpointSchema.parse(readFn("checkpoint.save"));
 		const flushSaveFx = saveMutex.withPermits(1)(
 			Effect.uninterruptible(
 				Effect.gen(function* () {
@@ -267,11 +266,11 @@ export const createEngineWorkerExecutionFx = (
 						context.identityCursor === lastSaved.cursor
 					)
 						return;
-					const checkpoint = yield* checkpointFx;
+					const checkpoint = yield* Effect.try(readSaveCheckpointFn);
 					yield* writeSaveFx({
 						slot: "current",
 						capturedAtSequence: checkpoint.sequence,
-						checkpoint: readSavableCheckpointFn(checkpoint),
+						checkpoint,
 					});
 					lastSaved = {
 						sequence: checkpoint.sequence,
@@ -596,12 +595,14 @@ export const createEngineWorkerExecutionFx = (
 									op: "simulation.advance",
 								},
 								({ op, payload }) => {
-									commandFn(op, payload, payload.steps);
+									const simulatedMs = NonNegativeIntegerSchema.parse(
+										commandFn(op, payload, payload.steps),
+									);
 									return {
 										op,
 										value: {
 											steps: payload.steps,
-											simulatedMs: payload.steps * SimulationStepMs,
+											simulatedMs,
 										},
 									};
 								},
@@ -843,17 +844,18 @@ export const createEngineWorkerExecutionFx = (
 			});
 			activeInteractionId = null;
 		};
-		const captureDiagnosticsFx = Effect.try(() => ({
-			checkpoint: readCheckpointFn(),
-			semanticTransitions,
-			records: structuredClone(diagnosticRecords),
-			history: {
-				retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
-				totalEntries,
-				// Cold evidence must not retain mutable aliases into the session's bounded history.
-				entries: structuredClone(history),
-			},
-		}));
+		const captureDiagnosticsFx = (captureCheckpointFn: () => CheckpointSchema.Type) =>
+			Effect.try(() => ({
+				checkpoint: captureCheckpointFn(),
+				semanticTransitions,
+				records: structuredClone(diagnosticRecords),
+				history: {
+					retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
+					totalEntries,
+					// Cold evidence must not retain mutable aliases into the session's bounded history.
+					entries: structuredClone(history),
+				},
+			}));
 		return {
 			readSnapshotFn: () => ({
 				sequence: context.readSequence,
@@ -892,11 +894,11 @@ export const createEngineWorkerExecutionFx = (
 								code: "control-unavailable",
 								message: "Saving is disabled.",
 							} satisfies GameWorkerErrorSchema.Type);
-						const checkpoint = yield* checkpointFx;
+						const checkpoint = yield* Effect.try(readSaveCheckpointFn);
 						return yield* writeSaveFx({
 							slot: "manual",
 							capturedAtSequence: checkpoint.sequence,
-							checkpoint: readSavableCheckpointFn(checkpoint),
+							checkpoint,
 						});
 					}),
 				),
@@ -918,12 +920,13 @@ export const createEngineWorkerExecutionFx = (
 				stopTimersFn();
 				if (!released) retireInteractionFn();
 			}).pipe(Effect.andThen(saveMutex.withPermits(1)(Effect.void))),
-			captureDiagnosticsFx,
+			captureDiagnosticsFx: captureDiagnosticsFx(readCheckpointFn),
 			captureIncidentFx:
 				diagnosticIdentity === undefined
 					? Effect.succeed(null)
 					: Effect.gen(function* () {
-							const { checkpoint, history, records } = yield* captureDiagnosticsFx;
+							const { checkpoint, history, records } =
+								yield* captureDiagnosticsFx(readSaveCheckpointFn);
 							return readEngineIncidentFn({
 								config,
 								checkpoint,
