@@ -4,21 +4,25 @@
 through Node-API 8. Each instance owns a C++ World and returns copied SKB2 bytes.
 The addon can be loaded by Node and by Electron.
 
-Run `argc setup` and `argc build` in this directory, or use `argc napi setup`
-and `argc napi build` from the repository root. The default target matches the
-host. On macOS arm64, `--target windows` selects the Windows x64 cross-toolchain.
-Windows x64 can also prepare and build the addon locally.
+Build on macOS arm64 with Xcode Command Line Tools and mise. Keep `napi/` next
+to `engine/`; no other repository module or npm installation is required.
 
-The macOS build links the exact release archive produced by the standalone
-engine and emits `serakki-engine.node`, its input receipts, dSYM and retained
-ThinLTO objects under repository `.out/engine/native/`. Use
-`argc napi build --adapter-only` for adapter compilation and
-`argc napi symbolize <debug-manifest> <module-relative-address>...` for verified
-native symbol lookup.
+```bash
+mise trust
+mise install github:xmake-io/xmake
+mise run build
+```
 
-Windows uses the SDK, CRT, Electron headers/import library and node-gyp
-delay-load hook pinned in [`windows-dependencies.json`](windows-dependencies.json).
-Setup retrieves the versioned inputs and prepares the extracted hook without
-an npm install. The Windows build emits the addon, PDB, input and PE inspection
-receipts under repository `.out/engine/native-windows/`. The desktop packager
-verifies the addon receipt against its Electron version before staging.
+From the repository root, use `mise -C napi run build`.
+[`xmake.lua`](xmake.lua) imports the engine target and declares the addon with
+xmake's built-in `nodejs.module` rule and pinned Node-API headers. Xmake builds
+the engine dependency, then links `serakki-engine.node` under
+`.out/release/macosx/arm64/release/`. Generated configuration also stays in `.out/`.
+
+The build uses the engine's native Xcode toolchain and targets macOS 14 or later.
+The addon keeps the stable Node-API 8 boundary; it does not use the Node or V8
+C++ ABI. Windows builds and desktop staging are restored separately.
+
+The existing native binding and Worker lifecycle tests belong to
+[`game/test/engine-worker/`](../game/test/engine-worker). They select an explicit
+addon path through `SERAKKI_ENGINE_ADDON`.

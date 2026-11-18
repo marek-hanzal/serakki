@@ -1,22 +1,16 @@
-includes("../engine/xmake.lua")
+set_xmakever("3.1.2")
+includes("../engine")
+set_project("serakki-napi")
+set_languages("cxx23")
+set_allowedplats("macosx")
+set_allowedarchs("arm64")
+set_toolchains("xcode", {target_minver = "14.0"})
+add_rules("mode.release", "mode.debug")
+set_policy("build.release.strip", false)
+add_requires("node-api-headers 1.9.0")
 
-target("engine")
-    set_targetdir("$(builddir)/lib")
-target_end()
-
-target("engine-addon")
-    add_rules("serakki.native")
-    set_kind(is_plat("windows") and "shared" or "binary")
-    set_filename("serakki-engine.node")
-    set_targetdir(get_config("artifacts"))
+target("serakki-engine")
+    add_rules("nodejs.module")
     add_deps("engine")
     add_files("src/addon.cpp")
-    if not is_plat("windows") then add_sysincludedirs(get_config("headers")) end
-    if is_plat("windows") then
-        add_files(path.join(get_config("native_sdk"), "node-gyp/src/win_delay_load_hook.cc"), {cxflags = {"/w", '/DHOST_BINARY="node.exe"'}})
-        add_shflags("/pdb:" .. path.join(get_config("artifacts"), "serakki-engine.pdb"), "/DELAYLOAD:node.exe", path.join(get_config("native_sdk"), "electron/node.lib"), {force = true})
-        add_syslinks("delayimp")
-    else
-        add_ldflags("-bundle", "-undefined", "dynamic_lookup", {force = true})
-    end
-target_end()
+    add_packages("node-api-headers")
