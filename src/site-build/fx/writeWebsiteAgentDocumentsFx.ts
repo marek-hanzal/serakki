@@ -88,7 +88,7 @@ function readHomeMarkdownFn() {
 		`Created by ${serakkiIdentity.author}.\n\n- [Discord](${serakkiIdentity.discord})\n- [YouTube](${serakkiIdentity.youtube})\n- [X](${serakkiIdentity.x})\n- [Contact support](${serakkiIdentity.contact})`,
 		`[Credits](${serakkiIdentity.origin}/credits): Tools and resources used to make Serakki.`,
 		"## Legal pages",
-		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Playtest Terms](${serakkiIdentity.origin}/legal/playtest): Historical terms of the public playtest.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,
+		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,
 	].join("\n\n");
 }
 
@@ -101,6 +101,6 @@ function readLlmsIndexFn() {
 		`- [Serakki knowledge](${serakkiIdentity.origin}/wiki/llms.txt): Player guides, Studio instructions, and practical examples.`,
 		`- [Serakki homepage reference](${serakkiIdentity.origin}/index.md): The desktop editions, Studio, interactive examples and MCP.`,
 		"## Optional",
-		`- [Full homepage reference](${serakkiIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Playtest Terms](${serakkiIdentity.origin}/legal/playtest): Available as native HTML.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy): Available as native HTML.`,
+		`- [Full homepage reference](${serakkiIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy): Available as native HTML.`,
 	].join("\n\n");
 }

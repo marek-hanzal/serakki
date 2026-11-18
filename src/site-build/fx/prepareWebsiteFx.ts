@@ -74,7 +74,6 @@ const readPhysicalOutputRootFx = Effect.fn("readPhysicalWebsiteOutputRootFx")(fu
 });
 
 /** One admitted game directory supplies both SSR metadata and the public demo pack. */
-// @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	project = "game/serakki-web",
 }: {
@@ -188,7 +187,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		[
 			"EULA.md",
 			"PRIVACY.md",
-			"PLAYTEST.md",
 		],
 		(name) =>
 			Effect.tryPromise({

@@ -13,8 +13,8 @@ storage and provider evidence before an operation.
 
 Public security contact: **support@serakki.dev**, as stated in [EULA.md](EULA.md).
 This file is internal to the private repository and is not an installer resource
-or an additional customer support promise. [EULA.md](EULA.md),
-[PLAYTEST.md](PLAYTEST.md) and [PRIVACY.md](PRIVACY.md) own the user-facing terms.
+or an additional customer support promise. [EULA.md](EULA.md) and
+[PRIVACY.md](PRIVACY.md) own the user-facing terms.
 
 ## Intake and initial assessment
 

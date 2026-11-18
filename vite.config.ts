@@ -110,8 +110,6 @@ export default defineConfig(({ command }) => {
 					"/",
 					"/legal/license",
 					"/legal/privacy",
-					// @PLAYTEST Review prerendering together with the phase route and archived legal documents.
-					"/legal/playtest",
 					"/credits",
 					"/timeline",
 					"/changelog",

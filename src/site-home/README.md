@@ -28,7 +28,7 @@ The landing's `HomeMaking` section admits native vertical scroll chaining on eac
 
 The public site preserves its existing desktop and mobile compositions. Game and Studio retain fixed desktop layouts. In Serakki Web, square illustrations are Artwork and pass through the shared Build's 512px limit; non-square illustrations are Images. Exact titles select page roles across both visual resource types, and UIDs resolve through the published pack's ordinary resource URLs. There is no separate website rendition pipeline. Decorative animation and visit state remain in their existing scene owners. Frame lifecycle changes affect loading, cancellation and retirement, while engine decisions, save formats, Studio writes and product admission keep their own contracts.
 
-Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/PRIVACY.md` and `/legal/PLAYTEST.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links retain the source filename.
+Legal pages offer byte-for-byte downloads at `/legal/EULA.md` and `/legal/PRIVACY.md`. Same-origin download links retain the source filename.
 
 The generic `.md?html` build loader compiles repository Markdown through
 [`readMarkdownHtmlFx`](../application-build/fx/readMarkdownHtmlFx.ts), retaining

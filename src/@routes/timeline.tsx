@@ -2,7 +2,6 @@ import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { readPageHeadFn } from "~/site-head/fn/readPageHeadFn";
 import stylesheetUrl from "~/site-style/style/site.css?url";
 
-// @PLAYTEST Review current phase metadata at Early Access; keep the playtest as project history.
 export const Route = createFileRoute("/timeline")({
 	head: () => {
 		const pageHead = readPageHeadFn(

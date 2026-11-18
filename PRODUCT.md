@@ -40,7 +40,8 @@ Separately priced DLC remains a separate offer. Mini is the free desktop edition
 
 The public website serves product information, guides, support and legal pages.
 Its interactive Board, production and Studio examples use temporary sessions.
-Previously granted playtest rights are recorded in [PLAYTEST.md](PLAYTEST.md).
+Earlier desktop playtest copies are governed by the terms that accompanied them.
+See [EULA.md](EULA.md).
 
 ## Presentation and brand
 

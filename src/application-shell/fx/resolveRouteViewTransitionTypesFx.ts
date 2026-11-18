@@ -52,8 +52,6 @@ const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 				"/",
 				"/legal/license",
 				"/legal/privacy",
-				// @PLAYTEST Keep this entry only while the public playtest route remains available.
-				"/legal/playtest",
 				"/credits",
 				"/timeline",
 				"/changelog",

@@ -1,7 +1,5 @@
 # Serakki architecture
 
-<!-- @PLAYTEST Review the temporary full-game price and new-account Playtest Terms delivery together at phase exit. -->
-
 This is the global map of implemented ownership and lifecycle. It keeps only cross-cutting invariants. Use [`DOMAIN_ATLAS.md`](domain-atlas.md) to find a domain and follow its local README for a dense island.
 
 Gameplay meaning belongs to [`GAME.MD`](../engine/game.md), portable authoring to [`CONFIG.md`](../engine/config.md), persisted compatibility to [`VERSION.md`](version.md), agent work rules to [`AGENTS.md`](../../../AGENTS.md), testing and validation policy to [`TESTING.md`](testing.md), and implementation grammar to [`CODE_GRAMMAR.md`](code-grammar.md).
