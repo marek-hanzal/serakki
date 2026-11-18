@@ -8,7 +8,7 @@
 .env.*
 bun.lock
 bun.lockb
-game/schema.json
+project/schema.json
 node_modules
 .steam/sdk/
 npm-debug.log*

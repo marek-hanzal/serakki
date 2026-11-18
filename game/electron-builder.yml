@@ -1,0 +1,119 @@
+appId: dev.serakki.game
+productName: Serakki
+asar: true
+asarUnpack:
+  - .out/desktop/koffi/**/*
+npmRebuild: true
+beforeBuild: ./builder/beforeBuild.mjs
+afterPack: ./builder/afterPack.mjs
+electronLanguages:
+  - cs-CZ
+  - zh-CN
+  - en-US
+  - en-GB
+  - en_GB
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+extraMetadata:
+  main: app/main/index.js
+directories:
+  output: .out/desktop/release
+  buildResources: resources
+files:
+  - '!node_modules/**/*'
+  - package.json
+  - from: node_modules/koffi
+    to: node_modules/koffi
+    filter:
+      - index.js
+      - index.cjs
+      - package.json
+      - LICENSE.txt
+      - src/koffi/**/*.js
+      - src/koffi/**/*.cjs
+  - from: .out/desktop/koffi/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
+    to: node_modules/koffi/build/koffi/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
+    filter:
+      - koffi.node
+  - from: node_modules/fflate
+    to: node_modules/fflate
+    filter:
+      - '**/*'
+  - from: node_modules/@jsquash
+    to: node_modules/@jsquash
+    filter:
+      - '**/*'
+  - from: node_modules/wasm-feature-detect
+    to: node_modules/wasm-feature-detect
+    filter:
+      - '**/*'
+  - from: node_modules/@resvg/resvg-wasm
+    to: node_modules/@resvg/resvg-wasm
+    filter:
+      - '**/*'
+  - from: node_modules/@sqlite.org/sqlite-wasm
+    to: node_modules/@sqlite.org/sqlite-wasm
+    filter:
+      - package.json
+      - dist/node.mjs
+      - dist/sqlite3.wasm
+  - from: .out/desktop/build
+    to: app
+    filter:
+      - '**/*'
+extraResources:
+  - from: .out/desktop/engine/${env.SERAKKI_PACKAGE_PLATFORM}_${arch}
+    to: engine
+    filter:
+      - serakki-engine.node
+      - artifact.json
+  - from: .out/desktop/steam
+    to: steam
+    filter:
+      - '**/*.dll'
+      - '**/*.dylib'
+      - '**/*.so'
+  - from: .out/desktop/start/public/licenses
+    to: licenses
+    filter:
+      - '**/*'
+  - from: .out/desktop/legal
+    to: licenses
+    filter:
+      - EULA.md
+      - PRIVACY.md
+  - from: .out/desktop/start
+    to: start
+    filter:
+      - '**/*'
+  - from: .out/desktop/game
+    to: game
+    filter:
+      - "**/*"
+mac:
+  minimumSystemVersion: '14.0'
+  category: public.app-category.games
+  icon: icon.png
+  identity: null
+  hardenedRuntime: false
+  signIgnore:
+    - Contents/Resources/(game|start|licenses)/
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  extraResources:
+    - from: resources/serakki-cli
+      to: serakki-cli
+dmg:
+  title: ${productName} ${version}
+  writeUpdateInfo: false
+nsis:
+  differentialPackage: false
+  packElevateHelper: false
+  include: resources/installer.nsh
+win:
+  icon: icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64

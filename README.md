@@ -1,7 +1,7 @@
 # Serakki
 
 <p align="center">
-  <img src="game/serakki/image/t7gotajnzi1aokgvtn405yng.avif" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
+  <img src="project/serakki/image/t7gotajnzi1aokgvtn405yng.avif" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
 </p>
 
 Serakki is an offline desktop economy game about merging items and building production chains. Its Studio lets authors create portable projects and test them on the same engine players use. Build compiles Studio projects into one pack.json and flat media files.
@@ -14,13 +14,14 @@ The public website includes interactive examples and a temporary Studio preview.
 
 ```bash
 mise install
-argc dev --project game/serakki --project game/serakki-mini
+argc napi setup
+argc game dev --project project/serakki --project project/serakki-mini
 ```
 
 The mise postinstall hook runs `argc install`, which installs JavaScript dependencies
 and the available host Terraform provider binaries. See [setup details](wiki/_internal/engineering/development.md).
 
-Run `argc --help` to discover commands and `argc check --project game/serakki --project game/serakki-mini` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions.
+Run `argc --help` to discover commands and `argc check --project project/serakki --project project/serakki-mini` for the complete repository gate. The [root Argcfile](Argcfile.sh) delegates to the modules. Desktop lives in [game/](game/), the website in [web/](web/), repository commands in [tools/](tools/), and authored content in [project/](project/).
 
 ## Find your way
 
@@ -38,7 +39,7 @@ Run `argc --help` to discover commands and `argc check --project game/serakki --
 | Versions, saves, and playable game directories | [`VERSION.md`](wiki/_internal/engineering/version.md) |
 | Application license and privacy information | [`EULA.md`](EULA.md), [`PRIVACY.md`](PRIVACY.md) |
 | An owning domain or its local map | [`DOMAIN_ATLAS.md`](wiki/_internal/engineering/domain-atlas.md) |
-| Studio MCP tools and graph queries | [`src/authoring-mcp/README.md`](src/authoring-mcp/README.md), [`src/graph/README.md`](src/graph/README.md) |
+| Studio MCP tools and graph queries | [`src/authoring-mcp/README.md`](game/src/authoring-mcp/README.md), [`src/graph/README.md`](game/src/graph/README.md) |
 | Agent workflow and implementation rules | [`AGENTS.md`](AGENTS.md), [`CODE_GRAMMAR.md`](wiki/_internal/engineering/code-grammar.md) |
 
 [`LICENSE`](LICENSE) explains repository terms; [`CREDITS.md`](CREDITS.md) credits the people, tools, and resources behind Serakki.

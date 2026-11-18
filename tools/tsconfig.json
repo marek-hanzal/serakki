@@ -1,13 +1,47 @@
 {
-	"extends": "../tsconfig.json",
+	"extends": "../game/tsconfig.json",
 	"compilerOptions": {
 		"lib": [
 			"DOM",
 			"DOM.Iterable",
-			"ES2026"
-		]
+			"ESNext"
+		],
+		"allowJs": true,
+		"checkJs": true,
+		"paths": {
+			"~/*": [
+				"../game/src/*"
+			],
+			"~electron/*": [
+				"../game/*"
+			],
+			"~shared/*": [
+				"../shared/*"
+			],
+			"~test/*": [
+				"../game/test/*"
+			],
+			"~tools/*": [
+				"./src/*"
+			],
+			"~web/*": [
+				"../web/src/*"
+			],
+			"~game-route-tree": [
+				"../game/src/_route.ts"
+			],
+			"~web-route-tree": [
+				"../web/src/_route.ts"
+			]
+		}
 	},
 	"include": [
-		"*.ts"
+		"*.ts",
+		"press",
+		"src",
+		"../infra/**/*.mjs",
+		"../game/builder/*.mjs",
+		"../game/contract/SerakkiElectronApi.ts",
+		"../game/src/**/*.d.ts"
 	]
 }

@@ -1,23 +1,25 @@
-const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
-const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
+const activeCodePattern =
+	"^(?:(?:game|web|tools)/src|game/(?:main|preload|utility|contract)|shared)(?:/|$)";
+const activeCodeAndTestsPattern =
+	"^(?:(?:game|web|tools)/src|game/(?:main|preload|utility|contract)|(?:game|web)/test|shared)(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^infra/.*[.]mjs$|^electron/builder/(?:beforeBuild|afterPack)[.]mjs$";
+	"^(?:game|web)/src/(?:web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^tools/|^web/deploy[.]mjs$|^game/builder/";
 const applicationEntrypointPattern =
-	"^src/(?:client|router|server|start|_route)[.]tsx?$|^src/application-shell/fx/createSerakkiRouterFx[.]tsx$";
-const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
-const fxOperationPattern = "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
-const uiModulePattern = "^src/[^\\n]*/ui(?:/|$)";
-const routeModulePattern = "^src/@routes(?:/|$)";
-const routeCompositionPattern = "^src/(?:@routes(?:/|$)|_route[.]ts$)";
-const electronContractPattern = "^electron/contract(?:/|$)";
-const electronPreloadPattern = "^electron/preload(?:/|$)";
+	"^(?:game|web)/src/(?:client|router|server|start|_route)[.]tsx?$|^game/src/application-shell/(?:fx/createSerakkiRouterFx|route/createDocumentRootRouteFn)[.]tsx$";
+const fnOperationPattern = "^(?:game|web|tools)/src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
+const fxOperationPattern = "^(?:game|web|tools)/src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
+const uiModulePattern = "^(?:game|web|tools)/src/[^\\n]*/ui(?:/|$)";
+const routeModulePattern = "^(?:game|web|tools)/src/@routes(?:/|$)";
+const routeCompositionPattern = "^(?:game|web|tools)/src/(?:@routes(?:/|$)|_route[.]ts$)";
+const electronContractPattern = "^game/contract(?:/|$)";
+const electronPreloadPattern = "^game/preload(?:/|$)";
 const authoringMcpBackendPattern =
-	"^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)";
-const authoringMcpElectronFactoryPattern = "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$";
-const filesystemWritePattern = "^src/filesystem-write(?:/|$)";
-const gameValuePattern = "^src/game-value(?:/|$)";
-const itemRevisionPattern = "^src/item-revision(?:/|$)";
-const rendererBootstrapPattern = "^src/renderer-bootstrap(?:/|$)";
+	"^game/src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)";
+const authoringMcpElectronFactoryPattern = "^game/src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$";
+const filesystemWritePattern = "^game/src/filesystem-write(?:/|$)";
+const gameValuePattern = "^game/src/game-value(?:/|$)";
+const itemRevisionPattern = "^game/src/item-revision(?:/|$)";
+const rendererBootstrapPattern = "^game/src/renderer-bootstrap(?:/|$)";
 
 /**
  * Dependency rules state the forbidden import directly: `from` must not import `to`.
@@ -30,6 +32,18 @@ const rendererBootstrapPattern = "^src/renderer-bootstrap(?:/|$)";
 module.exports = {
 	forbidden: [
 		{
+			name: "game-is-independent-of-web-and-wasm",
+			comment:
+				"Web may reuse Game. Desktop code, types, and tests compile independently of Web and the WASM engine.",
+			severity: "error",
+			from: {
+				path: "^(?:game|shared)(?:/|$)",
+			},
+			to: {
+				path: "^(?:web|wasm)(?:/|$)",
+			},
+		},
+		{
 			name: "no-orphans",
 			comment:
 				"Active modules participate in the graph unless they are explicit execution, worker, configuration, or declaration roots.",
@@ -38,18 +52,18 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					applicationEntrypointPattern,
-					"^src/serakki-cli/serakki[.]ts$",
-					"^electron/(?:main|preload)/index[.]ts$",
-					"^electron/builder/(?:beforeBuild|afterPack)[.]mjs$",
-					"^infra/build[.]mjs$",
-					"^src/serakki-utils/serakki-utils[.]ts$",
-					"^tools/(?:benchmark-runner|benchmark-kernel)[.]ts$",
-					"^src/site-build/main[.]ts$",
-					"^src/web-deployment/script/build[.]ts$",
-					"^src/application-build/script/build[.]ts$",
-					"^src/application-build/config/CliViteConfig[.]ts$",
-					"^test/setup[.]ts$",
-					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
+					"^game/src/serakki-cli/serakki[.]ts$",
+					"^game/(?:main|preload)/index[.]ts$|^game/utility/game-engine[.]ts$",
+					"^game/builder/(?:beforeBuild|afterPack|gameBundleReceipt)[.]mjs$",
+					"^web/deploy[.]mjs$",
+					"^tools/src/serakki-utils/serakki-utils[.]ts$",
+					"^tools/(?:benchmark-runner|benchmark-kernel|press/(?:graphics|press))[.]ts$",
+					"^web/src/site-build/main[.]ts$",
+					"^web/src/web-deployment/script/build[.]ts$",
+					"^(?:game|web)/src/application-build/script/build[.]ts$|^game/src/application-build/script/(?:prepareDesktopAssets|gameDirectory)[.]ts$",
+					"^game/src/application-build/config/CliViteConfig[.]ts$",
+					"^(?:game|web)/test/setup[.]ts$",
+					"^(?:game|web)/(?:electron[.]vite|vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
 					"[.]d[.](?:c|m)?ts$",
 				],
@@ -66,7 +80,7 @@ module.exports = {
 				// Start's generated tree imports getRouter only to register its inferred type.
 				// All other authored cycles remain forbidden, including mixed type/value cycles.
 				viaOnly: {
-					pathNot: "^src/router[.]tsx$",
+					pathNot: "^(?:game|web|tools)/src/router[.]tsx$",
 				},
 			},
 		},
@@ -93,10 +107,10 @@ module.exports = {
 				"Application writer admission is independent from project-owned gameplay compatibility.",
 			severity: "error",
 			from: {
-				path: "^src/application-version(?:/|$)",
+				path: "^game/src/application-version(?:/|$)",
 			},
 			to: {
-				path: "^src/game-version(?:/|$)",
+				path: "^game/src/game-version(?:/|$)",
 			},
 		},
 		{
@@ -105,10 +119,10 @@ module.exports = {
 				"Project-owned gameplay compatibility does not depend on Serakki application releases.",
 			severity: "error",
 			from: {
-				path: "^src/game-version(?:/|$)",
+				path: "^game/src/game-version(?:/|$)",
 			},
 			to: {
-				path: "^src/application-version(?:/|$)",
+				path: "^game/src/application-version(?:/|$)",
 			},
 		},
 		{
@@ -179,7 +193,7 @@ module.exports = {
 				path: activeCodePattern,
 			},
 			to: {
-				path: "(?:^test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
+				path: "(?:^(?:game|web)/test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
 			},
 		},
 		{
@@ -190,7 +204,7 @@ module.exports = {
 				path: activeCodeAndTestsPattern,
 			},
 			to: {
-				path: "^src/_archive(?:/|$)",
+				path: "^(?:game|web)/src/_archive(?:/|$)",
 			},
 		},
 		{
@@ -235,7 +249,7 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					itemRevisionPattern,
-					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
+					"^game/src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
 				],
 			},
 		},
@@ -245,10 +259,10 @@ module.exports = {
 				"The canonical session lifecycle provides runtime execution to playable and installed Game capabilities without importing their renderer/package ownership.",
 			severity: "error",
 			from: {
-				path: "^src/game-session(?:/|$)",
+				path: "^game/src/game-session(?:/|$)",
 			},
 			to: {
-				path: "^src/(?:playable-game|installed-game)(?:/|$)",
+				path: "^game/src/(?:playable-game|installed-game)(?:/|$)",
 			},
 		},
 		{
@@ -257,10 +271,10 @@ module.exports = {
 				"Package-independent live Game capabilities provide behavior to installed-game bootstrap and lifecycle without importing game-directory/save ownership.",
 			severity: "error",
 			from: {
-				path: "^src/playable-game(?:/|$)",
+				path: "^game/src/playable-game(?:/|$)",
 			},
 			to: {
-				path: "^src/installed-game(?:/|$)",
+				path: "^game/src/installed-game(?:/|$)",
 			},
 		},
 		{
@@ -269,10 +283,10 @@ module.exports = {
 				"Runtime exposes live host cheat permission and saved cheat history/options; Tick and Game Cheat commands consume that owner without a reverse dependency.",
 			severity: "error",
 			from: {
-				path: "^src/(?:game-runtime|game-tick)(?:/|$)",
+				path: "^game/src/(?:game-runtime|game-tick)(?:/|$)",
 			},
 			to: {
-				path: "^src/game-cheat(?:/|$)",
+				path: "^game/src/game-cheat(?:/|$)",
 			},
 		},
 		{
@@ -281,10 +295,10 @@ module.exports = {
 				"Canonical Runtime, authored Item selection, and Location semantics provide facts to Item Query without importing query execution.",
 			severity: "error",
 			from: {
-				path: "^src/(?:game-runtime|item-definition|item-location)(?:/|$)",
+				path: "^game/src/(?:game-runtime|item-definition|item-location)(?:/|$)",
 			},
 			to: {
-				path: "^src/item-query(?:/|$)",
+				path: "^game/src/item-query(?:/|$)",
 			},
 		},
 		{
@@ -293,11 +307,11 @@ module.exports = {
 				"Loaded config, authored Item definitions, and Location values provide facts to Item Resolution without importing its lookup operation or failure. Physical Context's exact failure-type edge is constrained separately.",
 			severity: "error",
 			from: {
-				path: "^src/(?:game-config|item-definition|item-location)(?:/|$)",
-				pathNot: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
+				path: "^game/src/(?:game-config|item-definition|item-location)(?:/|$)",
+				pathNot: "^game/src/item-location/context/ItemPhysicalContextFx[.]ts$",
 			},
 			to: {
-				path: "^src/item-resolution(?:/|$)",
+				path: "^game/src/item-resolution(?:/|$)",
 			},
 		},
 		{
@@ -306,11 +320,11 @@ module.exports = {
 				"Physical Context exposes the canonical missing-Item failure type; no other Item Resolution dependency belongs to this Runtime lookup capability.",
 			severity: "error",
 			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
+				path: "^game/src/item-location/context/ItemPhysicalContextFx[.]ts$",
 			},
 			to: {
-				path: "^src/item-resolution(?:/|$)",
-				pathNot: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
+				path: "^game/src/item-resolution(?:/|$)",
+				pathNot: "^game/src/item-resolution/error/ItemNotFoundError[.]ts$",
 			},
 		},
 		{
@@ -319,10 +333,10 @@ module.exports = {
 				"Physical Context declares ItemNotFoundError without importing its runtime value; the ancestry operation retains failure behavior.",
 			severity: "error",
 			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
+				path: "^game/src/item-location/context/ItemPhysicalContextFx[.]ts$",
 			},
 			to: {
-				path: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
+				path: "^game/src/item-resolution/error/ItemNotFoundError[.]ts$",
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -337,7 +351,7 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					rendererBootstrapPattern,
-					"^src/application-shell/fx/createSerakkiRouterFx[.]tsx$",
+					"^(?:game|web)/src/router[.]tsx$",
 				],
 			},
 			to: {
@@ -350,10 +364,10 @@ module.exports = {
 				"Application code consumes authored Game resources only through validated game directories.",
 			severity: "error",
 			from: {
-				path: "^(?:src|electron)(?:/|$)",
+				path: "^(?:game|web)(?:/|$)",
 			},
 			to: {
-				path: "^game/[^/]+/(?:artwork|image|music|sfx)(?:/|$)",
+				path: "^project/[^/]+/(?:artwork|image|music|sfx)(?:/|$)",
 			},
 		},
 		{
@@ -365,43 +379,43 @@ module.exports = {
 				path: fnOperationPattern,
 				// CODE_GRAMMAR separates these reviewed native declarations/callbacks from total Fn operations.
 				pathNot: [
-					"^src/application-backend/handler/handleBackendEventsFn[.]ts$",
-					"^src/authentication/serverfn/authLoginFn[.]ts$",
-					"^src/authentication/serverfn/authSessionFn[.]ts$",
-					"^src/authentication/serverfn/authVerifyOtpFn[.]ts$",
-					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
-					"^src/entitlement/serverfn/requireStudioFn[.]ts$",
-					"^src/game-catalog/serverfn/gamesReadFn[.]ts$",
-					"^src/mail-subscription/serverfn/changeMailSubscriptionFn[.]ts$",
-					"^src/mail-subscription/serverfn/readMailSubscriptionsFn[.]ts$",
-					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",
-					"^src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
-					"^src/project-authoring/serverfn/projectConfigFn[.]ts$",
-					"^src/project-authoring/serverfn/projectCreateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectDismissFn[.]ts$",
-					"^src/project-authoring/serverfn/projectItemsDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectItemsUpsertFn[.]ts$",
-					"^src/project-authoring/serverfn/projectListFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesCreateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesListFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesUpdateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectPersistenceStatusFn[.]ts$",
-					"^src/project-authoring/serverfn/projectReadFn[.]ts$",
-					"^src/project-authoring/serverfn/projectRefreshFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesDeleteManyFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
-					"^src/resource-authoring/handler/handleResourceImportFn[.]ts$",
-					"^src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
-					"^src/resource-delivery/handler/handleStudioMediaFn[.]ts$",
-					"^src/resource-delivery/handler/handleGameMediaFn[.]ts$",
+					"^game/src/application-backend/handler/handleBackendEventsFn[.]ts$",
+					"^game/src/authentication/serverfn/authLoginFn[.]ts$",
+					"^game/src/authentication/serverfn/authSessionFn[.]ts$",
+					"^game/src/authentication/serverfn/authVerifyOtpFn[.]ts$",
+					"^game/src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
+					"^game/src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
+					"^game/src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
+					"^game/src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
+					"^game/src/entitlement/serverfn/requireStudioFn[.]ts$",
+					"^game/src/game-catalog/serverfn/gamesReadFn[.]ts$",
+					"^game/src/mail-subscription/serverfn/changeMailSubscriptionFn[.]ts$",
+					"^game/src/mail-subscription/serverfn/readMailSubscriptionsFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectBuildFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectConfigFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectCreateFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectDeleteFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectDismissFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectItemsDeleteFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectItemsUpsertFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectListFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectNotesCreateFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectNotesDeleteFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectNotesListFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectNotesUpdateFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectPersistenceStatusFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectReadFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectRefreshFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectResourcesDeleteManyFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
+					"^game/src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
+					"^game/src/resource-authoring/handler/handleResourceImportFn[.]ts$",
+					"^game/src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
+					"^game/src/resource-delivery/handler/handleStudioMediaFn[.]ts$",
+					"^game/src/resource-delivery/handler/handleGameMediaFn[.]ts$",
 				],
 			},
 			to: {
@@ -449,10 +463,10 @@ module.exports = {
 				"Electron process APIs belong to main/preload; the renderer consumes only the transport contract so native implementation and process privileges stay outside its bundle.",
 			severity: "error",
 			from: {
-				path: "^src(?:/|$)",
+				path: "^(?:game|web)/src(?:/|$)",
 			},
 			to: {
-				path: "^(?:electron(?:/|$)|node_modules/electron(?:/|$))",
+				path: "^(?:game/(?:main|preload|utility|contract)|(?:game/|web/)?node_modules/electron)(?:/|$)",
 				pathNot: [
 					electronContractPattern,
 				],
@@ -496,7 +510,7 @@ module.exports = {
 				path: electronContractPattern,
 			},
 			to: {
-				path: "^(?:src|electron)(?:/|$)|^node_modules/electron(?:/|$)",
+				path: "^game/(?:src|main|preload|utility|contract)(?:/|$)|^(?:game/|web/)?node_modules/electron(?:/|$)",
 				pathNot: [
 					electronContractPattern,
 				],
@@ -509,11 +523,11 @@ module.exports = {
 			name: "steam-ffi-belongs-to-native-host",
 			severity: "error",
 			from: {
-				path: "^(?:src|electron)(?:/|$)",
-				pathNot: "^electron/main/(createSteamPlatformFx|attachSteamOverlaySurfaceFx)[.]ts$",
+				path: "^(?:game|web)(?:/|$)",
+				pathNot: "^game/main/(createSteamPlatformFx|attachSteamOverlaySurfaceFx)[.]ts$",
 			},
 			to: {
-				path: "^node_modules/koffi(?:/|$)",
+				path: "^(?:game/|web/)?node_modules/koffi(?:/|$)",
 			},
 		},
 		{
@@ -543,7 +557,7 @@ module.exports = {
 		prefix: `vscode://file/${process.cwd()}/`,
 		tsPreCompilationDeps: true,
 		tsConfig: {
-			fileName: "tsconfig.test.json",
+			fileName: "tools/tsconfig.json",
 		},
 		enhancedResolveOptions: {
 			exportsFields: [
@@ -571,7 +585,8 @@ module.exports = {
 				collapsePattern: "node_modules/(?:@[^/]+/[^/]+|[^/]+)",
 			},
 			archi: {
-				collapsePattern: "^(?:src|test|tests)/[^/]+|node_modules/(?:@[^/]+/[^/]+|[^/]+)",
+				collapsePattern:
+					"^(?:game|web|tools)/(?:src|test)/[^/]+|node_modules/(?:@[^/]+/[^/]+|[^/]+)",
 			},
 			text: {
 				highlightFocused: true,

@@ -3,7 +3,7 @@
 Working content for the two Steam pages. **Store content stays in draft; do not
 publish it, submit for review, enable Coming Soon, release the game or change
 pricing without explicit owner approval.** Mini build delivery to Steam **test**
-is separately authorized and integrated into [`argc release`](../wiki/_internal/engineering/development.md#release);
+is separately authorized and integrated into [`argc game release`](../wiki/_internal/engineering/development.md#release);
 its explicit `--live` flag selects `default` through Publisher API instead.
 
 The goal is a complete, polished presentation, including useful optional assets.
@@ -19,7 +19,7 @@ Public Serakki branding describes the ecosystem. The full game's Steam page
 describes **Serakki: Choose the Path**, including its choice of three civilizations.
 The public website's OG artwork is a separate surface and stays unchanged.
 Product inclusions follow [PRODUCT.md](../PRODUCT.md); gameplay and voice also
-draw on the current [public copy](../src/site-home/constant/homeProductFacts.ts).
+draw on the current [public copy](../web/src/site-home/constant/homeProductFacts.ts).
 This directory owns Steam presentation, not product scope or a release schedule.
 
 Platform policy since **2026-10-26**: both editions ship native Windows x64 and

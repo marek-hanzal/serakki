@@ -9,12 +9,12 @@ import { z } from "zod";
 import { match } from "ts-pattern";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
-import { UltraEngineBenchmarkScenario } from "~/serakki-utils/constant/UltraEngineBenchmarkScenario";
-import { UltraConditionEngineBenchmarkScenario } from "~/serakki-utils/constant/UltraConditionEngineBenchmarkScenario";
-import { createEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createEngineBenchmarkConfigFn";
-import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
-import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
+import { EngineBenchmarkScenarios } from "~tools/serakki-utils/constant/EngineBenchmarkScenarios";
+import { UltraEngineBenchmarkScenario } from "~tools/serakki-utils/constant/UltraEngineBenchmarkScenario";
+import { UltraConditionEngineBenchmarkScenario } from "~tools/serakki-utils/constant/UltraConditionEngineBenchmarkScenario";
+import { createEngineBenchmarkConfigFn } from "~tools/serakki-utils/fn/createEngineBenchmarkConfigFn";
+import { EngineBenchmarkResultSchema } from "~tools/serakki-utils/schema/EngineBenchmarkResultSchema";
+import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
 
 const root = resolve(import.meta.dirname, "..");
 for (const key of [
@@ -51,16 +51,11 @@ const fingerprintFn = async () => {
 			"engine",
 			"napi",
 			"tools",
-			"src",
-			"src/serakki-utils/fn",
-			"src/serakki-utils/schema",
-			"src/serakki-utils/type/EngineBenchmarkScenario.ts",
-			"src/application-build/config/StandaloneNodeViteConfig.ts",
-			"Argcfile.sh",
+			"game/src",
+			"game/package.json",
+			"game/package-lock.json",
+			"game/tsconfig.json",
 			"mise.toml",
-			"package.json",
-			"package-lock.json",
-			"tsconfig.json",
 			"benchmark/engine-template.json",
 		],
 		{
@@ -193,6 +188,12 @@ const template = GameConfigSchema.parse(
 const builtInputs = new Map<string, string>();
 await build({
 	...StandaloneNodeViteConfig,
+	resolve: {
+		alias: {
+			...StandaloneNodeViteConfig.resolve.alias,
+			"~tools": resolve(root, "tools/src"),
+		},
+	},
 	configFile: false,
 	root,
 	logLevel: "warn",

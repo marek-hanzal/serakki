@@ -1,0 +1,46 @@
+{
+	"extends": "../game/tsconfig.json",
+	"compilerOptions": {
+		"paths": {
+			"react": [
+				"./node_modules/@types/react/index.d.ts"
+			],
+			"react/*": [
+				"./node_modules/@types/react/*"
+			],
+			"react-dom": [
+				"./node_modules/@types/react-dom/index.d.ts"
+			],
+			"react-dom/*": [
+				"./node_modules/@types/react-dom/*"
+			],
+			"~/*": [
+				"../game/src/*"
+			],
+			"~electron/*": [
+				"../game/*"
+			],
+			"~shared/*": [
+				"../shared/*"
+			],
+			"~web/*": [
+				"./src/*"
+			],
+			"~test/*": [
+				"../game/test/*"
+			],
+			"~game-route-tree": [
+				"../game/src/_route.ts"
+			],
+			"~web-route-tree": [
+				"./src/_route.ts"
+			]
+		}
+	},
+	"include": [
+		"src",
+		"test",
+		"*.config.ts",
+		"../game/src/application-build/type/markdown-html.d.ts"
+	]
+}

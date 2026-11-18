@@ -1,7 +1,0 @@
-/* Native artwork must have its frames before deferred roots load their JavaScript. */
-@import "~/site-home/style/mobile-home.css";
-@import "~/site-home/style/desktop-home.css";
-@import "~/site-home/style/desktop-playground.css";
-@import "~/site-home/style/desktop-journey.css";
-@import "~/site-home/style/desktop-experiments.css";
-@import "~/site-home/style/desktop-agents.css";

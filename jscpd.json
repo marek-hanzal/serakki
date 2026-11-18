@@ -4,8 +4,12 @@
 	"minTokens": 80,
 	"mode": "mild",
 	"path": [
-		"src",
-		"electron",
+		"game/src",
+		"game/main",
+		"game/preload",
+		"game/utility",
+		"game/contract",
+		"web/src",
 		"shared"
 	],
 	"ignore": [

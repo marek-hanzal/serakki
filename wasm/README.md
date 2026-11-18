@@ -7,16 +7,14 @@ through the SKB2 C ABI. Run `argc setup` and `argc build` here, or use
 `argc wasm setup` prepares the checksum-pinned WASI SDK 34.0 for macOS
 arm64 or Linux x64 and an independent wasm32 Boost header closure under
 `.out/engine/dependencies/wasm-sdk34-<platform>_<arch>/`. Setup is explicit; builds
-never download a compiler or use an unpinned host fallback. The Windows packaging
-container selects Linux x64 and performs setup in its dependency image layer.
+use the prepared compiler. The reactor serves the public website, its authored
+demo pack and Web tests.
 `argc wasm build` compiles the same
 [engine implementation](../engine/src) and the reactor entrypoint into
 `.out/engine/wasm/serakki-engine.wasm`, with an artifact receipt and before/after
 input manifests. Repeated calls reuse output only after its original receipt,
 actual module SHA/import/export table and complete current input fingerprint
-match. Missing, stale or corrupt output is rebuilt. Website, CLI and source
-game validation/build entrypoints require this gate; unrelated repository tools
-do not. No native object, Node header, generated JavaScript runtime,
+match. Missing, stale or corrupt output is rebuilt. The website build and its test suite run this gate. No native object, Node header, generated JavaScript runtime,
 Embind or alternative gameplay implementation enters this build.
 
 On Windows x64, the same command verifies an imported image with its original
@@ -24,7 +22,7 @@ artifact receipt and complete before/after input manifests. It checks the origin
 recipe digest, exact current project source closure, image SHA and actual module
 imports/exports. It preserves the original compiler/SDK identity and does not
 claim a Windows compilation. Transfer all four output files from a supported
-build host before running the native Windows test gate; stale or corrupt imports
+build host before building or testing Web on Windows; stale or corrupt imports
 fail. Windows x64 can also prepare the pinned WASI headers for clangd through
 `argc wasm setup`.
 

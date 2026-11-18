@@ -27,7 +27,7 @@ and `argc engine test`. Setup verifies the official Boost archive in
 license in `.out/dependencies/`. `--archive <path>` can reuse the same verified
 archive. Builds verify prepared headers and build inputs before and after
 compilation. Archives, tests, input receipts and debug artifacts go under
-`.out/release/` or `.out/sanitize/` inside this module.
+`game/.out/release/` or `.out/sanitize/` inside this module.
 
 The core uses C++23 and the established flat native grammar:
 `src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,
@@ -90,7 +90,7 @@ no partial reply escapes a failed decode.
 
 A command, query or control carries its explicit numeric `op` in a kind-0
 object with its `payload`. The existing SKB2 number encoding is float64.
-[C++](src/wire/schema/skb2.hpp) and [Worker](../src/engine-worker/constant/Skb2.ts)
+[C++](src/wire/schema/skb2.hpp) and [Worker](../game/src/engine-worker/constant/Skb2.ts)
 assign disjoint codes to the three channels. Unknown codes and codes from another
 channel are rejected. The public UI protocol and authored content use semantic names.
 
@@ -101,7 +101,7 @@ unsigned 32-bit error code identifies a family in the upper word and the exact
 failure in the lower word. Failures with deciding references use
 `[code, [fieldId, value], ...]` in both command replies and `nativeError`.
 For example, `[0x00060002, [1, 42]]` identifies a missing runtime Item. The
-[native IDs](src/game_error/error/failure.hpp) and [Worker IDs](../src/engine-worker/constant/Skb2.ts)
+[native IDs](src/game_error/error/failure.hpp) and [Worker IDs](../game/src/engine-worker/constant/Skb2.ts)
 are explicit. Code-only errors, structured interaction details and world admission
 issues use their `{ code, ... }` objects. Exceptions created by this native host
 expose the same numeric `code` and an empty message. Preexisting
@@ -337,10 +337,10 @@ the retired implementation live with the current owners. Removed callback and
 PagedArray APIs are not emulated. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
 [`test/`](test) owns the C++ transaction, wire and checkpoint proofs
-run by `argc test` here or `argc engine test` at the repository root. `argc engine-desktop-check` exercises the Node-API
+run by `argc test` here or `argc engine test` at the repository root. `argc game test-native` exercises the Node-API
 binding and the Worker lifecycle against the native addon. The WASM host test
 exercises owned byte replies across memory growth and close in its own instance.
-`argc engine-benchmark` measures the native addon from one frozen post-setup
+`argc tools engine-benchmark` measures the native addon from one frozen post-setup
 checkpoint per scenario. Whole SKB2 call cost is primary. Addon load and instance
 creation are separate startup observations.
 Ultra profiling retains its explicit event/population witnesses and finite cadence.

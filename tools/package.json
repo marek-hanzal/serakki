@@ -1,0 +1,32 @@
+{
+	"private": true,
+	"type": "module",
+	"packageManager": "npm@12.2.2",
+	"engines": {
+		"node": "26.13.0",
+		"npm": "12.2.2"
+	},
+	"allowScripts": {
+		"esbuild": true
+	},
+	"name": "serakki-tools",
+	"version": "0.0.0",
+	"dependencies": {
+		"@effect/platform-node": "4.1.2",
+		"@resvg/resvg-wasm": "2.6.2",
+		"effect": "4.1.2",
+		"ts-pattern": "5.9.2",
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.6",
+		"@tanstack/router-generator": "1.167.46",
+		"@types/node": "26.6.6",
+		"@typescript/native": "npm:typescript@7.1.0-beta",
+		"dependency-cruiser": "18.7.2",
+		"jscpd": "5.4.2",
+		"tsx": "4.23.15",
+		"typescript": "npm:@typescript/typescript6@6.0.2",
+		"vite": "8.3.6"
+	}
+}

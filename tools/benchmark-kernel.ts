@@ -10,11 +10,11 @@ import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandRe
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
-import { PreparedEngineBenchmarkSchema } from "~/serakki-utils/schema/PreparedEngineBenchmarkSchema";
-import { prepareEngineBenchmarkFx } from "~/serakki-utils/fx/prepareEngineBenchmarkFx";
-import { runPreparedEngineBenchmarkFx } from "~/serakki-utils/fx/runPreparedEngineBenchmarkFx";
-import { summarizeEngineBenchmarkFn } from "~/serakki-utils/fn/summarizeEngineBenchmarkFn";
+import { EngineBenchmarkInputSchema } from "~tools/serakki-utils/schema/EngineBenchmarkInputSchema";
+import { PreparedEngineBenchmarkSchema } from "~tools/serakki-utils/schema/PreparedEngineBenchmarkSchema";
+import { prepareEngineBenchmarkFx } from "~tools/serakki-utils/fx/prepareEngineBenchmarkFx";
+import { runPreparedEngineBenchmarkFx } from "~tools/serakki-utils/fx/runPreparedEngineBenchmarkFx";
+import { summarizeEngineBenchmarkFn } from "~tools/serakki-utils/fn/summarizeEngineBenchmarkFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 type Prepared = PreparedEngineBenchmarkSchema.Type;

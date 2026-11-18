@@ -11,4 +11,4 @@ copies derived from those brand masters, with their existing resource UIDs.
 
 Native assets use `assets/icon-512.png` for the Electron window and `electron/resources/icon.png` as the 1024 px desktop packaging source for macOS and Windows. Keep those required derivatives synchronized when replacing this icon source. The wordmark update does not change this separate application icon.
 
-Website preparation generates `media/favicon.ico` from the authored `game/serakki-web` Icon resource. Native builds stage the window icon and launcher fallbacks at `/icon-512.png`, `/hero.png` and `/mini-hero.png`; cloud builds never stage them. `public/` contains only web inputs. No manifest icons are generated.
+Website preparation generates `media/favicon.ico` from the authored `project/serakki-web` Icon resource. Native builds stage the window icon and launcher fallbacks at `/icon-512.png`, `/hero.png` and `/mini-hero.png`; cloud builds never stage them. `public/` contains only web inputs. No manifest icons are generated.

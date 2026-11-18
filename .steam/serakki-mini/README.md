@@ -33,8 +33,8 @@ this change. Evidence: `.out/linux-retirement-20261026/`.
   2026-10-21; both fields match these files after reload (short description: 253 characters).
 
 Sources: [product scope](../../PRODUCT.md),
-[current public story](../../src/site-home/constant/homeProductFacts.ts),
-[authored Mini project](../../game/serakki-mini/project.json).
+[current public story](../../web/src/site-home/constant/homeProductFacts.ts),
+[authored Mini project](../../project/serakki-mini/project.json).
 
 ## Initial Steam delivery configuration — 2026-10-24
 
@@ -63,7 +63,7 @@ checked; this aggregate app playtime is not proof of this build's installation
 or runtime behavior. The actual Windows payload's static dependency scan identified no
 required VC++, .NET or legacy DirectX redistributable; installation/runtime proof
 is still separate. The source/export/build and signing work is owned by the
-integration and signing chats. Subsequent `argc release` runs now preview/upload
+integration and signing chats. Subsequent `argc game release` runs now preview/upload
 Mini to **test** using the same packaging outputs; the canonical AppBuild fixes
 SetLive test. Explicit `--live` instead uploads a derived input with SetLive empty
 and uses Publisher API to activate/verify the fresh BuildID on `default`, leaving
@@ -81,9 +81,9 @@ fantasy scenery that implies a different kind of game.
 
 Existing sources:
 
-- [Mini logo/hero](../../game/serakki-mini/image/z4meqyk32iy2mivhfrr00h2s.avif): 1550 × 1014, transparent illustrated branding; reference for the title treatment.
-- [Mini icon](../../game/serakki-mini/artwork/droxjgcidk1lnnvodlwuog11.avif): 1254 × 1254; reference for edition-specific icons.
-- [Scenario notes](../../game/serakki-mini/scenarios/README.md): navigation aid for planning captures; those development snapshots are not a played save.
+- [Mini logo/hero](../../project/serakki-mini/image/z4meqyk32iy2mivhfrr00h2s.avif): 1550 × 1014, transparent illustrated branding; reference for the title treatment.
+- [Mini icon](../../project/serakki-mini/artwork/droxjgcidk1lnnvodlwuog11.avif): 1254 × 1254; reference for edition-specific icons.
+- [Scenario notes](../../project/serakki-mini/scenarios/README.md): navigation aid for planning captures; those development snapshots are not a played save.
 
 Capture targets, in page order:
 

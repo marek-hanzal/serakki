@@ -1,5 +1,5 @@
 {
-	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"$schema": "./tools/node_modules/@biomejs/biome/configuration_schema.json",
 	"vcs": {
 		"enabled": false,
 		"clientKind": "git",
@@ -10,8 +10,8 @@
 		"maxSize": 4194304,
 		"includes": [
 			"**/*",
-			"!game/schema.json",
-			"!game/*/build",
+			"!project/schema.json",
+			"!project/*/build",
 			"!**/.out",
 			"!**/dist",
 			"!**/.output",
@@ -21,7 +21,7 @@
 			"!**/coverage",
 			"!**/results",
 			"!**/node_modules",
-			"!src/_route.ts"
+			"!**/_route.ts"
 		]
 	},
 	"formatter": {
@@ -99,24 +99,24 @@
 		{
 			"includes": [
 				"**/*",
-				"!src/condition/**",
-				"!src/counter/**",
-				"!src/game-event/**",
-				"!src/game-runtime/**",
-				"!src/game-tick/**",
-				"!src/item-apply-receive/**",
-				"!src/item-definition/**",
-				"!src/item-location/**",
-				"!src/item-move/**",
-				"!src/item-query/**",
-				"!src/item-schedule/**",
-				"!src/outcome/**",
-				"!src/production/**",
-				"!src/production-input/**",
-				"!src/production-job/**",
-				"!src/rule/**",
-				"!src/space/**",
-				"!src/**/ui/**"
+				"!game/src/condition/**",
+				"!game/src/counter/**",
+				"!game/src/game-event/**",
+				"!game/src/game-runtime/**",
+				"!game/src/game-tick/**",
+				"!game/src/item-apply-receive/**",
+				"!game/src/item-definition/**",
+				"!game/src/item-location/**",
+				"!game/src/item-move/**",
+				"!game/src/item-query/**",
+				"!game/src/item-schedule/**",
+				"!game/src/outcome/**",
+				"!game/src/production/**",
+				"!game/src/production-input/**",
+				"!game/src/production-job/**",
+				"!game/src/rule/**",
+				"!game/src/space/**",
+				"!game/src/**/ui/**"
 			],
 			"plugins": [
 				"./plugins/grit/no-switch.grit"
@@ -124,7 +124,7 @@
 		},
 		{
 			"includes": [
-				"src/**/ui/**"
+				"game/src/**/ui/**"
 			],
 			"plugins": [
 				"./plugins/grit/no-switch.grit"
