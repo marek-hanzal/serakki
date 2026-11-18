@@ -1,21 +1,16 @@
+import { Effect } from "effect";
+import { describe, expect, it } from "vitest";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
-} from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import {
 	createInteractionTestConfig,
 	exactDropCommandFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 const L = {
 	fullBoardUse: 601,
 	firstApply: 602,
@@ -74,143 +69,114 @@ const makeState = ({
 		jobs: [],
 	}) satisfies StateSchema.Type;
 
-const runInteractionFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === 1001);
-		const target = before.items.find((item) => item.id === 1002);
-		if (source === undefined || target === undefined) {
-			return yield* Effect.die(new Error("Expected interaction participants."));
-		}
-		const interaction = yield* dropItemFx(exactDropCommandFn(source, target));
-		const after = yield* readRuntimeFx();
-		const transition = yield* (yield* CommittedTransitionsFx).read;
-		return {
-			after,
-			before,
-			interaction,
-			transition,
-		};
+const selfDrop: InteractionBranchSchema.Type = {
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome: [
+						{
+							type: "item",
+							subject: "self",
+							placement: "drop",
+						},
+					],
+				},
+			],
+		},
+	],
+};
+const createFixtureFx = (config: GameConfigSchema.Type) =>
+	createEngineFixtureFx({
+		config: prepareGameConfigFn(config),
+		initial: {
+			kind: "restore",
+			checkpoint: interactionCheckpointFn(makeState()),
+		},
 	});
-
+const participantsFn = (state: StateSchema.Type, reverse = false) => {
+	const source = state.items.find((item) => item.id === (reverse ? 1002 : 1001)),
+		target = state.items.find((item) => item.id === (reverse ? 1001 : 1002));
+	if (!source || !target) throw new Error("Missing participants.");
+	return {
+		source,
+		target,
+	};
+};
 describe("Apply/Receive drops", () => {
-	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", () => {
-		const result = Effect.runSync(
-			runInteractionFx().pipe(
-				useGameFx({
-					config: createInteractionTestConfig({
-						board: {
-							width: 2,
-							height: 1,
-						},
-						rule: {
-							uid: L.fullBoardUse,
-							on: "apply" as const,
-							selector: {
-								type: "item",
-								itemUid: U.target,
+	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createFixtureFx(
+						createInteractionTestConfig({
+							board: {
+								width: 2,
+								height: 1,
 							},
-							dragged: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-													},
-												],
-											},
-										],
-									},
-								],
+							rule: {
+								uid: L.fullBoardUse,
+								on: "apply",
+								selector: {
+									type: "item",
+									itemUid: U.target,
+								},
+								dragged: selfDrop,
 							},
+						}),
+					);
+					const before = fixture.readCheckpointFn(),
+						{ source, target } = participantsFn(before.state);
+					const reply = fixture.commandFn({
+						op: "interaction.drop",
+						payload: exactDropCommandFn(source, target),
+					});
+					expect(reply.outcome).toMatchObject({
+						kind: "ok",
+						result: {
+							kind: "interaction",
 						},
-					}),
-					checkpoint: interactionCheckpointFn(makeState()),
+					});
+					const after = fixture.readCheckpointFn();
+					expect(
+						after.state.items.find((item) => item.id === source.id)?.location,
+					).toEqual(source.location);
+					expect(after.state.items).toHaveLength(2);
+					expect(reply.events).toContainEqual(
+						expect.objectContaining({
+							type: "item:placed",
+							itemId: source.id,
+							originItemId: source.id,
+							location: source.location,
+						}),
+					);
 				}),
 			),
 		);
-		const sourceBefore = result.before.items.find((item) => item.id === 1001);
-		const sourceAfter = result.after.items.find((item) => item.id === 1001);
-		expect(result.interaction.kind).toBe("interaction");
-		expect(sourceAfter?.location).toEqual(sourceBefore?.location);
-		expect(result.after.items).toHaveLength(2);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: GameEventEnumSchema.enum.ItemPlaced,
-				itemId: 1001,
-				originItemId: 1001,
-				location: sourceBefore?.location,
-			}),
-		);
 	});
-
-	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {
+	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", async () => {
 		const config = createInteractionTestConfig({
 			rule: [
 				{
 					uid: L.firstApply,
-					on: "apply" as const,
+					on: "apply",
 					selector: {
 						type: "any",
 					},
-					dragged: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					dragged: selfDrop,
 				},
 				{
 					uid: L.laterApply,
-					on: "apply" as const,
+					on: "apply",
 					selector: {
 						type: "item",
 						itemUid: U.target,
 					},
-					dragged: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					dragged: selfDrop,
 					receiver: {
 						type: "roll-set",
 						sets: [
@@ -243,59 +209,65 @@ describe("Apply/Receive drops", () => {
 				},
 			},
 		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const forward = yield* runInteractionFx();
-				const reverseBefore = yield* readRuntimeFx();
-				const reverseSource = reverseBefore.items.find((item) => item.id === 1002);
-				const reverseTarget = reverseBefore.items.find((item) => item.id === 1001);
-				if (reverseSource === undefined || reverseTarget === undefined) {
-					return yield* Effect.die(new Error("Expected reverse participants."));
-				}
-				const reverse = yield* dropItemFx(exactDropCommandFn(reverseSource, reverseTarget));
-				return {
-					forward,
-					reverse,
-					reverseSource,
-					reverseTarget,
-					reverseAfter: yield* readRuntimeFx(),
-					reverseEvents: (yield* (yield* CommittedTransitionsFx).read).events,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(makeState()),
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createFixtureFx(config),
+						{ source, target } = participantsFn(fixture.readCheckpointFn().state);
+					const forward = fixture.commandFn({
+						op: "interaction.drop",
+						payload: exactDropCommandFn(source, target),
+					});
+					expect(forward.outcome).toMatchObject({
+						kind: "ok",
+						result: {
+							kind: "interaction",
+							interactionUid: L.firstApply,
+							on: "apply",
+						},
+					});
+					expect(
+						fixture.readCheckpointFn().state.items.find((item) => item.id === 1002)
+							?.itemUid,
+					).toBe(U.target);
+					const reverse = participantsFn(fixture.readCheckpointFn().state, true);
+					const reply = fixture.commandFn({
+						op: "interaction.drop",
+						payload: exactDropCommandFn(reverse.source, reverse.target),
+					});
+					expect(reply.outcome).toMatchObject({
+						kind: "ok",
+						result: {
+							kind: "swap",
+						},
+					});
+					const after = fixture.readCheckpointFn();
+					expect(
+						after.state.items.find((item) => item.id === reverse.source.id)?.location,
+					).toEqual(reverse.target.location);
+					expect(
+						after.state.items.find((item) => item.id === reverse.target.id)?.location,
+					).toEqual(reverse.source.location);
+					expect(reply.events).toEqual([
+						{
+							type: "item:swapped",
+							sourceItemId: reverse.source.id,
+							sourceItemUid: U.target,
+							targetItemId: reverse.target.id,
+							targetItemUid: U.source,
+							sourceLocation: reverse.source.location,
+							targetLocation: reverse.target.location,
+						},
+					]);
 				}),
 			),
 		);
-
-		expect(result.forward.interaction).toMatchObject({
-			kind: "interaction",
-			interactionUid: config.items[U.source].interactions?.[0].uid,
-			on: "apply",
-		});
-		expect(result.forward.after.items.find((item) => item.id === 1002)?.item.uid).toBe(
-			U.target,
-		);
-		expect(result.reverse.kind).toBe("swap");
-		const swappedSource = result.reverseAfter.items.find(
-			(item) => item.id === result.reverseSource.id,
-		);
-		const swappedTarget = result.reverseAfter.items.find(
-			(item) => item.id === result.reverseTarget.id,
-		);
-		expect(swappedSource?.location).toEqual(result.reverseTarget.location);
-		expect(swappedTarget?.location).toEqual(result.reverseSource.location);
-		expect(result.reverseEvents.map(({ type }) => type)).toEqual([
-			GameEventEnumSchema.enum.ItemSwapped,
-		]);
 	});
-
-	it("rejects an exact stale source revision before applying the matching interaction", () => {
+	it("rejects an exact stale source revision before applying the matching interaction", async () => {
 		const config = createInteractionTestConfig({
 			rule: {
 				uid: L.staleRemove,
-				on: "apply" as const,
+				on: "apply",
 				selector: {
 					type: "item",
 					itemUid: U.target,
@@ -321,41 +293,36 @@ describe("Apply/Receive drops", () => {
 				},
 			},
 		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const runtime = yield* readRuntimeFx();
-				const source = runtime.items.find((item) => item.id === 1001);
-				const target = runtime.items.find((item) => item.id === 1002);
-				if (source === undefined || target === undefined) {
-					return yield* Effect.die(new Error("Expected participants."));
-				}
-				const command = exactDropCommandFn(source, target);
-				const drop = yield* dropItemFx({
-					...command,
-					source: {
-						...command.source,
-						revision: 9999,
-					},
-				});
-				return {
-					after: yield* readRuntimeFx(),
-					before: runtime,
-					drop,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(makeState()),
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createFixtureFx(config),
+						before = fixture.readCheckpointFn(),
+						{ source, target } = participantsFn(before.state),
+						command = exactDropCommandFn(source, target);
+					const reply = fixture.commandFn({
+						op: "interaction.drop",
+						payload: {
+							...command,
+							source: {
+								...command.source,
+								revision: 9999,
+							},
+						},
+					});
+					expect(reply.outcome).toMatchObject({
+						kind: "ok",
+						result: {
+							kind: "reject",
+							reason: "stale-source",
+							itemId: 1001,
+							targetItemId: 1002,
+						},
+					});
+					expect(reply.events).toEqual([]);
+					expect(fixture.readCheckpointFn()).toEqual(before);
 				}),
 			),
 		);
-
-		expect(result.drop).toMatchObject({
-			kind: "reject",
-			reason: "stale-source",
-			itemId: 1001,
-			targetItemId: 1002,
-		});
-		expect(result.after).toEqual(result.before);
 	});
 });

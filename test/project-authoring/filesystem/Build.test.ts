@@ -1,5 +1,5 @@
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { access, readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
@@ -130,7 +130,7 @@ describe("filesystem Studio project build", () => {
 				(path) =>
 					readGameDirectoryFx({
 						input: path,
-					}).pipe(Effect.provide(NodeServices.layer)),
+					}).pipe(Effect.provide(TestNodeServicesLayer)),
 			),
 		);
 		expect(content.contentHash).toBe(artifact.contentHash);
@@ -160,7 +160,7 @@ describe("filesystem Studio project build", () => {
 		const root = await realpath(await harness.createExternalProject("project-tamper"));
 		await writeFile(join(root, ".gitignore"), "custom-output/\n");
 		const native = await Effect.runPromise(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+			FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		const failure = PlatformError.systemError({
 			_tag: "PermissionDenied",
@@ -312,7 +312,7 @@ describe("filesystem Studio project build", () => {
 		const payload = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		expect(payload.config.meta.title).toBe(project.title);
 		expect(artifact.revision).toBe(project.revision);

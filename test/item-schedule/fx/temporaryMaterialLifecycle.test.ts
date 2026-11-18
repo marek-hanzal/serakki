@@ -1,133 +1,106 @@
+import { z } from "zod";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
-import type { EngineFact } from "~/game-event/type/EngineFact";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { queryFx } from "~/item-query/fx/queryFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	TemporaryMaterialTestUids as U,
 	createTemporaryMaterialLifecycleTestConfig,
 } from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
 
-const board = (x: number, space: number) => ({
-	space,
-	position: {
-		x,
-		y: 0,
-	},
-});
-const advanceStepsFx = Effect.fn("advanceTemporaryMaterialTestStepsFx")(function* (
-	count: number,
-	runtime: RuntimeSchema.Type,
-) {
-	let draft = runtime;
-	const facts: EngineFact[] = [];
-	for (let index = 0; index < count; index++) {
-		const step = yield* advanceRuntimeStepFx(draft);
-		draft = step.runtime;
-		facts.push(...step.facts);
-	}
-	return {
-		runtime: draft,
-		events: projectCommittedEngineFactsFn({
-			previousRuntime: runtime,
-			runtime: draft,
-			facts,
-		}),
-	};
-});
-
-it("retires near-expiry Board material at start and finishes hydrated paid work without lifetime outcomes", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.owner,
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			const material = yield* spawnItemFx({
-				itemUid: U.temporary,
-				spaceUid: U.home,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 500,
-			});
-			expect(
-				(yield* readRuntimeFx()).items.find(({ id }) => id === material.id)?.schedule?.[
-					U.phase
-				].remainingMs,
-			).toBe(100);
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.line,
-			});
-			const started = yield* readRuntimeFx();
-			expect(started.items.find(({ id }) => id === material.id)).toBeUndefined();
-			expect(
-				yield* queryFx({
-					origin: board(0, owner.location.space),
-					query: {
-						selector: {
-							type: "item",
-							itemUid: U.temporary,
+it("retires near-expiry Board material at start and finishes hydrated paid work without lifetime outcomes", async () => {
+	const config = createTemporaryMaterialLifecycleTestConfig(400);
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Lifetime fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.owner,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.temporary,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const prepared = prepareGameConfigFn(config);
+				const initial = yield* createEngineFixtureFx({
+					config: prepared,
+				});
+				expect(
+					initial.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					initial.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 5,
 						},
-						distance: "spaces",
+					}).outcome.kind,
+				).toBe("ok");
+				const before = initial.readCheckpointFn();
+				const material = before.state.items.find(({ itemUid }) => itemUid === U.temporary);
+				const owner = before.state.items.find(({ itemUid }) => itemUid === U.owner);
+				if (material === undefined || owner === undefined)
+					throw new Error("Lifetime participants are absent.");
+				expect(material.schedule?.[U.phase].remainingMs).toBe(100);
+				expect(
+					initial.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const paid = initial.readCheckpointFn();
+				expect(paid.state.items.some(({ id }) => id === material.id)).toBe(false);
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: paid,
 					},
-				}),
-			).toEqual([]);
-			const store = yield* RuntimeStoreFx;
-			const checkpoint = CheckpointSchema.parse(
-				JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
-			);
-			const saved = checkpoint.state;
-			expect(saved.items.find(({ id }) => id === material.id)).toBeUndefined();
-			const hydrated = yield* fromStateFx({
-				state: saved,
-			});
-			expect(hydrated.jobs).toEqual(started.jobs);
-			expect({
-				...checkpoint,
-				state: fromRuntimeFn({
-					runtime: hydrated,
-				}),
-			}).toEqual(checkpoint);
-			expect(yield* store.readCheckpoint).toEqual(checkpoint);
-			const completed = yield* advanceStepsFx(4, hydrated);
-			expect(completed.runtime.jobs).toEqual([]);
-			expect(completed.runtime.items.some(({ item }) => item.uid === U.product)).toBe(true);
-			expect(
-				completed.runtime.items.some(
-					({ item }) => item.uid === U.residue || item.uid === U.temporary,
-				),
-			).toBe(false);
-			expect(completed.events.filter(({ type }) => type === "job:completed")).toHaveLength(1);
-			expect(completed.events.some(({ type }) => type === "job:aborted")).toBe(false);
-		}).pipe(
-			useGameFx({
-				config: createTemporaryMaterialLifecycleTestConfig(400),
+				});
+				expect(restored.readCheckpointFn()).toEqual(paid);
+				const reply = restored.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 4,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const final = restored.readCheckpointFn();
+				expect(final.state.jobs).toEqual([]);
+				expect(final.state.items.some(({ itemUid }) => itemUid === U.product)).toBe(true);
+				expect(
+					final.state.items.some(
+						({ itemUid }) => itemUid === U.residue || itemUid === U.temporary,
+					),
+				).toBe(false);
+				expect(
+					eventTagsFn(reply.events).filter(({ type }) => type === "job:completed"),
+				).toHaveLength(1);
+				expect(eventTagsFn(reply.events).some(({ type }) => type === "job:aborted")).toBe(
+					false,
+				);
+				expect(before.state.items.find(({ id }) => id === material.id)).toEqual(material);
 			}),
 		),
 	);
 });
 
-it("rolls back a blocked interval while Production keeps earning time", () => {
+it("rolls back a blocked interval while Production keeps earning time", async () => {
 	const config = createTemporaryMaterialLifecycleTestConfig();
 	config.items[U.owner].production!.lines[0].input = [];
 	config.items[U.temporary].interval = [
@@ -153,58 +126,106 @@ it("rolls back a blocked interval while Production keeps earning time", () => {
 			],
 		},
 	];
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.owner,
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			const material = yield* spawnItemFx({
-				itemUid: U.temporary,
-				spaceUid: U.home,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			});
-			yield* spawnItemFx({
-				itemUid: U.blocker,
-				spaceUid: U.home,
-				position: {
-					x: 2,
-					y: 0,
-				},
-			});
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.line,
-			});
-			const blocked = yield* advanceStepsFx(6, yield* readRuntimeFx());
-			const later = yield* advanceStepsFx(2, blocked.runtime);
-			expect(blocked.runtime.jobs).toMatchObject([
-				{
-					remainingMs: 400,
-				},
-			]);
-			expect(later.runtime.jobs).toMatchObject([
-				{
-					remainingMs: 200,
-				},
-			]);
-			expect(later.runtime.items.find(({ id }) => id === material.id)?.schedule).toEqual({
-				[U.phase]: {
-					remainingMs: 400,
-				},
-			});
-			expect(later.runtime.items.some(({ item }) => item.uid === U.residue)).toBe(false);
-		}).pipe(
-			useGameFx({
-				config,
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Lifetime fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.owner,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.temporary,
+			x: 1,
+			y: 0,
+		},
+		{
+			itemUid: U.blocker,
+			x: 2,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find(({ itemUid }) => itemUid === U.owner);
+				const material = initial.state.items.find(({ itemUid }) => itemUid === U.temporary);
+				if (owner === undefined || material === undefined)
+					throw new Error("Lifetime participants are absent.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 6,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const blocked = engine.readCheckpointFn();
+				expect(blocked.state.jobs).toMatchObject([
+					{
+						remainingMs: 400,
+					},
+				]);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const later = engine.readCheckpointFn();
+				expect(later.state.jobs).toMatchObject([
+					{
+						remainingMs: 200,
+					},
+				]);
+				expect(later.state.items.find(({ id }) => id === material.id)?.schedule).toEqual({
+					[U.phase]: {
+						remainingMs: 400,
+					},
+				});
+				expect(later.state.items.some(({ itemUid }) => itemUid === U.residue)).toBe(false);
+				expect(blocked.state.items.find(({ id }) => id === material.id)?.schedule).toEqual({
+					[U.phase]: {
+						remainingMs: 600,
+					},
+				});
 			}),
 		),
 	);
 });
+
+function eventTagsFn(events: readonly unknown[]) {
+	return z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events);
+}

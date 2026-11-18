@@ -5,16 +5,11 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { z } from "zod";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { config, output, setupFx, InventoryMoveUids } from "./MoveOutcome.inventory.test/fixture";
-import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { config, output, InventoryMoveUids } from "./MoveOutcome.inventory.test/fixture";
 
 const L = {
 	...InventoryMoveUids,
@@ -27,7 +22,7 @@ it.each([
 	true,
 ])(
 	"does not emit into an Inventory born and destroyed during Move contact (separate rolls: %s)",
-	(separateRolls) => {
+	async (separateRolls) => {
 		const current = structuredClone(config);
 		const set = readOutcomeSetsFn(current.items[U.target].interactions![0].dragged)[0];
 		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
@@ -48,47 +43,110 @@ it.each([
 				},
 			];
 		}
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const { source, portal } = yield* setupFx;
-				yield* startLineFx({
-					ownerItemId: source.id,
-					productionUid: L.walk,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				yield* assertRuntimeFx({
-					runtime: transition.runtime,
-				});
-				const state = StateSchema.parse(
-					JSON.parse(
-						JSON.stringify(
-							fromRuntimeFn({
-								runtime: transition.runtime,
-							}),
-						),
-					),
-				);
-				const hydrated = yield* fromStateFx({
-					state,
-				});
-				return {
-					source,
-					portal,
-					transition,
-					hydrated,
-				};
-			}).pipe(
-				useGameFx({
-					config: current,
+		const home = current.spaces.find(({ uid }) => uid === U.cleared);
+		if (home === undefined) throw new Error("Move Inventory fixture lost its home.");
+		home.board = [];
+		const result = await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const prepared = prepareGameConfigFn(current);
+					const engine = yield* createEngineFixtureFx({
+						config: prepared,
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const homeRow = engine
+						.readCheckpointFn()
+						.state.spaces.find(
+							({ ownerId, creatingDef }) =>
+								ownerId === 0 && creatingDef === U.cleared,
+						);
+					if (homeRow === undefined)
+						throw new Error("Move Inventory fixture lost its initialized home.");
+					for (const [itemUid, x] of [
+						[
+							U.source,
+							0,
+						],
+						[
+							U.blocker,
+							1,
+						],
+					] as const)
+						expect(
+							engine.commandFn({
+								op: "cheat.spawnItem",
+								payload: {
+									itemUid,
+									origin: {
+										space: homeRow.id,
+										position: {
+											x,
+											y: 0,
+										},
+									},
+								},
+							}).outcome.kind,
+						).toBe("ok");
+					const initial = engine.readCheckpointFn();
+					const source = initial.state.items.find(({ itemUid }) => itemUid === U.source);
+					const portal = initial.state.items.find(({ itemUid }) => itemUid === U.blocker);
+					if (source === undefined || portal === undefined)
+						throw new Error("Move Inventory fixture lost its participants.");
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: source.id,
+								productionUid: L.walk,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const reply = engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					});
+					expect(reply.outcome.kind).toBe("ok");
+					const checkpoint = engine.readCheckpointFn();
+					const restored = yield* createEngineFixtureFx({
+						config: prepared,
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					});
+					expect(restored.readCheckpointFn()).toEqual(checkpoint);
+					return {
+						source,
+						portal,
+						state: checkpoint.state,
+						transition: {
+							state: checkpoint.state,
+							events: z
+								.object({
+									type: z.string(),
+								})
+								.catchall(z.unknown())
+								.array()
+								.parse(reply.events),
+						},
+						hydrated: restored.readCheckpointFn().state,
+					};
 				}),
 			),
 		);
-		expect(result.transition.runtime.items).toEqual([]);
+		expect(result.transition.state.items).toEqual([]);
 		expect(result.hydrated.items).toEqual([]);
-		expect(result.transition.runtime.spaces).toEqual([
+		expect(result.transition.state.spaces).toEqual([
 			{
 				id: result.source.location.space,
 				ownerId: 0,
@@ -96,13 +154,13 @@ it.each([
 				activeDef: U.cleared,
 			},
 		]);
-		expect(result.transition.runtime.jobs).toEqual([]);
+		expect(result.transition.state.jobs).toEqual([]);
 
 		expect(result.transition.events.some((event) => event.type === "item:spawned")).toBe(false);
 	},
 );
 
-it("uses live ownership without changing the pinned snapshot for nested outcome conditions", () => {
+it("uses live ownership without changing the pinned snapshot for nested outcome conditions", async () => {
 	const current = structuredClone(config);
 
 	current.items[U.target].conditions.push({
@@ -138,52 +196,125 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			},
 		]),
 	);
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const { source, portal } = yield* setupFx;
-			yield* startLineFx({
-				ownerItemId: source.id,
-				productionUid: L.walk,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const transition = yield* (yield* CommittedTransitionsFx).read;
-			yield* assertRuntimeFx({
-				runtime: transition.runtime,
-			});
-			return {
-				runtime: transition.runtime,
-				source,
-				portal,
-			};
-		}).pipe(
-			useGameFx({
-				config: current,
+	const home = current.spaces.find(({ uid }) => uid === U.cleared);
+	if (home === undefined) throw new Error("Move Inventory fixture lost its home.");
+	home.board = [];
+	const result = await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const prepared = prepareGameConfigFn(current);
+				const engine = yield* createEngineFixtureFx({
+					config: prepared,
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const homeRow = engine
+					.readCheckpointFn()
+					.state.spaces.find(
+						({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.cleared,
+					);
+				if (homeRow === undefined)
+					throw new Error("Move Inventory fixture lost its initialized home.");
+				for (const [itemUid, x] of [
+					[
+						U.source,
+						0,
+					],
+					[
+						U.blocker,
+						1,
+					],
+				] as const)
+					expect(
+						engine.commandFn({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid,
+								origin: {
+									space: homeRow.id,
+									position: {
+										x,
+										y: 0,
+									},
+								},
+							},
+						}).outcome.kind,
+					).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const source = initial.state.items.find(({ itemUid }) => itemUid === U.source);
+				const portal = initial.state.items.find(({ itemUid }) => itemUid === U.blocker);
+				if (source === undefined || portal === undefined)
+					throw new Error("Move Inventory fixture lost its participants.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: source.id,
+							productionUid: L.walk,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const reply = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const checkpoint = engine.readCheckpointFn();
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint,
+					},
+				});
+				expect(restored.readCheckpointFn()).toEqual(checkpoint);
+				return {
+					source,
+					portal,
+					state: checkpoint.state,
+					transition: {
+						state: checkpoint.state,
+						events: z
+							.object({
+								type: z.string(),
+							})
+							.catchall(z.unknown())
+							.array()
+							.parse(reply.events),
+					},
+					hydrated: restored.readCheckpointFn().state,
+				};
 			}),
 		),
 	);
 	// The target exists in the new room's ownership snapshot, but not in the
 	// outer job's pinned rule snapshot. The absence predicate must keep using that pinned snapshot.
 	const inventory = readSpaceInstanceIdFn({
-		spaces: result.runtime.spaces,
+		spaces: result.state.spaces,
 		spaceUid: L.room,
 		ownerItemId: result.portal.id,
 	});
 	expect(inventory).toBeDefined();
-	expect(result.runtime.items.find((item) => item.item.uid === U.output)?.location).toMatchObject(
+	expect(result.state.items.find((item) => item.itemUid === U.output)?.location).toMatchObject({
+		space: inventory,
+	});
+	expect(
+		result.state.spaces.find(
+			(row) => row.ownerId === result.portal.id && row.creatingDef === L.room,
+		)?.id,
+	).toBe(inventory);
+	expect(result.state.items.find((item) => item.id === result.source.id)?.location).toMatchObject(
 		{
 			space: inventory,
 		},
 	);
-	expect(
-		result.runtime.spaces.find(
-			(row) => row.ownerId === result.portal.id && row.creatingDef === L.room,
-		)?.id,
-	).toBe(inventory);
-	expect(
-		result.runtime.items.find((item) => item.id === result.source.id)?.location,
-	).toMatchObject({
-		space: inventory,
-	});
 });

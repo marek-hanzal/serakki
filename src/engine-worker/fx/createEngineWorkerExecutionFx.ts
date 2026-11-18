@@ -1,4 +1,5 @@
-import { Cause, Clock, Effect, FiberSet, Semaphore } from "effect";
+import { Cause, Clock, Effect, FiberSet, Option, Semaphore } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { isMatching, match, P } from "ts-pattern";
 import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -10,7 +11,7 @@ import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckp
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
-import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
+import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
@@ -30,7 +31,9 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { readEngineIncidentFn } from "~/game-incident/fn/readEngineIncidentFn";
 import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
-import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 const publication = z.strictObject({
 	readSequence: NonNegativeIntegerSchema,
@@ -64,8 +67,10 @@ const cancelled: GameWorkerErrorSchema.Type = {
 	message: "The request was cancelled before commit.",
 };
 
-/** One native owner for desktop gameplay. JS retains only static content, scalar context and delivered DTOs. */
-export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecution.FactoryFx =>
+/** One C++ world on either host. JS retains static content, scalar context and delivered DTOs. */
+export const createEngineWorkerExecutionFx = (
+	bindingFx: Effect.Effect<EngineBinding, unknown>,
+): GameWorkerExecution.FactoryFx =>
 	Effect.fn("createEngineWorkerExecutionFx")(function* ({
 		sessionId,
 		open,
@@ -74,7 +79,7 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 		performancePort,
 	}) {
 		const config = prepareGameConfigFn(open.config, "compiled");
-		const binding = yield* loadNativeGameEngineFx(addon);
+		const binding = yield* bindingFx;
 		const initial =
 			open.initial.kind === "restore"
 				? open.initial
@@ -137,15 +142,18 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			readonly projection: GameWorkerExecution.Projection;
 			readonly resetRevision: number;
 		} | null = null;
-		const listeners = new Set<() => void>();
+		const listeners = new Map<() => void, number>();
+		let notification = 0;
 		const saveMutex = yield* Semaphore.make(1);
 		const runSaveFn = yield* FiberSet.makeRuntime<never>();
 		const performance =
 			performancePort === undefined
 				? undefined
-				: yield* createEnginePerformanceFx(performancePort, sessionId, "native");
+				: yield* createEnginePerformanceFx(performancePort, sessionId, binding.host);
 		const history: GameDiagnosticHistoryEntrySchema.Type[] = [];
+		const diagnosticRecords: DiagnosticRecordSchema.Type[] = [];
 		let totalEntries = 0;
+		let semanticTransitions = 0;
 		let previousObservation: number | undefined;
 		let activeInteractionId: number | null = null;
 		const diagnosticIdentity = open.diagnostics;
@@ -156,8 +164,14 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			clearTimeout(saveTimer);
 			saveTimer = undefined;
 		};
+		const deliverFn = (seen: number, listenerFn: () => void) => {
+			if (seen === notification) return;
+			listeners.set(listenerFn, notification);
+			listenerFn();
+		};
 		const notifyFn = () => {
-			for (const listenerFn of listeners) listenerFn();
+			notification += 1;
+			listeners.forEach(deliverFn);
 		};
 		const freezeFn: GameWorkerExecution["freezeFn"] = (source, cause) => {
 			if (fatal !== null || released) return;
@@ -167,13 +181,14 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			};
 			paused = true;
 			stopTimersFn();
-			for (const listenerFn of listeners) {
+			notification += 1;
+			listeners.forEach((seen, listenerFn) => {
 				try {
-					listenerFn();
+					deliverFn(seen, listenerFn);
 				} catch {
 					/* The first failure owns this session. */
 				}
-			}
+			});
 		};
 		const nativeErrorFn = (cause: unknown) => {
 			if (
@@ -220,9 +235,8 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			}
 		};
 		const readContextFn = () => EngineWorkerContextSchema.parse(readFn("publication.context"));
-		const checkpointFx = Effect.try(() =>
-			CheckpointSchema.parse(binding.decodeFn(native.snapshot())),
-		);
+		const readCheckpointFn = () => CheckpointSchema.parse(binding.decodeFn(native.snapshot()));
+		const checkpointFx = Effect.try(readCheckpointFn);
 		const flushSaveFx = saveMutex.withPermits(1)(
 			Effect.uninterruptible(
 				Effect.gen(function* () {
@@ -273,7 +287,13 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 						Effect.catchCause((cause) =>
 							Effect.sync(() => {
 								if (!Cause.hasInterruptsOnly(cause))
-									freezeFn("autosave", Cause.squash(cause));
+									freezeFn(
+										"autosave",
+										Option.getOrElse(
+											readExactCauseFailureFn(cause),
+											() => cause,
+										),
+									);
 							}),
 						),
 						Effect.ensuring(
@@ -285,6 +305,86 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 					),
 				);
 			}, open.persistence.autosaveIntervalMs);
+		};
+		const recordDiagnosticsFn = (
+			reply: NativeCommandReplySchema.Type,
+			before: EngineWorkerContextSchema.Type | undefined,
+		) => {
+			if (
+				open.diagnostics !== undefined &&
+				(totalEntries === 0 || reply.events.length > 0 || reply.outcome.kind === "error")
+			) {
+				const observedAtMs = clock.currentTimeMillisUnsafe();
+				// The compact removal audit has its own bounded retention. History may
+				// truncate a large transaction before its final paid owner is removed.
+				for (const event of reply.events) {
+					if (
+						!isMatching(
+							{
+								type: "job:aborted",
+							},
+							event,
+						)
+					)
+						continue;
+					const parsed = GameEventSchema.parse(event);
+					if (parsed.type !== "job:aborted") continue;
+					const { type, ...details } = parsed;
+					diagnosticRecords.push({
+						category: [
+							"game",
+							"removal",
+						],
+						event: type,
+						level: "info",
+						sessionId,
+						data: {
+							sequence: reply.sequence,
+							...details,
+						},
+					});
+					if (diagnosticRecords.length > 127) diagnosticRecords.shift();
+				}
+				if (
+					reply.outcome.kind === "ok" &&
+					before !== undefined &&
+					reply.sequence > before.readSequence
+				)
+					semanticTransitions += 1;
+				let truncated = reply.events.length > 100;
+				const events = reply.events.slice(0, 100).map((event) => {
+					const details = toDiagnosticValueResultFn(event);
+					truncated ||= details.truncated;
+					return {
+						type: isMatching(
+							{
+								type: P.string,
+							},
+							event,
+						)
+							? event.type
+							: "native-event",
+						details: details.value,
+						relatedItems: [],
+					};
+				});
+				history.push({
+					sequence: reply.sequence,
+					observedAt: new Date(observedAtMs).toISOString(),
+					initial: totalEntries === 0,
+					elapsedSincePreviousMs:
+						previousObservation === undefined
+							? null
+							: Math.max(0, observedAtMs - previousObservation),
+					itemCount: context.population.items,
+					jobCount: context.population.jobs,
+					events,
+					truncated,
+				});
+				previousObservation = observedAtMs;
+				totalEntries++;
+				if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
+			}
 		};
 		const commandFn = (op: string, payload: unknown, simulationSteps = 0) => {
 			const before = context;
@@ -323,7 +423,7 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 						)
 					)
 						counts.set(event.type, (counts.get(event.type) ?? 0) + 1);
-				performance.recordNativeFn({
+				performance.recordFn({
 					sequence: reply.sequence,
 					simulationSteps,
 					durationMs,
@@ -339,41 +439,7 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 					jobsAborted: counts.get("job:aborted") ?? 0,
 				});
 			}
-			if (
-				open.diagnostics !== undefined &&
-				(totalEntries === 0 || reply.events.length > 0 || reply.outcome.kind === "error")
-			) {
-				const observedAtMs = clock.currentTimeMillisUnsafe();
-				history.push({
-					sequence: reply.sequence,
-					observedAt: new Date(observedAtMs).toISOString(),
-					initial: totalEntries === 0,
-					elapsedSincePreviousMs:
-						previousObservation === undefined
-							? null
-							: Math.max(0, observedAtMs - previousObservation),
-					itemCount: context.population.items,
-					jobCount: context.population.jobs,
-					events: reply.events.slice(0, 100).map((event) => ({
-						type: isMatching(
-							{
-								type: P.string,
-							},
-							event,
-						)
-							? event.type
-							: "native-event",
-						details: toDiagnosticValueFn(event),
-						relatedItems: [],
-					})),
-					jobsAdded: [],
-					jobsRemoved: [],
-					truncated: reply.events.length > 100,
-				});
-				previousObservation = observedAtMs;
-				totalEntries++;
-				if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
-			}
+			recordDiagnosticsFn(reply, before);
 			notifyFn();
 			scheduleSaveFn();
 			if (reply.outcome.kind === "error") throw readEngineRequestErrorFn(reply.outcome.error);
@@ -438,13 +504,15 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			commandFn("session.preferences", open.preferences);
 		});
 		const queryFx = (operation: Parameters<typeof readEngineWorkerQueryFn>[0]["operation"]) =>
-			Effect.try(() =>
-				readEngineWorkerQueryFn({
-					config,
-					operation,
-					reply: readFn(operation.op, operation.payload),
-				}),
-			);
+			Effect.try({
+				try: () =>
+					readEngineWorkerQueryFn({
+						config,
+						operation,
+						reply: readFn(operation.op, operation.payload),
+					}),
+				catch: (cause) => cause,
+			});
 		const executeFx: GameWorkerExecution["executeFx"] = (operation, admission, onCommitFn) => {
 			if (
 				isMatching(
@@ -474,270 +542,282 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 					),
 				);
 			return Effect.uninterruptible(
-				Effect.try(() => {
-					if (
-						released ||
-						closing ||
-						(fatal !== null && operation.op !== "interaction.cancel")
-					)
-						throw {
-							code: "frozen",
-							message: "The native session cannot accept gameplay.",
-						} satisfies GameWorkerErrorSchema.Type;
-					if (
-						(operation.op === "simulation.advance" && !admission.manual) ||
-						(operation.op === "studio.relocateItem" &&
-							(!admission.manual || !admission.ephemeral))
-					)
-						throw {
-							code: "control-unavailable",
-							message: "This operation requires an admitted Manual tool session.",
-						} satisfies GameWorkerErrorSchema.Type;
-					if (operation.op === "studio.showSpace" && !admission.ephemeral)
-						throw {
-							code: "control-unavailable",
-							message: "Showing an exact Space requires an ephemeral Studio session.",
-						} satisfies GameWorkerErrorSchema.Type;
-					if (!onCommitFn()) throw cancelled;
-					const result = match(operation)
-						.returnType<GameWorkerExecution.Result>()
-						.with(
-							{
-								op: "simulation.advance",
-							},
-							({ op, payload }) => {
-								commandFn(op, payload, payload.steps);
-								return {
-									op,
-									value: {
-										steps: payload.steps,
-										simulatedMs: payload.steps * SimulationStepMs,
-									},
-								};
-							},
+				Effect.try({
+					try: () => {
+						if (
+							released ||
+							closing ||
+							(fatal !== null && operation.op !== "interaction.cancel")
 						)
-						.with(
-							{
-								op: "session.preferences",
-							},
-							({ op, payload }) => {
-								commandFn(op, payload);
-								return {
-									op,
-									value: {},
-								};
-							},
+							throw {
+								code: "frozen",
+								message: "The native session cannot accept gameplay.",
+							} satisfies GameWorkerErrorSchema.Type;
+						if (
+							(operation.op === "simulation.advance" && !admission.manual) ||
+							(operation.op === "studio.relocateItem" &&
+								(!admission.manual || !admission.ephemeral))
 						)
-						.with(
-							{
-								op: "item.activate",
-							},
-							({ op, payload }) => ({
-								op,
-								value: z
-									.enum([
-										"open-detail",
-										"accepted",
-										"stale",
-									])
-									.parse(commandFn("ui.item.activate", payload)),
-							}),
-						)
-						.with(
-							{
-								op: "production.start",
-							},
-							({ op, payload }) => {
-								const job = JobSchema.parse(
-									commandFn(
-										payload.origin.kind === "tool" ? op : "ui.production.start",
-										payload,
-									),
-								);
-								return {
-									op,
-									value: {
-										jobId: job.id,
-										ownerItemId: job.ownerItemId,
-										productionUid: job.productionUid,
-									},
-								};
-							},
-						)
-						.with(
-							{
-								op: "production.cancelJob",
-							},
-							({ op, payload }) => ({
-								op,
-								value: {
-									cancelled: z
-										.boolean()
-										.parse(
-											commandFn(
-												payload.origin.kind === "tool"
-													? op
-													: "ui.production.cancelJob",
-												payload,
-											),
-										),
+							throw {
+								code: "control-unavailable",
+								message: "This operation requires an admitted Manual tool session.",
+							} satisfies GameWorkerErrorSchema.Type;
+						if (operation.op === "studio.showSpace" && !admission.ephemeral)
+							throw {
+								code: "control-unavailable",
+								message:
+									"Showing an exact Space requires an ephemeral Studio session.",
+							} satisfies GameWorkerErrorSchema.Type;
+						if (!onCommitFn()) throw cancelled;
+						const previousWallStep =
+							operation.op === "cheat.setSpeedUp" ||
+							operation.op === "session.preferences"
+								? wallStepFn()
+								: undefined;
+						const result = match(operation)
+							.returnType<GameWorkerExecution.Result>()
+							.with(
+								{
+									op: "simulation.advance",
 								},
-							}),
-						)
-						.with(
-							{
-								op: "game.acknowledgeEntry",
-							},
-							({ op, payload }) => ({
-								op,
-								value: {
-									changed: z.boolean().parse(commandFn(op, payload)),
-								},
-							}),
-						)
-						.with(
-							{
-								op: "cheat.setSpeedUp",
-							},
-							({ op, payload }) => ({
-								op,
-								value: CheatStateSchema.parse(commandFn(op, payload)),
-							}),
-						)
-						.with(
-							{
-								op: "cheat.spawnItem",
-							},
-							({ op, payload }) => {
-								const item = StateItemSchema.parse(commandFn(op, payload));
-								return {
-									op,
-									value: {
-										itemId: item.id,
-										itemUid: item.itemUid,
-										revision: item.revision,
-										location: item.location,
-									},
-								};
-							},
-						)
-						.with(
-							{
-								op: "cheat.removeItem",
-							},
-							({ op, payload }) => {
-								commandFn("ui.cheat.removeItem", payload);
-								return {
-									op,
-									value: {
-										removed: true,
-									},
-								};
-							},
-						)
-						.with(
-							{
-								op: "cheat.setWorldTime",
-							},
-							({ op, payload }) => {
-								commandFn(op, payload);
-								return {
-									op,
-									value: payload,
-								};
-							},
-						)
-						.with(
-							{
-								op: "studio.resetSpace",
-							},
-							({ op, payload }) => {
-								commandFn(op, payload);
-								return {
-									op,
-									value: payload,
-								};
-							},
-						)
-						.with(
-							{
-								op: "studio.showSpace",
-							},
-							({ op, payload }) => {
-								commandFn(op, payload);
-								return {
-									op,
-									value: {
-										space: context.session.currentSpace,
-										spaceUid: context.session.currentSpaceUid,
-									},
-								};
-							},
-						)
-						.with(
-							{
-								op: "studio.relocateItem",
-							},
-							({ op, payload }) => ({
-								op,
-								value: relocation.parse(commandFn(op, payload)),
-							}),
-						)
-						.with(
-							{
-								op: "interaction.start",
-							},
-							({ op, payload }) => {
-								const accepted = z
-									.boolean()
-									.parse(commandFn("ui.interaction.start", payload));
-								if (accepted) activeInteractionId = payload.interactionId;
-								return {
-									op,
-									value: {
-										accepted,
-									},
-								};
-							},
-						)
-						.with(
-							{
-								op: "interaction.execute",
-							},
-							({ op, payload }) => {
-								try {
+								({ op, payload }) => {
+									commandFn(op, payload, payload.steps);
 									return {
 										op,
-										value: DropItemResultSchema.parse(
-											commandFn("ui.interaction.execute", payload),
-										),
+										value: {
+											steps: payload.steps,
+											simulatedMs: payload.steps * SimulationStepMs,
+										},
 									};
-								} finally {
-									if (
-										payload.kind === "active" &&
-										activeInteractionId === payload.interactionId
-									)
-										activeInteractionId = null;
-								}
-							},
-						)
-						.with(
-							{
-								op: "interaction.cancel",
-							},
-							({ op, payload }) => {
-								commandFn("ui.interaction.cancel", payload);
-								if (activeInteractionId === payload.interactionId)
-									activeInteractionId = null;
-								return {
+								},
+							)
+							.with(
+								{
+									op: "session.preferences",
+								},
+								({ op, payload }) => {
+									commandFn(op, payload);
+									return {
+										op,
+										value: {},
+									};
+								},
+							)
+							.with(
+								{
+									op: "item.activate",
+								},
+								({ op, payload }) => ({
 									op,
-									value: {},
-								};
-							},
-						)
-						.exhaustive();
-					if (operation.op === "cheat.setSpeedUp") scheduleTickFn();
-					return result;
+									value: z
+										.enum([
+											"open-detail",
+											"accepted",
+											"stale",
+										])
+										.parse(commandFn("ui.item.activate", payload)),
+								}),
+							)
+							.with(
+								{
+									op: "production.start",
+								},
+								({ op, payload }) => {
+									const job = JobSchema.parse(
+										commandFn(
+											payload.origin.kind === "tool"
+												? op
+												: "ui.production.start",
+											payload,
+										),
+									);
+									return {
+										op,
+										value: {
+											jobId: job.id,
+											ownerItemId: job.ownerItemId,
+											productionUid: job.productionUid,
+										},
+									};
+								},
+							)
+							.with(
+								{
+									op: "production.cancelJob",
+								},
+								({ op, payload }) => ({
+									op,
+									value: {
+										cancelled: z
+											.boolean()
+											.parse(
+												commandFn(
+													payload.origin.kind === "tool"
+														? op
+														: "ui.production.cancelJob",
+													payload,
+												),
+											),
+									},
+								}),
+							)
+							.with(
+								{
+									op: "game.acknowledgeEntry",
+								},
+								({ op, payload }) => ({
+									op,
+									value: {
+										changed: z.boolean().parse(commandFn(op, payload)),
+									},
+								}),
+							)
+							.with(
+								{
+									op: "cheat.setSpeedUp",
+								},
+								({ op, payload }) => ({
+									op,
+									value: CheatStateSchema.parse(commandFn(op, payload)),
+								}),
+							)
+							.with(
+								{
+									op: "cheat.spawnItem",
+								},
+								({ op, payload }) => {
+									const item = StateItemSchema.parse(commandFn(op, payload));
+									return {
+										op,
+										value: {
+											itemId: item.id,
+											itemUid: item.itemUid,
+											revision: item.revision,
+											location: item.location,
+										},
+									};
+								},
+							)
+							.with(
+								{
+									op: "cheat.removeItem",
+								},
+								({ op, payload }) => {
+									commandFn("ui.cheat.removeItem", payload);
+									return {
+										op,
+										value: {
+											removed: true,
+										},
+									};
+								},
+							)
+							.with(
+								{
+									op: "cheat.setWorldTime",
+								},
+								({ op, payload }) => {
+									commandFn(op, payload);
+									return {
+										op,
+										value: payload,
+									};
+								},
+							)
+							.with(
+								{
+									op: "studio.resetSpace",
+								},
+								({ op, payload }) => {
+									commandFn(op, payload);
+									return {
+										op,
+										value: payload,
+									};
+								},
+							)
+							.with(
+								{
+									op: "studio.showSpace",
+								},
+								({ op, payload }) => {
+									commandFn(op, payload);
+									return {
+										op,
+										value: {
+											space: context.session.currentSpace,
+											spaceUid: context.session.currentSpaceUid,
+										},
+									};
+								},
+							)
+							.with(
+								{
+									op: "studio.relocateItem",
+								},
+								({ op, payload }) => ({
+									op,
+									value: relocation.parse(commandFn(op, payload)),
+								}),
+							)
+							.with(
+								{
+									op: "interaction.start",
+								},
+								({ op, payload }) => {
+									const accepted = z
+										.boolean()
+										.parse(commandFn("ui.interaction.start", payload));
+									if (accepted) activeInteractionId = payload.interactionId;
+									return {
+										op,
+										value: {
+											accepted,
+										},
+									};
+								},
+							)
+							.with(
+								{
+									op: "interaction.execute",
+								},
+								({ op, payload }) => {
+									try {
+										return {
+											op,
+											value: DropItemResultSchema.parse(
+												commandFn("ui.interaction.execute", payload),
+											),
+										};
+									} finally {
+										if (
+											payload.kind === "active" &&
+											activeInteractionId === payload.interactionId
+										)
+											activeInteractionId = null;
+									}
+								},
+							)
+							.with(
+								{
+									op: "interaction.cancel",
+								},
+								({ op, payload }) => {
+									commandFn("ui.interaction.cancel", payload);
+									if (activeInteractionId === payload.interactionId)
+										activeInteractionId = null;
+									return {
+										op,
+										value: {},
+									};
+								},
+							)
+							.exhaustive();
+						if (previousWallStep !== undefined && previousWallStep !== wallStepFn())
+							scheduleTickFn();
+						return result;
+					},
+					catch: (cause) => cause,
 				}),
 			);
 		};
@@ -748,6 +828,17 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 			});
 			activeInteractionId = null;
 		};
+		const captureDiagnosticsFx = Effect.try(() => ({
+			checkpoint: readCheckpointFn(),
+			semanticTransitions,
+			records: structuredClone(diagnosticRecords),
+			history: {
+				retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
+				totalEntries,
+				// Cold evidence must not retain mutable aliases into the session's bounded history.
+				entries: structuredClone(history),
+			},
+		}));
 		return {
 			readSnapshotFn: () => ({
 				sequence: context.readSequence,
@@ -758,7 +849,8 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 				fatal,
 			}),
 			subscribeFn: (listenerFn) => {
-				listeners.add(listenerFn);
+				// The immediate replay also covers an in-flight notification; live Map iteration must not repeat it.
+				listeners.set(listenerFn, notification);
 				listenerFn();
 				return () => {
 					listeners.delete(listenerFn);
@@ -811,11 +903,12 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 				stopTimersFn();
 				if (!released) retireInteractionFn();
 			}).pipe(Effect.andThen(saveMutex.withPermits(1)(Effect.void))),
+			captureDiagnosticsFx,
 			captureIncidentFx:
 				diagnosticIdentity === undefined
 					? Effect.succeed(null)
 					: Effect.gen(function* () {
-							const checkpoint = yield* checkpointFx;
+							const { checkpoint, history, records } = yield* captureDiagnosticsFx;
 							return readEngineIncidentFn({
 								config,
 								checkpoint,
@@ -824,13 +917,8 @@ export const createEngineWorkerExecutionFx = (addon: string): GameWorkerExecutio
 								restored: open.initial.kind === "restore",
 								startedAt,
 								capturedAt: new Date(clock.currentTimeMillisUnsafe()).toISOString(),
-								history: {
-									retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
-									totalEntries,
-									entries: [
-										...history,
-									],
-								},
+								history,
+								records,
 								fatal,
 							});
 						}),

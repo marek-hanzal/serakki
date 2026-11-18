@@ -1,139 +1,120 @@
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { ValidationTestUids } from "~test/game-config-validation/support/gameValidationTestSource";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import {
 	createLineRuntimeAdmissionConfigFx,
 	LineRuntimeAdmissionTestUids as U,
-} from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
-import { startFx } from "~/game-start/fx/startFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+} from "./LineRuntimeAdmission.test/fixture";
 
 it("preserves accepted work and reloadable saves while Available blocks new starts", async () => {
-	const config = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
-
 	await Effect.runPromise(
 		Effect.gen(function* () {
-			const started = yield* startFx();
-			const ownerItemId = started.items[0]!.id;
-			const water = yield* spawnItemFx({
-				itemUid: U.water,
-				spaceUid: ValidationTestUids.initialSpace,
-				position: {
-					x: 2,
-					y: 0,
-				},
-			});
-			const job = yield* startProductionLineFx({
-				ownerItemId,
-				productionUid: U.line,
-			});
-			yield* spawnItemFx({
-				itemUid: U.modifier,
-				spaceUid: ValidationTestUids.initialSpace,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			});
-			const transitions = yield* CommittedTransitionsFx;
-			const before = yield* transitions.read;
-			const beforeBytes = encodeSerakkiSaveFn({
-				version: "1.0",
-				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-			});
-			const run = yield* resolveLineRunFx({
-				ownerItemId,
-				productionUid: U.line,
-				runtime: before.runtime,
-			});
-			expect(run.runtimeMs).toBe(1000);
-			expect(run.ready).toBe(false);
-			expect(run.plan).toBeUndefined();
-
-			const admission = yield* Effect.result(
-				startProductionLineFx({
-					ownerItemId,
-					productionUid: U.line,
-				}),
-			);
-			expect(Result.isFailure(admission)).toBe(true);
-			if (Result.isFailure(admission))
-				expect(admission.failure).toMatchObject({
-					_tag: "JobOwnerBusyError",
-				});
-			const direct = yield* Effect.result(
-				startLineRuntimeFx({
-					ownerItemId,
-					productionUid: U.line,
-					runtime: before.runtime,
-				}),
-			);
-			expect(Result.isFailure(direct)).toBe(true);
-			if (Result.isFailure(direct))
-				expect(direct.failure).toMatchObject({
-					_tag: "JobOwnerBusyError",
-				});
-			expect(yield* transitions.read).toBe(before);
-			const blockedBytes = encodeSerakkiSaveFn({
-				version: "1.0",
-				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-			});
-			expect(blockedBytes).toEqual(beforeBytes);
-			yield* decodeSerakkiSaveFx(blockedBytes);
-
-			// Already paid work pauses while its live Available gate is false.
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const waiting = yield* readRuntimeFx();
-			expect(waiting.jobs).toMatchObject([
-				{
-					id: job.id,
-					remainingMs: 1000,
-				},
-			]);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const admitted = yield* readRuntimeFx();
-			// Expiry happens after the frozen continuation decision; work resumes next step.
-			expect(admitted.jobs).toMatchObject([
-				{
-					durationMs: 1000,
-					remainingMs: 1000,
-				},
-			]);
-			expect(admitted.items.find((item) => item.id === water.id)).toBeUndefined();
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const recovered = yield* readRuntimeFx();
-			expect(recovered.jobs).toMatchObject([
-				{
-					durationMs: 1000,
-					remainingMs: 900,
-				},
-			]);
-			yield* decodeSerakkiSaveFx(
-				encodeSerakkiSaveFn({
-					version: "1.0",
-					checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-				}),
-			);
-		}).pipe(
-			useGameFx({
+			const authored = yield* createLineRuntimeAdmissionConfigFx();
+			const config = prepareGameConfigFn(authored);
+			const engine = yield* createEngineFixtureFx({
 				config,
-			}),
-		),
+			});
+			expect(
+				engine.commandFn({
+					op: "game.start",
+					payload: {},
+				}).outcome.kind,
+			).toBe("ok");
+			const owner = engine.readCheckpointFn().state.items[0];
+			if (owner === undefined) throw new Error("Admission fixture lost its owner.");
+			expect(
+				engine.commandFn({
+					op: "cheat.spawnItem",
+					payload: {
+						itemUid: U.water,
+						origin: {
+							space: owner.location.space,
+							position: {
+								x: 2,
+								y: 0,
+							},
+						},
+					},
+				}).outcome.kind,
+			).toBe("ok");
+			const start = {
+				op: "production.start" as const,
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.id,
+					productionUid: U.line,
+				},
+			};
+			expect(engine.commandFn(start).outcome.kind).toBe("ok");
+			expect(
+				engine.commandFn({
+					op: "cheat.spawnItem",
+					payload: {
+						itemUid: U.modifier,
+						origin: {
+							space: owner.location.space,
+							position: {
+								x: 1,
+								y: 0,
+							},
+						},
+					},
+				}).outcome.kind,
+			).toBe("ok");
+			const before = engine.readCheckpointFn();
+			expect(engine.commandFn(start).outcome).toMatchObject({
+				kind: "error",
+				error: {
+					code: EngineErrorCode.JobOwnerBusyError,
+				},
+			});
+			expect(engine.readCheckpointFn()).toEqual(before);
+			const restored = yield* createEngineFixtureFx({
+				config,
+				initial: {
+					kind: "restore",
+					checkpoint: before,
+				},
+			});
+			expect(restored.readCheckpointFn()).toEqual(before);
+			for (const remainingMs of [
+				1000,
+				1000,
+				900,
+			]) {
+				expect(
+					restored.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(restored.readCheckpointFn().state.jobs[0]).toMatchObject({
+					id: before.state.jobs[0]?.id,
+					durationMs: 1000,
+					remainingMs,
+				});
+			}
+			const final = restored.readCheckpointFn();
+			expect(
+				final.state.items.some(
+					({ itemUid }) => itemUid === U.water || itemUid === U.modifier,
+				),
+			).toBe(false);
+			const resumed = yield* createEngineFixtureFx({
+				config,
+				initial: {
+					kind: "restore",
+					checkpoint: final,
+				},
+			});
+			expect(resumed.readCheckpointFn()).toEqual(final);
+		}).pipe(Effect.scoped, Effect.provide(TestNodeServicesLayer)),
 	);
 });

@@ -4,7 +4,7 @@ import {
 	boardLocation,
 	createActor,
 	createItem,
-	createRuntimeItem,
+	contactHint,
 	createReconcilerHarness,
 	projectionProbeState,
 	transition,
@@ -16,11 +16,6 @@ const ActorIds = {
 
 const Uids = {
 	result: 1017,
-	interactionTest: 1018,
-};
-
-const SurfaceIds = {
-	home: 9001,
 };
 
 describe("held Move interaction target", () => {
@@ -57,34 +52,9 @@ describe("held Move interaction target", () => {
 					: [];
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						2,
-						[
-							{
-								type: "item:interacted",
-								space: SurfaceIds.home,
-								sourceItemId: source.id,
-								sourceItemUid: source.itemUid,
-								targetItemId: target.id,
-								targetItemUid: target.itemUid,
-								via: "move",
-								on: "apply" as const,
-								interactionUid: Uids.interactionTest,
-							},
-						],
-						{
-							previousItems: [
-								createRuntimeItem(source),
-								createRuntimeItem(target),
-							],
-							items:
-								effect === "replace"
-									? [
-											createRuntimeItem(replacement),
-										]
-									: [],
-						},
-					),
+					transition(2, [
+						contactHint(2, source, target),
+					]),
 				),
 			);
 			expect(harness.travels).toHaveLength(1);

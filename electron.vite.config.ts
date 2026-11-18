@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { nodeImageAssetsPlugin } from "./src/application-build/plugin/nodeImageAssetsPlugin.ts";
 import { nodeProjectSqlAssetsPlugin } from "./src/application-build/plugin/nodeProjectSqlAssetsPlugin.ts";
+import { nodeEngineAssetsPlugin } from "./src/application-build/plugin/nodeEngineAssetsPlugin.ts";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
@@ -13,6 +14,7 @@ const sourceAlias = {
 export default defineConfig({
 	main: {
 		plugins: [
+			nodeEngineAssetsPlugin(),
 			nodeImageAssetsPlugin(),
 			nodeProjectSqlAssetsPlugin(),
 		],

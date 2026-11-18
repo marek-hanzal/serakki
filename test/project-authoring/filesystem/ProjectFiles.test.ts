@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, expect, it } from "vitest";
 
@@ -30,7 +30,7 @@ it("propagates unreadable project snapshots rather than materializing an empty p
 	await harness.write(initial);
 	const target = join(harness.root, "project.json");
 	const native = await Effect.runPromise(
-		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const denied = PlatformError.systemError({
 		_tag: "PermissionDenied",
@@ -48,7 +48,7 @@ it("propagates unreadable project snapshots rather than materializing an empty p
 							? Effect.fail(denied)
 							: native.readFileString(path, options),
 				}),
-				Effect.provide(NodeServices.layer),
+				Effect.provide(TestNodeServicesLayer),
 			),
 		),
 	).rejects.toBe(denied);

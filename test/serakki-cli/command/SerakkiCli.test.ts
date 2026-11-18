@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect } from "effect";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
@@ -58,7 +58,7 @@ describe("game incident CLI", () => {
 			createFilesystemStudioProjectRepositoryFx({
 				catalogPath: join(data, "studio", "projects.json"),
 				projectsRoot: join(data, "studio", "projects"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		try {
 			const project = await Effect.runPromise(

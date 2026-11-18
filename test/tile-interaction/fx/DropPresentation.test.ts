@@ -1,14 +1,12 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 
 describe("drop presentation", () => {
 	it("settles only the matching pending generation", () => {
-		const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-		const sourceId = Effect.runSync(allocator.issue),
-			retiringId = Effect.runSync(allocator.issue);
+		const sourceId = 1,
+			retiringId = 2;
 		const pending = vi.fn();
 		const presentation = Effect.runSync(
 			createDropPresentationFx({

@@ -9,10 +9,8 @@ import { InteractionBranchSchema } from "~/item-apply-receive/schema/Interaction
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { Effect } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -194,26 +192,4 @@ export const config = GameConfigSchema.parse({
 			],
 		},
 	},
-});
-export const setupFx = Effect.gen(function* () {
-	const source = yield* spawnItemFx({
-		itemUid: U.source,
-		spaceUid: U.cleared,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	});
-	const portal = yield* spawnItemFx({
-		itemUid: U.blocker,
-		spaceUid: U.cleared,
-		position: {
-			x: 1,
-			y: 0,
-		},
-	});
-	return {
-		source,
-		portal,
-	};
 });

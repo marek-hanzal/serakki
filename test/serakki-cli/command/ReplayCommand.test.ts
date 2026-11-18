@@ -1,4 +1,3 @@
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
@@ -8,9 +7,10 @@ import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import * as ReplayText from "~/game-incident/fn/formatGameReplayTextFn";
-import * as GameSessionFactory from "~/game-session/fx/createGameSessionFx";
+import * as ExecutionFactory from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -18,11 +18,10 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 	cleanupFx: Effect.Effect<void, unknown> = Effect.void,
 ) {
 	const config = createJobTestConfig();
-	const identities = yield* makeRuntimeIdAllocatorFx();
-	const home = yield* identities.issue;
+	const home = 1;
 	const checkpoint = CheckpointSchema.parse({
 		sequence: 0,
-		identityCursor: yield* identities.readCursor,
+		identityCursor: 1,
 		random: [
 			1,
 			2,
@@ -48,48 +47,105 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 			jobs: [],
 		},
 	});
-	const session = yield* Effect.acquireRelease(
-		GameSessionFactory.createGameSessionFx({
-			config: prepareGameConfigFn(config),
-			checkpoint,
-			startPaused: true,
-		}),
-		(session) => session.disposeWithoutSaveFx.pipe(Effect.orDie),
-	);
 	const subscribed = yield* Deferred.make<void>();
-	const unsubscribeFatalFn = vi.fn();
-	const unsubscribeTransitionsFn = vi.fn();
+	const unsubscribedFn = vi.fn();
 	const disposedFn = vi.fn();
 	const outputFn = vi.fn();
 	const formatFn = vi.spyOn(ReplayText, "formatGameReplayTextFn");
 	const observations: string[] = [];
-	vi.spyOn(GameSessionFactory, "createGameSessionFx").mockReturnValue(
-		Effect.succeed({
-			...session,
-			getFatalErrorFn: () => {
-				observations.push("read");
-				return session.getFatalErrorFn();
+	const listeners = new Set<() => void>();
+	let fatal: GameWorkerExecution.Snapshot["fatal"] = null;
+	const unavailableFx = Effect.die(new Error("Unexpected replay capability."));
+	const execution: GameWorkerExecution = {
+		readSnapshotFn: () => {
+			observations.push("read");
+			return {
+				sequence: checkpoint.sequence,
+				projectionSequence: checkpoint.sequence,
+				session: {
+					worldTime: 720,
+					currentSpace: home,
+					currentSpaceUid: U.home,
+					currentPlaylistUid: null,
+					entrySeen: false,
+					cheats: {
+						enabled: false,
+						everEnabled: false,
+						speedUpGameplay: false,
+					},
+				},
+				boardEpoch: 0,
+				detail: {
+					watchId: null,
+					ownerItemId: null,
+				},
+				fatal,
+			};
+		},
+		subscribeFn: (listenerFn) => {
+			observations.push("subscribe");
+			listeners.add(listenerFn);
+			listenerFn();
+			Effect.runSync(Deferred.succeed(subscribed, undefined));
+			return () => {
+				unsubscribedFn();
+				listeners.delete(listenerFn);
+			};
+		},
+		executeFx: () => unavailableFx,
+		setPlaybackFx: () => Effect.void,
+		flushSaveFx: unavailableFx,
+		saveManualFx: unavailableFx,
+		closeFx: (mode) =>
+			Effect.sync(() => {
+				expect(mode).toBe("discard");
+				disposedFn();
+			}).pipe(Effect.andThen(cleanupFx)),
+		freezeFn: (source, cause) => {
+			if (fatal !== null) return;
+			fatal = {
+				source,
+				cause,
+			};
+			for (const listenerFn of listeners) listenerFn();
+		},
+		quiesceFx: Effect.void,
+		captureDiagnosticsFx: Effect.succeed({
+			checkpoint,
+			semanticTransitions: 0,
+			records: [],
+			history: {
+				retainedLimit: 100,
+				totalEntries: 1,
+				entries: [],
 			},
-			subscribeFatalErrorFn: (listenerFn) => {
-				observations.push("subscribe");
-				const unsubscribeFn = session.subscribeFatalErrorFn(listenerFn);
-				Effect.runSync(Deferred.succeed(subscribed, undefined));
-				return () => {
-					unsubscribeFatalFn();
-					unsubscribeFn();
-				};
-			},
-			subscribeTransitionsFn: (listenerFn) => {
-				const unsubscribeFn = session.subscribeTransitionsFn(listenerFn);
-				return () => {
-					unsubscribeTransitionsFn();
-					unsubscribeFn();
-				};
-			},
-			disposeWithoutSaveFx: Effect.sync(disposedFn).pipe(
-				Effect.andThen(session.disposeWithoutSaveFx),
-				Effect.andThen(cleanupFx),
-			),
+		}),
+		captureIncidentFx: unavailableFx,
+		setSelectionFn: () => {
+			throw new Error("Unexpected replay selection.");
+		},
+		resetProjectionFn: () => {
+			throw new Error("Unexpected replay projection reset.");
+		},
+		readProjectionFx: () => unavailableFx,
+		projectionPublishedFn: () => {
+			throw new Error("Unexpected replay publication.");
+		},
+		setInteractionTargetFn: () => {
+			throw new Error("Unexpected replay target.");
+		},
+	};
+	vi.spyOn(ExecutionFactory, "createEngineWorkerExecutionFx").mockReturnValue((props) =>
+		Effect.sync(() => {
+			expect(props.open.initial).toEqual({
+				kind: "restore",
+				checkpoint,
+			});
+			expect(props.open.persistence).toEqual({
+				kind: "none",
+			});
+			expect(props.isSavingEnabledFn()).toBe(false);
+			return execution;
 		}),
 	);
 	const runFx = Command.runWith(ReplayCommand, {
@@ -125,6 +181,9 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 					),
 			}),
 		),
+		Effect.provideService(EngineImage, {
+			loadFx: unavailableFx,
+		}),
 		Effect.provideService(Console.Console, {
 			...console,
 			log: outputFn,
@@ -132,12 +191,11 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 		Effect.provide(NodeServices.layer),
 	);
 	const expectClosedFn = () => {
-		expect(unsubscribeFatalFn).toHaveBeenCalledOnce();
-		expect(unsubscribeTransitionsFn).toHaveBeenCalledOnce();
+		expect(unsubscribedFn).toHaveBeenCalledOnce();
 		expect(disposedFn).toHaveBeenCalledOnce();
 	};
 	return {
-		session,
+		execution,
 		runFx,
 		subscribed,
 		formatFn,
@@ -147,7 +205,7 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 	};
 });
 
-it.effect("ends replay at the injected deadline and releases its session listeners", () =>
+it.effect("ends replay at the injected deadline and releases its execution listener", () =>
 	Effect.scoped(
 		Effect.gen(function* () {
 			const harness = yield* createReplayHarnessFx();
@@ -175,7 +233,7 @@ it.effect("reports a fatal session before the deadline and releases the wait", (
 			const fiber = yield* harness.runFx.pipe(Effect.forkChild);
 			yield* Deferred.await(harness.subscribed);
 			yield* TestClock.adjust(250);
-			harness.session.failStopFn("tick", new Error("Replay Tick failed"));
+			harness.execution.freezeFn("tick", new Error("Replay Tick failed"));
 			yield* Fiber.join(fiber);
 			expect(harness.formatFn.mock.calls[0]?.[0]).toMatchObject({
 				result: "fatal",
@@ -195,7 +253,7 @@ it.effect("observes an already fatal session after subscribing without waiting f
 	Effect.scoped(
 		Effect.gen(function* () {
 			const harness = yield* createReplayHarnessFx();
-			harness.session.failStopFn("tick", new Error("Replay bootstrap failed"));
+			harness.execution.freezeFn("tick", new Error("Replay bootstrap failed"));
 			yield* harness.runFx;
 			expect(harness.observations.slice(0, 2)).toEqual([
 				"subscribe",

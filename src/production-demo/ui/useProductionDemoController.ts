@@ -4,7 +4,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
-import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import type { ItemLineReference } from "~/item-detail/type/ItemLineReference";
 import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -18,7 +18,7 @@ export namespace useProductionDemoController {
 		readonly session?: DemoGame;
 		readonly target?: ItemDetailControl.Target;
 		readonly failed: boolean;
-		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
+		readonly canSubmitFn: (props: ItemLineReference) => boolean;
 	}
 }
 
@@ -128,7 +128,7 @@ export const useProductionDemoController = ({
 	]);
 	const target = current?.target;
 	const canSubmitFn = useCallback(
-		(props: readItemLinePresentationFx.Props) => {
+		(props: ItemLineReference) => {
 			if (
 				current === undefined ||
 				current.signal.aborted ||

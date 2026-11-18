@@ -1,113 +1,80 @@
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
+import {
+	createSessionConfigFn,
+	createSessionOpenFn,
+	createSessionFixtureFx,
+} from "~test/game-session/fx/createGameSession.test/fixture";
 
-it("reapplying the same template replaces identities in one committed current-space reset", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* startFx();
-			const transitions = yield* RuntimeStoreFx;
-			const started = yield* transitions.read;
-			const next = yield* resetSpaceFx({
-				spaceUid: U.start,
-			});
-			const store = yield* RuntimeFx;
-			return {
-				before,
-				next,
-				stored: yield* store.read,
-				started,
-				committed: yield* transitions.read,
-			};
-		}).pipe(
-			useGameFx({
-				config: startTestConfig,
+it("reapplying the same template replaces identities in one committed current-space reset", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createSessionFixtureFx();
+				const before = yield* fixture.checkpointFx;
+				yield* fixture.commandFx({
+					op: "studio.resetSpace",
+					payload: {
+						space: before.state.currentSpace,
+						spaceUid: 10,
+					},
+				});
+				const after = yield* fixture.checkpointFx;
+				expect(after.sequence).toBe(before.sequence + 1);
+				expect(after.state.items).toHaveLength(1);
+				expect(after.state.items[0]?.id).not.toBe(before.state.items[0]?.id);
+				expect(after.state.items[0]?.location).toEqual(before.state.items[0]?.location);
+				expect(after.state.spaces).toEqual(before.state.spaces);
 			}),
 		),
 	);
-	expect(result.stored).toBe(result.next);
-	const applied = {
-		type: "space:reset",
-		space: result.before.currentSpace,
-		spaceUid: U.start,
-	};
-	expect(result.started.events).toEqual([
-		applied,
-		{
-			type: "current-space:changed",
-			previousSpace: 0,
-			currentSpace: result.before.currentSpace,
-		},
-	]);
-	expect(result.committed.events.filter((event) => event.type === "space:reset")).toEqual([
-		applied,
-	]);
-	expect(result.committed.sequence).toBe(result.started.sequence + 1);
-	expect(result.next.items).toHaveLength(1);
-	expect(result.next.items[0]?.id).not.toBe(result.before.items[0]?.id);
-	expect(result.next.items[0]?.location).toEqual(result.before.items[0]?.location);
-	expect(result.next.spaces).toEqual(result.before.spaces);
 });
-
-it("rejects missing spaces and failed replacement items without clearing the original board", () => {
-	const config = {
-		...startTestConfig,
-		spaces: [
-			...startTestConfig.spaces!,
-			{
-				atmosphereUid: U.atmosphere,
-				uid: 26,
-				mask: [],
-				title: "Broken",
-				width: 2,
-				height: 2,
-				board: [
-					{
-						itemUid: U.log,
-						x: 0,
-						y: 0,
-					},
-					{
-						itemUid: U.missingItem,
-						x: 1,
-						y: 0,
-					},
-				],
-			},
-		],
-	};
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* startFx();
-			const missing = yield* Effect.result(
-				resetSpaceFx({
-					spaceUid: U.missingSpace,
-				}),
-			);
-			const broken = yield* Effect.result(
-				resetSpaceFx({
-					spaceUid: 26,
-				}),
-			);
-			const store = yield* RuntimeFx;
-			return {
-				before,
-				missing,
-				broken,
-				after: yield* store.read,
-			};
-		}).pipe(
-			useGameFx({
-				config,
+it("rejects missing spaces and failed replacement items without clearing the original board", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createSessionConfigFn();
+				config.spaces.push({
+					...config.spaces[0]!,
+					uid: 11,
+					title: "Broken",
+					board: [
+						{
+							itemUid: 1,
+							x: 0,
+							y: 0,
+						},
+						{
+							itemUid: 999,
+							x: 1,
+							y: 0,
+						},
+					],
+				});
+				const fixture = yield* createSessionFixtureFx({
+					open: createSessionOpenFn(config),
+				});
+				const before = yield* fixture.checkpointFx;
+				for (const spaceUid of [
+					999,
+					11,
+				]) {
+					const result = yield* fixture
+						.commandFx({
+							op: "studio.resetSpace",
+							payload: {
+								space: before.state.currentSpace,
+								spaceUid,
+							},
+						})
+						.pipe(Effect.result);
+					expect(Result.isFailure(result)).toBe(true);
+					const after = yield* fixture.checkpointFx;
+					expect(after.state).toEqual(before.state);
+					expect(after.sequence).toBe(before.sequence);
+					expect(after.random).toEqual(before.random);
+				}
 			}),
 		),
 	);
-	expect(Result.isFailure(result.missing)).toBe(true);
-	expect(Result.isFailure(result.broken)).toBe(true);
-	expect(result.after).toBe(result.before);
 });

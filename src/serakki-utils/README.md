@@ -11,12 +11,14 @@ owns the unshipped boundary.
 - `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
 - `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.
 - `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
-- `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-block activity and teardown.
-- `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and all-room cadence.
-- `constant/UltraEngineBenchmarkScenario.ts` and `fn/createUltraEngineBenchmarkConfigFn.ts`: explicit C++ profiler stress preset; separate from the normal timing matrix and its population contract.
+- `engineBenchmark.node.ts`: one fresh Node process compiles one WASM C++ module, owns an isolated engine, warmup, timed commands, per-block activity and teardown.
+- `fx/prepareEngineBenchmarkFx.ts`: validates authored input with the selected C++ image and performs finite start/payment commands before freezing its complete checkpoint.
+- `fx/runPreparedEngineBenchmarkFx.ts`: the common native/WASM public SKB2 sampler and complete per-step conformance preflight; startup and steady samples have separate fields.
+- `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints, all-room cadence and seven homogeneous 8–192 Board sizes.
+- `constant/UltraEngineBenchmarkScenario.ts` and `fn/createUltraEngineBenchmarkConfigFn.ts`: explicit C++ stress preset with its own material/lifecycle population contract; shared by the paired matrix and the separate finite profiler.
 - `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, conditional pulses and phase timers from the portable synthetic template.
 - `fn/readEngineBenchmarkGameplayFn.ts`: requested budgets and actual post-setup Board populations and cadence histograms for the three gameplay profiles.
-- `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
+- `schema/EngineBenchmarkInputSchema.ts`, `schema/PreparedEngineBenchmarkSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact authored, post-setup and measured process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 
 `benchmark/engine-template.json` owns numeric authored building blocks. Project UIDs are explicit positive u32 values; each detached Item clone gets fresh nested definition UIDs. The forward conversion preserves the stress and gameplay populations, authored board order, quantities, periods and rules. Numeric identity ordering and the shared world RNG define a new simulation baseline. Movements
@@ -60,7 +62,35 @@ closure. Existing `benchmark/engine.md` timings remain historical and are not a
 measurement of this current workload. Run the benchmark explicitly before making
 new performance claims.
 
-The paired native benchmark freezes one complete post-paid-setup `{ sequence, identityCursor, random, state }` checkpoint. Every backend restores it exactly; no separate revision map, identity tape, namespace or seed reset exists. Native calls use owned `Uint8Array` bytes (C++ SKB2 in both directions) and the shared functional Config projection. A separate preflight compares every complete checkpoint and ordered reply before timing. Command and explicit-snapshot runs report their whole-call costs separately from TS advance/native `coreMs`; they do not claim identical internal timer boundaries.
+The paired native/WASM benchmark freezes one complete post-paid-setup
+`{ sequence, identityCursor, random, state }` checkpoint produced by finite C++
+commands. Both hosts restore it exactly; no separate revision map, identity tape,
+namespace or seed reset exists. Both bindings use owned `Uint8Array` SKB2 bytes
+and the same functional Config projection. There is no TypeScript gameplay
+implementation in setup or measurement. A separate 1,050-step preflight compares
+each complete reply, checkpoint, RNG and identity cursor, with independent full
+World inspection and checkpoint nonmutation checks on both hosts.
+
+Each fresh timing process admits one image, then creates one engine from the
+common checkpoint. Image read, WASM module compilation/admission, native module
+load and instance creation/restore are separate startup observations. Steady
+samples use 350 warmup and 700 measured steps. Whole SKB2 command cost is primary;
+request encoding and reply decoding are included on both hosts. Schema checks,
+population capture and full inspection stay outside the timer. `coreMs` is
+secondary: native uses its C++ monotonic clock and WASM uses the host's WASI
+monotonic-clock import, without subtracting their different clock overhead.
+Command and explicit-snapshot runs report distinct boundaries. Two fresh-process
+repeats retain both host orders; per-run percentiles remain separate.
+
+`argc engine-benchmark` runs 19 named cases: ten ordinary/mixed/gameplay cases,
+seven identical-Board sizes (8, 16, 32, 64, 96, 128, 192), and the two Ultra
+work/Condition cases. Population, actual committed work, every per-run sample and
+both 35 s renewal-cycle witnesses remain in raw data. The homogeneous sizes vary
+Space/Item population with fixed per-Board workload; they are not a density axis.
+Ultra's Items plus in-flight material Jobs remain constant, while actual Item
+counts may fluctuate. Neither curve establishes a universal complexity bound.
+`argc benchmark` remains the single-host WASM convenience runner for the 17
+ordinary and homogeneous cases.
 
 Use `argc benchmark` with no arguments. Only `benchmark/engine.md` is generated
 and tracked by explicit user request; raw JSON, timings and logs stay in `.out/`.

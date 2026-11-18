@@ -4,18 +4,7 @@ import {
 	createLine,
 	createOutput,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { ClockTestUids as U, createClockConfig } from "../clockSchedule.test/fixture";
-
-export const spawnFx = (itemUid: number, x: number, spaceUid: number = U.home) =>
-	spawnItemFx({
-		itemUid,
-		spaceUid,
-		position: {
-			x,
-			y: 0,
-		},
-	});
 
 const pulseLine = {
 	...createLine({

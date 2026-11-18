@@ -1,63 +1,152 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { expect, it } from "vitest";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import {
-	queueRuntimeFn,
-	readActorFn,
-	readActorsFx,
-	QueueTestUids as U,
-} from "./readGameBoardActorsFx.queue.test/fixture";
+	createSessionConfigFn,
+	createSessionOpenFn,
+	createSessionFixtureFx,
+} from "~test/game-session/fx/createGameSession.test/fixture";
 
-describe("readGameBoardActorsFx active Jobs snapshot", () => {
-	it("keeps interleaved work attached to its exact owner across Spaces", () => {
-		const initial = queueRuntimeFn();
-		const first = initial.items[0]!;
-		const second = initial.items[1]!;
-		const third = initial.items[2]!;
-		const runtime = RuntimeSchema.parse({
-			...initial,
-			jobs: [
-				{
-					id: 9,
-					ownerItemId: second.id,
-					productionUid: U.timed,
-					durationMs: 1000,
-					remainingMs: 800,
-				},
-				{
-					id: 10,
-					ownerItemId: first.id,
-					productionUid: U.timed,
-					durationMs: 1000,
-					remainingMs: 500,
-				},
-			],
-		});
-		const actors = Effect.runSync(readActorsFx(runtime));
-		expect(actors.map((actor) => actor.id)).toEqual([
-			first.id,
-			third.id,
-		]);
-		expect(actors[0]).toMatchObject({
-			running: true,
-			progressRatio: 0.5,
-		});
-		const remote = readSpaceInstanceIdFn({
-			spaces: runtime.spaces,
-			spaceUid: U.remote,
-		});
-		if (remote === undefined) throw new Error("Expected the declared remote row");
-		const hidden = readActorFn(
-			{
-				...runtime,
-				currentSpace: remote,
-			},
-			second.id,
-		);
-		expect(hidden).toMatchObject({
-			running: true,
-		});
-		expect(hidden.progressRatio).toBeCloseTo(0.2);
-	});
+it("keeps interleaved work attached to its exact owner across Spaces", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createSessionConfigFn(1000);
+				config.spaces.push({
+					...config.spaces[0]!,
+					uid: 11,
+					title: "Remote",
+					board: [],
+				});
+				config.start.initialSpaceUids.push(11);
+				const checkpoint = CheckpointSchema.parse({
+					sequence: 0,
+					identityCursor: 10,
+					random: [
+						1,
+						2,
+						3,
+						4,
+					],
+					state: {
+						time: 720,
+						currentSpace: 1,
+						cheats: {
+							everEnabled: true,
+							speedUpGameplay: false,
+						},
+						spaces: [
+							{
+								id: 1,
+								ownerId: 0,
+								creatingDef: 10,
+								activeDef: 10,
+							},
+							{
+								id: 2,
+								ownerId: 0,
+								creatingDef: 11,
+								activeDef: 11,
+							},
+						],
+						items: [
+							{
+								id: 3,
+								revision: 4,
+								itemUid: 1,
+								location: {
+									space: 1,
+									position: {
+										x: 0,
+										y: 0,
+									},
+								},
+							},
+							{
+								id: 5,
+								revision: 6,
+								itemUid: 1,
+								location: {
+									space: 2,
+									position: {
+										x: 0,
+										y: 0,
+									},
+								},
+							},
+							{
+								id: 7,
+								revision: 8,
+								itemUid: 1,
+								location: {
+									space: 1,
+									position: {
+										x: 1,
+										y: 0,
+									},
+								},
+							},
+						],
+						jobs: [
+							{
+								id: 9,
+								ownerItemId: 5,
+								productionUid: 30,
+								durationMs: 1000,
+								remainingMs: 800,
+							},
+							{
+								id: 10,
+								ownerItemId: 3,
+								productionUid: 30,
+								durationMs: 1000,
+								remainingMs: 500,
+							},
+						],
+					},
+				});
+				const fixture = yield* createSessionFixtureFx({
+					open: {
+						...createSessionOpenFn(config),
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					},
+				});
+				fixture.execution.setSelectionFn({
+					viewRevision: 1,
+					boardObservationRevision: 1,
+					detail: null,
+				});
+				const before = yield* fixture.checkpointFx;
+				const home = yield* fixture.execution.readProjectionFx(null);
+				expect(home?.view.board?.actors.map(({ id }) => id)).toEqual([
+					3,
+					7,
+				]);
+				expect(home?.view.board?.actors[0]).toMatchObject({
+					running: true,
+					progressRatio: 0.5,
+				});
+				expect(home?.view.board?.actors[1]?.running).toBe(false);
+				expect(yield* fixture.checkpointFx).toEqual(before);
+				yield* fixture.commandFx({
+					op: "studio.showSpace",
+					payload: {
+						space: 2,
+					},
+				});
+				const remote = yield* fixture.execution.readProjectionFx(null);
+				expect(remote?.view.board?.actors.map(({ id }) => id)).toEqual([
+					5,
+				]);
+				expect(remote?.view.board?.actors[0]).toMatchObject({
+					running: true,
+				});
+				expect(remote?.view.board?.actors[0]?.progressRatio).toBeCloseTo(0.2);
+				expect((yield* fixture.checkpointFx).state.jobs).toEqual(before.state.jobs);
+			}),
+		),
+	);
 });

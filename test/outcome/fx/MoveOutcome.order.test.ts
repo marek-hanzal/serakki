@@ -1,14 +1,9 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
-
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 const L = {
 	orderedLine: 201,
 	warm: 202,
@@ -16,7 +11,7 @@ const L = {
 	defaultAtmosphere: 204,
 } as const;
 
-it("orders an independent Query producer against the outer Atmosphere during Move contact", () => {
+it("orders an independent Query producer against the outer Atmosphere during Move contact", async () => {
 	const source = createJobTestConfig(0);
 	const [forgeLine] = source.items[U.forge].production!.lines;
 	const orderedRecipe = L.orderedLine;
@@ -140,32 +135,52 @@ it("orders an independent Query producer against the outer Atmosphere during Mov
 			},
 		},
 	});
-	const runtime = Effect.runSync(
-		Effect.gen(function* () {
-			yield* startFx();
-			const initial = yield* readRuntimeFx();
-			const owner = initial.items.find(({ item }) => item.uid === U.forge);
-			if (owner === undefined) throw new Error("Expected the starting forge.");
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: forgeLine.uid,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			return yield* readRuntimeFx();
-		}).pipe(
-			useGameFx({
-				config,
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = engine
+					.readCheckpointFn()
+					.state.items.find(({ itemUid }) => itemUid === U.forge);
+				if (owner === undefined) throw new Error("Nested Order fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: forgeLine.uid,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const state = engine.readCheckpointFn().state;
+				const tool = state.items.find(({ itemUid }) => itemUid === U.tool);
+				expect(state.jobs).toEqual([
+					expect.objectContaining({
+						ownerItemId: tool?.id,
+						productionUid: orderedRecipe,
+					}),
+				]);
+				expect(state.atmosphereBySpace?.[state.currentSpace]?.atmosphereUid).toBe(L.warm);
 			}),
 		),
 	);
-	const tool = runtime.items.find(({ item }) => item.uid === U.tool);
-	expect(runtime.jobs).toEqual([
-		expect.objectContaining({
-			ownerItemId: tool?.id,
-			productionUid: orderedRecipe,
-		}),
-	]);
-	expect(runtime.atmosphereBySpace?.[runtime.currentSpace]?.atmosphereUid).toBe(L.warm);
 });

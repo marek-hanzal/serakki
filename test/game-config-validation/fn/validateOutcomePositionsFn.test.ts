@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
@@ -105,7 +106,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					],
 				},
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const diagnostics = compilation.diagnostics.filter(
 		({ code }) => code === "outcome:position-invalid",
@@ -151,7 +152,11 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 		),
 	);
 
-	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toThrow();
+	await expect(
+		Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		),
+	).rejects.toThrow();
 	if (compilation.config === undefined)
 		throw new Error("Expected structurally admitted configuration.");
 	const prepared = prepareItemForSaveFn({
@@ -226,7 +231,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 					[Uids.producer]: item,
 				},
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(
 		compilation.diagnostics.filter(({ code }) => code === "outcome:position-invalid"),
@@ -238,7 +243,11 @@ it("rejects a missing named destination instead of applying the project dimensio
 			referenceId: Uids.targetSpace,
 		}),
 	);
-	await expect(Effect.runPromise(assertGameConfigValidFx(compilation))).rejects.toMatchObject({
+	await expect(
+		Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		),
+	).rejects.toMatchObject({
 		_tag: "GameValidationError",
 	});
 });

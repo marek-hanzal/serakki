@@ -35,6 +35,7 @@ import type { ProjectCatalog } from "~/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
 	cause instanceof ProjectRepositoryError && cause.operation === operation
@@ -91,6 +92,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 }: createLifecycleOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	const image = yield* EngineImage;
 	yield* fileSystem.makeDirectory(projectsRoot, {
 		recursive: true,
 	});
@@ -106,6 +108,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		effect.pipe(
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
+			Effect.provideService(EngineImage, image),
 		);
 	const materializeFx = (candidate: ProjectCatalogEntrySchema.Type) =>
 		providePlatformFx(

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -13,7 +14,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 			provenance: {
 				items: {},
 			},
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));

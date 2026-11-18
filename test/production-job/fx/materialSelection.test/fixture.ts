@@ -1,5 +1,4 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 
 export const MaterialSelectionUids = {
@@ -68,23 +67,3 @@ export const createConfigFn = (quantity: number) => {
 		},
 	});
 };
-
-export const spawnOwnerFx = () =>
-	spawnItemFx({
-		itemUid: JobTestUids.forge,
-		spaceUid: JobTestUids.home,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	});
-
-export const spawnWaterFx = (x = 1) =>
-	spawnItemFx({
-		itemUid: JobTestUids.water,
-		spaceUid: JobTestUids.home,
-		position: {
-			x,
-			y: 0,
-		},
-	});

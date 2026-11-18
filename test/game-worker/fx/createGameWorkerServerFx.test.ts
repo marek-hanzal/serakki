@@ -2,45 +2,52 @@ import { Deferred, Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
-// Runtime IDs are synchronous. Pause the real store's admitted callback, retaining its lock and assignment.
+// The C++ transaction is synchronous. Delay only its host settlement so cancellation
+// and terminal capture can race the already committed operation without a mutable World seam.
 const writeGate = vi.hoisted(
 	(): {
-		beforeUpdateFx: Effect.Effect<void> | undefined;
+		afterCommandFx: Effect.Effect<void> | undefined;
 	} => ({
-		beforeUpdateFx: undefined,
+		afterCommandFx: undefined,
 	}),
 );
-vi.mock("~/game-runtime/fx/makeRuntimeStoreFx", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("~/game-runtime/fx/makeRuntimeStoreFx")>();
+vi.mock("~test/engine-worker/support/createTestEngineExecutionFx", async (importOriginal) => {
+	const actual =
+		await importOriginal<
+			typeof import("~test/engine-worker/support/createTestEngineExecutionFx")
+		>();
 	return {
-		...actual,
-		makeRuntimeStoreFx: (...args: Parameters<typeof actual.makeRuntimeStoreFx>) =>
-			actual.makeRuntimeStoreFx(...args).pipe(
+		createTestEngineExecutionFx: (
+			...args: Parameters<typeof actual.createTestEngineExecutionFx>
+		) =>
+			actual.createTestEngineExecutionFx(...args).pipe(
 				Effect.map(
-					(store) =>
+					(execution) =>
 						({
-							...store,
-							modifyEffectFx: (updateFx, onCommitFn) =>
-								store.modifyEffectFx(
-									(before) =>
-										Effect.gen(function* () {
-											yield* writeGate.beforeUpdateFx ?? Effect.void;
-											return yield* updateFx(before);
-										}),
-									onCommitFn,
+							...execution,
+							executeFx: (operation, context, onCommitFn) =>
+								Effect.uninterruptible(
+									execution
+										.executeFx(operation, context, onCommitFn)
+										.pipe(
+											Effect.flatMap((result) =>
+												(operation.op === "interaction.cancel"
+													? Effect.void
+													: (writeGate.afterCommandFx ?? Effect.void)
+												).pipe(Effect.as(result)),
+											),
+										),
 								),
-						}) satisfies RuntimeStoreFx.Service,
+						}) satisfies GameWorkerExecution,
 				),
 			),
 	};
 });
 beforeEach(() => {
-	writeGate.beforeUpdateFx = undefined;
+	writeGate.afterCommandFx = undefined;
 });
 
 type Message = GameWorkerProtocolSchema.Type;
@@ -115,7 +122,7 @@ describe("createGameWorkerServerFx", () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
-		writeGate.beforeUpdateFx = Effect.gen(function* () {
+		writeGate.afterCommandFx = Effect.gen(function* () {
 			if (blocked) {
 				yield* Deferred.succeed(entered, undefined);
 				yield* Deferred.await(release);
@@ -185,7 +192,7 @@ describe("createGameWorkerServerFx", () => {
 				result: {
 					op: "interaction.start",
 					value: {
-						accepted: false,
+						accepted: true,
 					},
 				},
 			});
@@ -217,7 +224,7 @@ describe("createGameWorkerServerFx", () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
-		writeGate.beforeUpdateFx = Effect.gen(function* () {
+		writeGate.afterCommandFx = Effect.gen(function* () {
 			if (blocked) {
 				yield* Deferred.succeed(entered, undefined);
 				yield* Deferred.await(release);
@@ -304,158 +311,6 @@ describe("createGameWorkerServerFx", () => {
 					(message) => message.kind === "reply" && message.requestId === spawnId,
 				),
 			).toBe(true);
-		} finally {
-			Effect.runSync(Deferred.succeed(release, undefined));
-			await fixture.disposeFn();
-		}
-	});
-
-	it.each([
-		"freeze",
-		"close",
-	] as const)("fences a planning command behind a running Tick before %s", async (retirement) => {
-		const release = Deferred.makeUnsafe<void>();
-		let blocked = false;
-		let entered = false;
-		writeGate.beforeUpdateFx = Effect.gen(function* () {
-			if (blocked) {
-				entered = true;
-				yield* Deferred.await(release);
-			}
-		});
-		const fixture = await Effect.runPromise(
-			createGameWorkerServerFixtureFx({
-				autoAck: false,
-			}),
-		);
-		try {
-			await fixture.openFn({
-				config: compileGameConfigFn(createTickFailureTestConfig()),
-				preferences: {
-					simpleMode: false,
-					cheats: true,
-				},
-				simulation: {
-					mode: "automatic",
-					speedUpMultiplier: 25,
-				},
-				persistence: {
-					kind: "host",
-					autosaveIntervalMs: 300_000,
-				},
-				diagnostics: {
-					projectId: "planning-test",
-					projectRevision: 1,
-				},
-			});
-			await fixture.requestFn({
-				op: "session.activate",
-				payload: {},
-			});
-			const owner = await fixture.requestFn({
-				op: "cheat.spawnItem",
-				payload: {
-					itemUid: U.forge,
-				},
-			});
-			if (owner.op !== "cheat.spawnItem") throw new Error("Missing producer.");
-			await fixture.requestFn({
-				op: "production.start",
-				payload: {
-					origin: {
-						kind: "tool",
-					},
-					ownerItemId: owner.value.itemId,
-					productionUid: U.line,
-				},
-			});
-			blocked = true;
-			await fixture.requestFn({
-				op: "playback.set",
-				payload: {
-					playbackRevision: 1,
-					mode: "automatic",
-					paused: false,
-				},
-			});
-			await vi.waitFor(() => expect(entered).toBe(true));
-			const waitingId = fixture.sendFn({
-				op: "game.acknowledgeEntry",
-				payload: {},
-			});
-			// Let the request reach the held canonical lock before the independent control lane retires it.
-			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
-			const closeId =
-				retirement === "close"
-					? fixture.sendFn({
-							op: "session.close",
-							payload: {
-								save: "flush",
-							},
-						})
-					: null;
-			if (retirement === "freeze")
-				await fixture.requestFn({
-					op: "session.fail",
-					payload: {
-						source: "presentation",
-						message: "Retire the Board.",
-					},
-				});
-			blocked = false;
-			Effect.runSync(Deferred.succeed(release, undefined));
-			await vi.waitFor(() =>
-				expect(
-					fixture.messages.find(
-						(message) => message.kind === "reply" && message.requestId === waitingId,
-					),
-				).toMatchObject({
-					outcome: {
-						kind: "error",
-						error: {
-							code: "cancelled",
-						},
-					},
-				}),
-			);
-			if (closeId === null) {
-				await vi.waitFor(() =>
-					expect(
-						fixture.messages.find((message) => message.kind === "diagnostics"),
-					).toMatchObject({
-						capture: {
-							checkpoint: {
-								state: {
-									entrySeen: false,
-								},
-							},
-						},
-					}),
-				);
-			} else {
-				await vi.waitFor(() =>
-					expect(
-						fixture.messages.find(
-							(message) => message.kind === "reply" && message.requestId === closeId,
-						),
-					).toMatchObject({
-						outcome: {
-							kind: "ok",
-						},
-					}),
-				);
-				expect(
-					fixture.messages.find((message) => message.kind === "host-request"),
-				).toMatchObject({
-					payload: {
-						checkpoint: {
-							state: {
-								entrySeen: false,
-							},
-						},
-					},
-				});
-			}
 		} finally {
 			Effect.runSync(Deferred.succeed(release, undefined));
 			await fixture.disposeFn();

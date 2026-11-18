@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Cause, Console, Deferred, Effect, Exit, FileSystem, Logger, PlatformError } from "effect";
@@ -45,7 +45,7 @@ it("acknowledges standalone import only after its snapshot is published to disk"
 	const source = join(harness.temporaryDirectory, "offline-gem.png");
 	await writeFile(source, createTestPngBytes());
 	const native = await Effect.runPromise(
-		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const entered = Effect.runSync(Deferred.make<void>());
 	const release = Effect.runSync(Deferred.make<void>());
@@ -77,7 +77,7 @@ it("acknowledges standalone import only after its snapshot is published to disk"
 			}),
 			Effect.provide(Logger.layer([])),
 			Effect.provide(TestClock.layer()),
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 	try {
@@ -111,7 +111,7 @@ it("rejects failed standalone snapshot publication without a success ACK and ret
 	const source = join(harness.temporaryDirectory, "offline-gem.png");
 	await writeFile(source, createTestPngBytes());
 	const native = await Effect.runPromise(
-		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const denied = PlatformError.systemError({
 		_tag: "PermissionDenied",
@@ -165,7 +165,7 @@ it("rejects failed standalone snapshot publication without a success ACK and ret
 			}),
 			Effect.provide(Logger.layer([])),
 			Effect.provide(TestClock.layer()),
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 	expect(pending).toHaveLength(2);

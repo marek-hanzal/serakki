@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from "effect";
 import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,7 +18,7 @@ const run = Effect.runPromise;
 const writeGame = (path: string, id: string, version = "1.0", config = testGameDirectoryConfig) =>
 	Effect.runPromise(
 		writeTestGameDirectoryFx(path, config, id, version).pipe(
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.FileSystem) =>
@@ -33,7 +33,7 @@ const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.F
 				fileSystem === undefined
 					? effect
 					: Effect.provideService(effect, FileSystem.FileSystem, fileSystem),
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 beforeEach(async () => {
@@ -196,7 +196,7 @@ it("failed directory admission leaves the registered game unchanged", async () =
 			packageId: "kept",
 		}),
 	]);
-	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)));
 	const failure = PlatformError.systemError({
 		_tag: "PermissionDenied",
 		module: "FileSystem",
@@ -232,7 +232,7 @@ it("settles a rejected catalog replacement and retains its pending cleanup Cause
 	await run((await createCatalog()).importFx(kept));
 	const target = join(root, "catalog", "directories.json");
 	const before = await readFile(target, "utf8");
-	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
+	const native = await run(FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)));
 	const failure = PlatformError.systemError({
 		_tag: "PermissionDenied",
 		module: "FileSystem",

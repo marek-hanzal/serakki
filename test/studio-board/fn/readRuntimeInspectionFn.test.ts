@@ -1,18 +1,15 @@
-import { Effect } from "effect";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { expect, it } from "vitest";
 import { readRuntimeInspectionFn } from "~/studio-board/fn/readRuntimeInspectionFn";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
 import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
 
 it("keeps nonempty counters and paid Jobs bound to the exact selected item rather than its inventory ownership closure", () => {
-	const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-	const ownerId = Effect.runSync(allocator.issue),
-		ownerRevision = Effect.runSync(allocator.issue),
-		childId = Effect.runSync(allocator.issue),
-		childRevision = Effect.runSync(allocator.issue),
-		homeId = Effect.runSync(allocator.issue),
-		bagId = Effect.runSync(allocator.issue);
+	const ownerId = 1,
+		ownerRevision = 2,
+		childId = 3,
+		childRevision = 4,
+		homeId = 5,
+		bagId = 6;
 	const snapshot = RuntimeSnapshotSchema.options[1].parse({
 		selectedItem: {
 			id: ownerId,
@@ -55,8 +52,8 @@ it("keeps nonempty counters and paid Jobs bound to the exact selected item rathe
 		jobs: [
 			ownerId,
 			childId,
-		].map((ownerItemId) => ({
-			id: Effect.runSync(allocator.issue),
+		].map((ownerItemId, index) => ({
+			id: 7 + index,
 			ownerItemId,
 			productionUid: 801,
 			durationMs: 1000,

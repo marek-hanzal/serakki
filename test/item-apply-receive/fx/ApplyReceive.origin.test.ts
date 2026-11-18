@@ -1,3 +1,6 @@
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -9,10 +12,6 @@ import {
 	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
 const L = {
 	removeTarget: 601,
@@ -32,42 +31,60 @@ const runInteractionFx = (
 	}),
 ) =>
 	Effect.gen(function* () {
-		const source = yield* spawnItemFx({
-			itemUid: U.source,
-			spaceUid: U.home,
-			position: {
-				x: 0,
-				y: 0,
+		const fixture = yield* createEngineFixtureFx({
+			config: prepareGameConfigFn(config),
+		});
+		expect(
+			fixture.commandFn({
+				op: "game.start",
+				payload: {},
+			}).outcome.kind,
+		).toBe("ok");
+		const space = fixture.readCheckpointFn().state.currentSpace;
+		const spawnFn = (itemUid: number, x: number, y: number) => {
+			const reply = fixture.commandFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid,
+					origin: {
+						space,
+						position: {
+							x,
+							y,
+						},
+					},
+				},
+			});
+			if (reply.outcome.kind !== "ok")
+				throw new Error("Interaction origin fixture spawn was rejected.");
+			return StateItemSchema.parse(reply.outcome.result);
+		};
+		const source = spawnFn(U.source, 0, 0),
+			target = spawnFn(U.target, 7, 1);
+		const reply = fixture.commandFn({
+			op: "interaction.drop",
+			payload: exactDropCommandFn(source, target),
+		});
+		expect(reply.outcome).toMatchObject({
+			kind: "ok",
+			result: {
+				kind: "interaction",
 			},
 		});
-		const target = yield* spawnItemFx({
-			itemUid: U.target,
-			spaceUid: U.home,
-			position: {
-				x: 7,
-				y: 1,
-			},
-		});
-		const result = yield* dropItemFx(exactDropCommandFn(source, target));
-		expect(result.kind).toBe("interaction");
 		return {
-			runtime: yield* readRuntimeFx(),
+			runtime: fixture.readCheckpointFn().state,
 			source,
 			target,
 		};
-	}).pipe(
-		useGameFx({
-			config,
-		}),
-	);
+	}).pipe(Effect.scoped);
 
 describe("Apply/Receive origins", () => {
-	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", () => {
+	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", async () => {
 		const {
 			runtime,
 			source: originalSource,
 			target: originalTarget,
-		} = Effect.runSync(
+		} = await Effect.runPromise(
 			runInteractionFx({
 				rule: {
 					uid: L.removeTarget,
@@ -119,7 +136,7 @@ describe("Apply/Receive origins", () => {
 				},
 			}),
 		);
-		const output = runtime.items.filter((item) => item.item.uid === U.output);
+		const output = runtime.items.filter((item) => item.itemUid === U.output);
 		expect(output).toHaveLength(3);
 		expect(
 			output.some((item) => item.location.position.x === 7 && item.location.position.y === 1),
@@ -131,19 +148,19 @@ describe("Apply/Receive origins", () => {
 		}
 		expect(runtime.items.find((item) => item.id === originalTarget.id)).toBeUndefined();
 		const tool = runtime.items.find((item) => item.id === originalSource.id);
-		expect(tool?.item.uid).toBe(U.source);
+		expect(tool?.itemUid).toBe(U.source);
 		if (tool === undefined) throw new Error("Expected the surviving tool.");
 		expect(
 			Math.abs(tool.location.position.x - 7) + Math.abs(tool.location.position.y - 1),
 		).toBe(1);
 	});
 
-	it("emits beside a replaced receiver even after the dragged source is consumed", () => {
+	it("emits beside a replaced receiver even after the dragged source is consumed", async () => {
 		const {
 			runtime,
 			source: originalSource,
 			target: originalTarget,
-		} = Effect.runSync(
+		} = await Effect.runPromise(
 			runInteractionFx({
 				rule: {
 					uid: L.replaceTarget,
@@ -193,20 +210,18 @@ describe("Apply/Receive origins", () => {
 			}),
 		);
 		expect(runtime.items.find((item) => item.id === originalSource.id)).toBeUndefined();
-		expect(runtime.items.find((item) => item.item.uid === U.result)).toMatchObject({
-			item: {
-				uid: U.result,
-			},
+		expect(runtime.items.find((item) => item.itemUid === U.result)).toMatchObject({
+			itemUid: U.result,
 			location: originalTarget.location,
 		});
-		const output = runtime.items.find((item) => item.item.uid === U.output);
+		const output = runtime.items.find((item) => item.itemUid === U.output);
 		if (output === undefined) throw new Error("Expected Board output.");
 		expect(
 			Math.abs(output.location.position.x - 7) + Math.abs(output.location.position.y - 1),
 		).toBe(1);
 	});
 
-	it("evaluates dragged set and result gates at its own pinned origin after target removal", () => {
+	it("evaluates dragged set and result gates at its own pinned origin after target removal", async () => {
 		const outcome = guaranteedInteractionOutput();
 		outcome.sets[0].available = L.originCondition;
 		const leaf = readOutcomeRollsFn(outcome.sets[0])[0].outcome[0];
@@ -294,8 +309,10 @@ describe("Apply/Receive origins", () => {
 				not: false,
 			},
 		});
-		const { runtime, target: originalTarget } = Effect.runSync(runInteractionFx(rule, config));
+		const { runtime, target: originalTarget } = await Effect.runPromise(
+			runInteractionFx(rule, config),
+		);
 		expect(runtime.items.find((item) => item.id === originalTarget.id)).toBeUndefined();
-		expect(runtime.items.filter((item) => item.item.uid === U.output)).toHaveLength(1);
+		expect(runtime.items.filter((item) => item.itemUid === U.output)).toHaveLength(1);
 	});
 });

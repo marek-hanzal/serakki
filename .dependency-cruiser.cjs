@@ -44,7 +44,7 @@ module.exports = {
 					"^infra/build[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/serakki-utils/engineBenchmark[.]node[.]ts$",
-					"^engine/(?:shadow-runner|benchmark-runner|benchmark-kernel)[.]ts$",
+					"^engine/(?:parity-runner|benchmark-runner|benchmark-kernel)[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
 					"^src/application-build/script/build[.]ts$",
@@ -227,7 +227,7 @@ module.exports = {
 		{
 			name: "item-revision-stays-upstream",
 			comment:
-				"Item Revision uses the upstream session identity schema and issuer without importing Runtime or command consumers.",
+				"Item Revision uses the upstream numeric identity schema without importing command consumers.",
 			severity: "error",
 			from: {
 				path: itemRevisionPattern,
@@ -237,20 +237,7 @@ module.exports = {
 				pathNot: [
 					itemRevisionPattern,
 					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
-					"^src/runtime-identity/context/RuntimeIdAllocatorFx[.]ts$",
 				],
-			},
-		},
-		{
-			name: "tick-lifecycle-owners-stay-upstream",
-			comment:
-				"Production delivery/jobs and item-schedule lifecycle provide behavior to Game Tick and never import its clock, replay, or loop implementation.",
-			severity: "error",
-			from: {
-				path: "^src/(?:production-(?:delivery|job)|item-schedule)(?:/|$)",
-			},
-			to: {
-				path: "^src/game-tick(?:/|$)",
 			},
 		},
 		{
@@ -275,18 +262,6 @@ module.exports = {
 			},
 			to: {
 				path: "^src/installed-game(?:/|$)",
-			},
-		},
-		{
-			name: "item-detail-reads-stay-upstream",
-			comment:
-				"Shared Item Detail reads and projections provide facts to Frame, Lines, and presentation owners without importing those consumers.",
-			severity: "error",
-			from: {
-				path: "^src/item-detail-read(?:/|$)",
-			},
-			to: {
-				path: "^src/item-(?:detail|detail-frame|line-detail)(?:/|$)",
 			},
 		},
 		{

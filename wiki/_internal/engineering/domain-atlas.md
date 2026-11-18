@@ -42,34 +42,34 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `game-runtime` | Canonical live Runtime, validation, identity and atomic publication | [`src/game-runtime/README.md`](../../../src/game-runtime/README.md) |
+| `game-runtime` | Gameplay value contracts and navigation to the canonical C++ World | [`local map`](../../../src/game-runtime/README.md) |
 | `game-event` | Ordered facts emitted by an already committed transition | [`src/game-event/schema/GameEventSchema.ts`](../../../src/game-event/schema/GameEventSchema.ts) |
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](../../../src/simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Shared game-minute clock, fixed-step advancement and formatting | [`GameTimeSchema`](../../../src/game-time/schema/GameTimeSchema.ts), [`advanceGameTimeFn`](../../../src/game-time/fn/advanceGameTimeFn.ts) |
-| `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](../../../src/game-tick/fx/advanceRuntimeStepFx.ts) |
-| `item-schedule` | Independent periodic Intervals on living Board identities, saved phases and Available-gated atomic pulse attempts; Production owns Jobs | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](../../../src/item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](../../../src/game-persistence/schema/StateSchema.ts) |
-| `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](../../../src/game-session/fx/createGameSessionFx.ts) |
+| C++ Simulation | Fixed-step Jobs, timers and lifecycle advancement; host pacing belongs to `engine-worker` | [`Simulation`](../../../engine/src/simulation/service/simulation.hpp), [`execution`](../../../src/engine-worker/README.md) |
+| `item-schedule` | Authored periodic Intervals and portable phases; C++ Simulation executes them | [`IntervalSchema`](../../../src/item-schedule/schema/IntervalSchema.ts), [`ScheduleStateSchema`](../../../src/item-schedule/schema/ScheduleStateSchema.ts) |
+| `game-persistence` | Portable State/Checkpoint, save codec and storage; C++ execution captures and settles saves | [`StateSchema`](../../../src/game-persistence/schema/StateSchema.ts), [`execution`](../../../src/engine-worker/README.md) |
+| C++ session | One private World, command/query boundary and projections | [`Engine`](../../../engine/src/session/service/engine.hpp), [`host execution`](../../../src/engine-worker/README.md) |
 | `game-worker` | Effect-free process protocol, bounded projections, request and host-I/O settlement | [`src/game-worker/README.md`](../../../src/game-worker/README.md) |
-| `engine-worker` | Native C++ execution, SKB2 admission and immutable authored-label binding | [`src/engine-worker/README.md`](../../../src/engine-worker/README.md) |
+| `engine-worker` | Native/WASM C++ hosting, strict SKB2, image admission and static labels | [`local map`](../../../src/engine-worker/README.md) |
 | `game-view` | Semantic Board/Detail values and bounded cosmetic hints projected inside the Worker | [`src/game-view/schema/GameViewSchema.ts`](../../../src/game-view/schema/GameViewSchema.ts) |
 | `playable-game` | Package-independent Worker client, host pause binding and static resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../src/playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](../../../src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
 | `game-incident` | Session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../src/game-incident/fx/installGameDiagnosticsFx.ts) |
-| `game-start` | Initial placement plan and atomic empty-runtime start | [`src/game-start/fx/planStartFx.ts`](../../../src/game-start/fx/planStartFx.ts) |
-| `runtime-identity` | Session numeric identity cursor outside world rollback; independent opaque host tokens | [`RuntimeIdAllocatorFx`](../../../src/runtime-identity/context/RuntimeIdAllocatorFx.ts), [`RuntimeIdentityFx`](../../../src/runtime-identity/context/RuntimeIdentityFx.ts) |
-| `item-revision` | Opaque live Item revision and stale-write rejection | [`src/item-revision/fx/assertRevisionFx.ts`](../../../src/item-revision/fx/assertRevisionFx.ts) |
+| `game-start` | Authored startup value; C++ construction owns atomic world initialization | [`StartSchema`](../../../src/game-start/schema/StartSchema.ts), [`core map`](../../../engine/README.md) |
+| `runtime-identity` | Runtime numeric value contracts and opaque host tokens; C++ issues gameplay identities outside rollback | [`RuntimeIdSchema`](../../../src/runtime-identity/schema/RuntimeIdSchema.ts), [`RuntimeIdentityFx`](../../../src/runtime-identity/context/RuntimeIdentityFx.ts) |
+| `item-revision` | Opaque Item revision value; C++ admits stale writes | [`RevisionSchema`](../../../src/item-revision/schema/RevisionSchema.ts) |
 | `group` / `group-authoring` | Project Group UID/name catalogue and atomic membership authoring; Items alone store memberships | [`GroupSchema`](../../../src/group/schema/GroupSchema.ts), [`StudioGroups`](../../../src/group-authoring/ui/StudioGroups.tsx) |
 | `artwork-material` / `material-authoring` | Portable Material maps, surface response, translucency, visual emission and bloom; Studio catalogue and channel tabs | [`MaterialSchema`](../../../src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](../../../src/material-authoring/ui/StudioMaterialForm.tsx) |
 | `item-definition` | Immutable authored Item vocabulary, definition group memberships and Item/Group/Any selectors; Counter actions bind to the actual Self participant | [`src/item-definition/schema/ItemSchema.ts`](../../../src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../../src/item-definition/schema/SelectorSchema.ts), [CONFIG.md](../engine/config.md#item-groups) |
 | `rule` / `condition` | Item-owned boolean facts, fixed Board patterns, Condition trees with ordered AND/OR groups; explicit local evaluation | [`RuleSchema`](../../../src/rule/schema/RuleSchema.ts), [`PatternRuleSchema`](../../../src/rule/schema/PatternRuleSchema.ts), [`ConditionSchema`](../../../src/condition/schema/ConditionSchema.ts), [CONFIG.md](../engine/config.md#reusable-logic) |
-| `counter` | Project UID/name catalogue, Item Initial Counters and instance-owned values/bounds; Self reads and mutations, explicit Replace transfer | [`CounterSchema`](../../../src/counter/schema/CounterSchema.ts), [`InitialCounterSchema`](../../../src/counter/schema/InitialCounterSchema.ts), [`CounterStateSchema`](../../../src/counter/schema/CounterStateSchema.ts), [`applyCounterChangesFx`](../../../src/counter/fx/applyCounterChangesFx.ts), [`checkCounterStatesFn`](../../../src/counter/fn/checkCounterStatesFn.ts), [`applyCounterTransferFx`](../../../src/outcome/fx/applyCounterTransferFx.ts), [CONFIG.md](../engine/config.md#item-counters) |
+| `counter` | Project UID/name catalogue, Item Initial Counters and instance-owned values/bounds; Self reads and mutations, explicit Replace transfer | [`CounterSchema`](../../../src/counter/schema/CounterSchema.ts), [`InitialCounterSchema`](../../../src/counter/schema/InitialCounterSchema.ts), [`CounterStateSchema`](../../../src/counter/schema/CounterStateSchema.ts), [CONFIG.md](../engine/config.md#item-counters) |
 | `item-location` | Canonical Board location values, grid occupancy and distances | [`BoardLocationSchema`](../../../src/item-location/schema/BoardLocationSchema.ts) |
-| `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](../../../src/item-resolution/fx/resolveItemFx.ts) |
-| `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](../../../src/item-query/fx/queryFx.ts) |
-| `item-placement` | Single-item Board spawn and exact-identity return | [`src/item-placement/fx/planBoardPlacementFx.ts`](../../../src/item-placement/fx/planBoardPlacementFx.ts) |
-| `item-apply-receive` | Apply/Receive selection and atomic interaction lifecycle | [`src/item-apply-receive/fx/applyReceiveItemsRuntimeFx.ts`](../../../src/item-apply-receive/fx/applyReceiveItemsRuntimeFx.ts) |
-| `item-interaction` | Drop preview/commit, release, removal and click policy | [`src/item-interaction/fx/dropItemFx.ts`](../../../src/item-interaction/fx/dropItemFx.ts) |
+| C++ Catalog | Exact configured Item lookup and immutable prepared definitions | [`Catalog`](../../../engine/src/catalog/service/catalog.hpp) |
+| `item-query` | Authored query values; C++ reads pinned World populations | [`QuerySchema`](../../../src/item-query/schema/QuerySchema.ts), [`World`](../../../engine/src/world/service/world.hpp) |
+| `item-placement` | Authored placement values; C++ owns spawn, geometry and exact identities | [`PlacementSchema`](../../../src/item-placement/schema/PlacementSchema.ts), [`World`](../../../engine/src/world/service/world.hpp) |
+| `item-apply-receive` | Authored interaction branches; C++ owns ordered atomic contact | [`InteractionSchema`](../../../src/item-apply-receive/schema/InteractionSchema.ts), [`Movement`](../../../engine/src/movement/service/movement.hpp) |
+| `item-interaction` | Finite source/drop value contracts; C++ owns holds, preview and decisions | [`DropItemCommand`](../../../src/item-interaction/type/DropItemCommand.ts), [`presentation`](../../../engine/src/session/service/presentation.hpp) |
 
 [`GAME.MD`](../engine/game.md) owns gameplay meaning. The Runtime map owns state and lifecycle navigation.
 
@@ -78,11 +78,11 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
-| `item-move` | Pure adjacent routing and expected movement refusal; selector resolution and application belong to `outcome` | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
-| `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
-| `production-input` | Complete disjoint Board material planning and consumption | [`resolveQueryMaterialInputsFn`](../../../src/production-input/fn/resolveQueryMaterialInputsFn.ts) |
+| C++ Movement | Pinned adjacent routing, contact and expected movement refusal | [`Movement`](../../../engine/src/movement/service/movement.hpp) |
+| `outcome` | Authored Outcome plans and variants; C++ owns selection and application | [`OutcomePlanSchema`](../../../src/outcome/schema/OutcomePlanSchema.ts), [`executor`](../../../engine/src/outcome/service/outcome_executor.hpp) |
+| `production-input` | Authored material requirements; C++ owns complete disjoint allocation and payment | [`InputSchema`](../../../src/production-input/schema/InputSchema.ts), [`allocator`](../../../engine/src/production/service/material_allocator.hpp) |
 | `production` | Complete Production recipes and Condition/input evaluation | [`src/production/README.md`](../../../src/production/README.md) |
-| `production-job` | Immediate atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/startLineFx.ts`](../../../src/production-job/fx/startLineFx.ts) |
+| `production-job` | Portable paid Job values; C++ owns start, continuation and completion | [`JobSchema`](../../../src/production-job/schema/JobSchema.ts), [`Production`](../../../engine/src/production/service/production.hpp) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../src/production-authoring/ui/LineFields.tsx) |
 
 ## Gameplay presentation

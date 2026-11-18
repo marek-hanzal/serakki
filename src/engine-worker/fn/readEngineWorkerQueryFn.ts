@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { readGameWorkerQueryFx } from "~/game-worker/fx/readGameWorkerQueryFx";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
@@ -98,9 +98,9 @@ export const readEngineWorkerQueryFn = ({
 	reply,
 }: {
 	readonly config: GameConfig;
-	readonly operation: readGameWorkerQueryFx.Operation;
+	readonly operation: GameWorkerExecution.Query;
 	readonly reply: unknown;
-}): readGameWorkerQueryFx.Result => {
+}): GameWorkerExecution.QueryResult => {
 	const { readSequence, value } = envelope.parse(reply);
 	const titleFn = (itemUid: number) => {
 		const item = config.itemById.get(itemUid);
@@ -108,7 +108,7 @@ export const readEngineWorkerQueryFn = ({
 		return item.title;
 	};
 	return match(operation)
-		.returnType<readGameWorkerQueryFx.Result>()
+		.returnType<GameWorkerExecution.QueryResult>()
 		.with(
 			{
 				op: "board.read",

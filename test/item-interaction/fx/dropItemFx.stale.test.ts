@@ -1,157 +1,103 @@
-import { DropItemTestUids as U } from "../support/dropItemFixture";
-import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
-import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { describe, expect, it } from "vitest";
+import {
+	createDropFixtureFx,
+	DropItemTestUids as U,
+	exactReferenceFn,
+	emptyLocation,
+	occupiedLocation,
+} from "../support/dropItemFixture";
 
-import { emptyLocation, occupiedLocation, run } from "../support/dropItemFixture";
-
-describe("dropItemFx / stale and ignored identity", () => {
-	it("ignores the same location without revising the item", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					itemUid: U.water,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const outcome = yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: source.id,
-						revision: source.revision,
-						location: source.location,
-					},
-					target: {
-						kind: "slot",
-						location: source.location,
-						occupant: {
-							itemId: source.id,
-							revision: source.revision,
+describe("C++ drop stale and ignored identity", () => {
+	it("ignores the same location without revising the item", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						source = fixture.spawnFn(U.water, 0);
+					const before = fixture.readCheckpointFn();
+					const { result, reply } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: source.location,
+							occupant: {
+								itemId: source.id,
+								revision: source.revision,
+							},
 						},
-					},
-				});
-				const runtime = yield* readRuntimeFx();
-				return {
-					outcome,
-					runtime,
-					source,
-				};
-			}),
-		);
-
-		expect(result.outcome).toEqual({
-			kind: DropItemResultKind.Ignored,
-			reason: DropItemIgnoredReason.SameLocation,
-			itemId: result.source.id,
-			location: result.source.location,
-		});
-		expect(result.runtime.items).toEqual([
-			result.source,
-		]);
-	});
-	it("rejects a stale source location instead of moving from a different live slot", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					itemUid: U.water,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const outcome = yield* dropItemFx({
-					kind: "exact",
-					source: {
+					});
+					expect(result).toEqual({
+						kind: "ignored",
+						reason: "same-location",
 						itemId: source.id,
-						revision: source.revision,
-						location: occupiedLocation(source.location.space),
-					},
-					target: {
-						kind: "slot",
-						location: emptyLocation(source.location.space),
-						occupant: null,
-					},
-				});
-				const runtime = yield* readRuntimeFx();
-				return {
-					outcome,
-					runtime,
-					source,
-				};
-			}),
-		);
-
-		expect(result.outcome).toEqual({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.StaleSource,
-			itemId: result.source.id,
-		});
-		expect(result.runtime.items).toEqual([
-			result.source,
-		]);
-	});
-	it("rejects a stale occupied target before swap", () => {
-		const result = run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					itemUid: U.water,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const target = yield* spawnItemFx({
-					itemUid: U.stone,
-					spaceUid: U.home,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				const outcome = yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: source.id,
-						revision: source.revision,
 						location: source.location,
-					},
-					target: {
-						kind: "slot",
-						location: occupiedLocation(source.location.space),
-						occupant: {
-							itemId: target.id,
-							revision: target.revision + 1,
-						},
-					},
-				});
-				return {
-					outcome,
-					runtime: yield* readRuntimeFx(),
-					source,
-					target,
-				};
-			}),
+					});
+					expect(reply.events).toEqual([]);
+					expect(fixture.readCheckpointFn()).toEqual(before);
+				}),
+			),
 		);
-
-		expect(result.outcome).toEqual({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.StaleTarget,
-			itemId: result.source.id,
-			targetItemId: result.target.id,
-		});
-		expect(result.runtime.items).toEqual([
-			result.source,
-			result.target,
-		]);
+	});
+	it("rejects a stale source location instead of moving from a different live slot", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						source = fixture.spawnFn(U.water, 0);
+					const before = fixture.readCheckpointFn();
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: {
+							...exactReferenceFn(source),
+							location: occupiedLocation(source.location.space),
+						},
+						target: {
+							kind: "slot",
+							location: emptyLocation(source.location.space),
+							occupant: null,
+						},
+					});
+					expect(result).toEqual({
+						kind: "reject",
+						reason: "stale-source",
+						itemId: source.id,
+					});
+					expect(fixture.readCheckpointFn()).toEqual(before);
+				}),
+			),
+		);
+	});
+	it("rejects a stale occupied target before swap", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(),
+						source = fixture.spawnFn(U.water, 0),
+						target = fixture.spawnFn(U.stone, 1);
+					const before = fixture.readCheckpointFn();
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: target.location,
+							occupant: {
+								itemId: target.id,
+								revision: target.revision + 1,
+							},
+						},
+					});
+					expect(result).toEqual({
+						kind: "reject",
+						reason: "stale-target",
+						itemId: source.id,
+						targetItemId: target.id,
+					});
+					expect(fixture.readCheckpointFn()).toEqual(before);
+				}),
+			),
+		);
 	});
 });

@@ -1,99 +1,76 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { Deferred, Effect } from "effect";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createSessionFixtureFx } from "./createGameSession.test/fixture";
 
-import { emitCompletedEventFx } from "./createGameSession.test/fixture";
-
-describe("createGameSessionFx / unsubscribe and async delivery", () => {
-	it("stops subscriptions synchronously before later commits", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		const owner = await Effect.runPromise(
-			session.runFx(
-				spawnItemFx({
-					itemUid: U.forge,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
+describe("C++ session subscriptions", () => {
+	it("stops a subscription synchronously while later commits reach healthy listeners", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx } = yield* createSessionFixtureFx();
+					const initial = execution.readSnapshotFn().sequence;
+					const stopped: number[] = [],
+						healthy: number[] = [];
+					const unsubscribe = execution.subscribeFn(() =>
+						stopped.push(execution.readSnapshotFn().sequence),
+					);
+					const unsubscribeHealthy = execution.subscribeFn(() =>
+						healthy.push(execution.readSnapshotFn().sequence),
+					);
+					try {
+						unsubscribe();
+						yield* commandFx({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: 2,
+							},
+						});
+						expect(stopped).toEqual([
+							initial,
+						]);
+						expect(healthy).toEqual([
+							initial,
+							initial + 1,
+						]);
+					} finally {
+						unsubscribeHealthy();
+					}
 				}),
 			),
 		);
-		const initialSequence = session.getTransitionSnapshotFn().sequence;
-		const observedSequences: number[] = [];
-		const unsubscribe = session.subscribeTransitionsFn(({ sequence }) => {
-			observedSequences.push(sequence);
-		});
-		const healthyDelivered = Effect.runSync(Deferred.make<void>());
-		const unsubscribeHealthy = session.subscribeTransitionsFn(({ sequence }) => {
-			if (sequence > initialSequence)
-				Effect.runSync(Deferred.succeed(healthyDelivered, undefined));
-		});
-
-		try {
-			unsubscribe();
-			await Effect.runPromise(session.runFx(emitCompletedEventFx(owner.id)));
-			await Effect.runPromise(Deferred.await(healthyDelivered));
-			expect(observedSequences).toEqual([
-				initialSequence,
-			]);
-		} finally {
-			unsubscribeHealthy();
-			await Effect.runPromise(session.disposeFx);
-		}
 	});
-	it("does not let pending async listeners block the remaining delivery", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			startPaused: true,
-		});
-		let releasePending: (() => void) | undefined;
-		const pending = new Promise<void>((resolve) => {
-			releasePending = resolve;
-		});
-		const initialSequence = session.getTransitionSnapshotFn().sequence;
-		const pendingEntered = Effect.runSync(Deferred.make<void>());
-		const healthyDelivered = Effect.runSync(Deferred.make<void>());
-		const unsubscribePending = session.subscribeTransitionsFn(async ({ sequence }) => {
-			if (sequence <= initialSequence) return;
-			Effect.runSync(Deferred.succeed(pendingEntered, undefined));
-			await pending;
-		});
-		const unsubscribeHealthy = session.subscribeTransitionsFn(({ sequence }) => {
-			if (sequence > initialSequence)
-				Effect.runSync(Deferred.succeed(healthyDelivered, undefined));
-		});
-
-		try {
-			const item = await Effect.runPromise(
-				session.runFx(
-					spawnItemFx({
-						itemUid: U.water,
-						spaceUid: U.home,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					}),
-				),
-			);
-
-			expect(
-				session.getSnapshotFn().items.some((candidate) => candidate.id === item.id),
-			).toBe(true);
-			await Effect.runPromise(Deferred.await(pendingEntered));
-			await Effect.runPromise(Deferred.await(healthyDelivered));
-		} finally {
-			releasePending?.();
-			unsubscribePending();
-			unsubscribeHealthy();
-			await Effect.runPromise(session.disposeFx);
-		}
+	it("does not let a pending async observer block committed state or remaining observers", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx, checkpointFx } = yield* createSessionFixtureFx();
+					let release: (() => void) | undefined;
+					const pending = new Promise<void>((resolve) => {
+						release = resolve;
+					});
+					let healthy = 0;
+					const unsubscribePending = execution.subscribeFn(async () => {
+						await pending;
+					});
+					const unsubscribeHealthy = execution.subscribeFn(() => {
+						healthy++;
+					});
+					try {
+						yield* commandFx({
+							op: "cheat.spawnItem",
+							payload: {
+								itemUid: 2,
+							},
+						});
+						expect((yield* checkpointFx).state.items).toHaveLength(2);
+						expect(healthy).toBe(2);
+					} finally {
+						release?.();
+						unsubscribePending();
+						unsubscribeHealthy();
+					}
+				}),
+			),
+		);
 	});
 });

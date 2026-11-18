@@ -1,4 +1,5 @@
 import { readProjectOwnedUidsFn } from "~/game-config-source/fn/readProjectOwnedUidsFn";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { allocateProjectUidFx } from "~/project-authoring/fx/allocateProjectUidFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { CreateMaterialsInputSchema } from "~/authoring-mcp/schema/CreateMaterialsInputSchema";
@@ -269,6 +270,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	readonly publishValidationReportFx: createMcpEvidenceFx.Output["publishFx"];
 	readonly readValidationReportEpochFn: () => number;
 }) {
+	const image = yield* EngineImage;
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
 	const createMaterialsInputSchemaId = yield* resolveSchemaIdFx(CreateMaterialsInputSchema);
 	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
@@ -536,7 +538,10 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 				Effect.gen(function* () {
 					const epoch = readValidationReportEpochFn();
 					const project = yield* readProjectFx();
-					const { text, reportJson } = yield* readProjectValidationFx(project, input);
+					const { text, reportJson } = yield* readProjectValidationFx(
+						project,
+						input,
+					).pipe(Effect.provideService(EngineImage, image));
 					if (reportJson === undefined) return text;
 					const publication = yield* publishValidationReportFx({
 						epoch,

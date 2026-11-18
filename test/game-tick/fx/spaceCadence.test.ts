@@ -1,22 +1,12 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	multiSpaceTestConfig,
 	MultiSpaceTestUids as U,
 } from "~test/space/support/multiSpaceTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-
 const intervalUid = 302;
 const phaseUid = 303;
 const energyUid = 304;
@@ -66,158 +56,179 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-const setupFx = Effect.gen(function* () {
-	const owners: RuntimeItemSchema.Type[] = [];
-	for (const spaceUid of [
+const setupFx = Effect.fn(function* () {
+	const current = structuredClone(config);
+	current.start.initialSpaceUids = [
+		U.home,
+		U.room2,
+	];
+	for (const uid of [
 		U.home,
 		U.room2,
 	]) {
-		const owner = yield* spawnItemFx({
-			itemUid: U.worker,
-			spaceUid,
-			position: {
+		const room = current.spaces.find((space) => space.uid === uid);
+		if (room === undefined) throw new Error("Cadence fixture lost a room.");
+		room.board = [
+			{
+				itemUid: U.worker,
 				x: 0,
 				y: 0,
 			},
-		});
-		owners.push(owner);
-		yield* startLineFx({
-			ownerItemId: owner.id,
-			productionUid: U.run,
-		});
+		];
 	}
+	const prepared = prepareGameConfigFn(current);
+	const engine = yield* createEngineFixtureFx({
+		config: prepared,
+	});
+	expect(
+		engine.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	const owners = engine.readCheckpointFn().state.items;
+	for (const owner of owners)
+		expect(
+			engine.commandFn({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.id,
+					productionUid: U.run,
+				},
+			}).outcome.kind,
+		).toBe("ok");
 	return {
+		engine,
 		owners,
-		checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
+		prepared,
+		checkpoint: engine.readCheckpointFn(),
 	};
 });
-
-// A room's presentation must not change the Job or Interval work it earns.
-it("credits every initialized room exactly once per fixed step", () =>
-	Effect.runSync(
-		Effect.gen(function* () {
-			const { owners } = yield* setupFx;
-			const elapsedMs = 500;
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs,
-			});
-			const runtime = yield* readRuntimeFx();
-			for (const owner of owners) {
-				expect(runtime.jobs.find((job) => job.ownerItemId === owner.id)?.remainingMs).toBe(
-					100_000 - elapsedMs,
-				);
-				expect(runtime.items.find((item) => item.id === owner.id)?.schedule).toEqual({
-					[intervalUid]: {
-						remainingMs: 100,
+it("credits every initialized room exactly once per fixed step", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, owners } = yield* setupFx();
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 5,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const { state } = engine.readCheckpointFn();
+				for (const owner of owners) {
+					expect(
+						state.jobs.find(({ ownerItemId }) => ownerItemId === owner.id)?.remainingMs,
+					).toBe(99500);
+					expect(state.items.find(({ id }) => id === owner.id)?.schedule).toEqual({
+						[intervalUid]: {
+							remainingMs: 100,
+						},
+						[phaseUid]: {
+							remainingMs: 99500,
+						},
+					});
+					expect(
+						state.items.find(({ id }) => id === owner.id)?.counters?.[energyUid],
+					).toEqual({
+						min: 0,
+						max: 10,
+						value: 10,
+					});
+				}
+				expect(state.time).toBe(720.1875);
+			}),
+		),
+	);
+});
+it("preserves all-room progress through JSON save/load and navigation", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, owners, prepared, checkpoint } = yield* setupFx();
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 7,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const saved = engine.readCheckpointFn();
+				const loaded = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: saved,
 					},
-					[phaseUid]: {
-						remainingMs: 100_000 - elapsedMs,
+				});
+				expect(loaded.readCheckpointFn()).toEqual(saved);
+				expect(
+					loaded.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 18,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const resumed = loaded.readCheckpointFn();
+				const grouped = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint,
 					},
 				});
 				expect(
-					runtime.items.find((item) => item.id === owner.id)?.counters?.[energyUid],
-				).toEqual({
-					min: 0,
-					max: 10,
-					value: 10,
-				});
-			}
-			expect(runtime.time).toBe(720.1875);
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	));
-
-// Hydration and navigation cannot add or discard work from the common fixed-step clock.
-it("preserves all-room progress through JSON save/load and navigation", () => {
-	const seed = Effect.runSync(
-		setupFx.pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	const elapsedMs = 2500;
-	const saved = Effect.runSync(
-		Effect.gen(function* () {
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 700,
-			});
-			return CheckpointSchema.parse(
-				JSON.parse(
-					JSON.stringify(
-						readSavableCheckpointFn(yield* (yield* RuntimeStoreFx).readCheckpoint),
-					),
-				),
-			);
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint: seed.checkpoint,
-			}),
-		),
-	);
-	const { resumed, entered } = Effect.runSync(
-		Effect.gen(function* () {
-			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(saved);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: elapsedMs - 700,
-			});
-			const resumed = yield* (yield* RuntimeStoreFx).readCheckpoint;
-			const remote = readSpaceInstanceIdFn({
-				spaces: resumed.state.spaces,
-				spaceUid: U.room2,
-			});
-			if (remote === undefined) throw new Error("Expected the initialized second Board");
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						currentSpace: remote,
-					},
-				] as const),
-			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			return {
-				resumed,
-				entered: yield* readRuntimeFx(),
-			};
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint: saved,
+					grouped.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 25,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const whole = grouped.readCheckpointFn();
+				expect(resumed.state).toEqual(whole.state);
+				expect(resumed.random).toEqual(whole.random);
+				expect(resumed.identityCursor).toBe(whole.identityCursor);
+				expect(resumed.sequence).toBe(whole.sequence + 1);
+				const remote = resumed.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room2,
+				);
+				if (remote === undefined) throw new Error("Cadence fixture lost its remote room.");
+				expect(
+					loaded.commandFn({
+						op: "studio.showSpace",
+						payload: {
+							space: remote.id,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					loaded.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const entered = loaded.readCheckpointFn();
+				for (const owner of owners) {
+					expect(
+						entered.state.jobs.find(({ ownerItemId }) => ownerItemId === owner.id)
+							?.remainingMs,
+					).toBe(97400);
+					expect(
+						entered.state.items.find(({ id }) => id === owner.id)?.schedule?.[phaseUid]
+							.remainingMs,
+					).toBe(97400);
+				}
 			}),
 		),
 	);
-	const grouped = Effect.runSync(
-		Effect.gen(function* () {
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs,
-			});
-			return yield* (yield* RuntimeStoreFx).readCheckpoint;
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint: seed.checkpoint,
-			}),
-		),
-	);
-	expect(resumed.state).toEqual(grouped.state);
-	expect(resumed.identityCursor).toBe(grouped.identityCursor);
-	expect(resumed.random).toEqual(grouped.random);
-	// Split replay accepts two outer writes; one grouped replay accepts one.
-	expect(resumed.sequence).toBe(grouped.sequence + 1);
-	for (const owner of seed.owners) {
-		expect(entered.jobs.find((job) => job.ownerItemId === owner.id)?.remainingMs).toBe(
-			100_000 - elapsedMs - 100,
-		);
-		expect(
-			entered.items.find((item) => item.id === owner.id)?.schedule?.[phaseUid].remainingMs,
-		).toBe(100_000 - elapsedMs - 100);
-	}
 });

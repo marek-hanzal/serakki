@@ -1,6 +1,7 @@
 import { EngineBenchmarkUids } from "~/serakki-utils/constant/EngineBenchmarkUids";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { EngineBenchmarkInputSchema } from "~/serakki-utils/schema/EngineBenchmarkInputSchema";
 import type { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
 
@@ -54,12 +55,14 @@ const validateGameplayPopulationFn = ({
 
 /** Report the settled population after paid setup, independently of requested ratios. */
 export const readEngineBenchmarkGameplayFn = ({
-	runtime,
+	state,
 	spaces,
+	itemById,
 	requested,
 }: {
-	readonly runtime: RuntimeSchema.Type;
+	readonly state: StateSchema.Type;
 	readonly spaces: GameConfigSchema.Type["spaces"];
+	readonly itemById: GameConfig["itemById"];
 	readonly requested: NonNullable<EngineBenchmarkInputSchema.Type["gameplay"]>;
 }): {
 	readonly gameplay: NonNullable<EngineBenchmarkResultSchema.Type["gameplay"]>;
@@ -76,7 +79,7 @@ export const readEngineBenchmarkGameplayFn = ({
 		number,
 		NonNullable<EngineBenchmarkResultSchema.Type["gameplay"]>["actual"]["boards"][number]
 	>();
-	for (const { id: instanceId, activeDef: spaceUid } of runtime.spaces) {
+	for (const { id: instanceId, activeDef: spaceUid } of state.spaces) {
 		const definition = definitions.get(spaceUid);
 		if (!definition) {
 			diagnostics.push(`Benchmark population names unknown Space: ${spaceUid}`);
@@ -101,7 +104,12 @@ export const readEngineBenchmarkGameplayFn = ({
 	const intervalOwnersByMs: Record<string, number> = {};
 	const productionOwnersByMs: Record<string, number> = {};
 	const jobsByMs: Record<string, number> = {};
-	for (const { item, location } of runtime.items) {
+	for (const { itemUid, location } of state.items) {
+		const item = itemById.get(itemUid);
+		if (item === undefined) {
+			diagnostics.push("Benchmark Item references an unknown definition");
+			continue;
+		}
 		const board = boards.get(location.space);
 		if (!board) {
 			diagnostics.push("Benchmark Item belongs to an unreported Board");
@@ -125,7 +133,7 @@ export const readEngineBenchmarkGameplayFn = ({
 		)
 			diagnostics.push("Gameplay beings must retain the agreed 2000 ms Move cadence");
 	}
-	for (const job of runtime.jobs) jobsByMs[job.durationMs] = (jobsByMs[job.durationMs] ?? 0) + 1;
+	for (const job of state.jobs) jobsByMs[job.durationMs] = (jobsByMs[job.durationMs] ?? 0) + 1;
 	let items = 0,
 		active = 0,
 		cells = 0,
@@ -156,7 +164,7 @@ export const readEngineBenchmarkGameplayFn = ({
 			productionOwners,
 			courierOwners,
 			factoryBoards,
-			jobs: runtime.jobs.length,
+			jobs: state.jobs.length,
 			intervalOwnersByMs,
 			productionOwnersByMs,
 			jobsByMs,

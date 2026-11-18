@@ -1,22 +1,14 @@
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { z } from "zod";
+import { timeConditions } from "~test/condition/support/timeConditions";
+import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import {
-	configFn,
-	dropFn,
-	untargetedDropFn,
-	spawnFx,
-	tableFn,
-} from "./PositionedItemDrop.test/fixture";
-
-it("preserves a working target while positioned output and independent work finish in the same step", () => {
+import { configFn, dropFn, untargetedDropFn, tableFn } from "./PositionedItemDrop.test/fixture";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+it("preserves a working target while positioned output and independent work finish in the same step", async () => {
 	const base = configFn();
 	const send = ProductionLineSchema.parse({
 		runtimeMs: 100,
@@ -110,61 +102,109 @@ it("preserves a working target while positioned output and independent work fini
 			},
 		},
 	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const sender = yield* spawnFx(U.source, 0, U.home);
-			const independentOwner = yield* spawnFx(U.blocker, 2, U.home);
-			const target = yield* spawnFx(U.target, 1);
-			yield* startLineFx({
-				ownerItemId: target.id,
-				productionUid: 602,
-			});
-			for (const [ownerItemId, lineUid] of [
-				[
-					sender.id,
-					601,
-				],
-				[
-					independentOwner.id,
-					603,
-				],
-			] as const)
-				yield* startLineFx({
-					ownerItemId,
-					productionUid: lineUid,
+	config.start.initialSpaceUids = [
+		U.home,
+		U.remote,
+	];
+	const home = config.spaces.find(({ uid }) => uid === U.home),
+		remote = config.spaces.find(({ uid }) => uid === U.remote);
+	if (home === undefined || remote === undefined)
+		throw new Error("Positioned work fixture lost its Boards.");
+	home.board = [
+		{
+			itemUid: U.source,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.blocker,
+			x: 2,
+			y: 0,
+		},
+	];
+	remote.board = [
+		{
+			itemUid: U.target,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
 				});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			return {
-				target,
-				transition: yield* (yield* CommittedTransitionsFx).read,
-			};
-		}).pipe(
-			useGameFx({
-				config,
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				for (const [itemUid, productionUid] of [
+					[
+						U.target,
+						602,
+					],
+					[
+						U.source,
+						601,
+					],
+					[
+						U.blocker,
+						603,
+					],
+				]) {
+					const owner = initial.state.items.find((item) => item.itemUid === itemUid);
+					if (owner === undefined)
+						throw new Error("Positioned work fixture lost an owner.");
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: owner.id,
+								productionUid,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+				}
+				const reply = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const { state } = engine.readCheckpointFn();
+				const target = initial.state.items.find(({ itemUid }) => itemUid === U.target);
+				expect(state.jobs).toMatchObject([
+					{
+						ownerItemId: target?.id,
+						productionUid: 602,
+						remainingMs: 900,
+					},
+				]);
+				expect(state.items.find(({ id }) => id === target?.id)).toEqual(target);
+				expect(state.items.filter(({ itemUid }) => itemUid === U.source)).toHaveLength(2);
+				expect(state.items.some(({ itemUid }) => itemUid === U.result)).toBe(false);
+				expect(state.items.some(({ itemUid }) => itemUid === U.output)).toBe(true);
+				expect(
+					z
+						.array(
+							z
+								.object({
+									type: z.string(),
+								})
+								.catchall(z.unknown()),
+						)
+						.parse(reply.events)
+						.filter(({ type }) => type === "job:aborted" || type === "item:interacted"),
+				).toEqual([]);
 			}),
 		),
 	);
-	expect(result.transition.runtime.jobs).toMatchObject([
-		{
-			ownerItemId: result.target.id,
-			productionUid: 602,
-		},
-	]);
-	expect(
-		result.transition.runtime.items.find(({ id }) => id === result.target.id)?.item.uid,
-	).toBe(U.target);
-	expect(
-		result.transition.runtime.items.filter(({ item }) => item.uid === U.source),
-	).toHaveLength(2);
-	expect(
-		result.transition.runtime.items.find(({ item }) => item.uid === U.result),
-	).toBeUndefined();
-	expect(result.transition.runtime.items.find(({ item }) => item.uid === U.output)).toBeDefined();
-	expect(
-		result.transition.events.filter(
-			({ type }) => type === "job:aborted" || type === "item:interacted",
-		),
-	).toEqual([]);
 });

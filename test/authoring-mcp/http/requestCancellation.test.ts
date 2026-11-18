@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -28,7 +29,7 @@ const createFixtureFn = async (
 			},
 			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: () => undefined,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	host.attachFn(ownership);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));

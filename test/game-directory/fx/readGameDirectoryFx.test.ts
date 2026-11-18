@@ -1,7 +1,7 @@
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { vi } from "vitest";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -109,7 +109,7 @@ describe("compiled game admission", () => {
 					},
 				});
 			}
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -147,7 +147,7 @@ describe("compiled game admission", () => {
 				]);
 				expect(discoverFn).not.toHaveBeenCalled();
 				expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -242,7 +242,7 @@ describe("compiled game admission", () => {
 						_tag: "SerakkiVersionIncompatibleError",
 					},
 				});
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect("rejects compiled resource identities reused across types", () =>
@@ -281,7 +281,7 @@ describe("compiled game admission", () => {
 					],
 				},
 			});
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -310,6 +310,6 @@ describe("compiled game admission", () => {
 						input: root,
 					})).contentHash,
 				).not.toBe(before);
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 });

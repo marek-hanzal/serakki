@@ -1,7 +1,7 @@
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { Deferred, Effect, FileSystem } from "effect";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { expect, it } from "vitest";
@@ -19,7 +19,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		const preparedBytes = Buffer.from("prepared artwork");
 		await writeFile(prepared, preparedBytes);
 		const nativeFiles = Effect.runSync(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+			FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		const repository = await harness.openRepository({
 			...nativeFiles,
@@ -81,7 +81,7 @@ it("filesystem Studio copies prepared visuals without reusing a stale Build proj
 		const directory = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		expect(directory.projectRevision).toBe(commit.revision);
 		expect(directory.config.meta.title).toBe("Fresh Studio config");
@@ -132,7 +132,7 @@ it("serves a newly saved Material bake from native staging while autosave is blo
 	try {
 		const root = await realpath(await harness.createExternalProject("studio-baked-material"));
 		const nativeFiles = Effect.runSync(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+			FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		const repository = await harness.openRepository({
 			...nativeFiles,

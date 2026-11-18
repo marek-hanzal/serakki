@@ -1,5 +1,523 @@
 # Výkon enginu
 
+**Native C++ / WASM C++ — finální měření 18. 11. 2026**
+
+Apple M3 Max, 16 CPU, 48 GiB, macOS arm64; Node 26.13.0. Milisekundy za příkaz, méně je lépe. Každá buňka je průměr dvou samostatných běhů po 350 zahřívacích a 700 měřených krocích. Pořadí native/WASM a WASM/native. Bez Worker IPC, renderu a zápisu save.
+
+Příkaz zahrnuje SKB2 vstup, C++ transakci i dekódování odpovědi. Sloupce se snapshotem navíc obsahují úplný export a dekódování checkpointu; nejde o cenu samotného snapshotu. Kontroly schématu jsou mimo měřený úsek. Startup je oddělený níže.
+
+| Svět | Spaces | Items | Native příkaz (ms) | WASM příkaz (ms) | Native + snapshot (ms) | WASM + snapshot (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 64 | 11200 | 7.5627 | 11.8599 | 33.2456 | 40.0920 |
+| eight-hubs | 64 | 2672 | 1.2489 | 1.9997 | 6.5969 | 7.9409 |
+| eight-hubs-away | 64 | 2672 | 1.2212 | 1.9888 | 6.5996 | 7.9307 |
+| five-hubs | 64 | 2006 | 0.8889 | 1.4486 | 5.0249 | 5.9999 |
+| small-world | 64 | 2152 | 0.9843 | 1.5884 | 5.3874 | 6.4295 |
+| small-world-away | 64 | 2152 | 0.9837 | 1.6012 | 5.3429 | 6.4183 |
+| dense-192 | 192 | 33600 | 24.4345 | 38.0263 | 103.4882 | 126.2733 |
+| gameplay-30 | 30 | 2583 | 0.1353 | 0.2435 | 6.0758 | 6.8364 |
+| gameplay-100 | 100 | 9134 | 0.6138 | 1.1021 | 22.1112 | 25.0008 |
+| gameplay-192 | 192 | 31057 | 2.9995 | 5.2461 | 86.2880 | 97.5485 |
+| scale-008 | 8 | 1400 | 0.9242 | 1.4483 | 4.1072 | 4.9969 |
+| scale-016 | 16 | 2800 | 1.8365 | 2.9082 | 8.2966 | 10.0147 |
+| scale-032 | 32 | 5600 | 3.7019 | 5.8926 | 16.5201 | 20.1180 |
+| scale-064 | 64 | 11200 | 7.5880 | 12.0050 | 33.0670 | 40.2906 |
+| scale-096 | 96 | 16800 | 11.6729 | 18.2371 | 50.3933 | 61.1802 |
+| scale-128 | 128 | 22400 | 15.7414 | 24.7015 | 68.7145 | 82.6039 |
+| scale-192 | 192 | 33600 | 24.2863 | 37.9835 | 103.8290 | 125.7989 |
+| ultra-64 | 64 | 15744 | 62.0909 | 101.5659 | 173.3255 | 224.8081 |
+| ultra-64-conditions | 64 | 15744 | 75.4214 | 126.7595 | 209.2615 | 274.0965 |
+
+Před měřením prošlo všech 19 světů úplným porovnáním native/WASM po každém z 1050 kroků: 19 950 shodných stavů a pořadí událostí. Oba nezávislé inspectory i následné readonly snapshoty prošly v každém kroku. Všech 152 měřených běhů zachovalo finální hash, vykonanou práci i její rozdělení do bloků. Závěrečná kontrola zdrojů, vstupů a binárek prošla.
+
+Homogenní řada má 175 Itemů na Space (1 400 až 33 600). Její workload se liší od historické řady níže; historická čísla nejsou přímým porovnáním tohoto běhu. Graf: `.out/engine/benchmark/2026-11-18T00-47-09.805Z/scaling-ms.png`.
+
+Naměřené binárky: native `388769d4f6991b3067dcab632b4fedc85dd96c3effa3c6dc2a4736816c41575d`, WASM `86e19b359cfc910cf80fe9aa708058b09fe0c69fd5afed5badd5473fbc978fad`. Zdrojový fingerprint `07cb6d4fd91464b67e147fac285454bf814c4a844d3cf0dc399ec9915cd70a11`.
+
+## Jednotlivé běhy a hranice měření
+
+### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0
+
+Native C++ ↔ WASM C++ on the same host; Node v26.13.0; en-US. Two fresh-process repeats in native/WASM then WASM/native order.
+
+Setup uses finite C++ start/payment commands. Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.
+
+Whole-call samples are primary and include SKB2 request encoding, owned byte ingress, request decode, C++ transaction, reply encoding/copy and reply decode on both hosts. CoreMs is secondary: the same command phase uses native std::chrono versus WASI clock_time_get through the Effect monotonic clock; their host clock overhead is not subtracted. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.
+
+Every row is one fresh run: its percentiles are never pooled or trimmed. MAX is an observed sample, not a worst-case execution guarantee. Counts above 100 ms use 700 measured steps. Startup is observed separately; WASM module compilation/admission happens once per process, followed by one instance creation and exact checkpoint restoration.
+
+| Scenario | Host | Boundary | Run | Spaces | Items | Whole mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 64 | 11200 | 7.68 | 6.82 | 11.15 | 12.20 | 14.50 | 0 |
+| dense-64 | wasm | command | 1 | 64 | 11200 | 11.96 | 10.35 | 16.98 | 19.08 | 23.80 | 0 |
+| eight-hubs | native | command | 1 | 64 | 2672 | 1.26 | 1.17 | 1.82 | 2.09 | 3.73 | 0 |
+| eight-hubs | wasm | command | 1 | 64 | 2672 | 1.99 | 1.80 | 2.91 | 3.22 | 3.61 | 0 |
+| eight-hubs-away | native | command | 1 | 64 | 2672 | 1.22 | 1.11 | 1.73 | 1.94 | 2.40 | 0 |
+| eight-hubs-away | wasm | command | 1 | 64 | 2672 | 1.98 | 1.79 | 2.87 | 3.20 | 3.91 | 0 |
+| five-hubs | native | command | 1 | 64 | 2006 | 0.89 | 0.80 | 1.28 | 1.45 | 2.41 | 0 |
+| five-hubs | wasm | command | 1 | 64 | 2006 | 1.46 | 1.28 | 2.18 | 2.42 | 9.14 | 0 |
+| small-world | native | command | 1 | 64 | 2152 | 0.98 | 0.94 | 1.34 | 1.54 | 1.74 | 0 |
+| small-world | wasm | command | 1 | 64 | 2152 | 1.58 | 1.48 | 2.21 | 2.48 | 2.86 | 0 |
+| small-world-away | native | command | 1 | 64 | 2152 | 0.99 | 0.95 | 1.35 | 1.55 | 2.34 | 0 |
+| small-world-away | wasm | command | 1 | 64 | 2152 | 1.59 | 1.49 | 2.21 | 2.62 | 3.53 | 0 |
+| dense-192 | native | command | 1 | 192 | 33600 | 24.43 | 21.43 | 35.81 | 39.31 | 44.11 | 0 |
+| dense-192 | wasm | command | 1 | 192 | 33600 | 38.06 | 33.27 | 54.10 | 61.05 | 66.39 | 0 |
+| gameplay-30 | native | command | 1 | 30 | 2583 | 0.13 | 0.10 | 0.55 | 0.91 | 1.57 | 0 |
+| gameplay-30 | wasm | command | 1 | 30 | 2583 | 0.24 | 0.18 | 1.44 | 1.67 | 3.01 | 0 |
+| gameplay-100 | native | command | 1 | 100 | 9134 | 0.61 | 0.45 | 2.12 | 3.39 | 7.06 | 0 |
+| gameplay-100 | wasm | command | 1 | 100 | 9134 | 1.11 | 0.77 | 3.90 | 5.99 | 10.43 | 0 |
+| gameplay-192 | native | command | 1 | 192 | 31057 | 3.01 | 1.73 | 7.79 | 18.99 | 26.80 | 0 |
+| gameplay-192 | wasm | command | 1 | 192 | 31057 | 5.31 | 3.31 | 13.01 | 30.56 | 42.21 | 0 |
+| scale-008 | native | command | 1 | 8 | 1400 | 0.93 | 0.84 | 1.34 | 1.47 | 2.20 | 0 |
+| scale-008 | wasm | command | 1 | 8 | 1400 | 1.44 | 1.24 | 2.10 | 2.31 | 2.59 | 0 |
+| scale-016 | native | command | 1 | 16 | 2800 | 1.84 | 1.63 | 2.67 | 2.96 | 3.30 | 0 |
+| scale-016 | wasm | command | 1 | 16 | 2800 | 2.91 | 2.52 | 4.16 | 4.71 | 5.46 | 0 |
+| scale-032 | native | command | 1 | 32 | 5600 | 3.71 | 3.29 | 5.29 | 5.94 | 7.56 | 0 |
+| scale-032 | wasm | command | 1 | 32 | 5600 | 5.90 | 5.08 | 8.83 | 9.45 | 10.45 | 0 |
+| scale-064 | native | command | 1 | 64 | 11200 | 7.64 | 6.75 | 11.20 | 12.00 | 15.50 | 0 |
+| scale-064 | wasm | command | 1 | 64 | 11200 | 11.98 | 10.35 | 17.47 | 19.38 | 25.74 | 0 |
+| scale-096 | native | command | 1 | 96 | 16800 | 11.83 | 10.71 | 17.04 | 19.02 | 24.74 | 0 |
+| scale-096 | wasm | command | 1 | 96 | 16800 | 18.07 | 15.60 | 25.10 | 29.63 | 32.81 | 0 |
+| scale-128 | native | command | 1 | 128 | 22400 | 15.71 | 13.85 | 23.00 | 24.57 | 28.33 | 0 |
+| scale-128 | wasm | command | 1 | 128 | 22400 | 24.74 | 21.82 | 35.81 | 39.91 | 50.30 | 0 |
+| scale-192 | native | command | 1 | 192 | 33600 | 24.26 | 21.32 | 35.94 | 38.43 | 43.33 | 0 |
+| scale-192 | wasm | command | 1 | 192 | 33600 | 37.92 | 32.99 | 54.60 | 60.99 | 64.82 | 0 |
+| ultra-64 | native | command | 1 | 64 | 15744 | 62.15 | 57.01 | 138.69 | 148.90 | 157.53 | 121 |
+| ultra-64 | wasm | command | 1 | 64 | 15744 | 101.95 | 99.36 | 220.85 | 240.77 | 260.84 | 345 |
+| ultra-64-conditions | native | command | 1 | 64 | 15744 | 75.48 | 70.67 | 152.13 | 162.66 | 171.39 | 210 |
+| ultra-64-conditions | wasm | command | 1 | 64 | 15744 | 126.15 | 125.04 | 245.46 | 264.27 | 278.36 | 467 |
+| dense-64 | wasm | command | 2 | 64 | 11200 | 11.76 | 10.13 | 16.53 | 18.80 | 19.34 | 0 |
+| dense-64 | native | command | 2 | 64 | 11200 | 7.45 | 6.54 | 10.94 | 11.57 | 12.07 | 0 |
+| eight-hubs | wasm | command | 2 | 64 | 2672 | 2.01 | 1.83 | 2.91 | 3.22 | 4.81 | 0 |
+| eight-hubs | native | command | 2 | 64 | 2672 | 1.23 | 1.13 | 1.76 | 1.94 | 2.43 | 0 |
+| eight-hubs-away | wasm | command | 2 | 64 | 2672 | 2.00 | 1.81 | 2.90 | 3.18 | 7.09 | 0 |
+| eight-hubs-away | native | command | 2 | 64 | 2672 | 1.22 | 1.12 | 1.74 | 1.92 | 2.41 | 0 |
+| five-hubs | wasm | command | 2 | 64 | 2006 | 1.44 | 1.28 | 2.12 | 2.34 | 2.47 | 0 |
+| five-hubs | native | command | 2 | 64 | 2006 | 0.89 | 0.81 | 1.28 | 1.47 | 2.11 | 0 |
+| small-world | wasm | command | 2 | 64 | 2152 | 1.60 | 1.51 | 2.22 | 2.52 | 2.85 | 0 |
+| small-world | native | command | 2 | 64 | 2152 | 0.98 | 0.93 | 1.35 | 1.55 | 2.08 | 0 |
+| small-world-away | wasm | command | 2 | 64 | 2152 | 1.61 | 1.52 | 2.26 | 2.53 | 4.22 | 0 |
+| small-world-away | native | command | 2 | 64 | 2152 | 0.98 | 0.93 | 1.33 | 1.51 | 1.97 | 0 |
+| dense-192 | wasm | command | 2 | 192 | 33600 | 38.00 | 32.97 | 56.60 | 61.50 | 65.03 | 0 |
+| dense-192 | native | command | 2 | 192 | 33600 | 24.44 | 21.42 | 36.14 | 38.34 | 45.19 | 0 |
+| gameplay-30 | wasm | command | 2 | 30 | 2583 | 0.24 | 0.18 | 0.90 | 1.65 | 3.21 | 0 |
+| gameplay-30 | native | command | 2 | 30 | 2583 | 0.14 | 0.10 | 0.52 | 0.91 | 1.59 | 0 |
+| gameplay-100 | wasm | command | 2 | 100 | 9134 | 1.10 | 0.60 | 3.41 | 6.04 | 10.15 | 0 |
+| gameplay-100 | native | command | 2 | 100 | 9134 | 0.61 | 0.47 | 1.91 | 3.42 | 6.26 | 0 |
+| gameplay-192 | wasm | command | 2 | 192 | 31057 | 5.19 | 2.74 | 12.56 | 29.92 | 41.81 | 0 |
+| gameplay-192 | native | command | 2 | 192 | 31057 | 2.99 | 2.17 | 8.25 | 17.69 | 24.70 | 0 |
+| scale-008 | wasm | command | 2 | 8 | 1400 | 1.46 | 1.25 | 2.17 | 2.31 | 8.91 | 0 |
+| scale-008 | native | command | 2 | 8 | 1400 | 0.92 | 0.82 | 1.32 | 1.42 | 1.52 | 0 |
+| scale-016 | wasm | command | 2 | 16 | 2800 | 2.90 | 2.51 | 4.30 | 4.76 | 5.33 | 0 |
+| scale-016 | native | command | 2 | 16 | 2800 | 1.83 | 1.61 | 2.66 | 2.99 | 3.89 | 0 |
+| scale-032 | wasm | command | 2 | 32 | 5600 | 5.88 | 5.10 | 8.76 | 9.40 | 10.65 | 0 |
+| scale-032 | native | command | 2 | 32 | 5600 | 3.69 | 3.22 | 5.43 | 5.92 | 7.14 | 0 |
+| scale-064 | wasm | command | 2 | 64 | 11200 | 12.03 | 10.44 | 18.00 | 19.62 | 22.21 | 0 |
+| scale-064 | native | command | 2 | 64 | 11200 | 7.54 | 6.62 | 10.79 | 11.84 | 13.28 | 0 |
+| scale-096 | wasm | command | 2 | 96 | 16800 | 18.41 | 16.09 | 27.11 | 30.25 | 37.40 | 0 |
+| scale-096 | native | command | 2 | 96 | 16800 | 11.51 | 10.16 | 16.85 | 18.24 | 20.68 | 0 |
+| scale-128 | wasm | command | 2 | 128 | 22400 | 24.66 | 21.55 | 33.24 | 39.64 | 42.37 | 0 |
+| scale-128 | native | command | 2 | 128 | 22400 | 15.77 | 13.86 | 23.03 | 24.85 | 35.88 | 0 |
+| scale-192 | wasm | command | 2 | 192 | 33600 | 38.05 | 33.21 | 54.58 | 61.10 | 63.09 | 0 |
+| scale-192 | native | command | 2 | 192 | 33600 | 24.31 | 21.33 | 35.69 | 37.96 | 48.00 | 0 |
+| ultra-64 | wasm | command | 2 | 64 | 15744 | 101.18 | 99.12 | 218.88 | 238.97 | 254.80 | 340 |
+| ultra-64 | native | command | 2 | 64 | 15744 | 62.03 | 56.91 | 137.91 | 148.42 | 156.71 | 119 |
+| ultra-64-conditions | wasm | command | 2 | 64 | 15744 | 127.37 | 126.56 | 248.22 | 266.52 | 278.40 | 467 |
+| ultra-64-conditions | native | command | 2 | 64 | 15744 | 75.36 | 70.66 | 151.95 | 165.63 | 171.46 | 210 |
+| dense-64 | native | snapshot | 1 | 64 | 11200 | 33.22 | 32.65 | 36.76 | 38.58 | 40.79 | 0 |
+| dense-64 | wasm | snapshot | 1 | 64 | 11200 | 40.05 | 38.79 | 45.92 | 47.82 | 54.69 | 0 |
+| eight-hubs | native | snapshot | 1 | 64 | 2672 | 6.58 | 6.55 | 7.16 | 7.45 | 8.90 | 0 |
+| eight-hubs | wasm | snapshot | 1 | 64 | 2672 | 7.98 | 7.90 | 8.98 | 9.71 | 10.60 | 0 |
+| eight-hubs-away | native | snapshot | 1 | 64 | 2672 | 6.66 | 6.62 | 7.24 | 7.62 | 8.16 | 0 |
+| eight-hubs-away | wasm | snapshot | 1 | 64 | 2672 | 7.92 | 7.87 | 8.80 | 9.35 | 10.57 | 0 |
+| five-hubs | native | snapshot | 1 | 64 | 2006 | 5.02 | 4.99 | 5.48 | 5.75 | 7.50 | 0 |
+| five-hubs | wasm | snapshot | 1 | 64 | 2006 | 6.00 | 5.98 | 6.70 | 7.11 | 7.46 | 0 |
+| small-world | native | snapshot | 1 | 64 | 2152 | 5.40 | 5.36 | 5.88 | 6.12 | 7.12 | 0 |
+| small-world | wasm | snapshot | 1 | 64 | 2152 | 6.40 | 6.37 | 7.14 | 7.54 | 8.97 | 0 |
+| small-world-away | native | snapshot | 1 | 64 | 2152 | 5.36 | 5.32 | 5.86 | 6.24 | 9.77 | 0 |
+| small-world-away | wasm | snapshot | 1 | 64 | 2152 | 6.40 | 6.34 | 7.14 | 7.54 | 7.81 | 0 |
+| dense-192 | native | snapshot | 1 | 192 | 33600 | 103.65 | 101.28 | 115.78 | 123.49 | 133.51 | 397 |
+| dense-192 | wasm | snapshot | 1 | 192 | 33600 | 126.68 | 121.83 | 145.55 | 149.62 | 160.57 | 700 |
+| gameplay-30 | native | snapshot | 1 | 30 | 2583 | 6.10 | 5.96 | 6.77 | 7.31 | 9.52 | 0 |
+| gameplay-30 | wasm | snapshot | 1 | 30 | 2583 | 6.81 | 6.64 | 7.87 | 8.55 | 10.59 | 0 |
+| gameplay-100 | native | snapshot | 1 | 100 | 9134 | 22.21 | 22.05 | 24.40 | 25.51 | 27.61 | 0 |
+| gameplay-100 | wasm | snapshot | 1 | 100 | 9134 | 24.82 | 24.46 | 28.51 | 30.27 | 33.48 | 0 |
+| gameplay-192 | native | snapshot | 1 | 192 | 31057 | 85.82 | 84.71 | 97.40 | 105.62 | 109.16 | 17 |
+| gameplay-192 | wasm | snapshot | 1 | 192 | 31057 | 97.13 | 95.67 | 113.84 | 122.76 | 139.11 | 115 |
+| scale-008 | native | snapshot | 1 | 8 | 1400 | 4.11 | 4.05 | 4.57 | 4.96 | 14.03 | 0 |
+| scale-008 | wasm | snapshot | 1 | 8 | 1400 | 5.00 | 4.88 | 5.76 | 6.08 | 7.39 | 0 |
+| scale-016 | native | snapshot | 1 | 16 | 2800 | 8.21 | 8.14 | 9.09 | 9.78 | 11.53 | 0 |
+| scale-016 | wasm | snapshot | 1 | 16 | 2800 | 10.04 | 9.84 | 11.50 | 12.04 | 13.06 | 0 |
+| scale-032 | native | snapshot | 1 | 32 | 5600 | 16.52 | 16.30 | 18.27 | 19.03 | 29.42 | 0 |
+| scale-032 | wasm | snapshot | 1 | 32 | 5600 | 20.01 | 19.40 | 22.93 | 24.32 | 27.75 | 0 |
+| scale-064 | native | snapshot | 1 | 64 | 11200 | 33.05 | 32.44 | 36.68 | 37.81 | 52.46 | 0 |
+| scale-064 | wasm | snapshot | 1 | 64 | 11200 | 40.36 | 39.01 | 46.28 | 47.74 | 53.84 | 0 |
+| scale-096 | native | snapshot | 1 | 96 | 16800 | 50.65 | 49.80 | 55.72 | 58.25 | 64.21 | 0 |
+| scale-096 | wasm | snapshot | 1 | 96 | 16800 | 61.07 | 58.84 | 70.10 | 72.33 | 76.79 | 0 |
+| scale-128 | native | snapshot | 1 | 128 | 22400 | 68.98 | 67.84 | 76.79 | 78.97 | 83.61 | 0 |
+| scale-128 | wasm | snapshot | 1 | 128 | 22400 | 82.57 | 79.85 | 94.80 | 98.02 | 108.51 | 3 |
+| scale-192 | native | snapshot | 1 | 192 | 33600 | 104.01 | 101.68 | 115.67 | 122.32 | 129.90 | 428 |
+| scale-192 | wasm | snapshot | 1 | 192 | 33600 | 125.99 | 121.07 | 145.04 | 149.51 | 162.47 | 700 |
+| ultra-64 | native | snapshot | 1 | 64 | 15744 | 172.88 | 168.19 | 249.14 | 263.10 | 267.18 | 700 |
+| ultra-64 | wasm | snapshot | 1 | 64 | 15744 | 225.18 | 225.63 | 341.83 | 355.80 | 360.98 | 700 |
+| ultra-64-conditions | native | snapshot | 1 | 64 | 15744 | 208.75 | 206.31 | 285.47 | 303.64 | 315.93 | 700 |
+| ultra-64-conditions | wasm | snapshot | 1 | 64 | 15744 | 273.80 | 272.03 | 391.26 | 405.74 | 426.08 | 700 |
+| dense-64 | wasm | snapshot | 2 | 64 | 11200 | 40.14 | 38.74 | 46.06 | 47.76 | 51.81 | 0 |
+| dense-64 | native | snapshot | 2 | 64 | 11200 | 33.27 | 32.76 | 36.74 | 38.08 | 44.00 | 0 |
+| eight-hubs | wasm | snapshot | 2 | 64 | 2672 | 7.90 | 7.80 | 8.81 | 9.25 | 19.10 | 0 |
+| eight-hubs | native | snapshot | 2 | 64 | 2672 | 6.61 | 6.56 | 7.21 | 7.55 | 15.14 | 0 |
+| eight-hubs-away | wasm | snapshot | 2 | 64 | 2672 | 7.94 | 7.82 | 8.88 | 9.31 | 10.19 | 0 |
+| eight-hubs-away | native | snapshot | 2 | 64 | 2672 | 6.54 | 6.51 | 7.13 | 7.50 | 8.70 | 0 |
+| five-hubs | wasm | snapshot | 2 | 64 | 2006 | 6.00 | 5.94 | 6.70 | 7.06 | 17.91 | 0 |
+| five-hubs | native | snapshot | 2 | 64 | 2006 | 5.03 | 5.00 | 5.57 | 5.75 | 8.60 | 0 |
+| small-world | wasm | snapshot | 2 | 64 | 2152 | 6.45 | 6.42 | 7.24 | 7.49 | 8.28 | 0 |
+| small-world | native | snapshot | 2 | 64 | 2152 | 5.37 | 5.33 | 5.90 | 6.14 | 8.81 | 0 |
+| small-world-away | wasm | snapshot | 2 | 64 | 2152 | 6.43 | 6.39 | 7.20 | 7.63 | 9.31 | 0 |
+| small-world-away | native | snapshot | 2 | 64 | 2152 | 5.33 | 5.29 | 5.79 | 6.23 | 8.79 | 0 |
+| dense-192 | wasm | snapshot | 2 | 192 | 33600 | 125.87 | 121.22 | 145.21 | 150.00 | 164.28 | 700 |
+| dense-192 | native | snapshot | 2 | 192 | 33600 | 103.32 | 100.86 | 114.91 | 123.10 | 128.13 | 394 |
+| gameplay-30 | wasm | snapshot | 2 | 30 | 2583 | 6.86 | 6.69 | 7.91 | 8.67 | 10.25 | 0 |
+| gameplay-30 | native | snapshot | 2 | 30 | 2583 | 6.05 | 5.92 | 6.70 | 7.18 | 7.48 | 0 |
+| gameplay-100 | wasm | snapshot | 2 | 100 | 9134 | 25.19 | 24.85 | 28.65 | 30.56 | 34.25 | 0 |
+| gameplay-100 | native | snapshot | 2 | 100 | 9134 | 22.01 | 21.80 | 24.37 | 25.68 | 32.44 | 0 |
+| gameplay-192 | wasm | snapshot | 2 | 192 | 31057 | 97.96 | 96.27 | 116.82 | 125.89 | 141.50 | 129 |
+| gameplay-192 | native | snapshot | 2 | 192 | 31057 | 86.76 | 85.50 | 98.71 | 105.32 | 111.84 | 28 |
+| scale-008 | wasm | snapshot | 2 | 8 | 1400 | 5.00 | 4.90 | 5.72 | 6.08 | 7.88 | 0 |
+| scale-008 | native | snapshot | 2 | 8 | 1400 | 4.11 | 4.10 | 4.55 | 4.84 | 5.35 | 0 |
+| scale-016 | wasm | snapshot | 2 | 16 | 2800 | 9.99 | 9.79 | 11.39 | 12.36 | 16.74 | 0 |
+| scale-016 | native | snapshot | 2 | 16 | 2800 | 8.38 | 8.32 | 9.26 | 9.84 | 10.61 | 0 |
+| scale-032 | wasm | snapshot | 2 | 32 | 5600 | 20.23 | 19.66 | 23.02 | 24.05 | 28.11 | 0 |
+| scale-032 | native | snapshot | 2 | 32 | 5600 | 16.52 | 16.35 | 18.18 | 19.15 | 20.92 | 0 |
+| scale-064 | wasm | snapshot | 2 | 64 | 11200 | 40.22 | 38.85 | 46.22 | 47.90 | 52.50 | 0 |
+| scale-064 | native | snapshot | 2 | 64 | 11200 | 33.09 | 32.52 | 36.57 | 37.60 | 42.92 | 0 |
+| scale-096 | wasm | snapshot | 2 | 96 | 16800 | 61.29 | 59.09 | 70.70 | 72.75 | 75.91 | 0 |
+| scale-096 | native | snapshot | 2 | 96 | 16800 | 50.14 | 49.33 | 55.48 | 57.38 | 64.94 | 0 |
+| scale-128 | wasm | snapshot | 2 | 128 | 22400 | 82.64 | 79.84 | 94.84 | 99.84 | 102.88 | 7 |
+| scale-128 | native | snapshot | 2 | 128 | 22400 | 68.45 | 67.24 | 76.29 | 79.80 | 85.94 | 0 |
+| scale-192 | wasm | snapshot | 2 | 192 | 33600 | 125.61 | 120.87 | 145.00 | 150.26 | 159.96 | 700 |
+| scale-192 | native | snapshot | 2 | 192 | 33600 | 103.65 | 100.98 | 115.55 | 118.98 | 128.40 | 416 |
+| ultra-64 | wasm | snapshot | 2 | 64 | 15744 | 224.44 | 225.48 | 339.29 | 356.20 | 366.02 | 700 |
+| ultra-64 | native | snapshot | 2 | 64 | 15744 | 173.77 | 168.84 | 251.14 | 264.80 | 278.86 | 700 |
+| ultra-64-conditions | wasm | snapshot | 2 | 64 | 15744 | 274.40 | 273.73 | 398.78 | 418.36 | 428.32 | 700 |
+| ultra-64-conditions | native | snapshot | 2 | 64 | 15744 | 209.77 | 205.52 | 288.34 | 301.85 | 312.31 | 700 |
+
+| Scenario | Host | Boundary | Run | Core mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 6.83 | 6.16 | 9.77 | 10.48 | 13.97 | 0 |
+| dense-64 | wasm | command | 1 | 10.69 | 9.32 | 14.80 | 16.87 | 22.20 | 0 |
+| eight-hubs | native | command | 1 | 1.09 | 1.01 | 1.53 | 1.73 | 3.38 | 0 |
+| eight-hubs | wasm | command | 1 | 1.75 | 1.59 | 2.37 | 2.77 | 3.06 | 0 |
+| eight-hubs-away | native | command | 1 | 1.06 | 0.98 | 1.44 | 1.62 | 1.71 | 0 |
+| eight-hubs-away | wasm | command | 1 | 1.74 | 1.57 | 2.40 | 2.80 | 2.92 | 0 |
+| five-hubs | native | command | 1 | 0.76 | 0.69 | 1.07 | 1.19 | 1.45 | 0 |
+| five-hubs | wasm | command | 1 | 1.27 | 1.12 | 1.88 | 2.07 | 7.47 | 0 |
+| small-world | native | command | 1 | 0.85 | 0.81 | 1.14 | 1.29 | 1.40 | 0 |
+| small-world | wasm | command | 1 | 1.39 | 1.31 | 1.91 | 2.15 | 2.33 | 0 |
+| small-world-away | native | command | 1 | 0.85 | 0.82 | 1.15 | 1.30 | 1.42 | 0 |
+| small-world-away | wasm | command | 1 | 1.39 | 1.32 | 1.90 | 2.18 | 2.34 | 0 |
+| dense-192 | native | command | 1 | 21.88 | 19.41 | 31.72 | 33.81 | 38.34 | 0 |
+| dense-192 | wasm | command | 1 | 34.04 | 29.72 | 47.67 | 54.02 | 58.25 | 0 |
+| gameplay-30 | native | command | 1 | 0.11 | 0.08 | 0.37 | 0.69 | 1.29 | 0 |
+| gameplay-30 | wasm | command | 1 | 0.20 | 0.15 | 0.69 | 1.31 | 2.56 | 0 |
+| gameplay-100 | native | command | 1 | 0.48 | 0.42 | 1.44 | 2.63 | 5.48 | 0 |
+| gameplay-100 | wasm | command | 1 | 0.91 | 0.71 | 2.89 | 4.79 | 8.97 | 0 |
+| gameplay-192 | native | command | 1 | 2.40 | 1.70 | 5.66 | 14.67 | 21.08 | 0 |
+| gameplay-192 | wasm | command | 1 | 4.44 | 3.25 | 10.05 | 24.91 | 35.89 | 0 |
+| scale-008 | native | command | 1 | 0.81 | 0.73 | 1.13 | 1.24 | 1.48 | 0 |
+| scale-008 | wasm | command | 1 | 1.27 | 1.11 | 1.72 | 2.00 | 2.11 | 0 |
+| scale-016 | native | command | 1 | 1.62 | 1.46 | 2.12 | 2.52 | 2.70 | 0 |
+| scale-016 | wasm | command | 1 | 2.58 | 2.26 | 3.56 | 4.12 | 4.84 | 0 |
+| scale-032 | native | command | 1 | 3.28 | 2.94 | 4.39 | 5.10 | 5.39 | 0 |
+| scale-032 | wasm | command | 1 | 5.24 | 4.57 | 7.27 | 8.32 | 8.82 | 0 |
+| scale-064 | native | command | 1 | 6.71 | 6.03 | 9.05 | 10.28 | 12.34 | 0 |
+| scale-064 | wasm | command | 1 | 10.70 | 9.29 | 16.01 | 16.91 | 24.15 | 0 |
+| scale-096 | native | command | 1 | 10.48 | 9.45 | 14.99 | 16.21 | 18.07 | 0 |
+| scale-096 | wasm | command | 1 | 16.12 | 14.00 | 22.91 | 25.63 | 28.79 | 0 |
+| scale-128 | native | command | 1 | 14.01 | 12.51 | 20.06 | 21.34 | 27.04 | 0 |
+| scale-128 | wasm | command | 1 | 22.13 | 19.22 | 32.72 | 34.94 | 46.36 | 0 |
+| scale-192 | native | command | 1 | 21.69 | 19.34 | 29.88 | 33.13 | 38.04 | 0 |
+| scale-192 | wasm | command | 1 | 33.97 | 29.57 | 49.65 | 53.68 | 55.70 | 0 |
+| ultra-64 | native | command | 1 | 50.25 | 41.41 | 115.68 | 123.96 | 128.80 | 116 |
+| ultra-64 | wasm | command | 1 | 84.04 | 75.55 | 188.08 | 203.57 | 211.81 | 234 |
+| ultra-64-conditions | native | command | 1 | 63.64 | 55.32 | 130.27 | 138.98 | 140.33 | 185 |
+| ultra-64-conditions | wasm | command | 1 | 108.35 | 101.12 | 212.49 | 227.61 | 241.10 | 355 |
+| dense-64 | wasm | command | 2 | 10.50 | 9.11 | 14.25 | 16.69 | 17.09 | 0 |
+| dense-64 | native | command | 2 | 6.63 | 5.90 | 8.95 | 10.10 | 10.30 | 0 |
+| eight-hubs | wasm | command | 2 | 1.77 | 1.59 | 2.56 | 2.81 | 4.42 | 0 |
+| eight-hubs | native | command | 2 | 1.06 | 0.98 | 1.43 | 1.61 | 1.76 | 0 |
+| eight-hubs-away | wasm | command | 2 | 1.76 | 1.59 | 2.38 | 2.75 | 6.68 | 0 |
+| eight-hubs-away | native | command | 2 | 1.06 | 0.98 | 1.47 | 1.60 | 1.70 | 0 |
+| five-hubs | wasm | command | 2 | 1.26 | 1.12 | 1.77 | 2.05 | 2.15 | 0 |
+| five-hubs | native | command | 2 | 0.76 | 0.70 | 1.06 | 1.19 | 1.30 | 0 |
+| small-world | wasm | command | 2 | 1.40 | 1.32 | 1.91 | 2.19 | 2.39 | 0 |
+| small-world | native | command | 2 | 0.85 | 0.82 | 1.14 | 1.28 | 1.35 | 0 |
+| small-world-away | wasm | command | 2 | 1.40 | 1.33 | 1.90 | 2.15 | 2.38 | 0 |
+| small-world-away | native | command | 2 | 0.84 | 0.81 | 1.14 | 1.28 | 1.37 | 0 |
+| dense-192 | wasm | command | 2 | 33.98 | 29.52 | 49.82 | 53.78 | 56.19 | 0 |
+| dense-192 | native | command | 2 | 21.85 | 19.43 | 30.30 | 33.65 | 35.39 | 0 |
+| gameplay-30 | wasm | command | 2 | 0.20 | 0.15 | 0.75 | 1.33 | 2.73 | 0 |
+| gameplay-30 | native | command | 2 | 0.11 | 0.08 | 0.38 | 0.69 | 1.30 | 0 |
+| gameplay-100 | wasm | command | 2 | 0.91 | 0.56 | 2.83 | 4.75 | 8.72 | 0 |
+| gameplay-100 | native | command | 2 | 0.48 | 0.42 | 1.49 | 2.66 | 4.84 | 0 |
+| gameplay-192 | wasm | command | 2 | 4.34 | 2.69 | 9.78 | 24.19 | 35.00 | 0 |
+| gameplay-192 | native | command | 2 | 2.40 | 2.05 | 5.53 | 14.64 | 20.92 | 0 |
+| scale-008 | wasm | command | 2 | 1.29 | 1.11 | 1.77 | 2.03 | 8.52 | 0 |
+| scale-008 | native | command | 2 | 0.80 | 0.72 | 1.08 | 1.21 | 1.25 | 0 |
+| scale-016 | wasm | command | 2 | 2.57 | 2.24 | 3.40 | 4.10 | 4.27 | 0 |
+| scale-016 | native | command | 2 | 1.61 | 1.44 | 2.17 | 2.45 | 2.61 | 0 |
+| scale-032 | wasm | command | 2 | 5.22 | 4.57 | 7.47 | 8.31 | 9.50 | 0 |
+| scale-032 | native | command | 2 | 3.26 | 2.89 | 4.75 | 5.00 | 6.80 | 0 |
+| scale-064 | wasm | command | 2 | 10.75 | 9.40 | 15.57 | 17.18 | 21.03 | 0 |
+| scale-064 | native | command | 2 | 6.70 | 5.97 | 9.13 | 10.26 | 11.82 | 0 |
+| scale-096 | wasm | command | 2 | 16.44 | 14.38 | 23.72 | 26.06 | 35.01 | 0 |
+| scale-096 | native | command | 2 | 10.25 | 9.15 | 13.58 | 15.85 | 18.26 | 0 |
+| scale-128 | wasm | command | 2 | 22.05 | 19.20 | 29.47 | 34.93 | 37.03 | 0 |
+| scale-128 | native | command | 2 | 14.05 | 12.55 | 19.68 | 21.50 | 25.60 | 0 |
+| scale-192 | wasm | command | 2 | 34.02 | 29.69 | 49.75 | 53.38 | 55.83 | 0 |
+| scale-192 | native | command | 2 | 21.75 | 19.36 | 29.02 | 33.37 | 35.24 | 0 |
+| ultra-64 | wasm | command | 2 | 83.58 | 75.62 | 186.26 | 202.18 | 219.16 | 234 |
+| ultra-64 | native | command | 2 | 50.25 | 41.77 | 115.73 | 124.38 | 128.57 | 116 |
+| ultra-64-conditions | wasm | command | 2 | 109.13 | 101.36 | 213.70 | 229.15 | 231.00 | 351 |
+| ultra-64-conditions | native | command | 2 | 63.58 | 55.21 | 130.19 | 138.84 | 145.75 | 174 |
+| dense-64 | native | snapshot | 1 | 7.09 | 6.35 | 9.33 | 10.82 | 12.14 | 0 |
+| dense-64 | wasm | snapshot | 1 | 11.09 | 9.75 | 15.02 | 17.63 | 20.25 | 0 |
+| eight-hubs | native | snapshot | 1 | 1.18 | 1.11 | 1.63 | 1.77 | 1.95 | 0 |
+| eight-hubs | wasm | snapshot | 1 | 1.91 | 1.77 | 2.72 | 2.98 | 3.13 | 0 |
+| eight-hubs-away | native | snapshot | 1 | 1.18 | 1.12 | 1.62 | 1.76 | 1.98 | 0 |
+| eight-hubs-away | wasm | snapshot | 1 | 1.90 | 1.75 | 2.70 | 2.97 | 3.47 | 0 |
+| five-hubs | native | snapshot | 1 | 0.86 | 0.81 | 1.21 | 1.31 | 1.60 | 0 |
+| five-hubs | wasm | snapshot | 1 | 1.38 | 1.26 | 1.90 | 2.19 | 2.44 | 0 |
+| small-world | native | snapshot | 1 | 0.96 | 0.93 | 1.27 | 1.42 | 1.65 | 0 |
+| small-world | wasm | snapshot | 1 | 1.52 | 1.46 | 2.06 | 2.31 | 3.80 | 0 |
+| small-world-away | native | snapshot | 1 | 0.96 | 0.92 | 1.27 | 1.44 | 5.36 | 0 |
+| small-world-away | wasm | snapshot | 1 | 1.51 | 1.47 | 2.09 | 2.33 | 2.50 | 0 |
+| dense-192 | native | snapshot | 1 | 21.95 | 19.64 | 28.92 | 33.49 | 37.64 | 0 |
+| dense-192 | wasm | snapshot | 1 | 34.25 | 29.81 | 50.98 | 54.12 | 56.67 | 0 |
+| gameplay-30 | native | snapshot | 1 | 0.15 | 0.11 | 0.43 | 0.81 | 1.47 | 0 |
+| gameplay-30 | wasm | snapshot | 1 | 0.26 | 0.20 | 0.90 | 1.45 | 2.67 | 0 |
+| gameplay-100 | native | snapshot | 1 | 0.65 | 0.54 | 2.22 | 2.90 | 5.00 | 0 |
+| gameplay-100 | wasm | snapshot | 1 | 1.15 | 0.87 | 3.41 | 5.27 | 9.12 | 0 |
+| gameplay-192 | native | snapshot | 1 | 2.83 | 2.05 | 5.88 | 14.87 | 21.20 | 0 |
+| gameplay-192 | wasm | snapshot | 1 | 4.91 | 4.68 | 10.88 | 24.45 | 36.41 | 0 |
+| scale-008 | native | snapshot | 1 | 0.85 | 0.78 | 1.16 | 1.31 | 2.02 | 0 |
+| scale-008 | wasm | snapshot | 1 | 1.35 | 1.19 | 1.82 | 2.15 | 2.30 | 0 |
+| scale-016 | native | snapshot | 1 | 1.75 | 1.58 | 2.47 | 2.62 | 3.13 | 0 |
+| scale-016 | wasm | snapshot | 1 | 2.74 | 2.40 | 3.71 | 4.29 | 4.58 | 0 |
+| scale-032 | native | snapshot | 1 | 3.53 | 3.16 | 5.01 | 5.37 | 5.95 | 0 |
+| scale-032 | wasm | snapshot | 1 | 5.57 | 4.90 | 7.45 | 8.76 | 9.92 | 0 |
+| scale-064 | native | snapshot | 1 | 7.09 | 6.36 | 9.91 | 10.76 | 11.14 | 0 |
+| scale-064 | wasm | snapshot | 1 | 11.12 | 9.67 | 16.09 | 17.35 | 18.69 | 0 |
+| scale-096 | native | snapshot | 1 | 10.81 | 9.69 | 15.14 | 16.59 | 19.64 | 0 |
+| scale-096 | wasm | snapshot | 1 | 16.67 | 14.54 | 23.47 | 26.37 | 29.43 | 0 |
+| scale-128 | native | snapshot | 1 | 14.35 | 12.80 | 18.87 | 22.05 | 23.08 | 0 |
+| scale-128 | wasm | snapshot | 1 | 22.63 | 19.85 | 30.16 | 35.45 | 36.09 | 0 |
+| scale-192 | native | snapshot | 1 | 22.07 | 19.77 | 29.80 | 33.65 | 38.51 | 0 |
+| scale-192 | wasm | snapshot | 1 | 34.24 | 29.73 | 45.26 | 54.50 | 56.31 | 0 |
+| ultra-64 | native | snapshot | 1 | 50.05 | 41.24 | 115.62 | 123.35 | 125.58 | 116 |
+| ultra-64 | wasm | snapshot | 1 | 83.29 | 76.03 | 185.16 | 199.56 | 203.78 | 235 |
+| ultra-64-conditions | native | snapshot | 1 | 63.51 | 54.94 | 130.29 | 138.26 | 143.95 | 168 |
+| ultra-64-conditions | wasm | snapshot | 1 | 109.18 | 101.28 | 214.24 | 228.96 | 233.34 | 354 |
+| dense-64 | wasm | snapshot | 2 | 11.09 | 9.69 | 14.86 | 17.45 | 17.76 | 0 |
+| dense-64 | native | snapshot | 2 | 7.10 | 6.38 | 10.06 | 10.64 | 11.64 | 0 |
+| eight-hubs | wasm | snapshot | 2 | 1.89 | 1.75 | 2.59 | 2.91 | 3.19 | 0 |
+| eight-hubs | native | snapshot | 2 | 1.20 | 1.10 | 1.64 | 1.80 | 9.56 | 0 |
+| eight-hubs-away | wasm | snapshot | 2 | 1.89 | 1.73 | 2.68 | 2.95 | 3.63 | 0 |
+| eight-hubs-away | native | snapshot | 2 | 1.18 | 1.11 | 1.62 | 1.75 | 2.03 | 0 |
+| five-hubs | wasm | snapshot | 2 | 1.37 | 1.25 | 1.95 | 2.15 | 2.24 | 0 |
+| five-hubs | native | snapshot | 2 | 0.87 | 0.81 | 1.20 | 1.32 | 3.24 | 0 |
+| small-world | wasm | snapshot | 2 | 1.54 | 1.49 | 2.12 | 2.36 | 2.63 | 0 |
+| small-world | native | snapshot | 2 | 0.95 | 0.93 | 1.27 | 1.44 | 1.58 | 0 |
+| small-world-away | wasm | snapshot | 2 | 1.52 | 1.46 | 2.10 | 2.32 | 2.47 | 0 |
+| small-world-away | native | snapshot | 2 | 0.95 | 0.92 | 1.27 | 1.40 | 1.56 | 0 |
+| dense-192 | wasm | snapshot | 2 | 34.45 | 29.99 | 45.32 | 54.87 | 58.11 | 0 |
+| dense-192 | native | snapshot | 2 | 22.16 | 19.81 | 32.11 | 33.63 | 40.87 | 0 |
+| gameplay-30 | wasm | snapshot | 2 | 0.27 | 0.19 | 0.81 | 1.51 | 2.66 | 0 |
+| gameplay-30 | native | snapshot | 2 | 0.15 | 0.11 | 0.44 | 0.84 | 1.45 | 0 |
+| gameplay-100 | wasm | snapshot | 2 | 1.15 | 0.76 | 3.17 | 5.09 | 9.33 | 0 |
+| gameplay-100 | native | snapshot | 2 | 0.66 | 0.46 | 2.52 | 2.92 | 5.30 | 0 |
+| gameplay-192 | wasm | snapshot | 2 | 4.91 | 3.02 | 10.71 | 25.06 | 35.89 | 0 |
+| gameplay-192 | native | snapshot | 2 | 2.83 | 1.83 | 5.83 | 14.80 | 21.73 | 0 |
+| scale-008 | wasm | snapshot | 2 | 1.35 | 1.18 | 1.89 | 2.11 | 2.41 | 0 |
+| scale-008 | native | snapshot | 2 | 0.86 | 0.78 | 1.19 | 1.29 | 1.44 | 0 |
+| scale-016 | wasm | snapshot | 2 | 2.73 | 2.41 | 3.77 | 4.30 | 4.82 | 0 |
+| scale-016 | native | snapshot | 2 | 1.75 | 1.58 | 2.40 | 2.63 | 2.75 | 0 |
+| scale-032 | wasm | snapshot | 2 | 5.54 | 4.91 | 7.62 | 8.53 | 9.70 | 0 |
+| scale-032 | native | snapshot | 2 | 3.56 | 3.22 | 4.85 | 5.42 | 6.41 | 0 |
+| scale-064 | wasm | snapshot | 2 | 11.06 | 9.69 | 14.95 | 17.23 | 19.10 | 0 |
+| scale-064 | native | snapshot | 2 | 7.09 | 6.37 | 10.06 | 10.74 | 11.54 | 0 |
+| scale-096 | wasm | snapshot | 2 | 16.72 | 14.57 | 22.99 | 26.34 | 27.86 | 0 |
+| scale-096 | native | snapshot | 2 | 10.73 | 9.59 | 15.26 | 16.36 | 20.32 | 0 |
+| scale-128 | wasm | snapshot | 2 | 22.42 | 19.61 | 29.39 | 35.41 | 38.40 | 0 |
+| scale-128 | native | snapshot | 2 | 14.46 | 12.88 | 20.84 | 22.27 | 30.10 | 0 |
+| scale-192 | wasm | snapshot | 2 | 34.29 | 29.96 | 46.50 | 54.88 | 56.62 | 0 |
+| scale-192 | native | snapshot | 2 | 22.01 | 19.70 | 30.76 | 33.89 | 36.99 | 0 |
+| ultra-64 | wasm | snapshot | 2 | 83.64 | 76.90 | 187.32 | 201.86 | 211.01 | 234 |
+| ultra-64 | native | snapshot | 2 | 50.11 | 41.41 | 116.20 | 123.81 | 133.04 | 116 |
+| ultra-64-conditions | wasm | snapshot | 2 | 109.34 | 101.25 | 214.60 | 229.17 | 230.84 | 355 |
+| ultra-64-conditions | native | snapshot | 2 | 63.75 | 54.92 | 130.61 | 139.26 | 147.37 | 187 |
+
+| Scenario | Host | Boundary | Run | Image read ms | WASM compile/admit ms | Native module load ms | Instance/restore ms | Process total ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | native | command | 1 | 0.00 | 0.00 | 1.06 | 27.92 | 10255.06 |
+| dense-64 | wasm | command | 1 | 0.73 | 2.04 | 0.00 | 63.05 | 15004.34 |
+| eight-hubs | native | command | 1 | 0.00 | 0.00 | 0.99 | 7.96 | 1867.84 |
+| eight-hubs | wasm | command | 1 | 1.22 | 2.09 | 0.00 | 25.36 | 2693.76 |
+| eight-hubs-away | native | command | 1 | 0.00 | 0.00 | 1.04 | 8.13 | 1824.66 |
+| eight-hubs-away | wasm | command | 1 | 1.10 | 2.06 | 0.00 | 25.39 | 2681.00 |
+| five-hubs | native | command | 1 | 0.00 | 0.00 | 0.99 | 6.14 | 1368.20 |
+| five-hubs | wasm | command | 1 | 1.13 | 2.05 | 0.00 | 21.00 | 2027.32 |
+| small-world | native | command | 1 | 0.00 | 0.00 | 1.01 | 6.45 | 1493.88 |
+| small-world | wasm | command | 1 | 1.29 | 2.06 | 0.00 | 22.33 | 2174.97 |
+| small-world-away | native | command | 1 | 0.00 | 0.00 | 0.95 | 6.18 | 1496.95 |
+| small-world-away | wasm | command | 1 | 1.32 | 1.99 | 0.00 | 22.06 | 2195.35 |
+| dense-192 | native | command | 1 | 0.00 | 0.00 | 1.06 | 82.78 | 32094.30 |
+| dense-192 | wasm | command | 1 | 2.45 | 2.11 | 0.00 | 161.87 | 47234.00 |
+| gameplay-30 | native | command | 1 | 0.00 | 0.00 | 0.93 | 6.60 | 606.19 |
+| gameplay-30 | wasm | command | 1 | 1.20 | 2.02 | 0.00 | 21.61 | 764.81 |
+| gameplay-100 | native | command | 1 | 0.00 | 0.00 | 0.96 | 21.72 | 2122.32 |
+| gameplay-100 | wasm | command | 1 | 0.68 | 2.17 | 0.00 | 51.68 | 2742.85 |
+| gameplay-192 | native | command | 1 | 0.00 | 0.00 | 1.23 | 76.61 | 8691.51 |
+| gameplay-192 | wasm | command | 1 | 2.37 | 2.04 | 0.00 | 157.02 | 11353.36 |
+| scale-008 | native | command | 1 | 0.00 | 0.00 | 0.94 | 3.70 | 1354.45 |
+| scale-008 | wasm | command | 1 | 1.26 | 2.05 | 0.00 | 16.38 | 1948.80 |
+| scale-016 | native | command | 1 | 0.00 | 0.00 | 1.34 | 6.65 | 2559.07 |
+| scale-016 | wasm | command | 1 | 0.66 | 2.09 | 0.00 | 22.78 | 3771.20 |
+| scale-032 | native | command | 1 | 0.00 | 0.00 | 0.96 | 13.30 | 5032.94 |
+| scale-032 | wasm | command | 1 | 1.06 | 2.00 | 0.00 | 34.94 | 7564.01 |
+| scale-064 | native | command | 1 | 0.00 | 0.00 | 1.00 | 26.39 | 10260.73 |
+| scale-064 | wasm | command | 1 | 0.68 | 2.06 | 0.00 | 58.36 | 14957.59 |
+| scale-096 | native | command | 1 | 0.00 | 0.00 | 1.01 | 39.86 | 15769.07 |
+| scale-096 | wasm | command | 1 | 2.54 | 2.09 | 0.00 | 83.65 | 22479.04 |
+| scale-128 | native | command | 1 | 0.00 | 0.00 | 1.11 | 58.52 | 20722.68 |
+| scale-128 | wasm | command | 1 | 0.77 | 2.19 | 0.00 | 107.75 | 30711.80 |
+| scale-192 | native | command | 1 | 0.00 | 0.00 | 1.08 | 81.08 | 32016.33 |
+| scale-192 | wasm | command | 1 | 2.83 | 2.06 | 0.00 | 161.14 | 47268.83 |
+| ultra-64 | native | command | 1 | 0.00 | 0.00 | 1.03 | 70.19 | 83248.95 |
+| ultra-64 | wasm | command | 1 | 2.72 | 4.03 | 0.00 | 138.50 | 125507.03 |
+| ultra-64-conditions | native | command | 1 | 0.00 | 0.00 | 1.11 | 84.11 | 98129.69 |
+| ultra-64-conditions | wasm | command | 1 | 4.62 | 2.14 | 0.00 | 165.27 | 151798.16 |
+| dense-64 | wasm | command | 2 | 0.69 | 2.06 | 0.00 | 57.23 | 14712.71 |
+| dense-64 | native | command | 2 | 0.00 | 0.00 | 1.07 | 26.46 | 10015.28 |
+| eight-hubs | wasm | command | 2 | 1.12 | 2.03 | 0.00 | 24.98 | 2731.21 |
+| eight-hubs | native | command | 2 | 0.00 | 0.00 | 0.95 | 7.98 | 1830.31 |
+| eight-hubs-away | wasm | command | 2 | 1.13 | 2.37 | 0.00 | 24.89 | 2702.38 |
+| eight-hubs-away | native | command | 2 | 0.00 | 0.00 | 0.93 | 7.83 | 1823.28 |
+| five-hubs | wasm | command | 2 | 1.07 | 2.04 | 0.00 | 21.01 | 2011.65 |
+| five-hubs | native | command | 2 | 0.00 | 0.00 | 0.90 | 6.03 | 1372.53 |
+| small-world | wasm | command | 2 | 1.11 | 2.06 | 0.00 | 22.05 | 2195.58 |
+| small-world | native | command | 2 | 0.00 | 0.00 | 0.96 | 6.21 | 1485.76 |
+| small-world-away | wasm | command | 2 | 1.11 | 2.07 | 0.00 | 23.79 | 2215.38 |
+| small-world-away | native | command | 2 | 0.00 | 0.00 | 1.05 | 6.39 | 1485.97 |
+| dense-192 | wasm | command | 2 | 2.63 | 2.04 | 0.00 | 161.55 | 47315.11 |
+| dense-192 | native | command | 2 | 0.00 | 0.00 | 1.21 | 80.47 | 32094.97 |
+| gameplay-30 | wasm | command | 2 | 1.14 | 2.13 | 0.00 | 22.02 | 789.91 |
+| gameplay-30 | native | command | 2 | 0.00 | 0.00 | 0.99 | 6.30 | 621.29 |
+| gameplay-100 | wasm | command | 2 | 0.67 | 2.09 | 0.00 | 52.07 | 2720.35 |
+| gameplay-100 | native | command | 2 | 0.00 | 0.00 | 1.05 | 22.10 | 2123.15 |
+| gameplay-192 | wasm | command | 2 | 2.49 | 2.16 | 0.00 | 157.63 | 11239.30 |
+| gameplay-192 | native | command | 2 | 0.00 | 0.00 | 1.02 | 79.52 | 8653.69 |
+| scale-008 | wasm | command | 2 | 1.37 | 2.14 | 0.00 | 16.52 | 1957.75 |
+| scale-008 | native | command | 2 | 0.00 | 0.00 | 0.94 | 3.63 | 1344.27 |
+| scale-016 | wasm | command | 2 | 0.67 | 1.98 | 0.00 | 22.28 | 3750.94 |
+| scale-016 | native | command | 2 | 0.00 | 0.00 | 0.97 | 6.88 | 2561.57 |
+| scale-032 | wasm | command | 2 | 1.08 | 2.16 | 0.00 | 34.72 | 7580.38 |
+| scale-032 | native | command | 2 | 0.00 | 0.00 | 0.97 | 13.05 | 5047.62 |
+| scale-064 | wasm | command | 2 | 0.81 | 2.08 | 0.00 | 58.59 | 14952.62 |
+| scale-064 | native | command | 2 | 0.00 | 0.00 | 1.06 | 26.36 | 10143.25 |
+| scale-096 | wasm | command | 2 | 2.80 | 2.05 | 0.00 | 84.06 | 22839.90 |
+| scale-096 | native | command | 2 | 0.00 | 0.00 | 1.01 | 40.26 | 15399.92 |
+| scale-128 | wasm | command | 2 | 0.87 | 2.12 | 0.00 | 106.91 | 30596.69 |
+| scale-128 | native | command | 2 | 0.00 | 0.00 | 1.00 | 52.26 | 20954.85 |
+| scale-192 | wasm | command | 2 | 2.20 | 2.21 | 0.00 | 161.87 | 47152.63 |
+| scale-192 | native | command | 2 | 0.00 | 0.00 | 1.07 | 78.41 | 31928.60 |
+| ultra-64 | wasm | command | 2 | 6.02 | 2.14 | 0.00 | 141.77 | 124364.98 |
+| ultra-64 | native | command | 2 | 0.00 | 0.00 | 1.03 | 69.96 | 83025.70 |
+| ultra-64-conditions | wasm | command | 2 | 5.40 | 2.15 | 0.00 | 164.56 | 152933.00 |
+| ultra-64-conditions | native | command | 2 | 0.00 | 0.00 | 1.11 | 85.49 | 98204.24 |
+| dense-64 | native | snapshot | 1 | 0.00 | 0.00 | 0.98 | 26.57 | 75419.26 |
+| dense-64 | wasm | snapshot | 1 | 0.74 | 2.18 | 0.00 | 58.11 | 83177.99 |
+| eight-hubs | native | snapshot | 1 | 0.00 | 0.00 | 1.04 | 8.23 | 15036.61 |
+| eight-hubs | wasm | snapshot | 1 | 1.21 | 2.01 | 0.00 | 25.42 | 16634.33 |
+| eight-hubs-away | native | snapshot | 1 | 0.00 | 0.00 | 0.94 | 8.00 | 14987.80 |
+| eight-hubs-away | wasm | snapshot | 1 | 1.22 | 2.04 | 0.00 | 24.90 | 16418.71 |
+| five-hubs | native | snapshot | 1 | 0.00 | 0.00 | 0.90 | 6.05 | 11299.43 |
+| five-hubs | wasm | snapshot | 1 | 1.09 | 2.05 | 0.00 | 20.86 | 12456.08 |
+| small-world | native | snapshot | 1 | 0.00 | 0.00 | 0.98 | 6.38 | 12154.80 |
+| small-world | wasm | snapshot | 1 | 1.18 | 2.05 | 0.00 | 21.70 | 13222.31 |
+| small-world-away | native | snapshot | 1 | 0.00 | 0.00 | 0.96 | 6.36 | 12042.66 |
+| small-world-away | wasm | snapshot | 1 | 1.15 | 2.04 | 0.00 | 21.95 | 13207.21 |
+| dense-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.11 | 80.32 | 229517.85 |
+| dense-192 | wasm | snapshot | 1 | 2.49 | 2.09 | 0.00 | 162.38 | 255276.97 |
+| gameplay-30 | native | snapshot | 1 | 0.00 | 0.00 | 1.05 | 6.43 | 16203.48 |
+| gameplay-30 | wasm | snapshot | 1 | 1.30 | 2.51 | 0.00 | 22.32 | 16982.37 |
+| gameplay-100 | native | snapshot | 1 | 0.00 | 0.00 | 1.01 | 21.73 | 60608.30 |
+| gameplay-100 | wasm | snapshot | 1 | 0.85 | 2.12 | 0.00 | 51.73 | 63776.69 |
+| gameplay-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.13 | 75.56 | 234593.84 |
+| gameplay-192 | wasm | snapshot | 1 | 3.67 | 2.64 | 0.00 | 157.04 | 249368.63 |
+| scale-008 | native | snapshot | 1 | 0.00 | 0.00 | 1.01 | 3.64 | 9260.32 |
+| scale-008 | wasm | snapshot | 1 | 1.11 | 2.17 | 0.00 | 16.84 | 10325.36 |
+| scale-016 | native | snapshot | 1 | 0.00 | 0.00 | 1.46 | 6.83 | 18499.35 |
+| scale-016 | wasm | snapshot | 1 | 1.17 | 2.26 | 0.00 | 23.13 | 20608.51 |
+| scale-032 | native | snapshot | 1 | 0.00 | 0.00 | 1.02 | 13.28 | 37300.87 |
+| scale-032 | wasm | snapshot | 1 | 1.29 | 2.00 | 0.00 | 35.11 | 41221.83 |
+| scale-064 | native | snapshot | 1 | 0.00 | 0.00 | 1.07 | 26.70 | 75712.48 |
+| scale-064 | wasm | snapshot | 1 | 0.75 | 2.08 | 0.00 | 58.57 | 83669.48 |
+| scale-096 | native | snapshot | 1 | 0.00 | 0.00 | 1.04 | 40.99 | 114832.78 |
+| scale-096 | wasm | snapshot | 1 | 2.85 | 2.45 | 0.00 | 83.40 | 125604.52 |
+| scale-128 | native | snapshot | 1 | 0.00 | 0.00 | 0.99 | 56.04 | 154685.82 |
+| scale-128 | wasm | snapshot | 1 | 0.74 | 2.04 | 0.00 | 108.12 | 168741.69 |
+| scale-192 | native | snapshot | 1 | 0.00 | 0.00 | 1.02 | 80.49 | 230791.12 |
+| scale-192 | wasm | snapshot | 1 | 2.41 | 2.17 | 0.00 | 163.33 | 253775.23 |
+| ultra-64 | native | snapshot | 1 | 0.00 | 0.00 | 1.12 | 70.69 | 374960.09 |
+| ultra-64 | wasm | snapshot | 1 | 5.88 | 2.13 | 0.00 | 139.38 | 429040.41 |
+| ultra-64-conditions | native | snapshot | 1 | 0.00 | 0.00 | 1.96 | 85.40 | 450400.13 |
+| ultra-64-conditions | wasm | snapshot | 1 | 1.00 | 3.64 | 0.00 | 162.00 | 521572.15 |
+| dense-64 | wasm | snapshot | 2 | 0.74 | 2.17 | 0.00 | 56.95 | 83267.96 |
+| dense-64 | native | snapshot | 2 | 0.00 | 0.00 | 1.76 | 26.33 | 75506.09 |
+| eight-hubs | wasm | snapshot | 2 | 1.17 | 1.97 | 0.00 | 24.62 | 16312.69 |
+| eight-hubs | native | snapshot | 2 | 0.00 | 0.00 | 0.96 | 8.21 | 14969.19 |
+| eight-hubs-away | wasm | snapshot | 2 | 1.15 | 2.06 | 0.00 | 24.87 | 16449.02 |
+| eight-hubs-away | native | snapshot | 2 | 0.00 | 0.00 | 1.00 | 7.64 | 14805.28 |
+| five-hubs | wasm | snapshot | 2 | 1.31 | 2.07 | 0.00 | 21.28 | 12333.25 |
+| five-hubs | native | snapshot | 2 | 0.00 | 0.00 | 1.01 | 6.08 | 11431.35 |
+| small-world | wasm | snapshot | 2 | 1.20 | 2.03 | 0.00 | 22.64 | 13321.78 |
+| small-world | native | snapshot | 2 | 0.00 | 0.00 | 0.95 | 6.27 | 12165.08 |
+| small-world-away | wasm | snapshot | 2 | 1.08 | 1.98 | 0.00 | 21.64 | 13297.21 |
+| small-world-away | native | snapshot | 2 | 0.00 | 0.00 | 0.93 | 6.29 | 11949.70 |
+| dense-192 | wasm | snapshot | 2 | 2.39 | 2.11 | 0.00 | 162.34 | 253390.49 |
+| dense-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.06 | 79.29 | 229512.55 |
+| gameplay-30 | wasm | snapshot | 2 | 1.13 | 2.05 | 0.00 | 21.92 | 17029.12 |
+| gameplay-30 | native | snapshot | 2 | 0.00 | 0.00 | 0.98 | 6.34 | 16048.42 |
+| gameplay-100 | wasm | snapshot | 2 | 0.67 | 2.03 | 0.00 | 51.24 | 63836.43 |
+| gameplay-100 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 22.12 | 60639.13 |
+| gameplay-192 | wasm | snapshot | 2 | 2.46 | 2.12 | 0.00 | 155.99 | 248426.97 |
+| gameplay-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 75.19 | 235573.58 |
+| scale-008 | wasm | snapshot | 2 | 1.19 | 2.09 | 0.00 | 16.04 | 10237.79 |
+| scale-008 | native | snapshot | 2 | 0.00 | 0.00 | 0.95 | 3.75 | 9317.89 |
+| scale-016 | wasm | snapshot | 2 | 0.68 | 2.03 | 0.00 | 22.35 | 20483.81 |
+| scale-016 | native | snapshot | 2 | 0.00 | 0.00 | 1.34 | 6.82 | 18833.74 |
+| scale-032 | wasm | snapshot | 2 | 1.26 | 2.35 | 0.00 | 35.02 | 41417.53 |
+| scale-032 | native | snapshot | 2 | 0.00 | 0.00 | 1.03 | 13.11 | 37625.90 |
+| scale-064 | wasm | snapshot | 2 | 0.85 | 2.11 | 0.00 | 57.87 | 83320.18 |
+| scale-064 | native | snapshot | 2 | 0.00 | 0.00 | 1.04 | 26.24 | 75153.91 |
+| scale-096 | wasm | snapshot | 2 | 2.40 | 2.18 | 0.00 | 83.60 | 125471.06 |
+| scale-096 | native | snapshot | 2 | 0.00 | 0.00 | 1.07 | 39.25 | 114193.96 |
+| scale-128 | wasm | snapshot | 2 | 0.81 | 2.04 | 0.00 | 107.11 | 168986.42 |
+| scale-128 | native | snapshot | 2 | 0.00 | 0.00 | 1.07 | 51.94 | 152628.97 |
+| scale-192 | wasm | snapshot | 2 | 2.43 | 2.11 | 0.00 | 160.85 | 252459.69 |
+| scale-192 | native | snapshot | 2 | 0.00 | 0.00 | 1.12 | 79.41 | 229746.31 |
+| ultra-64 | wasm | snapshot | 2 | 2.22 | 3.36 | 0.00 | 137.69 | 429430.03 |
+| ultra-64 | native | snapshot | 2 | 0.00 | 0.00 | 1.31 | 71.56 | 374340.46 |
+| ultra-64-conditions | wasm | snapshot | 2 | 1.01 | 3.51 | 0.00 | 164.84 | 520639.63 |
+| ultra-64-conditions | native | snapshot | 2 | 0.00 | 0.00 | 1.96 | 84.09 | 452917.36 |
+
+Source: 30acf90ef448e39debd231471639a59b1029e17c; input hash: 07cb6d4fd91464b67e147fac285454bf814c4a844d3cf0dc399ec9915cd70a11; raw results and frozen bundle: `.out/engine/benchmark/`.
+
+
+## Historická měření
+
+# Výkon enginu
+
 Historické časy v milisekundách na macOS arm64 / Apple M3 Max. Nižší čas znamená rychlejší příkaz.
 
 **C++ v18 → v20, měření 17. 11. 2026**

@@ -1,19 +1,12 @@
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { describe, expect, it } from "vitest";
-import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readGameDiagnosticRelatedItemsResultFn";
-import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import {
 	config,
-	historyPropsFn,
-	identityRuntimesFn,
+	definitionIndexFn,
 	idsFn,
-	itemFn,
-	jobsFn,
-	runtimeFn,
 	sourceConfig,
-	transitionFn,
 } from "~test/game-incident/fn/readGameDiagnosticHistoryEntryFn.boundaries.test/fixture";
 describe("diagnostic snapshot identity boundaries", () => {
 	it("skips accessors without executing them or losing readable related identities", () => {
@@ -33,7 +26,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		);
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value,
 		});
 		expect(reads).toBe(0);
@@ -61,7 +54,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		}
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value: {
 				itemId: 2,
 				cause,
@@ -76,7 +69,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 	it("treats a throwing Proxy ownKeys trap as unavailable relation evidence", () => {
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value: new Proxy(
 				{
 					itemId: 2,
@@ -118,7 +111,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		);
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value,
 		});
 		expect(propertyReads).toBeLessThan(10_001);
@@ -133,14 +126,16 @@ describe("diagnostic snapshot identity boundaries", () => {
 		const exactId = Number.MAX_SAFE_INTEGER;
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(
-				runtimeFn({
-					items: [
-						itemFn(nearbyId),
-						itemFn(exactId, sourceConfig.items[U.water]),
-					],
-				}),
-			),
+			runtimeItemsById: definitionIndexFn([
+				[
+					nearbyId,
+					sourceConfig.items[U.forge],
+				],
+				[
+					exactId,
+					sourceConfig.items[U.water],
+				],
+			]),
 			value: {
 				[`${"owner".repeat(30)}ItemId`]: exactId,
 			},
@@ -182,7 +177,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		);
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value,
 		});
 		expect(
@@ -199,9 +194,28 @@ describe("diagnostic snapshot identity boundaries", () => {
 		expect(result.truncated).toBe(false);
 	});
 
-	it("resolves the first current identity before previous and preserves definition fallbacks", () => {
-		const runtimes = identityRuntimesFn();
-		const runtimeItemsById = readGameDiagnosticItemIndexFn(runtimes);
+	it("resolves the supplied exact identity and preserves canonical and explicit definition fallbacks", () => {
+		const runtimeItemsById = definitionIndexFn([
+			[
+				3,
+				{
+					...sourceConfig.items[U.forge],
+					title: "stale runtime title",
+				},
+			],
+			[
+				5,
+				sourceConfig.items[U.water],
+			],
+			[
+				4,
+				{
+					...sourceConfig.items[U.tool],
+					uid: 14,
+					title: "Definition fallback",
+				},
+			],
+		]);
 		const referenceFn = (runtimeItemId: number | null, itemUid?: number) =>
 			readGameDiagnosticItemReferenceFn({
 				config,
@@ -220,7 +234,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		});
 		expect(referenceFn(4).definition).toEqual({
 			itemUid: 14,
-			title: "Runtime fallback",
+			title: "Definition fallback",
 		});
 		expect(referenceFn(6, U.tool)).toEqual({
 			runtimeItemId: 6,
@@ -251,7 +265,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		const ids = idsFn(count);
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition: transitionFn(runtimeFn()),
+			runtimeItemsById: definitionIndexFn(),
 			value: ids.map((itemId) => ({
 				itemId,
 			})),
@@ -262,10 +276,11 @@ describe("diagnostic snapshot identity boundaries", () => {
 
 	it("checks authored UID deduplication after exactly 100 resolved runtime references", () => {
 		const ids = idsFn(100);
-		const transition = transitionFn(
-			runtimeFn({
-				items: ids.map((id) => itemFn(id)),
-			}),
+		const runtimeItemsById = definitionIndexFn(
+			ids.map((id) => [
+				id,
+				sourceConfig.items[U.forge],
+			]),
 		);
 		const value = {
 			items: ids.map((itemId) => ({
@@ -275,12 +290,12 @@ describe("diagnostic snapshot identity boundaries", () => {
 		};
 		const deduplicated = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition,
+			runtimeItemsById,
 			value,
 		});
 		const overflow = readGameDiagnosticRelatedItemsResultFn({
 			config,
-			transition,
+			runtimeItemsById,
 			value: {
 				...value,
 				targetItemUid: U.water,
@@ -293,65 +308,5 @@ describe("diagnostic snapshot identity boundaries", () => {
 		expect(deduplicated.truncated).toBe(false);
 		expect(overflow.items).toEqual(deduplicated.items);
 		expect(overflow.truncated).toBe(true);
-	});
-});
-
-describe("diagnostic history delta boundaries", () => {
-	it("compares the whole ID corpus before bounding and retains source delta order", () => {
-		const shared = idsFn(101, 1000);
-		const currentIds = [
-			2000,
-			...shared,
-			1999,
-		];
-		const previousIds = [
-			2002,
-			...shared.slice().reverse(),
-			2001,
-		];
-		const entry = readGameDiagnosticHistoryEntryFn(
-			historyPropsFn(
-				runtimeFn({
-					jobs: jobsFn(currentIds),
-				}),
-				runtimeFn({
-					jobs: jobsFn(previousIds),
-				}),
-			),
-		);
-		expect(entry.jobsAdded.map(({ jobId }) => jobId)).toEqual([
-			2000,
-			1999,
-		]);
-		expect(entry.jobsRemoved.map(({ jobId }) => jobId)).toEqual([
-			2002,
-			2001,
-		]);
-		expect(entry.truncated).toBe(false);
-	});
-
-	it.each([
-		100,
-		101,
-	])("bounds %i real additions and removals after ID comparison", (count) => {
-		const added = idsFn(count, 1000);
-		const removed = idsFn(count, 2000);
-		const entry = readGameDiagnosticHistoryEntryFn(
-			historyPropsFn(
-				runtimeFn({
-					jobs: jobsFn(added),
-				}),
-				runtimeFn({
-					items: [
-						itemFn(2, sourceConfig.items[U.water]),
-					],
-					jobs: jobsFn(removed),
-				}),
-			),
-		);
-		expect(entry.jobsAdded.map(({ jobId }) => jobId)).toEqual(added.slice(0, 100));
-		expect(entry.jobsRemoved.map(({ jobId }) => jobId)).toEqual(removed.slice(0, 100));
-		expect(entry.jobsRemoved[0]?.owner.definition?.itemUid).toBe(U.forge);
-		expect(entry.truncated).toBe(count > 100);
 	});
 });

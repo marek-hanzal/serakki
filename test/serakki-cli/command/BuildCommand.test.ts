@@ -13,7 +13,7 @@ import {
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 
 const execFileAsync = promisify(execFile);
 let harness: ProjectTestHarness;
@@ -94,7 +94,7 @@ describe("game build CLI", () => {
 		const output = await Effect.runPromise(
 			readGameDirectoryFx({
 				input: join(root, "build"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		expect(output.projectRevision).toBe(revision);
 		expect(output.config.meta.title).toBe("Fresh config");

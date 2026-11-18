@@ -1,11 +1,8 @@
-import { Effect } from "effect";
 import {
 	inventoryStateFn,
 	inventoryTestConfigFn,
 	InventoryTestUids as U,
-	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 export const ReturningInventoryTestUids = {
 	hold: 301,
@@ -127,9 +124,3 @@ export const returningInventoryStateFn = () => {
 	);
 	return state;
 };
-
-export const prepareReturningInventoryMaterialFx = (ownerItemId: number, producerItemId: number) =>
-	Effect.gen(function* () {
-		yield* applyReceiveInventoryItemsFx(producerItemId, ownerItemId);
-		return yield* readRuntimeFx();
-	});

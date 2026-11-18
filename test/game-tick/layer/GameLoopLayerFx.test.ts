@@ -1,231 +1,129 @@
-import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
-import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
-import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
-import { Deferred, Effect } from "effect";
-import { TestClock } from "effect/testing";
-import { describe, expect, it } from "@effect/vitest";
+import { Effect } from "effect";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createSessionFixtureFx } from "~test/game-session/fx/createGameSession.test/fixture";
 
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
-import { GameLoopLayerFx } from "~/game-tick/layer/GameLoopLayerFx";
-import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { TickFx } from "~/game-tick/service/TickFx";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import {
-	TickFailureTestUids as T,
-	createTickFailureTestConfig,
-} from "~test/game-tick/support/createTickFailureTestConfig";
-
-describe("GameLoopLayerFx", () => {
-	it("yields a real host turn between automatic wakes even when Tick requests no delay", async () => {
-		let wakes = 0;
+describe("C++ execution automatic cadence", () => {
+	beforeEach(() =>
+		vi.useFakeTimers({
+			toFake: [
+				"setTimeout",
+				"clearTimeout",
+				"Date",
+				"performance",
+			],
+		}),
+	);
+	afterEach(() => vi.useRealTimers());
+	it("yields a real host turn between accelerated automatic wakes", async () => {
+		vi.useRealTimers();
 		await Effect.runPromise(
-			Effect.gen(function* () {
-				const hostTurn = yield* Deferred.make<void>();
-				yield* Effect.gen(function* () {
-					const loop = yield* GameLoopFx;
-					yield* Effect.promise(
-						() => new Promise<void>((resolveFn) => setTimeout(resolveFn, 0)),
-					);
-					expect(wakes).toBeLessThan(4);
-					yield* Deferred.succeed(hostTurn, undefined);
-					yield* loop.stop;
-				}).pipe(
-					Effect.provide(GameLoopLayerFx()),
-					Effect.provideService(TickFx, {
-						rebaseWallClock: Effect.void,
-						subscribePerformanceFn: () => () => undefined,
-						advanceRuntime: Effect.suspend(() => {
-							wakes++;
-							// Bound a broken busy loop so the host timer can expose the failure.
-							return wakes === 4
-								? Deferred.await(hostTurn).pipe(Effect.as(0))
-								: Effect.succeed(0);
-						}),
-					}),
-					Effect.provide(
-						GameRuntimeLayerFx({
-							config: prepareGameConfigFn(createTickFailureTestConfig()),
-						}),
-					),
-				);
-			}),
-		);
-	});
-	it.effect("manual pause discards elapsed wall time before resuming automatic Tick", () =>
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.forge,
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.line,
-			});
-			yield* Effect.gen(function* () {
-				const loop = yield* GameLoopFx;
-				yield* loop.pause;
-				const pausedTime = (yield* readRuntimeFx()).time;
-				yield* TestClock.adjust(5000);
-				expect((yield* readRuntimeFx()).time).toBe(pausedTime);
-				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
-				yield* loop.resume;
-				yield* TestClock.adjust(99);
-				expect((yield* readRuntimeFx()).time).toBe(pausedTime);
-				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
-				yield* TestClock.adjust(1);
-				expect((yield* readRuntimeFx()).time).toBeCloseTo(pausedTime + 0.0375, 4);
-				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(100);
-			}).pipe(Effect.provide(GameLoopLayerFx()), Effect.provide(TickLayerFx()));
-		}).pipe(
-			Effect.provide(
-				GameRuntimeLayerFx({
-					config: prepareGameConfigFn(createTickFailureTestConfig()),
-				}),
-			),
-		),
-	);
-	it.effect("does not report interruption of an in-flight Tick advance as fatal", () => {
-		let fatalFailures = 0;
-		return Effect.gen(function* () {
-			const advanceStarted = yield* Deferred.make<void>();
-			const releaseAdvance = yield* Deferred.make<void>();
-			yield* Effect.gen(function* () {
-				const loop = yield* GameLoopFx;
-				yield* Deferred.await(advanceStarted);
-				yield* loop.stop;
-				yield* Deferred.succeed(releaseAdvance, undefined);
-			}).pipe(
-				Effect.provide(
-					GameLoopLayerFx({
-						onFatalErrorFn: () => {
-							fatalFailures += 1;
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createSessionFixtureFx();
+					yield* fixture.commandFx({
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: true,
 						},
-					}),
-				),
-				Effect.provideService(TickFx, {
-					rebaseWallClock: Effect.void,
-					subscribePerformanceFn: () => () => undefined,
-					advanceRuntime: Deferred.succeed(advanceStarted, undefined).pipe(
-						Effect.andThen(Deferred.await(releaseAdvance)),
-						Effect.as(1),
-					),
-				}),
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(createTickFailureTestConfig()),
-					}),
-				),
-			);
-
-			expect(fatalFailures).toBe(0);
-		});
-	});
-
-	it.effect("schedules individual accelerated steps at five-millisecond wall boundaries", () => {
-		let cheatsEnabled = false;
-		return Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.forge,
-
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			yield* Effect.sync(() => {
-				cheatsEnabled = true;
-			}).pipe(Effect.andThen(markCheatsEnabledFx()));
-			yield* setSpeedUpGameplayFx({
-				enabled: true,
-			});
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.line,
-			});
-			yield* Effect.gen(function* () {
-				yield* TestClock.adjust(9);
-				const before = yield* readRuntimeFx();
-				yield* TestClock.adjust(1);
-				const after = yield* readRuntimeFx();
-				expect(before.jobs[0]?.remainingMs).toBe(100);
-				expect(before.time).toBe(720.0375);
-				expect(after.time).toBe(720.075);
-				expect(after.jobs).toEqual([]);
-				expect(after.items.some((item) => item.item.uid === T.completionOutput)).toBe(true);
-			}).pipe(
-				Effect.provide(GameLoopLayerFx()),
-				Effect.provide(
-					TickLayerFx({
-						speedUpMultiplier: 20,
-					}),
-				),
-			);
-		}).pipe(
-			Effect.provide(
-				GameRuntimeLayerFx({
-					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
-					config: prepareGameConfigFn(createTickFailureTestConfig()),
+					});
+					const before = fixture.execution.readSnapshotFn().sequence;
+					yield* fixture.execution.setPlaybackFx(false);
+					yield* Effect.promise(
+						() => new Promise<void>((resolve) => setTimeout(resolve, 0)),
+					);
+					yield* fixture.execution.setPlaybackFx(true);
+					expect(fixture.execution.readSnapshotFn().sequence - before).toBeLessThan(4);
+					expect(fixture.execution.readSnapshotFn().fatal).toBeNull();
 				}),
 			),
 		);
 	});
-
-	it.effect("commits one producer outcome on the exact fixed-step completion boundary", () =>
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.forge,
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.line,
-			});
-			yield* Effect.yieldNow;
-
-			yield* TestClock.adjust(SimulationStepMs * 2 - 1);
-			const beforeBoundary = yield* readRuntimeFx();
-			const transitionBeforeBoundary = yield* (yield* CommittedTransitionsFx).read;
-			yield* TestClock.adjust(1);
-			const atBoundary = yield* readRuntimeFx();
-			const transitionAtBoundary = yield* (yield* CommittedTransitionsFx).read;
-
-			expect(beforeBoundary.jobs[0]?.remainingMs).toBe(SimulationStepMs);
-			expect(beforeBoundary.items.some((item) => item.item.uid === T.completionOutput)).toBe(
-				false,
-			);
-			expect(atBoundary.jobs).toEqual([]);
-			expect(atBoundary.items.some((item) => item.item.uid === T.completionOutput)).toBe(
-				true,
-			);
-			expect(transitionAtBoundary.sequence).toBe(transitionBeforeBoundary.sequence + 1);
-			expect(transitionAtBoundary.runtime).toBe(atBoundary);
-			expect(transitionAtBoundary.events.map((event) => event.type)).toEqual([
-				GameEventEnumSchema.enum.JobCompleted,
-				GameEventEnumSchema.enum.ItemSpawned,
-			]);
-		}).pipe(
-			Effect.provide(
-				GameSessionLayerFx({
-					config: prepareGameConfigFn(createTickFailureTestConfig()),
+	it("manual pause discards elapsed wall time before resuming automatic Tick", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, checkpointFx, startFx } = yield* createSessionFixtureFx();
+					yield* startFx;
+					const paused = yield* checkpointFx;
+					yield* execution.setPlaybackFx(true);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(5000));
+					expect(yield* checkpointFx).toEqual(paused);
+					yield* execution.setPlaybackFx(false);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(99));
+					expect(yield* checkpointFx).toEqual(paused);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
+					const after = yield* checkpointFx;
+					expect(after.state.jobs[0]?.remainingMs).toBe(100);
+					expect(after.state.time).toBeCloseTo(paused.state.time + 0.0375, 4);
 				}),
 			),
-		),
-	);
+		);
+	});
+	it("cancels a pending automatic wake during close without reporting a fatal failure", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, startFx } = yield* createSessionFixtureFx();
+					yield* startFx;
+					yield* execution.setPlaybackFx(false);
+					const before = execution.readSnapshotFn().sequence;
+					yield* execution.closeFx("discard");
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1000));
+					expect(execution.readSnapshotFn().sequence).toBe(before);
+					expect(execution.readSnapshotFn().fatal).toBeNull();
+				}),
+			),
+		);
+	});
+	it("schedules individual accelerated steps at five-millisecond wall boundaries", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, commandFx, checkpointFx, startFx } =
+						yield* createSessionFixtureFx();
+					yield* commandFx({
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: true,
+						},
+					});
+					yield* startFx;
+					yield* execution.setPlaybackFx(false);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(9));
+					const before = yield* checkpointFx;
+					expect(before.state.jobs[0]?.remainingMs).toBe(100);
+					expect(before.state.time).toBeCloseTo(720.0375, 8);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
+					const after = yield* checkpointFx;
+					expect(after.state.time).toBeCloseTo(720.075, 8);
+					expect(after.state.jobs).toEqual([]);
+					expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(1);
+				}),
+			),
+		);
+	});
+	it("commits one producer outcome on the exact fixed-step completion boundary", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { execution, checkpointFx, startFx } = yield* createSessionFixtureFx();
+					yield* startFx;
+					yield* execution.setPlaybackFx(false);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(199));
+					const before = yield* checkpointFx;
+					expect(before.state.jobs[0]?.remainingMs).toBe(100);
+					expect(before.state.items.filter((item) => item.itemUid === 2)).toHaveLength(0);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
+					const after = yield* checkpointFx;
+					expect(after.sequence).toBe(before.sequence + 1);
+					expect(after.state.jobs).toEqual([]);
+					expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(1);
+					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
+					expect(
+						(yield* checkpointFx).state.items.filter((item) => item.itemUid === 2),
+					).toHaveLength(1);
+				}),
+			),
+		);
+	});
 });

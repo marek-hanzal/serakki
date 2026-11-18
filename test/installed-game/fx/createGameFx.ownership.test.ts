@@ -6,7 +6,6 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -43,16 +42,16 @@ afterEach(async () => {
 
 it("rejects an Inventory cycle in a selected save without discarding the live Game or replacing Current", async () => {
 	const config = createJobTestConfig();
-	const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-	const homeId = Effect.runSync(allocator.issue),
-		cycleId = Effect.runSync(allocator.issue),
-		revision = Effect.runSync(allocator.issue),
-		inventory = Effect.runSync(allocator.issue);
+
+	const homeId = 1,
+		cycleId = 2,
+		revision = 3,
+		inventory = 4;
 	const malformed = encodeSerakkiSaveFn({
 		version: "1.0",
 		checkpoint: {
 			sequence: 0,
-			identityCursor: Effect.runSync(allocator.readCursor),
+			identityCursor: 4,
 			random: [
 				1,
 				2,

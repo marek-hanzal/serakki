@@ -1,18 +1,9 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import {
-	JobTestUids as U,
-	createJobTestConfig,
-	prepareJobLineFx,
-} from "~test/production-job/support/jobTestConfig";
+import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
-
-it("uses the timer attempt's Board origin when its owner did not exist in the ambient snapshot", () => {
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
+it("uses the timer attempt's Board origin when its owner did not exist in the earlier snapshot", async () => {
 	const config = createJobTestConfig();
 	config.spaces = [
 		...config.spaces,
@@ -60,46 +51,38 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			}),
 		},
 	];
-	Effect.runSync(
-		Effect.gen(function* () {
-			const earlier = yield* readRuntimeFx();
-			const owner = yield* prepareJobLineFx();
-			const runtime = yield* readRuntimeFx();
-			expect(earlier.items).toEqual([]);
-			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
-			const attempted = yield* modifyRuntimeFx(() =>
-				attemptOutcomePlanFx({
-					definitions: owner.item,
-					subject: owner,
-					outcome: owner.item.interval!.find(({ uid }) => uid === 603)!,
-					origin: owner.location,
-					runtime,
-				}).pipe(
-					Effect.provideService(RuntimeFx, {
-						read: Effect.succeed(earlier),
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createDropFixtureFx(config),
+					earlier = fixture.readCheckpointFn();
+				expect(earlier.state.items).toEqual([]);
+				const owner = fixture.spawnFn(U.forge, 0);
+				for (let i = 0; i < 6; i++)
+					fixture.spawnFn(U.water, 1 + (i % 3), Math.floor(i / 3));
+				fixture.spawnFn(U.tool, 4, 1);
+				fixture.spawnFn(U.tool, 0, 1);
+				expect(
+					fixture.readCheckpointFn().state.items.some(({ id }) => id === owner.id),
+				).toBe(true);
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
 					}),
-					Effect.map(
-						(result) =>
-							[
-								result,
-								result.runtime,
-								result.facts,
-							] as const,
-					),
-				),
-			);
-			expect(attempted.runtime.items).toEqual([]);
-			expect(attempted.runtime.spaces).toEqual([
-				{
-					id: owner.location.space,
-					ownerId: 0,
-					creatingDef: U.home,
-					activeDef: 601,
-				},
-			]);
-		}).pipe(
-			useGameFx({
-				config,
+				);
+				const after = fixture.readCheckpointFn();
+				expect(after.state.items).toEqual([]);
+				expect(after.state.spaces).toEqual([
+					{
+						id: owner.location.space,
+						ownerId: 0,
+						creatingDef: U.home,
+						activeDef: 601,
+					},
+				]);
 			}),
 		),
 	);

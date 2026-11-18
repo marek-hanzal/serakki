@@ -1,287 +1,302 @@
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
-import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
-import {
-	studioTestConfig,
-	StudioTestUids as U,
-} from "~test/project-authoring/support/studioTestPayload";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import {
+	createSessionConfigFn,
+	createSessionOpenFn,
+	createSessionFixtureFx,
+} from "~test/game-session/fx/createGameSession.test/fixture";
 
-it("selects each live face in priority order from committed facts without changing Item state", () => {
-	const sickCondition = 1101;
-	const sickRules = 1102;
-	const nightCondition = 1111;
-	const nightRules = 1112;
-	const healthCounter = 1201;
-	const baseMaterial = 1301;
-	const sickMaterial = 1302;
-	const nightMaterial = 1303;
-	const item = ItemSchema.parse({
-		...studioTestConfig.items[U.water],
-		ui: "detail",
-		trigger: "open",
-
-		production: undefined,
-		artwork: {
-			materialUid: baseMaterial,
-			scale: 0.8,
-			alternatives: [
-				{
-					conditionUid: sickCondition,
-					materialUid: sickMaterial,
-				},
-				{
-					conditionUid: nightCondition,
-					materialUid: nightMaterial,
-				},
-			],
-		},
-		counters: [
-			{
-				uid: healthCounter,
-				initial: 10,
-				min: 0,
-				max: 10,
-			},
-		],
-		conditions: [
-			{
-				uid: sickCondition,
-				title: "Sick",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: sickRules,
-					title: "Sick",
-					children: [
+it("selects each live face in priority order from committed facts without changing Item state", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createSessionConfigFn();
+				const item = config.items[1];
+				if (item?.production === undefined) throw new Error("Missing producer.");
+				item.ui = "detail";
+				item.trigger = "open";
+				item.artwork = {
+					scale: 0.8,
+					materialUid: 1301,
+					alternatives: [
 						{
-							type: "counter",
-							counterUid: healthCounter,
-							max: 2,
+							conditionUid: 1101,
+							materialUid: 1302,
+						},
+						{
+							conditionUid: 1111,
+							materialUid: 1303,
 						},
 					],
-					not: false,
-				},
-			},
-			{
-				uid: nightCondition,
-				title: "Night",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: nightRules,
-					title: "Night",
-					children: [
-						{
-							type: "time",
-							min: 1100,
-							max: 300,
-						},
-					],
-					not: false,
-				},
-			},
-		],
-	});
-	const config = prepareGameConfigFn({
-		...studioTestConfig,
-		counters: [
-			{
-				uid: healthCounter,
-				title: "Health",
-			},
-		],
-		items: {
-			[item.uid]: item,
-		},
-		materials: [
-			{
-				uid: baseMaterial,
-				artworkUid: 1401,
-				title: "base",
-			},
-			{
-				uid: sickMaterial,
-				artworkUid: 1402,
-				title: "sick",
-			},
-			{
-				uid: nightMaterial,
-				artworkUid: 1403,
-				title: "night",
-			},
-		].map(({ uid, artworkUid, title }) => createTestMaterial(uid, artworkUid, title)),
-		groups: [],
-	});
-	const space = 1;
-	const runtime = RuntimeSchema.parse({
-		time: 1200,
-		cheats: {
-			everEnabled: false,
-			speedUpGameplay: false,
-		},
-		currentSpace: space,
-		spaces: [
-			{
-				id: space,
-				ownerId: 0,
-				creatingDef: U.initial,
-				activeDef: U.initial,
-			},
-		],
-		items: [
-			{
-				id: 2,
-				revision: 3,
-				health: 1,
-				x: 0,
-			},
-			{
-				id: 4,
-				revision: 5,
-				health: 10,
-				x: 1,
-			},
-		].map(({ id, revision, health, x }) =>
-			RuntimeItemSchema.parse({
-				id,
-				revision,
-				item,
-				location: {
-					space,
-					position: {
-						x,
-						y: 0,
-					},
-				},
-				counters: {
-					[healthCounter]: {
+				};
+				item.counters = [
+					{
+						uid: 1201,
+						initial: 10,
 						min: 0,
 						max: 10,
-						value: health,
 					},
-				},
-			}),
-		),
-		jobs: [],
-	});
-	const before = structuredClone(runtime);
-	const actors = Effect.runSync(
-		readGameBoardActorsFx({
-			runtime,
-		}).pipe(
-			Effect.provideService(GameConfigFx, config),
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
-			}),
-		),
-	);
-	expect(
-		actors.map(({ id, materialUid }) => [
-			id,
-			materialUid,
-		]),
-	).toEqual([
-		[
-			runtime.items[0]!.id,
-			sickMaterial,
-		],
-		[
-			runtime.items[1]!.id,
-			nightMaterial,
-		],
-	]);
-	const subject = runtime.items[0];
-	if (subject === undefined) throw new Error("Missing live fixture.");
-	const counterChanged = {
-		...runtime,
-		items: runtime.items.map((live) =>
-			live.id === subject.id
-				? {
-						...live,
-						revision: 6,
-						counters: {
-							[healthCounter]: {
-								min: 0,
-								max: 10,
-								value: 2,
-							},
+				];
+				item.conditions = ConditionSchema.array().parse([
+					{
+						uid: 1101,
+						title: "Sick",
+						root: {
+							type: "group",
+							uid: 1102,
+							title: "Sick",
+							operator: "and",
+							not: false,
+							children: [
+								{
+									type: "counter",
+									counterUid: 1201,
+									max: 2,
+								},
+							],
 						},
-					}
-				: live,
-		),
-	};
-	expect(
-		Effect.runSync(
-			readGameBoardActorsFx({
-				runtime: counterChanged,
-			}).pipe(
-				Effect.provideService(GameConfigFx, config),
-				Effect.provideService(RuntimeFx, {
-					read: Effect.succeed(counterChanged),
-				}),
-			),
-		),
-	).toEqual(actors);
-	const detail = Effect.runSync(
-		readGameDetailViewFx({
-			runtime,
-			watchId: 1,
-			subject: {
-				kind: "instance",
-				itemId: subject.id,
-			},
-		}).pipe(Effect.provideService(GameConfigFx, config)),
-	);
-	expect(detail.materialUid).toEqual(actors[0]?.materialUid);
-	// Ambient facts deliberately disagree: appearance must use its explicit committed snapshot.
-	const daylight = {
-		...runtime,
-		time: 720,
-		items: runtime.items.map((live) => ({
-			...live,
-			counters: {
-				[healthCounter]: {
-					min: 0,
-					max: 10,
-					value: 10,
-				},
-			},
-		})),
-	};
-	const changed = Effect.runSync(
-		readGameBoardActorsFx({
-			runtime: daylight,
-		}).pipe(
-			Effect.provideService(GameConfigFx, config),
-			Effect.provideService(RuntimeFx, {
-				read: Effect.succeed(runtime),
+					},
+					{
+						uid: 1111,
+						title: "Night",
+						root: {
+							type: "group",
+							uid: 1112,
+							title: "Night",
+							operator: "and",
+							not: false,
+							children: [
+								{
+									type: "time",
+									min: 1100,
+									max: 300,
+								},
+							],
+						},
+					},
+				]);
+				const line = item.production.lines[0];
+				if (line === undefined) throw new Error("Missing line.");
+				line.runtimeMs = 0;
+				line.input = [];
+				line.outcome = {
+					type: "sequence",
+					outcome: [
+						{
+							type: "counter",
+							counterUid: 1201,
+							delta: 1,
+						},
+					],
+				};
+				config.items = {
+					1: item,
+				};
+				config.counters = [
+					{
+						uid: 1201,
+						title: "Health",
+					},
+				];
+				config.materials = [
+					createTestMaterial(1301, 1401, "base"),
+					createTestMaterial(1302, 1402, "sick"),
+					createTestMaterial(1303, 1403, "night"),
+				];
+				const checkpoint = CheckpointSchema.parse({
+					sequence: 0,
+					identityCursor: 5,
+					random: [
+						1,
+						2,
+						3,
+						4,
+					],
+					state: {
+						time: 1200,
+						currentSpace: 1,
+						cheats: {
+							everEnabled: true,
+							speedUpGameplay: false,
+						},
+						spaces: [
+							{
+								id: 1,
+								ownerId: 0,
+								creatingDef: 10,
+								activeDef: 10,
+							},
+						],
+						items: [
+							{
+								id: 2,
+								revision: 3,
+								health: 1,
+								x: 0,
+							},
+							{
+								id: 4,
+								revision: 5,
+								health: 10,
+								x: 1,
+							},
+						].map(({ id, revision, health, x }) => ({
+							id,
+							revision,
+							itemUid: 1,
+							location: {
+								space: 1,
+								position: {
+									x,
+									y: 0,
+								},
+							},
+							counters: {
+								1201: {
+									value: health,
+									min: 0,
+									max: 10,
+								},
+							},
+						})),
+						jobs: [],
+					},
+				});
+				const fixture = yield* createSessionFixtureFx({
+					open: {
+						...createSessionOpenFn(config),
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					},
+				});
+				const boardFx = Effect.gen(function* () {
+					const result = yield* fixture.commandFx({
+						op: "board.read",
+						payload: {},
+					});
+					if (result.op !== "board.read" || result.value.value.kind !== "ready")
+						throw new Error("Missing native Board.");
+					return result.value.value.board;
+				});
+				const beforeRead = yield* fixture.checkpointFx;
+				expect(beforeRead.state.entrySeen).toBe(false);
+				const actors = (yield* boardFx).actors;
+				expect(
+					actors.map(({ id, materialUid }) => [
+						id,
+						materialUid,
+					]),
+				).toEqual([
+					[
+						2,
+						1302,
+					],
+					[
+						4,
+						1303,
+					],
+				]);
+				expect(yield* fixture.checkpointFx).toEqual(beforeRead);
+				yield* fixture.commandFx({
+					op: "production.start",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: 2,
+						productionUid: 30,
+					},
+				});
+				yield* fixture.commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect((yield* boardFx).actors).toEqual(actors);
+				fixture.execution.setSelectionFn({
+					viewRevision: 1,
+					boardObservationRevision: 1,
+					detail: {
+						watchId: 1,
+						target: {
+							kind: "instance",
+							itemId: 2,
+						},
+					},
+				});
+				const detail = (yield* fixture.execution.readProjectionFx(null))?.view.detail;
+				expect(detail?.materialUid).toBe(actors[0]?.materialUid);
+				yield* fixture.commandFx({
+					op: "production.start",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: 2,
+						productionUid: 30,
+					},
+				});
+				yield* fixture.commandFx({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				yield* fixture.commandFx({
+					op: "cheat.setWorldTime",
+					payload: {
+						time: 720,
+					},
+				});
+				expect(
+					(yield* boardFx).actors.map(({ id, materialUid }) => [
+						id,
+						materialUid,
+					]),
+				).toEqual([
+					[
+						2,
+						1301,
+					],
+					[
+						4,
+						1301,
+					],
+				]);
+				yield* fixture.commandFx({
+					op: "cheat.setWorldTime",
+					payload: {
+						time: 1200,
+					},
+				});
+				const current = yield* fixture.checkpointFx;
+				const subject = current.state.items.find((item) => item.id === 2);
+				if (subject === undefined) throw new Error("Missing live subject.");
+				yield* fixture.commandFx({
+					op: "cheat.removeItem",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						item: {
+							itemId: subject.id,
+							revision: subject.revision,
+						},
+					},
+				});
+				const terminal = (yield* fixture.execution.readProjectionFx(null))?.view.detail;
+				expect(terminal?.target).toMatchObject({
+					kind: "removed",
+					itemId: subject.id,
+				});
+				expect(terminal?.materialUid).toBe(1301);
 			}),
 		),
 	);
-	expect(changed.map(({ materialUid }) => materialUid)).toEqual([
-		baseMaterial,
-		baseMaterial,
-	]);
-	expect(changed.map(({ id }) => id)).toEqual(actors.map(({ id }) => id));
-	const removed = Effect.runSync(
-		readGameDetailViewFx({
-			runtime,
-			watchId: 2,
-			subject: {
-				kind: "removed",
-				snapshot: subject,
-				removedAtSequence: 3,
-			},
-		}).pipe(Effect.provideService(GameConfigFx, config)),
-	);
-	expect(removed.materialUid).toBe(baseMaterial);
-	expect(runtime).toEqual(before);
 });

@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -86,7 +86,7 @@ it("retains the construction host for later Project reads and writes under anoth
 					Effect.provideService(Path.Path, hostB.path),
 					Effect.ensuring(repository.closeFx),
 				);
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 	} finally {
 		await harness.close();

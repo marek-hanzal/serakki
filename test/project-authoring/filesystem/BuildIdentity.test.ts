@@ -1,6 +1,6 @@
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, SubscriptionRef } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -25,7 +25,7 @@ afterEach(async () => harness.close());
 
 const setupFn = async () => {
 	const fileSystem = Effect.runSync(
-		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		FileSystem.FileSystem.pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const sourceReadFn = vi.fn();
 	const repository = await harness.openRepository({
@@ -62,7 +62,7 @@ const setupFn = async () => {
 				];
 				return descriptor;
 			}),
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 	const catalog = Effect.runSync(

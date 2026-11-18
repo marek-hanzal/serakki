@@ -19,6 +19,7 @@ import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStat
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import type { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import { createServerFx } from "~/authoring-mcp/fx/createServerFx";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
 
@@ -197,6 +198,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	readLocalStatusFn,
 	runPromiseFn,
 }: createMcpHttpHandlerFx.Props) {
+	const image = yield* EngineImage;
 	let mcpHandler: McpHttpHandler | undefined;
 	let closeSqlFx: Effect.Effect<void> = Effect.void;
 	let closeSqlSyncFn: (() => void) | undefined;
@@ -321,7 +323,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			},
 			repository: studio.repository,
 			runPromiseFn,
-		});
+		}).pipe(Effect.provideService(EngineImage, image));
 		const handler = createMcpHandler(factory.create, {
 			maxRequestBodySize: McpInputLimits.requestBodyBytes,
 		});

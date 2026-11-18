@@ -1,4 +1,3 @@
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -8,11 +7,10 @@ import { createBoardActorHydratorFx } from "~/tile-presentation/fx/createBoardAc
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("keeps live Board metadata and media exact while reusing only the current actor bindings", () => {
-	const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-	const firstId = Effect.runSync(allocator.issue),
-		neighborId = Effect.runSync(allocator.issue),
-		homeId = Effect.runSync(allocator.issue),
-		remoteId = Effect.runSync(allocator.issue);
+	const firstId = 1,
+		neighborId = 2,
+		homeId = 3,
+		remoteId = 4;
 	const wet = createTestMaterial(501, 601);
 	const dry = createTestMaterial(502, 602);
 	const water = ItemSchema.parse({

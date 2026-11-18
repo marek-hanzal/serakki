@@ -1,122 +1,100 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { CraftTestUids as U } from "./completeJobTransitionFx.craft.test/config";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
-	runCraft,
-	spawnCraftFx,
-} from "~test/production-job/fx/completeJobTransitionFx.craft.test/fixture";
+	CraftTestUids as U,
+	craftCompletionConfig,
+} from "./completeJobTransitionFx.craft.test/config";
 
-describe("craft job completion transition", () => {
-	it("preserves the Board tool while later authored output uses the removed owner's cell", () => {
-		const runtime = runCraft(
-			Effect.gen(function* () {
-				const owner = yield* spawnCraftFx({
-					itemUid: U.toolCraft,
-				});
-				yield* spawnItemFx({
-					itemUid: U.tool,
-					spaceUid: U.home,
-					position: {
+it.each([
+	{
+		title: "preserves the Board tool while later authored output uses the removed owner's cell",
+		itemUid: U.toolCraft,
+		line: U.toolLine,
+		tool: true,
+	},
+	{
+		title: "places ordered craft output from the departed owner's origin",
+		itemUid: U.ordered,
+		line: U.orderedLine,
+		tool: false,
+	},
+])("$title", async ({ itemUid, line, tool }) => {
+	const authored = structuredClone(craftCompletionConfig);
+	const home = authored.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Craft fixture lost its home.");
+	home.board = [
+		{
+			itemUid,
+			x: 0,
+			y: 0,
+		},
+		...(tool
+			? [
+					{
+						itemUid: U.tool,
 						x: 1,
 						y: 0,
 					},
-				});
-				yield* startLineFx({
-					ownerItemId: owner.id,
-					productionUid: U.toolLine,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				return yield* readRuntimeFx();
-			}),
-		);
-
-		expect(runtime.jobs).toEqual([]);
-		expect(runtime.items.some((item) => item.item.uid === U.toolCraft)).toBe(false);
-		expect(runtime.items).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					item: expect.objectContaining({
-						uid: U.product,
-					}),
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaces: runtime.spaces,
-							spaceUid: U.home,
-						}),
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-				expect.objectContaining({
-					item: expect.objectContaining({
-						uid: U.tool,
-					}),
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaces: runtime.spaces,
-							spaceUid: U.home,
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				}),
-			]),
-		);
-	});
-
-	it("places ordered craft output from the departed owner's origin", () => {
-		const runtime = runCraft(
+				]
+			: []),
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const owner = yield* spawnCraftFx({
-					itemUid: U.ordered,
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
 				});
-				yield* startLineFx({
-					ownerItemId: owner.id,
-					productionUid: U.orderedLine,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				return yield* readRuntimeFx();
-			}),
-		);
-
-		expect(runtime.items.some((item) => item.item.uid === U.ordered)).toBe(false);
-		expect(runtime.items).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					item: expect.objectContaining({
-						uid: U.bonus,
-					}),
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaces: runtime.spaces,
-							spaceUid: U.home,
-						}),
-						position: {
-							x: 0,
-							y: 0,
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find((item) => item.itemUid === itemUid);
+				if (owner === undefined) throw new Error("Craft fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: line,
 						},
-					},
-				}),
-				expect.objectContaining({
-					item: expect.objectContaining({
-						uid: U.result,
-					}),
-				}),
-			]),
-		);
-	});
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const completed = engine.readCheckpointFn();
+				expect(completed.state.jobs).toEqual([]);
+				expect(completed.state.items.some(({ id }) => id === owner.id)).toBe(false);
+				if (tool) {
+					expect(
+						completed.state.items.find(({ itemUid }) => itemUid === U.product)
+							?.location,
+					).toEqual(owner.location);
+					expect(completed.state.items.find(({ itemUid }) => itemUid === U.tool)).toEqual(
+						initial.state.items.find(({ itemUid }) => itemUid === U.tool),
+					);
+				} else {
+					expect(
+						completed.state.items.find(({ itemUid }) => itemUid === U.bonus)?.location,
+					).toEqual(owner.location);
+					expect(completed.state.items.some(({ itemUid }) => itemUid === U.result)).toBe(
+						true,
+					);
+				}
+			}),
+		),
+	);
 });

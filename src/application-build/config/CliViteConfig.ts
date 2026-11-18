@@ -1,11 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { nodeImageAssetsPlugin } from "../plugin/nodeImageAssetsPlugin.ts";
+import { nodeEngineAssetsPlugin } from "../plugin/nodeEngineAssetsPlugin.ts";
 import { StandaloneNodeViteConfig } from "./StandaloneNodeViteConfig.ts";
 
 export default defineConfig({
 	...StandaloneNodeViteConfig,
 	plugins: [
+		nodeEngineAssetsPlugin(),
 		nodeImageAssetsPlugin(),
 	],
 	resolve: {

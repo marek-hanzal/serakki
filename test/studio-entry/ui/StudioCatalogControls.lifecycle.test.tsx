@@ -43,9 +43,13 @@ it("retires an uncommitted debounce through completed Refresh and accepts fresh 
 			fixture.refreshFn();
 		});
 		await act(async () => vi.advanceTimersByTimeAsync(0));
-		expect(fixture.refreshProjectFn).toHaveBeenCalledOnce();
-		expect(fixture.isPendingFn()).toBe(false);
-		expect(fixture.admission.isNavigationBlockedFn()).toBe(false);
+		// Refresh also joins the real Board replacement; the debounce clock cannot settle that I/O.
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(fixture.refreshProjectFn).toHaveBeenCalledOnce();
+			expect(fixture.isPendingFn()).toBe(false);
+			expect(fixture.admission.isNavigationBlockedFn()).toBe(false);
+		});
 		await act(async () => {
 			oldChangeFn("");
 			await vi.advanceTimersByTimeAsync(1000);

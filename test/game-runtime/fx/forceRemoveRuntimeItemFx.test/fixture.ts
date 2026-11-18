@@ -1,6 +1,6 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 
 export const boardFn = (x: number) => ({
@@ -34,16 +34,16 @@ export const fixtureFn = () => {
 			},
 		},
 	});
-	const itemFn = (id: number, x: number): RuntimeItemSchema.Type => ({
+	const itemFn = (id: number, x: number): StateItemSchema.Type => ({
 		id,
-		item: config.items[JobTestUids.forge],
+		itemUid: JobTestUids.forge,
 		location: boardFn(x),
 		revision: id + 1000,
 	});
 	const owner = itemFn(201, 0);
 	const survivor = itemFn(202, 1);
 	const peer = itemFn(203, 2);
-	const runtime: RuntimeSchema.Type = {
+	const state: StateSchema.Type = {
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,
@@ -75,7 +75,7 @@ export const fixtureFn = () => {
 	};
 	return {
 		config,
-		runtime,
+		state,
 		owner,
 		survivor,
 		peer,

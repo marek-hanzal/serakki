@@ -14,7 +14,7 @@ import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 
 let root = "";
 beforeEach(async () => {
@@ -94,7 +94,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const input = join(root, "source");
 	await Effect.runPromise(
 		writeTestGameDirectoryFx(input, testGameDirectoryConfig, packageId).pipe(
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 	const games = await Effect.runPromise(
@@ -103,7 +103,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 			bundledRoot: join(root, "bundled"),
 			userRoot: join(root, "catalog"),
 			apiBaseUrl: "http://localhost/api",
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	const app = createDataApiTestFn({
 		games: games,
@@ -161,7 +161,7 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 	const input = join(root, "source");
 	await Effect.runPromise(
 		writeTestGameDirectoryFx(input, testGameDirectoryConfig, "game").pipe(
-			Effect.provide(NodeServices.layer),
+			Effect.provide(TestNodeServicesLayer),
 		),
 	);
 	const games = await Effect.runPromise(
@@ -170,7 +170,7 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 			bundledRoot: join(root, "bundled"),
 			userRoot: join(root, "catalog"),
 			apiBaseUrl: "http://localhost/api",
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	await Effect.runPromise(games.importFx(input));
 	let active = true;

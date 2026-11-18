@@ -1,16 +1,11 @@
-import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import * as Outcome from "~/outcome/fx/attemptOutcomePlanFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnFx } from "./advanceItemSchedulesFx.test/fixture";
-import { createClockConfig } from "./clockSchedule.test/fixture";
+import { ClockTestUids as U, createClockConfig } from "./clockSchedule.test/fixture";
 
-it("keeps a general pulse's snapshot intact across ordered Self Counter writes", () => {
+it("keeps a general pulse's snapshot intact across ordered Self Counter writes", async () => {
 	const base = createClockConfig(
 		{
 			production: undefined,
@@ -97,82 +92,73 @@ it("keeps a general pulse's snapshot intact across ordered Self Counter writes",
 			},
 		},
 	});
-	let pinned: RuntimeSchema.Type | undefined;
-	const attemptFx = Outcome.attemptOutcomePlanFx;
-	const spy = vi.spyOn(Outcome, "attemptOutcomePlanFx").mockImplementation((props) => {
-		if (props.outcome === props.subject.item.interval?.[1]) {
-			pinned = props.runtime;
-			Object.freeze(pinned.items);
-		}
-		return attemptFx(props);
-	});
-	try {
-		Effect.runSync(
+	const home = config.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("Ordered pulse fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				yield* spawnFx(U.clock, 0);
-				const initial = yield* readRuntimeFx();
-				Object.freeze(initial.items);
-				const result = yield* advanceItemSchedulesFx({
-					stepStart: initial,
-					runtime: initial,
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
 				});
-				expect(result.runtime.time).toBe(900);
-				expect(result.runtime.items[0].counters?.[U.hits].value).toBe(2);
-				expect(initial.items[0].counters?.[U.hits].value).toBe(0);
-				expect(pinned?.items[0].counters?.[U.hits].value).toBe(1);
-				expect(result.facts).toMatchObject([
-					{
-						effects: [
-							{
-								facts: [
-									{
-										previous: {
-											value: 0,
-										},
-										state: {
-											value: 1,
-										},
-									},
-								],
-							},
-						],
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items[0];
+				if (owner === undefined) throw new Error("Ordered pulse fixture lost its owner.");
+				const reply = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
 					},
-					{
-						effects: [
-							{
-								facts: [
-									{
-										previous: {
-											value: 1,
-										},
-										state: {
-											value: 3,
-										},
-									},
-								],
-							},
-							{
-								facts: [
-									{
-										previous: {
-											value: 3,
-										},
-										state: {
-											value: 2,
-										},
-									},
-								],
-							},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const final = engine.readCheckpointFn();
+				expect(final.state.time).toBe(900);
+				expect(final.state.items[0]?.counters?.[U.hits]?.value).toBe(2);
+				expect(initial.state.items[0]?.counters?.[U.hits]?.value).toBe(0);
+				expect(reply.events).toEqual(
+					[
+						[
+							0,
+							1,
 						],
-					},
-				]);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	} finally {
-		spy.mockRestore();
-	}
+						[
+							1,
+							3,
+						],
+						[
+							3,
+							2,
+						],
+					].map(([previous, value]) => ({
+						type: "counter:changed",
+						itemId: owner.id,
+						itemUid: U.clock,
+						counterUid: U.hits,
+						previous: {
+							min: 0,
+							max: 3,
+							value: previous,
+						},
+						state: {
+							min: 0,
+							max: 3,
+							value,
+						},
+					})),
+				);
+			}),
+		),
+	);
 });

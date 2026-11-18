@@ -1,14 +1,9 @@
-import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
 export const AtmosphereTestUids = {
@@ -22,7 +17,7 @@ export const AtmosphereTestUids = {
 } as const;
 const A = AtmosphereTestUids;
 export const spaceIdFn = (
-	runtime: Pick<RuntimeSchema.Type, "spaces">,
+	runtime: Pick<StateSchema.Type, "spaces">,
 	spaceUid: IdSchema.Type = A.room,
 ) => {
 	const space = readSpaceInstanceIdFn({
@@ -180,43 +175,3 @@ export const configFn = () => {
 		},
 	});
 };
-
-/** Actual Outcome orchestration with distinct condition and placement origins. */
-export const settleFx = (
-	outcomes: readonly OutcomeSchema.Type[],
-	space?: RuntimeIdSchema.Type,
-	placementSpace?: RuntimeIdSchema.Type,
-	ownerItemId?: RuntimeIdSchema.Type,
-) =>
-	modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const origin = {
-				space: space ?? spaceIdFn(runtime),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			};
-			const resolved = yield* resolveOutcomeTableFx({
-				definitions: {
-					uid: A.proof,
-					conditions: [],
-				},
-				origin,
-				placementOrigin: {
-					...origin,
-					space: placementSpace ?? origin.space,
-				},
-				ownerItemId,
-				outcome: tableFn(outcomes),
-			});
-			const applied = yield* applyOutcomeTableFx({
-				runtime,
-				outcome: resolved,
-			});
-			return [
-				applied,
-				applied.type === "block" ? runtime : applied.runtime,
-			] as const;
-		}),
-	);

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
@@ -114,7 +115,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 						dataUrl: `data:image/png;base64,${png.toString("base64")}`,
 					})),
 				}),
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);

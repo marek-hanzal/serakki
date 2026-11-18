@@ -3,11 +3,9 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { InventoryTestUids as U } from "~test/space/support/inventoryTestConfig";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { fixtureFn, ItemOutcomeSpaceUids as S } from "./itemOutcomeSpace.test/fixture";
 
 it.each([
@@ -21,7 +19,7 @@ it.each([
 	},
 ])(
 	"uses an occupied authored origin in Space $title while rules retain the physical source",
-	({ spaceUid }) => {
+	async ({ spaceUid }) => {
 		const { config, checkpoint } = fixtureFn();
 		const state = checkpoint.state;
 		const owner = state.items[0]!;
@@ -115,19 +113,37 @@ it.each([
 				spaceUid: U.room9,
 			},
 		});
-		const runtime = Effect.runSync(
-			Effect.gen(function* () {
-				yield* startActionLineFx({
-					ownerItemId: owner.id,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config,
-					checkpoint,
+		const runtime = await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const engine = yield* createEngineFixtureFx({
+						config: prepareGameConfigFn(config),
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					});
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: owner.id,
+								productionUid: S.produce,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					return engine.readCheckpointFn().state;
 				}),
 			),
 		);
@@ -147,7 +163,7 @@ it.each([
 		});
 		expect(
 			runtime.items
-				.filter(({ item }) => item.uid === U.token)
+				.filter(({ itemUid }) => itemUid === U.token)
 				.map(({ location }) => location),
 		).toEqual([
 			{
@@ -168,7 +184,7 @@ it.each([
 	},
 );
 
-it("uses ordinary placement when an earlier Space outcome shrinks the target past the authored origin", () => {
+it("uses ordinary placement when an earlier Space outcome shrinks the target past the authored origin", async () => {
 	const { config, checkpoint } = fixtureFn();
 	const owner = checkpoint.state.items[0]!;
 	const room = config.spaces[0]!;
@@ -215,19 +231,37 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		spaceUid: 28,
 		targetSpaceUid: U.room,
 	});
-	const runtime = Effect.runSync(
-		Effect.gen(function* () {
-			yield* startActionLineFx({
-				ownerItemId: owner.id,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			return yield* readRuntimeFx();
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint,
+	const runtime = await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+					initial: {
+						kind: "restore",
+						checkpoint,
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: S.produce,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				return engine.readCheckpointFn().state;
 			}),
 		),
 	);
@@ -242,7 +276,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 		creatingDef: U.room,
 		activeDef: 28,
 	});
-	expect(runtime.items.filter(({ item }) => item.uid === U.token)).toMatchObject([
+	expect(runtime.items.filter(({ itemUid }) => itemUid === U.token)).toMatchObject([
 		{
 			location: {
 				space: instance,

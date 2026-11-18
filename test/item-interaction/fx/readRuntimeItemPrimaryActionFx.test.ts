@@ -1,15 +1,9 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startFx } from "~/game-start/fx/startFx";
-
+import { createDropFixtureFx, semanticReferenceFn } from "../support/dropItemFixture";
 const U = {
 	producer: 11,
 	resource: 12,
@@ -135,70 +129,75 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-describe("readRuntimeItemPrimaryActionFx", () => {
-	it("admits the sole Action recipe and leaves a non-producing Item unchanged", () => {
-		const item = config.items[U.producer];
-		if (item === undefined) throw new Error("Expected Common fixture.");
+describe("C++ Item primary Action", () => {
+	it("admits the sole Action recipe and leaves a non-producing Item unchanged", async () => {
+		const item = config.items[U.producer]!;
 		for (const active of [
 			false,
 			true,
 		]) {
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const started = yield* startFx();
-					const owner = started.items.find(({ item }) => item.uid === U.producer);
-					if (owner === undefined) throw new Error("Missing Common owner.");
-					const action = yield* readRuntimeItemPrimaryActionFx({
-						item: owner,
-						runtime: started,
-					});
-					const admission = yield* Effect.result(
-						startActionLineFx({
-							ownerItemId: owner.id,
-						}),
-					);
-					return {
-						action,
-						admission,
-						before: started,
-						after: yield* readRuntimeFx(),
-					};
-				}).pipe(
-					useGameFx({
-						config: GameConfigSchema.parse({
-							...config,
-							items: {
-								...config.items,
-								[U.producer]: {
-									...item,
-									trigger: active ? "action" : "open",
-									ui: active ? "action" : "detail",
-									production: active ? item.production : undefined,
+			const authored = GameConfigSchema.parse({
+				...config,
+				items: {
+					...config.items,
+					[U.producer]: {
+						...item,
+						trigger: active ? "action" : "open",
+						ui: active ? "action" : "detail",
+						production: active ? item.production : undefined,
+					},
+				},
+			});
+			await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const fixture = yield* createDropFixtureFx(authored),
+							before = fixture.readCheckpointFn(),
+							owner = before.state.items.find(
+								({ itemUid }) => itemUid === U.producer,
+							)!;
+						fixture.controlFn("view.set", {
+							viewRevision: 1,
+							boardObservationRevision: null,
+							detail: {
+								watchId: 1,
+								target: {
+									kind: "instance",
+									itemId: owner.id,
 								},
 							},
-						}),
+						});
+						const projection = fixture.viewFn().detail?.actionLine;
+						expect(
+							fixture.resultFn(
+								fixture.commandFn({
+									op: "ui.item.activate",
+									payload: {
+										origin: {
+											kind: "tool",
+										},
+										item: semanticReferenceFn(owner),
+									},
+								}),
+							),
+						).toBe(active ? "accepted" : "open-detail");
+						if (active) {
+							expect(projection).toMatchObject({
+								productionUid: U.line,
+								playReady: true,
+							});
+							expect(fixture.readCheckpointFn().state.jobs).toMatchObject([
+								{
+									productionUid: U.line,
+								},
+							]);
+						} else {
+							expect(projection).toBeNull();
+							expect(fixture.readCheckpointFn()).toEqual(before);
+						}
 					}),
 				),
 			);
-			if (active) {
-				expect(result.action).toEqual({
-					kind: "start-action-line",
-					canStart: true,
-				});
-				expect(Result.isSuccess(result.admission)).toBe(true);
-				expect(result.after.jobs).toHaveLength(1);
-				expect(result.after.jobs[0]?.productionUid).toBe(U.line);
-			} else {
-				expect(result.action).toEqual({
-					kind: "none",
-				});
-				expect(Result.isFailure(result.admission)).toBe(true);
-				if (Result.isFailure(result.admission))
-					expect(result.admission.failure).toMatchObject({
-						_tag: "ActionLineUnavailableError",
-					});
-				expect(result.after).toEqual(result.before);
-			}
 		}
 	});
 });

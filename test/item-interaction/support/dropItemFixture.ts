@@ -1,11 +1,17 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect, type Layer } from "effect";
-
-import { useGameFx } from "~test/support/useGameFx";
-import type { GameLayerFx } from "~test/support/GameLayerFx";
-
+import assert from "node:assert/strict";
+import { Effect } from "effect";
+import { z } from "zod";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import type { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const DropItemTestUids = {
@@ -188,14 +194,230 @@ export const occupiedLocation = (space: RuntimeIdSchema.Type) => ({
 	},
 });
 
-export const run = <A, E>(
-	effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>,
+export const exactReferenceFn = (item: StateItemSchema.Type) => ({
+	itemId: item.id,
+	revision: item.revision,
+	location: item.location,
+});
+export const semanticReferenceFn = (item: StateItemSchema.Type) => ({
+	itemId: item.id,
+	itemUid: item.itemUid,
+	location: item.location,
+});
+
+/** One real C++ owner; helpers issue only finite commands and explicit cold reads. */
+export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 	gameConfig: GameConfigSchema.Type = config,
-) =>
-	Effect.runSync(
-		effect.pipe(
-			useGameFx({
-				config: gameConfig,
-			}),
-		),
+	checkpoint?: CheckpointSchema.Type,
+) {
+	const fixture = yield* createEngineFixtureFx({
+		config: prepareGameConfigFn(gameConfig),
+		...(checkpoint === undefined
+			? {}
+			: {
+					initial: {
+						kind: "restore" as const,
+						checkpoint,
+					},
+				}),
+	});
+	if (checkpoint === undefined)
+		assert.equal(
+			fixture.commandFn({
+				op: "game.start",
+				payload: {},
+			}).outcome.kind,
+			"ok",
+		);
+	yield* Effect.addFinalizer(() =>
+		Effect.sync(() => {
+			assert.deepEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
+				engine: "engine",
+				worldIntegrity: true,
+			});
+		}),
 	);
+	const resultFn = (reply: NativeCommandReplySchema.Type) => {
+		assert.equal(reply.outcome.kind, "ok");
+		if (reply.outcome.kind !== "ok") throw new Error("Synthetic finite command was refused.");
+		return reply.outcome.result;
+	};
+	const viewFn = (previousBoard: EngineWorkerViewSchema.Type["board"] = null) =>
+		z
+			.object({
+				view: EngineWorkerViewSchema,
+			})
+			.parse(
+				fixture.binding.decodeFn(
+					fixture.engine.query(
+						fixture.binding.encodeFn({
+							op: "publication.read",
+							payload: {
+								previousBoard,
+							},
+						}),
+					),
+				),
+			).view;
+	let nextInteractionId = 1;
+	return {
+		...fixture,
+		resultFn,
+		spawnFn: (
+			itemUid: number,
+			x: number,
+			y = 0,
+			space = fixture.readCheckpointFn().state.currentSpace,
+		) =>
+			StateItemSchema.parse(
+				resultFn(
+					fixture.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid,
+							origin: {
+								space,
+								position: {
+									x,
+									y,
+								},
+							},
+						},
+					}),
+				),
+			),
+		dropFn: (command: DropItemCommand) => {
+			const reply = fixture.commandFn({
+				op: "interaction.drop",
+				payload: command,
+			});
+			return {
+				reply,
+				result: DropItemResultSchema.parse(resultFn(reply)),
+			};
+		},
+		holdFn: (item: StateItemSchema.Type) =>
+			z
+				.strictObject({
+					itemId: z.number(),
+					holdId: z.number(),
+				})
+				.parse(
+					resultFn(
+						fixture.commandFn({
+							op: "interaction.hold",
+							payload: semanticReferenceFn(item),
+						}),
+					),
+				),
+		queryFn: (op: string, payload: unknown = {}) =>
+			fixture.binding.decodeFn(
+				fixture.engine.query(
+					fixture.binding.encodeFn({
+						op,
+						payload,
+					}),
+				),
+			),
+		controlFn: (op: string, payload: unknown = {}) =>
+			fixture.binding.decodeFn(
+				fixture.engine.control(
+					fixture.binding.encodeFn({
+						op,
+						payload,
+					}),
+				),
+			),
+		viewFn,
+		observeBoardFn: () => {
+			fixture.engine.control(
+				fixture.binding.encodeFn({
+					op: "view.set",
+					payload: {
+						viewRevision: 1,
+						boardObservationRevision: 1,
+						detail: null,
+					},
+				}),
+			);
+			const receipt = z
+				.object({
+					readSequence: z.number(),
+					viewRevision: z.number(),
+					resetRevision: z.number(),
+					view: EngineWorkerViewSchema,
+				})
+				.parse(
+					fixture.binding.decodeFn(
+						fixture.engine.query(
+							fixture.binding.encodeFn({
+								op: "publication.read",
+								payload: {
+									previousBoard: null,
+								},
+							}),
+						),
+					),
+				);
+			fixture.engine.control(
+				fixture.binding.encodeFn({
+					op: "publication.consume",
+					payload: {
+						throughSequence: receipt.readSequence,
+						viewRevision: receipt.viewRevision,
+						resetRevision: receipt.resetRevision,
+						navigationSequence: null,
+					},
+				}),
+			);
+			return receipt.view.board;
+		},
+		/** Acquiring/releasing the lease are real commands; only the target query is read-only. */
+		previewWithLeaseFn: (
+			source: StateItemSchema.Type,
+			target: DropItemCommand.SemanticTarget,
+		) => {
+			const interactionId = nextInteractionId++;
+			assert.equal(
+				resultFn(
+					fixture.commandFn({
+						op: "ui.interaction.start",
+						payload: {
+							interactionId,
+							origin: {
+								kind: "tool",
+							},
+							source: semanticReferenceFn(source),
+						},
+					}),
+				),
+				true,
+			);
+			const held = fixture.readCheckpointFn();
+			fixture.engine.control(
+				fixture.binding.encodeFn({
+					op: "interaction.target",
+					payload: {
+						interactionId,
+						targetRevision: 1,
+						target,
+					},
+				}),
+			);
+			const interaction = viewFn().interaction;
+			assert.ok(interaction);
+			assert.ok(interaction.state === "active");
+			assert.ok(interaction.preview);
+			assert.deepEqual(fixture.readCheckpointFn(), held);
+			resultFn(
+				fixture.commandFn({
+					op: "ui.interaction.cancel",
+					payload: {
+						interactionId,
+					},
+				}),
+			);
+			return interaction.preview;
+		},
+	};
+});

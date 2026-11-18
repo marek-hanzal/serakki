@@ -1,26 +1,14 @@
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { readSavableCheckpointFn } from "~/game-persistence/fn/readSavableCheckpointFn";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
 	inventoryCheckpointFn,
 	InventoryTestUids as U,
-	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
-it("Board consumption destroys the container and interior work while an independent Inventory survives save and completion", () => {
+it("Board consumption destroys the container and interior work while an independent Inventory survives save and completion", async () => {
 	const config = inventoryTestConfigFn();
 	const energyUid = 301;
 	const consumeUid = 302;
@@ -188,135 +176,60 @@ it("Board consumption destroys the container and interior work while an independ
 		},
 	];
 	const checkpoint = inventoryCheckpointFn(state);
-	const props = {
-		ownerItemId: producer.id,
-		productionUid: consumeUid,
-	};
-	const { started, saved } = Effect.runSync(
-		Effect.gen(function* () {
-			const transitions = yield* CommittedTransitionsFx;
-			const before = yield* readRuntimeFx();
-			const receipt = yield* transitions.read;
-			const savedBefore = structuredClone(
-				fromRuntimeFn({
-					runtime: before,
-				}),
-			);
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: before,
-				})).issues,
-			).toEqual([]);
-			const rejected = yield* modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					const {
-						job,
-						runtime: candidate,
-						facts,
-					} = yield* startLineRuntimeFx({
-						...props,
-						runtime,
-					});
-					expect(
-						candidate.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]
-							.value,
-					).toBe(2);
-					expect(
-						candidate.items.some(({ id }) => id === container.id || id === interior.id),
-					).toBe(false);
-					expect(candidate.jobs).toEqual([
-						job,
-					]);
-					expect(candidate.spaces.find(({ id }) => id === room)).toBeUndefined();
-					expect(candidate.currentSpace).toBe(home);
-					expect(facts.some((fact) => fact.type === "item:consumed")).toBe(true);
-					return yield* Effect.fail("test-rejected-start");
-				}),
-			).pipe(Effect.result);
-			expect(Result.isFailure(rejected)).toBe(true);
-			expect(yield* readRuntimeFx()).toBe(before);
-			expect(yield* transitions.read).toBe(receipt);
-			// A failed candidate retains its issued ID consumption; the world and publication roll back.
-			expect(
-				fromRuntimeFn({
-					runtime: yield* readRuntimeFx(),
-				}),
-			).toEqual(savedBefore);
-			yield* startLineFx(props);
-			const started = yield* readRuntimeFx();
-			expect(started.items.map(({ id }) => id)).toEqual([
-				producer.id,
-				independentOwner.id,
-				independentInterior.id,
-			]);
-			expect(started.currentSpace).toBe(home);
-			expect(started.previousSpace).toBe(previous);
-			expect((yield* transitions.read).events).toContainEqual({
-				type: "current-space:changed",
-				previousSpace: room,
-				currentSpace: home,
-				destroyedSpaceUid: U.room,
-			});
-			const saved = CheckpointSchema.parse(
-				JSON.parse(
-					JSON.stringify(
-						readSavableCheckpointFn(yield* (yield* RuntimeStoreFx).readCheckpoint),
-					),
-				),
-			);
-			return {
-				started,
-				saved,
-			};
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint,
-			}),
-		),
-	);
-	Effect.runSync(
-		Effect.gen(function* () {
-			const hydrated = yield* readRuntimeFx();
-			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(saved);
-			expect(hydrated.jobs).toEqual(started.jobs);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 1000,
-			});
-			const later = yield* readRuntimeFx();
-			expect(later.jobs).toEqual([]);
-			expect(
-				later.items.find(({ id }) => id === producer.id)?.counters?.[energyUid].value,
-			).toBe(1);
-			expect(later.items.filter(({ item }) => item.uid === U.token)).toHaveLength(3);
-			for (const survivor of [
-				independentOwner,
-				independentInterior,
-			]) {
-				const original = started.items.find((item) => item.id === survivor.id)!;
-				expect(later.items.find((item) => item.id === survivor.id)).toMatchObject({
-					id: survivor.id,
-					item: original.item,
-					location: original.location,
-					counters: original.counters,
-				});
-			}
-			expect(later.spaces).toEqual(started.spaces);
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: later,
-				})).issues,
-			).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint: saved,
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const before = yield* fixture.checkpointFx;
+				yield* fixture.startFx(producer.id, consumeUid);
+				const started = yield* fixture.stateFx;
+				expect(started.items.map(({ id }) => id)).toEqual([
+					producer.id,
+					independentOwner.id,
+					independentInterior.id,
+				]);
+				expect(started.currentSpace).toBe(home);
+				expect(started.previousSpace).toBe(previous);
+				expect(started.spaces.some(({ id }) => id === room)).toBe(false);
+				expect(started.jobs).toHaveLength(1);
+				expect(started.jobs[0]?.ownerItemId).toBe(producer.id);
+				expect(
+					started.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]
+						?.value,
+				).toBe(2);
+				expect(yield* fixture.navigationFx).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: room,
+						currentSpace: home,
+						destroyedSpaceUid: U.room,
+					},
+				]);
+				expect((yield* fixture.checkpointFx).random).toEqual(before.random);
+				const saved = yield* fixture.checkpointFx;
+				const restored = yield* createInventoryExecutionFx(config, saved);
+				expect(yield* restored.checkpointFx).toEqual(saved);
+				yield* restored.advanceFx(10);
+				const later = yield* restored.stateFx;
+				expect(later.jobs).toEqual([]);
+				expect(
+					later.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]?.value,
+				).toBe(1);
+				expect(later.items.filter(({ itemUid }) => itemUid === U.token)).toHaveLength(3);
+				for (const survivor of [
+					independentOwner,
+					independentInterior,
+				])
+					expect(later.items.find(({ id }) => id === survivor.id)).toEqual(
+						started.items.find(({ id }) => id === survivor.id),
+					);
+				expect(later.spaces).toEqual(started.spaces);
 			}),
 		),
 	);
 });
 
-it("removing both interaction participants destroys their Inventory but preserves an independent Board peer", () => {
+it("removing both interaction participants destroys their Inventory but preserves an independent Board peer", async () => {
 	const config = inventoryTestConfigFn();
 	config.counters = [
 		{
@@ -393,21 +306,19 @@ it("removing both interaction participants destroys their Inventory but preserve
 		},
 	});
 	const checkpoint = inventoryCheckpointFn(state);
-	Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* readRuntimeFx();
-			yield* applyReceiveInventoryItemsFx(tool.id, owner.id);
-			const after = yield* readRuntimeFx();
-			expect(after.items).toEqual([
-				before.items.find(({ id }) => id === peer.id),
-			]);
-			expect(after.spaces).toEqual([
-				state.spaces[0],
-			]);
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint,
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createInventoryExecutionFx(config, checkpoint);
+				const before = yield* fixture.stateFx;
+				yield* fixture.interactFx(tool.id, owner.id);
+				const after = yield* fixture.stateFx;
+				expect(after.items).toEqual([
+					before.items.find(({ id }) => id === peer.id),
+				]);
+				expect(after.spaces).toEqual([
+					state.spaces[0],
+				]);
 			}),
 		),
 	);

@@ -5,6 +5,7 @@ import type { EnginePerformancePort } from "~/game-performance/type/EnginePerfor
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 
 /** Main supplies a fixed addon and one private renderer port before any session request. */
 Effect.runFork(
@@ -31,7 +32,7 @@ Effect.runFork(
 				let performancePort: EnginePerformancePort | undefined;
 				let started = false;
 				const server = yield* createGameWorkerServerFx({
-					createExecutionFx: createEngineWorkerExecutionFx(addon),
+					createExecutionFx: createEngineWorkerExecutionFx(loadNativeGameEngineFx(addon)),
 					readPerformancePortFn: () => performancePort,
 					postMessageFn: (message) => port.postMessage(message),
 				});

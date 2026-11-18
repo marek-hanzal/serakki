@@ -5,7 +5,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
+import type { ItemLineReference } from "~/item-detail/type/ItemLineReference";
 import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
 
 export namespace useItemDetailContentController {
@@ -20,7 +20,7 @@ export namespace useItemDetailContentController {
 	export interface Output {
 		readonly contentRef: RefObject<HTMLDivElement | null>;
 		readonly disabled: boolean;
-		readonly canSubmitFn: (props: readItemLinePresentationFx.Props) => boolean;
+		readonly canSubmitFn: (props: ItemLineReference) => boolean;
 	}
 }
 
@@ -36,7 +36,7 @@ export const useItemDetailContentController = ({
 	const active = !disabled;
 	const { isTargetCurrentFn } = useItemDetailControl();
 	const canSubmitFn = useCallback(
-		(props: readItemLinePresentationFx.Props) => {
+		(props: ItemLineReference) => {
 			if (!active) return false;
 			if (target.removedAtSequence !== undefined || target.itemId !== props.ownerItemId)
 				return false;

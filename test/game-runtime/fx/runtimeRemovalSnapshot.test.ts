@@ -1,246 +1,179 @@
-import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
-import { Effect, Result } from "effect";
-import { describe, expect, it } from "vitest";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { isMatching, P } from "ts-pattern";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
 
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import {
-	createClockConfig,
-	spawnClockItemFx,
-} from "~test/item-schedule/fx/clockSchedule.test/fixture";
-import { useGameFx } from "~test/support/useGameFx";
-
-const configFn = () =>
-	createClockConfig(
-		{
-			interval: [
-				{
-					uid: U.phase,
-					intervalMs: 100,
+it("publishes the complete removed Item, including changes made inside the removal transaction", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createSessionConfigFn(5000);
+				config.counters = [
+					{
+						uid: 70,
+						title: "Hits",
+					},
+				];
+				const item = config.items[1]!;
+				item.counters = [
+					{
+						uid: 70,
+						initial: 2,
+						min: 0,
+						max: 10,
+					},
+				];
+				item.interval = [
+					{
+						uid: 71,
+						intervalMs: 5000,
+						type: "sequence",
+						outcome: [],
+					},
+				];
+				item.production!.lines[0]!.outcome = {
 					type: "sequence",
-					outcome: [],
-				},
-			],
-		},
-		[
-			{
-				uid: U.hits,
-				title: "Hits",
-			},
-		],
-	);
-
-describe("committed runtime removal snapshots", () => {
-	it("publishes the complete removed Item, including changes made inside the removal transaction", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const initial = yield* spawnClockItemFx();
-				const terminal = yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const item = yield* reviseRuntimeItemFx({
-							item: {
-								...initial,
-
-								counters: {
-									[U.hits]: {
-										min: 0,
-										max: 10,
-										value: 7,
-									},
-								},
-								schedule: {
-									[U.phase]: {
-										remainingMs: 100,
-									},
-								},
+					outcome: [
+						{
+							type: "counter",
+							counterUid: 70,
+							delta: 5,
+						},
+						{
+							type: "remove",
+						},
+					],
+				};
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					fixture.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = fixture.readCheckpointFn(),
+					initial = before.state.items[0]!;
+				expect(
+					fixture.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
 							},
-						});
-						const removal = yield* forceRemoveRuntimeItemFx({
-							item,
-							origin: item.location,
-							runtime: {
-								...runtime,
-								items: [
-									item,
-								],
-							},
-						});
-						return [
-							item,
-							removal.runtime,
-							removal.facts,
-						] as const;
+							ownerItemId: initial.id,
+							productionUid: 30,
+						},
+					}).outcome,
+				).toMatchObject({
+					kind: "ok",
+				});
+				const reply = fixture.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 50,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				expect(fixture.readCheckpointFn().state.items).toEqual([]);
+				const removed = reply.events.filter(
+					isMatching({
+						type: "item:removed",
+						snapshot: P._,
 					}),
 				);
-				const transitions = yield* CommittedTransitionsFx;
-				return {
-					initial,
-					terminal,
-					transition: yield* transitions.read,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(),
-				}),
-			),
-		);
-
-		expect(result.transition.previousRuntime?.items[0]).toBe(result.initial);
-		expect(result.transition.runtime.items).toEqual([]);
-		expect(result.transition.events).toEqual([
-			{
-				type: "item:removed",
-				snapshot: result.terminal,
-			},
-		]);
-		const event = result.transition.events.find(
-			(candidate) => candidate.type === "item:removed",
-		);
-		expect(event?.snapshot).toBe(result.terminal);
-		expect(event?.snapshot.revision).not.toBe(result.initial.revision);
-		expect(event?.snapshot).toMatchObject({
-			item: result.initial.item,
-			location: result.initial.location,
-
-			counters: {
-				[U.hits]: {
-					min: 0,
-					max: 10,
-					value: 7,
-				},
-			},
-			schedule: {
-				[U.phase]: {
-					remainingMs: 100,
-				},
-			},
-		});
-	});
-
-	it.each([
-		false,
-		true,
-	])(
-		"keeps only the last capture and excludes restored identities (restored: %s)",
-		(restored) => {
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const initial = yield* spawnClockItemFx();
-					const terminal = yield* modifyRuntimeFx((runtime) =>
-						Effect.gen(function* () {
-							const first = yield* forceRemoveRuntimeItemFx({
-								item: initial,
-								origin: initial.location,
-								runtime,
-							});
-							const item = yield* reviseRuntimeItemFx({
-								item: {
-									...initial,
-									counters: {
-										[U.hits]: {
-											min: 0,
-											max: 10,
-											value: 7,
-										},
-									},
-								},
-							});
-							const second = yield* forceRemoveRuntimeItemFx({
-								item,
-								origin: item.location,
-								runtime: {
-									...first.runtime,
-									items: [
-										item,
-									],
-								},
-							});
-							return [
-								item,
-								restored
-									? {
-											...second.runtime,
-											items: [
-												item,
-											],
-										}
-									: second.runtime,
-								[
-									...first.facts,
-									...second.facts,
-								],
-							] as const;
-						}),
-					);
-					const transitions = yield* CommittedTransitionsFx;
-					return {
-						terminal,
-						transition: yield* transitions.read,
-					};
-				}).pipe(
-					useGameFx({
-						config: configFn(),
-					}),
-				),
-			);
-
-			expect(result.transition.events).toEqual(
-				restored
-					? []
-					: [
-							{
-								type: "item:removed",
-								snapshot: result.terminal,
-							},
-						],
-			);
-			expect(result.transition.runtime.items).toEqual(
-				restored
-					? [
-							result.terminal,
-						]
-					: [],
-			);
-		},
+				expect(removed).toHaveLength(1);
+				const terminal = StateItemSchema.parse(removed[0]?.snapshot);
+				expect(terminal).toMatchObject({
+					id: initial.id,
+					itemUid: 1,
+					location: initial.location,
+					counters: {
+						70: {
+							min: 0,
+							max: 10,
+							value: 7,
+						},
+					},
+					schedule: {
+						71: {
+							remainingMs: 100,
+						},
+					},
+				});
+				expect(terminal.revision).not.toBe(initial.revision);
+				expect(initial.schedule?.[71]?.remainingMs).toBe(5000);
+				const retained = fixture.binding.encodeFn(terminal);
+				expect(
+					fixture.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(fixture.binding.encodeFn(terminal)).toEqual(retained);
+				expect(before.state.items[0]?.counters?.[70]?.value).toBe(2);
+			}),
+		),
 	);
-
-	it("does not publish a removed snapshot when the enclosing transaction fails", () => {
-		const result = Effect.runSync(
+});
+it("does not publish a removed snapshot when the enclosing transaction fails", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const item = yield* spawnClockItemFx();
-				const transitions = yield* CommittedTransitionsFx;
-				const before = yield* transitions.read;
-				const attempt = yield* Effect.result(
-					modifyRuntimeFx((runtime) =>
-						Effect.gen(function* () {
-							yield* forceRemoveRuntimeItemFx({
-								item,
-								origin: item.location,
-								runtime,
-							});
-							return yield* Effect.fail("rejected-after-removal");
-						}),
-					),
-				);
-				return {
-					before,
-					attempt,
-					after: yield* transitions.read,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(),
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		expect(result.after).toBe(result.before);
-		expect(result.runtime).toBe(result.before.runtime);
-		expect(result.after.events.some((event) => event.type === "item:removed")).toBe(false);
-	});
+				const config = createSessionConfigFn();
+				config.spaces.push({
+					...config.spaces[0]!,
+					uid: 11,
+					title: "Broken replacement",
+					board: [
+						{
+							itemUid: 2,
+							x: 0,
+							y: 0,
+						},
+						{
+							itemUid: 999,
+							x: 1,
+							y: 0,
+						},
+					],
+				});
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				fixture.commandFn({
+					op: "game.start",
+					payload: {},
+				});
+				const before = fixture.readCheckpointFn();
+				const reply = fixture.commandFn({
+					op: "studio.resetSpace",
+					payload: {
+						space: before.state.currentSpace,
+						spaceUid: 11,
+					},
+				});
+				expect(reply.outcome).toEqual({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.ItemNotFoundError,
+						itemUid: 999,
+					},
+				});
+				expect(reply.events).toEqual([]);
+				const after = fixture.readCheckpointFn();
+				expect(after.state).toEqual(before.state);
+				expect(after.sequence).toBe(before.sequence);
+				expect(after.random).toEqual(before.random);
+				expect(after.identityCursor).toBe(before.identityCursor + 3);
+			}),
+		),
+	);
 });

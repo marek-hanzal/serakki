@@ -2,12 +2,12 @@ import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -49,14 +49,30 @@ const boardItem = (
 	},
 });
 
-const interactionAttemptFx = () =>
+const interactionAttemptFx = (config: GameConfigSchema.Type, state: StateSchema.Type) =>
 	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		const attempt = yield* Effect.result(commitInteractionFx(1001, 1002));
+		const fixture = yield* createEngineFixtureFx({
+			config: prepareGameConfigFn(config),
+			initial: {
+				kind: "restore",
+				checkpoint: interactionCheckpointFn(state),
+			},
+		});
+		const before = fixture.readCheckpointFn();
+		const attempt = fixture.commandFn({
+			op: "internal.applyReceive",
+			payload: {
+				sourceItemId: 1001,
+				sourceRevision: 2001,
+				targetItemId: 1002,
+				targetRevision: 2002,
+			},
+		});
+		const after = fixture.readCheckpointFn();
 		return {
-			after: yield* readRuntimeFx(),
-			attempt,
 			before,
+			after,
+			attempt,
 		};
 	});
 
@@ -99,7 +115,7 @@ describe("Apply/Receive atomicity", () => {
 	it.each([
 		"apply",
 		"receive",
-	] as const)("applies the %s owner's Outcomes before the counterparty", (on) => {
+	] as const)("applies the %s owner's Outcomes before the counterparty", async (on) => {
 		const config = createInteractionTestConfig({
 			rule: {
 				uid: L.ownerFirst,
@@ -142,19 +158,14 @@ describe("Apply/Receive atomicity", () => {
 			config.items[U.target].interactions = config.items[U.source].interactions;
 			delete config.items[U.source].interactions;
 		}
-		const result = Effect.runSync(
-			interactionAttemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(blockedOutputState()),
-				}),
-			),
+		const result = await Effect.runPromise(
+			interactionAttemptFx(config, blockedOutputState()).pipe(Effect.scoped),
 		);
-		expect(Result.isSuccess(result.attempt)).toBe(true);
-		expect(result.after.time).toBe(1000);
+		expect(result.attempt.outcome.kind).toBe("ok");
+		expect(result.after.state.time).toBe(1000);
 	});
 
-	it("rolls back busy source removal, paid work and Counter debit when the later output blocks", () => {
+	it("rolls back busy source removal, paid work and Counter debit when the later output blocks", async () => {
 		const config = createInteractionTestConfig({
 			board: {
 				width: 3,
@@ -266,22 +277,19 @@ describe("Apply/Receive atomicity", () => {
 			),
 		};
 
-		const result = Effect.runSync(
-			interactionAttemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(withLife),
-				}),
-			),
+		const result = await Effect.runPromise(
+			interactionAttemptFx(config, withLife).pipe(Effect.scoped),
 		);
-
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt)) {
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "PlacementUnavailableError",
-				reason: "board:full",
-			});
-		}
-		expect(result.after).toEqual(result.before);
+		expect(result.attempt.outcome).toMatchObject({
+			kind: "error",
+			error: {
+				code: EngineErrorCode.PlacementUnavailableError,
+			},
+		});
+		expect(result.attempt.events).toEqual([]);
+		expect(result.after.state).toEqual(result.before.state);
+		expect(result.after.random).toEqual(result.before.random);
+		expect(result.after.sequence).toBe(result.before.sequence);
+		expect(result.after.identityCursor).toBeGreaterThan(result.before.identityCursor);
 	});
 });

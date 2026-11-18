@@ -1,4 +1,5 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectDataResourcesSchema } from "~/project-authoring/schema/ProjectDataResourcesSchema";
 import { formatBoardCommandResponseFn } from "~/authoring-mcp/fn/formatBoardCommandResponseFn";
@@ -664,6 +665,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		Effect.gen(function* () {
 			// SDK callbacks retain this listener's canonical repository and construction host;
 			// the outer callback runner still owns cancellation and close settlement.
+			const image = yield* EngineImage;
 			const callbackContext = Context.add(
 				yield* Effect.context<never>(),
 				ProjectRepository,
@@ -1691,7 +1693,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									repository,
 									runToolFn,
 									server,
-								}),
+								}).pipe(Effect.provideService(EngineImage, image)),
 							);
 							yield* validationReports.registerFx(server);
 							yield* boardEvidence.registerFx(server);

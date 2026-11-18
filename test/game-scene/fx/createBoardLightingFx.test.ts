@@ -2,7 +2,6 @@ import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereB
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { Effect } from "effect";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Group, Mesh, BufferGeometry, MeshBasicNodeMaterial, Quaternion } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
@@ -59,9 +58,7 @@ const fixedLightingFn = (
 	],
 });
 
-const spaceId = Effect.runSync(
-	Effect.flatMap(makeRuntimeIdAllocatorFx(), (allocator) => allocator.issue),
-);
+const spaceId = 1;
 
 const createLightingFrameFn = (worldTime: GameSceneFrame["worldTime"]): GameSceneFrame => ({
 	publicationId: 0,

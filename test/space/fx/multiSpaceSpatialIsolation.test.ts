@@ -1,85 +1,107 @@
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { expect, it } from "vitest";
+import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
+import { inventoryCheckpointFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
 import {
 	multiSpaceTestConfig,
-	MultiSpaceTestUids as U,
+	MultiSpaceTestUids as M,
 } from "~test/space/support/multiSpaceTestConfig";
-import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
-const useTestGame = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-	effect.pipe(
-		useGameFx({
-			config: multiSpaceTestConfig,
-		}),
-	);
-
-describe("multi-space spatial isolation", () => {
-	it("rejects occupied cross-space drops with or without a matching interaction rule", () => {
-		const result = Effect.runSync(
+it("rejects occupied cross-space drops with or without a matching interaction rule", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const movable = yield* spawnItemFx({
-					itemUid: U.log,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
+				const state = inventoryStateFn([]);
+				state.spaces = [
+					{
+						id: 1,
+						ownerId: 0,
+						creatingDef: M.home,
+						activeDef: M.home,
 					},
-				});
-				const remote = yield* spawnItemFx({
-					itemUid: U.blocker,
-					spaceUid: U.remote,
-					position: {
-						x: 1,
-						y: 0,
+					{
+						id: 2,
+						ownerId: 0,
+						creatingDef: M.remote,
+						activeDef: M.remote,
 					},
-				});
-				const source = yield* spawnItemFx({
-					itemUid: U.interactionSource,
-					spaceUid: U.home,
-					position: {
-						x: 2,
-						y: 0,
+				];
+				state.items = [
+					{
+						id: 3,
+						revision: 4,
+						itemUid: M.log,
+						location: {
+							space: 1,
+							position: {
+								x: 0,
+								y: 0,
+							},
+						},
 					},
-				});
-				const target = yield* spawnItemFx({
-					itemUid: U.interactionTarget,
-					spaceUid: U.remote,
-					position: {
-						x: 2,
-						y: 0,
+					{
+						id: 5,
+						revision: 6,
+						itemUid: M.blocker,
+						location: {
+							space: 2,
+							position: {
+								x: 1,
+								y: 0,
+							},
+						},
 					},
-				});
-
-				const before = yield* readRuntimeFx();
-				const swapped = yield* dropItemFx(exactDropCommandFn(movable, remote));
-				const interacted = yield* dropItemFx(exactDropCommandFn(source, target));
-				const after = yield* readRuntimeFx();
-
-				return {
-					after,
-					before,
-					interacted,
-					swapped,
-				};
-			}).pipe(useTestGame),
-		);
-
-		expect(result.swapped).toMatchObject({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.InvalidTarget,
-		});
-		expect(result.interacted).toMatchObject({
-			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.InvalidTarget,
-		});
-		expect(result.after).toEqual(result.before);
-	});
+					{
+						id: 7,
+						revision: 8,
+						itemUid: M.interactionSource,
+						location: {
+							space: 1,
+							position: {
+								x: 2,
+								y: 0,
+							},
+						},
+					},
+					{
+						id: 9,
+						revision: 10,
+						itemUid: M.interactionTarget,
+						location: {
+							space: 2,
+							position: {
+								x: 2,
+								y: 0,
+							},
+						},
+					},
+				];
+				const fixture = yield* createInventoryExecutionFx(
+					multiSpaceTestConfig,
+					inventoryCheckpointFn(state),
+				);
+				const before = yield* fixture.checkpointFx;
+				for (const [source, target] of [
+					[
+						3,
+						5,
+					],
+					[
+						7,
+						9,
+					],
+				] as const) {
+					const result = yield* fixture.interactFx(source, target);
+					expect(result).toMatchObject({
+						op: "interaction.execute",
+						value: {
+							kind: "reject",
+							reason: "invalid-target",
+						},
+					});
+				}
+				expect(yield* fixture.checkpointFx).toEqual(before);
+			}),
+		),
+	);
 });

@@ -1,14 +1,10 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-
 const Uids = {
 	phase: 901,
 } as const;
@@ -22,7 +18,7 @@ const Ids = {
 	usableRevision: 3003,
 } as const;
 
-it("consumes Board material with saved interval receipts without replaying its Outcomes", () => {
+it("consumes Board material with saved interval receipts without replaying its Outcomes", async () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
@@ -131,50 +127,61 @@ it("consumes Board material with saved interval receipts without replaying its O
 			})),
 		],
 	});
-	Effect.runSync(
-		Effect.gen(function* () {
-			const target = {
-				ownerItemId: Ids.owner,
-				productionUid: JobTestUids.line,
-			};
-			const before = yield* readRuntimeFx();
-			const resolution = yield* resolveLineStartFx({
-				...target,
-				runtime: before,
-			});
-			expect(resolution.ready).toBe(true);
-			expect(resolution.run.input[0].resolution).toMatchObject({
-				availableQuantity: 2,
-				missingQuantity: 0,
-			});
-			yield* startProductionLineFx(target);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const started = yield* readRuntimeFx();
-			expect(started.jobs).toHaveLength(1);
-			expect(started.items.map(({ id }) => id)).toEqual([
-				Ids.owner,
-			]);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 200,
-			});
-			expect((yield* readRuntimeFx()).jobs).toEqual([]);
-			expect((yield* readRuntimeFx()).items).toEqual(started.items);
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint: {
-					sequence: 0,
-					identityCursor: Ids.usableRevision,
-					random: [
-						1,
-						2,
-						3,
-						4,
-					],
-					state,
-				},
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+					initial: {
+						kind: "restore",
+						checkpoint: {
+							sequence: 0,
+							identityCursor: Ids.usableRevision,
+							random: [
+								1,
+								2,
+								3,
+								4,
+							],
+							state,
+						},
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: Ids.owner,
+							productionUid: JobTestUids.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const started = engine.readCheckpointFn();
+				expect(started.state.jobs).toHaveLength(1);
+				expect(started.state.items.map(({ id }) => id)).toEqual([
+					Ids.owner,
+				]);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+				expect(engine.readCheckpointFn().state.items).toEqual(started.state.items);
 			}),
 		),
 	);

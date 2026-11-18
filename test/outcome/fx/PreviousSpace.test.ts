@@ -1,396 +1,387 @@
-import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { z } from "zod";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
-	itemOutcome,
+	configFn,
 	tableFn,
 	spaceFn,
-	configFn,
-	spawnOwnerFx,
-	settleFx,
+	itemOutcome,
 	SettlementTestUids as U,
 } from "./OutcomeSettlement.test/fixture";
-
-const previous = tableFn([
-	spaceFn("previous"),
-]);
-
-describe("Previous Space", () => {
-	it("starts without history and skips unavailable navigation while settling other outcomes", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* startFx();
-				const owner = yield* spawnOwnerFx();
-				const before = yield* (yield* CommittedTransitionsFx).read;
-				yield* settleFx(previous, owner.id);
-				const unchanged = yield* (yield* CommittedTransitionsFx).read;
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room4,
-						}),
-						spaceFn("previous"),
-						{
-							...itemOutcome,
-						},
-					]),
-					owner.id,
-				);
-				return {
-					owner,
-					before,
-					unchanged,
-					after: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(previous),
-				}),
-			),
-		);
-		expect(result.before.runtime.previousSpace).toBeUndefined();
-		expect(result.unchanged).toBe(result.before);
-		expect(result.after).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.after.spaces,
-				spaceUid: U.room4,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.after.spaces,
-				spaceUid: U.home,
-			}),
-		});
-		expect(result.after.items.map(({ item }) => item.uid)).toEqual([
-			U.owner,
-			U.reward,
-		]);
-		expect(result.after.items.find(({ id }) => id === result.owner.id)).toEqual(result.owner);
-	});
-
-	it("toggles A → B → A and keeps the return destination through save and a fresh loaded session", () => {
-		const config = configFn(previous);
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room7,
-						}),
-					]),
-					owner.id,
-				);
-				const b = yield* readRuntimeFx();
-				yield* settleFx(previous, owner.id);
-				return {
-					owner,
-					b,
-					a: yield* readRuntimeFx(),
-					checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.b).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.b.spaces,
-				spaceUid: U.room7,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.b.spaces,
-				spaceUid: U.home,
-			}),
-		});
-		expect(result.a).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.a.spaces,
-				spaceUid: U.home,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.a.spaces,
-				spaceUid: U.room7,
-			}),
-		});
-		const saved = CheckpointSchema.parse(JSON.parse(JSON.stringify(result.checkpoint)));
-		const loaded = Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* readRuntimeFx();
-				const owner = before.items.find(({ id }) => id === result.owner.id);
-				if (owner === undefined) return yield* Effect.die("Expected the restored actor.");
-				const checkpoint = yield* (yield* RuntimeStoreFx).readCheckpoint;
-				yield* settleFx(previous, owner.id);
-				return {
-					checkpoint,
-					before,
-					after: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-					checkpoint: saved,
-				}),
-			),
-		);
-		expect(loaded.checkpoint).toEqual(saved);
-		expect(loaded.before).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: loaded.before.spaces,
-				spaceUid: U.home,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: loaded.before.spaces,
-				spaceUid: U.room7,
-			}),
-		});
-		expect(loaded.after).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: loaded.after.spaces,
-				spaceUid: U.room7,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: loaded.after.spaces,
-				spaceUid: U.home,
-			}),
-		});
-	});
-
-	it("uses committed history throughout mixed rolls and records only their final transition", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room7,
-						}),
-					]),
-					owner.id,
-				);
-				const first = tableFn([
-					spaceFn({
-						type: "space",
-						spaceUid: U.room9,
-					}),
-					spaceFn("previous"),
-				]);
-				const mixed = OutcomeRollsSchema.parse({
-					type: "roll",
-					roll: readOutcomeRollsFn(first),
-				});
-				mixed.roll.push({
-					chance: 1,
-					outcome: [
-						spaceFn("previous"),
-					],
-				});
-				yield* settleFx(mixed, owner.id);
-				const returned = yield* (yield* CommittedTransitionsFx).read;
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.home,
-						}),
-					]),
-					owner.id,
-				);
-				const same = yield* readRuntimeFx();
-				yield* settleFx(
-					tableFn([
-						spaceFn("previous"),
-						spaceFn({
-							type: "space",
-							spaceUid: U.home,
-						}),
-					]),
-					owner.id,
-				);
-				return {
-					returned,
-					same,
-					roundTrip: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(previous),
-				}),
-			),
-		);
-		expect(result.returned.runtime).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.returned.runtime.spaces,
-				spaceUid: U.home,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.returned.runtime.spaces,
-				spaceUid: U.room7,
-			}),
-		});
-		expect(
-			result.returned.events.filter((event) => event.type === "current-space:changed"),
-		).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: readSpaceInstanceIdFn({
-					spaces: result.returned.runtime.spaces,
+const previous = spaceFn("previous");
+const P = {
+	toB: 801,
+	mixed: 802,
+	home: 803,
+	roundTrip: 804,
+	blocked: 805,
+	first: 806,
+} as const;
+const setupFx = Effect.fn(function* (width = 3, duration = 0) {
+	const config = configFn(
+		tableFn([
+			previous,
+		]),
+		width,
+	);
+	config.start.initialSpaceUids = [
+		U.home,
+		U.room2,
+		U.room4,
+		U.room7,
+		U.room9,
+	];
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Previous fixture has no home.");
+	home.board = [
+		{
+			itemUid: U.owner,
+			x: 0,
+			y: 0,
+		},
+	];
+	const line = config.items[U.owner].production!.lines[0];
+	line.runtimeMs = duration;
+	const recipes: [
+		number,
+		OutcomePlanSchema.Type,
+	][] = [
+		[
+			P.toB,
+			tableFn([
+				spaceFn({
+					type: "space",
 					spaceUid: U.room7,
 				}),
-				currentSpace: readSpaceInstanceIdFn({
-					spaces: result.returned.runtime.spaces,
+			]),
+		],
+		[
+			P.mixed,
+			{
+				type: "roll" as const,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							spaceFn({
+								type: "space",
+								spaceUid: U.room9,
+							}),
+							previous,
+						],
+					},
+					{
+						chance: 1,
+						outcome: [
+							previous,
+						],
+					},
+				],
+			},
+		],
+		[
+			P.home,
+			tableFn([
+				spaceFn({
+					type: "space",
 					spaceUid: U.home,
 				}),
-			},
-		]);
-		expect(result.same).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.same.spaces,
-				spaceUid: U.home,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.same.spaces,
-				spaceUid: U.room7,
-			}),
+			]),
+		],
+		[
+			P.roundTrip,
+			tableFn([
+				previous,
+				spaceFn({
+					type: "space",
+					spaceUid: U.home,
+				}),
+			]),
+		],
+		[
+			P.blocked,
+			tableFn([
+				previous,
+				itemOutcome,
+			]),
+		],
+		[
+			P.first,
+			tableFn([
+				spaceFn({
+					type: "space",
+					spaceUid: U.room4,
+				}),
+				previous,
+				itemOutcome,
+			]),
+		],
+	];
+	for (const [uid, outcome] of recipes)
+		config.items[U.owner].production!.lines.push({
+			...line,
+			uid,
+			runtimeMs: 0,
+			outcome,
 		});
-		expect(result.roundTrip.runtime).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.roundTrip.runtime.spaces,
-				spaceUid: U.home,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.roundTrip.runtime.spaces,
-				spaceUid: U.room7,
-			}),
-		});
-		expect(result.roundTrip.events).toEqual([]);
+	const prepared = prepareGameConfigFn(config);
+	const engine = yield* createEngineFixtureFx({
+		config: prepared,
 	});
-
-	it("resolves the return at job completion, after navigation changed since the job started", () => {
-		const config = configFn(previous);
-		config.items[U.owner]!.production!.lines[0]!.runtimeMs = 300;
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* startActionLineFx({
+	expect(
+		engine.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	const initial = engine.readCheckpointFn();
+	const owner = initial.state.items[0];
+	if (owner === undefined) throw new Error("Previous fixture has no owner.");
+	const roomFn = (uid: number) => {
+		const row = initial.state.spaces.find(
+			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === uid,
+		);
+		if (row === undefined) throw new Error("Previous fixture has no requested room.");
+		return row.id;
+	};
+	const finishFn = (uid: number) => {
+		expect(
+			engine.commandFn({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
 					ownerItemId: owner.id,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const started = yield* readRuntimeFx();
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room2,
-						}),
-					]),
-					owner.id,
-				);
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room4,
-						}),
-					]),
-					owner.id,
-				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 3 * SimulationStepMs,
-				});
-				return {
-					started,
-					completed: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.started.jobs).toHaveLength(1);
-		expect(result.started.previousSpace).toBeUndefined();
-		expect(result.completed.jobs).toHaveLength(0);
-		expect(result.completed).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.completed.spaces,
-				spaceUid: U.room2,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.completed.spaces,
-				spaceUid: U.room4,
-			}),
-		});
-	});
-
-	it("preserves existing history and publishes nothing when a later placement rolls the return back", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnOwnerFx();
-				yield* settleFx(
-					tableFn([
-						spaceFn({
-							type: "space",
-							spaceUid: U.room7,
-						}),
-					]),
-					owner.id,
-				);
-				const before = yield* (yield* CommittedTransitionsFx).read;
-				const rejected = yield* settleFx(
-					tableFn([
-						spaceFn("previous"),
-						{
-							...itemOutcome,
-						},
-					]),
-					owner.id,
-				);
-				return {
-					before,
-					rejected,
-					after: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config: configFn(previous, 1),
-				}),
-			),
-		);
-		expect(result.rejected).toMatchObject({
-			type: "block",
-			error: {
-				_tag: "PlacementUnavailableError",
+					productionUid: uid,
+				},
+			}).outcome.kind,
+		).toBe("ok");
+		const reply = engine.commandFn({
+			op: "simulation.advance",
+			payload: {
+				steps: 1,
 			},
 		});
-		expect(result.after).toBe(result.before);
-		expect(result.after.runtime).toMatchObject({
-			currentSpace: readSpaceInstanceIdFn({
-				spaces: result.after.runtime.spaces,
-				spaceUid: U.room7,
-			}),
-			previousSpace: readSpaceInstanceIdFn({
-				spaces: result.after.runtime.spaces,
-				spaceUid: U.home,
-			}),
-		});
-	});
+		expect(reply.outcome.kind).toBe("ok");
+		return reply;
+	};
+	return {
+		engine,
+		owner,
+		initial,
+		roomFn,
+		finishFn,
+		prepared,
+	};
 });
+it("starts without history and skips unavailable navigation while settling other outcomes", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, owner, initial, roomFn, finishFn } = yield* setupFx();
+				expect(initial.state.previousSpace).toBeUndefined();
+				expect(
+					eventTagsFn(finishFn(U.run).events).some(
+						({ type }) => type === "current-space:changed",
+					),
+				).toBe(false);
+				expect(engine.readCheckpointFn().state.previousSpace).toBeUndefined();
+				finishFn(P.first);
+				const final = engine.readCheckpointFn();
+				expect(final.state).toMatchObject({
+					currentSpace: roomFn(U.room4),
+					previousSpace: roomFn(U.home),
+				});
+				expect(final.state.items.map(({ itemUid }) => itemUid)).toEqual([
+					U.owner,
+					U.reward,
+				]);
+				expect(final.state.items.find(({ id }) => id === owner.id)).toEqual(owner);
+			}),
+		),
+	);
+});
+it("toggles A → B → A and keeps the return destination through save and a fresh loaded session", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, owner, roomFn, finishFn, prepared } = yield* setupFx();
+				finishFn(P.toB);
+				expect(engine.readCheckpointFn().state).toMatchObject({
+					currentSpace: roomFn(U.room7),
+					previousSpace: roomFn(U.home),
+				});
+				finishFn(U.run);
+				const saved = engine.readCheckpointFn();
+				expect(saved.state).toMatchObject({
+					currentSpace: roomFn(U.home),
+					previousSpace: roomFn(U.room7),
+				});
+				const loaded = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: saved,
+					},
+				});
+				expect(loaded.readCheckpointFn()).toEqual(saved);
+				expect(
+					loaded.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.run,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					loaded.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(loaded.readCheckpointFn().state).toMatchObject({
+					currentSpace: roomFn(U.room7),
+					previousSpace: roomFn(U.home),
+				});
+			}),
+		),
+	);
+});
+it("uses committed history throughout mixed rolls and records only their final transition", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, roomFn, finishFn } = yield* setupFx();
+				finishFn(P.toB);
+				const returned = finishFn(P.mixed);
+				expect(engine.readCheckpointFn().state).toMatchObject({
+					currentSpace: roomFn(U.home),
+					previousSpace: roomFn(U.room7),
+				});
+				expect(
+					eventTagsFn(returned.events).filter(
+						({ type }) => type === "current-space:changed",
+					),
+				).toEqual([
+					{
+						type: "current-space:changed",
+						previousSpace: roomFn(U.room7),
+						currentSpace: roomFn(U.home),
+					},
+				]);
+				finishFn(P.home);
+				const roundTrip = finishFn(P.roundTrip);
+				expect(engine.readCheckpointFn().state).toMatchObject({
+					currentSpace: roomFn(U.home),
+					previousSpace: roomFn(U.room7),
+				});
+				expect(
+					eventTagsFn(roundTrip.events).some(
+						({ type }) => type === "current-space:changed",
+					),
+				).toBe(false);
+			}),
+		),
+	);
+});
+it("resolves the return at job completion, after navigation changed since the job started", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, owner, roomFn } = yield* setupFx(3, 300);
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.run,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.previousSpace).toBeUndefined();
+				for (const uid of [
+					U.room2,
+					U.room4,
+				])
+					expect(
+						engine.commandFn({
+							op: "studio.showSpace",
+							payload: {
+								space: roomFn(uid),
+							},
+						}).outcome.kind,
+					).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 3,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state).toMatchObject({
+					jobs: [],
+					currentSpace: roomFn(U.room2),
+					previousSpace: roomFn(U.room4),
+				});
+			}),
+		),
+	);
+});
+it("preserves existing history and publishes nothing when a later placement rolls the return back", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, roomFn, finishFn } = yield* setupFx(1);
+				finishFn(P.toB);
+				const before = engine.readCheckpointFn();
+				const rejected = finishFn(P.blocked);
+				const after = engine.readCheckpointFn();
+				expect(after.state).toMatchObject({
+					currentSpace: roomFn(U.room7),
+					previousSpace: roomFn(U.home),
+				});
+				expect(after.state.items).toEqual(before.state.items);
+				expect(after.state.jobs).toMatchObject([
+					{
+						remainingMs: 0,
+					},
+				]);
+				expect(rejected.events).toEqual([]);
+			}),
+		),
+	);
+});
+
+function eventTagsFn(events: readonly unknown[]) {
+	return z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events);
+}

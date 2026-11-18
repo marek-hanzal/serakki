@@ -130,4 +130,18 @@ export const EngineBenchmarkScenarios: readonly EngineBenchmarkScenario[] = [
 			...roomsFn(112, 13, 13, gameplay192.fill, gameplay192.activity),
 		],
 	},
+	...[
+		8,
+		16,
+		32,
+		64,
+		96,
+		128,
+		192,
+	].map((count) => ({
+		name: `scale-${count.toString().padStart(3, "0")}`,
+		description: `${count} identical dense 17×13 Boards; fixed authored fill/activity and mechanics per Board`,
+		current: 0,
+		rooms: roomsFn(count, 17, 13, 0.8, 0.5),
+	})),
 ];

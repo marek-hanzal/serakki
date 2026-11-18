@@ -1,5 +1,5 @@
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
-import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
+import { createDiagnosticExecutionFx } from "~test/game-incident/fx/createGameWorkerDiagnosticsFx.test/fixture";
 import { fromJSON } from "seroval";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -14,10 +14,8 @@ import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/
 import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -128,22 +126,15 @@ it.effect(
 					subscribeSessionReplacedFn: () => () => {},
 					fetchFn,
 				});
-				const config = prepareGameConfigFn(startTestConfig);
-				const session = yield* createGameSessionFx({
-					config,
-					startPaused: true,
-				});
-				yield* Effect.addFinalizer(() => session.disposeWithoutSaveFx.pipe(Effect.orDie));
-				const canonical = yield* createGameWorkerDiagnosticsFx({
-					config,
-					session,
+				const fixture = yield* createDiagnosticExecutionFx({
+					config: startTestConfig,
 					sessionId: "http:diagnostics",
-					restored: false,
 					identity: {
 						projectId: "project:test",
 						projectRevision: 17,
 					},
 				});
+				const config = fixture.config;
 				const installed = yield* installGameDiagnosticsFx({
 					config,
 					sessionId: "http:diagnostics",
@@ -153,7 +144,7 @@ it.effect(
 					runRendererEffectFn: Effect.runSync,
 				}).pipe(Effect.provideService(ApplicationDiagnostics, diagnostics));
 				yield* Effect.addFinalizer(() =>
-					installed.closeFx("discarded", session.getTransitionSnapshotFn().sequence),
+					installed.closeFx("discarded", fixture.execution.readSnapshotFn().sequence),
 				);
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledOnce();
@@ -176,8 +167,9 @@ it.effect(
 						sessionId: installed.sessionId,
 					});
 				expect(fetchFn).toHaveBeenCalledOnce();
-				session.failStopFn("ui", new Error("Board failure"));
-				const captured = yield* canonical.captureFx;
+				fixture.execution.freezeFn("ui", new Error("Board failure"));
+				yield* fixture.execution.quiesceFx;
+				const captured = yield* fixture.captureFx;
 				yield* Effect.promise(() => installed.acceptFn(captured));
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledTimes(2);

@@ -72,14 +72,26 @@ explicitly target 14.0 against SDK libc++; the dependency inventory, native debu
 receipt and staged artifact record the floor. Native build and packaging inspect
 actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
 Prepare it with `argc engine-setup`, then use
-`argc engine-check`, `argc engine-lint` and `argc engine-shadow`. `argc engine-benchmark`
-compares TypeScript and C++ on the common synthetic matrix. Profiling uses
+`argc engine-check`, `argc engine-lint` and `argc engine-parity`. `argc engine-benchmark`
+compares native C++ and WASM C++ on the common synthetic matrix. Profiling uses
 `argc engine-profile-prepare` and `argc engine-profile`.
 
-Desktop gameplay runs the C++ engine in its Electron utility process. The browser
-demo explicitly selects the TypeScript Worker. A failed native load fails the
-desktop session; it does not select another engine. Website builds need no C++
-toolchain, SDK, addon or desktop save capability.
+Desktop gameplay runs C++ in its Electron utility process. Browser sessions and
+CLI replay run the same core through WASM. Both use SKB2 exclusively; a failed
+binding fails its session. Prepare the pinned WASI SDK and Boost closure explicitly
+with `argc engine-wasm-setup` (macOS arm64 or Linux x64), then use
+`argc engine-wasm-build`. Website, CLI and test commands build/admit the exact
+source-bound WASM artifact before using it. Node/browser composition caches code,
+while each execution owns an independent Instance and World. Website delivery
+contains WASM and the small Worker host; it needs no native addon or desktop save
+capability. Raw build, conformance and timing receipts stay under `.out/`.
+
+Native Windows validation uses `argc engine-wasm-build` to verify the imported
+`.out/engine/wasm` image, original artifact receipt and both input manifests. Copy
+all four files from a supported compiler host. Admission requires the exact
+current C++ source/recipe bytes and actual module SHA/imports/exports; it retains
+the original SDK/compiler identity and never claims a Windows WASM build. This
+keeps `argc test --project platform` available on Windows without an unpinned SDK.
 
 `argc engine-native-build` builds the macOS arm64 addon. `argc engine-desktop-check`
 rebuilds it and runs the explicit native integration project; a missing addon is
@@ -479,38 +491,30 @@ separate; application identity and data-directory ownership are unchanged.
 
 ### Engine benchmark
 
-Run `argc benchmark` without arguments for the TS reference series, or
-`argc engine-benchmark` for the paired TS/C++ benchmark. Both own the single
-tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
-minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
-matrix sequentially in fresh processes, and atomically replaces
-[`benchmark/engine.md`](../../../benchmark/engine.md) only after every case passes.
-Commit that one report with relevant changes; Git is its history. Keep raw inputs,
-results, per-block samples, source hashes and logs in `.out/engine-benchmark/`.
-The report is the explicit tracked-diagnostics exception requested for engine
-regression comparisons; it is not added to application builds or `argc check`.
+`argc engine-benchmark` compares native C++ with WASM C++ on the common synthetic
+matrix. `argc benchmark` runs the repository benchmark through the same C++
+preparation/execution owner. Both own the single tracked
+[`benchmark/engine.md`](../../../benchmark/engine.md); Git retains previous results.
+Raw inputs, timing samples, source/image hashes and logs stay under `.out/`.
+Benchmarks are explicit diagnostics, outside application builds and `argc check`.
 
-The matrix covers dense 64/192-room references, five/eight main hubs with sparse
-dungeons/areas, and a few 17×15 rooms among 13×11, 11×9, 9×7 and 7×5 rooms. Paired hub/away
-cases share the same world and seed, changing only the current Space. Occupancy,
-active owners, dimensions and actual activity accompany timings. All initialized
-rooms participate in every quantum, independently of the current Space. Per-step
-batch counts accompany raw timings; P99 accompanies P95. Source content is
-synthetic and independent of authored games or test fixtures.
+Preparation executes finite C++ commands, then freezes one complete checkpoint
+for both hosts. Correctness replay compares every complete checkpoint over the
+same 1050 steps before timing. Each measured call executes one real quantum;
+350 warmup and 700 measured steps remain individual simulation operations.
+Command-only and explicit-snapshot boundaries are separate. Cold image read,
+module compile, instance creation/restore and first operation are reported apart
+from steady state. No overhead is subtracted.
 
-Every measured call advances one real serialized engine quantum with commit,
-validation and public event projection. Startup and whole-process times remain
-visible; there is no overhead subtraction. Seven warmup and fourteen measured blocks of 50 steps retain
-350 warmup and 700 measured quanta. These are sampling groups, never simulation
-buckets. The runner uses the
-production MessageChannel scheduler, but executes in Node without Worker/client
-transport, UI or the renderer: its absolute timings start a new comparison series.
-Run on AC with other CPU work stopped. Compare matching workload hashes and
-hardware/toolchain conditions, not numbers from different hosts or the older
-browser probes. Per-block population and per-renewal-cycle activity checks reject
-a fast run whose work has stopped. Engine input bytes and the actual admitted
-workload bind the report to the measured state. An interruption or failed case
-preserves the previous MD.
+Named dense, sparse, hub/away, homogeneous Space-scaling and high-work worlds
+retain fixed seeds, occupancy and real activity checks. Hub/away pairs change only
+the current Space. Every initialized Space participates in simulation. Reports use
+milliseconds with actual Item/Job/Space counts, percentile tails and startup
+costs; raw receipts bind exact source, flags, images and executing runtime.
+Native and WASM runs execute serially in fresh processes, alternating host order
+on the same machine. Stop other CPU work and compare matching workload hashes.
+A failed correctness/activity check, timeout or interruption preserves the previous
+tracked report and joins the owned child process before returning.
 
 ### Local validation
 

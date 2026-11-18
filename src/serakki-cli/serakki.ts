@@ -12,6 +12,8 @@ import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
 import { SchemaCommand } from "~/serakki-cli/command/SchemaCommand";
 import { ValidateCommand } from "~/serakki-cli/command/ValidateCommand";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { NodeWasmEngineLayer } from "~/engine-worker/layer/NodeWasmEngineLayer";
+import { Layer } from "effect";
 
 const GameCommand = Command.make("game")
 	.pipe(
@@ -62,4 +64,7 @@ const SerakkiCommand = Command.make("serakki-cli")
 
 Command.run(SerakkiCommand, {
 	version: SerakkiAppVersion,
-}).pipe(Effect.provide(NodeServices.layer), NodeRuntime.runMain);
+}).pipe(
+	Effect.provide(NodeWasmEngineLayer.pipe(Layer.provideMerge(NodeServices.layer))),
+	NodeRuntime.runMain,
+);

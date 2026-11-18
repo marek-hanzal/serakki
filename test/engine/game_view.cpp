@@ -251,6 +251,74 @@ void admitted_origin_survives_navigation() {
              .at("failed"),
         "Native public delete rechecked retired current Space after common origin admission.");
 }
+void initial_board_and_explicit_rebuild_notices() {
+    for (const bool reset_new_room : {false, true}) {
+        auto config = authored();
+        config["start"]["initialSpaceUids"] = Json::array({100});
+        auto &recipe = config["items"]["1"]["production"]["lines"][0];
+        recipe["runtimeMs"] = 0;
+        Json destination{{"type", reset_new_room ? "space" : "inventory"}, {"spaceUid", 101}};
+        Json effects = Json::array({{{"type", "space"}, {"space", destination}}});
+        if (reset_new_room)
+            effects.push_back(
+                {{"type", "space-reset"}, {"spaceUid", 101}, {"targetSpaceUid", 101}});
+        recipe["outcome"] = {{"type", "sequence"}, {"outcome", effects}};
+        auto engine = create(config);
+        require(!command(*engine, "game.start").at("failed"),
+                "Native initial-Board notice fixture did not start.");
+        const auto owner = instance(snapshot(*engine), 1);
+        select(*engine, owner);
+        const auto consume = [&](const Json &frame) {
+            static_cast<void>(
+                control(*engine, "publication.consume",
+                        {{"throughSequence", frame.at("readSequence")},
+                         {"viewRevision", frame.at("viewRevision")},
+                         {"resetRevision", frame.at("resetRevision")},
+                         {"navigationSequence",
+                          frame.at("liveCurrentSpaceChanged").is_null()
+                              ? Json(nullptr)
+                              : frame.at("liveCurrentSpaceChanged").at("sequence")}}));
+        };
+        const auto baseline = publication(*engine);
+        consume(baseline);
+        require(!command(*engine, "production.start",
+                         {{"origin", {{"kind", "tool"}}},
+                          {"ownerItemId", owner.at("id")},
+                          {"productionUid", 40}})
+                        .at("failed") &&
+                    !command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+                "Native initial-Board notice fixture did not complete its ordinary Line.");
+        const auto entered = publication(*engine);
+        const auto &board = entered.at("view").at("board");
+        const auto &sequence = entered.at("readSequence");
+        require(board.at("space") != baseline.at("view").at("board").at("space") &&
+                    board.at("spaceUid") == 101 && entered.at("reset") == true &&
+                    entered.at("boardEpoch") > baseline.at("boardEpoch") &&
+                    entered.at("liveCurrentSpaceChanged") == Json{{"sequence", sequence}},
+                "First entry lost its new Board, visual reset, epoch or one live navigation cue.");
+        const Json rebuilt{
+            {"sequence", sequence}, {"reason", "rebuilt"}, {"destinationSpaceUid", 101}};
+        require(board.at("navigationNotice") == (reset_new_room ? rebuilt : Json(nullptr)),
+                "First construction invented a rebuild notice or an explicit same-command reset "
+                "of the newly created Space lost its notice.");
+        if (reset_new_room)
+            continue;
+        consume(entered);
+        require(!command(*engine, "studio.resetSpace",
+                         {{"space", board.at("space")}, {"spaceUid", 101}})
+                     .at("failed"),
+                "Native notice fixture could not rebuild its existing Inventory.");
+        const auto reset = publication(*engine);
+        require(reset.at("view").at("board").at("navigationNotice") ==
+                        Json{{"sequence", reset.at("readSequence")},
+                             {"reason", "rebuilt"},
+                             {"destinationSpaceUid", 101}} &&
+                    reset.at("reset") == true &&
+                    reset.at("boardEpoch") > entered.at("boardEpoch") &&
+                    reset.at("liveCurrentSpaceChanged").is_null(),
+                "An explicit existing-room reset lost its notice or fabricated navigation.");
+    }
+}
 void navigation_resync_receipts() {
     const Catalog catalog(authored());
     IdentityIssuer issuer;
@@ -305,4 +373,5 @@ void run_game_view_tests() {
     preview_and_failed_execute_cleanup();
     admitted_origin_survives_navigation();
     navigation_resync_receipts();
+    initial_board_and_explicit_rebuild_notices();
 }

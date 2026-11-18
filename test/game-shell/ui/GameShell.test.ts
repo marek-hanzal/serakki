@@ -1,4 +1,3 @@
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 // @vitest-environment jsdom
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -77,8 +76,8 @@ const GameMenuProbe = ({
 
 const renderShell = async () => {
 	const { game } = createGameEngineFixture();
-	const identities = Effect.runSync(makeRuntimeIdAllocatorFx());
-	const itemId = Effect.runSync(identities.issue);
+
+	const itemId = 1;
 	games.push(game);
 	let itemDetail: ItemDetailControl | undefined;
 	let gameMenu: GameMenuControl | undefined;

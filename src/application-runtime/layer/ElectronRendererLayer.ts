@@ -40,6 +40,7 @@ import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 import { createElectronPlatformIdentityFx } from "~/platform-identity/fx/createElectronPlatformIdentityFx";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
+import { BrowserWasmEngineLayer } from "~/engine-worker/layer/BrowserWasmEngineLayer";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
@@ -53,6 +54,7 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
+	BrowserWasmEngineLayer,
 	Layer.succeed(GameWorkerTransportFx, createElectronGameWorkerTransportFx),
 	Layer.succeed(GameWorkerPerformancePort, (worker) =>
 		Effect.sync(() => {

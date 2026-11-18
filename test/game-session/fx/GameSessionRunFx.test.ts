@@ -1,167 +1,114 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Cause, Deferred, Effect, Exit, Fiber, Option, Result } from "effect";
-import { describe, expect, it } from "@effect/vitest";
+import { Deferred, Effect, Exit, Fiber } from "effect";
+import { describe, expect, it } from "vitest";
+import { createSessionFixtureFx } from "./createGameSession.test/fixture";
 
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-
-describe("GameSession.runFx", () => {
-	it.effect("preserves a command's exact typed failure", () =>
-		Effect.gen(function* () {
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-				startPaused: true,
-			});
-			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
-			const failure = {
-				_tag: "TestCommandError",
-			} as const;
-
-			const exit = yield* Effect.exit(session.runFx(Effect.fail(failure)));
-
-			expect(exit).toEqual(Exit.fail(failure));
-		}),
-	);
-
-	it.effect("preserves a command defect in the Cause", () =>
-		Effect.gen(function* () {
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-				startPaused: true,
-			});
-			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
-			const defect = new Error("command defect");
-
-			const exit = yield* Effect.exit(session.runFx(Effect.die(defect)));
-
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				const found = Cause.findDefect(exit.cause);
-				expect(Result.isSuccess(found)).toBe(true);
-				if (Result.isSuccess(found)) {
-					expect(found.success).toBe(defect);
-				}
-			}
-		}),
-	);
-
-	it.effect("interrupts the underlying command when its caller is interrupted", () =>
-		Effect.gen(function* () {
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-				startPaused: true,
-			});
-			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
-
-			const entered = yield* Deferred.make<void>();
-			const interrupted = yield* Deferred.make<void>();
-			const caller = yield* session
-				.runFx(
-					Deferred.succeed(entered, undefined).pipe(
-						Effect.andThen(Effect.never),
-						Effect.onInterrupt(() =>
-							Deferred.succeed(interrupted, undefined).pipe(Effect.asVoid),
-						),
-					),
-				)
-				.pipe(Effect.forkChild);
-
-			yield* Deferred.await(entered);
-			yield* Fiber.interrupt(caller);
-			yield* Deferred.await(interrupted);
-			const exit = yield* Fiber.await(caller);
-
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			}
-		}),
-	);
-
-	it.effect("interrupts an admitted running command when the session is disposed", () =>
-		Effect.gen(function* () {
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-				startPaused: true,
-			});
-			const entered = yield* Deferred.make<void>();
-			const interrupted = yield* Deferred.make<void>();
-			const caller = yield* session
-				.runFx(
-					Deferred.succeed(entered, undefined).pipe(
-						Effect.andThen(Effect.never),
-						Effect.onInterrupt(() =>
-							Deferred.succeed(interrupted, undefined).pipe(Effect.asVoid),
-						),
-					),
-				)
-				.pipe(Effect.forkChild);
-
-			yield* Deferred.await(entered);
-			yield* session.disposeFx;
-			yield* Deferred.await(interrupted);
-			const exit = yield* Fiber.await(caller);
-
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				expect(Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			}
-		}),
-	);
-
-	it.effect("rejects commands while disposing and after disposal", () =>
-		Effect.gen(function* () {
-			const saveEntered = yield* Deferred.make<void>();
-			const releaseSave = yield* Deferred.make<void>();
-			const session = yield* createGameSessionFx({
-				config: prepareGameConfigFn(createJobTestConfig()),
-				startPaused: true,
-				save: {
-					intervalMs: 60_000,
-					writeFx: () =>
-						Deferred.succeed(saveEntered, undefined).pipe(
-							Effect.andThen(Deferred.await(releaseSave)),
-						),
-				},
-			});
-			const disposing = yield* session.disposeFx.pipe(Effect.forkChild);
-
-			yield* Effect.gen(function* () {
-				yield* Deferred.await(saveEntered);
-				const disposingExit = yield* Effect.exit(session.runFx(Effect.void));
-
-				expect(Exit.isFailure(disposingExit)).toBe(true);
-				if (Exit.isFailure(disposingExit)) {
-					const failure = Cause.findErrorOption(disposingExit.cause);
-					expect(Option.isSome(failure)).toBe(true);
-					if (Option.isSome(failure)) {
-						expect(failure.value).toBeInstanceOf(GameSessionNotRunningError);
-						expect(failure.value.state).toBe("disposing");
-					}
-				}
-
-				yield* Deferred.succeed(releaseSave, undefined);
-				yield* Fiber.join(disposing);
-				const disposedExit = yield* Effect.exit(session.runFx(Effect.void));
-
-				expect(disposedExit).toEqual(
-					Exit.fail(
-						new GameSessionNotRunningError({
-							message: "Game session is disposed.",
-							state: "disposed",
+describe("C++ session finite command admission", () => {
+	it("preserves an expected domain refusal without publishing a checkpoint change", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { commandFx, checkpointFx } = yield* createSessionFixtureFx();
+					const before = yield* checkpointFx;
+					const exit = yield* Effect.exit(
+						commandFx({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: 999,
+								productionUid: 1,
+							},
 						}),
-					),
-				);
-			}).pipe(
-				Effect.ensuring(
-					Deferred.succeed(releaseSave, undefined).pipe(
-						Effect.andThen(Fiber.join(disposing)),
-						Effect.orDie,
-					),
-				),
-			);
-		}),
-	);
+					);
+					expect(Exit.isFailure(exit)).toBe(true);
+					if (Exit.isFailure(exit)) {
+						expect(exit.cause.reasons).toHaveLength(1);
+						const reason = exit.cause.reasons[0];
+						expect(reason?._tag).toBe("Fail");
+						if (reason?._tag === "Fail")
+							expect(reason.error).toMatchObject({
+								code: "owner-unavailable",
+								itemId: 999,
+								domainTag: "ItemNotFoundError",
+							});
+					}
+					expect(yield* checkpointFx).toEqual(before);
+				}),
+			),
+		);
+	});
+	it("cancels before the exact commit gate without consuming identities or RNG", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { commandFx, checkpointFx } = yield* createSessionFixtureFx();
+					const before = yield* checkpointFx;
+					let admissions = 0;
+					expect(
+						Exit.isFailure(
+							yield* Effect.exit(
+								commandFx(
+									{
+										op: "cheat.spawnItem",
+										payload: {
+											itemUid: 2,
+										},
+									},
+									() => {
+										admissions++;
+										return false;
+									},
+								),
+							),
+						),
+					).toBe(true);
+					expect(admissions).toBe(1);
+					expect(yield* checkpointFx).toEqual(before);
+				}),
+			),
+		);
+	});
+	it("rejects gameplay while the final save is pending and after release", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const entered = yield* Deferred.make<void>(),
+						release = yield* Deferred.make<void>();
+					const { execution, commandFx } = yield* createSessionFixtureFx({
+						persist: true,
+						writeSaveFx: (save) =>
+							Deferred.succeed(entered, undefined).pipe(
+								Effect.andThen(Deferred.await(release)),
+								Effect.as({
+									status: "written" as const,
+									slot: save.slot,
+									coveredSequence: save.capturedAtSequence,
+									writeId: "close",
+									savedAtUnixMs: 0,
+								}),
+							),
+					});
+					const closing = yield* execution.closeFx("flush").pipe(
+						Effect.forkChild({
+							startImmediately: true,
+						}),
+					);
+					try {
+						yield* Deferred.await(entered);
+						const operation = {
+							op: "game.acknowledgeEntry" as const,
+							payload: {},
+						};
+						expect(Exit.isFailure(yield* Effect.exit(commandFx(operation)))).toBe(true);
+						yield* Deferred.succeed(release, undefined);
+						yield* Fiber.join(closing);
+						expect(Exit.isFailure(yield* Effect.exit(commandFx(operation)))).toBe(true);
+					} finally {
+						yield* Deferred.succeed(release, undefined);
+					}
+				}),
+			),
+		);
+	});
 });

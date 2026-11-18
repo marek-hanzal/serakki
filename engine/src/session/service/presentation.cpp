@@ -77,17 +77,20 @@ Presentation::Delta Presentation::prepare(const WorldRead &before, const WorldRe
                                       : GameView::DetailSubject{removed->id, *removed, sequence};
         }
     }
-    bool rebuilt = false;
+    bool board_reset = false, rebuilt = false;
     const NavigationRecord *navigation = nullptr;
     for (const auto index : published) {
         const auto &entry = arena.at(index);
-        if (const auto *reset = std::get_if<ResetRecord>(&entry))
-            rebuilt = rebuilt || reset->space == after.current_space();
+        if (const auto *reset = std::get_if<ResetRecord>(&entry);
+            reset && reset->space == after.current_space()) {
+            board_reset = true;
+            rebuilt = rebuilt || !reset->initialization;
+        }
         if (!navigation)
             navigation = std::get_if<NavigationRecord>(&entry);
     }
     delta.board_retired = before.current_space() != after.current_space() ||
-                          current_definition(before) != current_definition(after) || rebuilt;
+                          current_definition(before) != current_definition(after) || board_reset;
     delta.reset = delta.board_retired;
     if (observation_ && sequence > observed_after_ && (navigation || rebuilt)) {
         delta.notice = Json(nullptr);

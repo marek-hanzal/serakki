@@ -1,15 +1,13 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { DropItemTestUids as U, configInput, run } from "../support/dropItemFixture";
+import {
+	DropItemTestUids as U,
+	configInput,
+	createDropFixtureFx,
+	exactReferenceFn,
+} from "../support/dropItemFixture";
 
 const portalConfig = GameConfigSchema.parse({
 	...configInput,
@@ -133,102 +131,50 @@ const portalConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-const dropOntoFx = Effect.fn("dropOntoFx")(function* ({
-	sourceId,
-	targetId,
-}: {
-	readonly sourceId: RuntimeIdSchema.Type;
-	readonly targetId: RuntimeIdSchema.Type;
-}) {
-	const runtime = yield* readRuntimeFx();
-	const source = runtime.items.find((item) => item.id === sourceId);
-	const target = runtime.items.find((item) => item.id === targetId);
-	if (
-		source === undefined ||
-		target === undefined ||
-		!("position" in source.location) ||
-		!("position" in target.location)
-	) {
-		return yield* Effect.die(new Error("Portal drop test actor is missing from the grid."));
-	}
-	return yield* dropItemFx({
-		kind: "exact",
-		source: {
-			itemId: source.id,
-			revision: source.revision,
-			location: source.location,
-		},
-		target: {
-			kind: "slot",
-			location: target.location,
-			occupant: {
-				itemId: target.id,
-				revision: target.revision,
-			},
-		},
-	});
-});
-
 // A destination outcome must not hijack the occupied target's ordinary drop semantics.
 it.each([
 	{
 		itemUid: U.water,
 		title: "water",
-		kind: DropItemResultKind.Interaction,
+		kind: "interaction",
 	},
 	{
 		itemUid: U.stone,
 		title: "stone",
-		kind: DropItemResultKind.Swap,
+		kind: "swap",
 	},
 ])(
 	"uses ordinary $kind when dropping $title onto a Space-producing owner",
 	async ({ itemUid, kind }) => {
-		const result = await run(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					itemUid,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const target = yield* spawnItemFx({
-					itemUid: U.portal,
-					spaceUid: U.home,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				const outcome = yield* dropOntoFx({
-					sourceId: source.id,
-					targetId: target.id,
-				});
-				return {
-					outcome,
-					runtime: yield* readRuntimeFx(),
-				};
-			}),
-			portalConfig,
-		);
-		expect(result.outcome.kind).toBe(kind);
-		expect(result.runtime.currentSpace).toBe(
-			readSpaceInstanceIdFn({
-				spaceUid: U.home,
-				spaces: result.runtime.spaces,
-			}),
-		);
-		expect(
-			result.runtime.items.every(
-				(item) =>
-					item.location.space ===
-					readSpaceInstanceIdFn({
-						spaceUid: U.home,
-						spaces: result.runtime.spaces,
-					}),
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(portalConfig),
+						source = fixture.spawnFn(itemUid, 0),
+						target = fixture.spawnFn(U.portal, 1);
+					const { result } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						target: {
+							kind: "slot",
+							location: target.location,
+							occupant: {
+								itemId: target.id,
+								revision: target.revision,
+							},
+						},
+					});
+					expect(result.kind).toBe(kind);
+					const { state } = fixture.readCheckpointFn();
+					expect(state.currentSpace).toBe(source.location.space);
+					expect(
+						state.items.every(
+							({ location }) => location.space === source.location.space,
+						),
+					).toBe(true);
+					expect(state.spaces).toHaveLength(1);
+				}),
 			),
-		).toBe(true);
+		);
 	},
 );

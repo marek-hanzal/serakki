@@ -1,5 +1,5 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import type { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
+import type { ItemLineBlockingHint } from "~/item-detail/type/ItemLineBlockingHint";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -46,7 +46,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly materialVisualAvailable: boolean;
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
-	readonly blockingHint?: readLineBlockingHintFn.Result;
+	readonly blockingHint?: ItemLineBlockingHint;
 	readonly work?: GameViewSchema.DetailLine["work"];
 }
 
@@ -208,9 +208,7 @@ export const ItemLines = ({
 }: {
 	readonly lines: useItemDetailSceneController.Detail["lines"];
 	readonly disabledLineUids: readonly IdSchema.Type[];
-	readonly lineBlockingHints: Readonly<
-		Record<IdSchema.Type, readLineBlockingHintFn.Result | undefined>
-	>;
+	readonly lineBlockingHints: Readonly<Record<IdSchema.Type, ItemLineBlockingHint | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly IdSchema.Type[];
 	readonly playReadyLineUids: readonly IdSchema.Type[];
 	readonly ownerItemId: RuntimeIdSchema.Type;

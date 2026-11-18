@@ -53,6 +53,8 @@ struct WorkRecord {
 struct ResetRecord {
     Identity space = 0;
     DefinitionId definition = 0;
+    // Initial Board construction still resets visuals; only an explicit rebuild owns a notice.
+    bool initialization = false;
 };
 struct NavigationRecord {
     Identity previous = 0, current = 0;

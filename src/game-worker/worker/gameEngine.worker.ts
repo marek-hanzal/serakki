@@ -2,10 +2,11 @@ import { Effect, Scheduler } from "effect";
 import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
-import { createTsGameWorkerExecutionFx } from "~/game-worker/fx/createTsGameWorkerExecutionFx";
+import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { loadWasmGameEngineFx } from "~/engine-worker/fx/loadWasmGameEngineFx";
 import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 
-/** Browser demos and tutorials explicitly select the TypeScript engine. */
+/** Browser sessions run the same C++ execution owner with a WebAssembly image. */
 Effect.runFork(
 	Effect.scoped(
 		Effect.gen(function* () {
@@ -16,7 +17,7 @@ Effect.runFork(
 				let performancePort: EnginePerformancePort | undefined;
 				let started = false;
 				const server = yield* createGameWorkerServerFx({
-					createExecutionFx: createTsGameWorkerExecutionFx,
+					createExecutionFx: createEngineWorkerExecutionFx(loadWasmGameEngineFx()),
 					readPerformancePortFn: () => performancePort,
 					postMessageFn: (message) => self.postMessage(message),
 				});

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -32,8 +33,8 @@ import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrap
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import * as RuntimeIds from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
+import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import {
 	GameDirectoryTestUids as U,
@@ -105,6 +106,7 @@ const createGameFx = ({
 			Effect.provideService(GameSaveStorage, saveStorage),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(GameOnboardingPreferences, onboardingPreferences),
+			Effect.provide(TestEngineImageLayer),
 		);
 
 const createActiveGameFx = (...args: Parameters<typeof createGameFx>) =>
@@ -990,13 +992,12 @@ describe("createGameFx", () => {
 
 	it("identifies Current as the cause when its configured home is missing from State", async () => {
 		const storages = await createStorages();
-		const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-		const currentSpace = Effect.runSync(allocator.issue);
+		const currentSpace = 1;
 		const bytes = encodeSerakkiSaveFn({
 			version: storages.descriptor.version,
 			checkpoint: {
 				sequence: 0,
-				identityCursor: Effect.runSync(allocator.readCursor),
+				identityCursor: 1,
 				random: [
 					1,
 					2,
@@ -1069,7 +1070,7 @@ describe("createGameFx", () => {
 	});
 
 	it.effect(
-		"keeps interrupted initialization unsaved past autosave and starts normally on reopen",
+		"keeps interrupted engine image acquisition unsaved and starts normally on reopen",
 		() =>
 			Effect.gen(function* () {
 				const storages = yield* Effect.promise(() => createStorages());
@@ -1084,28 +1085,24 @@ describe("createGameFx", () => {
 						writeFx,
 					},
 				});
-				const makeAllocatorFx = RuntimeIds.makeRuntimeIdAllocatorFx;
-				const allocation = vi
-					.spyOn(RuntimeIds, "makeRuntimeIdAllocatorFx")
-					.mockImplementationOnce((cursor) =>
+				const transport = yield* createGameWorkerTransportFixtureFx({
+					createExecutionFx: createEngineWorkerExecutionFx(
 						Deferred.succeed(startEntered, undefined).pipe(
 							Effect.andThen(Deferred.await(releaseStart)),
-							Effect.andThen(makeAllocatorFx(cursor)),
+							Effect.andThen(loadTestEngineBindingFx()),
 						),
-					);
-				const transport = yield* createGameWorkerTransportFixtureFx();
+					),
+				});
 				vi.stubGlobal("Worker", transport.Worker);
 				const fiber = yield* Effect.forkChild(loadFx);
 				yield* Effect.gen(function* () {
 					yield* Deferred.await(startEntered);
-					// Cross two production autosave windows while identity acquisition remains suspended.
+					// Cross two production autosave windows while the real engine image acquisition remains suspended.
 					yield* TestClock.adjust("10 minutes");
 					expect(writeFx).not.toHaveBeenCalled();
 					expect(storages.readSaved()).toBeNull();
 				});
-				yield* Fiber.interrupt(fiber).pipe(
-					Effect.ensuring(Effect.sync(() => allocation.mockRestore())),
-				);
+				yield* Fiber.interrupt(fiber);
 				const exit = yield* Fiber.await(fiber);
 				expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 				expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
@@ -1133,7 +1130,13 @@ describe("createGameFx", () => {
 							],
 						},
 					});
-					yield* TestClock.adjust("5 minutes");
+					yield* requestGameWorkerFx({
+						game: reopened,
+						request: {
+							op: "save.flush",
+							payload: {},
+						},
+					});
 					const bytes = storages.readSaved();
 					expect(bytes).not.toBeNull();
 					if (bytes === null) throw new Error("Expected initialized autosave bytes.");

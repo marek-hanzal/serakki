@@ -1,3 +1,5 @@
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
@@ -6,10 +8,6 @@ import {
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 const L = {
@@ -334,22 +332,34 @@ const jobFn = (id: number, ownerItemId: number, productionUid: number) => ({
 	durationMs: 1000,
 	remainingMs: 1000,
 });
-const attemptInteractionFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === R.source.id);
-		const target = before.items.find((item) => item.id === R.target.id);
-		if (!source || !target)
-			return yield* Effect.die(new Error("Expected interaction participants."));
-		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
-		return {
-			before,
-			attempt,
-			after: yield* readRuntimeFx(),
-			events: (yield* (yield* CommittedTransitionsFx).read).events,
-		};
-	});
-it("allows a busy Apply source to change Counters and relocate or retire without settling paid work", () => {
+const attemptInteractionFx = ({
+	config,
+	checkpoint,
+}: {
+	config: GameConfigSchema.Type;
+	checkpoint: CheckpointSchema.Type;
+}) =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const fixture = yield* createDropFixtureFx(config, checkpoint),
+				before = fixture.readCheckpointFn();
+			const source = before.state.items.find(({ id }) => id === 1001),
+				target = before.state.items.find(({ id }) => id === 1002);
+			if (!source || !target)
+				throw new Error("Expected exact authored interaction participants.");
+			const { result: attempt, reply } = fixture.dropFn(exactDropCommandFn(source, target));
+			return {
+				before: before.state,
+				after: fixture.readCheckpointFn().state,
+				attempt,
+				events: reply.events,
+				beforeCheckpoint: before,
+				afterCheckpoint: fixture.readCheckpointFn(),
+			};
+		}),
+	);
+
+it("allows a busy Apply source to change Counters and relocate or retire without settling paid work", async () => {
 	for (const action of [
 		"consume",
 		"use",
@@ -407,13 +417,11 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 		state.jobs = [
 			jobFn(R.sourceJob, R.source.id, L.sourceLine),
 		];
-		const result = Effect.runSync(
-			attemptInteractionFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		const source = result.after.items.find(({ id }) => id === R.source.id);
@@ -446,14 +454,23 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 				}),
 			);
 		}
-		expect(result.events.some(({ type }) => type === "job:completed")).toBe(false);
 		expect(
-			result.after.items.some(({ item }) => item.uid === L.material || item.uid === U.result),
+			result.events.some(
+				(event) =>
+					typeof event === "object" &&
+					event !== null &&
+					Reflect.get(event, "type") === "job:completed",
+			),
+		).toBe(false);
+		expect(
+			result.after.items.some(
+				({ itemUid }) => itemUid === L.material || itemUid === U.result,
+			),
 		).toBe(false);
 	}
 });
 
-it("destroys a removed source's Inventory work while preserving unrelated paid work", () => {
+it("destroys a removed source's Inventory work while preserving unrelated paid work", async () => {
 	const inventory = R.sourceInventory;
 	const state = stateFn([
 		{
@@ -475,15 +492,13 @@ it("destroys a removed source's Inventory work while preserving unrelated paid w
 		jobFn(R.childJob, R.child.id, L.childLine),
 		jobFn(R.sourceJob, R.source.id, L.sourceLine),
 	];
-	const result = Effect.runSync(
-		attemptInteractionFx().pipe(
-			useGameFx({
-				config: createLifecycleConfig({
-					sourceProducer: true,
-				}),
-				checkpoint: interactionCheckpointFn(state),
+	const result = await Effect.runPromise(
+		attemptInteractionFx({
+			config: createLifecycleConfig({
+				sourceProducer: true,
 			}),
-		),
+			checkpoint: interactionCheckpointFn(state),
+		}),
 	);
 	expect(result.attempt.kind).toBe("interaction");
 	expect(result.after.items.map(({ id }) => id)).toEqual([
@@ -504,7 +519,7 @@ it("destroys a removed source's Inventory work while preserving unrelated paid w
 	expect(result.after.currentSpace).toBe(home);
 });
 
-it("keeps a busy target or retires it through ordinary Remove and Replace cleanup", () => {
+it("keeps a busy target or retires it through ordinary Remove and Replace cleanup", async () => {
 	for (const effect of [
 		"keep",
 		"remove",
@@ -518,34 +533,30 @@ it("keeps a busy target or retires it through ordinary Remove and Replace cleanu
 		state.jobs = [
 			jobFn(R.targetJob, R.target.id, L.targetLine),
 		];
-		const result = Effect.runSync(
-			attemptInteractionFx().pipe(
-				useGameFx({
-					config: createLifecycleConfig({
-						effect,
-						targetProducer: true,
-					}),
-					checkpoint: interactionCheckpointFn(state),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config: createLifecycleConfig({
+					effect,
+					targetProducer: true,
 				}),
-			),
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		if (effect === "keep") {
 			expect(result.after.jobs).toEqual(result.before.jobs);
-			expect(result.after.items.find(({ id }) => id === R.target.id)?.item.uid).toBe(
-				U.target,
-			);
+			expect(result.after.items.find(({ id }) => id === R.target.id)?.itemUid).toBe(U.target);
 		} else {
 			expect(result.after.jobs).toEqual([]);
 			expect(result.after.items.some(({ id }) => id === R.target.id)).toBe(false);
 		}
-		expect(result.after.items.find(({ id }) => id === R.stock.id)).toBe(
+		expect(result.after.items.find(({ id }) => id === R.stock.id)).toEqual(
 			result.before.items.find(({ id }) => id === R.stock.id),
 		);
 	}
 });
 
-it("preserves a moved source's schedule and Inventory and destroys them on explicit Remove", () => {
+it("preserves a moved source's schedule and Inventory and destroys them on explicit Remove", async () => {
 	for (const action of [
 		"use",
 		"consume",
@@ -596,13 +607,11 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			creatingDef: U.home,
 			activeDef: U.home,
 		});
-		const result = Effect.runSync(
-			attemptInteractionFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		if (action === "use") {
@@ -620,12 +629,12 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 				result.after.spaces.find(
 					(row) => row.ownerId === R.source.id && row.creatingDef === U.home,
 				),
-			).toBe(
+			).toEqual(
 				result.before.spaces.find(
 					(row) => row.ownerId === R.source.id && row.creatingDef === U.home,
 				),
 			);
-			expect(result.after.items.find(({ id }) => id === R.sourceStock.id)).toBe(
+			expect(result.after.items.find(({ id }) => id === R.sourceStock.id)).toEqual(
 				result.before.items[2],
 			);
 		} else {
@@ -636,7 +645,7 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 	}
 });
 
-it("initializes replacement state through the canonical runtime-item constructor", () => {
+it("initializes replacement state through the canonical runtime-item constructor", async () => {
 	const config = createLifecycleConfig({
 		effect: "replace",
 	});
@@ -719,19 +728,17 @@ it("initializes replacement state through the canonical runtime-item constructor
 			},
 		},
 	]);
-	const result = Effect.runSync(
-		attemptInteractionFx().pipe(
-			useGameFx({
-				config,
-				checkpoint: interactionCheckpointFn(state),
-			}),
-		),
+	const result = await Effect.runPromise(
+		attemptInteractionFx({
+			config,
+			checkpoint: interactionCheckpointFn(state),
+		}),
 	);
 	expect(result.attempt.kind).toBe("interaction");
-	const replaced = result.after.items.find((item) => item.item.uid === U.result);
+	const replaced = result.after.items.find((item) => item.itemUid === U.result);
 	expect(result.after.items.some(({ id }) => id === R.target.id)).toBe(false);
-	expect(replaced?.id).not.toBe(result.before.items[1].id);
-	expect(replaced?.revision).not.toBe(result.before.items[1].revision);
+	expect(replaced?.id).not.toEqual(result.before.items[1].id);
+	expect(replaced?.revision).not.toEqual(result.before.items[1].revision);
 	expect(replaced?.location).toEqual(result.before.items[1].location);
 	expect(replaced?.counters).toEqual({
 		[L.newEnergy]: {
@@ -752,7 +759,7 @@ it("initializes replacement state through the canonical runtime-item constructor
 	});
 });
 
-it("replaces a temporary target and initializes the result's own lifetime", () => {
+it("replaces a temporary target and initializes the result's own lifetime", async () => {
 	const state = stateFn([
 		boardItem(R.source, U.source, 0),
 		{
@@ -764,20 +771,18 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 			},
 		},
 	]);
-	const result = Effect.runSync(
-		attemptInteractionFx().pipe(
-			useGameFx({
-				config: createLifecycleConfig({
-					effect: "replace",
-					resultDurationMs: 10_000,
-					targetDurationMs: 300_000,
-				}),
-				checkpoint: interactionCheckpointFn(state),
+	const result = await Effect.runPromise(
+		attemptInteractionFx({
+			config: createLifecycleConfig({
+				effect: "replace",
+				resultDurationMs: 10_000,
+				targetDurationMs: 300_000,
 			}),
-		),
+			checkpoint: interactionCheckpointFn(state),
+		}),
 	);
 	expect(result.attempt.kind).toBe("interaction");
-	expect(result.after.items.find((item) => item.item.uid === U.result)).toMatchObject({
+	expect(result.after.items.find((item) => item.itemUid === U.result)).toMatchObject({
 		schedule: {
 			[L.resultPhase]: {
 				remainingMs: 10_000,
@@ -786,7 +791,7 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 	});
 });
 
-it("destroys the target's real Inventory contents through both Remove and Replace", () => {
+it("destroys the target's real Inventory contents through both Remove and Replace", async () => {
 	for (const effect of [
 		"replace",
 		"remove",
@@ -805,16 +810,14 @@ it("destroys the target's real Inventory contents through both Remove and Replac
 			creatingDef: U.home,
 			activeDef: U.home,
 		});
-		const result = Effect.runSync(
-			attemptInteractionFx().pipe(
-				useGameFx({
-					config: createLifecycleConfig({
-						effect,
-						targetProducer: true,
-					}),
-					checkpoint: interactionCheckpointFn(state),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config: createLifecycleConfig({
+					effect,
+					targetProducer: true,
 				}),
-			),
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		expect(

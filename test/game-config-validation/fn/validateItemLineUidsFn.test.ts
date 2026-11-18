@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -33,7 +34,7 @@ const lineDiagnostics = async (items: Record<number, unknown>) =>
 				createRootSource({
 					items,
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		)
 	).diagnostics.filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid);
 
@@ -124,7 +125,7 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 					},
 				},
 			},
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(invalid.config).toBeUndefined();
 	expect(invalid.diagnostics).toEqual([
@@ -180,7 +181,7 @@ it("blocks ambiguous or missing Action recipes at compiler admission while retai
 					},
 				},
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(admitted.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
 	expect(admitted.config?.items[Uids.owner]?.production?.lines).toHaveLength(1);

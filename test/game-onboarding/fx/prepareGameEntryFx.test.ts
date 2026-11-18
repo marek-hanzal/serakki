@@ -6,11 +6,10 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { startFx } from "~/game-start/fx/startFx";
-import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import {
 	GameDirectoryTestUids,
@@ -49,20 +48,28 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		source: "user",
 		overridesBundled: false,
 	};
-	const session = await Effect.runPromise(
-		createGameSessionFx({
-			config: prepareGameConfigFn(config),
-			startPaused: true,
-		}),
+	const checkpoint = await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
+				});
+				expect(
+					fixture.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					fixture.commandFn({
+						op: "game.acknowledgeEntry",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				return fixture.readCheckpointFn();
+			}),
+		),
 	);
-	let checkpoint;
-	try {
-		await Effect.runPromise(session.runFx(startFx()));
-		await Effect.runPromise(session.runFx(acknowledgeGameEntryFx()));
-		checkpoint = await Effect.runPromise(session.readCheckpointFx);
-	} finally {
-		await Effect.runPromise(session.disposeWithoutSaveFx);
-	}
 
 	const readSaveFx = vi.fn<GameSaveStorage["readFx"]>(() =>
 		Effect.succeed(
@@ -108,6 +115,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
 				Effect.provideService(GameOnboardingPreferences, preferences),
+				Effect.provide(TestEngineImageLayer),
 			),
 		);
 

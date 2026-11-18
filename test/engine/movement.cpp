@@ -99,6 +99,58 @@ void sealed_nearer_target_does_not_hide_reachable_target() {
             "Routing lost the reachable row-first target or consumed selection entropy");
 }
 
+void blocked_diagonal_then_open_orthogonal_contact() {
+    auto definitions = authored();
+    auto &board = definitions["spaces"][0];
+    board["width"] = 2;
+    board["height"] = 2;
+    board["mask"] = nlohmann::ordered_json::array({{{"x", 0}, {"y", 1}}});
+    const Catalog catalog(definitions);
+    IdentityIssuer issuer;
+    World world(catalog, issuer);
+    Conditions conditions(catalog);
+    OutcomePlanner planner(catalog, conditions);
+    Production production(catalog, conditions);
+    Movement movement(catalog, conditions, planner);
+    OutcomeExecutor executor(catalog, planner, production, movement);
+    ReceiptArena receipts;
+    UndoScope command(world.memory());
+    const auto home = world.initialize_space(catalog.space_slot(100), 0);
+    world.navigate(home);
+    const auto source = world.create_item(catalog.item_slot(1), home, 0, 0);
+    const auto target = world.create_item(catalog.item_slot(2), home, 1, 1);
+    const auto blocker = world.create_item(catalog.item_slot(3), home, 1, 0);
+    world.settle_construction();
+    Random random({1, 2, 3, 4});
+    const auto words = random.words();
+    std::uint16_t budget = 128;
+    const SelectedMove move{world.read().item_id(source),
+                            {1, catalog.item_slot(1)},
+                            Selector{SelectorKind::item, {2, catalog.item_slot(2)}}};
+    const auto blocked =
+        movement.move(world, receipts, move, world.read(), random, budget, executor);
+    require(!blocked &&
+                std::get<MoveOutcome>(blocked.error().reason).reason == MoveReason::no_route &&
+                world.read().location(source) == BoardLocation{home, 0, 0} &&
+                random.words() == words && receipts.size() == 0,
+            "A claimed orthogonal cell admitted an otherwise blocked diagonal route");
+    static_cast<void>(world.retire_item_tree(blocker));
+    require(
+        movement.move(world, receipts, move, world.read(), random, budget, executor).has_value() &&
+            world.read().location(source) == BoardLocation{home, 1, 0} &&
+            counter(world.read(), source).value.number() == 0 &&
+            counter(world.read(), target).value.number() == 0,
+        "Opening the orthogonal cell must admit the first move without early contact");
+    receipts.clear();
+    require(
+        movement.move(world, receipts, move, world.read(), random, budget, executor).has_value() &&
+            world.read().location(source) == BoardLocation{home, 1, 0} &&
+            counter(world.read(), source).value.number() == 1 &&
+            counter(world.read(), target).value.number() == 1 && random.words() == words &&
+            std::get<InteractionRecord>(receipts.at(1)).target == world.read().item_id(target),
+        "A second move did not contact the diagonal target through the open orthogonal path");
+}
+
 void route_read_observation_and_reuse() {
     const Catalog catalog(authored());
     IdentityIssuer issuer;
@@ -259,6 +311,7 @@ void provisional_route_keeps_actual_rows() {
 
 void run_movement_tests() {
     sealed_nearer_target_does_not_hide_reachable_target();
+    blocked_diagonal_then_open_orthogonal_contact();
     route_read_observation_and_reuse();
     provisional_route_keeps_actual_rows();
     const Catalog catalog(authored());

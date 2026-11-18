@@ -1,17 +1,8 @@
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
-import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect } from "effect";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 
 export const InventoryTestUids = {
 	token: 11,
@@ -349,7 +340,7 @@ export const inventoryStateFn = (
 		jobs: [],
 	});
 
-/** Only initial synthetic restore receipts; real continuation captures RuntimeStoreFx.readCheckpoint. */
+/** Only initial synthetic restore receipts; real continuation captures the complete C++ checkpoint. */
 export const inventoryCheckpointFn = (state: StateSchema.Type = inventoryStateFn()) =>
 	CheckpointSchema.parse({
 		sequence: 0,
@@ -370,31 +361,4 @@ export const inventoryCheckpointFn = (state: StateSchema.Type = inventoryStateFn
 			4,
 		],
 		state,
-	});
-
-export const enterInventoryFx = (ownerItemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		yield* startActionLineFx({
-			ownerItemId,
-		});
-		yield* advanceRuntimeElapsedFx({
-			elapsedMs: SimulationStepMs,
-		});
-		return yield* readRuntimeFx();
-	});
-
-export const applyReceiveInventoryItemsFx = commitInteractionFx;
-
-export const removeInventoryItemFx = (itemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		const runtime = yield* readRuntimeFx();
-		const item = runtime.items.find((candidate) => candidate.id === itemId)!;
-		yield* removeCheatItemFx({
-			kind: "exact",
-			item: {
-				itemId: itemId,
-				revision: item.revision,
-			},
-		}).pipe(Effect.provideService(CheatModeFx, Effect.succeed(true)));
-		return yield* readRuntimeFx();
 	});

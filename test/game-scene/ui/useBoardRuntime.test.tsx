@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { Cause, Deferred, Effect, Exit } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
@@ -9,9 +8,7 @@ import { createGameFn, observers, renderBoardFn } from "./useBoardRuntime.test/f
 
 it("keeps overlapping Menu and Detail admission blocked until both owners finish leaving", async () => {
 	const { runtimes, readMenuFn, readDetailFn } = await renderBoardFn();
-	const itemId = Effect.runSync(
-		Effect.flatMap(makeRuntimeIdAllocatorFx(), (allocator) => allocator.issue),
-	);
+	const itemId = 1;
 	const runtime = runtimes[0];
 	if (runtime === undefined) throw new Error("Missing scene.");
 	await act(async () => {

@@ -3,7 +3,6 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
@@ -12,7 +11,7 @@ import {
 	createActor,
 	createItem,
 	createReconcilerHarness,
-	createRuntimeItem,
+	contactHint,
 	projectionProbeState,
 	transition,
 } from "./createMainReconcilerFx.test/fixture";
@@ -24,7 +23,6 @@ const ActorIds = {
 };
 
 const Uids = {
-	interactionMoveContact: 1015,
 	interactionReplace: 1016,
 };
 
@@ -185,30 +183,19 @@ describe("main reconciliation / drop settlement", () => {
 				});
 		}
 		if (contact) {
-			const items = [
-				createRuntimeItem(createItem(target.id, boardLocation)),
-				createRuntimeItem(createItem(source.id, destination)),
-			];
-			latest = transition(
-				2,
-				[
+			latest = transition(2, [
+				contactHint(
+					2,
 					{
-						type: GameEventEnumSchema.enum.ItemInteracted,
-						space: boardLocation.space,
-						sourceItemId: target.id,
-						sourceItemUid: target.itemUid,
-						targetItemId: source.id,
-						targetItemUid: source.itemUid,
-						via: "move",
-						on: "apply",
-						interactionUid: Uids.interactionMoveContact,
+						...target,
+						location: boardLocation,
 					},
-				],
-				{
-					previousItems: items,
-					items,
-				},
-			);
+					{
+						...source,
+						location: destination,
+					},
+				),
+			]);
 			presenter.presentFn(latest);
 			expect(Effect.runSync(submission.isSwapPendingFx(targetActor))).toBe(false);
 			expect(targetActor.container.position).toEqual(before);

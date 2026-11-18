@@ -241,7 +241,8 @@ bool World::cell_free(PhysicalSlot room, std::uint64_t x, std::uint64_t y,
         }
         return true;
     }
-    const auto occupant = grid_.at(static_cast<std::size_t>(room) * 4096 + y * 64U + x);
+    const auto occupant = grid_.at(static_cast<std::size_t>(room) * 4096 +
+                                   static_cast<std::size_t>(y) * 64U + static_cast<std::size_t>(x));
     return !occupant || occupant - 1 == ignored;
 }
 void World::assert_ancestry(PhysicalSlot item, PhysicalSlot destination) const {

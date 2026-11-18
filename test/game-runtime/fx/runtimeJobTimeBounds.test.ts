@@ -1,104 +1,94 @@
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
+import { fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 
 it.each([
 	{
 		durationMs: Infinity,
 		remainingMs: Infinity,
-		reason: "invalid-duration",
-		durationDiagnostic: "Infinity",
-		remainingDiagnostic: "Infinity",
+		wireReject: true,
 	},
 	{
 		durationMs: Number.MAX_SAFE_INTEGER + 1,
 		remainingMs: Number.MAX_SAFE_INTEGER + 1,
-		reason: "invalid-duration",
-		durationDiagnostic: Number.MAX_SAFE_INTEGER + 1,
-		remainingDiagnostic: Number.MAX_SAFE_INTEGER + 1,
+		wireReject: false,
 	},
 	{
 		durationMs: 1000,
 		remainingMs: NaN,
-		reason: "invalid-remaining",
-		durationDiagnostic: 1000,
-		remainingDiagnostic: "NaN",
+		wireReject: true,
 	},
 ])(
-	"rejects invalid captured Job time before Runtime or save publication ($reason, $durationMs/$remainingMs)",
-	({ durationMs, remainingMs, reason, durationDiagnostic, remainingDiagnostic }) => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnItemFx({
-					itemUid: JobTestUids.forge,
-					spaceUid: JobTestUids.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const transitions = yield* CommittedTransitionsFx;
-				const store = yield* RuntimeStoreFx;
-				const before = yield* transitions.read;
-				const beforeBytes = encodeSerakkiSaveFn({
-					version: "1.0",
-					checkpoint: yield* store.readCheckpoint,
-				});
-				const attempted = yield* Effect.result(
-					modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								jobs: [
-									{
-										id: 900_000,
-										ownerItemId: owner.id,
-										productionUid: JobTestUids.line,
-										durationMs,
-										remainingMs,
-									},
-								],
-							},
-						] as const),
-					),
-				);
-				expect(Result.isFailure(attempted)).toBe(true);
-				if (Result.isFailure(attempted)) {
-					expect(attempted.failure._tag).toBe("RuntimeInvalidError");
-					expect(attempted.failure.result.issues).toContainEqual({
-						type: "job:time-invalid",
-						jobId: 900_000,
-						reason,
-						durationMs: durationDiagnostic,
-						remainingMs: remainingDiagnostic,
+	"refuses invalid restored Job times before admission ($durationMs/$remainingMs)",
+	async ({ durationMs, remainingMs, wireReject }) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { config, state } = fixtureFn();
+					const prepared = prepareGameConfigFn(config);
+					const valid = {
+						sequence: 0,
+						identityCursor: 2000,
+						random: [
+							1,
+							2,
+							3,
+							4,
+						] satisfies [
+							number,
+							number,
+							number,
+							number,
+						],
+						state,
+					};
+					const engine = yield* createEngineFixtureFx({
+						config: prepared,
+						initial: {
+							kind: "restore",
+							checkpoint: valid,
+						},
 					});
-					// The failure can cross strict diagnostic/JSON boundaries without fabricating a valid time.
-					expect(
-						RuntimeCheckResultSchema.parse(
-							JSON.parse(JSON.stringify(attempted.failure.result)),
-						),
-					).toEqual(attempted.failure.result);
-				}
-				const after = yield* transitions.read;
-				expect(after).toBe(before);
-				const afterBytes = encodeSerakkiSaveFn({
-					version: "1.0",
-					checkpoint: yield* store.readCheckpoint,
-				});
-				expect(afterBytes).toEqual(beforeBytes);
-				yield* decodeSerakkiSaveFx(afterBytes);
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
+					const before = engine.readCheckpointFn();
+					const corrupted = {
+						...valid,
+						state: {
+							...state,
+							jobs: state.jobs.map((job) => ({
+								...job,
+								durationMs,
+								remainingMs,
+							})),
+						},
+					};
+					const input = {
+						config: readCoreGameConfigFn(prepared),
+						preferences: {
+							cheats: false,
+							simpleMode: false,
+						},
+						initial: {
+							kind: "restore",
+							checkpoint: corrupted,
+						},
+					};
+					if (wireReject) expect(encodeEngineMessageFn(input).ok).toBe(false);
+					else {
+						const result = yield* readEngineAdmissionFx({
+							config: prepared,
+							checkpoint: corrupted,
+						});
+						expect(Result.isFailure(result)).toBe(true);
+						if (Result.isFailure(result))
+							expect(result.failure.code).toBe(EngineErrorCode.InvalidRuntime);
+					}
+					expect(engine.readCheckpointFn()).toEqual(before);
 				}),
 			),
 		);

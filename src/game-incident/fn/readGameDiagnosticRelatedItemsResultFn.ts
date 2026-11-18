@@ -1,10 +1,8 @@
 import { match, P } from "ts-pattern";
-import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type GameConfig } from "~/game-config/type/GameConfig";
-import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
-import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticCollectionLimit } from "~/game-incident/constant/GameDiagnosticCollectionLimit";
@@ -94,94 +92,74 @@ const readRelatedItemIdsFn = (
 };
 
 /** Standalone failures and Replay use the same call-local identity rules as history events. */
-export function readGameDiagnosticRelatedItemsResultFn({
+export const readGameDiagnosticRelatedItemsResultFn = ({
 	config,
-	transition,
+	runtimeItemsById,
 	value,
 }: {
 	readonly config: GameConfig;
-	readonly transition: CommittedTransitionSchema.Type;
+	readonly runtimeItemsById: ReadonlyMap<
+		number,
+		{
+			readonly item: ItemSchema.Type;
+		}
+	>;
 	readonly value: unknown;
-}) {
-	return readGameDiagnosticRelatedItemsResultFn.withIndexFn({
-		config,
-		runtimeItemsById: readGameDiagnosticItemIndexFn([
-			transition.runtime,
-			...(transition.previousRuntime === null
+}): {
+	readonly items: GameDiagnosticItemReferenceSchema.Type[];
+	readonly truncated: boolean;
+} => {
+	const identities: RelatedItemIds = {
+		runtimeIds: new Set<number>(),
+		itemUids: new Set<number>(),
+		remaining: relatedItemEntryLimit,
+		truncated: false,
+	};
+	readRelatedItemIdsFn(value, identities);
+	const references: GameDiagnosticItemReferenceSchema.Type[] = [];
+	for (const runtimeItemId of identities.runtimeIds) {
+		if (references.length === GameDiagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
+		}
+		references.push(
+			readGameDiagnosticItemReferenceFn({
+				config,
+				runtimeItemId,
+				runtimeItemsById,
+			}),
+		);
+	}
+	const referencedDefinitions = new Set(
+		references.flatMap(({ definition }) =>
+			definition === null
 				? []
 				: [
-						transition.previousRuntime,
-					]),
-		]),
-		value,
-	});
-}
-
-export namespace readGameDiagnosticRelatedItemsResultFn {
-	export const withIndexFn = ({
-		config,
-		runtimeItemsById,
-		value,
-	}: {
-		readonly config: GameConfig;
-		readonly runtimeItemsById: ReadonlyMap<number, RuntimeItemSchema.Type>;
-		readonly value: unknown;
-	}): {
-		readonly items: GameDiagnosticItemReferenceSchema.Type[];
-		readonly truncated: boolean;
-	} => {
-		const identities: RelatedItemIds = {
-			runtimeIds: new Set<number>(),
-			itemUids: new Set<number>(),
-			remaining: relatedItemEntryLimit,
-			truncated: false,
-		};
-		readRelatedItemIdsFn(value, identities);
-		const references: GameDiagnosticItemReferenceSchema.Type[] = [];
-		for (const runtimeItemId of identities.runtimeIds) {
-			if (references.length === GameDiagnosticCollectionLimit) {
-				return {
-					items: references,
-					truncated: true,
-				};
-			}
-			references.push(
-				readGameDiagnosticItemReferenceFn({
-					config,
-					runtimeItemId,
-					runtimeItemsById,
-				}),
-			);
+						definition.itemUid,
+					],
+		),
+	);
+	for (const itemUid of identities.itemUids) {
+		if (referencedDefinitions.has(itemUid)) continue;
+		if (references.length === GameDiagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
 		}
-		const referencedDefinitions = new Set(
-			references.flatMap(({ definition }) =>
-				definition === null
-					? []
-					: [
-							definition.itemUid,
-						],
-			),
+		references.push(
+			readGameDiagnosticItemReferenceFn({
+				config,
+				itemUid,
+				runtimeItemId: null,
+				runtimeItemsById,
+			}),
 		);
-		for (const itemUid of identities.itemUids) {
-			if (referencedDefinitions.has(itemUid)) continue;
-			if (references.length === GameDiagnosticCollectionLimit) {
-				return {
-					items: references,
-					truncated: true,
-				};
-			}
-			references.push(
-				readGameDiagnosticItemReferenceFn({
-					config,
-					itemUid,
-					runtimeItemId: null,
-					runtimeItemsById,
-				}),
-			);
-		}
-		return {
-			items: references,
-			truncated: identities.truncated,
-		};
+	}
+	return {
+		items: references,
+		truncated: identities.truncated,
 	};
-}
+};

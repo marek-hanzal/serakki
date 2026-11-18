@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -141,7 +142,9 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				[Uids.target]: target,
 			},
 		});
-		const explicit = await Effect.runPromise(compileGameSourceFx(source));
+		const explicit = await Effect.runPromise(
+			compileGameSourceFx(source).pipe(Effect.provide(TestEngineImageLayer)),
+		);
 		expect(explicit.diagnostics).toEqual([]);
 		const unknown = await Effect.runPromise(
 			compileGameSourceFx({
@@ -155,7 +158,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 						},
 					],
 				},
-			}),
+			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		expect(
 			unknown.diagnostics.some(
@@ -199,7 +202,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				compileGameSourceFx({
 					...source,
 					value,
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			);
 			expect(compiled.diagnostics).toEqual([]);
 			const references = validateConfigReferencesFn({
@@ -238,7 +241,7 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				compileGameSourceFx({
 					...source,
 					value: ownOnly,
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			);
 			expect(accepted.diagnostics).toEqual([]);
 		}

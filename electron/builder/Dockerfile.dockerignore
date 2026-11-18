@@ -21,6 +21,14 @@
 !src/**
 !shared/
 !shared/**
+!engine/
+!engine/dependencies.json
+!engine/src/
+!engine/src/**
+!engine/vendor/
+!engine/vendor/**
+!engine/wasm/
+!engine/wasm/**
 !.out/
 !.out/desktop/
 !.out/desktop/build/

@@ -1,180 +1,167 @@
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
-import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
-import {
-	createConfigFn,
-	MaterialSelectionUids,
-	spawnOwnerFx,
-	spawnWaterFx,
-} from "./materialSelection.test/fixture";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createConfigFn, MaterialSelectionUids as M } from "./materialSelection.test/fixture";
 
-it("projects paid Production work while Interval-only owners expose no work", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnOwnerFx();
-			const target = {
-				ownerItemId: owner.id,
-				productionUid: MaterialSelectionUids.work,
-				inputIndex: 0,
-			};
-			const initial = yield* readRuntimeFx();
-			const line = initial.items.find(({ id }) => id === owner.id)?.item.production?.lines[0];
-			if (line === undefined) throw new Error("Expected the owner's authored Line.");
-			const intervalOnly: RuntimeSchema.Type = {
-				...initial,
-				items: initial.items.map((item) =>
-					item.id === owner.id
-						? {
-								...item,
-								item: {
-									...item.item,
-									production: undefined,
-									interval: [
-										{
-											uid: MaterialSelectionUids.observe,
-											intervalMs: 100,
-											type: "sequence",
-											outcome: [],
-										},
-									],
+it("projects paid Production work while Interval-only owners expose no work", async () => {
+	const authored = createConfigFn(1);
+	const forge = authored.items[U.forge];
+	const line = forge?.production?.lines[0];
+	const home = authored.spaces.find(({ uid }) => uid === U.home);
+	if (forge === undefined || line === undefined || home === undefined)
+		throw new Error("Paid status fixture lost its recipe.");
+	line.runWhile = 1001;
+	authored.items[U.tool] = {
+		...authored.items[U.tool],
+		uid: U.tool,
+		ui: "detail",
+		production: undefined,
+		interval: [
+			{
+				uid: M.observe,
+				intervalMs: 100,
+				type: "sequence",
+				outcome: [],
+			},
+		],
+	};
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.water,
+			x: 1,
+			y: 0,
+		},
+		{
+			itemUid: U.tool,
+			x: 2,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find(({ itemUid }) => itemUid === U.forge);
+				const interval = initial.state.items.find(({ itemUid }) => itemUid === U.tool);
+				if (owner === undefined || interval === undefined)
+					throw new Error("Paid status fixture lost its owners.");
+				const status = (ownerItemId: number) =>
+					engine.binding.decodeFn(
+						engine.engine.query(
+							engine.binding.encodeFn({
+								op: "studio.productionStatus",
+								payload: {
+									ownerItemId,
 								},
-							}
-						: item,
-				),
-			};
-			expect(
-				yield* readGameDetailViewFx({
-					watchId: 1,
-					subject: {
-						kind: "instance",
-						itemId: owner.id,
-					},
-					runtime: intervalOnly,
-				}),
-			).toMatchObject({
-				activeJob: undefined,
-				lines: [],
-			});
-			expect(
-				yield* readBoardLineStatusFx({
-					ownerItemId: owner.id,
-					runtime: intervalOnly,
-				}),
-			).toMatchObject({
-				jobs: [],
-				lines: [],
-			});
-			const selected = yield* spawnWaterFx();
-			yield* startProductionLineFx(target);
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === owner.id
-								? {
-										...item,
-										item: {
-											...item.item,
-											production: {
-												...item.item.production!,
-												lines: item.item.production!.lines.map(
-													(production) => ({
-														...production,
-														runWhile: MaterialSelectionUids.nighttime,
-													}),
-												),
-											},
-										},
-									}
-								: item,
+							}),
 						),
+					);
+				expect(status(interval.id)).toMatchObject({
+					value: {
+						jobs: [],
+						lines: [],
 					},
-				] as const),
-			);
-			const paused = yield* readBoardLineStatusFx({
-				ownerItemId: owner.id,
-				runtime: yield* readRuntimeFx(),
-			});
-			expect(paused.jobs[0]).toMatchObject({
-				status: "paused",
-				canContinue: false,
-				blockers: [
-					{
-						type: "availability-unmet",
-						conditionUid: MaterialSelectionUids.nighttime,
+				});
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: M.work,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const paid = engine.readCheckpointFn();
+				expect(
+					engine.commandFn({
+						op: "cheat.setWorldTime",
+						payload: {
+							time: 0,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(status(owner.id)).toMatchObject({
+					value: {
+						jobs: [
+							{
+								status: "paused",
+								canContinue: false,
+							},
+						],
 					},
-				],
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 600,
-			});
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === owner.id
-								? {
-										...item,
-										item: {
-											...item.item,
-											production: {
-												...item.item.production!,
-												lines: item.item.production!.lines.map(
-													(production) => ({
-														...production,
-														runWhile: undefined,
-													}),
-												),
-											},
-										},
-									}
-								: item,
-						),
+				});
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 6,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs).toEqual(paid.state.jobs);
+				expect(
+					engine.commandFn({
+						op: "cheat.setWorldTime",
+						payload: {
+							time: 720,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(status(owner.id)).toMatchObject({
+					value: {
+						jobs: [
+							{
+								status: "running",
+								canContinue: true,
+							},
+						],
 					},
-				] as const),
-			);
-			const detail = yield* readGameDetailViewFx({
-				watchId: 2,
-				subject: {
-					kind: "instance",
-					itemId: owner.id,
-				},
-				runtime: yield* readRuntimeFx(),
-			});
-			expect(
-				detail.lines.find((line) => line.productionUid === target.productionUid)?.work,
-			).toMatchObject({
-				status: "running",
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const paid = yield* readRuntimeFx();
-			expect(paid.items.find((item) => item.id === selected.id)).toBeUndefined();
-			const status = yield* readBoardLineStatusFx({
-				ownerItemId: owner.id,
-				runtime: paid,
-			});
-			expect(status.jobs).toHaveLength(1);
-			expect(status.jobs[0]).toMatchObject({
-				jobId: paid.jobs[0].id,
-				status: "running",
-				canContinue: true,
-			});
-		}).pipe(
-			useGameFx({
-				config: createConfigFn(1),
+				});
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(1900);
+				expect(
+					engine
+						.readCheckpointFn()
+						.state.items.some(({ itemUid }) => itemUid === U.water),
+				).toBe(false);
+				expect(status(owner.id)).toMatchObject({
+					value: {
+						jobs: [
+							{
+								jobId: paid.state.jobs[0]?.id,
+								remainingMs: 1900,
+								status: "running",
+								canContinue: true,
+							},
+						],
+					},
+				});
 			}),
 		),
 	);

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
@@ -84,13 +85,17 @@ describe("immutable game pack admission", () => {
 			expectedHash,
 			expectedProjectId: "fixture",
 		};
-		expect(await Effect.runPromise(readGamePackFx(props))).toEqual(pack);
+		expect(
+			await Effect.runPromise(
+				readGamePackFx(props).pipe(Effect.provide(TestEngineImageLayer)),
+			),
+		).toEqual(pack);
 		await expect(
 			Effect.runPromise(
 				readGamePackFx({
 					...props,
 					expectedHash: "a".repeat(64),
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		await expect(
@@ -98,11 +103,13 @@ describe("immutable game pack admission", () => {
 				readGamePackFx({
 					...props,
 					expectedProjectId: "different",
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		fetchFn.mockImplementationOnce(async () => new Response(`${body}\n`));
-		await expect(Effect.runPromise(readGamePackFx(props))).rejects.toThrow();
+		await expect(
+			Effect.runPromise(readGamePackFx(props).pipe(Effect.provide(TestEngineImageLayer))),
+		).rejects.toThrow();
 	});
 
 	it("bounds an untrusted manifest body and retires the stream on rejection", async () => {
@@ -127,7 +134,7 @@ describe("immutable game pack admission", () => {
 					url: "https://pack.test/pack.json",
 					expectedHash,
 					expectedProjectId: "fixture",
-				}),
+				}).pipe(Effect.provide(TestEngineImageLayer)),
 			),
 		).rejects.toThrow();
 		expect(cancelFn).toHaveBeenCalledOnce();

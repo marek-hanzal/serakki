@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -83,8 +84,12 @@ describe("compiled Item catalog admission", () => {
 				[owner.uid]: owner,
 			},
 		});
-		const compilation = await Effect.runPromise(compileGameSourceFx(source));
-		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
+		const compilation = await Effect.runPromise(
+			compileGameSourceFx(source).pipe(Effect.provide(TestEngineImageLayer)),
+		);
+		const config = await Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		);
 		expect(config.items[owner.uid].conditions).toEqual(owner.conditions);
 		expect(config.items[owner.uid].production?.lines[0].runtimeMs).toEqual(
 			owner.production.lines[0].runtimeMs,
@@ -117,10 +122,12 @@ describe("compiled Item catalog admission", () => {
 						[producer.uid]: producer,
 					},
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		const error = await Effect.runPromise(
-			assertGameConfigValidFx(compilation).pipe(Effect.flip),
+			assertGameConfigValidFx(compilation)
+				.pipe(Effect.provide(TestEngineImageLayer))
+				.pipe(Effect.flip),
 		);
 		expect(error).toBeInstanceOf(GameValidationError);
 		expect(error.diagnostics).toContainEqual(
@@ -160,9 +167,11 @@ describe("compiled Item catalog admission", () => {
 						],
 					},
 				},
-			}),
+			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
-		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
+		const config = await Effect.runPromise(
+			assertGameConfigValidFx(compilation).pipe(Effect.provide(TestEngineImageLayer)),
+		);
 		expect(Object.hasOwn(config.items, item.uid)).toBe(true);
 		expect(config.items[item.uid]).toEqual(item);
 		expect(config.translations?.cs?.[0]?.translation).toBe("Předmět");

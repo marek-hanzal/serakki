@@ -1,41 +1,49 @@
-# Native C++ execution and binary boundary
+# C++ execution and binary boundary
 
-This owner holds the exact SKB2 codec, native capability and numeric error contract
-shared by the C++ standalone parity harness and desktop execution. It owns the
-native backend's lifecycle behind the finite shared execution capability, with
-no hydrated TypeScript Runtime or second simulation.
+This owner hosts the canonical [C++ core](../../engine/README.md) through an explicit
+native or WASM binding. One private World owns simulation, queries, interaction,
+Detail following and semantic projections. JavaScript binds immutable authored text
+and resources and retains bounded host state.
 
 | Concern | Owner |
 | --- | --- |
-| Strict SKB2 value and compact receipt bytes | [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
-| Stable numeric errors and flat deciding references | [EngineErrorCode](constant/EngineErrorCode.ts), [EngineErrorSchema](schema/EngineErrorSchema.ts) |
-| Exact byte capability and strict module admission | [NativeGameEngine](type/NativeGameEngine.ts), [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
-| Desktop simulation, save capture and native lifecycle | [createEngineWorkerExecutionFx](fx/createEngineWorkerExecutionFx.ts) |
-| Cheap native admission facts and semantic view values | [EngineWorkerContextSchema](schema/EngineWorkerContextSchema.ts), [EngineWorkerViewSchema](schema/EngineWorkerViewSchema.ts) |
-| Immutable text binding, without gameplay evaluation | [bindEngineWorkerViewFn](fn/bindEngineWorkerViewFn.ts), [readEngineConditionHintFn](fn/readEngineConditionHintFn.ts), [readEngineWorkerQueryFn](fn/readEngineWorkerQueryFn.ts) |
-| Finite native mutation payloads | [NativeGameCommand](type/NativeGameCommand.ts) |
-| Receipt envelope and independent TS projections | [NativeCommandReplySchema](schema/NativeCommandReplySchema.ts), [projectNativeGameEventsFn](fn/projectNativeGameEventsFn.ts), [readNativeMutationResultFn](fn/readNativeMutationResultFn.ts) |
+| Strict SKB2 values and compact receipts | [encodeEngineMessageFn](fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](fn/decodeEngineMessageFn.ts) |
+| Numeric errors and deciding references | [EngineErrorCode](constant/EngineErrorCode.ts), [EngineErrorSchema](schema/EngineErrorSchema.ts) |
+| Owned byte calls and explicit binding | [GameEngine](type/GameEngine.ts), [EngineBinding](type/EngineBinding.ts) |
+| Desktop Node-API admission | [loadNativeGameEngineFx](fx/loadNativeGameEngineFx.ts) |
+| WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](fx/createWasmGameEngineFx.ts) |
+| Browser and Node image loading | [loadWasmGameEngineFx](fx/loadWasmGameEngineFx.ts), [loadNodeWasmGameEngineFx](fx/loadNodeWasmGameEngineFx.ts) |
+| Mandatory lazy image capability for cold validation | [EngineImage](service/EngineImage.ts), [browser layer](layer/BrowserWasmEngineLayer.ts), [Node layer](layer/NodeWasmEngineLayer.ts) |
+| Shared pacing, save settlement and first-failure lifecycle | [createEngineWorkerExecutionFx](fx/createEngineWorkerExecutionFx.ts) |
+| Cheap scalar facts and semantic view values | [EngineWorkerContextSchema](schema/EngineWorkerContextSchema.ts), [EngineWorkerViewSchema](schema/EngineWorkerViewSchema.ts) |
+| Static label binding | [bindEngineWorkerViewFn](fn/bindEngineWorkerViewFn.ts), [readEngineConditionHintFn](fn/readEngineConditionHintFn.ts), [readEngineWorkerQueryFn](fn/readEngineWorkerQueryFn.ts) |
 
-A native module must declare `wireFormat: "serakki-binary-2"`. Constructor input,
-commands, receipts, checkpoints, diagnostics and inspection use the same codec;
-malformed values fail without another decoder attempt. Every returned byte view
-owns independent JavaScript data. Expected errors carry numeric codes and
-references; human gameplay messages belong to their consumer.
+Every input/output uses `serakki-binary-2`. Malformed bytes fail their single codec;
+errors carry numeric codes and references. Expected command refusal leaves its
+owner usable. A WASM trap makes that Instance terminal. Each returned byte view
+owns its data; C++ output is borrowed only until the next call. The WASM bridge
+refreshes memory views after reservation/growth and copies output once.
 
-Native queries and ephemeral presentation controls have separate byte methods;
-neither executes a gameplay command or clears its receipts. C++ follows the selected
-terminal Detail and classifies interaction preview without mutation probes. One cheap
-context query publishes scalar sequence/cursor/session/population facts after commands.
-Complete checkpoints cross only explicit save, restore validation or diagnostic boundaries.
-The native backend retains no world snapshot for ordinary projection.
+A compiled WASM Module may be cached by its exact host scope. Each execution owns
+an independent Instance, C++ World and buffers. The admitted WASI imports expose
+only clocks, empty environment and bounded stdout/stderr; no filesystem, network,
+randomness or threads. Close is idempotent and releases the instance's core data.
+Native addon and WASM load failures fail the selected host.
 
-Automatic playback performs one 100 ms step per due wake, compensates command cost
-and yields at least one host timer turn. Late wakes discard debt. Pause/resume rebases
-cadence. Manual advancement remains one atomic bounded command. Saves capture a complete
-native checkpoint before awaiting host I/O; one save mutex orders autosave, manual save,
-final flush and discard. Failed final flush retains the native owner for retry.
+Queries and ephemeral controls use separate byte methods. They do not execute
+commands or clear receipts. Ordinary host work reads cheap scalar context and
+current C++ projections; complete checkpoints cross explicit save, restore,
+inspection or cold diagnostic boundaries. No live JavaScript world is maintained.
 
-The [standalone harness](../../engine/shadow-runner.ts) compares direct native
-results, ordered events, exact error fields and independently captured complete
-checkpoints against TypeScript. This is parity evidence, not publication authority
-or proof of an installed desktop gameplay lifecycle.
+Automatic pacing performs one 100 ms step per due wake, compensates command cost
+and yields a host timer turn. Late wakes discard debt; pause/resume rebases cadence.
+Manual advancement executes one bounded atomic command. One save mutex orders
+autosave, explicit save, final flush and discard. A failed final flush retains the
+frozen core for retry. Cold diagnostics clone bounded history and capture a complete
+checkpoint after quiescence. Their `semanticTransitions` scalar counts successful
+commit-producing command-history rows, excluding idle steps and error-only rows.
+
+The [standalone harness](../../engine/parity-runner.ts) compares complete native
+and WASM replies, errors, ordered events, checkpoints, RNG, cursor and independent
+inspections. [C++ tests](../../test/engine) own independent semantic witnesses.
+Host/unit, real browser, packaged desktop and timing evidence have separate gates.

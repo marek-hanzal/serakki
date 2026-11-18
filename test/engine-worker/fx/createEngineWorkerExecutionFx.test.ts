@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
-import { createTsGameWorkerExecutionFx } from "~/game-worker/fx/createTsGameWorkerExecutionFx";
+import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
+import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -81,7 +82,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 							savedAtUnixMs: Date.now(),
 						});
 					});
-				const factory = createEngineWorkerExecutionFx(addon);
+				const factory = createEngineWorkerExecutionFx(loadNativeGameEngineFx(addon));
 				const execution = yield* factory({
 					sessionId: "native-owner",
 					open,
@@ -237,7 +238,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 				yield* restored.saveManualFx;
 				const restoredSave = writes.at(-1);
 				expect(restoredSave?.checkpoint).toEqual(saved.checkpoint);
-				const reference = yield* createTsGameWorkerExecutionFx({
+				const reference = yield* createTestEngineExecutionFx({
 					sessionId: "reference-owner",
 					open: {
 						...open,

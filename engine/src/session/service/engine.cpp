@@ -232,8 +232,12 @@ std::unique_ptr<Engine> Engine::create(const Json &input) try {
             profile = 2;
         else if (level != "off")
             malformed("Unknown profile level.");
-        if (options->contains("traceCapacity"))
-            capacity = static_cast<std::size_t>(integer(options->at("traceCapacity")));
+        if (options->contains("traceCapacity")) {
+            const auto requested = integer(options->at("traceCapacity"));
+            if (requested > 1048576)
+                malformed("Profile trace capacity exceeds the admitted limit.");
+            capacity = static_cast<std::size_t>(requested);
+        }
     }
     const auto &initial = field(input, "initial");
     const auto kind = text(field(initial, "kind"));
@@ -428,7 +432,7 @@ CommandResult Engine::dispatch(std::string_view operation, const Json &payload, 
                           "The Game runtime is already initialized.");
         for (const auto &room : catalog_->startup().initial_spaces) {
             const auto id = world_.initialize_space(room.slot, 0);
-            receipts_.append<ResetRecord>(ResetRecord{id, room.uid});
+            receipts_.append<ResetRecord>(ResetRecord{id, room.uid, true});
         }
         const auto home = world_.read().find_address(0, catalog_->startup().current_space.uid);
         if (!home)

@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { isMatching } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
-import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
+import type { ItemLineInput } from "~/item-detail/type/ItemLineInput";
 
 export namespace useItemLineInputs {
 	export interface Props {
@@ -17,7 +17,7 @@ export namespace useItemLineInputs {
 export const useItemLineInputs = ({
 	ownerItemId,
 	line,
-}: useItemLineInputs.Props): readonly projectItemLineInputsFn.Input[] => {
+}: useItemLineInputs.Props): readonly ItemLineInput[] => {
 	const detail = useContext(ItemDetailProjectionContext);
 	if (
 		detail === undefined ||

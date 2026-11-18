@@ -16,6 +16,7 @@ export const StandaloneNodeViteConfig = {
 	build: {
 		target: "node24",
 		minify: false,
+		emitAssets: true,
 		rolldownOptions: {
 			output: {
 				entryFileNames: "[name].mjs",

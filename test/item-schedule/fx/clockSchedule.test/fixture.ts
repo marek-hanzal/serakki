@@ -1,12 +1,8 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
 	createLine,
 	createOutput,
@@ -293,18 +289,3 @@ export const createClockConfig = (
 			},
 		],
 	});
-export const spawnClockItemFx = (itemUid: number = U.clock, x = 0, y = 0) =>
-	spawnItemFx({
-		itemUid,
-		spaceUid: U.initial,
-		position: {
-			x,
-			y,
-		},
-	});
-export const tickClockFx = Effect.fn("tickClockFx")(function* (elapsedMs: number) {
-	yield* advanceRuntimeElapsedFx({
-		elapsedMs,
-	});
-	return yield* readRuntimeFx();
-});

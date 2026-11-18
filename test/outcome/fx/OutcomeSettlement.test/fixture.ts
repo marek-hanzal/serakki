@@ -1,24 +1,11 @@
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { startFx } from "~/game-start/fx/startFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect } from "effect";
-import { match } from "ts-pattern";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export const SettlementTestUids = {
 	owner: 1,
@@ -58,21 +45,6 @@ export const SettlementTestUids = {
 	rewardRewardGroup: 116,
 } as const;
 const uids = SettlementTestUids;
-
-export const originFn = (runtime: RuntimeSchema.Type) => {
-	const space = readSpaceInstanceIdFn({
-		spaces: runtime.spaces,
-		spaceUid: uids.home,
-	});
-	if (space === undefined) throw new Error("Expected the initialized settlement home");
-	return {
-		space,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	};
-};
 
 export const itemOutcome = {
 	subject: "item" as const,
@@ -289,65 +261,4 @@ export const configFn = (
 			atmosphereUid: uids.atmosphere,
 			board: [],
 		})),
-	});
-
-export const spawnOwnerFx = () =>
-	spawnItemFx({
-		itemUid: uids.owner,
-		spaceUid: uids.home,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	});
-
-export const settleFx = (outcome: OutcomePlanSchema.Type, ownerItemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		const current = yield* readRuntimeFx();
-		if (current.spaces.length === 0) yield* startFx();
-		const config = yield* GameConfigFx;
-		const definitions = config.itemById.get(uids.owner);
-		if (definitions === undefined) throw new Error("Expected settlement owner definitions");
-		return yield* modifyRuntimeFx((runtime) =>
-			Effect.gen(function* () {
-				const resolved = yield* resolveOutcomeTableFx({
-					definitions,
-					ownerItemId,
-					origin: originFn(runtime),
-					outcome,
-				});
-				const placement = yield* applyOutcomeTableFx({
-					outcome: resolved,
-					runtime,
-				});
-				return match(placement)
-					.with(
-						{
-							type: "block",
-						},
-						() =>
-							[
-								placement,
-								runtime,
-								[],
-							] as const,
-					)
-					.otherwise(
-						(applied) =>
-							[
-								placement,
-								applied.runtime,
-								applied.effects.length === 0
-									? []
-									: [
-											{
-												type: "outcome:applied",
-												originItemId: ownerItemId,
-												effects: applied.effects,
-											} satisfies EngineFact,
-										],
-							] as const,
-					);
-			}),
-		);
 	});

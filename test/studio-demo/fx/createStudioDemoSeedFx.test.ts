@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
@@ -54,7 +55,9 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 		],
 	});
 	readPackFx.mockReturnValue(Effect.succeed(pack));
-	const seed = await Effect.runPromise(createStudioDemoSeedFx());
+	const seed = await Effect.runPromise(
+		createStudioDemoSeedFx().pipe(Effect.provide(TestEngineImageLayer)),
+	);
 	const repository = await Effect.runPromise(createMemoryProjectRepositoryFx(seed));
 	const snapshot = await Effect.runPromise(repository.readSnapshotFx(pack.projectId));
 	if (snapshot === null) throw new Error("The demo project was not admitted.");

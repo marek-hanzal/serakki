@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -51,9 +50,7 @@ it.each([
 		const { game, container, readMenu, readDetail } = await renderSpotlight({
 			alwaysAvailable: higher === "retirement",
 		});
-		const itemId = Effect.runSync(
-			Effect.flatMap(makeRuntimeIdAllocatorFx(), (allocator) => allocator.issue),
-		);
+		const itemId = 1;
 		const origin = document.createElement("button");
 		const higherFocus = document.createElement("button");
 		document.body.append(origin, higherFocus);

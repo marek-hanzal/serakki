@@ -1,11 +1,3 @@
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { Effect } from "effect";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
-
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startLineFx } from "~/production-job/fx/startLineFx";
 import {
 	configFn as baseConfigFn,
 	tableFn,
@@ -63,26 +55,6 @@ export const configFn = () => {
 	return config;
 };
 
-const advanceFx = () =>
-	advanceRuntimeElapsedFx({
-		elapsedMs: SimulationStepMs,
-	});
-
-const navigateOwnerLineFx = (uid: IdSchema.Type, ownerItemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		yield* startLineFx({
-			ownerItemId,
-			productionUid: uid,
-		});
-		yield* advanceFx();
-	});
-
-export const navigateOwnerFx = (ownerItemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, ownerItemId);
-		yield* navigateOwnerLineFx(NavigationTestUids.returnHome, ownerItemId);
-	});
-
 export const nestedConfigFn = () => {
 	const config = configFn();
 	const room = config.spaces.find(({ uid }) => uid === U.room2);
@@ -94,27 +66,3 @@ export const nestedConfigFn = () => {
 	});
 	return config;
 };
-
-const readVisitedOwnerFx = Effect.gen(function* () {
-	const { currentSpace, items } = yield* readRuntimeFx();
-	const owner = items.find(({ location }) => location.space === currentSpace);
-	if (owner === undefined) return yield* Effect.die("Expected an owner on the visited Board.");
-	return {
-		space: currentSpace,
-		ownerItemId: owner.id,
-	};
-});
-
-export const navigateNestedInventoryFx = (ownerItemId: RuntimeIdSchema.Type) =>
-	Effect.gen(function* () {
-		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, ownerItemId);
-		const outer = yield* readVisitedOwnerFx;
-		yield* navigateOwnerLineFx(NavigationTestUids.visitRoom, outer.ownerItemId);
-		const inner = yield* readVisitedOwnerFx;
-		yield* navigateOwnerLineFx(NavigationTestUids.returnHome, inner.ownerItemId);
-		return {
-			outerSpace: outer.space,
-			innerSpace: inner.space,
-			nestedId: outer.ownerItemId,
-		};
-	});

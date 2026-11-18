@@ -1,4 +1,3 @@
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -15,12 +14,12 @@ const registries: AtomRegistry.AtomRegistry[] = [];
 afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
-const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
-const producerId = Effect.runSync(allocator.issue),
-	otherId = Effect.runSync(allocator.issue),
-	replacementId = Effect.runSync(allocator.issue),
-	homeId = Effect.runSync(allocator.issue),
-	elsewhereId = Effect.runSync(allocator.issue);
+
+const producerId = 1,
+	otherId = 2,
+	replacementId = 3,
+	homeId = 4,
+	elsewhereId = 5;
 const command = {
 	item: {
 		itemId: producerId,

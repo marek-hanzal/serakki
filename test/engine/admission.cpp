@@ -1,4 +1,5 @@
 #include "game_error/error/failure.hpp"
+#include "session/service/engine.hpp"
 #include "world_admission/service/world_admission.hpp"
 
 #include <cmath>
@@ -53,7 +54,32 @@ Failure rejection(const Json &source, const Catalog &catalog) {
 // exact optional receipts, ordered structural/semantic/cursor failures and wide
 // cells that cannot be safely represented by the trusted grid before admission.
 void run_admission_tests() {
+    // A safe-53 JSON number must not wrap through wasm32 size_t into an
+    // accepted, differently sized profiling allocation.
+    for (const auto capacity : {UINT64_C(1048577), UINT64_C(4294967296), UINT64_C(4294967297)}) {
+        bool refused = false;
+        try {
+            static_cast<void>(Engine::create(
+                {{"config", authored()},
+                 {"preferences", {{"simpleMode", false}, {"cheats", false}}},
+                 {"initial", {{"kind", "new"}, {"random", Json::array({1, 2, 3, 4})}}},
+                 {"diagnostics", {{"profile", "trace"}, {"traceCapacity", capacity}}}}));
+        } catch (const Failure &failure) {
+            refused =
+                failure.wire_code() == static_cast<std::uint32_t>(FailureWireCode::invalid_message);
+        }
+        require(refused, "Profile capacity admission must precede platform-sized conversion");
+    }
     const Catalog catalog(authored());
+    auto unseen_source = checkpoint();
+    unseen_source["state"].erase("entrySeen");
+    const auto unseen = WorldAdmission::checkpoint(unseen_source, catalog);
+    require(!unseen.world.values().entry_seen,
+            "The current State contract admits omitted entry acknowledgement as unseen");
+    unseen_source["state"]["entrySeen"] = 1;
+    require(rejection(unseen_source, catalog).wire_code() ==
+                static_cast<std::uint32_t>(FailureWireCode::invalid_runtime),
+            "An explicitly supplied entry acknowledgement must still be boolean");
     auto source = checkpoint();
     auto admitted = WorldAdmission::checkpoint(source, catalog);
     const auto &image = admitted.world.values();
@@ -123,6 +149,43 @@ void run_admission_tests() {
     require(error.tag() == FailureTag::runtime &&
                 error.data().at("result").at("issues")[0].at("reason") == "missing-state",
             "A scheduled definition requires its actual saved receipt set");
+
+    source = checkpoint();
+    source["state"]["jobs"][0]["ownerItemId"] = 999;
+    error = rejection(source, catalog);
+    require(
+        error.tag() == FailureTag::runtime &&
+            error.data().at("result").at("issues")[0] ==
+                Json({{"type", "job:owner-missing"}, {"jobId", 7}, {"ownerItemId", 999}}),
+        "Paid restore requires a living Item owner, independently of spent material identities");
+    source = checkpoint();
+    source["state"]["jobs"][0]["productionUid"] = 999;
+    error = rejection(source, catalog);
+    require(error.tag() == FailureTag::runtime &&
+                error.data().at("result").at("issues")[0] == Json({{"type", "job:line-missing"},
+                                                                   {"jobId", 7},
+                                                                   {"ownerItemId", 2},
+                                                                   {"productionUid", 999}}),
+            "A restored paid Job must reference a recipe on its actual owner definition");
+    source = checkpoint();
+    source["state"]["jobs"][0]["remainingMs"] = 778;
+    error = rejection(source, catalog);
+    require(
+        error.tag() == FailureTag::runtime && error.data().at("result").at("issues")[0] ==
+                                                  Json({{"type", "job:time-invalid"},
+                                                        {"jobId", 7},
+                                                        {"durationMs", 777},
+                                                        {"remainingMs", 778},
+                                                        {"reason", "remaining-exceeds-duration"}}),
+        "Restore accepts captured paid durations but rejects remaining work above that duration");
+    source = checkpoint();
+    source["identityCursor"] = 8;
+    auto duplicate_job = source["state"]["jobs"][0];
+    duplicate_job["id"] = 8;
+    source["state"]["jobs"].push_back(duplicate_job);
+    error = rejection(source, catalog);
+    require(!error.tag() && std::string_view(error.what()) == "Job owner has multiple active Jobs.",
+            "Distinct issued Job identities cannot admit multiple paid Jobs on one owner");
 
     source = checkpoint();
     source["state"]["items"][0]["revision"] = 1;

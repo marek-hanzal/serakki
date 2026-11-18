@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -41,7 +42,7 @@ describe("createStudioMcpOwnershipFx", () => {
 				notifyOverviewChangedFn: () => undefined,
 				notifyProjectChangedFn: () => undefined,
 				runPromiseFn: Effect.runPromise,
-			}),
+			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		host.attachFn(ownership);
 		registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));

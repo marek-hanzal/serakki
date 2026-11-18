@@ -1,320 +1,235 @@
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import {
 	RandomCompletionTestUids as B,
 	createRandomCompletionConfig,
-	prepareRandomCompletionRuntimeFx,
-	projectRandomCompletionItems,
 } from "~test/production-job/support/randomCompletionTestRuntime";
-import { completeJobRuntimeForTestFx } from "~test/production-job/support/completeJobRuntimeForTestFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-const prepareFn = () =>
-	Effect.runSync(
-		Effect.gen(function* () {
-			const prepared = yield* prepareRandomCompletionRuntimeFx();
-			const checkpoint = yield* (yield* RuntimeStoreFx).readCheckpoint;
-			return {
-				job: prepared.job,
-				free: CheckpointSchema.parse({
-					...checkpoint,
-					state: fromRuntimeFn({
-						runtime: prepared.freeRuntime,
-					}),
-				}),
-				full: CheckpointSchema.parse({
-					...checkpoint,
-					state: fromRuntimeFn({
-						runtime: prepared.fullRuntime,
-					}),
-				}),
-			};
-		}).pipe(
-			useGameFx({
-				config: createRandomCompletionConfig(),
+it("continues one shared stream across issued Jobs and replays the same complete checkpoint without per-Job seeds", async () => {
+	const authored = createRandomCompletionConfig();
+	const home = authored.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Random completion fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+	];
+	const config = prepareGameConfigFn(authored);
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const initial = yield* createEngineFixtureFx({
+					config,
+				});
+				expect(
+					initial.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const seed = initial.readCheckpointFn();
+				const owner = seed.state.items[0];
+				if (owner === undefined)
+					throw new Error("Random completion fixture lost its owner.");
+				const run = Effect.gen(function* () {
+					const engine = yield* createEngineFixtureFx({
+						config,
+						initial: {
+							kind: "restore",
+							checkpoint: seed,
+						},
+					});
+					const start = {
+						op: "production.start" as const,
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					};
+					expect(engine.commandFn(start).outcome.kind).toBe("ok");
+					const firstJob = engine.readCheckpointFn().state.jobs[0];
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 10,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const first = engine.readCheckpointFn();
+					const outputs = first.state.items.filter(({ id }) => id !== owner.id);
+					expect(outputs).toHaveLength(1);
+					expect(outputs[0]).toMatchObject({
+						itemUid: B.outputA,
+						location: {
+							position: {
+								x: 1,
+								y: 0,
+							},
+						},
+					});
+					expect(first.random).not.toEqual(seed.random);
+					for (const item of outputs)
+						expect(
+							engine.commandFn({
+								op: "cheat.removeItem",
+								payload: {
+									origin: {
+										kind: "tool",
+									},
+									item: {
+										itemId: item.id,
+										revision: item.revision,
+									},
+								},
+							}).outcome.kind,
+						).toBe("ok");
+					expect(engine.commandFn(start).outcome.kind).toBe("ok");
+					const second = engine.readCheckpointFn();
+					expect(second.state.jobs[0]?.id).not.toBe(firstJob?.id);
+					expect(second.random).toEqual(first.random);
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 10,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const final = engine.readCheckpointFn();
+					expect(final.state.jobs).toEqual([]);
+					expect(final.state.items.length).toBeGreaterThan(1);
+					expect(final.random).not.toEqual(second.random);
+					return {
+						first,
+						second,
+						final,
+					};
+				});
+				expect(yield* run).toEqual(yield* run);
 			}),
 		),
 	);
+});
 
-const completeFx = (jobId: number) =>
-	modifyRuntimeFx((runtime) =>
-		completeJobRuntimeForTestFx({
-			jobId,
-			runtime,
-		}).pipe(
-			Effect.map(
-				(completed) =>
-					[
-						completed,
-						completed,
-						[],
-					] as const,
-			),
+it("keeps paid work while accepted blocked completion consumes its ordinary shared RNG draws", async () => {
+	const authored = createRandomCompletionConfig();
+	const home = authored.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Blocked random fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+		...[
+			[
+				1,
+				0,
+			],
+			[
+				2,
+				0,
+			],
+			[
+				0,
+				1,
+			],
+			[
+				1,
+				1,
+			],
+			[
+				2,
+				1,
+			],
+		].map(([x, y]) => ({
+			itemUid: B.blocker,
+			x,
+			y,
+		})),
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = engine
+					.readCheckpointFn()
+					.state.items.find(({ itemUid }) => itemUid === U.forge);
+				if (owner === undefined) throw new Error("Blocked random fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = engine.readCheckpointFn();
+				const blockedReply = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 10,
+					},
+				});
+				expect(blockedReply.outcome.kind).toBe("ok");
+				expect(blockedReply.events).toEqual([]);
+				const blocked = engine.readCheckpointFn();
+				expect(blocked.state.items).toEqual(before.state.items);
+				expect(blocked.state.jobs[0]).toMatchObject({
+					id: before.state.jobs[0]?.id,
+					remainingMs: 0,
+				});
+				expect(blocked.identityCursor).toBe(before.identityCursor);
+				expect(blocked.random).not.toEqual(before.random);
+				for (const item of blocked.state.items.filter(
+					({ itemUid }) => itemUid === B.blocker,
+				))
+					expect(
+						engine.commandFn({
+							op: "cheat.removeItem",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								item: {
+									itemId: item.id,
+									revision: item.revision,
+								},
+							},
+						}).outcome.kind,
+					).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+				expect(engine.readCheckpointFn().state.items.length).toBeGreaterThan(1);
+			}),
 		),
 	);
-
-describe("job completion transition", () => {
-	it("replays full checkpoints while rejected writes rewind RNG and accepted blocked children consume it", () => {
-		const initial = prepareFn();
-		const completeFn = () =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					const completed = yield* completeFx(initial.job.id);
-					return {
-						items: projectRandomCompletionItems(completed),
-						checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-					};
-				}).pipe(
-					useGameFx({
-						config: createRandomCompletionConfig(),
-						checkpoint: initial.free,
-					}),
-				),
-			);
-		const immediate = completeFn();
-		const rejectThenRetryFn = () =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					const store = yield* RuntimeStoreFx;
-					const before = yield* store.readCheckpoint;
-					const attempt = yield* modifyRuntimeFx((runtime) =>
-						completeJobRuntimeForTestFx({
-							jobId: initial.job.id,
-							runtime,
-						}).pipe(Effect.andThen(Effect.fail("completion rejected"))),
-					).pipe(Effect.result);
-					const rejected = yield* store.readCheckpoint;
-					expect(attempt).toMatchObject({
-						_tag: "Failure",
-						failure: "completion rejected",
-					});
-					expect(rejected.state).toEqual(before.state);
-					expect(rejected.sequence).toBe(before.sequence);
-					expect(rejected.random).toEqual(before.random);
-					expect(rejected.identityCursor).toBeGreaterThan(before.identityCursor);
-					const completed = yield* completeFx(initial.job.id);
-					return {
-						rejected,
-						items: projectRandomCompletionItems(completed),
-						checkpoint: yield* store.readCheckpoint,
-					};
-				}).pipe(
-					useGameFx({
-						config: createRandomCompletionConfig(),
-						checkpoint: initial.free,
-					}),
-				),
-			);
-		const rejected = rejectThenRetryFn();
-		expect(immediate.items).not.toEqual([]);
-		expect(rejected.items).toEqual(immediate.items);
-		expect(rejectThenRetryFn()).toEqual(rejected);
-		expect(completeFn()).toEqual(immediate);
-		const blockedThenRetryFn = () =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					const store = yield* RuntimeStoreFx;
-					const before = yield* store.readCheckpoint;
-					const blocked = yield* modifyRuntimeFx((runtime) =>
-						attemptJobCompletionFx({
-							jobId: initial.job.id,
-							runtime,
-						}).pipe(
-							Effect.map(
-								(attempt) =>
-									[
-										attempt,
-										attempt.runtime,
-										[],
-									] as const,
-							),
-						),
-					);
-					const afterBlocked = yield* store.readCheckpoint;
-					expect(blocked.type).toBe("blocked");
-					expect(afterBlocked.state).toEqual(before.state);
-					expect(afterBlocked.state.jobs).toEqual([
-						initial.job,
-					]);
-					expect(afterBlocked.random).not.toEqual(before.random);
-					// Random-placement capacity is checked before issuing any candidate Item IDs.
-					expect(afterBlocked.identityCursor).toBe(before.identityCursor);
-					yield* modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								items: runtime.items.filter((item) => item.item.uid !== B.blocker),
-							},
-							[],
-						] as const),
-					);
-					const completed = yield* completeFx(initial.job.id);
-					return {
-						blocked: afterBlocked,
-						items: projectRandomCompletionItems(completed),
-						checkpoint: yield* store.readCheckpoint,
-					};
-				}).pipe(
-					useGameFx({
-						config: createRandomCompletionConfig(),
-						checkpoint: initial.full,
-					}),
-				),
-			);
-		const blocked = blockedThenRetryFn();
-		expect(blocked.items).not.toEqual([]);
-		expect(blockedThenRetryFn()).toEqual(blocked);
-	});
-
-	it("rejects an absent stale job before producing outcome", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareRandomCompletionRuntimeFx();
-				return yield* Effect.result(
-					completeJobRuntimeForTestFx({
-						jobId: prepared.job.id,
-						runtime: {
-							...prepared.freeRuntime,
-							jobs: [],
-						},
-					}),
-				);
-			}).pipe(
-				useGameFx({
-					config: createRandomCompletionConfig(),
-				}),
-			),
-		);
-
-		expect(result).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "JobNotFoundError",
-			},
-		});
-	});
-
-	it("rejects a live running job at the completion boundary", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareRandomCompletionRuntimeFx();
-				const runningJob = {
-					...prepared.job,
-					remainingMs: 200,
-				} satisfies JobSchema.Type;
-				return yield* Effect.result(
-					attemptJobCompletionFx({
-						jobId: runningJob.id,
-						runtime: {
-							...prepared.freeRuntime,
-							jobs: [
-								runningJob,
-							],
-						},
-					}),
-				);
-			}).pipe(
-				useGameFx({
-					config: createRandomCompletionConfig(),
-				}),
-			),
-		);
-
-		expect(result).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "JobNotReadyError",
-				remainingMs: 200,
-			},
-		});
-	});
-
-	it("continues one shared stream across issued Jobs and replays the same complete checkpoint without per-Job seeds", () => {
-		const initial = prepareFn();
-		const runFn = () =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					const store = yield* RuntimeStoreFx;
-					const firstJob = (yield* readRuntimeFx()).jobs[0]!;
-					expect(firstJob.id).toBe(initial.job.id);
-					const first = yield* completeFx(firstJob.id);
-					const afterFirst = yield* store.readCheckpoint;
-					expect(afterFirst.random).not.toEqual(initial.free.random);
-					yield* modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								items: runtime.items.filter(
-									(item) =>
-										item.item.uid !== B.outputA && item.item.uid !== B.outputB,
-								),
-							},
-							[],
-						] as const),
-					);
-					yield* startLineFx({
-						ownerItemId: firstJob.ownerItemId,
-						productionUid: U.line,
-					});
-					const secondJob = (yield* readRuntimeFx()).jobs[0]!;
-					expect(secondJob.id).not.toBe(firstJob.id);
-					expect(secondJob.ownerItemId).toBe(firstJob.ownerItemId);
-					yield* modifyRuntimeFx((runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								jobs: runtime.jobs.map((job) =>
-									job.id === secondJob.id
-										? {
-												...job,
-												remainingMs: 0,
-											}
-										: job,
-								),
-							},
-							[],
-						] as const),
-					);
-					const beforeSecond = yield* store.readCheckpoint;
-					expect(beforeSecond.random).toEqual(afterFirst.random);
-					const second = yield* completeFx(secondJob.id);
-					const checkpoint = yield* store.readCheckpoint;
-					expect(checkpoint.random).not.toEqual(beforeSecond.random);
-					expect(checkpoint.state.jobs).toEqual([]);
-					const firstItems = projectRandomCompletionItems(first);
-					const secondItems = projectRandomCompletionItems(second);
-					expect(firstItems).not.toEqual([]);
-					expect(secondItems).not.toEqual([]);
-					return {
-						jobIds: [
-							firstJob.id,
-							secondJob.id,
-						],
-						firstItems,
-						secondItems,
-						afterFirst,
-						beforeSecond,
-						checkpoint,
-					};
-				}).pipe(
-					useGameFx({
-						config: createRandomCompletionConfig(),
-						checkpoint: initial.free,
-					}),
-				),
-			);
-		expect(runFn()).toEqual(runFn());
-	});
 });

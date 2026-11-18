@@ -1,51 +1,55 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
 
-it("advances an empty world by exact fixed steps and wraps a 64-minute cycle", () => {
-	const base = createTickFailureTestConfig();
-	const checkpoints = [
-		{
-			time: 720,
-			elapsedMs: 32 * 60_000,
-		},
-		{
-			time: 0,
-			elapsedMs: 32 * 60_000,
-		},
-	];
-	Effect.runSync(
-		Effect.gen(function* () {
-			const initial = yield* readRuntimeFx();
-			let runtime = initial;
-			for (const checkpoint of checkpoints) {
-				const before = yield* replayRuntimeStepsFx({
-					runtime,
-					elapsedMs: checkpoint.elapsedMs - 100,
+it("advances an empty world by exact fixed steps and wraps a 64-minute cycle", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const authored = createTickFailureTestConfig();
+				authored.start.time = 0;
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
 				});
-				expect(before.runtime.time).toBe((checkpoint.time || 1440) - 0.0375);
-				const after = yield* advanceRuntimeStepFx(before.runtime);
-				expect(after.runtime.time).toBe(checkpoint.time);
-				expect(GameTimeSchema.safeParse(after.runtime.time).success).toBe(true);
-				expect(after.facts).toEqual([]);
-				runtime = after.runtime;
-			}
-			expect(initial.time).toBe(0);
-			expect(runtime.items).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config: {
-					...base,
-					start: {
-						...base.start,
-						time: 0,
-					},
-				},
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				for (const expected of [
+					720,
+					0,
+				]) {
+					let remaining = 19_199;
+					while (remaining > 0) {
+						const steps = Math.min(6000, remaining);
+						const advanced = engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps,
+							},
+						});
+						expect(advanced.outcome.kind).toBe("ok");
+						expect(advanced.events).toEqual([]);
+						remaining -= steps;
+					}
+					expect(engine.readCheckpointFn().state.time).toBe((expected || 1440) - 0.0375);
+					const finalStep = engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					});
+					expect(finalStep.outcome.kind).toBe("ok");
+					expect(finalStep.events).toEqual([]);
+					expect(engine.readCheckpointFn().state.time).toBe(expected);
+				}
+				expect(initial.state.time).toBe(0);
+				expect(engine.readCheckpointFn().state.items).toEqual([]);
 			}),
 		),
 	);

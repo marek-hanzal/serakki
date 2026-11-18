@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 // @vitest-environment jsdom
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -43,7 +44,7 @@ it("retires the exact demo presentation before closing its session", async () =>
 		createDemoGameFx({
 			spaceUid: StartTestUids.start,
 			onFailureFn: () => undefined,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const readerClosedFn = vi.fn(() => {
 		expect(demo.game.getStatusFn().lifecycle).toBe("prepared");
@@ -71,7 +72,7 @@ it("joins pending presentation retirement and retains its complete failed receip
 		createDemoGameFx({
 			spaceUid: StartTestUids.start,
 			onFailureFn: () => undefined,
-		}),
+		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	const started = Deferred.makeUnsafe<void>();
 	const release = Deferred.makeUnsafe<void>();

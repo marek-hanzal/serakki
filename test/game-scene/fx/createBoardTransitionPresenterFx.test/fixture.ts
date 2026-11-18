@@ -1,27 +1,25 @@
 import { Effect } from "effect";
-import { makeRuntimeIdAllocatorFx } from "~/runtime-identity/fx/makeRuntimeIdAllocatorFx";
 import type { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 import { expect, vi } from "vitest";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 
-const allocator = Effect.runSync(makeRuntimeIdAllocatorFx());
 // This presenter fixture issues concrete wire handles without constructing a gameplay world.
 export const rooms = {
 	home: {
-		id: Effect.runSync(allocator.issue),
+		id: 1,
 		activeDef: 101,
 	},
 	remote: {
-		id: Effect.runSync(allocator.issue),
+		id: 2,
 		activeDef: 102,
 	},
 	room2: {
-		id: Effect.runSync(allocator.issue),
+		id: 3,
 		activeDef: 103,
 	},
 	room3: {
-		id: Effect.runSync(allocator.issue),
+		id: 4,
 		activeDef: 104,
 	},
 } as const;

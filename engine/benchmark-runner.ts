@@ -7,6 +7,7 @@ import { dirname, relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
 import { match } from "ts-pattern";
+import { nodeEngineAssetsPlugin } from "~/application-build/plugin/nodeEngineAssetsPlugin";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
@@ -17,6 +18,15 @@ import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchm
 import type { EngineBenchmarkScenario } from "~/serakki-utils/type/EngineBenchmarkScenario";
 
 const root = resolve(import.meta.dirname, "..");
+for (const key of [
+	"NODE_OPTIONS",
+	"NODE_PATH",
+	"TSX_TSCONFIG_PATH",
+	"ESBUILD_BINARY_PATH",
+	"DYLD_INSERT_LIBRARIES",
+	"LD_PRELOAD",
+])
+	assert.ok(!process.env[key], `Unpinned benchmark runtime override: ${key}`);
 const nativeOnly = process.argv.includes("--native-only");
 assert.ok(
 	!nativeOnly || process.argv.includes("--prepare-only"),
@@ -24,6 +34,8 @@ assert.ok(
 );
 const nativeArtifact =
 	process.env.SERAKKI_BENCHMARK_ENGINE_ADDON ?? ".out/engine/native/serakki-engine.node";
+const wasmArtifact =
+	process.env.SERAKKI_BENCHMARK_ENGINE_WASM ?? ".out/engine/wasm/serakki-engine.wasm";
 const output = resolve(
 	root,
 	".out/engine/benchmark",
@@ -44,7 +56,7 @@ const fingerprintFn = async () => {
 			"--",
 			"engine",
 			"test/engine",
-			"src/serakki-utils/constant",
+			"src",
 			"src/serakki-utils/fn",
 			"src/serakki-utils/schema",
 			"src/serakki-utils/type/EngineBenchmarkScenario.ts",
@@ -63,7 +75,15 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(nativeArtifact);
+	files.push(
+		nativeArtifact,
+		nativeArtifact + ".debug.json",
+		resolve(dirname(nativeArtifact), "build-inputs.after.json"),
+		wasmArtifact,
+		resolve(dirname(wasmArtifact), "artifact.json"),
+		resolve(dirname(wasmArtifact), "build-inputs.after.json"),
+		process.execPath,
+	);
 	const hashes: Record<string, string> = {};
 	for (const file of [
 		...new Set(files),
@@ -74,6 +94,7 @@ const fingerprintFn = async () => {
 		} catch (cause) {
 			if (
 				file === nativeArtifact ||
+				file === wasmArtifact ||
 				!match(cause)
 					.with(
 						{
@@ -93,6 +114,63 @@ const fingerprintFn = async () => {
 	};
 };
 const before = await fingerprintFn();
+const nativeReceipt = JSON.parse(
+	await readFile(resolve(root, nativeArtifact + ".debug.json"), "utf8"),
+);
+const nativeInputs = JSON.parse(
+	await readFile(resolve(root, dirname(nativeArtifact), "build-inputs.after.json"), "utf8"),
+);
+const wasmReceipt = JSON.parse(
+	await readFile(resolve(root, dirname(wasmArtifact), "artifact.json"), "utf8"),
+);
+const wasmInputs = JSON.parse(
+	await readFile(resolve(root, dirname(wasmArtifact), "build-inputs.after.json"), "utf8"),
+);
+assert.equal(nativeReceipt.artifact.sha256, before.inputs[nativeArtifact]);
+assert.equal(nativeReceipt.buildInputSha256, nativeInputs.sha256);
+assert.equal(wasmReceipt.sha256, before.inputs[wasmArtifact]);
+assert.equal(wasmReceipt.buildInputSha256, wasmInputs.sha256);
+assert.equal(wasmReceipt.abi, 1);
+assert.equal(wasmReceipt.platform, "wasm32");
+for (const [manifest, roots] of [
+	[
+		nativeInputs,
+		[
+			"engine/src/",
+			"engine/vendor/",
+			"engine/native-addon/",
+			"test/engine/",
+		],
+	],
+	[
+		wasmInputs,
+		[
+			"engine/src/",
+			"engine/vendor/",
+			"engine/wasm/",
+		],
+	],
+] as const) {
+	const rows: {
+		path: string;
+		sha256: string;
+	}[] = manifest.files;
+	for (const row of rows)
+		if (row.path in before.inputs)
+			assert.equal(before.inputs[row.path], row.sha256, "Build source changed: " + row.path);
+	const memberFn = (path: string) =>
+		roots.some((prefix) => path.startsWith(prefix)) && /\.(?:cpp|hpp|h|json)$/.test(path);
+	assert.deepEqual(
+		Object.keys(before.inputs)
+			.filter((path) => before.inputs[path] !== "deleted" && memberFn(path))
+			.sort(),
+		rows
+			.map(({ path }) => path)
+			.filter(memberFn)
+			.sort(),
+		"Exact benchmark engine source membership",
+	);
+}
 const head = execFileSync(
 	"git",
 	[
@@ -137,22 +215,17 @@ const powerBefore =
 				},
 			).trim()
 		: "not collected";
+const matrix = [
+	...EngineBenchmarkScenarios,
+	UltraEngineBenchmarkScenario,
+	UltraConditionEngineBenchmarkScenario,
+];
 const cases: readonly EngineBenchmarkScenario[] =
-	selected.length === 0
-		? EngineBenchmarkScenarios
-		: [
-				...EngineBenchmarkScenarios,
-				UltraEngineBenchmarkScenario,
-				UltraConditionEngineBenchmarkScenario,
-			].filter(({ name }) => selected.includes(name));
+	selected.length === 0 ? matrix : matrix.filter(({ name }) => selected.includes(name));
 assert.equal(
 	cases.length,
-	selected.length === 0 ? EngineBenchmarkScenarios.length : selected.length,
+	selected.length === 0 ? matrix.length : selected.length,
 	"Unknown or duplicate benchmark case",
-);
-assert.ok(
-	nativeOnly || cases.every((scenario) => !scenario.ultra),
-	"Ultra uses engine-profile-prepare and engine-profile, not the ordinary timing matrix",
 );
 const template = GameConfigSchema.parse(
 	JSON.parse(await readFile(resolve(root, "benchmark/engine-template.json"), "utf8")),
@@ -164,6 +237,7 @@ await build({
 	root,
 	logLevel: "warn",
 	plugins: [
+		nodeEngineAssetsPlugin(),
 		{
 			name: "paired-engine-inputs",
 			enforce: "pre",
@@ -220,6 +294,8 @@ if (nativeOnly) {
 		},
 	);
 } else await copyFile(resolve(root, nativeArtifact), modulePath);
+const wasmPath = resolve(output, "serakki-engine.wasm");
+await copyFile(resolve(root, wasmArtifact), wasmPath);
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -263,65 +339,104 @@ await writeFile(
 	)}\n`,
 );
 console.error(`Frozen benchmark run: ${output}`);
+const shutdown = new AbortController();
+const interruptFn = () => {
+	process.exitCode = 130;
+	shutdown.abort();
+};
+const terminateFn = () => {
+	process.exitCode = 143;
+	shutdown.abort();
+};
+process.once("SIGINT", interruptFn);
+process.once("SIGTERM", terminateFn);
 const runFn = async (
 	mode: string,
 	input: string,
 	target: string,
 	boundary: "command" | "snapshot" = "command",
 ) => {
+	assert.ok(!shutdown.signal.aborted, "Benchmark controller was interrupted");
 	const log = `${target}.log`;
 	const started = performance.now();
-	await new Promise<void>((resolveFn, rejectFn) => {
-		const child = spawn(
-			process.execPath,
-			[
-				runner,
-				mode,
-				input,
-				target,
-				modulePath,
-				boundary,
-			],
-			{
-				cwd: root,
-				env: {
-					...process.env,
-					NODE_ENV: "production",
-				},
-				stdio: [
-					"ignore",
-					"pipe",
-					"pipe",
-				],
+	const child = spawn(
+		process.execPath,
+		[
+			runner,
+			mode,
+			input,
+			target,
+			modulePath,
+			boundary,
+			"1050",
+			"off",
+			"",
+			wasmPath,
+		],
+		{
+			cwd: root,
+			env: {
+				...process.env,
+				NODE_ENV: "production",
 			},
-		);
-		let captured = "";
-		let expired = false;
-		const timer = setTimeout(() => {
-			expired = true;
-			child.kill("SIGTERM");
-		}, 30 * 60_000);
-		child.stdout.on("data", (bytes) => {
-			captured += String(bytes);
+			stdio: [
+				"ignore",
+				"pipe",
+				"pipe",
+			],
+		},
+	);
+	let captured = "",
+		expired = false,
+		spawnError: Error | undefined;
+	let escalation: ReturnType<typeof setTimeout> | undefined;
+	const stopFn = () => {
+		if (child.exitCode !== null || child.signalCode !== null || escalation !== undefined)
+			return;
+		child.kill("SIGTERM");
+		escalation = setTimeout(() => {
+			if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+		}, 5_000);
+	};
+	const closed = new Promise<number | null>((resolveFn) => {
+		child.once("error", (cause) => {
+			spawnError = cause;
 		});
-		child.stderr.on("data", (bytes) => {
-			captured += String(bytes);
-			process.stderr.write(bytes);
-		});
-		child.once("error", rejectFn);
-		child.once("close", (code) => {
-			clearTimeout(timer);
-			void writeFile(log, captured).then(
-				() =>
-					code === 0 && !expired
-						? resolveFn()
-						: rejectFn(
-								new Error(`${mode} failed (${code}, timeout=${expired}): ${log}`),
-							),
-				rejectFn,
-			);
-		});
+		child.once("close", resolveFn);
 	});
+	child.stdout.on("data", (bytes) => {
+		captured += String(bytes);
+	});
+	child.stderr.on("data", (bytes) => {
+		captured += String(bytes);
+		if (mode === "parity") process.stderr.write(bytes);
+	});
+	const timer = setTimeout(() => {
+		expired = true;
+		stopFn();
+	}, 30 * 60_000);
+	shutdown.signal.addEventListener("abort", stopFn, {
+		once: true,
+	});
+	if (shutdown.signal.aborted) stopFn();
+	try {
+		const code = await closed;
+		if (code !== 0 || expired || shutdown.signal.aborted || spawnError !== undefined)
+			throw new Error(
+				`${mode} failed (${code}, timeout=${expired}, interrupted=${shutdown.signal.aborted}): ${log}`,
+				{
+					cause: spawnError,
+				},
+			);
+	} finally {
+		// A controller failure/interrupt cannot return while its exact owned child is alive.
+		stopFn();
+		await closed;
+		clearTimeout(timer);
+		clearTimeout(escalation);
+		shutdown.signal.removeEventListener("abort", stopFn);
+		await writeFile(log, captured);
+	}
 	return performance.now() - started;
 };
 const inputs: {
@@ -400,6 +515,7 @@ for (const [home, away] of [
 			`Paired authored worlds differ: ${home}/${away}`,
 		);
 const verifyInputsFn = async () => {
+	assert.ok(!shutdown.signal.aborted, "Benchmark controller was interrupted");
 	for (const input of inputs)
 		assert.equal(
 			hashFn(await readFile(input.path)),
@@ -427,7 +543,12 @@ const verifyInputsFn = async () => {
 	assert.equal(
 		hashFn(await readFile(modulePath)),
 		before.inputs[nativeArtifact],
-		"Frozen C++ artifact changed",
+		"Frozen native artifact changed",
+	);
+	assert.equal(
+		hashFn(await readFile(wasmPath)),
+		before.inputs[wasmArtifact],
+		"Frozen WASM artifact changed",
 	);
 };
 const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
@@ -468,10 +589,31 @@ if (prepareOnly) {
 }
 const resultSchema = z.strictObject({
 	backend: z.enum([
-		"ts",
-		"engine",
+		"native",
+		"wasm",
 		"parity",
 	]),
+	startup: z.strictObject({
+		imageReadMs: z.number().nonnegative(),
+		wasmCompileModuleMs: z.number().nonnegative(),
+		nativeModuleLoadMs: z.number().nonnegative(),
+		instanceCreateMs: z.number().nonnegative(),
+	}),
+	whole: EngineBenchmarkResultSchema,
+	over100Count: z.strictObject({
+		core: z.number().int().nonnegative(),
+		whole: z.number().int().nonnegative(),
+	}),
+	paritySteps: z.array(
+		z.strictObject({
+			step: z.number().int().positive(),
+			sequence: z.number().int().nonnegative(),
+			identityCursor: z.number().int().nonnegative(),
+			replySha256: z.string(),
+			checkpointSha256: z.string(),
+		}),
+	),
+	boundaryNote: z.string(),
 	boundary: z.enum([
 		"command",
 		"snapshot",
@@ -491,10 +633,11 @@ const resultSchema = z.strictObject({
 type Result = z.infer<typeof resultSchema>;
 const parity = new Map<string, Result>();
 for (const input of inputs) {
-	console.error(`Full checkpoint/event parity before timing: ${input.name}/engine`);
-	const target = resolve(output, `${input.name}.engine.parity.json`);
+	console.error(`Full native/WASM checkpoint/event parity before timing: ${input.name}`);
+	const target = resolve(output, `${input.name}.native-wasm.parity.json`);
 	await runFn("parity", input.path, target);
 	const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+	assert.equal(result.paritySteps.length, 1050, "Full per-step conformance before measurement");
 	parity.set(input.name, result);
 }
 const results: {
@@ -506,12 +649,12 @@ const results: {
 // No test, build or profiler runs alongside these timing processes.
 const orders = [
 	[
-		"ts",
-		"engine",
+		"native",
+		"wasm",
 	],
 	[
-		"engine",
-		"ts",
+		"wasm",
+		"native",
 	],
 ] as const;
 for (const boundary of [
@@ -603,19 +746,33 @@ const numberFn = (value: number) => value.toFixed(2);
 const report = [
 	`# Engine benchmark — ${machine}`,
 	"",
-	`TS ↔ native C++ release; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in TS/C++ then C++/TS order.`,
+	`Native C++ ↔ WASM C++ on the same host; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in native/WASM then WASM/native order.`,
 	"",
-	"Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
+	"Setup uses finite C++ start/payment commands. Every backend resumes the same complete post-setup checkpoint: revisions, outside-rollback identity cursor and the four-word world RNG state continue unchanged. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
 	"",
-	"Core is TS advanceRuntimeElapsedFx versus native-reported command coreMs. Whole-call samples include the encoded byte request, request decode, canonical transaction, reply projection/encoding and reply decode. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
+	"Whole-call samples are primary and include SKB2 request encoding, owned byte ingress, request decode, C++ transaction, reply encoding/copy and reply decode on both hosts. CoreMs is secondary: the same command phase uses native std::chrono versus WASI clock_time_get through the Effect monotonic clock; their host clock overhead is not subtracted. Command runs do not capture a full checkpoint per step; snapshot runs additionally capture, encode and decode the complete checkpoint. Hot runs observe population outside timing every 50 steps. Schema checks and differential comparisons are outside the timed interval. These are explicit instrumentation boundaries, not identical internal functions. This is a headless continuation benchmark; it excludes Worker/client queries, rendering and host saves.",
 	"",
-	"P50, P95, P99 and MAX are the primary latency metrics; AVG is supplementary. Each row retains its own run's percentiles and percentage of steps above 100 ms. MAX is an observed sample, not a worst-case execution guarantee.",
+	"Every row is one fresh run: its percentiles are never pooled or trimmed. MAX is an observed sample, not a worst-case execution guarantee. Counts above 100 ms use 700 measured steps. Startup is observed separately; WASM module compilation/admission happens once per process, followed by one instance creation and exact checkpoint restoration.",
 	"",
-	"| Scenario | Engine | Boundary | Repeat | Items | Core P50 ms | Core P95 ms | Core P99 ms | Core MAX ms | Core >100 ms % | Core AVG ms | Whole P50 ms | Whole P95 ms | Whole P99 ms | Whole MAX ms | Whole >100 ms % | Whole AVG ms | Total s |",
-	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	"| Scenario | Host | Boundary | Run | Spaces | Items | Whole mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
+	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	...results.map(
+		({ repeat, result: r }) =>
+			`| ${r.whole.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.whole.spaces} | ${r.whole.items} | ${numberFn(r.whole.mean)} | ${numberFn(r.whole.p50)} | ${numberFn(r.whole.p95)} | ${numberFn(r.whole.p99)} | ${numberFn(r.whole.max)} | ${r.over100Count.whole} |`,
+	),
+	"",
+	"| Scenario | Host | Boundary | Run | Core mean ms | P50 ms | P95 ms | P99 ms | MAX ms | >100 ms count |",
+	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	...results.map(
+		({ repeat, result: r }) =>
+			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p50)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${r.over100Count.core} |`,
+	),
+	"",
+	"| Scenario | Host | Boundary | Run | Image read ms | WASM compile/admit ms | Native module load ms | Instance/restore ms | Process total ms |",
+	"| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
 	...results.map(
 		({ repeat, totalMs, result: r }) =>
-			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${r.core.items} | ${numberFn(r.core.p50)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.core.mean)} | ${numberFn(r.adapter.p50)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(r.adapter.max)} | ${numberFn(r.adapter.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(totalMs / 1000)} |`,
+			`| ${r.core.name} | ${r.backend} | ${r.boundary} | ${repeat} | ${numberFn(r.startup.imageReadMs)} | ${numberFn(r.startup.wasmCompileModuleMs)} | ${numberFn(r.startup.nativeModuleLoadMs)} | ${numberFn(r.startup.instanceCreateMs)} | ${numberFn(totalMs)} |`,
 	),
 	"",
 	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine/benchmark/\`.`,
@@ -625,6 +782,9 @@ await writeFile(resolve(output, "report.md"), report);
 if (selected.length === 0) {
 	const pending = resolve(output, "report.pending.md");
 	await writeFile(pending, report);
+	assert.ok(!shutdown.signal.aborted, "Benchmark interrupted before report publication");
 	await rename(pending, resolve(root, "benchmark/engine.md"));
 }
+process.removeListener("SIGINT", interruptFn);
+process.removeListener("SIGTERM", terminateFn);
 console.error(`Paired benchmark complete: ${resolve(output, "report.md")}`);

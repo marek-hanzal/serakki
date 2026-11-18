@@ -1,9 +1,12 @@
 #include "movement/service/movement.hpp"
 #include "outcome/service/outcome_executor.hpp"
 #include "production/service/production.hpp"
+#include "wire/service/world_encoding.hpp"
+#include "world/service/world_inspector.hpp"
 
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace {
 using namespace serakki;
@@ -67,11 +70,152 @@ CatalogSlot program(const Catalog &catalog, DefinitionId recipe) {
         throw std::runtime_error("Outcome application fixture lost its recipe");
     return value->outcome;
 }
+
+void held_mutation_rollback() {
+    auto source = authored();
+    source["items"]["1"]["interval"] =
+        Json::parse(R"([{"uid":70,"intervalMs":1000,"type":"sequence","outcome":[]}])");
+    const auto mutations = Json::parse(R"([
+      {"type":"remove"},
+      {"type":"replace","itemUid":2},
+      {"type":"item","subject":"self","placement":"drop"},
+      {"type":"space","space":{"type":"inventory","spaceUid":101}},
+      {"type":"counter","counterUid":10,"delta":1}
+    ])");
+    DefinitionId uid = 60;
+    for (const auto &mutation : mutations)
+        source["items"]["1"]["production"]["lines"].push_back(
+            {{"uid", uid++},
+             {"runtimeMs", 0},
+             {"input", Json::array()},
+             {"outcome",
+              {{"type", "sequence"},
+               {"outcome", Json::array({{{"type", "time"}, {"time", 123}}, mutation})}}}});
+    const Catalog catalog(source);
+    IdentityIssuer issuer;
+    World world(catalog, issuer);
+    Conditions conditions(catalog);
+    OutcomePlanner planner(catalog, conditions);
+    Production production(catalog, conditions);
+    Movement movement(catalog, conditions, planner);
+    OutcomeExecutor executor(catalog, planner, production, movement);
+    ReceiptArena receipts;
+    ItemHandle owner;
+    Identity home = 0;
+    Identity hold = 0;
+    {
+        UndoScope setup(world.memory());
+        home = world.initialize_space(catalog.space_slot(100), 0);
+        owner = world.create_item(catalog.item_slot(1), home, 0, 0);
+        world.navigate(home);
+        hold = world.acquire_hold(owner);
+        setup.commit();
+    }
+    const auto image = [&] {
+        WireBytes bytes;
+        BinaryReplyWriter writer(bytes);
+        WorldEncoding encoding;
+        writer.begin_value();
+        encoding.state(writer, world.read());
+        return BinaryReplyWriter::read(bytes.view());
+    };
+    const auto before = image();
+    const auto id = world.read().item_id(owner);
+    const Random::Words seed{1, 2, 3, 4};
+    for (DefinitionId recipe = 60; recipe != uid; ++recipe) {
+        Random random(seed);
+        ReadFence fence(world.memory());
+        const auto result = executor.attempt(world, receipts, program(catalog, recipe),
+                                             facts(world.read(fence), owner), random);
+        require(!result && std::holds_alternative<HeldOutcome>(result.error().reason) &&
+                    std::get<HeldOutcome>(result.error().reason).item == id && image() == before &&
+                    world.read().hold(owner) == hold && receipts.size() == 0 &&
+                    random.words() == seed,
+                "A selected held mutation must reject its preceding Time write and preserve "
+                "the entire saved world, hold, timers, Counter facts and RNG");
+        WorldInspector::inspect(world);
+    }
+    {
+        UndoScope reset(world.memory());
+        static_cast<void>(world.reset_space(home, catalog.space_slot(100)));
+        require(!world.read().find_item(id) && world.read().item_count() == 0 &&
+                    !world.release_hold(id, hold),
+                "Space lifetime may retire a held identity and its hold without action admission");
+        reset.commit();
+    }
+    WorldInspector::inspect(world);
+}
+
+void move_allowance_and_rejected_retry() {
+    auto source = authored();
+    auto moves = Json::array();
+    for (unsigned index = 0; index < 130; ++index)
+        moves.push_back({{"type", "move"}});
+    moves.push_back({{"type", "counter"}, {"counterUid", 10}, {"delta", 1}});
+    moves.push_back({{"type", "time"}, {"time", 720}});
+    auto blocked = moves;
+    blocked.push_back({{"type", "item"},
+                       {"subject", "item"},
+                       {"itemUid", 3},
+                       {"quantity", {{"min", 16}, {"max", 16}}}});
+    for (const auto &[uid, body] : {std::pair{48U, moves}, std::pair{49U, blocked}})
+        source["items"]["1"]["production"]["lines"].push_back(
+            {{"uid", uid},
+             {"runtimeMs", 0},
+             {"input", Json::array()},
+             {"outcome", {{"type", "sequence"}, {"outcome", body}}}});
+    const Catalog catalog(source);
+    IdentityIssuer issuer;
+    World world(catalog, issuer);
+    Conditions conditions(catalog);
+    OutcomePlanner planner(catalog, conditions);
+    Production production(catalog, conditions);
+    Movement movement(catalog, conditions, planner);
+    OutcomeExecutor executor(catalog, planner, production, movement);
+    ReceiptArena receipts;
+    ItemHandle owner;
+    {
+        UndoScope setup(world.memory());
+        const auto home = world.initialize_space(catalog.space_slot(100), 0);
+        owner = world.create_item(catalog.item_slot(1), home, 0, 0);
+        world.navigate(home);
+        setup.commit();
+    }
+    Random random({1, 2, 3, 4});
+    const auto initial = world.read().location(owner);
+    const auto counter = catalog.counter_slot(10);
+    const auto attempt = [&](DefinitionId uid) {
+        ReadFence fence(world.memory());
+        return executor.attempt(world, receipts, program(catalog, uid),
+                                facts(world.read(fence), owner), random);
+    };
+    const auto refused = attempt(49);
+    require(!refused && std::holds_alternative<FullOutcome>(refused.error().reason) &&
+                world.read().location(owner) == initial &&
+                actual(world.read(), owner, counter).value.number() == 5 &&
+                world.read().time().minutes() == 0 && receipts.size() == 0,
+            "A late capacity refusal must roll back the capped Move plan and its non-Move tail");
+    for (const double expected : {6.0, 7.0}) {
+        require(attempt(48).has_value(), "A capped Move retry unexpectedly blocked");
+        std::size_t count = 0;
+        for (std::size_t index = 0; index < receipts.size(); ++index)
+            count += static_cast<std::size_t>(
+                std::holds_alternative<MovementRecord>(receipts.at(index)));
+        require(count == 128 && world.read().item_count() == 1 &&
+                    actual(world.read(), owner, counter).value.number() == expected &&
+                    world.read().time().minutes() == 720,
+                "Each invocation must cap all sibling Moves at 128, finish its non-Move tail and "
+                "receive a fresh allowance after rejection or earlier accepted work");
+        receipts.clear();
+    }
+}
 } // namespace
 
 // The independent application boundary must prove actual mutation/receipt order,
 // rejection with retained entropy/IDs, and logical death under physical reuse.
 void run_outcome_application_tests() {
+    held_mutation_rollback();
+    move_allowance_and_rejected_retry();
     Catalog catalog(authored());
     IdentityIssuer issuer;
     World world(catalog, issuer);

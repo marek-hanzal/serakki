@@ -1,5 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { startTestConfig, StartTestUids } from "~test/game-start/support/startTestConfig";
 
 export const ValidationUids = {
@@ -58,7 +58,7 @@ export const loaded = prepareGameConfigFn({
 	),
 });
 
-export const createRuntimeFn = (): RuntimeSchema.Type => ({
+export const createStateFn = (): StateSchema.Type => ({
 	cheats: {
 		everEnabled: false,
 		speedUpGameplay: false,
@@ -79,7 +79,7 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		ValidationIds.third,
 	].map((id, x) => ({
 		id,
-		item: loaded.itemById.get(StartTestUids.tree)!,
+		itemUid: StartTestUids.tree,
 		revision: id + 1000,
 		location: {
 			space,

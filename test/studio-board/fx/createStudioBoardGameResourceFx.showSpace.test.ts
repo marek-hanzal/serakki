@@ -8,6 +8,7 @@ import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceU
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import { failedCreationProject as base } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
+import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 const project = {
 	...base,
@@ -170,9 +171,39 @@ it("shows initialized Spaces in order before capture without rebuilding world st
 			]),
 		);
 		expect(unknown.status).toBe("failed");
+		const worker = transport.workers[0];
+		if (worker === undefined) throw Error("Missing Studio engine transport.");
+		const request = worker.toWorker
+			.flatMap((message) => {
+				const parsed = GameWorkerProtocolSchema.safeParse(message);
+				return parsed.success
+					? [
+							parsed.data,
+						]
+					: [];
+			})
+			.find(
+				(message) =>
+					message.kind === "request" &&
+					message.operation.op === "studio.showSpace" &&
+					message.operation.payload.space === unknownSpace,
+			);
+		if (request?.kind !== "request") throw Error("Missing exact unknown-Space request.");
+		const rejected = worker.toHost.find(
+			(message) => message.kind === "reply" && message.requestId === request.requestId,
+		);
+		if (rejected?.kind !== "reply" || rejected.outcome.kind !== "error")
+			throw Error("Unknown Space did not produce an engine refusal.");
+		expect(rejected.outcome.error).toEqual({
+			code: "admission-rejected",
+			domainTag: "SpaceNotFoundError",
+			message: "The command cannot be admitted in the current world.",
+		});
 		expect(unknown.steps[0]).toMatchObject({
+			id: "unknown",
+			type: "show_space",
 			status: "failed",
-			error: expect.stringContaining("not initialized"),
+			error: rejected.outcome.error.message,
 		});
 		expect(unknown.steps[1]?.status).toBe("skipped");
 		expect(await snapshotFn()).toEqual(after);

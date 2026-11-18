@@ -1,936 +1,677 @@
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { Deferred, Effect } from "effect";
+import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import {
-	createJobTestConfig,
-	JobTestUids as U,
-	prepareJobLineFx,
-} from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameSession } from "~/game-session/type/GameSession";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import type { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
+	createSessionFixtureFx,
+	createSessionOpenFn,
+} from "~test/game-session/fx/createGameSession.test/fixture";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
+import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
-const first = U.line;
-const hidden = 104;
-const disabled = 105;
-type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
-const ownerContextFn = (owner: RuntimeItemSchema.Type) => ({
-	ownerItemId: owner.id,
-	space: owner.location.space,
-	ownerIdentity: {
-		itemUid: owner.item.uid,
-		location: owner.location,
-	},
-	context: {
-		boardEpoch: 7,
-		currentSpace: owner.location.space,
-		detailWatchId: 9,
-		detailOwnerItemId: owner.id,
-		manual: true,
-	} satisfies RequestContext,
-});
-const tool = {
-	kind: "tool",
-} as const;
-const detail = {
-	kind: "detail",
-	watchId: 9,
-} as const;
-const base = createJobTestConfig();
-const originalLine = base.items[U.forge].production!.lines[0];
-if (originalLine === undefined) throw new Error("Missing fixture Line.");
-const config = GameConfigSchema.parse({
-	...base,
-	items: {
-		...base.items,
-		[U.forge]: {
-			...base.items[U.forge],
-			trigger: "open",
-			production: {
-				lines: [
-					{
-						...originalLine,
-						input: [],
-						runWhile: undefined,
-						uid: U.line,
-						runtimeMs: 1000,
-						ui: "default",
-					},
-					{
-						...{
-							...originalLine,
-							input: [],
-						},
-						uid: 103,
-						runWhile: undefined,
-						runtimeMs: 1000,
-						ui: "default",
-					},
-					{
-						...{
-							...originalLine,
-							input: [],
-						},
-						uid: hidden,
-						runWhile: undefined,
-						runtimeMs: 1000,
-						ui: "default",
-						visible: 1003,
-					},
-					{
-						...originalLine,
-						input: [],
-						uid: disabled,
-						runWhile: 1003,
-						runtimeMs: 1000,
-						ui: "default",
-					},
-				],
+const hidden = 104,
+	disabled = 105;
+const configFn = () => {
+	const config = createJobTestConfig();
+	const owner = config.items[U.forge];
+	const original = owner.production?.lines[0];
+	if (original === undefined) throw new Error("Missing authored Line.");
+	owner.production = {
+		lines: [
+			{
+				...original,
+				input: [],
+				runWhile: undefined,
+				runtimeMs: 1000,
 			},
+			{
+				...original,
+				uid: hidden,
+				input: [],
+				runWhile: undefined,
+				visible: 1003,
+				runtimeMs: 1000,
+			},
+			{
+				...original,
+				uid: disabled,
+				input: [],
+				runWhile: 1003,
+				runtimeMs: 1000,
+			},
+		],
+	};
+	config.spaces[0]!.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
 		},
-	},
-});
-
-type OperationCaller = (
-	operation: runGameWorkerOperationFx.Operation,
-	selectedContext?: RequestContext,
-	mutationRequested?: Deferred.Deferred<void>,
-) => Promise<runGameWorkerOperationFx.Result>;
-const withSessionFn = async (
-	runFn: (session: GameSession, requestFn: OperationCaller) => Promise<void>,
-	source = config,
-	cheats = false,
-) => {
-	const prepared = prepareGameConfigFn(source);
-	const session = await createTestGameSession({
-		config: prepared,
-		startPaused: true,
-		cheatsEnabledFx: Effect.succeed(cheats),
-	});
-	const requestFn: OperationCaller = (
-		operation,
-		selectedContext = {
-			boardEpoch: 7,
-			currentSpace: session
-				.getSnapshotFn()
-				.spaces.find(({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.home)!
-				.id,
-			detailWatchId: 9,
-			detailOwnerItemId:
-				session.getSnapshotFn().items.find(({ item }) => item.uid === U.forge)?.id ?? null,
-			manual: true,
-		},
-		mutationRequested,
-	) =>
-		Effect.runPromise(
-			Effect.gen(function* () {
-				const originError = readGameWorkerOriginErrorFn({
-					operation,
-					context: selectedContext,
-				});
-				if (originError !== null) return yield* Effect.fail(originError);
-				return yield* runGameWorkerOperationFx({
-					session:
-						mutationRequested === undefined
-							? session
-							: {
-									...session,
-									runFx: (effect) =>
-										session.runFx(
-											Effect.gen(function* () {
-												const store = yield* RuntimeStoreFx;
-												return yield* effect.pipe(
-													Effect.provideService(RuntimeStoreFx, {
-														...store,
-														modifyEffectFx: (updateFx, onCommitFn) =>
-															Deferred.succeed(
-																mutationRequested,
-																undefined,
-															).pipe(
-																Effect.andThen(
-																	store.modifyEffectFx(
-																		updateFx,
-																		onCommitFn,
-																	),
-																),
-															),
-													}),
-												);
-											}),
-										),
-								},
-					config: prepared,
-					operation,
-					context: selectedContext,
-					onCommitFn: () => true,
-				});
-			}),
-		);
-	try {
-		await Effect.runPromise(session.runFx(startFx()));
-		await runFn(session, requestFn);
-	} finally {
-		await Effect.runPromise(session.disposeWithoutSaveFx);
-	}
+	];
+	config.start.initialSpaceUids.push(U.remote);
+	return config;
 };
-
-const behindHeldWriteFn = async (
-	session: GameSession,
-	updateFx: modifyRuntimeWithTransitionFx.Update<void, never, never>,
-	requestFn: (mutationRequested: Deferred.Deferred<void>) => Promise<void>,
-) => {
-	const entered = Deferred.makeUnsafe<void>();
-	const release = Deferred.makeUnsafe<void>();
-	const precedingWrite = Effect.runPromise(
-		session.runFx(
-			modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					yield* Deferred.succeed(entered, undefined);
-					yield* Deferred.await(release);
-					return yield* updateFx(runtime);
-				}),
-			),
-		),
-	);
-	await Effect.runPromise(Deferred.await(entered));
-	const mutationRequested = Deferred.makeUnsafe<void>();
-	const request = requestFn(mutationRequested);
-	try {
-		await Promise.race([
-			Effect.runPromise(Deferred.await(mutationRequested)),
-			request,
-		]);
-	} finally {
-		Effect.runSync(Deferred.succeed(release, undefined));
-		await precedingWrite;
-	}
-	await request;
-};
-
-const spawnOwnerFx = spawnItemFx({
-	itemUid: U.forge,
-	spaceUid: U.home,
-	position: {
-		x: 0,
-		y: 0,
-	},
-});
-describe("runGameWorkerOperationFx", () => {
-	it("rejects retired UI intent, enforces visible controls, and retains tool domain admission", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
-			const { ownerItemId, ownerIdentity } = ownerContextFn(owner);
-			const before = session.getTransitionSnapshotFn();
-			await expect(
-				requestFn({
-					op: "production.start",
-					payload: {
-						ownerItemId,
-						ownerIdentity,
-						origin: {
-							kind: "board",
-							boardEpoch: 6,
-						},
-						productionUid: first,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "retired-view",
-			});
-			await expect(
-				requestFn({
-					op: "production.start",
-					payload: {
-						ownerItemId: Number.MAX_SAFE_INTEGER,
-						ownerIdentity,
-						origin: detail,
-						productionUid: first,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "retired-view",
-			});
-			await expect(
-				requestFn({
-					op: "production.start",
-					payload: {
-						ownerItemId,
-						ownerIdentity,
-						origin: detail,
-						productionUid: hidden,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "control-unavailable",
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(before);
-			await expect(
-				requestFn({
-					op: "production.start",
-					payload: {
-						ownerItemId,
-						origin: tool,
-						productionUid: disabled,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "admission-rejected",
-				domainTag: "LineRunUnavailableError",
-			});
-			await expect(
-				requestFn({
-					op: "production.start",
-					payload: {
-						ownerItemId,
-						origin: tool,
-						productionUid: hidden,
-					},
-				}),
-			).resolves.toMatchObject({
-				op: "production.start",
-				value: {
-					productionUid: hidden,
+const fixtureFx = (config = configFn()) =>
+	Effect.gen(function* () {
+		const fixture = yield* createSessionFixtureFx({
+			open: createSessionOpenFn(config),
+		});
+		const initial = yield* fixture.checkpointFx;
+		const owner = initial.state.items.find(({ itemUid }) => itemUid === U.forge);
+		const remote = initial.state.spaces.find(({ creatingDef }) => creatingDef === U.remote);
+		if (owner === undefined || remote === undefined) throw new Error("Missing authored world.");
+		fixture.execution.setSelectionFn({
+			viewRevision: 1,
+			boardObservationRevision: 1,
+			detail: {
+				watchId: 9,
+				target: {
+					kind: "instance",
+					itemId: owner.id,
+				},
+			},
+		});
+		const ownerIdentity = {
+			itemUid: owner.itemUid,
+			location: owner.location,
+		};
+		// Origin admission occurs when the intent enters the host. The deferred engine
+		// operation independently rechecks its exact live owner and control when executed.
+		const requestFx = (operation: GameWorkerExecution.Operation, manual = true) => {
+			const context = fixture.execution.readSnapshotFn();
+			const error = readGameWorkerOriginErrorFn({
+				operation,
+				context: {
+					boardEpoch: context.boardEpoch,
+					currentSpace: context.session.currentSpace,
+					detailWatchId: context.detail.watchId,
+					detailOwnerItemId: context.detail.ownerItemId,
 				},
 			});
-
-			expect(session.getSnapshotFn().jobs).toHaveLength(1);
-			expect(session.getFatalErrorFn()).toBeNull();
+			return error === null
+				? fixture.execution.executeFx(
+						operation,
+						{
+							manual,
+							ephemeral: true,
+						},
+						() => true,
+					)
+				: Effect.fail(error);
+		};
+		const start = (productionUid: number = U.line) => ({
+			op: "production.start" as const,
+			payload: {
+				origin: {
+					kind: "tool" as const,
+				},
+				ownerItemId: owner.id,
+				productionUid,
+			},
 		});
+		const detail = {
+			kind: "detail" as const,
+			watchId: 9,
+		};
+		return {
+			...fixture,
+			owner,
+			ownerIdentity,
+			remote,
+			requestFx,
+			start,
+			detail,
+		};
+	});
+const failureFn = (exit: Exit.Exit<unknown, unknown>) => {
+	if (Exit.isSuccess(exit)) throw new Error("Expected refused command.");
+	const reason = exit.cause.reasons[0];
+	if (reason?._tag !== "Fail") throw new Error("Expected typed command failure.");
+	return reason.error;
+};
+describe("C++ Worker finite operation admission", () => {
+	it("rejects retired UI intent, enforces visible controls, and retains tool domain admission", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx();
+					const before = yield* f.checkpointFx;
+					const payload = {
+						ownerItemId: f.owner.id,
+						ownerIdentity: f.ownerIdentity,
+						productionUid: U.line,
+					};
+					expect(
+						failureFn(
+							yield* Effect.exit(
+								f.requestFx({
+									op: "production.start",
+									payload: {
+										...payload,
+										origin: {
+											kind: "board",
+											boardEpoch: f.execution.readSnapshotFn().boardEpoch + 1,
+										},
+									},
+								}),
+							),
+						),
+					).toMatchObject({
+						code: "retired-view",
+					});
+					expect(
+						failureFn(
+							yield* Effect.exit(
+								f.requestFx({
+									op: "production.start",
+									payload: {
+										...payload,
+										ownerItemId: Number.MAX_SAFE_INTEGER,
+										origin: f.detail,
+									},
+								}),
+							),
+						),
+					).toMatchObject({
+						code: "retired-view",
+					});
+					expect(
+						failureFn(
+							yield* Effect.exit(
+								f.requestFx({
+									op: "production.start",
+									payload: {
+										...payload,
+										productionUid: hidden,
+										origin: f.detail,
+									},
+								}),
+							),
+						),
+					).toMatchObject({
+						code: "control-unavailable",
+					});
+					expect(yield* f.checkpointFx).toEqual(before);
+					expect(
+						failureFn(yield* Effect.exit(f.requestFx(f.start(disabled)))),
+					).toMatchObject({
+						code: "admission-rejected",
+						domainTag: "LineRunUnavailableError",
+					});
+					expect(yield* f.requestFx(f.start(hidden))).toMatchObject({
+						op: "production.start",
+						value: {
+							productionUid: hidden,
+						},
+					});
+					expect((yield* f.checkpointFx).state.jobs).toHaveLength(1);
+					expect(f.execution.readSnapshotFn().fatal).toBeNull();
+				}),
+			),
+		);
 	});
 	it("rechecks the exact queued producer and Line without revoking an admitted Board origin", async () => {
-		const source = createJobTestConfig();
-		const line = source.items[U.forge].production!.lines[0];
-		line.visible = 1001;
-		source.start.initialSpaceUids.push(U.remote);
 		for (const change of [
 			"relocation",
 			"visibility",
 			"navigation",
 		] as const) {
-			await withSessionFn(async (session, requestFn) => {
-				const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
-				const { ownerItemId, space, context } = ownerContextFn(owner);
-				const remote = readSpaceInstanceIdFn({
-					spaces: session.getSnapshotFn().spaces,
-					spaceUid: U.remote,
-				});
-				if (remote === undefined) throw new Error("Expected initialized remote room");
-				const entered = Deferred.makeUnsafe<void>();
-				const release = Deferred.makeUnsafe<void>();
-				const precedingWrite = Effect.runPromise(
-					session.runFx(
-						modifyRuntimeFx((runtime) =>
-							Effect.gen(function* () {
-								yield* Deferred.succeed(entered, undefined);
-								yield* Deferred.await(release);
-								if (change === "navigation")
-									return [
-										undefined,
-										{
-											...runtime,
-											currentSpace: remote,
-										},
-									] as const;
-								if (change === "visibility")
-									return [
-										undefined,
-										{
-											...runtime,
-											time: 0,
-										},
-									] as const;
-								const moved = yield* reviseRuntimeItemFx({
-									item: {
-										...owner,
-										location: {
-											space,
-											position: {
-												x: 4,
-												y: 0,
-											},
-										},
-									},
-								});
-								return [
-									undefined,
-									{
-										...runtime,
-										items: runtime.items.map((item) =>
-											item.id === owner.id ? moved : item,
-										),
-									},
-								] as const;
-							}),
-						),
-					),
-				);
-				await Effect.runPromise(Deferred.await(entered));
-				const payload = {
-					origin:
-						change === "navigation"
-							? ({
-									kind: "board",
-									boardEpoch: context.boardEpoch,
-								} as const)
-							: detail,
-					ownerItemId,
-					ownerIdentity: {
-						itemUid: owner.item.uid,
-						location: owner.location,
-					},
-					productionUid: first,
-				};
-				const before = session.getTransitionSnapshotFn();
-				const start = requestFn({
-					op: "production.start",
-					payload,
-				});
-				Effect.runSync(Deferred.succeed(release, undefined));
-				if (change === "navigation") {
-					await Promise.all([
-						precedingWrite,
-						expect(start).resolves.toMatchObject({
-							value: {
-								ownerItemId,
+			const config = configFn();
+			config.items[U.forge].production!.lines[0]!.visible = 1001;
+			await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const f = yield* fixtureFx(config);
+						const accepted = f.requestFx({
+							op: "production.start",
+							payload: {
+								ownerItemId: f.owner.id,
+								ownerIdentity: f.ownerIdentity,
+								productionUid: U.line,
+								origin:
+									change === "navigation"
+										? {
+												kind: "board",
+												boardEpoch: f.execution.readSnapshotFn().boardEpoch,
+											}
+										: f.detail,
 							},
-						}),
-					]);
-					const { runtime } = session.getTransitionSnapshotFn();
-					expect(runtime.currentSpace).toBe(remote);
-					expect(runtime.jobs).toMatchObject([
-						{
-							ownerItemId,
-							productionUid: first,
-						},
-					]);
-					expect(runtime.items.filter(({ item }) => item.uid === U.water)).toHaveLength(
-						3,
-					);
-					return;
-				}
-				await Promise.all([
-					precedingWrite,
-					expect(start).rejects.toMatchObject({
-						code: change === "relocation" ? "stale-reference" : "control-unavailable",
-					}),
-				]);
-				const after = session.getTransitionSnapshotFn();
-				expect(after.sequence).toBe(before.sequence + 1);
-				expect(after.runtime.jobs).toEqual([]);
-				expect(after.runtime.items.map(({ id }) => id)).toEqual(
-					before.runtime.items.map(({ id }) => id),
-				);
-			}, source);
-		}
-	});
-	it("rechecks Run while inside the queued Stop mutation and retains exact tool cancellation", async () => {
-		const source = createJobTestConfig();
-		source.items[U.forge].production!.lines[0].runWhile = 1001;
-		await withSessionFn(async (session, requestFn) => {
-			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
-			const { ownerItemId, ownerIdentity, context } = ownerContextFn(owner);
-			const { job } = await Effect.runPromise(
-				session.runFx(
-					startLineFx({
-						ownerItemId,
-						productionUid: first,
+						});
+						if (change === "relocation")
+							yield* f.commandFx({
+								op: "studio.relocateItem",
+								payload: {
+									itemId: f.owner.id,
+									location: {
+										space: f.owner.location.space,
+										position: {
+											x: 4,
+											y: 0,
+										},
+									},
+								},
+							});
+						if (change === "visibility")
+							yield* f.commandFx({
+								op: "cheat.setWorldTime",
+								payload: {
+									time: 0,
+								},
+							});
+						if (change === "navigation")
+							yield* f.commandFx({
+								op: "studio.showSpace",
+								payload: {
+									space: f.remote.id,
+								},
+							});
+						const before = yield* f.checkpointFx;
+						const result = yield* Effect.exit(accepted);
+						if (change === "navigation") {
+							expect(Exit.isSuccess(result)).toBe(true);
+							expect((yield* f.checkpointFx).state.jobs).toHaveLength(1);
+						} else {
+							expect(failureFn(result)).toMatchObject({
+								code:
+									change === "relocation"
+										? "stale-reference"
+										: "control-unavailable",
+							});
+							expect(yield* f.checkpointFx).toEqual(before);
+						}
 					}),
 				),
 			);
-			const before = session.getTransitionSnapshotFn();
-			await behindHeldWriteFn(
-				session,
-				(runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
+		}
+	});
+	it("rechecks Run while inside the queued Stop mutation and retains exact tool cancellation", async () => {
+		const config = configFn();
+		config.items[U.forge].production!.lines[0]!.runWhile = 1001;
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx(config);
+					const started = yield* f.requestFx(f.start());
+					if (started.op !== "production.start") throw new Error("Missing Job receipt.");
+					const payload = {
+						ownerItemId: f.owner.id,
+						ownerIdentity: f.ownerIdentity,
+						jobId: started.value.jobId,
+					};
+					const accepted = f.requestFx({
+						op: "production.cancelJob",
+						payload: {
+							...payload,
+							origin: f.detail,
+						},
+					});
+					yield* f.commandFx({
+						op: "cheat.setWorldTime",
+						payload: {
 							time: 0,
 						},
-					] as const),
-				async (queued) => {
-					await expect(
-						requestFn(
-							{
-								op: "production.cancelJob",
-								payload: {
-									origin: detail,
-									ownerItemId,
-									ownerIdentity,
-									jobId: job.id,
-								},
-							},
-							context,
-							queued,
-						),
-					).rejects.toMatchObject({
+					});
+					const before = yield* f.checkpointFx;
+					expect(failureFn(yield* Effect.exit(accepted))).toMatchObject({
 						code: "control-unavailable",
 					});
-				},
-			);
-			const after = session.getTransitionSnapshotFn();
-			expect(after.sequence).toBe(before.sequence + 1);
-			expect(after.runtime.jobs).toEqual([
-				job,
-			]);
-			await expect(
-				requestFn({
-					op: "production.cancelJob",
-					payload: {
-						origin: tool,
-						ownerItemId,
-						jobId: job.id,
-					},
+					expect(yield* f.checkpointFx).toEqual(before);
+					expect(
+						yield* f.requestFx({
+							op: "production.cancelJob",
+							payload: {
+								ownerItemId: f.owner.id,
+								jobId: started.value.jobId,
+								origin: {
+									kind: "tool",
+								},
+							},
+						}),
+					).toMatchObject({
+						value: {
+							cancelled: true,
+						},
+					});
 				}),
-			).resolves.toMatchObject({
-				value: {
-					cancelled: true,
-				},
-			});
-		}, source);
+			),
+		);
 	});
 	it.each([
 		"item.activate",
 		"cheat.removeItem",
 	] as const)("settles an admitted %s against its original Item after navigation", async (op) => {
-		const source = createJobTestConfig();
-		source.items[U.forge].trigger = "action";
-		source.start.initialSpaceUids.push(U.remote);
-		await withSessionFn(
-			async (session, requestFn) => {
-				const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
-				const { ownerItemId, ownerIdentity, context } = ownerContextFn(owner);
-				const remote = readSpaceInstanceIdFn({
-					spaces: session.getSnapshotFn().spaces,
-					spaceUid: U.remote,
-				});
-				if (remote === undefined) throw new Error("Expected initialized remote room");
-				const operation = {
-					op,
-					payload: {
-						origin: {
-							kind: "board",
-							boardEpoch: context.boardEpoch,
-						},
-						item: {
-							itemId: ownerItemId,
-							...ownerIdentity,
-						},
-					},
-				} as const;
-				await behindHeldWriteFn(
-					session,
-					(runtime) =>
-						Effect.succeed([
-							undefined,
-							{
-								...runtime,
-								currentSpace: remote,
+		const config = configFn();
+		config.items[U.forge].trigger = "action";
+		config.items[U.forge].production!.lines.splice(1);
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx(config);
+					const operation = {
+						op,
+						payload: {
+							origin: {
+								kind: "board" as const,
+								boardEpoch: f.execution.readSnapshotFn().boardEpoch,
 							},
-						] as const),
-					async (queued) => {
-						await expect(requestFn(operation, context, queued)).resolves.toEqual({
-							op,
-							value:
-								op === "item.activate"
-									? "accepted"
-									: {
-											removed: true,
-										},
-						});
-					},
-				);
-				const { runtime } = session.getTransitionSnapshotFn();
-				expect(runtime.currentSpace).toBe(remote);
-				if (op === "item.activate") {
-					expect(runtime.jobs).toMatchObject([
-						{
-							ownerItemId,
-							productionUid: first,
+							item: {
+								itemId: f.owner.id,
+								...f.ownerIdentity,
+							},
 						},
-					]);
-					expect(runtime.items.filter(({ item }) => item.uid === U.water)).toHaveLength(
-						3,
-					);
-				} else {
-					expect(runtime.items.some(({ id }) => id === ownerItemId)).toBe(false);
-				}
-				const before = session.getTransitionSnapshotFn();
-				await expect(
-					requestFn(operation, {
-						...context,
-						currentSpace: remote,
-					}),
-				).rejects.toMatchObject({
-					code: "retired-view",
-				});
-				expect(session.getTransitionSnapshotFn()).toBe(before);
-			},
-			source,
-			true,
+					};
+					const accepted = f.requestFx(operation);
+					yield* f.commandFx({
+						op: "studio.showSpace",
+						payload: {
+							space: f.remote.id,
+						},
+					});
+					expect(yield* accepted).toEqual({
+						op,
+						value:
+							op === "item.activate"
+								? "accepted"
+								: {
+										removed: true,
+									},
+					});
+					const after = yield* f.checkpointFx;
+					expect(after.state.currentSpace).toBe(f.remote.id);
+					if (op === "item.activate")
+						expect(after.state.jobs).toMatchObject([
+							{
+								ownerItemId: f.owner.id,
+								productionUid: U.line,
+							},
+						]);
+					else expect(after.state.items.some(({ id }) => id === f.owner.id)).toBe(false);
+					expect(failureFn(yield* Effect.exit(f.requestFx(operation)))).toMatchObject({
+						code: "retired-view",
+					});
+					expect(yield* f.checkpointFx).toEqual(after);
+				}),
+			),
 		);
 	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
-			const { ownerItemId, ownerIdentity } = ownerContextFn(owner);
-			const started = await requestFn({
-				op: "production.start",
-				payload: {
-					origin: detail,
-					ownerItemId,
-					ownerIdentity,
-					productionUid: first,
-				},
-			});
-			if (started.op !== "production.start") throw new Error("Expected start receipt.");
-			const job = session.getSnapshotFn().jobs[0];
-			if (job === undefined) throw new Error("Missing active Job.");
-			expect(started.value.jobId).toBe(job.id);
-			const status = await requestFn({
-				op: "studio.productionStatus",
-				payload: {
-					ownerItemId,
-				},
-			});
-			if (status.op !== "studio.productionStatus") throw new Error("Expected status.");
-			expect(status.value.value.jobs[0]).toMatchObject({
-				jobId: job.id,
-			});
-			const retained = session.getTransitionSnapshotFn();
-			const staleOwnerIdentity = {
-				...ownerIdentity,
-				itemUid: U.water,
-			};
-			await expect(
-				requestFn({
-					op: "production.cancelJob",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						ownerIdentity: staleOwnerIdentity,
-						jobId: Number.MAX_SAFE_INTEGER,
-					},
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx();
+					const started = yield* f.requestFx(f.start());
+					if (started.op !== "production.start") throw new Error("Missing Job receipt.");
+					const jobId = started.value.jobId;
+					const status = yield* f.requestFx({
+						op: "studio.productionStatus",
+						payload: {
+							ownerItemId: f.owner.id,
+						},
+					});
+					expect(status).toMatchObject({
+						value: {
+							value: {
+								jobs: [
+									{
+										jobId,
+									},
+								],
+							},
+						},
+					});
+					const payload = {
+						origin: f.detail,
+						ownerItemId: f.owner.id,
+						ownerIdentity: {
+							...f.ownerIdentity,
+							itemUid: U.water,
+						},
+						jobId,
+					};
+					const before = yield* f.checkpointFx;
+					expect(
+						yield* f.requestFx({
+							op: "production.cancelJob",
+							payload: {
+								...payload,
+								jobId: Number.MAX_SAFE_INTEGER,
+							},
+						}),
+					).toMatchObject({
+						value: {
+							cancelled: false,
+						},
+					});
+					expect(
+						failureFn(
+							yield* Effect.exit(
+								f.requestFx({
+									op: "production.cancelJob",
+									payload,
+								}),
+							),
+						),
+					).toMatchObject({
+						code: "stale-reference",
+					});
+					expect(yield* f.checkpointFx).toEqual(before);
+					yield* f.requestFx({
+						op: "production.cancelJob",
+						payload: {
+							...payload,
+							ownerIdentity: f.ownerIdentity,
+						},
+					});
+					const newer = yield* f.requestFx(f.start());
+					if (newer.op !== "production.start") throw new Error("Missing successor Job.");
+					expect(newer.value.jobId).not.toBe(jobId);
+					expect(
+						yield* f.requestFx({
+							op: "production.cancelJob",
+							payload: {
+								...payload,
+								ownerIdentity: f.ownerIdentity,
+							},
+						}),
+					).toMatchObject({
+						value: {
+							cancelled: false,
+						},
+					});
+					expect((yield* f.checkpointFx).state.jobs[0]?.id).toBe(newer.value.jobId);
 				}),
-			).resolves.toMatchObject({
-				value: {
-					cancelled: false,
-				},
-			});
-			await expect(
-				requestFn({
-					op: "production.cancelJob",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						ownerIdentity: staleOwnerIdentity,
-						jobId: job.id,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "stale-reference",
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(retained);
-			await expect(
-				requestFn({
-					op: "production.cancelJob",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						ownerIdentity,
-						jobId: job.id,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					cancelled: true,
-				},
-			});
-			expect(session.getSnapshotFn().jobs).toEqual([]);
-		});
+			),
+		);
 	});
-
 	it("keeps opt-in diagnostics serializable and pinned without exporting hydrated Items", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
-			const { ownerItemId, space, context } = ownerContextFn(owner);
-			const snapshot = session.getTransitionSnapshotFn();
-			const result = await requestFn({
-				op: "studio.inspectState",
-				payload: {
-					focus: {
-						kind: "item",
-						itemId: ownerItemId,
-					},
-				},
-			});
-			expect(result).toMatchObject({
-				value: {
-					readSequence: snapshot.sequence,
-					value: {
-						kind: "item",
-						value: {
-							selectedItem: {
-								id: ownerItemId,
-								itemUid: U.forge,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx();
+					const before = yield* f.checkpointFx;
+					const inspectFx = f.requestFx({
+						op: "studio.inspectState",
+						payload: {
+							focus: {
+								kind: "item",
+								itemId: f.owner.id,
 							},
-							inventoryRootItems: [],
 						},
-					},
-				},
-			});
-			if (result.op !== "studio.inspectState" || result.value.value.kind !== "item")
-				throw new Error("Expected Item diagnostic.");
-			expect(result.value.value.value.selectedItem).not.toHaveProperty("item");
-			expect(result.value.value.value.selectedItem.revision).toEqual(expect.any(Number));
-			const frame = {
-				protocol: 1,
-				sessionId: "test",
-				kind: "reply",
-				requestId: 1,
-				settledThroughSequence: snapshot.sequence,
-				outcome: {
-					kind: "ok",
-					result,
-				},
-			};
-			expect(GameWorkerProtocolSchema.safeParse(structuredClone(frame)).success).toBe(true);
-			await Effect.runPromise(
-				session.runFx(
-					startLineFx({
-						ownerItemId,
-						productionUid: first,
-					}),
-				),
-			);
-			const jobDiagnostic = await requestFn({
-				op: "studio.inspectState",
-				payload: {
-					focus: {
-						kind: "item",
-						itemId: ownerItemId,
-					},
-				},
-			});
-			expect(jobDiagnostic).toMatchObject({
-				value: {
-					value: {
-						kind: "item",
+					});
+					const initial = yield* inspectFx;
+					expect(initial).toMatchObject({
 						value: {
-							jobs: [
-								{
-									ownerItemId,
+							readSequence: before.sequence,
+							value: {
+								kind: "item",
+								value: {
+									selectedItem: {
+										id: f.owner.id,
+										itemUid: U.forge,
+									},
+									inventoryRootItems: [],
 								},
-							],
-							selectedItem: {
-								itemUid: U.forge,
 							},
 						},
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "board.read",
-					payload: {
-						space: Number.MAX_SAFE_INTEGER - 1,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					value: {
-						kind: "not-found",
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "board.read",
-					payload: {
-						space: Number.MAX_SAFE_INTEGER,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					value: {
-						kind: "not-found",
-					},
-				},
-			});
-			const board = await requestFn({
-				op: "board.read",
-				payload: {},
-			});
-			expect(board).toMatchObject({
-				value: {
-					value: {
-						kind: "ready",
-						board: {
-							boardEpoch: context.boardEpoch,
-							space,
+					});
+					if (initial.op !== "studio.inspectState" || initial.value.value.kind !== "item")
+						throw new Error("Missing Item diagnostic.");
+					expect(initial.value.value.value.selectedItem).not.toHaveProperty("item");
+					const frame = {
+						protocol: 1,
+						sessionId: "test",
+						kind: "reply",
+						requestId: 1,
+						settledThroughSequence: before.sequence,
+						outcome: {
+							kind: "ok",
+							result: initial,
 						},
-					},
-				},
-			});
-			const world = await requestFn({
-				op: "studio.inspectState",
-				payload: {
-					focus: {
-						kind: "world",
-					},
-				},
-			});
-			expect(
-				GameWorkerProtocolSchema.safeParse({
-					...frame,
-					outcome: {
-						kind: "ok",
-						result: world,
-					},
-				}).success,
-			).toBe(true);
-			expect(session.getFatalErrorFn()).toBeNull();
-		}, createJobTestConfig());
+					};
+					expect(GameWorkerProtocolSchema.safeParse(structuredClone(frame)).success).toBe(
+						true,
+					);
+					yield* f.requestFx(f.start());
+					expect(yield* inspectFx).toMatchObject({
+						value: {
+							value: {
+								value: {
+									jobs: [
+										{
+											ownerItemId: f.owner.id,
+										},
+									],
+								},
+							},
+						},
+					});
+					expect(initial.value.value.value.jobs).toEqual([]);
+					for (const space of [
+						Number.MAX_SAFE_INTEGER - 1,
+						Number.MAX_SAFE_INTEGER,
+					])
+						expect(
+							yield* f.requestFx({
+								op: "board.read",
+								payload: {
+									space,
+								},
+							}),
+						).toMatchObject({
+							value: {
+								value: {
+									kind: "not-found",
+								},
+							},
+						});
+					const world = yield* f.requestFx({
+						op: "studio.inspectState",
+						payload: {
+							focus: {
+								kind: "world",
+							},
+						},
+					});
+					expect(
+						GameWorkerProtocolSchema.safeParse({
+							...frame,
+							outcome: {
+								kind: "ok",
+								result: world,
+							},
+						}).success,
+					).toBe(true);
+					expect(f.execution.readSnapshotFn().fatal).toBeNull();
+				}),
+			),
+		);
 	});
 	it("keeps frozen diagnostics readable without reopening mutation admission", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			const owner = await Effect.runPromise(session.runFx(spawnOwnerFx));
-			const { ownerItemId } = ownerContextFn(owner);
-			const committed = session.getTransitionSnapshotFn();
-			session.failStopFn("presentation", new Error("Frozen diagnostic fixture."));
-			await expect(
-				requestFn({
-					op: "board.read",
-					payload: {},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					readSequence: committed.sequence,
-					value: {
-						kind: "ready",
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "studio.instances",
-					payload: {
-						itemIds: [
-							ownerItemId,
-						],
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					readSequence: committed.sequence,
-					value: {
-						instances: [
-							{
-								itemId: ownerItemId,
-							},
-						],
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "studio.productionStatus",
-					payload: {
-						ownerItemId,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					readSequence: committed.sequence,
-					value: {
-						ownerItemId,
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "studio.inspectState",
-					payload: {
-						focus: {
-							kind: "world",
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx();
+					const before = yield* f.checkpointFx;
+					f.execution.freezeFn("presentation", new Error("Frozen diagnostic fixture."));
+					const diagnostics: readonly GameWorkerExecution.Operation[] = [
+						{
+							op: "board.read",
+							payload: {},
 						},
-					},
+						{
+							op: "studio.instances",
+							payload: {
+								itemIds: [
+									f.owner.id,
+								],
+							},
+						},
+						{
+							op: "studio.productionStatus",
+							payload: {
+								ownerItemId: f.owner.id,
+							},
+						},
+						{
+							op: "studio.inspectState",
+							payload: {
+								focus: {
+									kind: "world",
+								},
+							},
+						},
+					];
+					for (const operation of diagnostics)
+						expect(yield* f.requestFx(operation)).toMatchObject({
+							value: {
+								readSequence: before.sequence,
+							},
+						});
+					expect(
+						failureFn(
+							yield* Effect.exit(
+								f.requestFx({
+									op: "game.acknowledgeEntry",
+									payload: {},
+								}),
+							),
+						),
+					).toMatchObject({
+						code: "frozen",
+					});
+					expect(yield* f.checkpointFx).toEqual(before);
 				}),
-			).resolves.toMatchObject({
-				value: {
-					readSequence: committed.sequence,
-					value: {
-						kind: "world",
-					},
-				},
-			});
-			await expect(
-				requestFn({
-					op: "game.acknowledgeEntry",
-					payload: {},
-				}),
-			).rejects.toMatchObject({
-				_tag: "GameSessionNotRunningError",
-				state: "frozen",
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(committed);
-		});
+			),
+		);
 	});
 	it("admits explicit simulation only in Manual mode and preserves one atomic commit", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			const context: RequestContext = {
-				boardEpoch: 7,
-				currentSpace: session.getSnapshotFn().currentSpace,
-				detailWatchId: null,
-				detailOwnerItemId: null,
-				manual: true,
-			};
-			const before = session.getTransitionSnapshotFn();
-			await expect(
-				requestFn(
-					{
-						op: "simulation.advance",
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const f = yield* fixtureFx();
+					const before = yield* f.checkpointFx;
+					const operation = {
+						op: "simulation.advance" as const,
 						payload: {
 							steps: 10,
 						},
-					},
-					{
-						...context,
-						manual: false,
-					},
-				),
-			).rejects.toMatchObject({
-				code: "control-unavailable",
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(before);
-			await expect(
-				requestFn({
-					op: "simulation.advance",
-					payload: {
-						steps: 10,
-					},
+					};
+					expect(
+						failureFn(yield* Effect.exit(f.requestFx(operation, false))),
+					).toMatchObject({
+						code: "control-unavailable",
+					});
+					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.requestFx(operation)).toEqual({
+						op: "simulation.advance",
+						value: {
+							steps: 10,
+							simulatedMs: 1000,
+						},
+					});
+					expect((yield* f.checkpointFx).sequence).toBe(before.sequence + 1);
 				}),
-			).resolves.toEqual({
-				op: "simulation.advance",
-				value: {
-					steps: 10,
-					simulatedMs: 1000,
-				},
-			});
-			expect(session.getTransitionSnapshotFn().sequence).toBe(before.sequence + 1);
-			expect(session.getTransitionSnapshotFn().simulationElapsedMs).toBe(1000);
-		});
+			),
+		);
 	});
 });

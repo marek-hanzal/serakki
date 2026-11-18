@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,14 +14,14 @@ export const createProjectFilesHarness = async () => {
 	return {
 		root,
 		read: () =>
-			Effect.runPromise(readProjectFilesFx(root).pipe(Effect.provide(NodeServices.layer))),
+			Effect.runPromise(readProjectFilesFx(root).pipe(Effect.provide(TestNodeServicesLayer))),
 		write: (next: persistProjectFixtureFx.Files, previous?: persistProjectFixtureFx.Files) =>
 			Effect.runPromise(
 				persistProjectFixtureFx({
 					root,
 					previous,
 					next,
-				}).pipe(Effect.provide(NodeServices.layer)),
+				}).pipe(Effect.provide(TestNodeServicesLayer)),
 			),
 		close: () =>
 			rm(parent, {

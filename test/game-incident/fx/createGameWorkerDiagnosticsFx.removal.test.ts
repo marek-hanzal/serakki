@@ -1,157 +1,179 @@
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Effect, Exit, Scope } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
-import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
-import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-it("logs every committed Job abort beyond the history cap with owner and reason", () => {
-	const scope = Effect.runSync(Scope.make());
-	const config = createJobTestConfig();
-	const events: GameEventSchema.Type[] = [
+import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createDiagnosticExecutionFx } from "./createGameWorkerDiagnosticsFx.test/fixture";
+
+it("logs every committed Job abort beyond the history cap with owner and reason", async () => {
+	const config = createSessionConfigFn(1000);
+	config.spaces[0]!.width = 18;
+	config.spaces[0]!.height = 6;
+	config.spaces[0]!.board = Array.from(
 		{
-			type: "job:aborted",
-			space: 1,
-			itemUid: U.forge,
-			jobId: 3,
-			ownerItemId: 2,
-			productionUid: U.line,
-			reason: "owner-removed",
+			length: 102,
 		},
-		...Array.from(
+		(_, index) => ({
+			itemUid: 1,
+			x: index % 17,
+			y: Math.floor(index / 17),
+		}),
+	);
+	config.spaces[0]!.board.push({
+		itemUid: 2,
+		x: 17,
+		y: 0,
+	});
+	config.items[2]!.ui = "production";
+	config.items[2]!.production = {
+		lines: [
 			{
-				length: 101,
+				uid: 31,
+				title: "Consume paid owners",
+				runtimeMs: 1000,
+				ui: "default",
+				input: [
+					{
+						type: "materials",
+						query: {
+							distance: "far",
+							selector: {
+								type: "item",
+								itemUid: 1,
+							},
+						},
+						quantity: 102,
+					},
+				],
+				outcome: {
+					type: "sequence",
+					outcome: [],
+				},
 			},
-			(_, index): GameEventSchema.Type => ({
-				type: "job:aborted",
-				space: 1,
-				ownerItemId: 2,
-				itemUid: U.forge,
-				jobId: 100 + index,
-				productionUid: U.line,
-				reason: "player-cancelled",
+		],
+	};
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const fixture = yield* createDiagnosticExecutionFx({
+					config,
+					sessionId: "removal:test",
+				});
+				const initial = yield* fixture.checkpointFx;
+				expect((yield* fixture.captureFx).records).toEqual([]);
+				for (const owner of initial.state.items.filter(({ itemUid }) => itemUid === 1))
+					yield* fixture.commandFx({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: 30,
+						},
+					});
+				const started = yield* fixture.checkpointFx;
+				const cancelled = started.state.jobs.find(
+					({ ownerItemId }) => ownerItemId === initial.state.items[0]!.id,
+				)!;
+				yield* fixture.commandFx({
+					op: "production.cancelJob",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: cancelled.ownerItemId,
+						jobId: cancelled.id,
+					},
+				});
+				const cancelledAt = (yield* fixture.checkpointFx).sequence;
+				yield* fixture.commandFx({
+					op: "production.start",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: cancelled.ownerItemId,
+						productionUid: 30,
+					},
+				});
+				const beforePayment = yield* fixture.checkpointFx;
+				expect(beforePayment.state.jobs).toHaveLength(102);
+				const consumer = initial.state.items.find(({ itemUid }) => itemUid === 2)!;
+				yield* fixture.commandFx({
+					op: "production.start",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: consumer.id,
+						productionUid: 31,
+					},
+				});
+				const after = yield* fixture.execution.captureDiagnosticsFx;
+				expect(after.checkpoint.state.jobs).toEqual([
+					expect.objectContaining({
+						ownerItemId: consumer.id,
+						productionUid: 31,
+					}),
+				]);
+				expect(after.checkpoint.state.items).toEqual([
+					consumer,
+				]);
+				const capture = yield* fixture.captureFx;
+				const audit = capture.records
+					.map((record) => DiagnosticRecordSchema.parse(record))
+					.filter(({ category }) => category[1] === "removal");
+				expect(audit).toHaveLength(103);
+				expect(audit[0]).toMatchObject({
+					event: "job:aborted",
+					sessionId: "removal:test",
+					data: {
+						sequence: cancelledAt,
+						jobId: cancelled.id,
+						ownerItemId: cancelled.ownerItemId,
+						itemUid: 1,
+						productionUid: 30,
+						reason: "player-cancelled",
+					},
+				});
+				// Full audit retention is independent of the material selector's payment order.
+				expect(audit.slice(1)).toEqual(
+					expect.arrayContaining(
+						beforePayment.state.jobs.map((job) =>
+							expect.objectContaining({
+								event: "job:aborted",
+								sessionId: "removal:test",
+								data: expect.objectContaining({
+									sequence: after.checkpoint.sequence,
+									jobId: job.id,
+									ownerItemId: job.ownerItemId,
+									itemUid: 1,
+									productionUid: 30,
+									reason: "owner-removed",
+								}),
+							}),
+						),
+					),
+				);
+				expect(after.history.entries.at(-1)?.events).toHaveLength(100);
+				expect(after.history.entries.at(-1)?.truncated).toBe(true);
+				for (const detail of [
+					"job:aborted",
+					"ownerItemId",
+					"itemUid",
+					"jobId",
+					"productionUid",
+					"owner-removed",
+				])
+					expect(capture.text.history).toContain(detail);
+				// Cold reads own their audit values independently of later admitted commands.
+				const retained = structuredClone(audit);
+				yield* fixture.commandFx({
+					op: "game.acknowledgeEntry",
+					payload: {},
+				});
+				expect(audit).toEqual(retained);
 			}),
 		),
-	];
-	const transition = {
-		sequence: 7,
-		previousRuntime: null,
-		random: [
-			1,
-			2,
-			3,
-			4,
-		],
-		events,
-		runtime: {
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: 1,
-			spaces: [
-				{
-					id: 1,
-					ownerId: 0,
-					creatingDef: U.home,
-					activeDef: U.home,
-				},
-			],
-			items: [],
-			jobs: [],
-		},
-	} satisfies CommittedTransitionSchema.Type;
-	let listenerFn: ((value: CommittedTransitionSchema.Type) => void) | undefined;
-	const diagnostics = Effect.runSync(
-		createGameWorkerDiagnosticsFx({
-			config: prepareGameConfigFn(config),
-			sessionId: "removal:test",
-			identity: {
-				projectId: "project:test",
-				projectRevision: 1,
-			},
-			restored: false,
-			session: {
-				readFn: () => Exit.die("No Tick in this diagnostics fixture"),
-				getFatalErrorFn: () => null,
-				getTransitionSnapshotFn: () => transition,
-				readCheckpointFx: Effect.sync(() => ({
-					sequence: transition.sequence,
-					identityCursor: 200,
-					random: transition.random,
-					state: fromRuntimeFn({
-						runtime: transition.runtime,
-					}),
-				})),
-				subscribeTransitionsFn: (nextFn) => {
-					listenerFn = nextFn;
-					return () => {
-						listenerFn = undefined;
-					};
-				},
-			},
-		}).pipe(Scope.provide(scope)),
 	);
-
-	expect(
-		Effect.runSync(diagnostics.captureFx).records.filter(
-			(record) => record.category[1] === "removal",
-		),
-	).toHaveLength(0);
-	listenerFn?.(transition);
-	const audit = Effect.runSync(diagnostics.captureFx)
-		.records.map((record) => DiagnosticRecordSchema.parse(record))
-		.filter((record) => record.category[1] === "removal");
-	expect(audit).toHaveLength(102);
-	expect(audit[0]).toMatchObject({
-		event: "job:aborted",
-		sessionId: "removal:test",
-		data: {
-			sequence: 7,
-			jobId: 3,
-			ownerItemId: 2,
-			productionUid: U.line,
-			reason: "owner-removed",
-		},
-	});
-	expect(audit.at(-1)).toMatchObject({
-		event: "job:aborted",
-		data: {
-			sequence: 7,
-			ownerItemId: 2,
-			itemUid: U.forge,
-			jobId: 200,
-			productionUid: U.line,
-			reason: "player-cancelled",
-		},
-	});
-	const entry = readGameDiagnosticHistoryEntryFn({
-		config: prepareGameConfigFn(config),
-		transition,
-		elapsedSincePreviousMs: 100,
-		observedAt: "2026-09-14T10:00:00.000Z",
-	});
-	expect(entry.truncated).toBe(true);
-	const text = formatGameDiagnosticHistoryTextFn({
-		entries: [
-			entry,
-		],
-		retainedLimit: 32,
-		totalEntries: 1,
-	});
-	for (const detail of [
-		"job:aborted",
-		"ownerItemId",
-		"itemUid",
-		"jobId",
-		"productionUid",
-		"player-cancelled",
-	])
-		expect(text).toContain(detail);
-	Effect.runSync(Scope.close(scope, Exit.void));
 });

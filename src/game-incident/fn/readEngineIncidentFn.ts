@@ -5,7 +5,11 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameDiagnosticHistory } from "~/game-incident/type/GameDiagnosticHistory";
 import { formatGameIncidentTextBundleFn } from "~/game-incident/fn/formatGameIncidentTextBundleFn";
-import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { readEngineDiagnosticRuntimeFn } from "~/game-incident/fn/readEngineDiagnosticRuntimeFn";
+import { readEngineDiagnosticFailureFn } from "~/game-incident/fn/readEngineDiagnosticFailureFn";
+import { readGameDiagnosticRecordFn } from "~/game-incident/fn/readGameDiagnosticRecordFn";
 
 /** Explicit cold capture labels the native checkpoint directly; it never hydrates a TS Runtime. */
 export const readEngineIncidentFn = ({
@@ -17,6 +21,7 @@ export const readEngineIncidentFn = ({
 	startedAt,
 	capturedAt,
 	history,
+	records: retainedRecords,
 	fatal,
 }: {
 	readonly config: GameConfig;
@@ -27,50 +32,50 @@ export const readEngineIncidentFn = ({
 	readonly startedAt: string;
 	readonly capturedAt: string;
 	readonly history: GameDiagnosticHistory;
+	readonly records: readonly DiagnosticRecordSchema.Type[];
 	readonly fatal: GameWorkerExecution.Snapshot["fatal"];
 }): GameWorkerProtocolSchema.DiagnosticCapture => {
-	const state = checkpoint.state;
-	const definitions = new Map(
-		state.items.map((item) => [
-			item.id,
-			item.itemUid,
-		]),
-	);
-	const referenceFn = (id: number) => {
-		const uid = definitions.get(id);
-		const item = uid === undefined ? undefined : config.itemById.get(uid);
-		return {
-			runtimeItemId: id,
-			definition:
-				item === undefined
-					? null
-					: {
-							itemUid: item.uid,
-							title: item.title,
-						},
-		};
-	};
+	const runtime = readEngineDiagnosticRuntimeFn({
+		config,
+		checkpoint,
+	});
+	const failure = readEngineDiagnosticFailureFn({
+		config,
+		checkpoint,
+		fatal,
+		observedAt: capturedAt,
+	});
+	const records = [
+		...retainedRecords,
+	];
+	if (failure !== null) {
+		// Quiet ticks still commit a new sequence. Never attribute older event receipts
+		// to that checkpoint; a rejected request at the same sequence may follow them.
+		const transition = history.entries.findLast(
+			(entry) => entry.sequence === checkpoint.sequence && entry.events.length > 0,
+		);
+		const lastCommitted = toDiagnosticValueResultFn(
+			{
+				sequence: checkpoint.sequence,
+				events: transition?.events.map((event) => event.details) ?? [],
+				runtime,
+			},
+			14 * 1024,
+		);
+		records.push(
+			readGameDiagnosticRecordFn({
+				sessionId,
+				failure,
+				lastCommitted: lastCommitted.value,
+				lastCommittedTruncated: lastCommitted.truncated || (transition?.truncated ?? false),
+			}),
+		);
+	}
 	return {
 		checkpoint,
 		text: formatGameIncidentTextBundleFn({
 			capturedAt,
-			runtime: {
-				currentSpace: state.currentSpace,
-				previousSpace: state.previousSpace,
-				cheats: state.cheats,
-				items: state.items.map((item) => ({
-					item: referenceFn(item.id),
-					schedule: item.schedule,
-					location: toDiagnosticValueFn(item.location),
-				})),
-				jobs: state.jobs.map((job) => ({
-					jobId: job.id,
-					productionUid: job.productionUid,
-					owner: referenceFn(job.ownerItemId),
-					durationMs: job.durationMs,
-					remainingMs: job.remainingMs,
-				})),
-			},
+			runtime,
 			diagnostics: {
 				identity: {
 					...identity,
@@ -80,18 +85,7 @@ export const readEngineIncidentFn = ({
 					startedAt,
 				},
 				history,
-				failure:
-					fatal === null
-						? null
-						: {
-								source: fatal.source,
-								sequence: checkpoint.sequence,
-								observedAt: capturedAt,
-								error: toDiagnosticValueFn(fatal.cause),
-								errorTruncated: false,
-								relatedItems: [],
-								relatedItemsTruncated: false,
-							},
+				failure,
 				source: {
 					fileCount: 0,
 					parsedRecords: 0,
@@ -99,24 +93,6 @@ export const readEngineIncidentFn = ({
 				},
 			},
 		}),
-		records:
-			fatal === null
-				? []
-				: [
-						{
-							category: [
-								"game",
-								"runtime",
-							],
-							event: "native-session-failed",
-							level: "error",
-							sessionId,
-							data: {
-								sequence: checkpoint.sequence,
-								source: fatal.source,
-								cause: toDiagnosticValueFn(fatal.cause),
-							},
-						},
-					],
+		records,
 	};
 };

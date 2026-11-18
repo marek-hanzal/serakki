@@ -6,10 +6,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
 
-import { it as effectIt } from "@effect/vitest";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
-import { TestClock } from "effect/testing";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -170,94 +168,99 @@ describe("game route lifecycle", () => {
 		).toBe("package-route");
 	});
 
-	effectIt.effect(
-		"pauses the exact Worker across independent Settings routes after leaving Board",
-		() =>
-			Effect.gen(function* () {
-				const config = createJobTestConfig();
-				const transport = yield* createGameWorkerTransportFixtureFx();
-				vi.stubGlobal("Worker", transport.Worker);
-				const client = yield* createGameWorkerClientFx({
-					sessionId: "route-worker",
-					open: {
-						config: compileGameConfigFn(config),
-						initial: {
-							kind: "new",
-						},
-						preferences: {
-							simpleMode: false,
-							cheats: true,
-						},
-						simulation: {
-							mode: "automatic",
-							speedUpMultiplier: 25,
-						},
-						persistence: {
-							kind: "none",
-						},
+	it("pauses the exact Worker across independent Settings routes after leaving Board", () =>
+		Effect.gen(function* () {
+			const config = createJobTestConfig();
+			const transport = yield* createGameWorkerTransportFixtureFx();
+			vi.stubGlobal("Worker", transport.Worker);
+			const client = yield* createGameWorkerClientFx({
+				sessionId: "route-worker",
+				open: {
+					config: compileGameConfigFn(config),
+					initial: {
+						kind: "new",
 					},
+					preferences: {
+						simpleMode: false,
+						cheats: true,
+					},
+					simulation: {
+						mode: "automatic",
+						speedUpMultiplier: 25,
+					},
+					persistence: {
+						kind: "none",
+					},
+				},
+			});
+			const game: Game = {
+				...createGame(),
+				...client,
+				config: prepareGameConfigFn(config),
+				disposeFx: Effect.promise(() => client.closeFn("discard")),
+				disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
+			};
+			yield* Effect.gen(function* () {
+				yield* Effect.promise(() =>
+					client.requestFn({
+						op: "session.activate",
+						payload: {},
+					}),
+				);
+				const { router } = yield* Effect.promise(() =>
+					createHarness("/desktop/game/package-route/board", game, {
+						cheatsAvailable: true,
+					}),
+				);
+				yield* Effect.promise(() => router.load());
+				// Adoption uses live timers; only the prepared Worker's host cadence is advanced below.
+				vi.useFakeTimers({
+					toFake: [
+						"setTimeout",
+						"clearTimeout",
+						"Date",
+						"performance",
+					],
 				});
-				const game: Game = {
-					...createGame(),
-					...client,
-					config: prepareGameConfigFn(config),
-					disposeFx: Effect.promise(() => client.closeFn("discard")),
-					disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
-				};
-				yield* Effect.gen(function* () {
-					yield* Effect.promise(() =>
-						client.requestFn({
-							op: "session.activate",
-							payload: {},
-						}),
-					);
-					yield* Effect.promise(() => client.setPauseReasonFn("board", false));
-					const { router } = yield* Effect.promise(() =>
-						createHarness("/desktop/game/package-route/board", game, {
-							cheatsAvailable: true,
-						}),
-					);
-					yield* Effect.promise(() => router.load());
-					yield* TestClock.adjust(100);
-					const readTimeFn = async () => {
-						const snapshot = await client.requestFn({
-							op: "studio.inspectState",
-							payload: {
-								focus: {
-									kind: "world",
-								},
+				yield* Effect.promise(() => client.setPauseReasonFn("board", false));
+				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
+				const readTimeFn = async () => {
+					const snapshot = await client.requestFn({
+						op: "studio.inspectState",
+						payload: {
+							focus: {
+								kind: "world",
 							},
-						});
-						if (snapshot.value.kind !== "world")
-							throw new Error("Missing world snapshot.");
-						return snapshot.value.value.time;
-					};
-					const advancedTime = yield* Effect.promise(readTimeFn);
-					expect(advancedTime).toBeGreaterThan(config.start.time);
-					yield* Effect.promise(() =>
-						router.navigate({
-							to: "/desktop/settings",
-						}),
-					);
-					const pausedTime = yield* Effect.promise(readTimeFn);
-					yield* TestClock.adjust(3_600_000);
-					expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
-					yield* Effect.promise(() =>
-						router.navigate({
-							to: "/desktop/settings/game",
-						}),
-					);
-					yield* Effect.promise(() =>
-						router.navigate({
-							to: "/desktop/settings/sound",
-						}),
-					);
-					yield* TestClock.adjust(3_600_000);
-					expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
-					expect(game.getFatalErrorFn()).toBeNull();
-				}).pipe(Effect.ensuring(game.disposeWithoutSaveFx.pipe(Effect.orDie)));
-			}).pipe(Effect.scoped),
-	);
+						},
+					});
+					if (snapshot.value.kind !== "world") throw new Error("Missing world snapshot.");
+					return snapshot.value.value.time;
+				};
+				const advancedTime = yield* Effect.promise(readTimeFn);
+				expect(advancedTime).toBeGreaterThan(config.start.time);
+				yield* Effect.promise(() =>
+					router.navigate({
+						to: "/desktop/settings",
+					}),
+				);
+				const pausedTime = yield* Effect.promise(readTimeFn);
+				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(3_600_000));
+				expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
+				yield* Effect.promise(() =>
+					router.navigate({
+						to: "/desktop/settings/game",
+					}),
+				);
+				yield* Effect.promise(() =>
+					router.navigate({
+						to: "/desktop/settings/sound",
+					}),
+				);
+				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(3_600_000));
+				expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
+				expect(game.getFatalErrorFn()).toBeNull();
+			}).pipe(Effect.ensuring(game.disposeWithoutSaveFx.pipe(Effect.orDie)));
+		}).pipe(Effect.scoped, Effect.runPromise));
 
 	it("releases the active Game before opening Your games", async () => {
 		vi.useFakeTimers();

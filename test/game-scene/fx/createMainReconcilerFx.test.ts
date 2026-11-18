@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { updateActorProgressFx } from "~/tile-rendering/fx/updateActorProgressFx";
@@ -13,7 +12,8 @@ import {
 	createActor,
 	createItem,
 	createReconcilerHarness,
-	createRuntimeItem,
+	contactHint,
+	placementHint,
 	projectionProbeState as projectionState,
 	transition,
 	updateTileActorMock,
@@ -54,7 +54,6 @@ const ActorIds = {
 const Uids = {
 	eaten: 1019,
 	key: 1020,
-	interactionTest: 1018,
 	changed: 1021,
 	final: 1022,
 	pressScene: 1023,
@@ -95,12 +94,11 @@ describe("main reconciliation / snapshot ownership", () => {
 			harness.reconciler.reconcileFx(
 				transition(2, [
 					{
-						type: GameEventEnumSchema.enum.ItemConsumed,
+						kind: "material-consumed",
+						sequence: 2,
 						space: boardLocation.space,
 						sourceItemId: material.id,
 						ownerItemId: owner.id,
-						itemUid: material.itemUid,
-						sourceLocation: material.location,
 					},
 				]),
 			),
@@ -162,57 +160,14 @@ describe("main reconciliation / snapshot ownership", () => {
 			output,
 			distantOutput,
 		];
-		const runtimeItem = createRuntimeItem;
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
-				transition(
-					2,
-					[
-						{
-							type: GameEventEnumSchema.enum.ItemInteracted,
-							space: SurfaceIds.home,
-							sourceItemId: source.id,
-							sourceItemUid: source.itemUid,
-							targetItemId: target.id,
-							targetItemUid: target.itemUid,
-							via: "move",
-							on: "apply" as const,
-							interactionUid: Uids.interactionTest,
-						},
-						{
-							type: "item:spawned",
-							itemId: replacement.id,
-							itemUid: replacement.itemUid,
-							originItemId: source.id,
-							location: replacement.location,
-						},
-						{
-							type: "item:spawned",
-							itemId: output.id,
-							itemUid: output.itemUid,
-							originItemId: target.id,
-							location: output.location,
-						},
-						{
-							type: "item:spawned",
-							itemId: distantOutput.id,
-							itemUid: distantOutput.itemUid,
-							originItemId: source.id,
-							location: distantOutput.location,
-						},
-					],
-					{
-						previousItems: [
-							runtimeItem(source),
-							runtimeItem(target),
-						],
-						items: [
-							runtimeItem(replacement),
-							runtimeItem(output),
-							runtimeItem(distantOutput),
-						],
-					},
-				),
+				transition(2, [
+					contactHint(2, source, target),
+					placementHint(2, replacement, source),
+					placementHint(2, output, target),
+					placementHint(2, distantOutput, source),
+				]),
 			),
 		);
 		expect(harness.travels).toHaveLength(1);
@@ -264,32 +219,11 @@ describe("main reconciliation / snapshot ownership", () => {
 			projectionState.main = [
 				target,
 			];
-			const items = [
-				source,
-				target,
-			].map((item) => createRuntimeItem(item));
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						2,
-						[
-							{
-								type: GameEventEnumSchema.enum.ItemInteracted,
-								space: SurfaceIds.home,
-								sourceItemId: source.id,
-								sourceItemUid: source.itemUid,
-								targetItemId: target.id,
-								targetItemUid: target.itemUid,
-								via: "move",
-								on: "receive" as const,
-								interactionUid: Uids.interactionTest,
-							},
-						],
-						{
-							previousItems: items,
-							items: items.slice(1),
-						},
-					),
+					transition(2, [
+						contactHint(2, source, target),
+					]),
 				),
 			);
 			expect(harness.travels).toHaveLength(1);
@@ -352,63 +286,26 @@ describe("main reconciliation / snapshot ownership", () => {
 				b,
 				c,
 			];
-			const items = [
-				a,
-				b,
-				c,
-			].map((item) => createRuntimeItem(item));
-			const currentItems = items;
-			const interacted = (source: typeof a, target: typeof a) => ({
-				type: GameEventEnumSchema.enum.ItemInteracted,
-				space: SurfaceIds.home,
-				sourceItemId: source.id,
-				sourceItemUid: source.itemUid,
-				targetItemId: target.id,
-				targetItemUid: target.itemUid,
-				via: "move" as const,
-				on: "apply" as const,
-				interactionUid: Uids.interactionTest,
-			});
+
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						2,
-						[
-							interacted(a, b),
-						],
-						{
-							previousItems: items,
-							items: currentItems,
-						},
-					),
+					transition(2, [
+						contactHint(2, a, b),
+					]),
 				),
 			);
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						3,
-						[
-							interacted(b, c),
-						],
-						{
-							previousItems: currentItems,
-							items: currentItems,
-						},
-					),
+					transition(3, [
+						contactHint(3, b, c),
+					]),
 				),
 			);
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						4,
-						[
-							interacted(c, b),
-						],
-						{
-							previousItems: currentItems,
-							items: currentItems,
-						},
-					),
+					transition(4, [
+						contactHint(4, c, b),
+					]),
 				),
 			);
 			expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
@@ -460,37 +357,13 @@ describe("main reconciliation / snapshot ownership", () => {
 				itemUid: Uids.final,
 			}),
 		];
-		const items = [
-			a,
-			b,
-			target,
-		].map((item) => createRuntimeItem(item));
-		const interacted = (source: typeof a) => ({
-			type: GameEventEnumSchema.enum.ItemInteracted,
-			space: SurfaceIds.home,
-			sourceItemId: source.id,
-			sourceItemUid: source.itemUid,
-			targetItemId: target.id,
-			targetItemUid: target.itemUid,
-			via: "move" as const,
-			on: "apply" as const,
-			interactionUid: Uids.interactionTest,
-		});
+
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
-				transition(
-					2,
-					[
-						interacted(a),
-						interacted(b),
-					],
-					{
-						previousItems: items,
-						items: [
-							items[2]!,
-						],
-					},
-				),
+				transition(2, [
+					contactHint(2, a, target),
+					contactHint(2, b, target),
+				]),
 			),
 		);
 		expect(harness.travels).toHaveLength(2);
@@ -534,40 +407,10 @@ describe("main reconciliation / snapshot ownership", () => {
 			];
 			Effect.runSync(
 				harness.reconciler.reconcileFx(
-					transition(
-						index + 2,
-						[
-							{
-								type: GameEventEnumSchema.enum.ItemInteracted,
-								space: boardLocation.space,
-								sourceItemId: source.id,
-								sourceItemUid: source.itemUid,
-								targetItemId: target.id,
-								targetItemUid: target.itemUid,
-								targetLocation: target.location,
-								via: "move",
-								on: "apply" as const,
-								interactionUid: Uids.interactionTest,
-							},
-							{
-								type: GameEventEnumSchema.enum.ItemSpawned,
-								itemId: next.id,
-								itemUid: next.itemUid,
-								originItemId: source.id,
-								location: next.location,
-							},
-						],
-						{
-							previousItems: [
-								createRuntimeItem(source),
-								createRuntimeItem(target),
-							],
-							items: [
-								createRuntimeItem(source),
-								createRuntimeItem(next),
-							],
-						},
-					),
+					transition(index + 2, [
+						contactHint(index + 2, source, target),
+						placementHint(index + 2, next, source),
+					]),
 				),
 			);
 			expect(harness.actors.size).toBeLessThanOrEqual(4);
@@ -848,13 +691,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(2, [
-					{
-						type: GameEventEnumSchema.enum.ItemSpawned,
-						itemId: output.id,
-						itemUid: output.itemUid,
-						originItemId: origin.id,
-						location: output.location,
-					},
+					placementHint(2, output, origin),
 				]),
 			),
 		);
@@ -892,20 +729,8 @@ describe("main reconciliation / snapshot ownership", () => {
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(2, [
-					{
-						type: GameEventEnumSchema.enum.ItemSpawned,
-						itemId: output.id,
-						itemUid: output.itemUid,
-						originItemId: consumed.id,
-						location: output.location,
-					},
-					{
-						type: GameEventEnumSchema.enum.ItemSpawned,
-						itemId: distant.id,
-						itemUid: distant.itemUid,
-						originItemId: consumed.id,
-						location: distant.location,
-					},
+					placementHint(2, output, consumed),
+					placementHint(2, distant, consumed),
 				]),
 			),
 		);

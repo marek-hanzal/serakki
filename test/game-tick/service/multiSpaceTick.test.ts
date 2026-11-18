@@ -1,101 +1,132 @@
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	multiSpaceTestConfig,
 	MultiSpaceTestUids as U,
 } from "~test/space/support/multiSpaceTestConfig";
 
-describe("multi-space simulation", () => {
-	it("completes active jobs outside the presented space", () => {
-		const runtime = Effect.runSync(
+it("completes active jobs outside the presented space", async () => {
+	const config = structuredClone(multiSpaceTestConfig);
+	config.start.initialSpaceUids = [
+		U.home,
+		U.room2,
+	];
+	const remote = config.spaces.find(({ uid }) => uid === U.room2);
+	if (remote === undefined) throw new Error("Remote work fixture lost its Board.");
+	remote.board = [
+		{
+			itemUid: U.worker,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const worker = yield* spawnItemFx({
-					itemUid: U.worker,
-					spaceUid: U.room2,
-					position: {
-						x: 0,
-						y: 0,
-					},
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
 				});
-				yield* startLineFx({
-					ownerItemId: worker.id,
-					productionUid: U.run,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2 * SimulationStepMs,
-				});
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config: multiSpaceTestConfig,
-				}),
-			),
-		);
-		const home = readSpaceInstanceIdFn({
-			spaces: runtime.spaces,
-			spaceUid: U.home,
-		});
-		const remote = readSpaceInstanceIdFn({
-			spaces: runtime.spaces,
-			spaceUid: U.room2,
-		});
-		expect(home).toBeDefined();
-		expect(remote).toBeDefined();
-		expect(runtime.currentSpace).toBe(home);
-		expect(runtime.jobs).toEqual([]);
-		expect(
-			runtime.items.some((item) => item.item.uid === U.log && item.location.space === remote),
-		).toBe(true);
-		expect(
-			runtime.items.some((item) => item.item.uid === U.log && item.location.space === home),
-		).toBe(false);
-	});
-
-	it("ages timers and applies explicit ending output outside the presented space", () => {
-		const { runtime, temporary } = Effect.runSync(
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const worker = initial.state.items.find(({ itemUid }) => itemUid === U.worker);
+				if (worker === undefined) throw new Error("Remote work fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: worker.id,
+							productionUid: U.run,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const { state } = engine.readCheckpointFn();
+				expect(state.currentSpace).toBe(initial.state.currentSpace);
+				expect(state.jobs).toEqual([]);
+				expect(
+					state.items.some(
+						({ itemUid, location }) =>
+							itemUid === U.log && location.space === worker.location.space,
+					),
+				).toBe(true);
+				expect(
+					state.items.some(
+						({ itemUid, location }) =>
+							itemUid === U.log && location.space === state.currentSpace,
+					),
+				).toBe(false);
+			}),
+		),
+	);
+});
+it("ages timers and applies explicit ending output outside the presented space", async () => {
+	const config = structuredClone(multiSpaceTestConfig);
+	config.start.initialSpaceUids = [
+		U.home,
+		U.room3,
+	];
+	const remote = config.spaces.find(({ uid }) => uid === U.room3);
+	if (remote === undefined) throw new Error("Remote lifetime fixture lost its Board.");
+	remote.board = [
+		{
+			itemUid: U.temporary,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const temporary = yield* spawnItemFx({
-					itemUid: U.temporary,
-					spaceUid: U.room3,
-					position: {
-						x: 1,
-						y: 0,
-					},
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
 				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 6 * SimulationStepMs,
-				});
-				return {
-					temporary,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: multiSpaceTestConfig,
-				}),
-			),
-		);
-		const home = readSpaceInstanceIdFn({
-			spaces: runtime.spaces,
-			spaceUid: U.home,
-		});
-		const remote = readSpaceInstanceIdFn({
-			spaces: runtime.spaces,
-			spaceUid: U.room3,
-		});
-		expect(home).toBeDefined();
-		expect(remote).toBeDefined();
-		expect(runtime.currentSpace).toBe(home);
-		expect(runtime.items.some((item) => item.id === temporary.id)).toBe(false);
-		expect(
-			runtime.items.some((item) => item.item.uid === U.log && item.location.space === remote),
-		).toBe(true);
-	});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const temporary = initial.state.items.find(
+					({ itemUid }) => itemUid === U.temporary,
+				);
+				if (temporary === undefined)
+					throw new Error("Remote lifetime fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 6,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const { state } = engine.readCheckpointFn();
+				expect(state.currentSpace).toBe(initial.state.currentSpace);
+				expect(state.items.some(({ id }) => id === temporary.id)).toBe(false);
+				expect(
+					state.items.some(
+						({ itemUid, location }) =>
+							itemUid === U.log && location.space === temporary.location.space,
+					),
+				).toBe(true);
+			}),
+		),
+	);
 });

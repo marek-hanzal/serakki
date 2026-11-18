@@ -8,19 +8,14 @@ import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
 import { formatGameReplayTextFn } from "~/game-incident/fn/formatGameReplayTextFn";
-import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
-import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readGameDiagnosticRelatedItemsResultFn";
-import { readGameDiagnosticTransitionSignatureFn } from "~/game-incident/fn/readGameDiagnosticTransitionSignatureFn";
-import { readGameDiagnosticRuntimeFn } from "~/game-incident/fn/readGameDiagnosticRuntimeFn";
-import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
-import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
+import { readEngineDiagnosticRuntimeFn } from "~/game-incident/fn/readEngineDiagnosticRuntimeFn";
+import { readEngineDiagnosticFailureFn } from "~/game-incident/fn/readEngineDiagnosticFailureFn";
 import type { GameReplayReport } from "~/game-incident/type/GameReplayReport";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import type { GameSession } from "~/game-session/type/GameSession";
+import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
+import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
 type ReplayPaths =
@@ -96,21 +91,27 @@ const resolveReplayPathsFn = ({
 		);
 };
 
-const waitForFatalFx = (session: GameSession, timeoutMs: number) =>
-	Effect.callback<"fatal">((resumeFn) => {
-		const onFatalFn = () => {
-			unsubscribeFn();
-			resumeFn(Effect.succeed("fatal"));
-		};
-		const unsubscribeFn = session.subscribeFatalErrorFn(onFatalFn);
-		if (session.getFatalErrorFn() !== null) onFatalFn();
-		return Effect.sync(unsubscribeFn);
-	}).pipe(
-		Effect.timeoutOrElse({
-			duration: timeoutMs,
-			orElse: () => Effect.succeed<"timeout">("timeout"),
-		}),
-	);
+const waitForFatalFx = (
+	execution: GameWorkerExecution,
+	timeoutMs: number,
+	observeFn: (snapshot: GameWorkerExecution.Snapshot) => void,
+) =>
+	Effect.suspend(() => {
+		let unsubscribeFn: (() => void) | undefined;
+		return Effect.callback<"fatal">((resumeFn) => {
+			unsubscribeFn = execution.subscribeFn(() => {
+				const snapshot = execution.readSnapshotFn();
+				observeFn(snapshot);
+				if (snapshot.fatal !== null) resumeFn(Effect.succeed("fatal"));
+			});
+		}).pipe(
+			Effect.timeoutOrElse({
+				duration: timeoutMs,
+				orElse: () => Effect.succeed<"timeout">("timeout"),
+			}),
+			Effect.ensuring(Effect.sync(() => unsubscribeFn?.())),
+		);
+	});
 
 const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	game: gameOption,
@@ -185,100 +186,98 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 			),
 		);
 	}
-	const session = yield* createGameSessionFx({
-		config,
-		checkpoint: saved.checkpoint,
-	});
-	return yield* Effect.gen(function* () {
-		const initialTransition = session.getTransitionSnapshotFn();
-		const initialRuntime = readGameDiagnosticRuntimeFn({
-			config,
-			runtime: initialTransition.runtime,
-		});
-		const startedAtMs = clock.currentTimeMillisUnsafe();
-		let previousObservedAtMs: number | undefined;
-		let previousSignature: string | undefined;
-		let observedSnapshots = 0;
-		let totalHistoryEntries = 0;
-		const history: GameDiagnosticHistoryEntrySchema.Type[] = [];
-		const unsubscribeTransitionsFn = session.subscribeTransitionsFn((transition) => {
-			observedSnapshots += 1;
-			const signature = readGameDiagnosticTransitionSignatureFn(transition);
-			if (signature === previousSignature && transition.events.length === 0) return;
-			previousSignature = signature;
-			const observedAtMs = clock.currentTimeMillisUnsafe();
-			history.push(
-				readGameDiagnosticHistoryEntryFn({
-					config,
-					elapsedSincePreviousMs:
-						previousObservedAtMs === undefined
-							? null
-							: Math.max(0, observedAtMs - previousObservedAtMs),
-					observedAt: new Date(observedAtMs).toISOString(),
-					transition,
-				}),
-			);
-			previousObservedAtMs = observedAtMs;
-			totalHistoryEntries += 1;
-			if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) {
-				history.splice(0, history.length - GAME_DIAGNOSTIC_HISTORY_LIMIT);
-			}
-		});
-		const result = yield* waitForFatalFx(session, timeoutMs).pipe(
-			Effect.ensuring(Effect.sync(unsubscribeTransitionsFn)),
-		);
-		const finalTransition = session.getTransitionSnapshotFn();
-		const fatal = session.getFatalErrorFn();
-		const capturedAtMs = clock.currentTimeMillisUnsafe();
-		const error = toDiagnosticValueResultFn(fatal);
-		const failure = (() => {
-			if (fatal === null) return null;
-			const relatedItems = readGameDiagnosticRelatedItemsResultFn({
-				config,
-				transition: finalTransition,
-				value: fatal,
+	const image = yield* EngineImage;
+	return yield* Effect.scoped(
+		Effect.gen(function* () {
+			const execution = yield* createEngineWorkerExecutionFx(image.loadFx)({
+				sessionId: "cli-replay",
+				open: {
+					config: {
+						...snapshot.config,
+						spaces: config.spaces,
+					},
+					initial: {
+						kind: "restore",
+						checkpoint: saved.checkpoint,
+					},
+					preferences: {
+						simpleMode: false,
+						cheats: false,
+					},
+					simulation: {
+						mode: "automatic",
+						speedUpMultiplier: 1,
+					},
+					persistence: {
+						kind: "none",
+					},
+					diagnostics: {
+						packageId: config.meta.id,
+						contentHash,
+						gameVersion: version,
+						serakkiVersion: snapshot.serakki,
+					},
+				},
+				isSavingEnabledFn: () => false,
+				writeSaveFx: () => Effect.die(new Error("Replay cannot persist a save.")),
 			});
-			return {
-				source: fatal.source,
-				sequence: finalTransition.sequence,
-				observedAt: new Date(capturedAtMs).toISOString(),
-				error: error.value,
-				errorTruncated: error.truncated,
-				relatedItems: relatedItems.items,
-				relatedItemsTruncated: relatedItems.truncated,
-			} satisfies GameDiagnosticFailure;
-		})();
-		const report = {
-			applicationVersion: SerakkiAppVersion,
-			packageId: config.meta.id,
-			contentHash,
-			gameVersion: version,
-			elapsedMs: Math.max(0, capturedAtMs - startedAtMs),
-			result,
-			initialSequence: initialTransition.sequence,
-			finalSequence: finalTransition.sequence,
-			observedSnapshots,
-			semanticTransitions: Math.max(0, totalHistoryEntries - 1),
-			history: {
-				retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
-				totalEntries: totalHistoryEntries,
-				entries: history,
-			},
-			failure,
-			initialRuntime,
-			finalRuntime: readGameDiagnosticRuntimeFn({
-				config,
-				runtime: finalTransition.runtime,
-			}),
-		} satisfies GameReplayReport;
-		yield* Console.log(formatGameReplayTextFn(report));
-	}).pipe(
-		// A cleanup failure is fatal; retain its whole Cause across caller interruption.
-		Effect.ensuring(session.disposeWithoutSaveFx.pipe(Effect.catchCause(Effect.die))),
+			return yield* Effect.gen(function* () {
+				const initial = yield* execution.captureDiagnosticsFx;
+				const initialRuntime = readEngineDiagnosticRuntimeFn({
+					config,
+					checkpoint: initial.checkpoint,
+				});
+				const startedAtMs = clock.currentTimeMillisUnsafe();
+				let observedSnapshots = 0;
+				let previousSequence: number | undefined;
+				yield* execution.setPlaybackFx(false);
+				const result = yield* waitForFatalFx(execution, timeoutMs, (snapshot) => {
+					// Projection and first-fatal notifications do not represent another commit.
+					if (snapshot.sequence === previousSequence) return;
+					previousSequence = snapshot.sequence;
+					observedSnapshots += 1;
+				});
+				yield* execution.quiesceFx;
+				const final = yield* execution.captureDiagnosticsFx;
+				const fatal = execution.readSnapshotFn().fatal;
+				const capturedAtMs = clock.currentTimeMillisUnsafe();
+				const report = {
+					applicationVersion: SerakkiAppVersion,
+					packageId: config.meta.id,
+					contentHash,
+					gameVersion: version,
+					elapsedMs: Math.max(0, capturedAtMs - startedAtMs),
+					result,
+					initialSequence: initial.checkpoint.sequence,
+					finalSequence: final.checkpoint.sequence,
+					observedSnapshots,
+					semanticTransitions: Math.max(
+						0,
+						final.semanticTransitions - initial.semanticTransitions,
+					),
+					history: final.history,
+					failure: readEngineDiagnosticFailureFn({
+						config,
+						checkpoint: final.checkpoint,
+						fatal,
+						observedAt: new Date(capturedAtMs).toISOString(),
+					}),
+					initialRuntime,
+					finalRuntime: readEngineDiagnosticRuntimeFn({
+						config,
+						checkpoint: final.checkpoint,
+					}),
+				} satisfies GameReplayReport;
+				yield* Console.log(formatGameReplayTextFn(report));
+			}).pipe(
+				// A cleanup failure remains a defect with its complete Cause even during interruption.
+				Effect.ensuring(execution.closeFx("discard").pipe(Effect.catchCause(Effect.die))),
+			);
+		}),
 	);
 });
 
-/** Replays a game directory or captured session configuration with a save through the production GameSession without persistence. */
+/** Replays a game directory or captured session configuration with a save through the production C++ lifecycle without persistence. */
 export const ReplayCommand = Command.make(
 	"replay",
 	{

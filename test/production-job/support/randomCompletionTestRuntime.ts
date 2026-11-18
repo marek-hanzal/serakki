@@ -1,11 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { Effect } from "effect";
 
-import type { JobSchema } from "~/production-job/schema/JobSchema";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -135,65 +129,3 @@ export const createRandomCompletionConfig = () => {
 		groups: [],
 	});
 };
-
-export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompletionRuntimeFx")(
-	function* () {
-		const owner = yield* spawnItemFx({
-			itemUid: U.forge,
-			spaceUid: U.home,
-			position: {
-				x: 0,
-				y: 0,
-			},
-		});
-		for (let y = 0; y < 2; y += 1) {
-			for (let x = 0; x < 3; x += 1) {
-				if (x === 0 && y === 0) continue;
-				yield* spawnItemFx({
-					itemUid: B.blocker,
-					spaceUid: U.home,
-					position: {
-						x,
-						y,
-					},
-				});
-			}
-		}
-		yield* startLineFx({
-			ownerItemId: owner.id,
-			productionUid: U.line,
-		});
-		const runtime = yield* readRuntimeFx();
-		const liveJob = runtime.jobs[0];
-		if (liveJob === undefined) throw new Error("Expected active completion job.");
-		const job = {
-			...liveJob,
-			remainingMs: 0,
-		} satisfies JobSchema.Type;
-		const fullRuntime = {
-			...runtime,
-			jobs: [
-				job,
-			],
-		} satisfies RuntimeSchema.Type;
-		const freeRuntime = {
-			...fullRuntime,
-			items: fullRuntime.items.filter((item) => item.item.uid !== B.blocker),
-		} satisfies RuntimeSchema.Type;
-
-		return {
-			freeRuntime,
-			fullRuntime,
-			job,
-		};
-	},
-);
-
-export const projectRandomCompletionItems = (runtime: RuntimeSchema.Type) =>
-	runtime.items
-		.filter((item) => item.item.uid === B.outputA || item.item.uid === B.outputB)
-		.map((item) => ({
-			itemId: item.item.uid,
-			location: item.location,
-		}))
-		.sort((first, second) => JSON.stringify(first).localeCompare(JSON.stringify(second)));

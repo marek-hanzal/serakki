@@ -127,7 +127,8 @@
 						"color": "#FFFFFF",
 						"strength": 1
 					},
-					"radius": 6
+					"radius": 6,
+					"falloff": "physical"
 				}
 			},
 			"counters": [

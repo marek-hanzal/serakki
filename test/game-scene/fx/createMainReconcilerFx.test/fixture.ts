@@ -1,10 +1,7 @@
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
-import { projectGamePresentationHintsFn } from "~/game-view/fn/projectGamePresentationHintsFn";
 import { beforeEach, vi } from "vitest";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
@@ -20,8 +17,6 @@ import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
@@ -155,26 +150,6 @@ export const createItem = (
 	...overrides,
 });
 
-export const createRuntimeItem = (
-	item: TileActorItem,
-	location: RuntimeItemSchema.Type["location"] = item.location,
-): RuntimeItemSchema.Type => ({
-	id: item.id,
-	item: ItemSchema.parse({
-		ui: "detail",
-		trigger: "open",
-		conditions: [],
-		uid: item.itemUid,
-		title: `Item ${item.itemUid}`,
-		artwork: {
-			scale: item.artworkScale,
-			materialUid: item.material.definition.uid,
-		},
-	}),
-	location,
-	revision: 20001,
-});
-
 export const createVisual = (
 	item: TileActorItem,
 	textureState: ActorVisual["textureState"] = "ready",
@@ -186,9 +161,7 @@ export const createVisual = (
 	return visual;
 };
 
-const visibleItems = new Map<number, TileActorItem>();
 export const createActor = (item: TileActorItem): TileActor => {
-	visibleItems.set(item.id, item);
 	const actor = createDragActor(item);
 	actor.container.position.set(40, 60, 0);
 	actor.currentVisual = createVisual(item);
@@ -596,63 +569,6 @@ export const createReconcilerHarness = ({
 	};
 };
 
-const committedTransition = (
-	sequence: number,
-	events: CommittedTransitionSchema.Type["events"] = [],
-	runtimes?: {
-		readonly previousItems: CommittedTransitionSchema.Type["runtime"]["items"];
-		readonly items: CommittedTransitionSchema.Type["runtime"]["items"];
-	},
-) =>
-	({
-		events,
-		previousRuntime: {
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: SurfaceIds.home,
-			items:
-				runtimes?.previousItems ??
-				Array.from(visibleItems.values(), (item) => createRuntimeItem(item)),
-			jobs: [],
-			spaces: [
-				{
-					id: SurfaceIds.home,
-					ownerId: 0,
-					creatingDef: Uids.home,
-					activeDef: Uids.home,
-				},
-			],
-		},
-		runtime: {
-			cheats: {
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: SurfaceIds.home,
-			items: runtimes?.items ?? [],
-			jobs: [],
-			spaces: [
-				{
-					id: SurfaceIds.home,
-					ownerId: 0,
-					creatingDef: Uids.home,
-					activeDef: Uids.home,
-				},
-			],
-		},
-		sequence,
-		random: [
-			1,
-			2,
-			3,
-			4,
-		],
-	}) satisfies CommittedTransitionSchema.Type;
-
 const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	id: item.id,
 	itemUid: item.itemUid,
@@ -662,10 +578,63 @@ const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	shortcutAvailable: item.shortcutAvailable,
 	progressRatio: item.progressRatio,
 });
-export const transition = (...args: Parameters<typeof committedTransition>): GameSceneFrame => {
-	const committed = committedTransition(...args);
-	const previousItems = committed.previousRuntime?.items ?? [];
-	const board: GameViewSchema.Board = {
+/** Authored renderer input DTOs; the fixture never derives gameplay facts or filters engine receipts. */
+export const contactHint = (
+	sequence: number,
+	source: TileActorItem,
+	target: TileActorItem,
+): GameViewSchema.Hint => ({
+	kind: "move-contact",
+	sequence,
+	space: source.location.space,
+	source: {
+		itemId: source.id,
+		appearance: {
+			itemUid: source.itemUid,
+			materialUid: source.material.definition.uid,
+		},
+		location: source.location,
+	},
+	target: {
+		itemId: target.id,
+		appearance: {
+			itemUid: target.itemUid,
+			materialUid: target.material.definition.uid,
+		},
+		location: target.location,
+	},
+});
+export const placementHint = (
+	sequence: number,
+	item: TileActorItem,
+	origin: TileActorItem,
+): GameViewSchema.Hint => ({
+	kind: "placement-origin",
+	sequence,
+	space: item.location.space,
+	item: {
+		itemId: item.id,
+		appearance: {
+			itemUid: item.itemUid,
+			materialUid: item.material.definition.uid,
+		},
+		location: item.location,
+	},
+	origin: {
+		itemId: origin.id,
+		location: origin.location,
+	},
+});
+export const transition = (
+	sequence: number,
+	hints: GameViewSchema.Hint[] = [],
+): GameSceneFrame => ({
+	publicationId: sequence,
+	throughSequence: sequence,
+	simulationStep: 0,
+	worldTime: 720,
+	presentation: "continue",
+	board: {
 		boardEpoch: 1,
 		navigationNotice: null,
 		space: boardLocation.space,
@@ -674,37 +643,11 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 		environment: {
 			atmosphereUid: null,
 		},
-	};
-	const previous: GameViewSchema.Board = {
-		...board,
-		actors: previousItems.map((item) => ({
-			id: item.id,
-			itemUid: item.item.uid,
-			position: item.location.position,
-			materialUid: item.item.artwork.materialUid,
-			running: false,
-			shortcutAvailable: false,
-		})),
-	};
-	return {
-		publicationId: committed.sequence,
-		throughSequence: committed.sequence,
-		simulationStep: 0,
-		worldTime: 720,
-		presentation: "continue",
-		board,
-		hints: projectGamePresentationHintsFn({
-			facts: captureGamePresentationFactsFn({
-				transition: committed,
-			}).facts,
-			previous,
-			current: board,
-		}),
-	};
-};
+	},
+	hints,
+});
 
 beforeEach(() => {
 	projectionState.main = [];
 	createdVisualState.created = [];
-	visibleItems.clear();
 });

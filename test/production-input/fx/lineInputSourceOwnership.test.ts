@@ -1,21 +1,11 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect, Result } from "effect";
-import { describe, expect, it } from "vitest";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 const U = {
 	worker: 11,
 	upgrade: 12,
@@ -192,212 +182,197 @@ const config = GameConfigSchema.parse({
 		},
 	],
 });
-const prepareFx = Effect.fn("prepareInputOwnershipTestFx")(function* (withFuel = false) {
-	const worker = yield* spawnItemFx({
-		itemUid: U.worker,
-		spaceUid: U.home,
-		position: {
+
+it("consumes a paid producer atomically and never refunds or completes its aborted work after hydration", async () => {
+	const current = structuredClone(config);
+	current.spaces[0].board = [
+		{
+			itemUid: U.worker,
 			x: 0,
 			y: 0,
 		},
-	});
-	const upgrade = yield* spawnItemFx({
-		itemUid: U.upgrade,
-		spaceUid: U.home,
-		position: {
+		{
+			itemUid: U.upgrade,
 			x: 3,
 			y: 0,
 		},
-	});
-	const fuel = withFuel
-		? yield* spawnItemFx({
-				itemUid: U.fuel,
-				spaceUid: U.home,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			})
-		: undefined;
-	return {
-		worker,
-		upgrade,
-		fuel,
-	};
-});
-describe("line input source ownership", () => {
-	it("consumes a paid producer atomically and never refunds or completes its aborted work after hydration", () => {
-		Effect.runSync(
+		{
+			itemUid: U.fuel,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const { worker, upgrade, fuel } = yield* prepareFx(true);
-				if (fuel === undefined) throw new Error("Expected fuel fixture.");
-				const sourceJob = yield* startProductionLineFx({
-					ownerItemId: worker.id,
-					productionUid: U.workerFuel,
+				const prepared = prepareGameConfigFn(current);
+				const initial = yield* createEngineFixtureFx({
+					config: prepared,
 				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const before = yield* readRuntimeFx();
-				expect(before.items.some(({ id }) => id === fuel.id)).toBe(false);
-				const run = yield* resolveLineRunFx({
-					runtime: before,
-					ownerItemId: upgrade.id,
-					productionUid: U.upgradeLine,
-				});
-				expect(run.ready).toBe(true);
-				expect(run.plan?.input).toEqual([
-					{
-						item: [
-							{
-								itemId: worker.id,
+				expect(
+					initial.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const start = initial.readCheckpointFn();
+				const worker = start.state.items.find(({ itemUid }) => itemUid === U.worker);
+				const upgrade = start.state.items.find(({ itemUid }) => itemUid === U.upgrade);
+				if (worker === undefined || upgrade === undefined)
+					throw new Error("Input owners are absent.");
+				expect(
+					initial.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
 							},
-						],
-					},
-				]);
-				expect(yield* readRuntimeFx()).toBe(before);
-				const store = yield* RuntimeStoreFx;
-				const beforeRejected = yield* store.readCheckpoint;
-				const rejected = yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const candidate = yield* startLineRuntimeFx({
-							runtime,
-							ownerItemId: upgrade.id,
-							productionUid: U.upgradeLine,
-						});
-						expect(candidate.runtime.items.some(({ id }) => id === worker.id)).toBe(
-							false,
-						);
-						expect(candidate.runtime.jobs.some(({ id }) => id === sourceJob.id)).toBe(
-							false,
-						);
-						return yield* Effect.fail("rejected-consumption");
-					}),
-				).pipe(Effect.result);
-				expect(Result.isFailure(rejected)).toBe(true);
-				expect(yield* readRuntimeFx()).toBe(before);
-				const afterRejected = yield* store.readCheckpoint;
-				expect(afterRejected.state).toEqual(beforeRejected.state);
-				expect(afterRejected.sequence).toBe(beforeRejected.sequence);
-				expect(afterRejected.random).toEqual(beforeRejected.random);
-				expect(afterRejected.identityCursor).toBeGreaterThan(beforeRejected.identityCursor);
-				const consumed = yield* modifyRuntimeFx((runtime) =>
-					startLineRuntimeFx({
-						runtime,
+							ownerItemId: worker.id,
+							productionUid: U.workerFuel,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					initial.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const paid = initial.readCheckpointFn();
+				const sourceJob = paid.state.jobs[0];
+				if (sourceJob === undefined) throw new Error("Paid producer has no Job.");
+				expect(paid.state.items.some(({ itemUid }) => itemUid === U.fuel)).toBe(false);
+				const consumed = initial.commandFn({
+					op: "production.start",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
 						ownerItemId: upgrade.id,
 						productionUid: U.upgradeLine,
-					}).pipe(
-						Effect.map(
-							(started) =>
-								[
-									started,
-									started.runtime,
-									started.facts,
-								] as const,
-						),
-					),
-				);
-				expect(consumed.job.id).toBeGreaterThan(afterRejected.identityCursor);
-				expect(consumed.runtime.jobs).toEqual([
-					consumed.job,
-				]);
-				expect(consumed.facts).toContainEqual({
-					type: "job:aborted",
-					space: before.currentSpace,
-					jobId: sourceJob.id,
-					ownerItemId: worker.id,
-					itemUid: U.worker,
-					productionUid: U.workerFuel,
-					reason: "owner-removed",
+					},
 				});
-				expect(consumed.facts).toContainEqual({
-					type: "item:removed",
-					snapshot: before.items.find(({ id }) => id === worker.id),
-				});
-				const checkpoint = CheckpointSchema.parse(
-					JSON.parse(JSON.stringify(yield* store.readCheckpoint)),
-				);
-				const hydrated = yield* fromStateFx({
-					state: checkpoint.state,
-				});
-				expect({
-					...checkpoint,
-					state: fromRuntimeFn({
-						runtime: hydrated,
+				expect(consumed.outcome.kind).toBe("ok");
+				expect(consumed.events).toContainEqual(
+					expect.objectContaining({
+						type: "job:aborted",
+						jobId: sourceJob.id,
+						ownerItemId: worker.id,
+						reason: "owner-removed",
 					}),
-				}).toEqual(checkpoint);
-				expect(yield* store.readCheckpoint).toEqual(checkpoint);
-				yield* modifyRuntimeFx(() =>
-					Effect.succeed([
-						undefined,
-						hydrated,
-					] as const),
 				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 1000,
-				});
-				const later = yield* readRuntimeFx();
-				expect(later.jobs).toEqual([]);
-				expect(later.items.map(({ id }) => id)).toEqual([
+				expect(consumed.events).toContainEqual(
+					expect.objectContaining({
+						type: "item:removed",
+						snapshot: expect.objectContaining({
+							id: worker.id,
+						}),
+					}),
+				);
+				const checkpoint = initial.readCheckpointFn();
+				expect(checkpoint.state.items.map(({ id }) => id)).toEqual([
 					upgrade.id,
 				]);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: later,
-					})).issues,
-				).toEqual([]);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	});
-	it("rejects a new start after the source was consumed by an earlier atomic start", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const { worker, upgrade } = yield* prepareFx();
-				const { runtime: consumed } = yield* startLineRuntimeFx({
-					runtime: yield* readRuntimeFx(),
-					ownerItemId: upgrade.id,
-					productionUid: U.upgradeLine,
+				expect(checkpoint.state.jobs).toMatchObject([
+					{
+						ownerItemId: upgrade.id,
+						productionUid: U.upgradeLine,
+					},
+				]);
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint,
+					},
 				});
-				yield* modifyRuntimeFx(() =>
-					Effect.succeed([
-						undefined,
-						consumed,
-					] as const),
-				);
-				const beforeStart = yield* readRuntimeFx();
-				const store = yield* RuntimeStoreFx;
-				const checkpoint = yield* store.readCheckpoint;
-				const attempt = yield* Effect.result(
-					startProductionLineFx({
-						ownerItemId: worker.id,
-						productionUid: U.workerRun,
-					}),
-				);
-				return {
-					worker,
-					beforeStart,
-					attempt,
-					afterStart: yield* readRuntimeFx(),
-					checkpoint,
-					afterCheckpoint: yield* store.readCheckpoint,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt))
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "ItemNotFoundError",
-				itemId: result.worker.id,
-			});
-		expect(result.afterStart).toEqual(result.beforeStart);
-		expect(result.afterCheckpoint).toEqual(result.checkpoint);
-	});
+				expect(restored.readCheckpointFn()).toEqual(checkpoint);
+				expect(
+					restored.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 10,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const later = restored.readCheckpointFn();
+				expect(later.state.jobs).toEqual([]);
+				expect(later.state.items.map(({ id }) => id)).toEqual([
+					upgrade.id,
+				]);
+				expect(paid.state.jobs).toEqual([
+					sourceJob,
+				]);
+			}),
+		),
+	);
+});
+it("rejects a new start after the source was consumed by an earlier atomic start", async () => {
+	const current = structuredClone(config);
+	current.spaces[0].board = [
+		{
+			itemUid: U.worker,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.upgrade,
+			x: 3,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(current),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const worker = initial.state.items.find(({ itemUid }) => itemUid === U.worker);
+				const upgrade = initial.state.items.find(({ itemUid }) => itemUid === U.upgrade);
+				if (worker === undefined || upgrade === undefined)
+					throw new Error("Input owners are absent.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: upgrade.id,
+							productionUid: U.upgradeLine,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = engine.readCheckpointFn();
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: worker.id,
+							productionUid: U.workerRun,
+						},
+					}).outcome,
+				).toMatchObject({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.ItemNotFoundError,
+						itemId: worker.id,
+					},
+				});
+				expect(engine.readCheckpointFn()).toEqual(before);
+			}),
+		),
+	);
 });

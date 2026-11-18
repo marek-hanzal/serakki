@@ -44,7 +44,7 @@ std::expected<InitializedRoom, OutcomeRefusal> initialize(World &world, CatalogR
         return std::unexpected(held(owner));
     const auto instance = world.initialize_space(definition.slot, owner);
     return InitializedRoom{instance, existing ? std::optional<ResetRecord>{}
-                                              : ResetRecord{instance, definition.uid}};
+                                              : ResetRecord{instance, definition.uid, true}};
 }
 bool contains_owner(const WorldRead &read, Identity owner, Identity destination) {
     auto room = read.find_room(destination);

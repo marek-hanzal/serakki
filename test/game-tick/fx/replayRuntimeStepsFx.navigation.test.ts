@@ -1,20 +1,14 @@
+import { z } from "zod";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 const U = {
 	outward: 11,
 	inward: 12,
@@ -170,76 +164,89 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			},
 		},
 	});
-const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "previous") => {
-	const config = createConfigFn(destination);
-	return Effect.runSync(
-		Effect.gen(function* () {
-			expect(
-				(yield* validateGameConfigFx({
-					config,
-					provenance: {
-						items: {},
-					},
-				})).filter((d) => d.severity === "error"),
-			).toEqual([]);
-			for (const [x, [itemUid, productionUid]] of [
-				[
-					U.outward,
-					U.outwardLine,
-				],
-				[
-					U.inward,
-					U.inwardLine,
-				],
-			].entries()) {
-				const owner = yield* spawnItemFx({
-					itemUid,
-					spaceUid: U.start,
-					position: {
-						x,
+const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "previous") =>
+	Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const config = createConfigFn(destination);
+				config.spaces[0].board = [
+					{
+						itemUid: U.outward,
+						x: 0,
 						y: 0,
 					},
+					{
+						itemUid: U.inward,
+						x: 1,
+						y: 0,
+					},
+				];
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(config),
 				});
-				yield* startProductionLineFx({
-					ownerItemId: owner.id,
-					productionUid,
-				});
-			}
-			for (const elapsedMs of steps) {
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs,
-				});
-			}
-			const result = yield* readRuntimeFx();
-			expect(
-				(yield* checkRuntimeFx({
-					runtime: result,
-				})).issues,
-			).toEqual([]);
-			return {
-				events: (yield* (yield* RuntimeStoreFx).read).events.filter(
-					(event) => event.type === "current-space:changed",
-				),
-				spaces: result.spaces,
-				time: result.time,
-				currentSpace: result.currentSpace,
-				previousSpace: result.previousSpace,
-				jobs: result.jobs.length,
-			};
-		}).pipe(
-			useGameFx({
-				config,
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				for (const [itemUid, productionUid] of [
+					[
+						U.outward,
+						U.outwardLine,
+					],
+					[
+						U.inward,
+						U.inwardLine,
+					],
+				]) {
+					const owner = initial.state.items.find((item) => item.itemUid === itemUid);
+					if (owner === undefined) throw new Error("Navigation fixture lost its owner.");
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: owner.id,
+								productionUid,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+				}
+				let events: ReturnType<typeof engine.commandFn>["events"] = [];
+				for (const elapsedMs of steps) {
+					const reply = engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: elapsedMs / SimulationStepMs,
+						},
+					});
+					expect(reply.outcome.kind).toBe("ok");
+					events = reply.events;
+				}
+				const { state } = engine.readCheckpointFn();
+				return {
+					events: eventTagsFn(events).filter(
+						({ type }) => type === "current-space:changed",
+					),
+					spaces: state.spaces,
+					time: state.time,
+					currentSpace: state.currentSpace,
+					previousSpace: state.previousSpace,
+					jobs: state.jobs.length,
+				};
 			}),
 		),
 	);
-};
-
-it("settles Previous Space between navigation steps sharing one publication", () => {
-	const split = runFn([
+it("settles Previous Space between navigation steps sharing one publication", async () => {
+	const split = await runFn([
 		100,
 		SimulationStepMs * 2,
 	]);
-	const grouped = runFn([
+	const grouped = await runFn([
 		100 + SimulationStepMs * 2,
 	]);
 	expect(grouped).toMatchObject({
@@ -260,8 +267,8 @@ it("settles Previous Space between navigation steps sharing one publication", ()
 	expect(grouped.events).toEqual([]);
 });
 
-it("does not overwrite the last fixed step's history with the outer transaction origin", () => {
-	const split = runFn(
+it("does not overwrite the last fixed step's history with the outer transaction origin", async () => {
+	const split = await runFn(
 		[
 			100,
 			SimulationStepMs * 2,
@@ -271,7 +278,7 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 			spaceUid: U.room2,
 		},
 	);
-	const grouped = runFn(
+	const grouped = await runFn(
 		[
 			100 + SimulationStepMs * 2,
 		],
@@ -307,3 +314,15 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 		},
 	]);
 });
+
+function eventTagsFn(events: readonly unknown[]) {
+	return z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events);
+}

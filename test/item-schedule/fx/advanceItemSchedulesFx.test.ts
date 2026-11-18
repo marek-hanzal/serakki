@@ -1,68 +1,9 @@
-import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
-
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import * as ItemLineSelector from "~/outcome/fx/attemptOutcomePlanFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
-import { useGameFx } from "~test/support/useGameFx";
-import { createClockConfig } from "./clockSchedule.test/fixture";
-
-it("ages all eligible timers without mutating the input or replacing untouched identities", () => {
-	const base = createClockConfig({
-		production: undefined,
-		interval: [
-			{
-				uid: U.phase,
-				intervalMs: 1000,
-				type: "sequence",
-				outcome: [],
-			},
-		],
-	});
-	const config = base;
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnFx(U.clock, 0);
-			yield* spawnFx(U.clock, 0, U.remote);
-			yield* spawnFx(U.result, 1);
-			yield* spawnFx(U.permit, 2);
-			const initial = yield* readRuntimeFx();
-			const runtime = initial;
-			const original = structuredClone(runtime);
-			const advanced = yield* advanceItemSchedulesFx({
-				stepStart: runtime,
-				runtime,
-			});
-			expect(advanced.runtime).not.toBe(runtime);
-			expect(advanced.runtime.items.map((item) => item.id)).toEqual(
-				runtime.items.map((item) => item.id),
-			);
-			for (const [index, item] of advanced.runtime.items.entries()) {
-				const before = runtime.items[index];
-				if (item.item.uid === U.clock) {
-					expect(item.schedule?.[U.phase].remainingMs).toBe(900);
-					expect(item).not.toBe(before);
-					expect(item.schedule).not.toBe(before.schedule);
-					expect(item.item).toBe(before.item);
-					expect(item.location).toBe(before.location);
-					expect(item.revision).toBe(before.revision);
-				} else {
-					expect(item).toBe(before);
-				}
-			}
-			expect(runtime).toEqual(original);
-			expect(advanced.runtime.jobs).toBe(runtime.jobs);
-			expect(advanced.facts).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-});
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { ClockTestUids as U } from "./clockSchedule.test/fixture";
+import { createPulseConfigFn } from "./advanceItemSchedulesFx.test/fixture";
 
 it.each([
 	{
@@ -75,193 +16,122 @@ it.each([
 	},
 ])(
 	"a pulse observes earlier aging, not the final batch (source first: $sourceFirst)",
-	({ sourceFirst, emitted }) => {
+	async ({ sourceFirst, emitted }) => {
 		const config = createPulseConfigFn({
 			interval: [
 				{
 					uid: U.permitPhase,
 					intervalMs: 100,
-					...{
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					type: "sequence",
+					outcome: [
+						{
+							type: "remove",
+						},
+					],
 				},
 			],
 		});
-		Effect.runSync(
-			Effect.gen(function* () {
-				// Issue both orderings, then retain the same deliberately unsorted storage layout.
-				const earlyClock = sourceFirst ? undefined : yield* spawnFx(U.clock, 0);
-				const source = yield* spawnFx(U.permit, 1);
-				const tail = yield* spawnFx(U.result, 2);
-				const clock = earlyClock ?? (yield* spawnFx(U.clock, 0));
-				const initial = yield* readRuntimeFx();
-				const runtime = {
-					...initial,
-					items: [
-						source,
-						tail,
-						clock,
-					],
-				};
-				const original = structuredClone(runtime);
-				const advanced = yield* advanceItemSchedulesFx({
-					stepStart: runtime,
-					runtime,
-				});
-
-				expect(advanced.runtime.jobs).toEqual([]);
-				expect(
-					advanced.runtime.items.filter((item) => item.item.uid === U.result),
-				).toHaveLength(1 + emitted);
-				expect(advanced.runtime.items.some((item) => item.id === source.id)).toBe(false);
-				for (const item of advanced.runtime.items)
-					if (item.item.uid === U.result && item.id !== tail.id)
-						expect(item.schedule?.[U.resultPhase].remainingMs).toBe(1000);
-				expect(
-					advanced.runtime.items.find((item) => item.id === tail.id)?.schedule?.[
-						U.resultPhase
-					].remainingMs,
-				).toBe(900);
-				expect(
-					advanced.runtime.items.find((item) => item.id === clock.id)?.schedule,
-				).toMatchObject({
-					[U.interval]: {
-						remainingMs: 100,
-					},
-				});
-				expect(runtime).toEqual(original);
-			}).pipe(
-				useGameFx({
-					config,
+		config.start.initialSpaceUids = [
+			...config.start.initialSpaceUids,
+			U.home,
+		];
+		const home = config.spaces.find(({ uid }) => uid === U.home);
+		if (home === undefined) throw new Error("Pulse fixture has no home.");
+		const clock = {
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		};
+		const permit = {
+			itemUid: U.permit,
+			x: 1,
+			y: 0,
+		};
+		const tail = {
+			itemUid: U.result,
+			x: 2,
+			y: 0,
+		};
+		home.board = sourceFirst
+			? [
+					permit,
+					tail,
+					clock,
+				]
+			: [
+					clock,
+					permit,
+					tail,
+				];
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const prepared = prepareGameConfigFn(config);
+					const initial = yield* createEngineFixtureFx({
+						config: prepared,
+					});
+					expect(
+						initial.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const saved = initial.readCheckpointFn();
+					const source = saved.state.items.find(({ itemUid }) => itemUid === U.permit);
+					const existing = saved.state.items.find(({ itemUid }) => itemUid === U.result);
+					const owner = saved.state.items.find(({ itemUid }) => itemUid === U.clock);
+					if (source === undefined || existing === undefined || owner === undefined)
+						throw new Error("Pulse participants are absent.");
+					const checkpoint = {
+						...saved,
+						state: {
+							...saved.state,
+							items: [
+								source,
+								existing,
+								owner,
+							],
+						},
+					};
+					const restored = yield* createEngineFixtureFx({
+						config: prepared,
+						initial: {
+							kind: "restore",
+							checkpoint,
+						},
+					});
+					const reply = restored.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					});
+					expect(reply.outcome.kind).toBe("ok");
+					const final = restored.readCheckpointFn();
+					expect(final.state.jobs).toEqual([]);
+					expect(final.state.items.some(({ id }) => id === source.id)).toBe(false);
+					expect(
+						final.state.items.filter(({ itemUid }) => itemUid === U.result),
+					).toHaveLength(1 + emitted);
+					expect(
+						final.state.items.find(({ id }) => id === existing.id)?.schedule?.[
+							U.resultPhase
+						].remainingMs,
+					).toBe(900);
+					for (const item of final.state.items)
+						if (item.itemUid === U.result && item.id !== existing.id)
+							expect(item.schedule?.[U.resultPhase].remainingMs).toBe(1000);
+					expect(
+						final.state.items.find(({ id }) => id === owner.id)?.schedule?.[U.interval]
+							.remainingMs,
+					).toBe(100);
+					expect(
+						saved.state.items.find(({ id }) => id === existing.id)?.schedule?.[
+							U.resultPhase
+						].remainingMs,
+					).toBe(1000);
 				}),
 			),
 		);
 	},
 );
-
-it("keeps pinned pulse snapshots intact while a timer attempt changes cohort positions", () => {
-	const reads: {
-		actual: RuntimeSchema.Type;
-		expected: RuntimeSchema.Type;
-	}[] = [];
-	const selectFx = ItemLineSelector.attemptOutcomePlanFx;
-	const spy = vi.spyOn(ItemLineSelector, "attemptOutcomePlanFx").mockImplementation((props) => {
-		reads.push({
-			actual: props.runtime,
-			expected: structuredClone(props.runtime),
-		});
-		return selectFx(props);
-	});
-	try {
-		Effect.runSync(
-			Effect.gen(function* () {
-				// Resetting the remote Space removes an earlier slot while both local
-				// owners survive with Interval and Lifetime due in the same step.
-				yield* spawnFx(U.permit, 0, U.remote);
-				const first = yield* spawnFx(U.clock, 0);
-				const second = yield* spawnFx(U.clock, 1);
-				const runtime = yield* readRuntimeFx();
-				const advanced = yield* advanceItemSchedulesFx({
-					stepStart: runtime,
-					runtime,
-				});
-				expect(
-					spy.mock.calls.map(
-						([props]) =>
-							`${props.subject?.id}:${props.subject?.item.interval?.find((timer) => timer === props.outcome)?.uid}`,
-					),
-				).toEqual([
-					`${first.id}:${U.interval}`,
-					`${first.id}:${U.phase}`,
-					`${second.id}:${U.interval}`,
-					`${second.id}:${U.phase}`,
-				]);
-				expect(reads[1].expected.items.map((item) => item.id)).toEqual([
-					first.id,
-					second.id,
-				]);
-				expect(reads[1].expected.items[0].schedule?.[U.phase].remainingMs).toBe(100);
-				expect(reads[1].expected.items[1].schedule?.[U.phase].remainingMs).toBe(100);
-				for (const read of reads) expect(read.actual).toEqual(read.expected);
-				for (const item of advanced.runtime.items)
-					expect(item.schedule?.[U.phase].remainingMs).toBe(100);
-			}).pipe(
-				useGameFx({
-					config: createClockConfig({
-						production: undefined,
-						interval: [
-							{
-								uid: U.interval,
-								intervalMs: 100,
-								...{
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "space-reset",
-															targetSpaceUid: U.remote,
-															spaceUid: U.remote,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-							{
-								uid: U.phase,
-								intervalMs: 100,
-								...{
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "space-reset",
-															targetSpaceUid: U.remote,
-															spaceUid: U.remote,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
-					}),
-				}),
-			),
-		);
-	} finally {
-		spy.mockRestore();
-	}
-});

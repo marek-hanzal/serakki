@@ -1,22 +1,18 @@
+import assert from "node:assert/strict";
+import { Effect } from "effect";
 import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
+	createInteractionTestConfig,
+	weightedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { Effect } from "effect";
-import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import {
-	createInteractionTestConfig,
-	weightedInteractionOutput,
-} from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
-
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 const L = {
 	apply: 601,
 	life: 701,
@@ -149,36 +145,69 @@ export const initialCheckpoint = interactionCheckpointFn(
 		],
 	}),
 );
-export const interactionFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		yield* commitInteractionFx(1001, 1002);
-		const after = yield* readRuntimeFx();
-		return after.items
-			.filter((item) => !before.items.some((previous) => previous.id === item.id))
-			.map((item) => item.item.uid);
-	});
-export const repeatFx = (count: number) =>
-	Effect.forEach(
-		Array.from({
-			length: count,
-		}),
-		() => interactionFx(),
-	);
-export const saveFx = () =>
-	Effect.gen(function* () {
-		const checkpoint = yield* (yield* RuntimeStoreFx).readCheckpoint;
-		return CheckpointSchema.parse(JSON.parse(JSON.stringify(checkpoint)));
-	});
-export const removeOutputsFx = () =>
-	Effect.gen(function* () {
-		const runtime = yield* readRuntimeFx();
-		for (const item of runtime.items.filter(
-			(item) => item.item.uid === U.outputA || item.item.uid === U.outputB,
-		)) {
-			yield* removeRuntimeItemForTestFx({
-				itemId: item.id,
-				revision: item.revision,
-			});
-		}
-	});
+
+export const createRandomFixtureFx = Effect.fn("createRandomFixtureFx")(function* (
+	config: GameConfigSchema.Type,
+	checkpoint: CheckpointSchema.Type = initialCheckpoint,
+) {
+	const fixture = yield* createDropFixtureFx(config, checkpoint);
+	const interactionFn = () => {
+		const before = fixture.readCheckpointFn(),
+			source = before.state.items.find(({ id }) => id === 1001),
+			target = before.state.items.find(({ id }) => id === 1002);
+		assert.ok(source);
+		assert.ok(target);
+		const reply = fixture.commandFn({
+			op: "internal.applyReceive",
+			payload: {
+				sourceItemId: source.id,
+				sourceRevision: source.revision,
+				targetItemId: target.id,
+				targetRevision: target.revision,
+			},
+		});
+		const after = fixture.readCheckpointFn();
+		return {
+			reply,
+			output: after.state.items
+				.filter((item) => !before.state.items.some((previous) => previous.id === item.id))
+				.map(({ itemUid }) => itemUid),
+		};
+	};
+	return {
+		...fixture,
+		interactionFn,
+		repeatFn: (count: number) =>
+			Array.from(
+				{
+					length: count,
+				},
+				() => {
+					const value = interactionFn();
+					assert.equal(value.reply.outcome.kind, "ok");
+					return value.output;
+				},
+			),
+		removeOutputsFn: () => {
+			for (const item of fixture
+				.readCheckpointFn()
+				.state.items.filter(
+					({ itemUid }) => itemUid === U.outputA || itemUid === U.outputB,
+				))
+				fixture.resultFn(
+					fixture.commandFn({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: item.id,
+								revision: item.revision,
+							},
+						},
+					}),
+				);
+		},
+	};
+});

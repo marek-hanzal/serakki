@@ -1,20 +1,15 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { match } from "ts-pattern";
+import { z } from "zod";
 import {
 	InputTestUids as U,
 	inputRuntimeTestConfig,
-	sourceLocation,
-	workshopLocation,
 } from "~test/production-input/support/inputRuntimeTestConfig";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 const G = {
 	a: 701,
 	b: 702,
@@ -133,125 +128,125 @@ const anyInputs = inputs.map((input, index) => ({
 			.otherwise(() => input.query.selector),
 	},
 }));
-it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnItemFx({
-				itemUid: U.workshop,
-				spaceUid: U.home,
-				position: {
-					x: 0,
-					y: 0,
-				},
-			});
-			const [a, b, c] = yield* Effect.forEach(
-				[
-					G.a,
-					G.b,
-					G.c,
-				],
-				(itemUid, index) =>
-					spawnItemFx({
-						itemUid,
-						spaceUid: U.home,
-						position: sourceLocation(index + 1, owner.location.space).position,
-					}),
-			);
-			const target = {
-				ownerItemId: owner.id,
-				productionUid: U.build,
-			};
-			const runtime = yield* readRuntimeFx();
-			const use = definition.production!.lines[0];
-			if (use === undefined) throw new Error("Missing material use.");
-			const world = resolveQueryMaterialInputsFn({
-				...target,
-				inputs,
-				origin: workshopLocation(owner.location.space),
-				runtime,
-			});
-			const presentation = projectItemLineInputsFn({
-				inputs: use.input,
-				readiness: world.map(({ resolution }) => resolution),
-				paid: false,
-			});
-			expect(presentation[0]).toMatchObject({
-				selector: {
-					type: "group",
-					groupUid: G.groupA,
-				},
-			});
-			expect(world.map(({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [])).toEqual([
-				[
-					b.id,
-				],
-				[
-					c.id,
-				],
-				[
-					a.id,
-				],
-			]);
-			const anyWorld = resolveQueryMaterialInputsFn({
-				...target,
-				inputs: anyInputs,
-				origin: workshopLocation(owner.location.space),
-				runtime,
-			});
-			const anyIds = anyWorld.flatMap(
-				({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [],
-			);
-			expect(anyWorld.map(({ resolution }) => resolution.ready)).toEqual([
-				true,
-				true,
-				true,
-			]);
-			expect(anyIds).toHaveLength(3);
-			expect(new Set(anyIds)).toEqual(
-				new Set([
-					a.id,
-					b.id,
-					c.id,
-				]),
-			);
-			const short = {
-				...runtime,
-				items: runtime.items.filter(({ id }) => id !== b.id),
-			};
-			expect(
-				yield* Effect.result(
-					startLineRuntimeFx({
-						...target,
-						runtime: short,
-					}),
-				),
-			).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					_tag: "LineRunUnavailableError",
-				},
-			});
-			expect(short.items.map(({ id }) => id)).toEqual([
-				owner.id,
-				a.id,
-				c.id,
-			]);
-			const { runtime: started } = yield* startLineRuntimeFx({
-				...target,
-				runtime,
-			});
-			expect(started.items.map(({ id }) => id)).toEqual([
-				owner.id,
-			]);
-			expect(runtime.items.map(({ id }) => id)).toEqual([
-				owner.id,
-				a.id,
-				b.id,
-				c.id,
-			]);
-		}).pipe(
-			useGameFx({
-				config,
+
+it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				for (const selected of [
+					inputs,
+					anyInputs,
+				]) {
+					const current = structuredClone(config);
+					const line = current.items[U.workshop].production!.lines[0];
+					if (line === undefined) throw new Error("Group fixture lost its recipe.");
+					line.input = selected;
+					const home = current.spaces.find(({ uid }) => uid === U.home);
+					if (home === undefined) throw new Error("Group fixture lost its Board.");
+					home.board = [
+						{
+							itemUid: U.workshop,
+							x: 0,
+							y: 0,
+						},
+						...(
+							[
+								G.a,
+								G.b,
+								G.c,
+							] as const
+						).map((itemUid, index) => ({
+							itemUid,
+							x: index + 1,
+							y: 0,
+						})),
+					];
+					const prepared = prepareGameConfigFn(current);
+					const engine = yield* createEngineFixtureFx({
+						config: prepared,
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const initial = engine.readCheckpointFn();
+					const owner = initial.state.items.find(({ itemUid }) => itemUid === U.workshop);
+					const a = initial.state.items.find(({ itemUid }) => itemUid === G.a);
+					const b = initial.state.items.find(({ itemUid }) => itemUid === G.b);
+					const c = initial.state.items.find(({ itemUid }) => itemUid === G.c);
+					if (
+						owner === undefined ||
+						a === undefined ||
+						b === undefined ||
+						c === undefined
+					)
+						throw new Error("Group sources are absent.");
+					const target = {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: owner.id,
+						productionUid: U.build,
+					};
+					const short = {
+						...initial,
+						state: {
+							...initial.state,
+							items: initial.state.items.filter(({ id }) => id !== b.id),
+						},
+					};
+					const shortage = yield* createEngineFixtureFx({
+						config: prepared,
+						initial: {
+							kind: "restore",
+							checkpoint: short,
+						},
+					});
+					const refused = shortage.commandFn({
+						op: "production.start",
+						payload: target,
+					});
+					expect(refused.outcome.kind).toBe("error");
+					expect(refused.events).toEqual([]);
+					expect(shortage.readCheckpointFn()).toEqual(short);
+					const started = engine.commandFn({
+						op: "production.start",
+						payload: target,
+					});
+					expect(started.outcome.kind).toBe("ok");
+					expect(engine.readCheckpointFn().state.items.map(({ id }) => id)).toEqual([
+						owner.id,
+					]);
+					expect(engine.readCheckpointFn().state.jobs).toHaveLength(1);
+					const consumption = z
+						.array(
+							z
+								.object({
+									type: z.string(),
+								})
+								.catchall(z.unknown()),
+						)
+						.parse(started.events)
+						.filter(({ type }) => type === "item:consumed")
+						.map(({ sourceItemId }) => sourceItemId);
+					expect(consumption).toHaveLength(3);
+					expect(new Set(consumption)).toEqual(
+						new Set([
+							a.id,
+							b.id,
+							c.id,
+						]),
+					);
+					if (selected === inputs)
+						expect(consumption).toEqual([
+							b.id,
+							c.id,
+							a.id,
+						]);
+					expect(initial.state.items).toHaveLength(4);
+				}
 			}),
 		),
 	);

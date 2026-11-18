@@ -22,7 +22,7 @@ const repositoryEntrypoints = [
 	startRouterExport.path,
 	"src/server.ts",
 	"src/start.ts",
-	"engine/shadow-runner.ts",
+	"engine/parity-runner.ts",
 	"engine/benchmark-runner.ts",
 	"engine/benchmark-kernel.ts",
 	"electron/main/index.ts",

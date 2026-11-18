@@ -96,7 +96,7 @@ WorldImage decode_world(const Json &source) {
     if (!time)
         malformed();
     image.time = *time;
-    image.entry_seen = source.at("entrySeen").get<bool>();
+    image.entry_seen = source.value("entrySeen", false);
     const auto &cheats = source.at("cheats");
     fields(cheats, {"everEnabled", "speedUpGameplay"});
     image.cheats_ever_enabled = cheats.at("everEnabled").get<bool>();

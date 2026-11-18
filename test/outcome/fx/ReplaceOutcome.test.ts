@@ -1,222 +1,314 @@
-import {
-	config,
-	replacement,
-	selfOrder,
-	applyFx,
-	fillBoardFx,
-	laterSelfOutcomes,
-} from "./ReplaceOutcome.test/fixture";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { prepareFx, locationFn, order, OrderTestUids as O } from "./OrderOutcome.test/fixture";
+import { z } from "zod";
+import { config, replacement, selfOrder, laterSelfOutcomes } from "./ReplaceOutcome.test/fixture";
+import { order, OrderTestUids as O } from "./OrderOutcome.test/fixture";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-
-it("hard-replaces even the same definition on a full Board and keeps dead Self fixed across rolls and save/load", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const roles = yield* prepareFx();
-			yield* fillBoardFx();
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === roles.near.id
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+const setupFx = Effect.fn(function* (
+	current: typeof config,
+	rolls: readonly (readonly OutcomeSchema.Type[])[],
+	full = false,
+	counter?: CounterStateSchema.Type,
+) {
+	const home = current.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Replacement fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.water,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.tool,
+			x: 0,
+			y: 1,
+		},
+		{
+			itemUid: U.forge,
+			x: 1,
+			y: 0,
+		},
+		{
+			itemUid: U.forge,
+			x: 2,
+			y: 0,
+		},
+	];
+	if (full)
+		for (let y = 0; y < 2; y++)
+			for (let x = 0; x < 5; x++)
+				if (!home.board.some((item) => item.x === x && item.y === y))
+					home.board.push({
+						itemUid: U.tool,
+						x,
+						y,
+					});
+	current.items[U.forge].production!.lines.push({
+		uid: 9001,
+		title: "Replace",
+		runtimeMs: 0,
+		input: [],
+		ui: "default",
+		outcome: OutcomePlanSchema.parse({
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: rolls.map((outcome) => ({
+						chance: 1,
+						outcome: [
+							...outcome,
+						],
+					})),
+				},
+			],
+		}),
+	});
+	const prepared = prepareGameConfigFn(current);
+	const initial = yield* createEngineFixtureFx({
+		config: prepared,
+	});
+	expect(
+		initial.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	const born = initial.readCheckpointFn();
+	const near = born.state.items.find(
+		({ itemUid, location }) => itemUid === U.forge && location.position.x === 1,
+	);
+	const far = born.state.items.find(
+		({ itemUid, location }) => itemUid === U.forge && location.position.x === 2,
+	);
+	const ticket = born.state.items.find(
+		({ itemUid, location }) =>
+			itemUid === U.tool && location.position.x === 0 && location.position.y === 1,
+	);
+	if (near === undefined || far === undefined || ticket === undefined)
+		throw new Error("Replacement fixture lost its roles.");
+	const seed =
+		counter === undefined
+			? born
+			: {
+					...born,
+					state: {
+						...born.state,
+						items: born.state.items.map((item) =>
+							item.id === near.id
 								? {
 										...item,
 										counters: {
-											[O.coins]: {
-												min: 0,
-												value: 1,
-											},
+											[O.coins]: counter,
 										},
 									}
 								: item,
 						),
 					},
-				] as const),
-			);
-			const before = yield* readRuntimeFx();
-			yield* applyFx(roles.near.id, [
-				[
-					replacement,
-				],
-				laterSelfOutcomes,
-			]);
-			const after = yield* (yield* CommittedTransitionsFx).read;
-			return {
-				roles,
-				before,
-				after,
-				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-			};
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	const successor = result.after.runtime.items.find(
-		({ id, item }) => item.uid === U.forge && id !== result.roles.far.id,
-	);
-	expect(result.after.runtime.items).toHaveLength(result.before.items.length);
-	expect(result.after.runtime.items.some(({ id }) => id === result.roles.near.id)).toBe(false);
-	expect(successor).toMatchObject({
-		location: locationFn(result.after.runtime, 1),
-		counters: {
-			[O.coins]: {
-				min: 0,
-				value: 5,
-			},
+				};
+	const engine = yield* createEngineFixtureFx({
+		config: prepared,
+		initial: {
+			kind: "restore",
+			checkpoint: seed,
 		},
 	});
-	expect(successor?.revision).not.toBe(
-		result.before.items.find(({ id }) => id === result.roles.near.id)?.revision,
-	);
-	expect(successor?.itemHoldId).toBeUndefined();
-	expect(result.after.runtime.spaces.some(({ ownerId }) => ownerId === successor?.id)).toBe(
-		false,
-	);
-	expect(result.after.events.map(({ type }) => type)).toEqual([
-		"item:removed",
-		"item:spawned",
-	]);
-	const checkpoint = CheckpointSchema.parse(JSON.parse(JSON.stringify(result.checkpoint)));
-	const hydrated = Effect.runSync(
-		Effect.gen(function* () {
-			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(checkpoint);
-			return yield* readRuntimeFx();
-		}).pipe(
-			useGameFx({
-				config,
-				checkpoint,
-			}),
-		),
-	);
-	expect(
-		fromRuntimeFn({
-			runtime: hydrated,
-		}),
-	).toEqual(
-		fromRuntimeFn({
-			runtime: result.after.runtime,
-		}),
-	);
+	const startFn = (ownerItemId = near.id, productionUid = 9001) =>
+		expect(
+			engine.commandFn({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId,
+					productionUid,
+				},
+			}).outcome.kind,
+		).toBe("ok");
+	const stepFn = () => {
+		const reply = engine.commandFn({
+			op: "simulation.advance",
+			payload: {
+				steps: 1,
+			},
+		});
+		expect(reply.outcome.kind).toBe("ok");
+		return z
+			.array(
+				z
+					.object({
+						type: z.string(),
+					})
+					.catchall(z.unknown()),
+			)
+			.parse(reply.events);
+	};
+	return {
+		engine,
+		seed,
+		near,
+		far,
+		ticket,
+		prepared,
+		startFn,
+		stepFn,
+	};
 });
-
-it("keeps dead Self Order a no-op while an exact pinned Query and a later capacity block roll replacement back", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const roles = yield* prepareFx();
-			const before = yield* readRuntimeFx();
-			const queried = yield* Effect.result(
-				applyFx(roles.near.id, [
+it("hard-replaces even the same definition on a full Board and keeps dead Self fixed across rolls and save/load", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, seed, near, far, prepared, startFn, stepFn } = yield* setupFx(
+					structuredClone(config),
 					[
-						replacement,
-						{
-							...order,
-							target: {
-								type: "query",
-								itemUid: U.forge,
-								distance: "self",
-							},
+						[
+							replacement,
+						],
+						laterSelfOutcomes,
+					],
+					true,
+					{
+						min: 0,
+						value: 1,
+					},
+				);
+				startFn();
+				const events = stepFn(),
+					after = engine.readCheckpointFn();
+				const successor = after.state.items.find(
+					({ itemUid, id }) => itemUid === U.forge && id !== far.id,
+				);
+				expect(after.state.items).toHaveLength(seed.state.items.length);
+				expect(after.state.items.some(({ id }) => id === near.id)).toBe(false);
+				expect(successor).toMatchObject({
+					location: near.location,
+					counters: {
+						[O.coins]: {
+							min: 0,
+							value: 5,
 						},
-					],
-				]),
-			);
-			const afterQuery = yield* readRuntimeFx();
-			const blocked = yield* Effect.result(
-				applyFx(roles.near.id, [
+					},
+				});
+				expect(successor?.revision).not.toBe(near.revision);
+				expect(after.state.spaces.some(({ ownerId }) => ownerId === successor?.id)).toBe(
+					false,
+				);
+				expect(
+					events.filter(({ type }) => type.startsWith("item:")).map(({ type }) => type),
+				).toEqual([
+					"item:removed",
+					"item:spawned",
+				]);
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: after,
+					},
+				});
+				expect(restored.readCheckpointFn()).toEqual(after);
+			}),
+		),
+	);
+});
+it("keeps dead Self Order a no-op while an exact pinned Query and a later capacity block roll replacement back", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				for (const rolls of [
 					[
-						replacement,
-						selfOrder,
-					],
-					[
-						{
-							type: "item",
-							subject: "item",
-							itemUid: U.tool,
-							quantity: {
-								min: 20,
-								max: 20,
+						[
+							replacement,
+							{
+								...order,
+								target: {
+									type: "query",
+									itemUid: U.forge,
+									distance: "self",
+								},
 							},
-							placement: "drop",
-						},
+						],
 					],
-				]),
-			);
-			return {
-				before,
-				queried,
-				afterQuery,
-				blocked,
-				after: yield* readRuntimeFx(),
-			};
-		}).pipe(
-			useGameFx({
-				config,
+					[
+						[
+							replacement,
+							selfOrder,
+						],
+						[
+							{
+								type: "item",
+								subject: "item",
+								itemUid: U.tool,
+								quantity: {
+									min: 20,
+									max: 20,
+								},
+								placement: "drop",
+							},
+						],
+					],
+				] satisfies OutcomeSchema.Type[][][]) {
+					const { engine, seed, near, startFn, stepFn } = yield* setupFx(
+						structuredClone(config),
+						rolls,
+					);
+					startFn();
+					expect(stepFn()).toEqual([]);
+					const after = engine.readCheckpointFn();
+					expect(after.state.items).toEqual(seed.state.items);
+					expect(after.state.spaces).toEqual(seed.state.spaces);
+					expect(after.state.jobs).toMatchObject([
+						{
+							ownerItemId: near.id,
+							remainingMs: 0,
+						},
+					]);
+				}
 			}),
 		),
 	);
-	expect(Result.isFailure(result.queried)).toBe(true);
-	if (Result.isFailure(result.queried))
-		expect(result.queried.failure._tag).toBe("OrderUnavailableError");
-	expect(result.afterQuery).toBe(result.before);
-	expect(Result.isFailure(result.blocked)).toBe(true);
-	if (Result.isFailure(result.blocked))
-		expect(result.blocked.failure._tag).toBe("PlacementUnavailableError");
-	expect(result.after).toBe(result.before);
 });
-
-it("replaces on a full Board while preserving an independent peer beside the fresh same-cell successor", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const roles = yield* prepareFx();
-			const ticket = (yield* readRuntimeFx()).items.find(({ id }) => id === roles.ticket.id)!;
-			yield* fillBoardFx();
-			const before = yield* (yield* CommittedTransitionsFx).read;
-			yield* applyFx(roles.near.id, [
-				[
-					replacement,
-				],
-			]);
-			return {
-				roles,
-				before,
-				ticket,
-				after: yield* readRuntimeFx(),
-			};
-		}).pipe(
-			useGameFx({
-				config,
+it("replaces on a full Board while preserving an independent peer beside the fresh same-cell successor", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, near, far, ticket, startFn, stepFn } = yield* setupFx(
+					structuredClone(config),
+					[
+						[
+							replacement,
+						],
+					],
+					true,
+				);
+				startFn();
+				stepFn();
+				const after = engine.readCheckpointFn();
+				expect(after.state.items.some(({ id }) => id === near.id)).toBe(false);
+				expect(after.state.items.find(({ id }) => id === ticket.id)).toEqual(ticket);
+				expect(
+					after.state.items.find(
+						({ itemUid, id }) => itemUid === U.forge && id !== far.id,
+					)?.location,
+				).toEqual(near.location);
 			}),
 		),
 	);
-	expect(result.after.items.some(({ id }) => id === result.roles.near.id)).toBe(false);
-	expect(result.after.items.find(({ id }) => id === result.roles.ticket.id)).toBe(result.ticket);
-	expect(
-		result.after.items.find(
-			({ id, item }) => item.uid === U.forge && id !== result.roles.far.id,
-		)?.location,
-	).toEqual(locationFn(result.after, 1));
 });
-
-// Destructive transfer must preserve the live value/bounds, rollback, and table isolation.
-it("transfers only explicit Counter receipts from live pre-Replace Self and preserves them through restore", () => {
-	const transferConfig = structuredClone(config);
-	transferConfig.counters.push({
+it("transfers only explicit Counter receipts from live pre-Replace Self and preserves them through restore", async () => {
+	const current = structuredClone(config);
+	current.counters.push({
 		uid: 207,
 		title: "New",
 	});
-	transferConfig.items[U.tool].counters = [
+	current.items[U.tool].counters = [
 		{
 			uid: O.coins,
 			initial: 100,
@@ -234,12 +326,12 @@ it("transfers only explicit Counter receipts from live pre-Replace Self and pres
 		type: "counter-transfer",
 		counterUid: O.coins,
 	} as const;
-	const sequence = [
+	const sequence: OutcomeSchema.Type[] = [
 		{
 			type: "counter",
 			counterUid: O.coins,
 			delta: -5,
-		} as const,
+		},
 		{
 			...replacement,
 			itemUid: U.tool,
@@ -248,118 +340,119 @@ it("transfers only explicit Counter receipts from live pre-Replace Self and pres
 		{
 			type: "counter-transfer",
 			counterUid: 207,
-		} as const,
+		},
 		{
 			type: "counter",
 			counterUid: O.coins,
 			delta: 50,
-		} as const,
-	];
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const roles = yield* prepareFx();
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === roles.near.id
-								? {
-										...item,
-										counters: {
-											[O.coins]: {
-												value: 10,
-												min: 0,
-												max: 80,
-											},
-										},
-									}
-								: item,
-						),
-					},
-				] as const),
-			);
-			const before = yield* readRuntimeFx();
-			const blocked = yield* Effect.result(
-				applyFx(roles.near.id, [
-					[
-						...sequence,
-						{
-							type: "item",
-							subject: "item",
-							itemUid: U.tool,
-							quantity: {
-								min: 20,
-								max: 20,
-							},
-							placement: "drop",
-						},
-					],
-				]),
-			);
-			const rolledBack = yield* readRuntimeFx();
-			yield* applyFx(roles.near.id, [
-				sequence,
-			]);
-			const after = yield* readRuntimeFx();
-			yield* applyFx(roles.near.id, [
-				[
-					transfer,
-				],
-			]);
-			const isolated = yield* readRuntimeFx();
-			return {
-				before,
-				blocked,
-				rolledBack,
-				after,
-				isolated,
-				checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-			};
-		}).pipe(
-			useGameFx({
-				config: transferConfig,
-			}),
-		),
-	);
-	expect(Result.isFailure(result.blocked)).toBe(true);
-	expect(result.rolledBack).toBe(result.before);
-	const successor = result.after.items.find(
-		({ item, id }) => item.uid === U.tool && !result.before.items.some((old) => old.id === id),
-	);
-	expect(successor?.counters).toEqual({
-		[O.coins]: {
-			value: 5,
-			min: 0,
-			max: 80,
 		},
-		[207]: {
-			value: 9,
-			min: 0,
-			max: 10,
+	];
+	current.items[U.forge].production!.lines.push({
+		uid: 9002,
+		title: "Accepted transfer",
+		runtimeMs: 0,
+		input: [],
+		ui: "default",
+		outcome: {
+			type: "sequence",
+			outcome: sequence,
 		},
 	});
-	expect(result.isolated).toBe(result.after);
-	const checkpoint = CheckpointSchema.parse(JSON.parse(JSON.stringify(result.checkpoint)));
-	const restored = Effect.runSync(
-		Effect.gen(function* () {
-			expect(yield* (yield* RuntimeStoreFx).readCheckpoint).toEqual(checkpoint);
-			return yield* readRuntimeFx();
-		}).pipe(
-			useGameFx({
-				config: transferConfig,
-				checkpoint,
+	current.items[U.tool].production = {
+		lines: [
+			{
+				uid: 9003,
+				title: "Isolated transfer",
+				runtimeMs: 0,
+				input: [],
+				ui: "default",
+				outcome: {
+					type: "sequence",
+					outcome: [
+						transfer,
+					],
+				},
+			},
+		],
+	};
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, seed, near, prepared, startFn, stepFn } = yield* setupFx(
+					current,
+					[
+						[
+							...sequence,
+							{
+								type: "item",
+								subject: "item",
+								itemUid: U.tool,
+								quantity: {
+									min: 20,
+									max: 20,
+								},
+								placement: "drop",
+							},
+						],
+					],
+					false,
+					{
+						min: 0,
+						max: 80,
+						value: 10,
+					},
+				);
+				startFn();
+				expect(stepFn()).toEqual([]);
+				const blocked = engine.readCheckpointFn();
+				expect(blocked.state.items).toEqual(seed.state.items);
+				const job = blocked.state.jobs[0];
+				if (job === undefined) throw new Error("Blocked transfer lost its ready Job.");
+				expect(
+					engine.commandFn({
+						op: "production.cancelJob",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: near.id,
+							jobId: job.id,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				startFn(near.id, 9002);
+				stepFn();
+				const accepted = engine.readCheckpointFn();
+				const successor = accepted.state.items.find(
+					({ itemUid, id }) =>
+						itemUid === U.tool && !seed.state.items.some((item) => item.id === id),
+				);
+				if (successor === undefined) throw new Error("Transfer lost its successor.");
+				expect(successor.counters).toEqual({
+					[O.coins]: {
+						value: 5,
+						min: 0,
+						max: 80,
+					},
+					207: {
+						value: 9,
+						min: 0,
+						max: 10,
+					},
+				});
+				startFn(successor.id, 9003);
+				stepFn();
+				const isolated = engine.readCheckpointFn();
+				expect(isolated.state.items).toEqual(accepted.state.items);
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: isolated,
+					},
+				});
+				expect(restored.readCheckpointFn()).toEqual(isolated);
 			}),
 		),
-	);
-	expect(
-		fromRuntimeFn({
-			runtime: restored,
-		}),
-	).toEqual(
-		fromRuntimeFn({
-			runtime: result.after,
-		}),
 	);
 });

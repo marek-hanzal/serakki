@@ -1,3 +1,6 @@
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
@@ -13,9 +16,6 @@ import {
 	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const L = {
@@ -189,18 +189,32 @@ const makeState = (): StateSchema.Type => ({
 	jobs: [],
 });
 
-const attemptFx = () =>
-	Effect.gen(function* () {
-		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === 1001)!;
-		const target = before.items.find((item) => item.id === 1002)!;
-		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
-		return {
-			before,
-			after: yield* readRuntimeFx(),
-			attempt,
-		};
-	});
+const attemptInteractionFx = ({
+	config,
+	checkpoint,
+}: {
+	config: GameConfigSchema.Type;
+	checkpoint: CheckpointSchema.Type;
+}) =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const fixture = yield* createDropFixtureFx(config, checkpoint),
+				before = fixture.readCheckpointFn();
+			const source = before.state.items.find(({ id }) => id === 1001),
+				target = before.state.items.find(({ id }) => id === 1002);
+			if (!source || !target)
+				throw new Error("Expected exact authored interaction participants.");
+			const { result: attempt, reply } = fixture.dropFn(exactDropCommandFn(source, target));
+			return {
+				before: before.state,
+				after: fixture.readCheckpointFn().state,
+				attempt,
+				events: reply.events,
+				beforeCheckpoint: before,
+				afterCheckpoint: fixture.readCheckpointFn(),
+			};
+		}),
+	);
 
 describe("receiver-owned Space interaction", () => {
 	it.each([
@@ -211,7 +225,7 @@ describe("receiver-owned Space interaction", () => {
 		"previous",
 	] as const)(
 		"drops from the actual destination center despite a portal-like Item (%s), independently of the viewed Space",
-		(returnSpace) => {
+		async (returnSpace) => {
 			const config = makeConfig();
 			config.meta.defaultSpaceSize = {
 				width: 8,
@@ -286,13 +300,11 @@ describe("receiver-owned Space interaction", () => {
 			state.items.push(boardItem(R.otherReturn, U.output, 7, 2, 3));
 			// Different receiving Lines must not influence the explicit destination origin.
 			if (returnSpace === "previous") delete config.items[U.output].interactions;
-			const result = Effect.runSync(
-				attemptFx().pipe(
-					useGameFx({
-						config,
-						checkpoint: interactionCheckpointFn(state),
-					}),
-				),
+			const result = await Effect.runPromise(
+				attemptInteractionFx({
+					config,
+					checkpoint: interactionCheckpointFn(state),
+				}),
 			);
 			expect(result.attempt.kind).toBe("interaction");
 			expect(result.after.items.find((item) => item.id === 1001)?.location).toEqual({
@@ -307,68 +319,66 @@ describe("receiver-owned Space interaction", () => {
 		},
 	);
 
-	it("rejects Previous Space without history before target effects or outcomes and never swaps", () => {
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config: makeConfig({
-						rule: {
-							uid: L.previousMissing,
-							on: "receive" as const,
-							selector: {
-								type: "any",
-							},
-							dragged: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: "previous",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-							receiver: InteractionBranchSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
+	it("rejects Previous Space without history before target effects or outcomes and never swaps", async () => {
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config: makeConfig({
+					rule: {
+						uid: L.previousMissing,
+						on: "receive" as const,
+						selector: {
+							type: "any",
+						},
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
 									roll: [
 										{
-											chance: 1 as const,
+											chance: 1,
 											outcome: [
 												{
-													type: "replace",
-													itemUid: U.result,
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: "previous",
 												},
 											],
 										},
-										...readOutcomeRollsFn(set),
 									],
-								})),
-							}),
+								},
+							],
 						},
-					}),
-					checkpoint: interactionCheckpointFn(makeState()),
+						receiver: InteractionBranchSchema.parse({
+							type: "roll-set",
+							sets: guaranteedInteractionOutput().sets.map((set) => ({
+								...set,
+								roll: [
+									{
+										chance: 1 as const,
+										outcome: [
+											{
+												type: "replace",
+												itemUid: U.result,
+											},
+										],
+									},
+									...readOutcomeRollsFn(set),
+								],
+							})),
+						}),
+					},
 				}),
-			),
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
 			reason: "blocked",
 		});
-		expect(result.after).toBe(result.before);
+		expect(result.after).toEqual(result.before);
 	});
 
 	it.each([
@@ -377,7 +387,7 @@ describe("receiver-owned Space interaction", () => {
 			spaceUid: U.room7,
 		},
 		"previous",
-	] as const)("transports to %s with its lifetime, without player navigation", (space) => {
+	] as const)("transports to %s with its lifetime, without player navigation", async (space) => {
 		const config = makeConfig({
 			rule: {
 				uid: L.transport,
@@ -434,19 +444,15 @@ describe("receiver-owned Space interaction", () => {
 				remainingMs: 12_345,
 			},
 		};
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.find((item) => item.id === 1001)).toMatchObject({
-			item: {
-				uid: U.source,
-			},
+			itemUid: U.source,
 			revision: expect.any(Number),
 			schedule: {
 				[L.sourceClock]: {
@@ -461,7 +467,7 @@ describe("receiver-owned Space interaction", () => {
 				},
 			},
 		});
-		expect(result.after.items.find((item) => item.id === R.source.id)?.revision).not.toBe(
+		expect(result.after.items.find((item) => item.id === R.source.id)?.revision).not.toEqual(
 			result.before.items[0].revision,
 		);
 		expect(result.after.currentSpace).toBe(1);
@@ -471,7 +477,7 @@ describe("receiver-owned Space interaction", () => {
 		);
 	});
 
-	it("keeps replacement and generated items at the receiver origin while transporting the source", () => {
+	it("keeps replacement and generated items at the receiver origin while transporting the source", async () => {
 		const config = makeConfig({
 			rule: {
 				uid: L.replaceOutput,
@@ -524,19 +530,15 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(makeState()),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.find((item) => item.item.uid === U.result)).toMatchObject({
-			item: {
-				uid: U.result,
-			},
+		expect(result.after.items.find((item) => item.itemUid === U.result)).toMatchObject({
+			itemUid: U.result,
 			location: {
 				space: 1,
 				position: {
@@ -545,7 +547,7 @@ describe("receiver-owned Space interaction", () => {
 				},
 			},
 		});
-		const output = result.after.items.find((item) => item.item.uid === U.output);
+		const output = result.after.items.find((item) => item.itemUid === U.output);
 		expect(output?.location).toMatchObject({
 			space: 1,
 		});
@@ -559,7 +561,7 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("removes the receiver and emits its outcome from the vacated receiver cell", () => {
+	it("removes the receiver and emits its outcome from the vacated receiver cell", async () => {
 		const config = makeConfig({
 			rule: {
 				uid: L.removeReceiver,
@@ -611,17 +613,15 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(makeState()),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.some((item) => item.id === 1002)).toBe(false);
-		expect(result.after.items.find((item) => item.item.uid === U.output)?.location).toEqual({
+		expect(result.after.items.find((item) => item.itemUid === U.output)?.location).toEqual({
 			space: 1,
 			position: {
 				x: 3,
@@ -630,7 +630,7 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("preserves Inventory contents and paid production when its owner travels", () => {
+	it("preserves Inventory contents and paid production when its owner travels", async () => {
 		const config = makeConfig();
 
 		config.items[U.source].production = {
@@ -677,16 +677,14 @@ describe("receiver-owned Space interaction", () => {
 			ownerItemId: 1001,
 			productionUid: L.paidLine,
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
-		expect(result.after.items.find((item) => item.id === R.stock.id)).toBe(
+		expect(result.after.items.find((item) => item.id === R.stock.id)).toEqual(
 			result.before.items.find((item) => item.id === R.stock.id),
 		);
 		expect(
@@ -701,7 +699,7 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("rolls back successful transport and receiver replacement when later item outcomes cannot fit", () => {
+	it("rolls back successful transport and receiver replacement when later item outcomes cannot fit", async () => {
 		const config = makeConfig({
 			rule: {
 				uid: L.rollbackOutput,
@@ -753,16 +751,14 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			},
 		});
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn({
-						...makeState(),
-						previousSpace: 2,
-					}),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn({
+					...makeState(),
+					previousSpace: 2,
 				}),
-			),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
@@ -771,7 +767,7 @@ describe("receiver-owned Space interaction", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("rolls back transport, target replacement and outcomes when the destination is full", () => {
+	it("rolls back transport, target replacement and outcomes when the destination is full", async () => {
 		const config = makeConfig({
 			rule: {
 				uid: L.fullDestination,
@@ -877,13 +873,11 @@ describe("receiver-owned Space interaction", () => {
 		];
 		for (const blocker of blockers)
 			state.items.push(boardItem(blocker, U.blocker, blocker.x, 2, blocker.y));
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",
@@ -892,7 +886,7 @@ describe("receiver-owned Space interaction", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("executes an explicit source interaction instead of the receiver transport", () => {
+	it("executes an explicit source interaction instead of the receiver transport", async () => {
 		const config = makeConfig();
 		config.items[U.source].interactions = [
 			{
@@ -923,19 +917,17 @@ describe("receiver-owned Space interaction", () => {
 				},
 			},
 		];
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(makeState()),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(makeState()),
+			}),
 		);
 		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.some((item) => item.id === 1001)).toBe(false);
 	});
 
-	it("does not fall back to receiver transport or swap when the explicit source interaction rejects", () => {
+	it("does not fall back to receiver transport or swap when the explicit source interaction rejects", async () => {
 		const config = makeConfig();
 		config.items[U.source].interactions = [
 			{
@@ -969,13 +961,11 @@ describe("receiver-owned Space interaction", () => {
 			},
 		];
 		const state = makeState();
-		const result = Effect.runSync(
-			attemptFx().pipe(
-				useGameFx({
-					config,
-					checkpoint: interactionCheckpointFn(state),
-				}),
-			),
+		const result = await Effect.runPromise(
+			attemptInteractionFx({
+				config,
+				checkpoint: interactionCheckpointFn(state),
+			}),
 		);
 		expect(result.attempt).toMatchObject({
 			kind: "reject",

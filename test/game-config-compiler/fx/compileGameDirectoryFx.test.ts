@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -167,7 +167,7 @@ describe("compileGameDirectoryFx portable resource admission", () => {
 					expect(error).toBeInstanceOf(GameValidationError);
 					expect(error.diagnostics).toEqual(errors);
 				}
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 	}
 
@@ -208,6 +208,6 @@ describe("compileGameDirectoryFx portable resource admission", () => {
 					type,
 				})),
 			);
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 });

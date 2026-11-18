@@ -1,117 +1,143 @@
-import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnFx } from "./advanceItemSchedulesFx.test/fixture";
-import { createClockConfig } from "./clockSchedule.test/fixture";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { ClockTestUids as U, createClockConfig } from "./clockSchedule.test/fixture";
 
-it("keeps ordered Self Counter pulse facts and pinned snapshots intact through saturation", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const firstOwner = yield* spawnFx(U.clock, 0);
-			const secondOwner = yield* spawnFx(U.clock, 1);
-			const current = yield* readRuntimeFx();
-			const initial = {
-				...current,
-				items: [
-					secondOwner,
-					firstOwner,
-				],
-			};
-			const original = structuredClone(initial);
-			Object.freeze(initial.items);
-			const first = yield* advanceItemSchedulesFx({
-				stepStart: initial,
-				runtime: initial,
-			});
-			expect(first.facts).toEqual(
-				[
-					firstOwner.id,
-					secondOwner.id,
-				].map((itemId) => ({
-					type: "outcome:applied",
-					originItemId: itemId,
-					effects: [
+it("keeps ordered Self Counter pulse facts and pinned snapshots intact through saturation", async () => {
+	const authored = createClockConfig(
+		{
+			production: undefined,
+			ui: "detail",
+			trigger: "open",
+			counters: [
+				{
+					uid: U.hits,
+					min: 0,
+					max: 1,
+					initial: 0,
+				},
+			],
+			interval: [
+				{
+					uid: U.pulse,
+					intervalMs: 100,
+					type: "sequence",
+					outcome: [
 						{
 							type: "counter",
-							facts: [
-								{
-									type: "counter:changed",
-									itemId,
-									itemUid: U.clock,
-									counterUid: U.hits,
-									previous: {
-										min: 0,
-										max: 1,
-										value: 0,
-									},
-									state: {
-										min: 0,
-										max: 1,
-										value: 1,
-									},
-								},
-							],
+							counterUid: U.hits,
+							delta: 2,
 						},
 					],
-				})),
-			);
-			const pinned = structuredClone(first.runtime);
-			Object.freeze(first.runtime.items);
-			const saturated = yield* advanceItemSchedulesFx({
-				stepStart: first.runtime,
-				runtime: first.runtime,
-			});
-			expect(saturated.facts).toEqual([]);
-			for (const [index, item] of saturated.runtime.items.entries()) {
-				expect(item.counters?.[U.hits].value).toBe(1);
-				expect(item.schedule?.[U.pulse]).toEqual({
-					remainingMs: 100,
+				},
+			],
+		},
+		[
+			{
+				uid: U.hits,
+				title: "Hits",
+			},
+		],
+	);
+	const home = authored.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("Counter pulse fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.clock,
+			x: 1,
+			y: 0,
+		},
+	];
+	const config = prepareGameConfigFn(authored);
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const initialEngine = yield* createEngineFixtureFx({
+					config,
 				});
-				expect(item.revision).toBe(first.runtime.items[index].revision);
-				expect(first.runtime.items[index].revision).not.toBe(initial.items[index].revision);
-			}
-			expect(initial).toEqual(original);
-			expect(first.runtime).toEqual(pinned);
-		}).pipe(
-			useGameFx({
-				config: createClockConfig(
-					{
-						production: undefined,
-						ui: "detail",
-						trigger: "open",
-						counters: [
-							{
-								uid: U.hits,
-								min: 0,
-								max: 1,
-								initial: 0,
-							},
-						],
-						interval: [
-							{
-								uid: U.pulse,
-								intervalMs: 100,
-								type: "sequence",
-								outcome: [
-									{
-										type: "counter",
-										counterUid: U.hits,
-										delta: 2,
-									},
-								],
-							},
-						],
+				expect(
+					initialEngine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const original = initialEngine.readCheckpointFn();
+				const initial = {
+					...original,
+					state: {
+						...original.state,
+						items: [
+							...original.state.items,
+						].reverse(),
 					},
-					[
-						{
-							uid: U.hits,
-							title: "Hits",
+				};
+				const engine = yield* createEngineFixtureFx({
+					config,
+					initial: {
+						kind: "restore",
+						checkpoint: initial,
+					},
+				});
+				const ids = initial.state.items.map(({ id }) => id).sort((a, b) => a - b);
+				const first = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(first.outcome.kind).toBe("ok");
+				expect(first.events).toEqual(
+					ids.map((itemId) => ({
+						type: "counter:changed",
+						itemId,
+						itemUid: U.clock,
+						counterUid: U.hits,
+						previous: {
+							min: 0,
+							max: 1,
+							value: 0,
 						},
-					],
-				),
+						state: {
+							min: 0,
+							max: 1,
+							value: 1,
+						},
+					})),
+				);
+				const pinned = engine.readCheckpointFn();
+				const saturated = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(saturated.outcome.kind).toBe("ok");
+				expect(saturated.events).toEqual([]);
+				const final = engine.readCheckpointFn();
+				for (const item of final.state.items) {
+					expect(item.counters?.[U.hits]?.value).toBe(1);
+					expect(item.schedule?.[U.pulse]).toEqual({
+						remainingMs: 100,
+					});
+					expect(item.revision).toBe(
+						pinned.state.items.find(({ id }) => id === item.id)?.revision,
+					);
+					expect(item.revision).not.toBe(
+						initial.state.items.find(({ id }) => id === item.id)?.revision,
+					);
+				}
+				expect(
+					initial.state.items.every((item) => item.counters?.[U.hits]?.value === 0),
+				).toBe(true);
+				expect(
+					pinned.state.items.every((item) => item.counters?.[U.hits]?.value === 1),
+				).toBe(true);
 			}),
 		),
 	);

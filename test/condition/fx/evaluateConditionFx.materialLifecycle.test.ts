@@ -1,173 +1,129 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startFx } from "~/game-start/fx/startFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import {
-	inputRuntimeTestConfig,
-	InputTestUids,
-} from "~test/production-input/support/inputRuntimeTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-
-const Uids = {
-	materialPresent: 1301,
-	materialPresentGroup: 1302,
-} as const;
+	createSessionConfigFn,
+	createSessionOpenFn,
+	createSessionFixtureFx,
+} from "~test/game-session/fx/createGameSession.test/fixture";
 
 it.each([
-	{
-		distance: "any",
-	},
-	{
-		distance: "spaces",
-	},
+	"any",
+	"spaces",
 ] as const)(
-	"observes $distance material absence after Board consumption and pauses already-paid work",
-	({ distance }) => {
-		const query = {
-			distance,
-			selector: {
-				type: "item",
-				itemUid: InputTestUids.water,
-			},
-		} as const;
-		const config = GameConfigSchema.parse({
-			...inputRuntimeTestConfig,
-			start: {
-				...inputRuntimeTestConfig.start,
-				initialSpaceUids: [
-					...inputRuntimeTestConfig.start.initialSpaceUids,
-					InputTestUids.remote,
-				],
-			},
-			items: {
-				...inputRuntimeTestConfig.items,
-				[InputTestUids.workshop]: {
-					...inputRuntimeTestConfig.items[InputTestUids.workshop],
-
-					production: {
-						lines: [
-							{
-								uid: InputTestUids.build,
-								title: "Build",
-								input: [
-									{
-										type: "materials",
-										query: {
-											...query,
-											distance: "far",
-										},
-										quantity: 1,
-									},
-								],
-								runWhile: Uids.materialPresent,
-								outcome: {
-									type: "sequence",
-									outcome: [],
-								},
-								runtimeMs: 1000,
-								ui: "default",
-							},
-						],
-					},
-					conditions: [
-						...inputRuntimeTestConfig.items[InputTestUids.workshop].conditions,
-						{
-							uid: Uids.materialPresent,
-							title: "enable gate",
+	"observes %s material absence after Board consumption and pauses already-paid work",
+	async (distance) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const config = createSessionConfigFn(1000);
+					const owner = config.items[1];
+					if (owner?.production === undefined) throw new Error("Missing producer.");
+					const line = owner.production.lines[0];
+					if (line === undefined) throw new Error("Missing recipe.");
+					owner.conditions = [
+						ConditionSchema.parse({
+							uid: 70,
+							title: "Stock present",
 							root: {
-								type: "group" as const,
-								operator: "and" as const,
-								uid: Uids.materialPresentGroup,
-								title: "enable gate",
-								children: [
-									{
-										type: "range",
-										min: 1,
-										query,
-										not: false,
+								type: "range",
+								min: 1,
+								query: {
+									distance,
+									selector: {
+										type: "item",
+										itemUid: 2,
 									},
-								],
-								not: false,
+								},
+							},
+						}),
+					];
+					line.runWhile = 70;
+					line.input = [
+						{
+							type: "materials",
+							quantity: 1,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: 2,
+								},
 							},
 						},
-					],
-				},
-			},
-		});
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* startFx();
-				const owner = yield* spawnItemFx({
-					itemUid: InputTestUids.workshop,
-					spaceUid: InputTestUids.home,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				});
-				const target = {
-					ownerItemId: owner.id,
-					productionUid: InputTestUids.build,
-				};
-				const world = yield* readRuntimeFx();
-				const remote = readSpaceInstanceIdFn({
-					spaceUid: InputTestUids.remote,
-					spaces: world.spaces,
-				});
-				if (remote === undefined) throw new Error("Missing initialized remote Space.");
-				const checkPresenceFx = (expected: boolean) =>
-					Effect.gen(function* () {
-						expect(
-							yield* evaluateConditionFx({
-								definitions: config.items[InputTestUids.workshop],
-								conditionUid: Uids.materialPresent,
-								origin:
-									distance === "spaces"
-										? {
-												...owner.location,
-												space: remote,
-											}
-										: owner.location,
-							}).pipe(Effect.map(({ active }) => active)),
-						).toBe(expected);
+					];
+					line.outcome = {
+						type: "sequence",
+						outcome: [],
+					};
+					config.spaces.push({
+						...config.spaces[0]!,
+						uid: 11,
+						title: "Remote",
+						board: [],
 					});
-				yield* checkPresenceFx(false);
-				const material = yield* spawnItemFx({
-					itemUid: InputTestUids.water,
-					spaceUid: InputTestUids.home,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				yield* checkPresenceFx(true);
-				yield* startLineFx(target);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const running = yield* readRuntimeFx();
-				expect(running.jobs).toHaveLength(1);
-				expect(running.items.find((item) => item.id === material.id)).toBe(undefined);
-				yield* checkPresenceFx(false);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2000,
-				});
-				const completed = yield* readRuntimeFx();
-				expect(completed.jobs).toEqual(running.jobs);
-				expect(completed.jobs[0]?.remainingMs).toBe(1000);
-
-				expect(completed.items.filter((item) => item.id === material.id)).toHaveLength(0);
-				yield* checkPresenceFx(false);
-			}).pipe(
-				useGameFx({
-					config,
+					config.start.initialSpaceUids.push(11);
+					const fixture = yield* createSessionFixtureFx({
+						open: createSessionOpenFn(config),
+					});
+					const initial = yield* fixture.checkpointFx;
+					const subject = initial.state.items[0];
+					if (subject === undefined) throw new Error("Missing producer instance.");
+					fixture.execution.setSelectionFn({
+						viewRevision: 1,
+						boardObservationRevision: null,
+						detail: {
+							watchId: 1,
+							target: {
+								kind: "instance",
+								itemId: subject.id,
+							},
+						},
+					});
+					const readyFx = fixture.execution
+						.readProjectionFx(null)
+						.pipe(
+							Effect.map((projection) => projection?.view.detail?.lines[0]?.enabled),
+						);
+					expect(yield* readyFx).toBe(false);
+					yield* fixture.commandFx({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: 2,
+							origin: {
+								space: subject.location.space,
+								position: {
+									x: 1,
+									y: 0,
+								},
+							},
+						},
+					});
+					expect(yield* readyFx).toBe(true);
+					yield* fixture.startFx;
+					yield* fixture.commandFx({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					});
+					const paid = yield* fixture.checkpointFx;
+					expect(paid.state.items.map(({ itemUid }) => itemUid)).toEqual([
+						1,
+					]);
+					expect(paid.state.jobs).toHaveLength(1);
+					expect(paid.state.jobs[0]?.remainingMs).toBe(1000);
+					expect(yield* readyFx).toBe(false);
+					yield* fixture.commandFx({
+						op: "simulation.advance",
+						payload: {
+							steps: 20,
+						},
+					});
+					const later = yield* fixture.checkpointFx;
+					expect(later.state.jobs).toEqual(paid.state.jobs);
+					expect(later.state.items).toEqual(paid.state.items);
+					expect(yield* readyFx).toBe(false);
 				}),
 			),
 		);

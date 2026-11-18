@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -81,7 +82,7 @@ const compileItems = (
 				items,
 				start,
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 
 const materialInput = (itemUid: number) => ({
@@ -135,7 +136,7 @@ describe("completed config reference validation", () => {
 						},
 					},
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		expect(result.diagnostics).toEqual(
 			expect.arrayContaining([
@@ -192,7 +193,7 @@ describe("completed config reference validation", () => {
 					},
 					materials: [],
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		expect(result.diagnostics).toContainEqual(
 			expect.objectContaining({

@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -18,7 +19,9 @@ type View = Extract<
 >;
 
 it("keeps live Available rejection recoverable and opens Detail until admission recovers", async () => {
-	const source = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
+	const source = await Effect.runPromise(
+		createLineRuntimeAdmissionConfigFx().pipe(Effect.provide(TestEngineImageLayer)),
+	);
 	const owner = source.items[U.owner];
 	if (owner?.production === undefined) throw new Error("Missing Production owner.");
 	const config = GameConfigSchema.parse({

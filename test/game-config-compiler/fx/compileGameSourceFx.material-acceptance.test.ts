@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -66,7 +67,7 @@ it("compiles recipes accepting distinct instances of the same or reciprocal defi
 			createRootSource({
 				items,
 			}),
-		),
+		).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 
 	expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);

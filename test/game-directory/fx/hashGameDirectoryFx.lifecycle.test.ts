@@ -2,7 +2,7 @@ import { fstatSync, type ReadStream } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Cause, Effect, Exit, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
@@ -75,14 +75,16 @@ vi.mock("node:fs", async (importOriginalFn) => {
 it("cancels an open asset stream without draining it or replacing the interruption Cause", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-hash-cancel-"));
 	await Effect.runPromise(
-		writeTestGameDirectoryFx(root, studioTestConfig).pipe(Effect.provide(NodeServices.layer)),
+		writeTestGameDirectoryFx(root, studioTestConfig).pipe(
+			Effect.provide(TestNodeServicesLayer),
+		),
 	);
 	const started = Promise.withResolvers<void>();
 	const release = Promise.withResolvers<void>();
 	reading.startedFn = () => started.resolve();
 	reading.wait = release.promise;
 	const fiber = Effect.runFork(
-		hashGameDirectoryFx(root).pipe(Effect.provide(NodeServices.layer)),
+		hashGameDirectoryFx(root).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	try {
 		await started.promise;

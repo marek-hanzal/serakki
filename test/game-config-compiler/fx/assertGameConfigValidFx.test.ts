@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -30,7 +31,7 @@ describe("assertGameConfigValidFx", () => {
 						[item.uid]: item,
 					},
 				}),
-			),
+			).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		const withWarning = {
 			...compilation,
@@ -44,7 +45,9 @@ describe("assertGameConfigValidFx", () => {
 				},
 			],
 		};
-		const config = await Effect.runPromise(assertGameConfigValidFx(withWarning));
+		const config = await Effect.runPromise(
+			assertGameConfigValidFx(withWarning).pipe(Effect.provide(TestEngineImageLayer)),
+		);
 
 		expect(config.items[item.uid]).toEqual(item);
 	});

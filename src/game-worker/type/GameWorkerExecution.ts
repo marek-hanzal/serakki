@@ -3,6 +3,9 @@ import type { EnginePerformancePort } from "~/game-performance/type/EnginePerfor
 import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import type { GameDiagnosticHistory } from "~/game-incident/type/GameDiagnosticHistory";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 /** One selected engine owns gameplay, query and projection semantics behind finite worker values. */
 export interface GameWorkerExecution {
@@ -22,6 +25,8 @@ export interface GameWorkerExecution {
 	readonly freezeFn: (source: GameSessionFatalError.Source, cause: unknown) => void;
 	/** Joins fatal producers/commands and retires interaction ownership before incident capture. */
 	readonly quiesceFx: Effect.Effect<void, unknown>;
+	/** Explicit cold evidence read; ordinary projection never captures a complete checkpoint. */
+	readonly captureDiagnosticsFx: Effect.Effect<GameWorkerExecution.DiagnosticSnapshot, unknown>;
 	readonly captureIncidentFx: Effect.Effect<
 		GameWorkerProtocolSchema.DiagnosticCapture | null,
 		unknown
@@ -38,6 +43,12 @@ export interface GameWorkerExecution {
 }
 
 export namespace GameWorkerExecution {
+	export interface DiagnosticSnapshot {
+		readonly checkpoint: CheckpointSchema.Type;
+		readonly history: GameDiagnosticHistory;
+		readonly records: readonly DiagnosticRecordSchema.Type[];
+		readonly semanticTransitions: number;
+	}
 	export type Operation = Exclude<
 		GameWorkerProtocolSchema.Operation,
 		{
@@ -57,6 +68,23 @@ export namespace GameWorkerExecution {
 		GameWorkerProtocolSchema.Result,
 		{
 			op: Operation["op"];
+		}
+	>;
+	export type Query = Extract<
+		Operation,
+		{
+			op:
+				| "board.read"
+				| "studio.boardText"
+				| "studio.instances"
+				| "studio.productionStatus"
+				| "studio.inspectState";
+		}
+	>;
+	export type QueryResult = Extract<
+		Result,
+		{
+			op: Query["op"];
 		}
 	>;
 	export interface Context {

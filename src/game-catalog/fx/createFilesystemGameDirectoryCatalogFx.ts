@@ -14,6 +14,7 @@ import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/File
 import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
+import { EngineImage } from "~/engine-worker/service/EngineImage";
 interface Candidate<Value> {
 	readonly root: string;
 	readonly source: "bundled" | "user";
@@ -44,6 +45,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 }: createFilesystemGameDirectoryCatalogFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	const image = yield* EngineImage;
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const operations = yield* Semaphore.make(1);
 	const catalogFile = join(userRoot, "directories.json");
@@ -55,10 +57,13 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 			readonly resources: ReadonlyMap<number, FilesystemGameResourceLocation>;
 		}
 	>();
-	const provideFx = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>) =>
+	const provideFx = <A, E>(
+		effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path | EngineImage>,
+	) =>
 		effect.pipe(
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
+			Effect.provideService(EngineImage, image),
 		);
 	const readRootsFx = Effect.fn("GameDirectoryCatalog.readRootsFx")(function* () {
 		if (!(yield* fileSystem.exists(catalogFile))) return [];

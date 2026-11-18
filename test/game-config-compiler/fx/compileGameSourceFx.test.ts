@@ -1,3 +1,4 @@
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -23,7 +24,7 @@ const Uids = {
 } as const;
 
 const compile = (source: GameSourceFile | undefined) =>
-	Effect.runPromise(compileGameSourceFx(source));
+	Effect.runPromise(compileGameSourceFx(source).pipe(Effect.provide(TestEngineImageLayer)));
 
 describe("compileGameSourceFx", () => {
 	it("rejects Production Drop to a nonnumeric Inventory binding before publication", async () => {

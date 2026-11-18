@@ -1,339 +1,456 @@
-import { ClockTestUids as U } from "~test/item-schedule/fx/clockSchedule.test/fixture";
-import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-import { startLineFx } from "~/production-job/fx/startLineFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
-import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
+import { expect, it } from "vitest";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { ClockTestUids as U, createClockConfig } from "./clockSchedule.test/fixture";
 
-describe("Clock schedule boundaries", () => {
-	it("keeps elapsed timers independent of paused Production conditions", () => {
-		const config = createClockConfig({
-			interval: [
+it("keeps elapsed timers independent of paused Production conditions", async () => {
+	const authored = createClockConfig({
+		interval: [
+			{
+				uid: U.interval,
+				intervalMs: 250,
+				type: "sequence",
+				outcome: [],
+			},
+			{
+				uid: U.phase,
+				intervalMs: 1000,
+				type: "sequence",
+				outcome: [],
+			},
+		],
+		production: {
+			lines: [
 				{
-					uid: U.interval,
-					intervalMs: 250,
-					type: "sequence",
-					outcome: [],
-				},
-				{
-					uid: U.phase,
-					intervalMs: 1000,
-					type: "sequence",
-					outcome: [],
-				},
-			],
-			production: {
-				lines: [
-					{
-						...createLine({
-							uid: U.line,
-						}),
-						uid: U.line,
-						runWhile: U.permitCondition,
-						runtimeMs: 600,
-						ui: "default",
+					uid: U.line,
+					title: "Work",
+					input: [],
+					runtimeMs: 600,
+					ui: "default",
+					runWhile: U.permitCondition,
+					outcome: {
+						type: "sequence",
+						outcome: [],
 					},
-				],
-			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const ownerItemId = (yield* spawnClockItemFx()).id;
-				const permit = yield* spawnClockItemFx(U.permit, 5);
-				yield* startLineFx({
-					ownerItemId,
-					productionUid: U.line,
-				});
-				const running = yield* tickClockFx(300);
-				yield* removeRuntimeItemForTestFx({
-					itemId: permit.id,
-					revision: permit.revision,
-				});
-				const paused = yield* tickClockFx(300);
-				yield* spawnClockItemFx(U.permit, 5);
-				return {
-					ownerItemId,
-					running,
-					paused,
-					resumed: yield* tickClockFx(100),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(
-			result.running.items.find((item) => item.id === result.ownerItemId)?.schedule,
-		).toMatchObject({
-			[U.interval]: {
-				remainingMs: 200,
-			},
-			[U.phase]: {
-				remainingMs: 700,
-			},
-		});
-		expect(result.running.jobs[0].remainingMs).toBe(300);
-		expect(
-			result.paused.items.find((item) => item.id === result.ownerItemId)?.schedule,
-		).toMatchObject({
-			[U.interval]: {
-				remainingMs: 150,
-			},
-			[U.phase]: {
-				remainingMs: 400,
-			},
-		});
-		expect(result.paused.jobs[0].remainingMs).toBe(300);
-		expect(
-			result.resumed.items.find((item) => item.id === result.ownerItemId)?.schedule,
-		).toMatchObject({
-			[U.interval]: {
-				remainingMs: 50,
-			},
-			[U.phase]: {
-				remainingMs: 300,
-			},
-		});
-		expect(result.resumed.jobs[0].remainingMs).toBe(200);
+				},
+			],
+		},
 	});
-
-	it("consumes rejected pulses and applies a later eligible pulse without queued work", () => {
-		const sequence: OutcomeSequenceSchema.Type = {
-			type: "sequence",
-			outcome: [
-				{
-					type: "item",
-					subject: "item",
-					itemUid: U.result,
-					quantity: {
-						min: 1,
-						max: 1,
+	const home = authored.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("Paused clock fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.permit,
+			x: 5,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const state = engine.readCheckpointFn().state;
+				const owner = state.items.find(({ itemUid }) => itemUid === U.clock);
+				const permit = state.items.find(({ itemUid }) => itemUid === U.permit);
+				if (owner === undefined || permit === undefined)
+					throw new Error("Paused clock fixture lost its participants.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 3,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(300);
+				expect(
+					engine.readCheckpointFn().state.items.find(({ id }) => id === owner.id)
+						?.schedule,
+				).toEqual({
+					[U.interval]: {
+						remainingMs: 200,
 					},
-					placement: "drop",
-				},
-			],
-		};
-		const available = U.permitCondition;
-		const config = createClockConfig({
-			production: undefined,
-			interval: [
-				{
-					uid: U.interval,
-					...sequence,
-					intervalMs: 250,
-					available,
-				},
-				{
-					uid: U.phase,
-					intervalMs: 1000,
-					type: "sequence",
-					outcome: [],
-				},
-			],
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const ownerItemId = (yield* spawnClockItemFx()).id;
-				const rejected = yield* tickClockFx(300);
-				yield* spawnClockItemFx(U.permit, 5);
-				return {
-					ownerItemId,
-					rejected,
-					admitted: yield* tickClockFx(200),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(
-			result.rejected.items.find((item) => item.id === result.ownerItemId)?.schedule,
-		).toMatchObject({
-			[U.phase]: {
-				remainingMs: 700,
-			},
-			[U.interval]: {
-				remainingMs: 200,
-			},
-		});
-		expect(result.rejected.items.some((item) => item.item.uid === U.result)).toBe(false);
-		expect(
-			result.admitted.items.find((item) => item.id === result.ownerItemId)?.schedule,
-		).toMatchObject({
-			[U.phase]: {
-				remainingMs: 500,
-			},
-			[U.interval]: {
-				remainingMs: 250,
-			},
-		});
-		expect(result.admitted.items.filter((item) => item.item.uid === U.result)).toHaveLength(1);
-		for (const runtime of [
-			result.rejected,
-			result.admitted,
-		]) {
-			expect(runtime.jobs).toEqual([]);
-		}
-	});
+					[U.phase]: {
+						remainingMs: 700,
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: permit.id,
+								revision: permit.revision,
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 3,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(300);
+				expect(
+					engine.readCheckpointFn().state.items.find(({ id }) => id === owner.id)
+						?.schedule,
+				).toEqual({
+					[U.interval]: {
+						remainingMs: 150,
+					},
+					[U.phase]: {
+						remainingMs: 400,
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: U.permit,
+							origin: permit.location,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs[0]?.remainingMs).toBe(200);
+				expect(
+					engine.readCheckpointFn().state.items.find(({ id }) => id === owner.id)
+						?.schedule,
+				).toEqual({
+					[U.interval]: {
+						remainingMs: 50,
+					},
+					[U.phase]: {
+						remainingMs: 300,
+					},
+				});
+			}),
+		),
+	);
 });
 
-// Timer UIDs retain phases; each authored order replays from the same complete checkpoint.
-it("restores UID-stable phases and replays each authored order on the shared stream without per-Interval seed invariance", () => {
-	const timerFn = (
-		uid: number,
-		counterUid: number,
-		chanceUid: number,
-		intervalMs: number,
-	): IntervalSchema.Type => ({
-		uid,
-		intervalMs,
-		type: "roll",
-		roll: [
+it("consumes rejected pulses and applies a later eligible pulse without queued work", async () => {
+	const authored = createClockConfig({
+		production: undefined,
+		interval: [
 			{
-				chance: 1,
+				uid: U.interval,
+				intervalMs: 250,
+				available: U.permitCondition,
+				type: "sequence",
 				outcome: [
 					{
-						type: "counter",
-						counterUid,
-						delta: 1,
+						type: "item",
+						subject: "item",
+						itemUid: U.result,
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop",
 					},
 				],
 			},
 			{
-				chance: 0.5,
-				outcome: [
-					{
-						type: "counter",
-						counterUid: chanceUid,
-						delta: 1,
-					},
-				],
+				uid: U.phase,
+				intervalMs: 1000,
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
-	const config = createClockConfig(
+	const home = authored.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("Rejected pulse fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = engine.readCheckpointFn().state.items[0];
+				if (owner === undefined) throw new Error("Rejected pulse fixture lost its owner.");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 3,
+						},
+					}).events,
+				).toEqual([]);
+				expect(engine.readCheckpointFn().state.items[0]?.schedule).toEqual({
+					[U.interval]: {
+						remainingMs: 200,
+					},
+					[U.phase]: {
+						remainingMs: 700,
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: U.permit,
+							origin: {
+								space: owner.location.space,
+								position: {
+									x: 5,
+									y: 0,
+								},
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 2,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const final = engine.readCheckpointFn().state;
+				expect(final.items.find(({ id }) => id === owner.id)?.schedule).toEqual({
+					[U.interval]: {
+						remainingMs: 250,
+					},
+					[U.phase]: {
+						remainingMs: 500,
+					},
+				});
+				expect(final.items.filter(({ itemUid }) => itemUid === U.result)).toHaveLength(1);
+				expect(final.jobs).toEqual([]);
+			}),
+		),
+	);
+});
+
+it("restores UID-stable phases and replays each authored order on the shared stream without per-Interval seed invariance", async () => {
+	const counterIds = [
+		U.fastCounter,
+		U.fastChance,
+		U.slowCounter,
+		U.slowChance,
+	];
+	const authored = createClockConfig(
 		{
 			production: undefined,
-			counters: [
-				U.fastCounter,
-				U.fastChance,
-				U.slowCounter,
-				U.slowChance,
-			].map((uid) => ({
+			counters: counterIds.map((uid) => ({
 				uid,
-
 				initial: 0,
 				min: 0,
 				max: 100,
 			})),
 			interval: [
-				timerFn(U.fast, U.fastCounter, U.fastChance, 200),
-				timerFn(U.slow, U.slowCounter, U.slowChance, 300),
+				{
+					uid: U.fast,
+					intervalMs: 200,
+					type: "roll",
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: U.fastCounter,
+									delta: 1,
+								},
+							],
+						},
+						{
+							chance: 0.5,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: U.fastChance,
+									delta: 1,
+								},
+							],
+						},
+					],
+				},
+				{
+					uid: U.slow,
+					intervalMs: 300,
+					type: "roll",
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: U.slowCounter,
+									delta: 1,
+								},
+							],
+						},
+						{
+							chance: 0.5,
+							outcome: [
+								{
+									type: "counter",
+									counterUid: U.slowChance,
+									delta: 1,
+								},
+							],
+						},
+					],
+				},
 			],
 		},
-		[
-			{
-				uid: U.fastCounter,
-				title: "fast",
-			},
-			{
-				uid: U.fastChance,
-				title: "fast:chance",
-			},
-			{
-				uid: U.slowCounter,
-				title: "slow",
-			},
-			{
-				uid: U.slowChance,
-				title: "slow:chance",
-			},
-		],
+		counterIds.map((uid) => ({
+			uid,
+			title: String(uid),
+		})),
 	);
-	const checkpoint = Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnClockItemFx();
-			const runtime = yield* tickClockFx(500);
-			expect(runtime.items[0].schedule).toEqual({
-				[U.fast]: {
-					remainingMs: 100,
-				},
-				[U.slow]: {
-					remainingMs: 100,
-				},
-			});
-			expect(runtime.items[0].counters?.[U.fastCounter]?.value).toBe(2);
-			expect(runtime.items[0].counters?.[U.slowCounter]?.value).toBe(1);
-			return CheckpointSchema.parse(
-				JSON.parse(JSON.stringify(yield* (yield* RuntimeStoreFx).readCheckpoint)),
-			);
-		}).pipe(
-			useGameFx({
-				config,
+	const home = authored.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("UID phase fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.clock,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 5,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const checkpoint = engine.readCheckpointFn();
+				expect(checkpoint.state.items[0]?.schedule).toEqual({
+					[U.fast]: {
+						remainingMs: 100,
+					},
+					[U.slow]: {
+						remainingMs: 100,
+					},
+				});
+				expect(checkpoint.state.items[0]?.counters?.[U.fastCounter]?.value).toBe(2);
+				expect(checkpoint.state.items[0]?.counters?.[U.slowCounter]?.value).toBe(1);
+				const finals = [];
+				for (const reversed of [
+					false,
+					true,
+				]) {
+					const config = structuredClone(authored);
+					if (reversed) config.items[U.clock].interval?.reverse();
+					const prepared = prepareGameConfigFn(config);
+					const replay = Effect.gen(function* () {
+						const restored = yield* createEngineFixtureFx({
+							config: prepared,
+							initial: {
+								kind: "restore",
+								checkpoint,
+							},
+						});
+						expect(restored.readCheckpointFn()).toEqual(checkpoint);
+						expect(
+							restored.commandFn({
+								op: "simulation.advance",
+								payload: {
+									steps: 1,
+								},
+							}).outcome.kind,
+						).toBe("ok");
+						const first = restored.readCheckpointFn();
+						expect(first.state.items[0]?.schedule).toEqual({
+							[U.fast]: {
+								remainingMs: 200,
+							},
+							[U.slow]: {
+								remainingMs: 300,
+							},
+						});
+						expect(first.state.items[0]?.counters?.[U.fastCounter]?.value).toBe(3);
+						expect(first.state.items[0]?.counters?.[U.slowCounter]?.value).toBe(2);
+						expect(
+							restored.commandFn({
+								op: "simulation.advance",
+								payload: {
+									steps: 12,
+								},
+							}).outcome.kind,
+						).toBe("ok");
+						return restored.readCheckpointFn();
+					});
+					const final = yield* replay;
+					expect(yield* replay).toEqual(final);
+					finals.push(final);
+				}
+				expect(finals[0]?.state.items[0]?.schedule).toEqual(
+					finals[1]?.state.items[0]?.schedule,
+				);
+				expect(finals[0]?.random).toEqual(finals[1]?.random);
+				expect(finals[0]?.state.items[0]?.counters?.[U.fastCounter]?.value).toBe(9);
+				expect(finals[1]?.state.items[0]?.counters?.[U.slowCounter]?.value).toBe(6);
 			}),
 		),
 	);
-	const resumeFn = (reversed: boolean) =>
-		Effect.runSync(
-			Effect.gen(function* () {
-				const restored = yield* readRuntimeFx();
-				expect(restored.items[0].schedule).toEqual(checkpoint.state.items[0].schedule);
-				const first = yield* tickClockFx(100);
-				expect(first.items[0].schedule).toEqual({
-					[U.fast]: {
-						remainingMs: 200,
-					},
-					[U.slow]: {
-						remainingMs: 300,
-					},
-				});
-				expect(first.items[0].counters?.[U.fastCounter]?.value).toBe(3);
-				expect(first.items[0].counters?.[U.slowCounter]?.value).toBe(2);
-				const runtime = yield* tickClockFx(1200);
-				return {
-					runtime,
-					checkpoint: yield* (yield* RuntimeStoreFx).readCheckpoint,
-				};
-			}).pipe(
-				useGameFx({
-					config: {
-						...config,
-						items: {
-							...config.items,
-							[U.clock]: {
-								...config.items[U.clock],
-								interval: reversed
-									? [
-											...config.items[U.clock].interval!,
-										].reverse()
-									: config.items[U.clock].interval,
-							},
-						},
-					},
-					checkpoint,
-				}),
-			),
-		);
-	const original = resumeFn(false);
-	const reordered = resumeFn(true);
-	expect(reordered.runtime.items[0].schedule).toEqual(original.runtime.items[0].schedule);
-	expect(reordered.runtime.items[0].counters?.[U.fastCounter]).toEqual(
-		original.runtime.items[0].counters?.[U.fastCounter],
-	);
-	expect(reordered.runtime.items[0].counters?.[U.slowCounter]).toEqual(
-		original.runtime.items[0].counters?.[U.slowCounter],
-	);
-	// Both variants execute the same pulse counts and unconditional Chance draws in this fixture.
-	expect(reordered.checkpoint.random).toEqual(original.checkpoint.random);
-	expect(resumeFn(false)).toEqual(original);
-	expect(resumeFn(true)).toEqual(reordered);
 });

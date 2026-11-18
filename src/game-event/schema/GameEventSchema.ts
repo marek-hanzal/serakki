@@ -1,7 +1,7 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { z } from "zod";
-import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -175,7 +175,7 @@ const itemRemovedEventSchema = z
 			"ItemRemoved",
 		]),
 		/** Exact terminal instance value captured by the removal operation, not the previous commit. */
-		snapshot: RuntimeItemSchema,
+		snapshot: StateItemSchema,
 	})
 	.strict();
 

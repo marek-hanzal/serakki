@@ -1,223 +1,301 @@
-import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { z } from "zod";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { useGameFx } from "~test/support/useGameFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	ReplacementTestUids as U,
 	createConfigFn,
 	pulseLine,
-	readCheckedFx,
 	removeLine,
-	setupFx,
 } from "./replacementSchedule.test/fixture";
+const setupFx = Effect.fn(function* (config: ReturnType<typeof createConfigFn>) {
+	const home = config.spaces.find(({ uid }) => uid === U.initial);
+	if (home === undefined) throw new Error("Replacement fixture has no home.");
+	home.board = [
+		{
+			itemUid: U.mover,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.old,
+			x: 1,
+			y: 0,
+		},
+	];
+	const engine = yield* createEngineFixtureFx({
+		config: prepareGameConfigFn(config),
+	});
+	expect(
+		engine.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	const before = engine.readCheckpointFn();
+	const source = before.state.items.find(({ itemUid }) => itemUid === U.mover);
+	const target = before.state.items.find(({ itemUid }) => itemUid === U.old);
+	if (source === undefined || target === undefined)
+		throw new Error("Replacement participants are absent.");
+	return {
+		engine,
+		before,
+		source,
+		target,
+	};
+});
 
-it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* setupFx;
-			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.move,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const first = yield* readCheckedFx;
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 300,
-			});
-			return [
-				{
-					before,
-					transition: first,
-				},
-				{
-					before,
-					transition: yield* readCheckedFx,
-				},
-			];
-		}).pipe(
-			useGameFx({
-				config: createConfigFn({
-					interval: [
-						{
-							uid: U.phase,
-							intervalMs: 100,
-							...pulseLine.outcome,
+it("does not retroactively age a fresh Lifetime or implicitly remove its surviving owner", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, target, source } = yield* setupFx(
+					createConfigFn({
+						interval: [
+							{
+								uid: U.phase,
+								intervalMs: 100,
+								...pulseLine.outcome,
+							},
+						],
+					}),
+				);
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: source.id,
+							productionUid: U.move,
 						},
-					],
-				}),
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const first = engine.readCheckpointFn();
+				expect(first.state.items).toHaveLength(1);
+				expect(first.state.items[0]).toMatchObject({
+					itemUid: U.new,
+					schedule: {
+						[U.phase]: {
+							remainingMs: 100,
+						},
+					},
+					counters: {
+						[U.pulses]: {
+							value: 0,
+						},
+					},
+				});
+				expect(first.state.items[0]?.id).not.toBe(target.id);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 3,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const later = engine.readCheckpointFn();
+				expect(later.state.items).toHaveLength(1);
+				expect(later.state.items[0]).toMatchObject({
+					id: first.state.items[0]?.id,
+					schedule: {
+						[U.phase]: {
+							remainingMs: 100,
+						},
+					},
+					counters: {
+						[U.pulses]: {
+							value: 3,
+						},
+					},
+				});
 			}),
 		),
 	);
-	for (const [index, { before, transition }] of result.entries()) {
-		expect(transition.runtime.items).toHaveLength(1);
-		expect(transition.runtime.items[0]?.id).not.toBe(
-			before.runtime.items.find((item) => item.item.uid === U.old)?.id,
-		);
-		expect(transition.runtime.items[0]).toMatchObject({
-			item: {
-				uid: U.new,
-			},
-			schedule: {
-				[U.phase]: {
-					remainingMs: 100,
-				},
-			},
-		});
-		expect(transition.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(index === 0 ? 0 : 3);
-	}
 });
-
 it.each([
 	false,
 	true,
 ])(
 	"a new Lifetime starts earning time at the next boundary, including same-definition replacement (%s)",
-	(sameDefinition) => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* setupFx;
-				const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
-				yield* startLineFx({
-					ownerItemId: owner.id,
-					productionUid: U.move,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const first = yield* readCheckedFx;
-				expect(first.runtime.items).toHaveLength(1);
-				const target = first.runtime.items[0]!;
-				expect(target.id).not.toBe(
-					before.runtime.items.find((item) => item.item.uid === U.old)?.id,
-				);
-				expect(target.schedule?.[U.phase].remainingMs).toBe(100);
-				expect(target.schedule).not.toBe(
-					before.runtime.items.find((item) => item.item.uid === U.old)?.schedule,
-				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const second = yield* readCheckedFx;
-				expect(second.runtime.items).toEqual([]);
-				expect(
-					second.events.filter((event) => event.type === "item:disappeared"),
-				).toHaveLength(1);
-			}).pipe(
-				useGameFx({
-					config: createConfigFn(
-						{
-							interval: [
-								{
-									uid: U.phase,
-									intervalMs: 100,
-									...(removeLine.outcome ?? {
-										type: "sequence",
-										outcome: [],
-									}),
+	async (sameDefinition) => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { engine, target, source } = yield* setupFx(
+						createConfigFn(
+							{
+								interval: [
+									{
+										uid: U.phase,
+										intervalMs: 100,
+										...removeLine.outcome,
+									},
+								],
+							},
+							sameDefinition,
+						),
+					);
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
 								},
-							],
+								ownerItemId: source.id,
+								productionUid: U.move,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const first = engine.readCheckpointFn();
+					expect(first.state.items).toHaveLength(1);
+					expect(first.state.items[0]?.id).not.toBe(target.id);
+					expect(first.state.items[0]?.schedule?.[U.phase].remainingMs).toBe(100);
+					const next = engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
 						},
-						sameDefinition,
-					),
+					});
+					expect(next.outcome.kind).toBe("ok");
+					expect(engine.readCheckpointFn().state.items).toEqual([]);
+					expect(
+						eventTagsFn(next.events).filter(({ type }) => type === "item:disappeared"),
+					).toHaveLength(1);
 				}),
 			),
 		);
 	},
 );
-
-it("does not admit an Interval pulse retroactively in its replacement step", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* setupFx;
-			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.move,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const first = yield* readCheckedFx;
-			expect(first.runtime.items[0]?.schedule).toMatchObject({
-				[U.interval]: {
-					remainingMs: 100,
-				},
-			});
-			expect(first.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(0);
-			expect(first.runtime.jobs).toEqual([]);
-
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const second = yield* readCheckedFx;
-			expect(second.runtime.items[0]?.counters?.[U.pulses]?.value).toBe(1);
-			expect(second.runtime.jobs).toEqual([]);
-		}).pipe(
-			useGameFx({
-				config: createConfigFn({
-					interval: [
-						{
-							uid: U.interval,
-							intervalMs: 100,
-							...(pulseLine.outcome ?? {
-								type: "sequence",
-								outcome: [],
-							}),
+it("does not admit an Interval pulse retroactively in its replacement step", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, source } = yield* setupFx(
+					createConfigFn({
+						interval: [
+							{
+								uid: U.interval,
+								intervalMs: 100,
+								...pulseLine.outcome,
+							},
+						],
+					}),
+				);
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: source.id,
+							productionUid: U.move,
 						},
-					],
-				}),
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.items[0]).toMatchObject({
+					schedule: {
+						[U.interval]: {
+							remainingMs: 100,
+						},
+					},
+					counters: {
+						[U.pulses]: {
+							value: 0,
+						},
+					},
+				});
+				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.items[0]?.counters?.[U.pulses]?.value).toBe(
+					1,
+				);
+				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
 			}),
 		),
 	);
 });
-
-it("ages a replacement normally when it already existed before the step", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* setupFx;
-			const source = before.runtime.items.find((item) => item.item.uid === U.mover)!;
-			const target = before.runtime.items.find((item) => item.item.uid === U.old)!;
-			const drop = yield* dropItemFx(exactDropCommandFn(source, target));
-			expect(drop.kind).toBe("interaction");
-			expect((yield* readCheckedFx).runtime.items[0]?.schedule?.[U.phase].remainingMs).toBe(
-				100,
-			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const after = yield* readCheckedFx;
-			expect(after.runtime.items).toEqual([]);
-			expect(after.events.filter((event) => event.type === "item:disappeared")).toHaveLength(
-				1,
-			);
-		}).pipe(
-			useGameFx({
-				config: createConfigFn({
-					interval: [
-						{
-							uid: U.phase,
-							intervalMs: 100,
-							...(removeLine.outcome ?? {
-								type: "sequence",
-								outcome: [],
-							}),
+it("ages a replacement normally when it already existed before the step", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, source, target } = yield* setupFx(
+					createConfigFn({
+						interval: [
+							{
+								uid: U.phase,
+								intervalMs: 100,
+								...removeLine.outcome,
+							},
+						],
+					}),
+				);
+				expect(
+					engine.commandFn({
+						op: "internal.applyReceive",
+						payload: {
+							sourceItemId: source.id,
+							sourceRevision: source.revision,
+							targetItemId: target.id,
+							targetRevision: target.revision,
 						},
-					],
-				}),
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.readCheckpointFn().state.items[0]?.schedule?.[U.phase].remainingMs,
+				).toBe(100);
+				const reply = engine.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				expect(engine.readCheckpointFn().state.items).toEqual([]);
+				expect(
+					eventTagsFn(reply.events).filter(({ type }) => type === "item:disappeared"),
+				).toHaveLength(1);
 			}),
 		),
 	);
 });
-
-it("transport still ages the preserved schedule using its step-start physical rule context", () => {
+it("transport still ages the preserved schedule using its step-start physical rule context", async () => {
 	const config = createConfigFn({});
 	delete config.items[U.mover]!.interactions;
 	config.items[U.mover]!.interval = [
@@ -271,58 +349,86 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			},
 		},
 	];
-	Effect.runSync(
-		Effect.gen(function* () {
-			const before = yield* setupFx;
-			const owner = before.runtime.items.find((item) => item.item.uid === U.mover)!;
-			yield* startLineFx({
-				ownerItemId: owner.id,
-				productionUid: U.move,
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const first = yield* readCheckedFx;
-			const mover = first.runtime.items.find((item) => item.item.uid === U.mover)!;
-			expect(mover.location).toMatchObject({
-				space: readSpaceInstanceIdFn({
-					spaces: first.runtime.spaces,
-					spaceUid: U.room7,
-				}),
-			});
-			expect(mover.revision).not.toBe(
-				before.runtime.items.find((item) => item.item.uid === U.mover)?.revision,
-			);
-			expect(mover.schedule).toMatchObject({
-				[U.moverPhase]: {
-					remainingMs: 400,
-				},
-				[U.moverInterval]: {
-					remainingMs: 100,
-				},
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: SimulationStepMs,
-			});
-			const second = yield* readCheckedFx;
-			expect(
-				second.runtime.items.find((item) => item.item.uid === U.mover)?.schedule,
-			).toMatchObject({
-				[U.moverPhase]: {
-					remainingMs: 300,
-				},
-				[U.moverInterval]: {
-					remainingMs: 200,
-				},
-			});
-			expect(
-				second.runtime.items.find((item) => item.id === mover.id)?.counters?.[U.pulses]
-					?.value,
-			).toBe(1);
-		}).pipe(
-			useGameFx({
-				config,
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const { engine, source } = yield* setupFx(config);
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: source.id,
+							productionUid: U.move,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const first = engine.readCheckpointFn();
+				const room = first.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.room7,
+				);
+				if (room === undefined) throw new Error("Transport did not initialize its target.");
+				expect(first.state.items.find(({ id }) => id === source.id)).toMatchObject({
+					location: {
+						space: room.id,
+					},
+					schedule: {
+						[U.moverPhase]: {
+							remainingMs: 400,
+						},
+						[U.moverInterval]: {
+							remainingMs: 100,
+						},
+					},
+				});
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.readCheckpointFn().state.items.find(({ id }) => id === source.id),
+				).toMatchObject({
+					schedule: {
+						[U.moverPhase]: {
+							remainingMs: 300,
+						},
+						[U.moverInterval]: {
+							remainingMs: 200,
+						},
+					},
+					counters: {
+						[U.pulses]: {
+							value: 1,
+						},
+					},
+				});
 			}),
 		),
 	);
 });
+
+function eventTagsFn(events: readonly unknown[]) {
+	return z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events);
+}

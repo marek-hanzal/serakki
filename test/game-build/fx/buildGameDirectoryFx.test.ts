@@ -1,4 +1,4 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
+import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
@@ -75,7 +75,7 @@ describe("directory game build", () => {
 				"image prepared",
 			);
 			expect(yield* hashGameDirectoryFx(previous.build)).toBe(previous.contentHash);
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -189,7 +189,7 @@ describe("directory game build", () => {
 				expect(
 					yield* fs.exists(path.join(result.build, `${BuildTestUids.unusedTheme}.ogg`)),
 				).toBe(false);
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -232,7 +232,7 @@ describe("directory game build", () => {
 				expect(yield* fs.readFile(output)).toEqual(changed);
 				expect(yield* fs.readFile(source)).toEqual(original);
 				expect(updated.contentHash).not.toBe(initial.contentHash);
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
 	it.effect(
@@ -295,6 +295,6 @@ describe("directory game build", () => {
 						input: current.build,
 					})).contentHash,
 				).toBe(current.contentHash);
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 });

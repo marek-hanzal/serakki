@@ -1,268 +1,286 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
-import { tickClockFx } from "./clockSchedule.test/fixture";
 import {
 	TemporaryMaterialTestUids as U,
 	createTemporaryMaterialLifecycleTestConfig,
 } from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-const board = (x: number, space: number) => ({
-	space,
-	position: {
-		x,
-		y: 0,
-	},
-});
-
-describe("Clock lifetime boundaries", () => {
-	it("ages Board phase and lifetime across a position change", () => {
-		const base = createTemporaryMaterialLifecycleTestConfig();
-		const config = GameConfigSchema.parse({
-			...base,
-			counters: [
-				...base.counters,
-				{
-					uid: 501,
-					title: "Completed pulses",
-				},
+it("ages Board phase and lifetime across a position change", async () => {
+	const base = createTemporaryMaterialLifecycleTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		counters: [
+			...base.counters,
+			{
+				uid: 501,
+				title: "Completed pulses",
+			},
+		],
+		start: {
+			...base.start,
+			currentSpaceUid: U.initial,
+			initialSpaceUids: [
+				...base.start.initialSpaceUids,
+				U.initial,
 			],
-			start: {
-				...base.start,
-				currentSpaceUid: U.initial,
-				initialSpaceUids: [
-					...base.start.initialSpaceUids,
-					U.initial,
-				],
-			},
-			items: {
-				...base.items,
-				[U.temporary]: {
-					...base.items[U.temporary],
-					counters: [
-						{
-							uid: 501,
-							min: 0,
-							max: 100,
-							initial: 0,
-						},
-					],
-					interval: [
-						{
-							uid: U.interval,
-							intervalMs: 100,
-							type: "sequence",
-							outcome: [
-								{
-									type: "counter",
-									counterUid: 501,
-									delta: 1,
-								},
-							],
-						},
-						{
-							uid: U.phase,
-							intervalMs: 600,
-							type: "sequence",
-							outcome: [],
-						},
-					],
-				},
-			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					itemUid: U.owner,
-
-					spaceUid: U.initial,
-					position: {
-						x: 0,
-						y: 0,
+		},
+		items: {
+			...base.items,
+			[U.temporary]: {
+				...base.items[U.temporary],
+				counters: [
+					{
+						uid: 501,
+						min: 0,
+						max: 100,
+						initial: 0,
 					},
-				});
-				const material = yield* spawnItemFx({
-					itemUid: U.temporary,
-
-					spaceUid: U.initial,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				const stored = yield* readRuntimeFx();
-				const aging = yield* advanceItemSchedulesFx({
-					stepStart: stored,
-					runtime: stored,
-				});
-				const returned = {
-					...stored,
-					items: stored.items.map((item) =>
-						item.id === material.id
-							? {
-									...item,
-									location: board(2, material.location.space),
-								}
-							: item,
-					),
-				};
-				const returnStep = yield* advanceItemSchedulesFx({
-					stepStart: stored,
-					runtime: returned,
-				});
-				return {
-					material,
-					aging,
-					returnStep,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		for (const resultStep of [
-			result.aging,
-			result.returnStep,
-		]) {
-			expect(
-				resultStep.runtime.items.find((item) => item.id === result.material.id)?.schedule,
-			).toEqual({
-				[U.interval]: {
-					remainingMs: 100,
-				},
-				[U.phase]: {
-					remainingMs: 500,
-				},
-			});
-			expect(
-				resultStep.runtime.items.find((item) => item.id === result.material.id)
-					?.counters?.[501]?.value,
-			).toBe(1);
-		}
-	});
-	it("explicitly removes a Board Clock owner without relocating its independent peers", () => {
-		const base = createTemporaryMaterialLifecycleTestConfig();
-		const config = GameConfigSchema.parse({
-			...base,
-			start: {
-				...base.start,
-				currentSpaceUid: U.initial,
-				initialSpaceUids: [
-					...base.start.initialSpaceUids,
-					U.initial,
 				],
-			},
-			items: {
-				...base.items,
-				[U.temporary]: {
-					...base.items[U.temporary],
-					production: {
-						lines: [
+				interval: [
+					{
+						uid: U.interval,
+						intervalMs: 100,
+						type: "sequence",
+						outcome: [
 							{
-								...createLine({
-									uid: U.buffer,
-									input: [
-										{
-											type: "materials",
-											query: {
-												distance: "far",
-												selector: {
-													type: "item",
-													itemUid: U.residue,
-												},
-											},
-											quantity: 1,
-										},
-									],
-								}),
-								uid: U.buffer,
-								runtimeMs: 0,
-								ui: "default",
+								type: "counter",
+								counterUid: 501,
+								delta: 1,
 							},
 						],
 					},
-					interval: [
+					{
+						uid: U.phase,
+						intervalMs: 600,
+						type: "sequence",
+						outcome: [],
+					},
+				],
+			},
+		},
+	});
+	const initial = config.spaces.find(({ uid }) => uid === U.initial);
+	if (initial === undefined) throw new Error("Clock boundary fixture has no home.");
+	initial.board = [
+		{
+			itemUid: U.owner,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.temporary,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const prepared = prepareGameConfigFn(config);
+				const engine = yield* createEngineFixtureFx({
+					config: prepared,
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = engine.readCheckpointFn();
+				const material = before.state.items.find(({ itemUid }) => itemUid === U.temporary);
+				if (material === undefined)
+					throw new Error("Clock boundary fixture has no material.");
+				const control = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: before,
+					},
+				});
+				expect(
+					control.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "studio.relocateItem",
+						payload: {
+							itemId: material.id,
+							location: {
+								space: material.location.space,
+								position: {
+									x: 2,
+									y: 0,
+								},
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				for (const checkpoint of [
+					engine.readCheckpointFn(),
+					control.readCheckpointFn(),
+				]) {
+					const live = checkpoint.state.items.find(({ id }) => id === material.id);
+					expect(live?.schedule).toEqual({
+						[U.interval]: {
+							remainingMs: 100,
+						},
+						[U.phase]: {
+							remainingMs: 500,
+						},
+					});
+					expect(live?.counters?.[501]?.value).toBe(1);
+				}
+				expect(
+					before.state.items.find(({ id }) => id === material.id)?.schedule?.[U.phase]
+						.remainingMs,
+				).toBe(600);
+			}),
+		),
+	);
+});
+
+it("explicitly removes a Board Clock owner without relocating its independent peers", async () => {
+	const base = createTemporaryMaterialLifecycleTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		start: {
+			...base.start,
+			currentSpaceUid: U.initial,
+			initialSpaceUids: [
+				...base.start.initialSpaceUids,
+				U.initial,
+			],
+		},
+		items: {
+			...base.items,
+			[U.temporary]: {
+				...base.items[U.temporary],
+				production: {
+					lines: [
 						{
-							uid: U.phase,
-							intervalMs: 100,
-							...{
-								type: "roll-set",
-								sets: [
+							...createLine({
+								uid: U.buffer,
+								input: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+										type: "materials",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: U.residue,
 											},
-										],
+										},
+										quantity: 1,
 									},
 								],
-							},
+							}),
+							uid: U.buffer,
+							runtimeMs: 0,
+							ui: "default",
 						},
 					],
 				},
+				interval: [
+					{
+						uid: U.phase,
+						intervalMs: 100,
+						...{
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "remove",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
+				],
 			},
-		});
-		const result = Effect.runSync(
+		},
+	});
+	const initial = config.spaces.find(({ uid }) => uid === U.initial);
+	if (initial === undefined) throw new Error("Clock boundary fixture has no home.");
+	initial.board = [
+		{
+			itemUid: U.owner,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.temporary,
+			x: 1,
+			y: 0,
+		},
+		{
+			itemUid: U.residue,
+			x: 2,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				yield* spawnItemFx({
-					itemUid: U.owner,
-
-					spaceUid: U.initial,
-					position: {
-						x: 0,
-						y: 0,
-					},
+				const prepared = prepareGameConfigFn(config);
+				const engine = yield* createEngineFixtureFx({
+					config: prepared,
 				});
-				const material = yield* spawnItemFx({
-					itemUid: U.temporary,
-
-					spaceUid: U.initial,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				yield* spawnItemFx({
-					itemUid: U.residue,
-
-					spaceUid: U.initial,
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = engine.readCheckpointFn();
+				const material = before.state.items.find(({ itemUid }) => itemUid === U.temporary);
+				if (material === undefined)
+					throw new Error("Clock boundary fixture has no material.");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const final = engine.readCheckpointFn();
+				expect(final.state.items.some(({ id }) => id === material.id)).toBe(false);
+				expect(
+					final.state.items.find(({ itemUid }) => itemUid === U.residue)?.location,
+				).toEqual({
+					space: material.location.space,
 					position: {
 						x: 2,
 						y: 0,
 					},
 				});
-				return {
-					material,
-					runtime: yield* tickClockFx(100),
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items.some((item) => item.id === result.material.id)).toBe(false);
-		expect(result.runtime.items.find((item) => item.item.uid === U.residue)).toMatchObject({
-			location: {
-				space: readSpaceInstanceIdFn({
-					spaceUid: U.initial,
-					spaces: result.runtime.spaces,
-				}),
-			},
-		});
-	});
+			}),
+		),
+	);
 });

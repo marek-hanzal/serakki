@@ -1,7 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect } from "effect";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 
@@ -193,33 +191,3 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 			board: [],
 		})),
 	});
-
-export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
-	const owner = yield* spawnItemFx({
-		itemUid: U.forge,
-		spaceUid: U.home,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	});
-	for (let index = 0; index < 6; index++)
-		yield* spawnItemFx({
-			itemUid: U.water,
-			spaceUid: U.home,
-			position: {
-				x: 1 + (index % 3),
-				y: Math.floor(index / 3),
-			},
-		});
-	for (let index = 0; index < 2; index++)
-		yield* spawnItemFx({
-			itemUid: U.tool,
-			spaceUid: U.home,
-			position: {
-				x: index === 0 ? 4 : 0,
-				y: 1,
-			},
-		});
-	return owner;
-});

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { GameWorkerTransport } from "~/game-worker/type/GameWorkerTransport";
 
-/** Browser hosts run the TypeScript engine in one dedicated Worker. */
+/** Browser hosts run the C++ WebAssembly image in one dedicated Worker. */
 export const createBrowserGameWorkerTransportFx: GameWorkerTransport.FactoryFx = Effect.fn(
 	"createBrowserGameWorkerTransportFx",
 )(function* (sessionId) {

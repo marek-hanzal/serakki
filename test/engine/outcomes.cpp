@@ -45,7 +45,14 @@ Json authored() {
             {"type":"sequence","weight":1,"available":31,"outcome":[{"type":"time","time":0}]},
             {"type":"sequence","weight":1,"available":31,"outcome":[{"type":"time","time":1}]}]},
           {"uid":512,"intervalMs":1000,"type":"sequence","outcome":[
-            {"type":"order","productionUid":999,"target":{"type":"self"}}]}
+            {"type":"order","productionUid":999,"target":{"type":"self"}}]},
+          {"uid":513,"intervalMs":1000,"type":"roll-set","sets":[
+            {"type":"sequence","weight":1,"outcome":[{"type":"time","time":1}]},
+            {"type":"sequence","weight":2,"outcome":[{"type":"time","time":2}]},
+            {"type":"sequence","weight":1,"outcome":[{"type":"time","time":3}]}]},
+          {"uid":514,"intervalMs":1000,"type":"roll","roll":[{"chance":0.5,"outcome":[
+            {"type":"counter","counterUid":10,"delta":1},
+            {"type":"counter","counterUid":10,"delta":2}]}]}
         ]},
         "2":{"ui":"detail","trigger":"open","production":{"lines":[
           {"uid":41,"runtimeMs":100,"input":[],"outcome":{"type":"sequence","outcome":[]}}]}}},
@@ -167,6 +174,34 @@ void run_outcome_tests() {
         }
         require(packet->changes[0].delta.number() == 1,
                 "Child release must preserve its active parent selection");
+    }
+    {
+        Random middle({1, 2, 3, 4});
+        for (unsigned index = 0; index < 4; ++index)
+            static_cast<void>(middle.word());
+        auto expected = middle;
+        const auto ticket = expected.unit();
+        auto plan = planner.prepare(program(catalog, 513), frame, middle);
+        require(ticket > 0.25 && ticket < 0.75 && plan.effects().size() == 1 &&
+                    std::get<SelectedClock>(plan.effects()[0]).time.minutes() == 2 &&
+                    middle.words() == expected.words(),
+                "An unequal three-set roll must select the middle cumulative interval with one "
+                "shared-stream draw");
+    }
+    for (const unsigned skipped : {4U, 7U}) {
+        Random grouped({1, 2, 3, 4});
+        for (unsigned index = 0; index < skipped; ++index)
+            static_cast<void>(grouped.word());
+        auto expected = grouped;
+        const bool passed = expected.unit() < 0.5;
+        auto plan = planner.prepare(program(catalog, 514), frame, grouped);
+        require(passed == (skipped == 4) && plan.effects().size() == (passed ? 2U : 0U) &&
+                    grouped.words() == expected.words(),
+                "One roll must share its single chance draw across all sibling leaves");
+        if (passed)
+            require(std::get<SelectedCounter>(plan.effects()[0]).change.delta.number() == 1 &&
+                        std::get<SelectedCounter>(plan.effects()[1]).change.delta.number() == 2,
+                    "A passed grouped roll must preserve both leaves in authored order");
     }
     auto error = rejection(planner, program(catalog, 504), frame, random);
     require(error.tag() == FailureTag::counter && error.data().at("counterUid") == 999 &&

@@ -1,15 +1,13 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
-import { Effect, Random } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const U = {
 	source: 11,
@@ -204,167 +202,175 @@ const config = GameConfigSchema.parse({
 	],
 });
 
-const createOriginFx = () => {
-	return spawnItemFx({
-		itemUid: U.source,
-		spaceUid: U.home,
-		position: {
+const dropFn = (available: number | undefined, quantity = 1) =>
+	({
+		type: "item",
+		subject: "item",
+		itemUid: U.accepted,
+		quantity: {
+			min: quantity,
+			max: quantity,
+		},
+		placement: "drop",
+		available,
+	}) satisfies ItemOutcomeSchema.Type;
+const authoredFn = (outcomes: OutcomeSchema.Type[]) => {
+	const current = structuredClone(config);
+	current.spaces[0].board = [
+		{
+			itemUid: U.source,
 			x: 5,
 			y: 5,
 		},
-	});
+	];
+	current.items[U.accepted] = {
+		...current.items[U.permit],
+		uid: U.accepted,
+		conditions: [],
+	};
+	current.items[U.source].production = {
+		lines: [
+			{
+				uid: 501,
+				title: "Gate",
+				runtimeMs: 0,
+				input: [],
+				ui: "default",
+				outcome: {
+					type: "sequence",
+					outcome: outcomes,
+				},
+			},
+		],
+	};
+	return current;
 };
-
-describe("Item Outcome admission", () => {
-	it("resolves positive and negated facts inside one availability Condition", () => {
-		const result = Effect.runSync(
+it("resolves positive and negated facts inside one availability Condition", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const origin = yield* createOriginFx();
-				const accepted = yield* resolveOutcomeTableFx({
-					definitions: definitions,
-					outcome: {
-						type: "sequence",
-						outcome: [
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(
+						authoredFn([
+							dropFn(U.sourceWithoutPermit),
 							{
-								subject: "item" as const,
-								type: "item",
-								itemUid: U.accepted,
-								placement: "drop",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								available: U.sourceWithoutPermit,
-							},
-						],
-					},
-					origin: {
-						space: origin.location.space,
-						position: origin.location.position,
-					},
-				});
-				const rejected = yield* resolveOutcomeTableFx({
-					definitions: definitions,
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								subject: "item" as const,
-								type: "item",
+								...dropFn(U.sourceWithoutSource),
 								itemUid: U.rejected,
-								placement: "drop",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								available: U.sourceWithoutSource,
 							},
-						],
-					},
-					origin: {
-						space: origin.location.space,
-						position: origin.location.position,
-					},
+						]),
+					),
 				});
-
-				return {
-					accepted: accepted.outcome[0],
-					rejected: rejected.outcome[0],
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result).toEqual({
-			accepted: {
-				type: "item",
-				itemUid: U.accepted,
-				placement: "drop",
-				quantity: 1,
-			},
-			rejected: undefined,
-		});
-	});
-
-	it("evaluates rules before quantity and does not consume random input for rejected drops", () => {
-		const result = Effect.runSync(
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find(({ itemUid }) => itemUid === U.source);
+				if (owner === undefined) throw new Error("Gate fixture lost its source.");
+				expect(
+					engine.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: 501,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 1,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const final = engine.readCheckpointFn();
+				expect(
+					final.state.items.filter(({ itemUid }) => itemUid === U.accepted),
+				).toHaveLength(1);
+				expect(final.state.items.some(({ itemUid }) => itemUid === U.rejected)).toBe(false);
+				expect(final.random).toEqual(initial.random);
+				expect(final.state.jobs).toEqual([]);
+			}),
+		),
+	);
+});
+it("evaluates rules before quantity and does not consume random input for rejected drops", async () => {
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const origin = yield* createOriginFx();
-				const rejected = yield* resolveOutcomeTableFx({
-					definitions: definitions,
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								subject: "item" as const,
-								type: "item",
-								itemUid: U.rejected,
-								placement: "drop",
-								quantity: {
-									min: 2,
-									max: 4,
-								},
-								available: U.permitCondition,
-							},
-						],
+				const accepted = ItemOutcomeSchema.parse({
+					...dropFn(undefined),
+					quantity: {
+						min: 2,
+						max: 4,
 					},
-					origin: {
-						space: origin.location.space,
-						position: origin.location.position,
-					},
+					placement: "random",
 				});
-				const accepted = yield* resolveOutcomeTableFx({
-					definitions: definitions,
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								subject: "item" as const,
-								type: "item",
-								itemUid: U.accepted,
-								placement: "random",
-								quantity: {
-									min: 2,
-									max: 4,
-								},
-							},
-						],
-					},
-					origin: {
-						space: origin.location.space,
-						position: origin.location.position,
-					},
+				const rejected = ItemOutcomeSchema.parse({
+					...accepted,
+					itemUid: U.rejected,
+					available: U.permitCondition,
 				});
-
-				return {
-					accepted: accepted.outcome[0],
-					rejected: rejected.outcome[0],
-				};
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0,
-						0.75,
-					]),
-				),
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result).toEqual({
-			accepted: {
-				type: "item",
-				itemUid: U.accepted,
-				placement: "random",
-				quantity: 2,
-			},
-			rejected: undefined,
-		});
-	});
+				const results = [];
+				for (const outcomes of [
+					[
+						rejected,
+						accepted,
+					],
+					[
+						accepted,
+					],
+				]) {
+					const engine = yield* createEngineFixtureFx({
+						config: prepareGameConfigFn(authoredFn(outcomes)),
+					});
+					expect(
+						engine.commandFn({
+							op: "game.start",
+							payload: {},
+						}).outcome.kind,
+					).toBe("ok");
+					const owner = engine
+						.readCheckpointFn()
+						.state.items.find(({ itemUid }) => itemUid === U.source);
+					if (owner === undefined) throw new Error("Gate fixture lost its source.");
+					expect(
+						engine.commandFn({
+							op: "production.start",
+							payload: {
+								origin: {
+									kind: "tool",
+								},
+								ownerItemId: owner.id,
+								productionUid: 501,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					expect(
+						engine.commandFn({
+							op: "simulation.advance",
+							payload: {
+								steps: 1,
+							},
+						}).outcome.kind,
+					).toBe("ok");
+					const final = engine.readCheckpointFn();
+					expect(
+						final.state.items.filter(({ itemUid }) => itemUid === U.accepted),
+					).toHaveLength(2);
+					expect(final.state.items.some(({ itemUid }) => itemUid === U.rejected)).toBe(
+						false,
+					);
+					results.push(final);
+				}
+				expect(results[0]).toEqual(results[1]);
+			}),
+		),
+	);
 });

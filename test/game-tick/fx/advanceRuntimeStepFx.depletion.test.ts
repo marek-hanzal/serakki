@@ -1,16 +1,12 @@
+import { z } from "zod";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-
-import { useGameFx } from "~test/support/useGameFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it("does not announce new work during a Space-reset completion", () => {
+it("does not announce new work during a Space-reset completion", async () => {
 	const base = createJobTestConfig();
 	const forge = base.items[U.forge]!;
 	const config = GameConfigSchema.parse({
@@ -63,65 +59,112 @@ it("does not announce new work during a Space-reset completion", () => {
 			},
 		},
 	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const owners = yield* Effect.forEach(
-				[
-					0,
-					1,
-				],
-				(x) =>
-					spawnItemFx({
-						itemUid: U.forge,
-						spaceUid: U.home,
-						position: {
-							x,
-							y: 0,
+
+	const home = config.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Reset fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+		{
+			itemUid: U.forge,
+			x: 1,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
+			Effect.gen(function* () {
+				const prepared = prepareGameConfigFn(config);
+				const initial = yield* createEngineFixtureFx({
+					config: prepared,
+				});
+				expect(
+					initial.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = initial
+					.readCheckpointFn()
+					.state.items.find(({ location }) => location.position.x === 1);
+				if (owner === undefined) throw new Error("Reset fixture lost its paid owner.");
+				expect(
+					initial.commandFn({
+						op: "production.start",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							ownerItemId: owner.id,
+							productionUid: U.line,
 						},
-					}),
-			);
-			yield* startProductionLineFx({
-				ownerItemId: owners[0].id,
-				productionUid: U.line,
-			});
-			const job = yield* startProductionLineFx({
-				ownerItemId: owners[1].id,
-				productionUid: U.line,
-			});
-			const runtime = yield* readRuntimeFx();
-			const before = {
-				...runtime,
-				jobs: [
-					{
-						...job,
-						remainingMs: 0,
+					}).outcome.kind,
+				).toBe("ok");
+				const paid = initial.readCheckpointFn();
+				const job = paid.state.jobs[0];
+				if (job === undefined) throw new Error("Reset fixture has no paid Job.");
+				const restored = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: {
+							...paid,
+							state: {
+								...paid.state,
+								jobs: [
+									{
+										...job,
+										remainingMs: 0,
+									},
+								],
+							},
+						},
 					},
-				],
-			};
-			const step = yield* advanceRuntimeStepFx(before);
-			return {
-				job,
-				runtime: step.runtime,
-				events: projectCommittedEngineFactsFn({
-					previousRuntime: before,
-					runtime: step.runtime,
-					facts: step.facts,
-				}),
-			};
-		}).pipe(
-			useGameFx({
-				config,
+				});
+				const reply = restored.commandFn({
+					op: "simulation.advance",
+					payload: {
+						steps: 1,
+					},
+				});
+				expect(reply.outcome.kind).toBe("ok");
+				const final = restored.readCheckpointFn();
+				expect(final.state.items).toEqual([]);
+				expect(final.state.jobs).toEqual([]);
+				expect(reply.events).toContainEqual(
+					expect.objectContaining({
+						type: "space:reset",
+					}),
+				);
+				expect(reply.events).toContainEqual(
+					expect.objectContaining({
+						type: "job:completed",
+						jobId: job.id,
+					}),
+				);
+				expect(eventTagsFn(reply.events).some(({ type }) => type === "job:started")).toBe(
+					false,
+				);
+				expect(paid.state.items).toHaveLength(2);
+				expect(paid.state.jobs).toEqual([
+					job,
+				]);
 			}),
 		),
 	);
-
-	expect(result.runtime.jobs).toEqual([]);
-	expect(result.runtime.items).toEqual([]);
-	expect(result.events.some((event) => event.type === "space:reset")).toBe(true);
-	expect(
-		result.events.some(
-			(event) => event.type === "job:completed" && event.jobId === result.job.id,
-		),
-	).toBe(true);
-	expect(result.events.some((event) => event.type === "job:started")).toBe(false);
 });
+
+function eventTagsFn(events: readonly unknown[]) {
+	return z
+		.array(
+			z
+				.object({
+					type: z.string(),
+				})
+				.catchall(z.unknown()),
+		)
+		.parse(events);
+}

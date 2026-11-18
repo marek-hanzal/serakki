@@ -1,18 +1,11 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-
-import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
+import { expect, it } from "vitest";
+import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
-import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 
 const lineUid = 201;
 const visibleUid = 301;
@@ -79,107 +72,98 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-describe("Action recipe visibility", () => {
-	it("blocks a hidden Action without losing accepted work", () => {
-		const result = Effect.runSync(
+it("blocks a hidden Action without losing accepted work", async () => {
+	const authored = structuredClone(config);
+	const home = authored.spaces.find(({ uid }) => uid === U.home);
+	if (home === undefined) throw new Error("Action fixture lost its home.");
+	home.board = [
+		{
+			itemUid: U.forge,
+			x: 0,
+			y: 0,
+		},
+	];
+	await Effect.runPromise(
+		Effect.scoped(
 			Effect.gen(function* () {
-				const owner = yield* spawnItemFx({
-					itemUid: U.forge,
-					spaceUid: U.home,
-					position: {
-						x: 0,
-						y: 0,
+				const engine = yield* createEngineFixtureFx({
+					config: prepareGameConfigFn(authored),
+				});
+				expect(
+					engine.commandFn({
+						op: "game.start",
+						payload: {},
+					}).outcome.kind,
+				).toBe("ok");
+				const owner = engine.readCheckpointFn().state.items[0];
+				if (owner === undefined) throw new Error("Action fixture lost its owner.");
+				const activate = {
+					op: "item.activate" as const,
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						item: {
+							itemId: owner.id,
+							itemUid: owner.itemUid,
+							location: owner.location,
+						},
 					},
-				});
-				const visibleAction = yield* readRuntimeItemPrimaryActionFx({
-					item: owner,
-					runtime: yield* readRuntimeFx(),
-				});
-				const accepted = yield* startActionLineFx({
-					ownerItemId: owner.id,
-				});
-				const blocker = yield* spawnItemFx({
-					itemUid: U.water,
-					spaceUid: U.home,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				});
-				const before = yield* (yield* CommittedTransitionsFx).read;
-				const hiddenAction = yield* readRuntimeItemPrimaryActionFx({
-					item: owner,
-					runtime: before.runtime,
-				});
-				const enqueue = yield* Effect.result(
-					startActionLineFx({
-						ownerItemId: owner.id,
-					}),
-				);
-				const after = yield* (yield* CommittedTransitionsFx).read;
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const removed = yield* forceRemoveRuntimeItemFx({
-							item: blocker,
-							origin: blocker.location,
-							runtime,
-						});
-						return [
-							undefined,
-							removed.runtime,
-							removed.facts,
-						] as const;
-					}),
-				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 1000,
-				});
-				const restoredAction = yield* readRuntimeItemPrimaryActionFx({
-					item: owner,
-					runtime: yield* readRuntimeFx(),
-				});
-				const restarted = yield* startActionLineFx({
-					ownerItemId: owner.id,
-				});
-				return {
-					accepted,
-					after,
-					before,
-					enqueue,
-					hiddenAction,
-					restoredAction,
-					visibleAction,
-					restarted,
 				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result.visibleAction).toMatchObject({
-			kind: "start-action-line",
-			canStart: true,
-		});
-		expect(result.hiddenAction).toEqual({
-			kind: "start-action-line",
-			canStart: false,
-		});
-		expect(result.enqueue).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "ActionLineUnavailableError",
-			},
-		});
-		expect(result.after).toBe(result.before);
-		expect(result.after.runtime.jobs).toEqual([
-			result.accepted,
-		]);
-		expect(result.restarted.productionUid).toBe(lineUid);
-		expect(result.restoredAction).toMatchObject({
-			kind: "start-action-line",
-			canStart: true,
-		});
-	});
+				expect(engine.commandFn(activate).outcome.kind).toBe("ok");
+				expect(
+					engine.commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid: U.water,
+							origin: {
+								space: owner.location.space,
+								position: {
+									x: 1,
+									y: 0,
+								},
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				const before = engine.readCheckpointFn();
+				expect(engine.commandFn(activate).outcome).toMatchObject({
+					kind: "error",
+					error: {
+						code: EngineErrorCode.ActionLineUnavailableError,
+					},
+				});
+				expect(engine.readCheckpointFn()).toEqual(before);
+				expect(
+					engine.commandFn({
+						op: "simulation.advance",
+						payload: {
+							steps: 10,
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+				const blocker = engine
+					.readCheckpointFn()
+					.state.items.find(({ itemUid }) => itemUid === U.water);
+				if (blocker === undefined) throw new Error("Action fixture lost its blocker.");
+				expect(
+					engine.commandFn({
+						op: "cheat.removeItem",
+						payload: {
+							origin: {
+								kind: "tool",
+							},
+							item: {
+								itemId: blocker.id,
+								revision: blocker.revision,
+							},
+						},
+					}).outcome.kind,
+				).toBe("ok");
+				expect(engine.commandFn(activate).outcome.kind).toBe("ok");
+				expect(engine.readCheckpointFn().state.jobs[0]?.productionUid).toBe(lineUid);
+			}),
+		),
+	);
 });

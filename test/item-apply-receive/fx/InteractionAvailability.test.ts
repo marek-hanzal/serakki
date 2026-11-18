@@ -1,17 +1,14 @@
+import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import {
 	createInteractionTestConfig,
 	exactDropCommandFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { spawnItemFx } from "~test/support/spawnItemFx";
-import { useGameFx } from "~test/support/useGameFx";
 
 const L = {
 	selected: 601,
@@ -27,7 +24,7 @@ it.each([
 	"counterparty",
 ] as const)(
 	"gates the selected interaction at the %s with its exact Self without falling through",
-	(gate) => {
+	async (gate) => {
 		for (const on of [
 			"apply",
 			"receive",
@@ -153,38 +150,26 @@ it.each([
 					}),
 				);
 				GameConfigSchema.parse(config);
-				const observed = Effect.runSync(
-					Effect.gen(function* () {
-						const author = yield* spawnItemFx({
-							itemUid: U.source,
-							spaceUid: U.home,
-							position: {
-								x: 0,
-								y: 0,
-							},
-						});
-						const other = yield* spawnItemFx({
-							itemUid: U.target,
-							spaceUid: U.home,
-							position: {
-								x: 1,
-								y: 0,
-							},
-						});
-						const source = on === "apply" ? author : other;
-						const target = on === "apply" ? other : author;
-						const before = yield* readRuntimeFx();
-						const result = yield* dropItemFx(exactDropCommandFn(source, target));
-						return {
-							before,
-							author,
-							other,
-							result,
-							after: yield* readRuntimeFx(),
-						};
-					}).pipe(
-						useGameFx({
-							config,
+				const observed = await Effect.runPromise(
+					Effect.scoped(
+						Effect.gen(function* () {
+							const fixture = yield* createDropFixtureFx(config),
+								author = fixture.spawnFn(U.source, 0),
+								other = fixture.spawnFn(U.target, 1),
+								source = on === "apply" ? author : other,
+								target = on === "apply" ? other : author,
+								before = fixture.readCheckpointFn();
+							const { result } = fixture.dropFn(exactDropCommandFn(source, target));
+							const after = fixture.readCheckpointFn();
+							return {
+								before: before.state,
+								after: after.state,
+								author,
+								other,
+								result,
+								beforeCheckpoint: before,
+								afterCheckpoint: after,
+							};
 						}),
 					),
 				);

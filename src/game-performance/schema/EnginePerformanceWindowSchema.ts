@@ -30,8 +30,8 @@ export const EnginePerformanceWindowSchema = z.strictObject({
 	sessionId: OpaqueIdSchema.max(128),
 	windowMs: milliseconds,
 	engine: z.enum([
-		"typescript",
 		"native",
+		"wasm",
 	]),
 	timing: totals,
 	peak: peak.optional(),
