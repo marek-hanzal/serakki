@@ -190,10 +190,18 @@ before switching launch mode; bringing an existing process to the foreground
 does not change its mode. Steam launch options may likewise combine `--steam
 --dev`; leave `--dev` out of default player launch options.
 
-`argc format` formats source and Terraform; path filters apply to the selected files or directories. `argc game test --project platform` selects the explicit native-boundary TS tests owned by `game/vitest.config.ts`. The default test run includes all projects once.
+Game, Web and Tools each install their own Biome and Dependency Cruiser. Each
+owns its `biome.json`, `grit/`, `.dependency-cruiser.cjs` and TypeScript config.
+Run `argc format`, `argc lint` or `argc dc` inside a module, or prefix the module
+name at the root, for example `argc game dc`. The corresponding root commands
+dispatch to all three modules. Root `format` also handles Terraform. File filters
+select paths in the owning module. Game configures its native switch allowances
+for engine hot paths locally. [Game Biome config](../../../game/biome.json)
 
-`argc dc` checks the dependency graph; `argc tools jscpd` checks duplicate
-code across Game, Web and the shared build contracts with the same rules used by `argc check`.
+`argc game test --project platform` selects native-boundary TS tests owned by
+`game/vitest.config.ts`. The default test run includes all projects once.
+`argc tools jscpd` checks duplicate code across Game, Web and the shared build
+contracts with the same rules used by `argc check`.
 Static `import … from` declarations are excluded from clone detection: repeated dependency
 syntax is not shared behavior, and does not justify forwarding modules or import reshuffling.
 

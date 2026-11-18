@@ -1,6 +1,6 @@
 # Serakki domain atlas
 
-This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [`.dependency-cruiser.cjs`](../../../.dependency-cruiser.cjs) remain the authority for exact imports.
+This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [the dependency graph rules](../../../tools/.dependency-cruiser.cjs) remain the authority for exact imports.
 
 One root Start application composes public, example and desktop branches under [`src/@routes`](../../../web/src/@routes). All semantic owners live in root `src/`; [`infra/`](../../../infra/README.md) owns Bunny provisioning and secrets.
 

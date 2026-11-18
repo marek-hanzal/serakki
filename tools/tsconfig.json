@@ -1,13 +1,18 @@
 {
-	"extends": "../game/tsconfig.json",
 	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
 		"lib": [
 			"DOM",
 			"DOM.Iterable",
 			"ESNext"
 		],
-		"allowJs": true,
-		"checkJs": true,
+		"jsx": "react-jsx",
+		"moduleResolution": "Bundler",
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"strict": true,
+		"skipLibCheck": true,
 		"paths": {
 			"~/*": [
 				"../game/src/*"
@@ -33,7 +38,14 @@
 			"~web-route-tree": [
 				"../web/src/_route.ts"
 			]
-		}
+		},
+		"resolveJsonModule": true,
+		"types": [
+			"vite/client",
+			"node"
+		],
+		"allowJs": true,
+		"checkJs": true
 	},
 	"include": [
 		"*.ts",

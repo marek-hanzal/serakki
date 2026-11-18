@@ -3,8 +3,14 @@ set -euo pipefail
 
 # @describe Serakki public website
 web_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-source "$web_dir/../engine/build-environment.sh"
 export PATH="$web_dir/node_modules/.bin:$PATH"
+
+input_path() {
+	case "$1" in
+		/* | [A-Za-z]:[/\\]*) printf '%s\n' "$1" ;;
+		*) printf '%s/%s\n' "${ARGC_PWD:-$PWD}" "$1" ;;
+	esac
+}
 
 # @cmd Install the pinned public website dependencies
 install() {
@@ -16,7 +22,7 @@ install() {
 prepare_web() {
 	argc --argc-run "$web_dir/../wasm/Argcfile.sh" build >&2 || return $?
 	local project="$web_dir/../project/serakki-web"
-	if [[ -n "${argc_project:-}" ]]; then project=$(engine_input_path "$argc_project") || return $?; fi
+	if [[ -n "${argc_project:-}" ]]; then project=$(input_path "$argc_project") || return $?; fi
 	tsx src/site-build/main.ts "$project"
 }
 
@@ -47,6 +53,33 @@ preview() {
 # @cmd Typecheck the website and the Game code it imports
 typecheck() { tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters; }
 
+# @cmd Format source owned by this module
+# @flag --check Check formatting without writing
+# @arg paths~ File or directory filters
+format() {
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	if [[ "${argc_check:-0}" == 1 ]]; then
+		./node_modules/.bin/biome format "$@"
+	else
+		./node_modules/.bin/biome format --write --no-errors-on-unmatched "$@"
+	fi
+}
+
+# @cmd Lint source owned by this module
+# @option --max-diagnostics Maximum diagnostics to display
+# @arg paths~ File or directory filters
+lint() {
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	./node_modules/.bin/biome lint --max-diagnostics="${argc_max_diagnostics:-20}" "$@"
+}
+
+# @cmd Validate this module's dependency graph
+# @arg paths~ Optional source paths
+dc() {
+	if [[ "$#" == 0 ]]; then set -- src test *.config.ts deploy.mjs; fi
+	./node_modules/.bin/depcruise --config .dependency-cruiser.cjs --output-type err-long "$@"
+}
+
 # @cmd Run the website tests, including the WASM binding
 # @arg filters~ Vitest file or directory filters
 test() {
@@ -55,7 +88,7 @@ test() {
 	local filter path
 	local -a filters=()
 	for filter in "$@"; do
-		path=$(engine_input_path "$filter") || return $?
+		path=$(input_path "$filter") || return $?
 		if [[ -e "$path" ]]; then filter="$path"; fi
 		filters+=("$filter")
 	done

@@ -4,8 +4,14 @@ set -euo pipefail
 # @describe Serakki desktop Game and Studio
 game_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 repo_dir=$(dirname -- "$game_dir")
-source "$repo_dir/engine/build-environment.sh"
 export PATH="$game_dir/node_modules/.bin:$PATH"
+
+input_path() {
+	case "$1" in
+		/* | [A-Za-z]:[/\\]*) printf '%s\n' "$1" ;;
+		*) printf '%s/%s\n' "${ARGC_PWD:-$PWD}" "$1" ;;
+	esac
+}
 
 engine() { argc --argc-run "$repo_dir/engine/Argcfile.sh" "$@"; }
 napi() { argc --argc-run "$repo_dir/napi/Argcfile.sh" "$@"; }
@@ -14,7 +20,8 @@ repo_tools() { argc --argc-run "$repo_dir/tools/Argcfile.sh" "$@"; }
 # @cmd Install the pinned desktop and test dependencies
 install() { npm ci; }
 
-host_addon_path() {
+host_addon_path() (
+	source "$repo_dir/engine/build-environment.sh"
 	local host
 	host=$(engine_node -p 'process.platform + "_" + process.arch') || return $?
 	case "$host" in
@@ -22,7 +29,7 @@ host_addon_path() {
 		win32_x64) printf '%s\n' "$repo_dir/.out/engine/native-windows/serakki-engine.node" ;;
 		*) echo "Unsupported native Game host: $host" >&2; return 2 ;;
 	esac
-}
+)
 
 prepare_host_addon() {
 	local addon
@@ -50,7 +57,7 @@ require_projects() {
 		return 2
 	fi
 	for index in "${!argc_project[@]}"; do
-		argc_project[$index]=$(engine_input_path "${argc_project[$index]}") || return $?
+		argc_project[$index]=$(input_path "${argc_project[$index]}") || return $?
 	done
 }
 
@@ -548,7 +555,7 @@ test-native() {
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project! <PATH> Portable project directory
 schema() {
-	tsx src/serakki-cli/serakki.ts game schema --output "$(engine_input_path "$argc_project")/schema.json"
+	tsx src/serakki-cli/serakki.ts game schema --output "$(input_path "$argc_project")/schema.json"
 }
 
 # @cmd Prepare the release, build all installers and deliver Mini to Steam test
@@ -860,7 +867,7 @@ mcp-inspect() {
 # @option --project! <PATH> Portable project directory
 validate() {
 	local -a validate_arguments
-	validate_arguments=(game validate --project "$(engine_input_path "$argc_project")")
+	validate_arguments=(game validate --project "$(input_path "$argc_project")")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
 		validate_arguments+=(--silent)
 	fi
@@ -870,7 +877,7 @@ validate() {
 # @cmd Build a portable game directory from current source without preparing a desktop distribution
 # @option --project! <PATH> Portable project directory; writes <PATH>/build
 build-project() {
-	run_source_game_cli game build --project "$(engine_input_path "$argc_project")"
+	run_source_game_cli game build --project "$(input_path "$argc_project")"
 }
 
 # @cmd Build and verify unsigned local installers for one mode and selected projects
@@ -1053,7 +1060,7 @@ build-macos() (
 	mv "$application" "$output/mac-arm64/$preview_name.app"
 	application="$output/mac-arm64/$preview_name.app"
 	if [[ -n "${argc_install+x}" ]]; then
-		install_directory=$(engine_input_path "${argc_install:-/Applications}") || return $?
+		install_directory=$(input_path "${argc_install:-/Applications}") || return $?
 		mkdir -p "$install_directory"
 		install_directory=$(cd "$install_directory" && pwd -P)
 		output_directory=$(cd .out && pwd -P)
@@ -1078,7 +1085,7 @@ build-macos() (
 # @option --port Port for the local app server (defaults to 32310)
 preview-macos() {
 	local application="$game_dir/.out/preview/macos/game/mac-arm64/Serakki Preview.app"
-	if [[ -n "${argc_app:-}" ]]; then application=$(engine_input_path "$argc_app") || return $?; fi
+	if [[ -n "${argc_app:-}" ]]; then application=$(input_path "$argc_app") || return $?; fi
 	if [[ ! -d "$application" ]]; then
 		echo "Missing prepared application: $application. Run argc build-macos first, or select a built application with --app." >&2
 		return 1
@@ -1087,7 +1094,7 @@ preview-macos() {
 	local launch_options=(open)
 	if [[ -n "${argc_data:-}" ]]; then
 		[[ -n "${argc_port:-}" ]] || { echo '--data requires an explicit --port for a separate preview process.' >&2; return 2; }
-		launch_arguments+=(--data "$(engine_input_path "$argc_data")")
+		launch_arguments+=(--data "$(input_path "$argc_data")")
 	fi
 	if [[ "${argc_steam:-0}" == 1 ]]; then launch_arguments+=(--steam); fi
 	if [[ "${argc_dev:-0}" == 1 ]]; then launch_arguments+=(--dev); fi
@@ -1105,7 +1112,7 @@ preview-macos() {
 # @arg archive! Official steamworks_sdk_165.zip downloaded from Steamworks
 steam-sdk() {
 	local archive checksum
-	archive=$(engine_input_path "$argc_archive") || return $?
+	archive=$(input_path "$argc_archive") || return $?
 	checksum=$(shasum -a 256 "$archive") || return $?
 	[[ "${checksum%% *}" == 8c42792e09100988e31e3dc069de2eb1bc60702a0445bb37298ba0c54067c202 ]] || {
 		echo 'Expected the unmodified official Steamworks SDK 1.65 archive.' >&2
@@ -1186,7 +1193,7 @@ test() {
 	if [[ -n "${argc_filters+x}" ]]; then
 		local filter path
 		for filter in "${argc_filters[@]}"; do
-			path=$(engine_input_path "$filter") || return $?
+			path=$(input_path "$filter") || return $?
 			if [[ -e "$path" ]]; then filter="$path"; fi
 			arguments+=("$filter")
 		done
@@ -1200,6 +1207,36 @@ test() {
 
 # @cmd Typecheck Game, Studio, Electron and product tests
 typecheck() { tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters; }
+
+# @cmd Format source owned by this module
+# @flag --check Check formatting without writing
+# @arg paths~ File or directory filters
+format() {
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	if [[ "${argc_check:-0}" == 1 ]]; then
+		./node_modules/.bin/biome format "$@"
+	else
+		./node_modules/.bin/biome format --write --no-errors-on-unmatched "$@"
+	fi
+}
+
+# @cmd Lint source owned by this module
+# @option --max-diagnostics Maximum diagnostics to display
+# @arg paths~ File or directory filters
+lint() {
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	./node_modules/.bin/biome lint --max-diagnostics="${argc_max_diagnostics:-20}" "$@"
+}
+
+# @cmd Validate this module's dependency graph
+# @arg paths~ Optional source paths
+dc() {
+	if [[ "$#" == 0 ]]; then
+		set -- src main preload utility contract builder test *.config.ts
+		if [[ -d ../shared ]]; then set -- "$@" ../shared; fi
+	fi
+	./node_modules/.bin/depcruise --config .dependency-cruiser.cjs --output-type err-long "$@"
+}
 
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
 eval "$(argc --argc-eval "$game_dir/Argcfile.sh" "$@")"; exit "$?"

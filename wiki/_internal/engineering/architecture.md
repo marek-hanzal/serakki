@@ -6,7 +6,7 @@ Gameplay meaning belongs to [`GAME.MD`](../engine/game.md), portable authoring t
 
 ## Reading the architecture
 
-Serakki's runtime module graph is acyclic and checked by [Dependency Cruiser](../../../.dependency-cruiser.cjs). Authored type cycles are also rejected except TanStack Start's generated route-tree registration through `getRouter`; that native type bridge still permits no runtime cycle. Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
+[`argc dc`](../../../tools/.dependency-cruiser.cjs) enforces an acyclic runtime module graph. Authored type cycles are also rejected except TanStack Start's generated route-tree registration through `getRouter`; that native type bridge still permits no runtime cycle. Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
 
 Use exact edge language:
 
@@ -48,7 +48,7 @@ The stable graph-wide constraints are:
 - The package-independent C++ execution owner hosts one private World through Node-API in desktop Game, Studio, and CLI, or through WASM in the website. Installed/Playable Game consume the finite `game-worker` client; the common server receives the explicitly selected binding. Renderer code receives value projections.
 - Exact schemas stay upstream from operations inside a concrete module path even when the domain-level graph has a return edge.
 
-The executable details are in [`.dependency-cruiser.cjs`](../../../.dependency-cruiser.cjs). Product meaning belongs here, in the smallest local map, or in the owning semantic contract; it is not mirrored into consumer allowlists.
+Game, Web and Tools each own their import rules. The repository check invokes their local checks. Each checks its own source and follows its imports. Game declares its mobile breakpoint as a Web entrypoint for orphan detection. [Game rules](../../../game/.dependency-cruiser.cjs) · [Web rules](../../../web/.dependency-cruiser.cjs) · [Tools rules](../../../tools/.dependency-cruiser.cjs)
 
 ## Process and runtime roots
 

@@ -76,8 +76,9 @@ check() {
 		for project in "${argc_project[@]}"; do arguments+=(--project "$project"); done
 	fi
 	if ! tools dead-code; then echo 'Continuing without the dead code report.' >&2; fi
-	tools format --check
-	tools lint
+	module_source_command format --check
+	terraform fmt -check -recursive infra
+	module_source_command lint
 	typecheck
 	web build
 	game "${arguments[@]}"
@@ -86,13 +87,68 @@ check() {
 	if [[ "${argc_skip_tests:-0}" != 1 ]]; then test; fi
 }
 
-# @cmd Format the repository, optionally filtered by paths
-# @arg arguments~ Arguments passed to the formatter
-format() { tools format "$@"; }
+module_source_command() {
+	local command="$1" root="${engine_dir%/engine}" filter path
+	shift
+	if [[ -z "${argc_filters+x}" ]]; then
+		game "$command" "$@" . "$root/shared" && web "$command" "$@" && tools "$command" "$@"
+		return $?
+	fi
+	local -a game_paths=() web_paths=() tools_paths=()
+	for filter in "${argc_filters[@]}"; do
+		path=$(engine_input_path "$filter") || return $?
+		if [[ -e "$path" ]]; then path=$(realpath "$path") || return $?; fi
+		case "$path" in
+			"$root") game_paths+=(. "$root/shared"); web_paths+=(.); tools_paths+=(.) ;;
+			"$root/game" | "$root/game/"* | "$root/shared" | "$root/shared/"*) game_paths+=("$path") ;;
+			"$root/web" | "$root/web/"*) web_paths+=("$path") ;;
+			"$root/tools" | "$root/tools/"* | "$root/infra/"*.json) tools_paths+=("$path") ;;
+			"$root/infra" | "$root/infra/"*)
+				if [[ "$command" == format && ( -d "$path" || "$path" == *.tf || "$path" == *.tfvars || "$path" == *.tftest.hcl ) ]]; then
+					continue
+				fi
+				echo "Path is outside the $command checks: $filter" >&2
+				return 2
+				;;
+			*) echo "Path is outside the source checks: $filter" >&2; return 2 ;;
+		esac
+	done
+	if [[ -n "${game_paths[0]:-}" ]]; then game "$command" "$@" "${game_paths[@]}" || return $?; fi
+	if [[ -n "${web_paths[0]:-}" ]]; then web "$command" "$@" "${web_paths[@]}" || return $?; fi
+	if [[ -n "${tools_paths[0]:-}" ]]; then tools "$command" "$@" "${tools_paths[@]}" || return $?; fi
+}
 
-# @cmd Report custom Biome lint warnings, optionally filtered by paths
-# @arg arguments~ Arguments passed to the linter
-lint() { tools lint "$@"; }
+# @cmd Format module sources and Terraform, optionally filtered by paths
+# @flag --check Check formatting without writing
+# @arg filters~ File or directory filters
+format() {
+	local -a flags=() targets=()
+	local root="${engine_dir%/engine}" filter path
+	if [[ "${argc_check:-0}" == 1 ]]; then flags+=(--check); fi
+	module_source_command format "${flags[@]+"${flags[@]}"}" || return $?
+	if [[ -z "${argc_filters+x}" ]]; then targets=(infra); fi
+	for filter in "${argc_filters[@]+"${argc_filters[@]}"}"; do
+		path=$(engine_input_path "$filter") || return $?
+		if [[ -e "$path" ]]; then path=$(realpath "$path") || return $?; fi
+		case "$path" in
+			"$root") targets+=("$root/infra") ;;
+			"$root/infra" | "$root/infra/"*)
+				if [[ -d "$path" || "$path" == *.tf || "$path" == *.tfvars || "$path" == *.tftest.hcl ]]; then
+					targets+=("$path")
+				fi
+				;;
+		esac
+	done
+	for path in "${targets[@]+"${targets[@]}"}"; do
+		if [[ "${argc_check:-0}" == 1 ]]; then terraform fmt -check -recursive "$path" || return $?
+		else terraform fmt -recursive "$path" || return $?; fi
+	done
+}
+
+# @cmd Report module lint diagnostics, optionally filtered by paths
+# @option --max-diagnostics Maximum diagnostics per module
+# @arg filters~ File or directory filters
+lint() { module_source_command lint --max-diagnostics "${argc_max_diagnostics:-20}"; }
 
 # @cmd Generate the clangd compilation database for the prepared host toolchains
 compile-commands() (
@@ -134,7 +190,7 @@ JS
 )
 
 # @cmd Validate the complete active dependency graph
-dc() { tools dc; }
+dc() { game dc && web dc && tools dc; }
 
 _infra_write_secrets() (
 	local encrypted recipients

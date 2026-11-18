@@ -18,7 +18,9 @@ const startRouterExports = [
 
 // Start/Vite, Electron, their builders and the repository's independent commands.
 const repositoryEntrypoints = [
-	".dependency-cruiser.cjs",
+	"game/.dependency-cruiser.cjs",
+	"web/.dependency-cruiser.cjs",
+	"tools/.dependency-cruiser.cjs",
 	"game/vite.config.ts",
 	"game/electron.vite.config.ts",
 	"game/src/client.tsx",

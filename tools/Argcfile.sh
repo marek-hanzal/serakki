@@ -4,8 +4,14 @@ set -euo pipefail
 # @describe Serakki repository maintenance tools
 tools_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 repo_dir=$(dirname -- "$tools_dir")
-source "$repo_dir/engine/build-environment.sh"
 export PATH="$tools_dir/node_modules/.bin:$PATH"
+
+input_path() {
+	case "$1" in
+		/* | [A-Za-z]:[/\\]*) printf '%s\n' "$1" ;;
+		*) printf '%s/%s\n' "${ARGC_PWD:-$PWD}" "$1" ;;
+	esac
+}
 
 engine() { argc --argc-run "$repo_dir/engine/Argcfile.sh" "$@"; }
 napi() { argc --argc-run "$repo_dir/napi/Argcfile.sh" "$@"; }
@@ -60,7 +66,7 @@ engine-benchmark() (
 # @arg addon Path to a prebuilt native addon (default current C++ build)
 engine-profile-prepare() (
 	local addon="$repo_dir/.out/engine/native/serakki-engine.node"
-	if [[ -n "${argc_addon:-}" ]]; then addon=$(engine_input_path "$argc_addon") || return $?; fi
+	if [[ -n "${argc_addon:-}" ]]; then addon=$(input_path "$argc_addon") || return $?; fi
 	local manifest="$addon.debug.json"
 	engine debug-check "$manifest" || return $?
 	typecheck || return $?
@@ -74,7 +80,7 @@ engine-profile-prepare() (
 engine-profile() (
 	cd -- "$repo_dir"
 	local run_dir profile_mode="${argc_mode:-timing}" steps="${argc_steps:-100}"
-	run_dir=$(cd "$(engine_input_path "$argc_run")" && pwd) || return $?
+	run_dir=$(cd "$(input_path "$argc_run")" && pwd) || return $?
 	local addon="$run_dir/native/serakki-engine.node" scenario
 	local runner="$run_dir/build/benchmark-kernel.mjs" level=off observation=sampled
 	case "$profile_mode" in
@@ -168,70 +174,40 @@ dead-code() {
 # @arg arguments~ Arguments passed to the tool
 tool() {
 	local entrypoint
-	entrypoint=$(engine_input_path "$1") || return $?
+	entrypoint=$(input_path "$1") || return $?
 	shift
 	tsx --tsconfig "$tools_dir/tsconfig.json" "$entrypoint" "$@"
 }
 
-format_check() (
-	cd -- "$repo_dir" || return $?
-	biome format .
-	terraform fmt -check -recursive infra
-)
-
-lint_check() (
-	cd -- "$repo_dir" || return $?
-	biome lint . --max-diagnostics="${argc_max_diagnostics:-20}"
-)
-
-# @cmd Validate the complete active dependency graph
-dc() (
-	cd -- "$repo_dir" || return $?
-	depcruise \
-		game/src game/main game/preload game/utility game/contract game/builder game/test \
-		game/*.config.ts web/src web/test web/*.config.ts web/deploy.mjs \
-		tools/src tools/press tools/*.ts shared \
-		--output-type err-long
-)
-
-# @cmd Format the repository, optionally filtered by paths
-# @arg filters~ File or directory filters
+# @cmd Format source owned by this module
 # @flag --check Check formatting without writing
+# @arg paths~ File or directory filters
 format() {
-	if [[ "${argc_check:-0}" == 1 ]]; then format_check; return; fi
-	if [[ -n "${argc_filters+x}" ]]; then
-		cd -- "${ARGC_PWD:-$repo_dir}" || return $?
-		biome format --write --no-errors-on-unmatched "${argc_filters[@]}"
-		local filter
-		for filter in "${argc_filters[@]}"; do
-			if [[ -d "$filter" ]]; then
-				terraform fmt -recursive "$filter"
-			elif [[ "$filter" == *.tf || "$filter" == *.tfvars || "$filter" == *.tftest.hcl ]]; then
-				terraform fmt "$filter"
-			fi
-		done
-		return
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	if [[ "${argc_check:-0}" == 1 ]]; then
+		./node_modules/.bin/biome format "$@"
+	else
+		./node_modules/.bin/biome format --write --no-errors-on-unmatched "$@"
 	fi
-	cd -- "$repo_dir" || return $?
-	biome format --write .
-	terraform fmt -recursive infra
 }
 
-# @cmd Report custom Biome lint warnings, optionally filtered by paths
+# @cmd Lint source owned by this module
 # @option --max-diagnostics Maximum diagnostics to display
-# @arg filters~ File or directory filters
+# @arg paths~ File or directory filters
 lint() {
-	if [[ -n "${argc_filters+x}" ]]; then
-		cd -- "${ARGC_PWD:-$repo_dir}" || return $?
-		biome lint --max-diagnostics="${argc_max_diagnostics:-20}" "${argc_filters[@]}"
-		return
-	fi
-	lint_check
+	if [[ "$#" == 0 ]]; then set -- .; fi
+	./node_modules/.bin/biome lint --max-diagnostics="${argc_max_diagnostics:-20}" "$@"
+}
+
+# @cmd Validate this module's dependency graph
+# @arg paths~ Optional source paths
+dc() {
+	if [[ "$#" == 0 ]]; then set -- src press *.ts; fi
+	./node_modules/.bin/depcruise --config .dependency-cruiser.cjs --output-type err-long "$@"
 }
 
 # @cmd Check duplicate code across source, Electron and shared build contracts
 jscpd() {
-	cd -- "$repo_dir" || return $?
 	command jscpd --config jscpd.json
 }
 
