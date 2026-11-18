@@ -4,7 +4,6 @@ import rehypeMdxToc from "rehype-mdx-toc";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vitest/config";
-import { sourceAliases } from "../@game/vite.aliases.ts";
 
 // Vitest's Node loader may externalize dependencies relative to imported Game source.
 // Bind these shared modules to one installation, including mock and JSX entrypoints.
@@ -55,7 +54,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			...sharedPackages,
-			...sourceAliases,
+			"~": fileURLToPath(new URL("../@game/src", import.meta.url)),
 			"~web": fileURLToPath(new URL("./src", import.meta.url)),
 			"~test": fileURLToPath(new URL("./test", import.meta.url)),
 		},

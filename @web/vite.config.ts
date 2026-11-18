@@ -10,8 +10,6 @@ import rehypeMdxToc from "rehype-mdx-toc";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import { searchForWorkspaceRoot } from "vite";
-import { sourceAliases } from "../@game/vite.aliases.ts";
 import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 import site from "./site.json" with { type: "json" };
@@ -44,8 +42,6 @@ export default defineConfig(({ command }) => {
 	);
 	const clientOutput = `${output}/client`;
 	return {
-		// Other Vite entrypoints may run alongside Start without replacing its optimized dependencies.
-		appType: "mpa",
 		cacheDir: fileURLToPath(new URL("./.out/cache/vite", import.meta.url)),
 		base:
 			command === "serve"
@@ -57,42 +53,32 @@ export default defineConfig(({ command }) => {
 			strictPort: true,
 			fs: {
 				allow: [
-					searchForWorkspaceRoot(fileURLToPath(new URL("..", import.meta.url))),
+					fileURLToPath(new URL("..", import.meta.url)),
 				],
 			},
 			watch: {
 				ignored: [
 					"**/.out/**",
-					"**/.output/**",
 				],
 			},
 		},
 		worker: {
 			format: "es",
-			plugins: () => [],
 		},
 		define: {
 			__WEBSITE_PLAYGROUND__: JSON.stringify(playground),
 		},
 		resolve: {
 			alias: {
-				...sourceAliases,
+				"~": fileURLToPath(new URL("../@game/src", import.meta.url)),
 				"~web": fileURLToPath(new URL("./src", import.meta.url)),
 			},
 			dedupe: Object.keys(webPackage.dependencies),
 		},
 		build: {
-			outDir: clientOutput,
 			rolldownOptions: {
 				checks: {
 					moduleLevelDirective: false,
-				},
-			},
-		},
-		environments: {
-			client: {
-				build: {
-					outDir: clientOutput,
 				},
 			},
 		},
@@ -160,8 +146,6 @@ export default defineConfig(({ command }) => {
 			}),
 			nitro({
 				preset: "standard",
-				node: true,
-				minify: true,
 				publicAssets: [
 					...(command === "serve"
 						? [
@@ -181,18 +165,9 @@ export default defineConfig(({ command }) => {
 						baseURL: `/__packs/site/${packHash}`,
 					},
 				],
-				inlineDynamicImports: true,
-				noExternals: true,
-				serveStatic: false,
 				output: {
 					dir: output,
-					serverDir: `${output}/server`,
 					publicDir: clientOutput,
-				},
-				rollupConfig: {
-					output: {
-						entryFileNames: "index.mjs",
-					},
 				},
 			}),
 			tailwindcss(),

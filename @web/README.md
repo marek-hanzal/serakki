@@ -22,6 +22,12 @@ Imported Game source uses Game's own npm dependencies. Prepare them once with
 Biome/Grit, Dependency Cruiser and TypeScript configuration
 stay in this module.
 
+Vite and Vitest declare Web's source aliases directly: `~` imports Game production
+source, `~web` imports Web source, and Vitest's `~test` imports Web tests. They do
+not import Game's bundler configuration. TypeScript still admits Game's route and
+Electron contract types for reused Studio owners through its explicit paths and
+`src/router-register.d.ts`.
+
 Web uses unpatched TanStack packages. Prerendered timestamps may change between
 builds. The pinned upstream Router can leave rejected navigation promises pending;
 this known limitation is accepted for the browser Studio demo.
@@ -98,6 +104,8 @@ available as `typecheck`, `lint` and `deps`. From the repository root, use
 Generated public files live in `.out/site/public/`; metadata is injected by Vite
 without a generated JSON file. The compiled pack stays in `project/serakki-web/build/`. Production output lives in
 `.out/build/`, development output in `.out/dev/` and tool caches in `.out/cache/`.
+Nitro owns the output root and publishes the client under `client/`, using its
+native `server/` output and server bundling defaults for prerendering.
 Authored `robots.txt`, `sitemap.xml`, `llms.txt`, `llms-full.txt` and the agent SVG
 live in Vite's default `public/` directory. Maintain the two agent references
 manually when product facts or links change. Nitro mounts generated
