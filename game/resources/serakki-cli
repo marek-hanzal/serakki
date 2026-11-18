@@ -1,9 +1,0 @@
-#!/bin/sh
-set -eu
-
-resources_directory=$(cd "$(dirname "$0")" && pwd)
-executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$resources_directory/../Info.plist")
-export ELECTRON_RUN_AS_NODE=1
-exec "$resources_directory/../MacOS/$executable" \
-	"$resources_directory/app.asar/app/main/cli/serakki.js" \
-	"$@"
