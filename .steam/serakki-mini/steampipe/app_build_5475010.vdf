@@ -3,8 +3,8 @@
     "AppID" "5475010"
     "Desc" "Serakki Mini release"
     "SetLive" "test"
-    "ContentRoot" "../../../game/.out/steam/mini"
-    "BuildOutput" "../../../game/.out/steam/steampipe/mini"
+    "ContentRoot" "../../../@game/.out/steam/mini"
+    "BuildOutput" "../../../@game/.out/steam/steampipe/mini"
     "Depots"
     {
         "5475011"

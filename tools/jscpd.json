@@ -4,12 +4,12 @@
 	"minTokens": 80,
 	"mode": "mild",
 	"path": [
-		"../game/src",
-		"../game/main",
-		"../game/preload",
-		"../game/utility",
-		"../game/contract",
-		"../web/src"
+		"../@game/src",
+		"../@game/main",
+		"../@game/preload",
+		"../@game/utility",
+		"../@game/contract",
+		"../@web/src"
 	],
 	"ignore": [
 		"**/*.test.ts",

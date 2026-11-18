@@ -1,0 +1,277 @@
+import { copyFile, cp, lstat, mkdir, realpath, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { basename, dirname, resolve, join, sep } from "node:path";
+import { Clock, Effect, Result } from "effect";
+import { isMatching, P } from "ts-pattern";
+import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { writeWebsitePackFx } from "~web/site-build/fx/writeWebsitePackFx";
+import { WebsitePlaygroundSchema } from "~web/site-playground/schema/WebsitePlaygroundSchema";
+import { readWebsitePlaygroundFn } from "~web/site-playground/fn/readWebsitePlaygroundFn";
+import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlots";
+import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBindingIssueFn";
+import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
+import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
+import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
+import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
+import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
+import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
+
+/** Missing output folders inherit their nearest real parent; unresolved aliases stay rejected. */
+const readPhysicalOutputRootFx = Effect.fn("readPhysicalWebsiteOutputRootFx")(function* (
+	outputRoot: string,
+) {
+	let current = outputRoot;
+	const tail: string[] = [];
+	while (true) {
+		const physical = yield* Effect.tryPromise({
+			try: () => realpath(current),
+			catch: (cause) => cause,
+		}).pipe(Effect.result);
+		if (Result.isSuccess(physical)) {
+			if (tail.length === 0) {
+				const entry = yield* Effect.tryPromise({
+					try: () => lstat(current),
+					catch: (cause) => cause,
+				});
+				// Replacing a final alias would change the output's physical identity after rm.
+				if (entry.isSymbolicLink())
+					return yield* Effect.fail(
+						new Error("The generated website output must not be a symlink."),
+					);
+			}
+			return resolve(physical.success, ...tail);
+		}
+		if (
+			!isMatching(
+				{
+					code: "ENOENT",
+				},
+				physical.failure,
+			)
+		)
+			return yield* Effect.fail(physical.failure);
+		const entry = yield* Effect.tryPromise({
+			try: () => lstat(current),
+			catch: (cause) => cause,
+		}).pipe(Effect.result);
+		// A present entry whose realpath failed is a dangling alias or a changing filesystem.
+		if (Result.isSuccess(entry)) return yield* Effect.fail(physical.failure);
+		if (
+			!isMatching(
+				{
+					code: "ENOENT",
+				},
+				entry.failure,
+			)
+		)
+			return yield* Effect.fail(entry.failure);
+		const parent = dirname(current);
+		if (parent === current) return yield* Effect.fail(physical.failure);
+		tail.unshift(basename(current));
+		current = parent;
+	}
+});
+
+/** One admitted game directory supplies both SSR metadata and the public demo pack. */
+export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
+	project = fileURLToPath(new URL("../../../../project/serakki-web", import.meta.url)),
+}: {
+	readonly project?: string;
+} = {}) {
+	const started = yield* Clock.currentTimeMillis;
+	const projectRoot = resolve(project);
+	const outputRoot = fileURLToPath(
+		new URL("../../../.out/site", import.meta.url),
+	);
+	// Conservatively reject case aliases too: macOS may resolve them to the same source.
+	const projectBoundary = projectRoot.normalize("NFC").toLowerCase();
+	const outputBoundary = outputRoot.normalize("NFC").toLowerCase();
+	if (
+		projectBoundary === outputBoundary ||
+		projectBoundary.startsWith(`${outputBoundary}${sep}`) ||
+		outputBoundary.startsWith(join(projectBoundary, sep))
+	)
+		return yield* Effect.fail(
+			new Error("The selected project must not overlap the generated website output."),
+		);
+	const publicRoot = join(outputRoot, "public");
+	const packBaseUrl = new URL(
+		"/__packs",
+		process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
+	).href;
+	const physicalProjectBoundary = (yield* Effect.tryPromise({
+		try: () => realpath(projectRoot),
+		catch: (cause) => cause,
+	}))
+		.normalize("NFC")
+		.toLowerCase();
+	const physicalOutputBoundary = (yield* readPhysicalOutputRootFx(outputRoot))
+		.normalize("NFC")
+		.toLowerCase();
+	if (
+		physicalProjectBoundary === physicalOutputBoundary ||
+		physicalProjectBoundary.startsWith(`${physicalOutputBoundary}${sep}`) ||
+		physicalOutputBoundary.startsWith(join(physicalProjectBoundary, sep))
+	)
+		return yield* Effect.fail(
+			new Error("The selected project must not overlap the generated website output."),
+		);
+	const { build } = yield* buildGameDirectoryFx({
+		input: projectRoot,
+	});
+	const directory = yield* readGameDirectoryFx({
+		input: build,
+	});
+	const config = directory.config;
+	const compiled = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: validation ${compiled - started} ms.`);
+	// Join each accepted mutation before cancellation can release this output to another build.
+	yield* Effect.tryPromise({
+		try: () =>
+			rm(outputRoot, {
+				recursive: true,
+				force: true,
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise({
+		try: () =>
+			mkdir(outputRoot, {
+				recursive: true,
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise({
+		try: () =>
+			cp(fileURLToPath(new URL("../../../static", import.meta.url)), publicRoot, {
+				recursive: true,
+				filter: (source) => basename(source) !== ".DS_Store",
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.tryPromise(() =>
+		cp(
+			new URL("../../../../@game/resources/licenses", import.meta.url),
+			join(publicRoot, "licenses"),
+			{
+				recursive: true,
+			},
+		),
+	).pipe(Effect.uninterruptible);
+	const legalRoot = join(publicRoot, "legal");
+	yield* Effect.tryPromise({
+		try: () =>
+			mkdir(legalRoot, {
+				recursive: true,
+			}),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.forEach(
+		[
+			"EULA.md",
+			"PRIVACY.md",
+		],
+		(name) =>
+			Effect.tryPromise({
+				try: () =>
+					copyFile(
+						fileURLToPath(new URL(`../../../../${name}`, import.meta.url)),
+						join(legalRoot, name),
+					),
+				catch: (cause) => cause,
+			}).pipe(Effect.uninterruptible),
+		{
+			concurrency: "unbounded",
+			discard: true,
+		},
+	);
+	yield* writeThirdPartyNoticesFx(
+		publicRoot,
+		fileURLToPath(new URL("../../../", import.meta.url)),
+	);
+	yield* writeWebsiteAgentDocumentsFx(publicRoot);
+	yield* writeWikiPublicationFx(publicRoot);
+	const sourceResources = directory.resources.map((resource) => ({
+		...resource,
+		title: resource.metadata.title,
+	}));
+	const imageBindings: Record<string, number> = {};
+	for (const role of WebsiteImagesSchema.keyType.options) {
+		const matches = sourceResources.filter((resource) =>
+			isMatching(
+				{
+					type: P.union("artwork", "image"),
+					title: role,
+				},
+				resource,
+			),
+		);
+		if (matches.length !== 1)
+			return yield* Effect.fail(
+				new Error(
+					`Website visual role "${role}": expected exactly one Artwork or Image with this title in ${project}, found ${matches.length}.`,
+				),
+			);
+		imageBindings[role] = matches[0].uid;
+	}
+	const images = yield* Effect.try({
+		try: () => WebsiteImagesSchema.parse(imageBindings),
+		catch: (cause) => cause,
+	});
+	const mediaStarted = yield* Clock.currentTimeMillis;
+	const publication = yield* writeWebsitePackFx({
+		directory,
+		baseUrl: `${packBaseUrl}/site`,
+		outputDirectory: join(publicRoot, "__packs", "site"),
+	});
+	yield* writeWebsiteMediaFx({
+		config,
+		resources: sourceResources,
+		publicRoot,
+		images,
+	});
+	const mediaFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
+	const data = yield* Effect.try({
+		try: () =>
+			WebsitePlaygroundSchema.parse(
+				readWebsitePlaygroundFn({
+					pack: publication.pack,
+					images,
+					packUrl: publication.url,
+					packHash: publication.hash,
+				}),
+			),
+		catch: (cause) => cause,
+	});
+
+	for (const slot of websiteBoardSlots) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "board",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	const lineIssue = readWebsiteBindingIssueFn(data, {
+		kind: "lines",
+	});
+	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
+
+	for (const slot of websiteDiscoverySlots) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "discovery",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	yield* Effect.tryPromise({
+		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
+		catch: (cause) => cause,
+	}).pipe(Effect.uninterruptible);
+	yield* Effect.log(
+		`Website playground: ${publication.pack.resources.length} pack resources, ${publication.pack.resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
+	);
+	const finished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: total ${finished - started} ms.`);
+});

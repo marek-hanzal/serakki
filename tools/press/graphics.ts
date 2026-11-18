@@ -79,7 +79,7 @@ const assets = resolve(".steam/serakki-mini/assets");
 await mkdir(work, {
 	recursive: true,
 });
-const palette = await readFile("game/src/serakki-brand/style/palette.css", "utf8");
+const palette = await readFile("@game/src/serakki-brand/style/palette.css", "utf8");
 const plum = /--serakki-plum: (#[a-f0-9]{6});/.exec(palette)?.[1];
 if (plum === undefined) throw new Error("Missing shared plum brand colour.");
 const images = new Map<string, string>();

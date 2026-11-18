@@ -35,7 +35,7 @@ workflow must use the current brand master without silently rewriting a frozen
 video's source hashes or approval.
 
 The separate application-icon master remains
-[`assets/icon-original.png`](../../game/assets/icon-original.png). Portal icons,
+[`assets/icon-original.png`](../../@game/assets/icon-original.png). Portal icons,
 gameplay artwork, environment illustrations and screenshots retain their own
 owners; approving these wordmarks does not replace them.
 

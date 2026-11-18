@@ -24,8 +24,8 @@ configuration and are not inputs to the next upload.
 
 | Depot | Platform | Prepared content root | Steam executable | Arguments |
 | --- | --- | --- | --- | --- |
-| 5475011 | Windows x64 | `game/.out/steam/mini/windows/` | `Serakki Mini.exe` | `--steam` |
-| 5475012 | macOS Apple Silicon | `game/.out/steam/mini/macos/` | `Serakki Mini.app` | `--steam` |
+| 5475011 | Windows x64 | `@game/.out/steam/mini/windows/` | `Serakki Mini.exe` | `--steam` |
+| 5475012 | macOS Apple Silicon | `@game/.out/steam/mini/macos/` | `Serakki Mini.app` | `--steam` |
 
 Each depot contains the complete application for that platform. All languages
 remain selected so that a non-English Steam client can still download the
@@ -44,13 +44,13 @@ to that depot's installation root. Its paths are relative to this input file.
 It fixes **SetLive test**. `argc game release <version>` first
 runs it with SteamCMD's **-preview** flag, then uploads/activates the actual
 Mini build on **test**. The version and source SHA override its description.
-With `--live`, release derives an input under `game/.out/steam/steampipe/mini/` with
+With `--live`, release derives an input under `@game/.out/steam/steampipe/mini/` with
 SetLive empty and equivalent content/output paths, then uses that same input for
 Preview and upload. This leaves `test` unchanged. Publisher API subsequently
 activates the exact fresh BuildID on `public` (Steam `default`) and readback must
 confirm it. Missing publisher credentials fail live preflight; ordinary test
 delivery requires no API key. Generated logs/cache and sanitized activation
-receipts belong under `game/.out/steam/steampipe/mini/`.
+receipts belong under `@game/.out/steam/steampipe/mini/`.
 
 ## Release handoff
 

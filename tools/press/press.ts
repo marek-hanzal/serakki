@@ -171,7 +171,7 @@ const targetsFn = async () =>
 	);
 const projectRoot = projectDirectory;
 const appPath = resolve(
-	values.app ?? resolve(repository, "game/.out/preview/macos/game/mac-arm64/Serakki Preview.app"),
+	values.app ?? resolve(repository, "@game/.out/preview/macos/game/mac-arm64/Serakki Preview.app"),
 );
 const executable = appPath.endsWith(".app") ? join(appPath, "Contents/MacOS/Serakki") : appPath;
 await access(executable);

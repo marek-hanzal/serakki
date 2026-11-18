@@ -25,6 +25,7 @@ Serakki is an offline, data-driven economy game and Studio. Work as a senior eng
 
 ## Architecture defaults
 
+- Root directories prefixed with `@` are independently owned software modules. Each owns its build, dependencies, tests, tooling and lifecycle; cross-module dependencies remain explicit. Unprefixed root directories contain repository-level resources, authored content, documentation or supporting material.
 - One canonical runtime truth; React, Pixi, events, caches, and persistence never become mirrors.
 - Domain-first ownership; no generic junk drawers or speculative frameworks. Application version, diagnostic limits and incident layouts belong to their Game domains. Other modules import those exact owners.
 - Production modules default to `src/<domain>/<type>/<file>` inside the owning module, where `<type>` names the code grammar (`fn`, `fx`, `ui`, `schema`, `type`, `error`, `service`, `layer`, `atom`, `constant`). A deeper directory is a finer ownership boundary, not filing convenience: justify that independent policy, lifecycle, or capability in the owning contract. New ordinary kinds or deeper code ownership boundaries require a concrete human decision recorded in the owning contract; existing framework grammar, exact entrypoints and documented narrow exceptions remain valid. Repeated or deep nesting is evidence that the domain itself is too broad.

@@ -9,7 +9,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^[.][.]/game/src/renderer-bootstrap(?:/|$)",
+				path: "^[.][.]/@game/src/renderer-bootstrap(?:/|$)",
 			},
 		},
 		{
@@ -39,7 +39,7 @@ module.exports = {
 			to: {
 				circular: true,
 				viaOnly: {
-					pathNot: "^(?:(?:[.][.]/(?:game|web)/)?src)/router[.]tsx$",
+					pathNot: "^(?:(?:[.][.]/(?:@game|@web)/)?src)/router[.]tsx$",
 				},
 			},
 		},
@@ -94,7 +94,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "(?:^(?:[.][.]/(?:game|web)/)?test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
+				path: "(?:^(?:[.][.]/(?:@game|@web)/)?test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
 			},
 		},
 		{
@@ -105,7 +105,7 @@ module.exports = {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:game|web)/)?src)/_archive(?:/|$)",
+				path: "^(?:(?:[.][.]/(?:@game|@web)/)?src)/_archive(?:/|$)",
 			},
 		},
 		{
@@ -117,7 +117,7 @@ module.exports = {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:game|web)/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
+				path: "^(?:(?:[.][.]/(?:@game|@web)/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -138,7 +138,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:game|web)/)?src)/[^\\n]*/ui(?:/|$)",
+				path: "^(?:(?:[.][.]/(?:@game|@web)/)?src)/[^\\n]*/ui(?:/|$)",
 			},
 		},
 		{
@@ -153,7 +153,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:game|web)/)?src)/@routes(?:/|$)",
+				path: "^(?:(?:[.][.]/(?:@game|@web)/)?src)/@routes(?:/|$)",
 			},
 		},
 	],

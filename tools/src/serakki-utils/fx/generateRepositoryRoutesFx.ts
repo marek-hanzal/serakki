@@ -13,8 +13,8 @@ export const generateRepositoryRoutesFx = Effect.fn("generateRepositoryRoutesFx"
 		Effect.tryPromise({
 			try: async () => {
 				for (const name of [
-					"game",
-					"web",
+					"@game",
+					"@web",
 				]) {
 					const root = resolve(repository, name);
 					const config = getConfig(

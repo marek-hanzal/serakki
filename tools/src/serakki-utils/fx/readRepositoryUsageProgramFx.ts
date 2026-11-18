@@ -8,8 +8,8 @@ import { API, formatDiagnostics, type ModuleResolver } from "@typescript/native/
 
 // The Vite plugin binds this router entry to Start's virtual import on both client and server.
 const startRouterExports = [
-	"game/src/router.tsx",
-	"web/src/router.tsx",
+	"@game/src/router.tsx",
+	"@web/src/router.tsx",
 ].map((path) => ({
 	name: "getRouter",
 	path,
@@ -18,38 +18,38 @@ const startRouterExports = [
 
 // Start/Vite, Electron, their builders and the repository's independent commands.
 const repositoryEntrypoints = [
-	"game/.dependency-cruiser.cjs",
-	"web/.dependency-cruiser.cjs",
+	"@game/.dependency-cruiser.cjs",
+	"@web/.dependency-cruiser.cjs",
 	"tools/.dependency-cruiser.cjs",
-	"game/vite.config.ts",
-	"game/electron.vite.config.ts",
-	"game/src/client.tsx",
+	"@game/vite.config.ts",
+	"@game/electron.vite.config.ts",
+	"@game/src/client.tsx",
 	...startRouterExports.map(({ path }) => path),
-	"game/src/server.ts",
-	"game/src/start.ts",
-	"web/vite.config.ts",
-	"web/src/client.tsx",
+	"@game/src/server.ts",
+	"@game/src/start.ts",
+	"@web/vite.config.ts",
+	"@web/src/client.tsx",
 	"tools/benchmark-runner.ts",
 	"tools/benchmark-kernel.ts",
-	"game/main/index.ts",
-	"game/preload/index.ts",
-	"game/utility/game-engine.ts",
-	"game/builder/afterPack.mjs",
-	"game/builder/beforeBuild.mjs",
-	"game/builder/gameBundleReceipt.mjs",
-	"game/src/application-build/constant/SerakkiBuild.ts",
-	"cli/vite.config.ts",
-	"game/src/application-build/script/build.ts",
-	"game/src/application-build/script/gameDirectory.ts",
-	"game/src/application-build/script/prepareDesktopAssets.ts",
-	"cli/src/serakki.ts",
+	"@game/main/index.ts",
+	"@game/preload/index.ts",
+	"@game/utility/game-engine.ts",
+	"@game/builder/afterPack.mjs",
+	"@game/builder/beforeBuild.mjs",
+	"@game/builder/gameBundleReceipt.mjs",
+	"@game/src/application-build/constant/SerakkiBuild.ts",
+	"@cli/vite.config.ts",
+	"@game/src/application-build/script/build.ts",
+	"@game/src/application-build/script/gameDirectory.ts",
+	"@game/src/application-build/script/prepareDesktopAssets.ts",
+	"@cli/src/serakki.ts",
 	"tools/src/serakki-utils/serakki-utils.ts",
-	"web/src/application-build/script/build.ts",
-	"web/src/site-build/main.ts",
-	"web/src/web-deployment/script/build.ts",
+	"@web/src/application-build/script/build.ts",
+	"@web/src/site-build/main.ts",
+	"@web/src/web-deployment/script/build.ts",
 	"tools/press/graphics.ts",
 	"tools/press/press.ts",
-	"web/deploy.mjs",
+	"@web/deploy.mjs",
 ];
 
 const readElectronBuilderHookExportsFn = (config: string) => {
@@ -65,8 +65,8 @@ const readElectronBuilderHookExportsFn = (config: string) => {
 			: [
 					{
 						name,
-						path: `game/${path}`,
-						site: `game/electron-builder.yml:${index + 1}`,
+						path: `@game/${path}`,
+						site: `@game/electron-builder.yml:${index + 1}`,
 					},
 				];
 	});
@@ -82,17 +82,17 @@ const sourceExtensions = [
 	".cjs",
 ];
 const sourceDirectories = [
-	"cli/src",
-	"cli/test",
-	"game/src",
-	"game/main",
-	"game/preload",
-	"game/utility",
-	"game/contract",
-	"game/builder",
-	"game/test",
-	"web/src",
-	"web/test",
+	"@cli/src",
+	"@cli/test",
+	"@game/src",
+	"@game/main",
+	"@game/preload",
+	"@game/utility",
+	"@game/contract",
+	"@game/builder",
+	"@game/test",
+	"@web/src",
+	"@web/test",
 	"tools/src",
 	"infra",
 	"tools/press",
@@ -103,11 +103,11 @@ const sourceExclusions = [
 	"**/.out/**",
 	"**/.output/**",
 	"**/target/**",
-	"game/src/_archive/**",
+	"@game/src/_archive/**",
 ];
 
 const isTestPathFn = (path: string) =>
-	/^(?:cli|game|web)\/(?:test\/|vitest\.config\.ts$)/u.test(path) ||
+	/^(?:@cli|@game|@web)\/(?:test\/|vitest\.config\.ts$)/u.test(path) ||
 	/[.](?:test|spec)[.](?:[cm]?[jt]s|[jt]sx)$/u.test(path);
 
 const isImportMetaFn = (node: ts.Node): node is ts.MetaProperty =>
@@ -303,9 +303,9 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 				relative(repository, fileName).replaceAll("\\", "/");
 			const rootsOnDisk = [
 				...repositoryEntrypoints,
-				"cli/vitest.config.ts",
-				"game/vitest.config.ts",
-				"web/vitest.config.ts",
+				"@cli/vitest.config.ts",
+				"@game/vitest.config.ts",
+				"@web/vitest.config.ts",
 			]
 				.map((path) => resolve(repository, path))
 				.filter(existsSync);
@@ -328,7 +328,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 			for (const fileName of program.getSourceFileNames()) {
 				const path = relativePathFn(fileName);
 				if (
-					path.startsWith("game/src/_archive/") ||
+					path.startsWith("@game/src/_archive/") ||
 					path.startsWith("../") ||
 					/(?:^|\/)(?:node_modules|[.]out|[.]output|target)(?:\/|$)/u.test(path)
 				)
@@ -363,9 +363,9 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 			let electronBuilderConfig: string | undefined;
 			for (const path of [
 				...[
-					"cli",
-					"game",
-					"web",
+					"@cli",
+					"@game",
+					"@web",
 					"tools",
 				].flatMap((module) =>
 					[
@@ -374,7 +374,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 						"package-lock.json",
 					].map((name) => `${module}/${name}`),
 				),
-				"game/electron-builder.yml",
+				"@game/electron-builder.yml",
 			]) {
 				const fileName = resolve(repository, path);
 				const content = existsSync(fileName) ? readFileSync(fileName, "utf8") : undefined;
@@ -384,7 +384,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 						content ?? null,
 					]),
 				);
-				if (path === "game/electron-builder.yml") electronBuilderConfig = content;
+				if (path === "@game/electron-builder.yml") electronBuilderConfig = content;
 			}
 			for (const path of [
 				...files.keys(),

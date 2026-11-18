@@ -169,7 +169,7 @@ down three seconds and starts ordinary gameplay with directing. Completion or
 interruption pauses the owned session. Interruption cancels a held drag before
 releasing the native mouse button. Record the application externally.
 
-The default application is `game/.out/preview/macos/game/mac-arm64/Serakki Preview.app`;
+The default application is `@game/.out/preview/macos/game/mac-arm64/Serakki Preview.app`;
 `--app` accepts another prepared `.app` or native executable. `--port` selects the
 loopback Chromium control port (default 9222). An existing compatible application
 accepts repeat launches from its plain Studio Board or main menu; return from

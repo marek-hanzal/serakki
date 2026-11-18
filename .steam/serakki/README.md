@@ -21,7 +21,7 @@ Steam application name; the new wordmark does not itself change those fields.
   the existing application name Serakki; canonical title consistency is pending.
 
 Sources: [product scope](../../PRODUCT.md),
-[current public story](../../web/src/site-home/constant/homeProductFacts.ts),
+[current public story](../../@web/src/site-home/constant/homeProductFacts.ts),
 [authored game](../../project/serakki/project.json), and the owner's Choose the Path clarification.
 
 Studio is included. Future free packs, separately sold DLC and community work are
@@ -42,7 +42,7 @@ Current sources:
 - [Approved wordmark](../../.pr/brand/serakki-logo.png): 1550 × 1015, native transparency; read it directly for compositions. [Brand ownership](../../.pr/brand/README.md) distinguishes the master from derived exports.
 - [Portable Game Hero](../../project/serakki/image/t7gotajnzi1aokgvtn405yng.avif): derived game data with its existing Hero UID; not an editorial logo source.
 - [Local library-logo draft](assets/library-logo.png): 1280 × 720 transparent fit of the approved master, ready for composition review; not uploaded.
-- [Application icon master](../../game/assets/icon-original.png): separate icon artwork; [existing 512 px PNG](../../game/assets/icon-512.png) supplies the shortcut field.
+- [Application icon master](../../@game/assets/icon-original.png): separate icon artwork; [existing 512 px PNG](../../@game/assets/icon-512.png) supplies the shortcut field.
 
 Capture targets, in page order:
 

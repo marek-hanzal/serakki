@@ -9,7 +9,7 @@ variable "build_environment" {
 }
 
 locals {
-  build_script     = abspath("${path.module}/../../web/deploy.mjs")
+  build_script     = abspath("${path.module}/../../@web/deploy.mjs")
   source_directory = abspath("${path.module}/../..")
 }
 

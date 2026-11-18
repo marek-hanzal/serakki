@@ -15,28 +15,28 @@
 		"skipLibCheck": true,
 		"paths": {
 			"~cli/*": [
-				"../cli/src/*"
+				"../@cli/src/*"
 			],
 			"~/*": [
-				"../game/src/*"
+				"../@game/src/*"
 			],
 			"~electron/*": [
-				"../game/*"
+				"../@game/*"
 			],
 			"~test/*": [
-				"../game/test/*"
+				"../@game/test/*"
 			],
 			"~tools/*": [
 				"./src/*"
 			],
 			"~web/*": [
-				"../web/src/*"
+				"../@web/src/*"
 			],
 			"~game-route-tree": [
-				"../game/src/_route.ts"
+				"../@game/src/_route.ts"
 			],
 			"~web-route-tree": [
-				"../web/src/_route.ts"
+				"../@web/src/_route.ts"
 			]
 		},
 		"resolveJsonModule": true,
@@ -52,8 +52,8 @@
 		"press",
 		"src",
 		"../infra/**/*.mjs",
-		"../game/builder/*.mjs",
-		"../game/contract/SerakkiElectronApi.ts",
-		"../game/src/**/*.d.ts"
+		"../@game/builder/*.mjs",
+		"../@game/contract/SerakkiElectronApi.ts",
+		"../@game/src/**/*.d.ts"
 	]
 }

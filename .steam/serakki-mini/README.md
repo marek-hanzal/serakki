@@ -33,7 +33,7 @@ this change. Evidence: `.out/linux-retirement-20261026/`.
   2026-10-21; both fields match these files after reload (short description: 253 characters).
 
 Sources: [product scope](../../PRODUCT.md),
-[current public story](../../web/src/site-home/constant/homeProductFacts.ts),
+[current public story](../../@web/src/site-home/constant/homeProductFacts.ts),
 [authored Mini project](../../project/serakki-mini/project.json).
 
 ## Initial Steam delivery configuration — 2026-10-24

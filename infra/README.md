@@ -13,7 +13,7 @@ inbound support mail. Steam delivery and native application builds have separate
 - [`app/`](app/main.tf) owns one Bunny Storage and Pull Zone, its DNS/TLS records,
   static publication through S3 Sync and Resend inbound support mail. The site
   hosts its documents, Worker scripts and example packs on the same origin.
-- The Script provider runs [Web compiler](../web/deploy.mjs) during plan with only the
+- The Script provider runs [Web compiler](../@web/deploy.mjs) during plan with only the
   selected toolchain environment and public site origin. The compiler prepares
   the authored examples and admits exact generated files and hashes. S3 Sync
   publishes assets before HTML. Successful reconciliation triggers the Bunny
@@ -28,7 +28,7 @@ inbound support mail. Steam delivery and native application builds have separate
 Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 [`mise.toml`](../mise.toml) pins the toolchain.
 
-- `mise -C web run build` prepares the site locally. `mise -C web run preview` serves that
+- `mise -C @web run build` prepares the site locally. `mise -C @web run preview` serves that
   prepared static site without provider access.
 - `argc infra-init <workspace>` prepares credentials, the backend and the named
   workspace. `argc deploy <workspace>` additionally prepares the site DNS and

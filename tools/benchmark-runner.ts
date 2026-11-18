@@ -48,13 +48,13 @@ const fingerprintFn = async () => {
 			"--exclude-standard",
 			"-z",
 			"--",
-			"engine",
-			"napi",
+			"@engine",
+			"@napi",
 			"tools",
-			"game/src",
-			"game/package.json",
-			"game/package-lock.json",
-			"game/tsconfig.json",
+			"@game/src",
+			"@game/package.json",
+			"@game/package-lock.json",
+			"@game/tsconfig.json",
 			"mise.toml",
 			"benchmark/engine-template.json",
 		],
@@ -109,7 +109,7 @@ const nativeInputs = JSON.parse(
 assert.equal(nativeReceipt.artifact.sha256, before.inputs[nativeArtifact]);
 assert.equal(nativeReceipt.buildInputSha256, nativeInputs.sha256);
 const nativeSourceFn = (path: string) =>
-	/^(?:engine\/(?:src|test)|napi\/src)\/.*\.(?:cpp|hpp|json)$/.test(path);
+	/^(?:@engine\/(?:src|test)|@napi\/src)\/.*\.(?:cpp|hpp|json)$/.test(path);
 const nativeFiles: {
 	path: string;
 	sha256: string;
@@ -229,7 +229,7 @@ if (profile) {
 			"--",
 			"mise",
 			"-C",
-			resolve(root, "engine"),
+			resolve(root, "@engine"),
 			"run",
 			"debug-check",
 			`${source}.debug.json`,
@@ -249,7 +249,7 @@ if (profile) {
 			"--",
 			"mise",
 			"-C",
-			resolve(root, "engine"),
+			resolve(root, "@engine"),
 			"run",
 			"debug-check",
 			`${modulePath}.debug.json`,

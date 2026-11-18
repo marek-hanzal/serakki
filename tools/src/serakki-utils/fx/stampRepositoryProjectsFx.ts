@@ -29,10 +29,10 @@ export const stampRepositoryProjectsFx = Effect.fn("stampRepositoryProjectsFx")(
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const packageSource = yield* fileSystem.readFileString(
-		path.resolve(repository, "game/package.json"),
+		path.resolve(repository, "@game/package.json"),
 	);
 	const lockSource = yield* fileSystem.readFileString(
-		path.resolve(repository, "game/package-lock.json"),
+		path.resolve(repository, "@game/package-lock.json"),
 	);
 	const packageManifest = yield* Effect.try(() =>
 		PackageVersionSchema.parse(JSON.parse(packageSource)),

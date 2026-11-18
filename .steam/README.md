@@ -19,7 +19,7 @@ Public Serakki branding describes the ecosystem. The full game's Steam page
 describes **Serakki: Choose the Path**, including its choice of three civilizations.
 The public website's OG artwork is a separate surface and stays unchanged.
 Product inclusions follow [PRODUCT.md](../PRODUCT.md); gameplay and voice also
-draw on the current [public copy](../web/src/site-home/constant/homeProductFacts.ts).
+draw on the current [public copy](../@web/src/site-home/constant/homeProductFacts.ts).
 This directory owns Steam presentation, not product scope or a release schedule.
 
 Platform policy since **2026-10-26**: both editions ship native Windows x64 and
