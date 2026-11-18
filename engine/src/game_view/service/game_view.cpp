@@ -98,11 +98,10 @@ namespace serakki {
         // Match the ordinary primary-action read's condition/material ordering.
         const auto available = gate(read, owner, line.available, false);
         const auto run = gate(read, owner, line.run_while, false);
-        const auto inputs = materials_.inspect(read, owner, line);
+        const bool material_ready = materials_.ready(read, owner, line);
         const auto visible = gate(read, owner, line.visible, false);
         return visible.active && available.active && run.active && !read.hold(owner) &&
-               !read.item_job(owner) &&
-               std::ranges::all_of(inputs, &MaterialAllocator::Availability::ready);
+               !read.item_job(owner) && material_ready;
     }
 
     bool GameView::control_enabled(const WorldRead &read, ItemHandle owner, CatalogSlot recipe,

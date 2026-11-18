@@ -3,6 +3,7 @@
 
 #include "catalog/service/catalog.hpp"
 #include "game_error/error/failure.hpp"
+#include "production/service/material_allocator.hpp"
 
 #include <stdexcept>
 #include <string_view>
@@ -262,6 +263,14 @@ namespace {
         const auto first = world.read().first_item();
         const auto surviving = world.read().next_item(first);
         const auto last = world.read().next_item(surviving);
+        MaterialAllocator materials(catalog);
+        CatalogRecipe recipe;
+        recipe.materials.push_back({{second, Reach::self}, 1});
+        const bool ready = materials.ready(old, first, recipe);
+        materials.admit(recipe);
+        require(ready && !materials.resolve_admitted(old, first, recipe) &&
+                    materials.claims().size() == 1 && materials.claims().front().item == surviving,
+                "A provisional shared cell must expose the other payable Item at Self reach.");
         static_cast<void>(world.retire_item_tree(first));
         static_cast<void>(world.retire_item_tree(last));
         world.relocate_item(surviving, {home, 0, 0});

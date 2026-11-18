@@ -46,8 +46,9 @@ namespace serakki {
             return claims_;
         }
 
-        // The same disjoint matching exposes partial per-input readiness without
-        // paying claims, reserving Items or issuing identities.
+        [[nodiscard]] bool ready(const WorldRead &current, ItemHandle owner,
+                                 const CatalogRecipe &recipe);
+        // Detail and Studio also need per-input counts from the same disjoint allocation.
         [[nodiscard]] std::vector<Availability> inspect(const WorldRead &current, ItemHandle owner,
                                                         const CatalogRecipe &recipe);
 
@@ -69,7 +70,11 @@ namespace serakki {
             std::uint32_t through = 0, visited = 0;
         };
 
-        [[nodiscard]] bool selected(const Selector &selector, const Source &source) const;
+        [[nodiscard]] bool selected(const Selector &selector, CatalogSlot definition) const;
+        [[nodiscard]] std::uint64_t count_single(const WorldRead &current, ItemHandle owner,
+                                                 const CatalogMaterial &material) const;
+        [[nodiscard]] std::optional<std::size_t> match(const WorldRead &current, ItemHandle owner,
+                                                       const CatalogRecipe &recipe);
         [[nodiscard]] bool augment(std::size_t input);
         const Catalog &catalog_;
         std::vector<Source> stock_;

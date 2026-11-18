@@ -165,13 +165,15 @@ namespace {
             {{{"type", "materials"},
               {"query", {{"selector", {{"type", "item"}, {"itemUid", 2}}}, {"distance", "close"}}},
               {"quantity", 1}}});
-        config["spaces"][0]["board"].push_back({{"itemUid", 2}, {"x", 0}, {"y", 1}});
+        config["spaces"][0]["board"].push_back({{"itemUid", 2}, {"x", 1}, {"y", 1}});
         auto engine = create(config);
         require(!command(*engine, "game.start").at("failed"), "Production control fixture failed.");
         const auto owner = instance(snapshot(*engine), 1);
         select(*engine, owner);
         const auto baseline = publication(*engine);
         const auto &board = baseline.at("view").at("board");
+        require(board.at("actors").front().at("shortcutAvailable") == true,
+                "A Board owner with a payable neighboring material lost its Action shortcut.");
         static_cast<void>(control(*engine,
                                   "publication.consume",
                                   {{"throughSequence", baseline.at("readSequence")},
@@ -206,7 +208,8 @@ namespace {
         require(
             cancelled.at("detail").at("lines").front().at("work").at("status") == "idle" &&
                 cancelled.at("hints").back().at("event") == "job:aborted" &&
-                cancelled.at("board").at("actors").size() == board.at("actors").size() - 1,
+                cancelled.at("board").at("actors").size() == board.at("actors").size() - 1 &&
+                cancelled.at("board").at("actors").front().at("shortcutAvailable") == true,
             "Cancel must return to idle, report an abort and retain paid material consumption.");
 
         require(!command(*engine,
@@ -221,6 +224,12 @@ namespace {
                     !ui("ui.production.cancelJob", "jobId", job).at("failed") &&
                     snapshot(*engine).at("state").at("jobs") == paid,
                 "A stale Stop request cancelled the replacement Job.");
+        require(!command(*engine, "simulation.advance", {{"steps", 1}}).at("failed"),
+                "The second paid Job did not advance.");
+        const auto idle = publication(*engine).at("view");
+        require(idle.at("board").at("actors").front().at("shortcutAvailable") == false &&
+                    idle.at("detail").at("lines").front().at("work").at("status") == "idle",
+                "An idle Action still advertised a start after consuming both neighbors.");
     }
 
     void query_and_terminal_lifetimes() {

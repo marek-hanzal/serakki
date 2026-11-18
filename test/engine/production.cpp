@@ -1,6 +1,7 @@
 #include "production/service/production.hpp"
 #include "support/wire_fixture.hpp"
 
+#include <algorithm>
 #include <array>
 #include <stdexcept>
 #include <string_view>
@@ -231,6 +232,39 @@ namespace {
         }
         require(refused_quantity, message);
     }
+
+    void verify_material_reaches(const WorldRead &read, ItemHandle owner) {
+        MaterialAllocator materials(read.catalog());
+
+        struct StockInReach {
+            Reach reach;
+            std::uint64_t count;
+        };
+
+        constexpr std::array<StockInReach, 6> stock{{{Reach::board, 6},
+                                                     {Reach::self, 0},
+                                                     {Reach::adjacent, 1},
+                                                     {Reach::adjacent_or_two, 2},
+                                                     {Reach::two, 1},
+                                                     {Reach::away, 6}}};
+        for (const auto [reach, count] : stock) {
+            for (const std::uint64_t quantity : {1U, 7U}) {
+                CatalogRecipe recipe;
+                recipe.materials.push_back({{Selector{}, reach}, quantity});
+                const auto available = materials.inspect(read, owner, recipe).at(0);
+                const bool ready = materials.ready(read, owner, recipe);
+                materials.admit(recipe);
+                const auto shortage = materials.resolve_admitted(read, owner, recipe);
+                require(ready == !shortage && ready == (count >= quantity) &&
+                            available.ready == ready &&
+                            available.available == std::min(count, quantity) &&
+                            available.missing == quantity - available.available &&
+                            materials.claims().size() == (ready ? quantity : 0),
+                        "Board readiness and Detail quantities must agree with payable stock in "
+                        "the owner's exact reach, excluding the owner and held materials.");
+            }
+        }
+    }
 } // namespace
 
 void run_production_tests() {
@@ -255,7 +289,7 @@ void run_production_tests() {
             stock[index] = world.create_item(catalog.item_slot(index + 2), home, index + 1, 0);
             ids[index] = world.read().item_id(stock[index]);
         }
-        held = world.create_item(catalog.item_slot(2), home, 7, 0);
+        held = world.create_item(catalog.item_slot(2), home, 1, 1);
         static_cast<void>(world.acquire_hold(held));
         remote = world.create_item(catalog.item_slot(2), elsewhere, 0, 0);
         inventory = world.initialize_space(catalog.space_slot(101), ids[0]);
@@ -271,6 +305,7 @@ void run_production_tests() {
     const auto owner_id = world.read().item_id(owner);
     const auto owner_definition = catalog.item_slot(1);
     const auto initial_items = world.read().item_count();
+    verify_material_reaches(world.read(), owner);
     require(world.read().job_is_conditional(paused) && world.read().job(ready).remaining_ms == 0 &&
                 world.read().job(running).remaining_ms == 100,
             "Material proof must include paused, ready and running paid owners");
@@ -387,13 +422,21 @@ void run_production_tests() {
         const auto before = world.read(captured);
         const auto captured_facts = facts(before, owner);
         UndoScope attempt(world.memory());
+        const auto recipe = catalog.recipe_slot(owner_definition, 40);
+        MaterialAllocator materials(catalog);
+        const auto hold = world.acquire_hold(stock[1]);
+        const auto partial = materials.inspect(world.read(), owner, catalog.recipe_at(recipe));
+        require(!materials.ready(world.read(), owner, catalog.recipe_at(recipe)) &&
+                    partial.size() == 4 && partial[0].ready && partial[1].ready &&
+                    partial[2].ready && partial[3].available == 0 && partial[3].missing == 1 &&
+                    refused(production, world, receipts, owner, 40).input_index == 3,
+                "Overlapping inputs must not promise the same last material twice.");
+        require(world.release_hold(ids[1], hold) &&
+                    materials.ready(world.read(), owner, catalog.recipe_at(recipe)),
+                "Releasing the missing material must restore readiness for the same payment.");
         const auto cursor = issuer.cursor();
         const auto revision = world.read().revision(owner);
-        const auto started = production.start(world,
-                                              receipts,
-                                              owner,
-                                              catalog.recipe_slot(owner_definition, 40),
-                                              captured_facts);
+        const auto started = production.start(world, receipts, owner, recipe, captured_facts);
         require(
             started && issuer.cursor() == cursor + 1 && world.read().revision(owner) == revision &&
                 world.read().job_count() == 1 && world.read().item_count() == 3 &&
