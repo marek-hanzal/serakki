@@ -106,6 +106,21 @@ Při 50 hintech vyšla spotřeba materiálu na P50 2,173 → 1,918 ms a umístě
 
 Náhled se dvěma kandidáty měl v první sérii vyšší průměr i P95. Ve dvou dalších párech se stejnými binárkami (16 zahřívacích a 64 měřených publikací na operaci a proces) vyšel průměr 1,572 → 1,388 ms a medián procesních P95 2,743 → 2,556 ms. Při sloučení všech 640 vzorků na verzi z obou sérií byl průměr prakticky stejný (1,5811 → 1,5813 ms), P50 vyšel 1,554 → 1,578 ms a P95 2,445 → 2,656 ms. Ani v této velikosti žádný měřený vzorek nepřesáhl 10 ms. Dalších 512 měřených publikací prošlo stejnou kontrolou obsahu a ACK.
 
+## Rezervace indexu při obnově nativního Worldu
+
+Dne 18. 11. 2026 jsme na Apple M3 Max (macOS arm64, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) porovnali commit `46c9f7a70` s rezervací indexu při importu. Obě verze dostaly stejné bajty konstruktoru SKB2 pro checkpoint `gameplay-30` s 30 místnostmi, 2 583 Itemy a 30 Joby (SHA-256 vstupu `0af9ce267274fb48d4021d455e07201187a3c6f3b04cab60ad70bc9049328735`).
+
+Pořadí verzí se střídalo ve 24 párech samostatných procesů. Čas obnovy zahrnuje celé volání nativního konstruktoru včetně přijetí konfigurace a checkpointu. Diagnostiku stránek jsme četli po návratu. Každý proces obnovil stejný checkpoint 12× na zahřátí a 64× pro měření. Samostatný běh běžného příkazu `gameplay-30` použil 350 zahřívacích a 700 měřených ticků na proces. Časy v tabulce jsou v ms ze všech měřených vzorků.
+
+| Měření | Vzorky | Průměr | P50 | P95 | P99 | Maximum | Nad 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Obnova před | 1 536 | 2,5727 | 2,5503 | 2,7338 | 3,0293 | 3,3033 | 0 |
+| Obnova po | 1 536 | 2,4949 | 2,4807 | 2,6271 | 2,6996 | 2,8955 | 0 |
+| Tick před | 16 800 | 0,13532 | 0,10042 | 0,78050 | 0,95746 | 1,85479 | 0 |
+| Tick po | 16 800 | 0,13482 | 0,10021 | 0,78337 | 0,93392 | 1,73992 | 0 |
+
+Po každé obnově klesl počet stránek Worldu (`pages.current` i `pages.live`) z 1 503 na 1 439, tedy o 64 (4,26 %). Prázdný checkpoint držel v obou verzích jednu stránku. Průměrná obnova byla rychlejší ve všech 24 párech, celkově o 3,02 %. Průměr ticku se změnil o −0,5 µs a P95 o +2,9 µs. Obě verze obnovily přesný vstupní checkpoint, prošly inspektorem Worldu a po 1 050 krocích měly shodný výsledný hash i rozložení práce ve všech 14 měřených blocích.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

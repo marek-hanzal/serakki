@@ -55,6 +55,11 @@ namespace serakki {
             header.item_tail = header.item_slots - 1;
         }
         header_.write(0) = header;
+        // Each Space has an ID and an address, each Item and Job an ID. Population
+        // keys depend on room contents and grow through ordinary insertion.
+        if (header.rooms != 0) {
+            reserve_index(2 * header.rooms + header.items + image.jobs.size());
+        }
         for (PhysicalSlot slot = 0; slot < image.spaces.size(); ++slot) {
             const auto &space = image.spaces[slot];
             room_ids_.write(slot) = {space.id, space.owner, catalog_.space_slot(space.creating)};
