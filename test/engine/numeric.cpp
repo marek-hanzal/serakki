@@ -11,23 +11,26 @@
 #include <stdexcept>
 
 namespace {
-using namespace serakki;
-void require(bool value, const char *message) {
-    if (!value)
-        throw std::runtime_error(message);
-}
-CounterNumber counter(double value) {
-    const auto admitted = CounterNumber::admit(value);
-    if (!admitted)
-        throw std::runtime_error("Numeric Counter fixture is invalid");
-    return *admitted;
-}
-Clock clock(double value) {
-    const auto admitted = Clock::admit(value);
-    if (!admitted)
-        throw std::runtime_error("Numeric Clock fixture is invalid");
-    return *admitted;
-}
+    using namespace serakki;
+
+    void require(bool value, const char *message) {
+        if (!value)
+            throw std::runtime_error(message);
+    }
+
+    CounterNumber counter(double value) {
+        const auto admitted = CounterNumber::admit(value);
+        if (!admitted)
+            throw std::runtime_error("Numeric Counter fixture is invalid");
+        return *admitted;
+    }
+
+    Clock clock(double value) {
+        const auto admitted = Clock::admit(value);
+        if (!admitted)
+            throw std::runtime_error("Numeric Clock fixture is invalid");
+        return *admitted;
+    }
 } // namespace
 
 // These fixed boundary values protect saved numeric truth, the public random
@@ -58,9 +61,16 @@ void run_numeric_tests() {
     require(day == clock(720), "A full fixed-step day must not accumulate Clock drift");
 
     // Published xoshiro128** 1.1 stream for the seed [1,2,3,4].
-    constexpr std::array<std::uint32_t, 10> expected{11520,      0,          5927040,    70819200,
-                                                     2031721883, 1637235492, 1287239034, 3734860849,
-                                                     3729100597, 4258142804};
+    constexpr std::array<std::uint32_t, 10> expected{11520,
+                                                     0,
+                                                     5927040,
+                                                     70819200,
+                                                     2031721883,
+                                                     1637235492,
+                                                     1287239034,
+                                                     3734860849,
+                                                     3729100597,
+                                                     4258142804};
     Random stream({1, 2, 3, 4});
     const auto retained = stream;
     for (const auto word : expected)

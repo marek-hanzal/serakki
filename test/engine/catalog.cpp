@@ -6,81 +6,86 @@
 #include <stdexcept>
 
 namespace {
-using namespace serakki::test;
-using namespace serakki;
-void require(bool value, const char *message) {
-    if (!value)
-        throw std::runtime_error(message);
-}
-Fixture authored() {
-    return Fixture{
-        {"items",
-         {{"1",
-           {{"ui", "detail"},
-            {"trigger", "action"},
-            {"groups", Fixture::array({20})},
-            {"counters", Fixture::array({{{"uid", 10}, {"initial", 1}, {"min", 0}, {"max", 5}}})},
-            {"production",
-             {{"lines", Fixture::array({{{"uid", 40},
-                                         {"runtimeMs", 100},
-                                         {"available", 30},
-                                         {"input", Fixture::array()},
-                                         {"outcome",
-                                          {{"type", "sequence"},
-                                           {"outcome", Fixture::array({{{"type", "counter"},
-                                                                        {"counterUid", 10},
-                                                                        {"delta", 1}}})}}}}})}}},
-            {"interval",
+    using namespace serakki::test;
+    using namespace serakki;
+
+    void require(bool value, const char *message) {
+        if (!value)
+            throw std::runtime_error(message);
+    }
+
+    Fixture authored() {
+        return Fixture{
+            {"items",
+             {{"1",
+               {{"ui", "detail"},
+                {"trigger", "action"},
+                {"groups", Fixture::array({20})},
+                {"counters",
+                 Fixture::array({{{"uid", 10}, {"initial", 1}, {"min", 0}, {"max", 5}}})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 40},
+                         {"runtimeMs", 100},
+                         {"available", 30},
+                         {"input", Fixture::array()},
+                         {"outcome",
+                          {{"type", "sequence"},
+                           {"outcome",
+                            Fixture::array(
+                                {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}}}})}}},
+                {"interval",
+                 Fixture::array(
+                     {{{"uid", 52},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"available", 30},
+                       {"outcome",
+                        Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}},
+                      {{"uid", 51},
+                       {"intervalMs", 500},
+                       {"type", "roll"},
+                       {"roll", Fixture::array({{{"chance", 0}, {"outcome", nullptr}}})}}})},
+                {"interactions",
+                 Fixture::array(
+                     {{{"uid", 60},
+                       {"on", "apply"},
+                       {"selector", {{"type", "any"}}},
+                       {"dragged", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})},
+                {"conditions",
+                 Fixture::array(
+                     {{{"uid", 30},
+                       {"root",
+                        {{"type", "group"},
+                         {"uid", 31},
+                         {"operator", "and"},
+                         {"not", true},
+                         {"children",
+                          Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
+                                          {{"type", "range"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                             {"distance", "spaces"}}},
+                                           {"min", 1},
+                                           {"hasHint", true}}})}}}}})}}}}},
+            {"spaces",
+             Fixture::array({{{"uid", 2},
+                              {"width", 2},
+                              {"height", 2},
+                              {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                              {"board", Fixture::array({{{"x", 0}, {"y", 0}, {"itemUid", 1}}})},
+                              {"atmosphereUid", 70}}})},
+            {"atmospheres",
              Fixture::array(
-                 {{{"uid", 52},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"available", 30},
-                   {"outcome",
-                    Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}},
-                  {{"uid", 51},
-                   {"intervalMs", 500},
-                   {"type", "roll"},
-                   {"roll", Fixture::array({{{"chance", 0}, {"outcome", nullptr}}})}}})},
-            {"interactions",
-             Fixture::array(
-                 {{{"uid", 60},
-                   {"on", "apply"},
-                   {"selector", {{"type", "any"}}},
-                   {"dragged", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})},
-            {"conditions",
-             Fixture::array(
-                 {{{"uid", 30},
-                   {"root",
-                    {{"type", "group"},
-                     {"uid", 31},
-                     {"operator", "and"},
-                     {"not", true},
-                     {"children",
-                      Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"min", 1}},
-                                      {{"type", "range"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
-                                         {"distance", "spaces"}}},
-                                       {"min", 1},
-                                       {"hasHint", true}}})}}}}})}}}}},
-        {"spaces",
-         Fixture::array({{{"uid", 2},
-                          {"width", 2},
-                          {"height", 2},
-                          {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
-                          {"board", Fixture::array({{{"x", 0}, {"y", 0}, {"itemUid", 1}}})},
-                          {"atmosphereUid", 70}}})},
-        {"atmospheres",
-         Fixture::array(
-             {{{"uid", 70},
-               {"lighting", {{"phases", Fixture::array({{{"uid", 71}, {"time", 0}}})}}}}})},
-        {"counters", Fixture::array({{{"uid", 10}}})},
-        {"groups", Fixture::array({{{"uid", 20}}})},
-        {"music", {{"playlists", {{"80", Fixture::object()}}}, {"defaultPlaylistUid", 80}}},
-        {"start",
-         {{"currentSpaceUid", 2}, {"time", 0}, {"initialSpaceUids", Fixture::array({2})}}}};
-}
+                 {{{"uid", 70},
+                   {"lighting", {{"phases", Fixture::array({{{"uid", 71}, {"time", 0}}})}}}}})},
+            {"counters", Fixture::array({{{"uid", 10}}})},
+            {"groups", Fixture::array({{{"uid", 20}}})},
+            {"music", {{"playlists", {{"80", Fixture::object()}}}, {"defaultPlaylistUid", 80}}},
+            {"start",
+             {{"currentSpaceUid", 2}, {"time", 0}, {"initialSpaceUids", Fixture::array({2})}}}};
+    }
 } // namespace
 
 // This new core cannot reuse old-core compiler objects as proof: incorrect dense
@@ -178,11 +183,12 @@ void run_catalog_tests() {
             "Invalid weighted alternatives remain eager even inside a deferred interval owner");
 
     source = authored();
-    source["items"]["1"]["interval"][0] = Fixture{
-        {"uid", 52},
-        {"intervalMs", 1000},
-        {"type", "roll-set"},
-        {"sets", Fixture::array(
+    source["items"]["1"]["interval"][0] =
+        Fixture{{"uid", 52},
+                {"intervalMs", 1000},
+                {"type", "roll-set"},
+                {"sets",
+                 Fixture::array(
                      {{{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}},
                       {{"type", "sequence"}, {"weight", 1e308}, {"outcome", Fixture::array()}}})}};
     rejected = false;
@@ -201,8 +207,9 @@ void run_catalog_tests() {
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }
-    require(rejected, "An invalid authored UID in Production must escape operand lowering during "
-                      "Config admission");
+    require(rejected,
+            "An invalid authored UID in Production must escape operand lowering during "
+            "Config admission");
     source = authored();
     source["items"]["1"]["interval"][0]["outcome"][0]["counterUid"] = 0;
     Catalog invalid_interval{FixtureInput(source)};
@@ -221,6 +228,7 @@ void run_catalog_tests() {
     } catch (const CatalogAdmissionError &error) {
         rejected = !error.invalid_message;
     }
-    require(rejected, "An invalid earlier Counter row must fail before a later duplicate can "
-                      "replace its default value");
+    require(rejected,
+            "An invalid earlier Counter row must fail before a later duplicate can "
+            "replace its default value");
 }

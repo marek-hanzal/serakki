@@ -7,217 +7,230 @@
 #include <vector>
 
 namespace {
-using namespace serakki::test;
-using namespace serakki;
-void require(bool value, const char *message) {
-    if (!value)
-        throw std::runtime_error(message);
-}
-Fixture authored() {
-    return Fixture{
-        {"items",
-         {{"1",
-           {{"ui", "production"},
-            {"trigger", "open"},
-            {"counters", Fixture::array({{{"uid", 90}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
-            {"conditions",
-             Fixture::array(
-                 {{{"uid", 30}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}},
-                  {{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 999}}}},
-                  {{"uid", 32}, {"root", {{"type", "time"}, {"min", 0}, {"max", 1439}}}},
-                  {{"uid", 33}, {"root", {{"type", "counter"}, {"counterUid", 90}, {"max", 5}}}}})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 40},
-                     {"runtimeMs", 1000},
-                     {"input",
-                      Fixture::array({{{"type", "materials"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
-                                         {"distance", "any"}}},
-                                       {"quantity", 2}},
-                                      {{"type", "materials"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 21}}},
-                                         {"distance", "any"}}},
-                                       {"quantity", 2}},
-                                      {{"type", "materials"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 22}}},
-                                         {"distance", "any"}}},
-                                       {"quantity", 1}},
-                                      {{"type", "materials"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 22}}},
-                                         {"distance", "any"}}},
-                                       {"quantity", 1}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 41},
-                     {"runtimeMs", 100},
-                     {"available", 30},
-                     {"runWhile", 31},
-                     {"input",
-                      Fixture::array(
-                          {{{"type", "materials"},
-                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "any"}}},
-                            {"quantity", 0}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 42},
-                     {"runtimeMs", 100},
-                     {"available", 30},
-                     {"runWhile", 32},
-                     {"input",
-                      Fixture::array({{{"type", "materials"},
-                                       {"query",
-                                        {{"selector", {{"type", "group"}, {"groupUid", 20}}},
-                                         {"distance", "any"}}},
-                                       {"quantity", 1}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 43},
-                     {"runtimeMs", 100},
-                     {"available", 32},
-                     {"runWhile", 30},
-                     {"input", Fixture::array({{{"type", "materials"},
-                                                {"query",
-                                                 {{"selector", {{"type", "item"}, {"itemUid", 2}}},
-                                                  {"distance", "any"}}},
-                                                {"quantity", 1}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 44},
-                     {"runtimeMs", 100},
-                     {"input",
-                      Fixture::array(
-                          {{{"type", "materials"},
-                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "far"}}},
-                            {"quantity", 9007199254740991}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 45},
-                     {"runtimeMs", 100},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 46},
-                     {"runtimeMs", 100},
-                     {"available", 30},
-                     {"input",
-                      Fixture::array(
-                          {{{"type", "materials"},
-                            {"query", {{"selector", {{"type", "any"}}}, {"distance", "self"}}},
-                            {"quantity", 0}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
-                    {{"uid", 47},
-                     {"runtimeMs", 100},
-                     {"available", 33},
-                     {"input", Fixture::array({{{"type", "materials"},
-                                                {"query",
-                                                 {{"selector", {{"type", "item"}, {"itemUid", 2}}},
-                                                  {"distance", "near-close"}}},
-                                                {"quantity", 1}}})},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
-          {"2",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20, 21})},
-            {"conditions",
-             Fixture::array(
-                 {{{"uid", 50}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}}})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 60},
-                     {"runtimeMs", 500},
-                     {"runWhile", 50},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
-          {"3",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 61},
-                     {"runtimeMs", 0},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
-          {"4",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 62},
-                     {"runtimeMs", 100},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
-          {"5", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
-          {"6", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
-          {"7", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({22})}}},
-          {"8",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 63},
-                     {"runtimeMs", 500},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
-        {"spaces", Fixture::array({{{"uid", 100},
-                                    {"width", 16},
-                                    {"height", 4},
-                                    {"atmosphereUid", 200},
-                                    {"board", Fixture::array()}},
-                                   {{"uid", 101},
-                                    {"width", 4},
-                                    {"height", 4},
-                                    {"atmosphereUid", 200},
-                                    {"board", Fixture::array()}},
-                                   {{"uid", 102},
-                                    {"width", 4},
-                                    {"height", 4},
-                                    {"atmosphereUid", 200},
-                                    {"board", Fixture::array()}}})},
-        {"counters", Fixture::array({{{"uid", 90}}})},
-        {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}, {{"uid", 22}}})},
-        {"atmospheres",
-         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
-                         {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}}})},
-        {"start",
-         {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
-}
-FrameFacts facts(const WorldRead &read, ItemHandle owner) {
-    const auto definition = read.item_definition_slot(owner);
-    return {read,
-            SelfReceipt{read, owner},
-            read.item_id(owner),
-            read.location(owner),
-            read,
-            {read.item_definition(owner), definition}};
-}
-StartRefusal refused(Production &production, World &world, ReceiptArena &receipts, ItemHandle owner,
-                     DefinitionId recipe) {
-    const auto result = production.start(
-        world, receipts, owner,
-        world.catalog().recipe_slot(world.read().item_definition_slot(owner), recipe),
-        facts(world.read(), owner));
-    if (result)
-        throw std::runtime_error("Expected Production refusal unexpectedly created paid work");
-    return result.error();
-}
-void require_quantity_error(Production &production, World &world, ReceiptArena &receipts,
-                            ItemHandle owner, const char *message) {
-    bool refused_quantity = false;
-    try {
-        static_cast<void>(refused(production, world, receipts, owner, 46));
-    } catch (const Failure &failure) {
-        refused_quantity =
-            failure.code() == FailureCode::runtime &&
-            std::string_view(failure.what()) == "Material quantity must be positive.";
+    using namespace serakki::test;
+    using namespace serakki;
+
+    void require(bool value, const char *message) {
+        if (!value)
+            throw std::runtime_error(message);
     }
-    require(refused_quantity, message);
-}
+
+    Fixture authored() {
+        return Fixture{
+            {"items",
+             {{"1",
+               {{"ui", "production"},
+                {"trigger", "open"},
+                {"counters",
+                 Fixture::array({{{"uid", 90}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+                {"conditions",
+                 Fixture::array(
+                     {{{"uid", 30}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}},
+                      {{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 999}}}},
+                      {{"uid", 32}, {"root", {{"type", "time"}, {"min", 0}, {"max", 1439}}}},
+                      {{"uid", 33},
+                       {"root", {{"type", "counter"}, {"counterUid", 90}, {"max", 5}}}}})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 40},
+                         {"runtimeMs", 1000},
+                         {"input",
+                          Fixture::array({{{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 2}},
+                                          {{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 21}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 2}},
+                                          {{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 22}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 1}},
+                                          {{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 22}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 1}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 41},
+                         {"runtimeMs", 100},
+                         {"available", 30},
+                         {"runWhile", 31},
+                         {"input",
+                          Fixture::array(
+                              {{{"type", "materials"},
+                                {"query", {{"selector", {{"type", "any"}}}, {"distance", "any"}}},
+                                {"quantity", 0}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 42},
+                         {"runtimeMs", 100},
+                         {"available", 30},
+                         {"runWhile", 32},
+                         {"input",
+                          Fixture::array({{{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "group"}, {"groupUid", 20}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 1}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 43},
+                         {"runtimeMs", 100},
+                         {"available", 32},
+                         {"runWhile", 30},
+                         {"input",
+                          Fixture::array({{{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "item"}, {"itemUid", 2}}},
+                                             {"distance", "any"}}},
+                                           {"quantity", 1}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 44},
+                         {"runtimeMs", 100},
+                         {"input",
+                          Fixture::array(
+                              {{{"type", "materials"},
+                                {"query", {{"selector", {{"type", "any"}}}, {"distance", "far"}}},
+                                {"quantity", 9007199254740991}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 45},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 46},
+                         {"runtimeMs", 100},
+                         {"available", 30},
+                         {"input",
+                          Fixture::array(
+                              {{{"type", "materials"},
+                                {"query", {{"selector", {{"type", "any"}}}, {"distance", "self"}}},
+                                {"quantity", 0}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}},
+                        {{"uid", 47},
+                         {"runtimeMs", 100},
+                         {"available", 33},
+                         {"input",
+                          Fixture::array({{{"type", "materials"},
+                                           {"query",
+                                            {{"selector", {{"type", "item"}, {"itemUid", 2}}},
+                                             {"distance", "near-close"}}},
+                                           {"quantity", 1}}})},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+              {"2",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20, 21})},
+                {"conditions",
+                 Fixture::array(
+                     {{{"uid", 50}, {"root", {{"type", "time"}, {"min", 100}, {"max", 100}}}}})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 60},
+                         {"runtimeMs", 500},
+                         {"runWhile", 50},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+              {"3",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 61},
+                         {"runtimeMs", 0},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+              {"4",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 62},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}},
+              {"5", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
+              {"6", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({21, 22})}}},
+              {"7", {{"ui", "detail"}, {"trigger", "open"}, {"groups", Fixture::array({22})}}},
+              {"8",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 63},
+                         {"runtimeMs", 500},
+                         {"input", Fixture::array()},
+                         {"outcome",
+                          {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
+            {"spaces",
+             Fixture::array({{{"uid", 100},
+                              {"width", 16},
+                              {"height", 4},
+                              {"atmosphereUid", 200},
+                              {"board", Fixture::array()}},
+                             {{"uid", 101},
+                              {"width", 4},
+                              {"height", 4},
+                              {"atmosphereUid", 200},
+                              {"board", Fixture::array()}},
+                             {{"uid", 102},
+                              {"width", 4},
+                              {"height", 4},
+                              {"atmosphereUid", 200},
+                              {"board", Fixture::array()}}})},
+            {"counters", Fixture::array({{{"uid", 90}}})},
+            {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}, {{"uid", 22}}})},
+            {"atmospheres",
+             Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}},
+                             {{"uid", 201}, {"lighting", {{"phases", Fixture::array()}}}}})},
+            {"start",
+             {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
+    }
+
+    FrameFacts facts(const WorldRead &read, ItemHandle owner) {
+        const auto definition = read.item_definition_slot(owner);
+        return {read,
+                SelfReceipt{read, owner},
+                read.item_id(owner),
+                read.location(owner),
+                read,
+                {read.item_definition(owner), definition}};
+    }
+
+    StartRefusal refused(Production &production, World &world, ReceiptArena &receipts,
+                         ItemHandle owner, DefinitionId recipe) {
+        const auto result = production.start(
+            world,
+            receipts,
+            owner,
+            world.catalog().recipe_slot(world.read().item_definition_slot(owner), recipe),
+            facts(world.read(), owner));
+        if (result)
+            throw std::runtime_error("Expected Production refusal unexpectedly created paid work");
+        return result.error();
+    }
+
+    void require_quantity_error(Production &production, World &world, ReceiptArena &receipts,
+                                ItemHandle owner, const char *message) {
+        bool refused_quantity = false;
+        try {
+            static_cast<void>(refused(production, world, receipts, owner, 46));
+        } catch (const Failure &failure) {
+            refused_quantity =
+                failure.code() == FailureCode::runtime &&
+                std::string_view(failure.what()) == "Material quantity must be positive.";
+        }
+        require(refused_quantity, message);
+    }
 } // namespace
 
 void run_production_tests() {
@@ -276,19 +289,28 @@ void run_production_tests() {
         }
         require(gate_fault, "False Available hid RunWhile admission or yielded to held/busy state");
         require_quantity_error(
-            production, world, receipts, owner,
+            production,
+            world,
+            receipts,
+            owner,
             "Quantity admission yielded to a held/busy owner or false Available");
         require(refused(production, world, receipts, owner, 42).block == StartBlock::held,
                 "Held owner refusal must precede paid-work exclusion and false gates");
         require(world.release_hold(owner_id, hold), "Production proof lost its held owner");
-        require_quantity_error(production, world, receipts, owner,
+        require_quantity_error(production,
+                               world,
+                               receipts,
+                               owner,
                                "Quantity admission yielded to a busy owner after hold release");
         const auto busy_refusal = refused(production, world, receipts, owner, 42);
         require(busy_refusal.block == StartBlock::busy && busy_refusal.job == busy.id,
                 "Paid-work exclusion must precede an ordinary false gate");
         require(world.erase_job(busy),
                 "Production proof could not clear its provisional busy owner");
-        require_quantity_error(production, world, receipts, owner,
+        require_quantity_error(production,
+                               world,
+                               receipts,
+                               owner,
                                "Quantity admission yielded to an idle owner's false Available");
         require(refused(production, world, receipts, owner, 42).block == StartBlock::available &&
                     refused(production, world, receipts, owner, 43).block == StartBlock::run_while,
@@ -320,8 +342,11 @@ void run_production_tests() {
         const auto newborn_id = world.read().item_id(newborn);
         const auto cursor = issuer.cursor();
         const auto revision = world.read().revision(owner);
-        const auto started = production.start(
-            world, receipts, owner, catalog.recipe_slot(owner_definition, 47), captured_facts);
+        const auto started = production.start(world,
+                                              receipts,
+                                              owner,
+                                              catalog.recipe_slot(owner_definition, 47),
+                                              captured_facts);
         require(
             started && issuer.cursor() == cursor + 1 && world.read().revision(owner) == revision &&
                 !world.read().find_item(newborn_id) && world.read().find_item(ids[0]) == stock[0] &&
@@ -340,9 +365,11 @@ void run_production_tests() {
                 "Material-bearing refusals changed their owned gate outcomes");
         const auto cursor = issuer.cursor();
         const auto revision = world.read().revision(owner);
-        const auto started =
-            production.start(world, receipts, owner, catalog.recipe_slot(owner_definition, 45),
-                             facts(world.read(), owner));
+        const auto started = production.start(world,
+                                              receipts,
+                                              owner,
+                                              catalog.recipe_slot(owner_definition, 45),
+                                              facts(world.read(), owner));
         require(started && issuer.cursor() == cursor + 1 &&
                     world.read().revision(owner) == revision &&
                     world.read().item_count() == initial_items && world.read().job_count() == 5 &&
@@ -362,8 +389,11 @@ void run_production_tests() {
         UndoScope attempt(world.memory());
         const auto cursor = issuer.cursor();
         const auto revision = world.read().revision(owner);
-        const auto started = production.start(
-            world, receipts, owner, catalog.recipe_slot(owner_definition, 40), captured_facts);
+        const auto started = production.start(world,
+                                              receipts,
+                                              owner,
+                                              catalog.recipe_slot(owner_definition, 40),
+                                              captured_facts);
         require(
             started && issuer.cursor() == cursor + 1 && world.read().revision(owner) == revision &&
                 world.read().job_count() == 1 && world.read().item_count() == 3 &&
@@ -385,8 +415,8 @@ void run_production_tests() {
                     aborted.push_back(value->owner);
         }
         const std::vector<Identity> expected{ids[1], ids[2], ids[0], ids[4], ids[5], ids[3]};
-        const std::vector<Identity> expected_removed{ids[1], ids[2], ids[0], before.item_id(child),
-                                                     ids[4], ids[5], ids[3]};
+        const std::vector<Identity>
+            expected_removed{ids[1], ids[2], ids[0], before.item_id(child), ids[4], ids[5], ids[3]};
         const std::vector<Identity> expected_aborted{ids[1], ids[2], ids[0]};
         require(consumed == expected && removed == expected_removed &&
                     aborted == expected_aborted && receipts.size() == 18 &&

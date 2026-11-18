@@ -6,63 +6,71 @@
 #include <stdexcept>
 
 namespace {
-using namespace serakki::test;
-using namespace serakki;
-void require(bool condition, const char *message) {
-    if (!condition)
-        throw std::runtime_error(message);
-}
-CounterNumber number(double value) {
-    const auto admitted = CounterNumber::admit(value);
-    if (!admitted)
-        throw std::runtime_error("World proof received an invalid Counter number");
-    return *admitted;
-}
-CounterReceipt observed_counter(const WorldRead &read, ItemHandle item, CatalogSlot counter) {
-    const auto value = read.counter(item, counter);
-    if (!value)
-        throw std::runtime_error("World proof lost an expected Counter member");
-    return *value;
-}
-Fixture config() {
-    return Fixture{
-        {"items",
-         {{"1",
-           {{"uid", 1},
-            {"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20, 20, 21})},
-            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
-            {"conditions", Fixture::array()},
-            {"interval", Fixture::array()},
-            {"interactions", Fixture::array()}}},
-          {"2",
-           {{"uid", 2},
-            {"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20})},
-            {"conditions", Fixture::array()},
-            {"interval", Fixture::array()},
-            {"interactions", Fixture::array()}}}}},
-        {"spaces", Fixture::array({{{"uid", 100},
-                                    {"width", 64},
-                                    {"height", 64},
-                                    {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
-                                    {"atmosphereUid", 200},
-                                    {"board", Fixture::array()}},
-                                   {{"uid", 101},
-                                    {"width", 5},
-                                    {"height", 5},
-                                    {"mask", Fixture::array()},
-                                    {"atmosphereUid", 200},
-                                    {"board", Fixture::array()}}})},
-        {"counters", Fixture::array({{{"uid", 10}}})},
-        {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}})},
-        {"atmospheres",
-         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}}})},
-        {"start",
-         {{"time", 900}, {"currentSpaceUid", 100}, {"initialSpaceUids", Fixture::array({100})}}}};
-}
+    using namespace serakki::test;
+    using namespace serakki;
+
+    void require(bool condition, const char *message) {
+        if (!condition)
+            throw std::runtime_error(message);
+    }
+
+    CounterNumber number(double value) {
+        const auto admitted = CounterNumber::admit(value);
+        if (!admitted)
+            throw std::runtime_error("World proof received an invalid Counter number");
+        return *admitted;
+    }
+
+    CounterReceipt observed_counter(const WorldRead &read, ItemHandle item, CatalogSlot counter) {
+        const auto value = read.counter(item, counter);
+        if (!value)
+            throw std::runtime_error("World proof lost an expected Counter member");
+        return *value;
+    }
+
+    Fixture config() {
+        return Fixture{
+            {"items",
+             {{"1",
+               {{"uid", 1},
+                {"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20, 20, 21})},
+                {"counters",
+                 Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 10}}})},
+                {"conditions", Fixture::array()},
+                {"interval", Fixture::array()},
+                {"interactions", Fixture::array()}}},
+              {"2",
+               {{"uid", 2},
+                {"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20})},
+                {"conditions", Fixture::array()},
+                {"interval", Fixture::array()},
+                {"interactions", Fixture::array()}}}}},
+            {"spaces",
+             Fixture::array({{{"uid", 100},
+                              {"width", 64},
+                              {"height", 64},
+                              {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                              {"atmosphereUid", 200},
+                              {"board", Fixture::array()}},
+                             {{"uid", 101},
+                              {"width", 5},
+                              {"height", 5},
+                              {"mask", Fixture::array()},
+                              {"atmosphereUid", 200},
+                              {"board", Fixture::array()}}})},
+            {"counters", Fixture::array({{{"uid", 10}}})},
+            {"groups", Fixture::array({{{"uid", 20}}, {{"uid", 21}}})},
+            {"atmospheres",
+             Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}}})},
+            {"start",
+             {{"time", 900},
+              {"currentSpaceUid", 100},
+              {"initialSpaceUids", Fixture::array({100})}}}};
+    }
 } // namespace
 
 void run_world_tests() {
@@ -293,7 +301,8 @@ void run_world_tests() {
         std::vector<ItemHandle> created;
         created.reserve(200);
         for (std::uint16_t i = 0; i < 200; ++i)
-            created.push_back(world.create_item(catalog.item_slot(2), home,
+            created.push_back(world.create_item(catalog.item_slot(2),
+                                                home,
                                                 static_cast<std::uint8_t>(i % 64),
                                                 static_cast<std::uint8_t>(2 + i / 64)));
         for (std::size_t i = 0; i < created.size(); i += 2)

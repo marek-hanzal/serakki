@@ -6,198 +6,216 @@
 #include <string_view>
 
 namespace {
-using namespace serakki::test;
-using namespace serakki;
-void require(bool value, const char *message) {
-    if (!value)
-        throw std::runtime_error(message);
-}
-Fixture authored() {
-    return Fixture{
-        {"items",
-         {{"1",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"counters", Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 100}}})},
-            {"conditions",
-             Fixture::array(
-                 {{{"uid", 30}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 100}}}},
-                  {{"uid", 31}, {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 0}}}},
-                  {{"uid", 32}, {"root", {{"type", "time"}, {"min", 100}, {"max", 101}}}}})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 40},
-                     {"runtimeMs", 100},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
-            {"interval",
-             Fixture::array(
-                 {{{"uid", 500}, {"intervalMs", 1000}, {"available", 30}, {"type", "bad-form"}},
-                  {{"uid", 501},
-                   {"intervalMs", 1000},
-                   {"type", "roll-set"},
-                   {"sets", Fixture::array({{{"type", "sequence"},
-                                             {"weight", 1},
-                                             {"available", 30},
-                                             {"outcome", Fixture::array({{{"type", "bad-leaf"}}})}},
-                                            {{"type", "sequence"},
-                                             {"weight", 1},
-                                             {"available", 31},
-                                             {"outcome", Fixture::array({{{"type", "counter"},
-                                                                          {"counterUid", 10},
-                                                                          {"delta", 1}}})}}})}},
-                  {{"uid", 502},
-                   {"intervalMs", 1000},
-                   {"type", "roll"},
-                   {"roll",
-                    Fixture::array(
-                        {{{"chance", 0}, {"outcome", nullptr}},
-                         {{"chance", 1},
-                          {"outcome", Fixture::array({{{"type", "item"},
-                                                       {"subject", "item"},
-                                                       {"itemUid", 999},
-                                                       {"quantity", {{"min", 1}, {"max", 3}}},
-                                                       {"destination",
-                                                        {{"type", "inventory"},
-                                                         {"owner", "self"},
-                                                         {"spaceUid", 101}}}}})}},
-                         {{"chance", 0.5},
-                          {"outcome",
-                           Fixture::array(
-                               {{{"type", "counter"}, {"counterUid", 10}, {"delta", 2}}})}}})}},
-                  {{"uid", 503},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome",
-                    Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
-                                    {{"type", "counter"}, {"counterUid", 10}, {"delta", 2}}})}},
-                  {{"uid", 504},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome",
-                    Fixture::array(
-                        {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
-                         {{"type", "counter"}, {"counterUid", 999}, {"delta", "bad"}}})}},
-                  {{"uid", 505},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome",
-                    Fixture::array(
-                        {{{"type", "order"},
-                          {"productionUid", 41},
-                          {"target", {{"type", "query"}, {"itemUid", 2}, {"distance", "any"}}}}})}},
-                  {{"uid", 506},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome", Fixture::array({{{"type", "remove"}, {"available", 32}}})}},
-                  {{"uid", 507},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome", Fixture::array({{{"type", "counter"},
-                                                {"available", 32},
-                                                {"counterUid", 999},
-                                                {"delta", "bad"}}})}},
-                  {{"uid", 508},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome",
-                    Fixture::array({{{"type", "move"}, {"target", {{"type", "bad"}}}}})}},
-                  {{"uid", 509},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome", Fixture::array({{{"type", "item"},
-                                                {"subject", "bad"},
+    using namespace serakki::test;
+    using namespace serakki;
+
+    void require(bool value, const char *message) {
+        if (!value)
+            throw std::runtime_error(message);
+    }
+
+    Fixture authored() {
+        return Fixture{
+            {"items",
+             {{"1",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"counters",
+                 Fixture::array({{{"uid", 10}, {"initial", 5}, {"min", 0}, {"max", 100}}})},
+                {"conditions",
+                 Fixture::array(
+                     {{{"uid", 30},
+                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 100}}}},
+                      {{"uid", 31},
+                       {"root", {{"type", "counter"}, {"counterUid", 10}, {"min", 0}}}},
+                      {{"uid", 32}, {"root", {{"type", "time"}, {"min", 100}, {"max", 101}}}}})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 40},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
+                {"interval",
+                 Fixture::array(
+                     {{{"uid", 500}, {"intervalMs", 1000}, {"available", 30}, {"type", "bad-form"}},
+                      {{"uid", 501},
+                       {"intervalMs", 1000},
+                       {"type", "roll-set"},
+                       {"sets",
+                        Fixture::array(
+                            {{{"type", "sequence"},
+                              {"weight", 1},
+                              {"available", 30},
+                              {"outcome", Fixture::array({{{"type", "bad-leaf"}}})}},
+                             {{"type", "sequence"},
+                              {"weight", 1},
+                              {"available", 31},
+                              {"outcome",
+                               Fixture::array(
+                                   {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}}})}}})}},
+                      {{"uid", 502},
+                       {"intervalMs", 1000},
+                       {"type", "roll"},
+                       {"roll",
+                        Fixture::array(
+                            {{{"chance", 0}, {"outcome", nullptr}},
+                             {{"chance", 1},
+                              {"outcome",
+                               Fixture::array({{{"type", "item"},
+                                                {"subject", "item"},
+                                                {"itemUid", 999},
+                                                {"quantity", {{"min", 1}, {"max", 3}}},
                                                 {"destination",
                                                  {{"type", "inventory"},
-                                                  {"owner", "interaction-target"},
+                                                  {"owner", "self"},
                                                   {"spaceUid", 101}}}}})}},
-                  {{"uid", 510},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome",
-                    Fixture::array(
-                        {{{"type", "space"}, {"space", "previous"}},
-                         {{"type", "space-reset"}, {"spaceUid", 100}, {"targetSpaceUid", 101}}})}},
-                  {{"uid", 511},
-                   {"intervalMs", 1000},
-                   {"type", "roll-set"},
-                   {"sets",
-                    Fixture::array(
-                        {{{"type", "sequence"},
-                          {"weight", 1},
-                          {"available", 31},
-                          {"outcome", Fixture::array({{{"type", "time"}, {"time", 0}}})}},
-                         {{"type", "sequence"},
-                          {"weight", 1},
-                          {"available", 31},
-                          {"outcome", Fixture::array({{{"type", "time"}, {"time", 1}}})}}})}},
-                  {{"uid", 512},
-                   {"intervalMs", 1000},
-                   {"type", "sequence"},
-                   {"outcome", Fixture::array({{{"type", "order"},
-                                                {"productionUid", 999},
-                                                {"target", {{"type", "self"}}}}})}},
-                  {{"uid", 513},
-                   {"intervalMs", 1000},
-                   {"type", "roll-set"},
-                   {"sets",
-                    Fixture::array(
-                        {{{"type", "sequence"},
-                          {"weight", 1},
-                          {"outcome", Fixture::array({{{"type", "time"}, {"time", 1}}})}},
-                         {{"type", "sequence"},
-                          {"weight", 2},
-                          {"outcome", Fixture::array({{{"type", "time"}, {"time", 2}}})}},
-                         {{"type", "sequence"},
-                          {"weight", 1},
-                          {"outcome", Fixture::array({{{"type", "time"}, {"time", 3}}})}}})}},
-                  {{"uid", 514},
-                   {"intervalMs", 1000},
-                   {"type", "roll"},
-                   {"roll",
-                    Fixture::array(
-                        {{{"chance", 0.5},
-                          {"outcome",
-                           Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
-                                           {{"type", "counter"},
-                                            {"counterUid", 10},
-                                            {"delta", 2}}})}}})}}})}}},
-          {"2",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 41},
-                     {"runtimeMs", 100},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
-        {"spaces", Fixture::array(
-                       {{{"uid", 100}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
-                        {{"uid", 101}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}}})},
-        {"counters", Fixture::array({{{"uid", 10}}})},
-        {"start",
-         {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
-}
-CatalogSlot program(const Catalog &catalog, DefinitionId uid) {
-    const auto &intervals = catalog.item_at(catalog.item_slot(1)).intervals;
-    if (!intervals)
-        throw std::runtime_error("Outcome fixture lost its interval programs");
-    for (const auto &interval : *intervals)
-        if (interval.uid && *interval.uid == uid)
-            return interval.outcome;
-    throw std::runtime_error("Outcome fixture program is missing");
-}
-Failure rejection(OutcomePlanner &planner, CatalogSlot selected, const OutcomeFrame &frame,
-                  Random &random) {
-    try {
-        static_cast<void>(planner.prepare(selected, frame, random));
-    } catch (const Failure &failure) {
-        return failure;
+                             {{"chance", 0.5},
+                              {"outcome",
+                               Fixture::array(
+                                   {{{"type", "counter"}, {"counterUid", 10}, {"delta", 2}}})}}})}},
+                      {{"uid", 503},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                                        {{"type", "counter"}, {"counterUid", 10}, {"delta", 2}}})}},
+                      {{"uid", 504},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array(
+                            {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                             {{"type", "counter"}, {"counterUid", 999}, {"delta", "bad"}}})}},
+                      {{"uid", 505},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array(
+                            {{{"type", "order"},
+                              {"productionUid", 41},
+                              {"target",
+                               {{"type", "query"}, {"itemUid", 2}, {"distance", "any"}}}}})}},
+                      {{"uid", 506},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome", Fixture::array({{{"type", "remove"}, {"available", 32}}})}},
+                      {{"uid", 507},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "counter"},
+                                         {"available", 32},
+                                         {"counterUid", 999},
+                                         {"delta", "bad"}}})}},
+                      {{"uid", 508},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "move"}, {"target", {{"type", "bad"}}}}})}},
+                      {{"uid", 509},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "item"},
+                                         {"subject", "bad"},
+                                         {"destination",
+                                          {{"type", "inventory"},
+                                           {"owner", "interaction-target"},
+                                           {"spaceUid", 101}}}}})}},
+                      {{"uid", 510},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "space"}, {"space", "previous"}},
+                                        {{"type", "space-reset"},
+                                         {"spaceUid", 100},
+                                         {"targetSpaceUid", 101}}})}},
+                      {{"uid", 511},
+                       {"intervalMs", 1000},
+                       {"type", "roll-set"},
+                       {"sets",
+                        Fixture::array(
+                            {{{"type", "sequence"},
+                              {"weight", 1},
+                              {"available", 31},
+                              {"outcome", Fixture::array({{{"type", "time"}, {"time", 0}}})}},
+                             {{"type", "sequence"},
+                              {"weight", 1},
+                              {"available", 31},
+                              {"outcome", Fixture::array({{{"type", "time"}, {"time", 1}}})}}})}},
+                      {{"uid", 512},
+                       {"intervalMs", 1000},
+                       {"type", "sequence"},
+                       {"outcome",
+                        Fixture::array({{{"type", "order"},
+                                         {"productionUid", 999},
+                                         {"target", {{"type", "self"}}}}})}},
+                      {{"uid", 513},
+                       {"intervalMs", 1000},
+                       {"type", "roll-set"},
+                       {"sets",
+                        Fixture::array(
+                            {{{"type", "sequence"},
+                              {"weight", 1},
+                              {"outcome", Fixture::array({{{"type", "time"}, {"time", 1}}})}},
+                             {{"type", "sequence"},
+                              {"weight", 2},
+                              {"outcome", Fixture::array({{{"type", "time"}, {"time", 2}}})}},
+                             {{"type", "sequence"},
+                              {"weight", 1},
+                              {"outcome", Fixture::array({{{"type", "time"}, {"time", 3}}})}}})}},
+                      {{"uid", 514},
+                       {"intervalMs", 1000},
+                       {"type", "roll"},
+                       {"roll",
+                        Fixture::array(
+                            {{{"chance", 0.5},
+                              {"outcome",
+                               Fixture::array(
+                                   {{{"type", "counter"}, {"counterUid", 10}, {"delta", 1}},
+                                    {{"type", "counter"},
+                                     {"counterUid", 10},
+                                     {"delta", 2}}})}}})}}})}}},
+              {"2",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 41},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome",
+                          {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}}}}}},
+            {"spaces",
+             Fixture::array(
+                 {{{"uid", 100}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}},
+                  {{"uid", 101}, {"width", 5}, {"height", 5}, {"board", Fixture::array()}}})},
+            {"counters", Fixture::array({{{"uid", 10}}})},
+            {"start",
+             {{"currentSpaceUid", 100}, {"time", 0}, {"initialSpaceUids", Fixture::array({100})}}}};
     }
-    throw std::runtime_error("Invalid selected Outcome was prepared");
-}
+
+    CatalogSlot program(const Catalog &catalog, DefinitionId uid) {
+        const auto &intervals = catalog.item_at(catalog.item_slot(1)).intervals;
+        if (!intervals)
+            throw std::runtime_error("Outcome fixture lost its interval programs");
+        for (const auto &interval : *intervals)
+            if (interval.uid && *interval.uid == uid)
+                return interval.outcome;
+        throw std::runtime_error("Outcome fixture program is missing");
+    }
+
+    Failure rejection(OutcomePlanner &planner, CatalogSlot selected, const OutcomeFrame &frame,
+                      Random &random) {
+        try {
+            static_cast<void>(planner.prepare(selected, frame, random));
+        } catch (const Failure &failure) {
+            return failure;
+        }
+        throw std::runtime_error("Invalid selected Outcome was prepared");
+    }
 } // namespace
 
 // This new preparation owner has no inherited proof of selection entropy,
@@ -232,12 +250,17 @@ void run_outcome_tests() {
     world.settle_history(other);
     const CatalogReference author{1, catalog.item_slot(1)};
     const auto owner_id = population.item_id(owner);
-    const OutcomeFrame frame{{population, SelfReceipt{population, owner}, owner_id,
-                              BoardLocation{home, 2, 2}, world.read(), author},
+    const OutcomeFrame frame{{population,
+                              SelfReceipt{population, owner},
+                              owner_id,
+                              BoardLocation{home, 2, 2},
+                              world.read(),
+                              author},
                              {home, 0, 0},
                              0};
-    const OutcomeFrame absent{
-        {population, {}, 0, BoardLocation{home, 2, 2}, world.read(), author}, {home, 0, 0}, 0};
+    const OutcomeFrame absent{{population, {}, 0, BoardLocation{home, 2, 2}, world.read(), author},
+                              {home, 0, 0},
+                              0};
     const Random::Words seed{0x12345678U, 0x9abcdef0U, 0x13579bdfU, 0x2468ace1U};
     Random random(seed);
     {

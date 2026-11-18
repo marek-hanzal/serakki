@@ -2,17 +2,19 @@
 #include <stdexcept>
 
 namespace {
-using namespace serakki;
-void require(bool condition, const char *message) {
-    if (!condition)
-        throw std::runtime_error(message);
-}
-CounterNumber number(double value) {
-    const auto admitted = CounterNumber::admit(value);
-    if (!admitted)
-        throw std::runtime_error("Invalid Counter fixture value");
-    return *admitted;
-}
+    using namespace serakki;
+
+    void require(bool condition, const char *message) {
+        if (!condition)
+            throw std::runtime_error(message);
+    }
+
+    CounterNumber number(double value) {
+        const auto admitted = CounterNumber::admit(value);
+        if (!admitted)
+            throw std::runtime_error("Invalid Counter fixture value");
+        return *admitted;
+    }
 } // namespace
 
 void run_receipt_tests() {

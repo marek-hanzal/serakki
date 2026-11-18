@@ -15,77 +15,84 @@
 #include <string_view>
 
 namespace {
-using serakki::FailureWireCode;
-using serakki::WireInput;
+    using serakki::FailureWireCode;
+    using serakki::WireInput;
 
-// One WebAssembly.Instance owns one engine and its reusable byte capacity. No
-// exported pointer is an engine handle or an independently issued identity.
-struct WasmSession {
-    std::unique_ptr<serakki::Engine> engine;
-    std::unique_ptr<char[]> input;
-    std::uint32_t capacity = 0, length = 0;
-    serakki::WireBytes bytes;
-    serakki::BinaryReplyWriter writer{bytes};
-    std::array<char, 27> emergency{};
-    bool fallback = false, closed = false;
+    // One WebAssembly.Instance owns one engine and its reusable byte capacity. No
+    // exported pointer is an engine handle or an independently issued identity.
+    struct WasmSession {
+        std::unique_ptr<serakki::Engine> engine;
+        std::unique_ptr<char[]> input;
+        std::uint32_t capacity = 0, length = 0;
+        serakki::WireBytes bytes;
+        serakki::BinaryReplyWriter writer{bytes};
+        std::array<char, 27> emergency{};
+        bool fallback = false, closed = false;
 
-    void begin() noexcept {
-        fallback = false;
-        bytes.clear();
-    }
-    void error(FailureWireCode code) noexcept {
-        // SKB2 kind 0, {code: f64}. Allocation failure itself must be encodable
-        // without allocating or retaining a partially written normal response.
-        emergency = {'S', 'K', 'B', '2', 0, 6, 1, 0, 0, 0, 4, 0, 0, 0,
-                     'c', 'o', 'd', 'e', 3, 0, 0, 0, 0, 0, 0, 0, 0};
-        const auto bits = std::bit_cast<std::uint64_t>(static_cast<double>(code));
-        for (std::size_t i = 0; i < sizeof(bits); ++i)
-            emergency[19 + i] = static_cast<char>((bits >> (i * 8)) & 0xffU);
-        fallback = true;
-    }
-    [[nodiscard]] std::string_view output() const noexcept {
-        return fallback ? std::string_view(emergency.data(), emergency.size()) : bytes.view();
-    }
-    [[nodiscard]] std::string_view take(std::uint32_t size) {
-        if (!input || size != length)
-            throw serakki::Failure(serakki::FailureCode::message, "WASM input was not reserved.");
-        length = 0;
-        return {input.get(), size};
-    }
-};
-WasmSession session;
+        void begin() noexcept {
+            fallback = false;
+            bytes.clear();
+        }
 
-template <typename Operation> std::uint32_t protect(Operation operation) noexcept {
-    session.begin();
-    try {
-        operation();
-        if (!session.bytes.view().empty())
-            session.bytes.complete();
-        return 0;
-    } catch (const serakki::Failure &failure) {
+        void error(FailureWireCode code) noexcept {
+            // SKB2 kind 0, {code: f64}. Allocation failure itself must be encodable
+            // without allocating or retaining a partially written normal response.
+            emergency = {'S', 'K', 'B', '2', 0, 6, 1, 0, 0, 0, 4, 0, 0, 0,
+                         'c', 'o', 'd', 'e', 3, 0, 0, 0, 0, 0, 0, 0, 0};
+            const auto bits = std::bit_cast<std::uint64_t>(static_cast<double>(code));
+            for (std::size_t i = 0; i < sizeof(bits); ++i)
+                emergency[19 + i] = static_cast<char>((bits >> (i * 8)) & 0xffU);
+            fallback = true;
+        }
+
+        [[nodiscard]] std::string_view output() const noexcept {
+            return fallback ? std::string_view(emergency.data(), emergency.size()) : bytes.view();
+        }
+
+        [[nodiscard]] std::string_view take(std::uint32_t size) {
+            if (!input || size != length)
+                throw serakki::Failure(serakki::FailureCode::message,
+                                       "WASM input was not reserved.");
+            length = 0;
+            return {input.get(), size};
+        }
+    };
+
+    WasmSession session;
+
+    template <typename Operation> std::uint32_t protect(Operation operation) noexcept {
+        session.begin();
         try {
-            session.bytes.clear();
-            session.writer.begin_value();
-            session.writer.failure(failure);
-            session.bytes.complete();
+            operation();
+            if (!session.bytes.view().empty())
+                session.bytes.complete();
+            return 0;
+        } catch (const serakki::Failure &failure) {
+            try {
+                session.bytes.clear();
+                session.writer.begin_value();
+                session.writer.failure(failure);
+                session.bytes.complete();
+            } catch (const std::bad_alloc &) {
+                session.error(FailureWireCode::native_resource_failure);
+            } catch (...) {
+                session.error(FailureWireCode::native_engine_failure);
+            }
         } catch (const std::bad_alloc &) {
             session.error(FailureWireCode::native_resource_failure);
+        } catch (const std::exception &) {
+            session.error(FailureWireCode::native_engine_failure);
         } catch (...) {
             session.error(FailureWireCode::native_engine_failure);
         }
-    } catch (const std::bad_alloc &) {
-        session.error(FailureWireCode::native_resource_failure);
-    } catch (const std::exception &) {
-        session.error(FailureWireCode::native_engine_failure);
-    } catch (...) {
-        session.error(FailureWireCode::native_engine_failure);
+        return 1;
     }
-    return 1;
-}
 } // namespace
 
 extern "C" {
-std::uint32_t serakki_abi_version() noexcept { return 1; }
+std::uint32_t serakki_abi_version() noexcept {
+    return 1;
+}
 
 std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
     const auto status = protect([&] {
@@ -170,6 +177,7 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
 std::uint32_t serakki_output_pointer() noexcept {
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(session.output().data()));
 }
+
 std::uint32_t serakki_output_length() noexcept {
     return static_cast<std::uint32_t>(session.output().size());
 }

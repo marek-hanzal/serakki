@@ -10,19 +10,19 @@
 #include <vector>
 
 namespace serakki {
-// Cold owned ingress values. Import consumes this image; it is never retained
-// as a second mutable population beside canonical World columns.
-struct WorldImage {
-    Clock time;
-    bool entry_seen = false;
-    bool cheats_ever_enabled = false;
-    bool speed_up = false;
-    Identity current = 0;
-    Identity previous = 0;
-    DefinitionId playlist = 0;
-    std::vector<SpaceReceipt> spaces;
-    std::vector<CapturedItem> items;
-    std::vector<PaidJob> jobs;
-    std::optional<std::vector<AtmosphereReceipt>> atmospheres;
-};
+    // Cold owned ingress values. Import consumes this image; it is never retained
+    // as a second mutable population beside canonical World columns.
+    struct WorldImage {
+        Clock time;
+        bool entry_seen = false;
+        bool cheats_ever_enabled = false;
+        bool speed_up = false;
+        Identity current = 0;
+        Identity previous = 0;
+        DefinitionId playlist = 0;
+        std::vector<SpaceReceipt> spaces;
+        std::vector<CapturedItem> items;
+        std::vector<PaidJob> jobs;
+        std::optional<std::vector<AtmosphereReceipt>> atmospheres;
+    };
 } // namespace serakki

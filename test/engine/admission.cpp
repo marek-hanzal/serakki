@@ -8,90 +8,102 @@
 #include <string_view>
 
 namespace {
-using namespace serakki::test;
-using namespace serakki;
-void require(bool value, const char *message) {
-    if (!value)
-        throw std::runtime_error(message);
-}
-Fixture authored() {
-    return Fixture{
-        {"items",
-         {{"1",
-           {{"ui", "detail"},
-            {"trigger", "open"},
-            {"groups", Fixture::array({20, 20, 999})},
-            {"counters", Fixture::array({{{"uid", 10}, {"initial", 9}, {"min", 0}, {"max", 10}}})},
-            {"production",
-             {{"lines",
-               Fixture::array(
-                   {{{"uid", 40},
-                     {"runtimeMs", 100},
-                     {"input", Fixture::array()},
-                     {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
-            {"interval", Fixture::array({{{"uid", 30},
-                                          {"intervalMs", 1000},
-                                          {"type", "sequence"},
-                                          {"outcome", Fixture::array()}}})}}},
-          {"2", {{"ui", "detail"}, {"trigger", "open"}}}}},
-        {"spaces", Fixture::array(
-                       {{{"uid", 100},
-                         {"width", 4},
-                         {"height", 4},
-                         {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
-                         {"board", Fixture::array()}},
-                        {{"uid", 101}, {"width", 4}, {"height", 4}, {"board", Fixture::array()}}})},
-        {"counters", Fixture::array({{{"uid", 10}}})},
-        {"groups", Fixture::array({{{"uid", 20}}})},
-        {"atmospheres",
-         Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}}})},
-        {"music", {{"playlists", {{"300", Fixture::object()}}}, {"defaultPlaylistUid", 300}}},
-        {"start",
-         {{"currentSpaceUid", 100}, {"time", 1500}, {"initialSpaceUids", Fixture::array({100})}}}};
-}
-Fixture checkpoint() {
-    return Fixture{
-        {"sequence", 9},
-        {"identityCursor", 7},
-        {"random", Fixture::array({1, 2, 3, 4})},
-        {"state",
-         {{"time", 0},
-          {"entrySeen", true},
-          {"cheats", {{"everEnabled", true}, {"speedUpGameplay", false}}},
-          {"currentSpace", 1},
-          {"spaces",
-           Fixture::array({{{"id", 1}, {"ownerId", 0}, {"creatingDef", 100}, {"activeDef", 100}}})},
-          {"items",
-           Fixture::array({{{"id", 2},
-                            {"revision", 3},
-                            {"itemHoldId", 4},
-                            {"itemUid", 1},
-                            {"location", {{"space", 1}, {"position", {{"x", 0}, {"y", 0}}}}},
-                            {"counters", Fixture::object()},
-                            {"schedule", {{"30", {{"remainingMs", 333}}}}}},
-                           {{"id", 5},
-                            {"revision", 6},
-                            {"itemUid", 2},
-                            {"location", {{"space", 1}, {"position", {{"x", 1}, {"y", 0}}}}}}})},
-          {"jobs", Fixture::array({{{"id", 7},
-                                    {"ownerItemId", 2},
-                                    {"productionUid", 40},
-                                    {"durationMs", 777},
-                                    {"remainingMs", 0}}})},
-          {"atmosphereBySpace",
-           {{"1",
-             {{"atmosphereUid", 200},
-              {"transition",
-               {{"fromAtmosphereUid", 200}, {"duration", 1}, {"elapsed", 0.0000001}}}}}}}}}};
-}
-Failure rejection(const Fixture &source, const Catalog &catalog) {
-    try {
-        static_cast<void>(WorldAdmission::checkpoint(FixtureInput(source), catalog));
-    } catch (const Failure &failure) {
-        return failure;
+    using namespace serakki::test;
+    using namespace serakki;
+
+    void require(bool value, const char *message) {
+        if (!value)
+            throw std::runtime_error(message);
     }
-    throw std::runtime_error("Malformed admission fixture was accepted");
-}
+
+    Fixture authored() {
+        return Fixture{
+            {"items",
+             {{"1",
+               {{"ui", "detail"},
+                {"trigger", "open"},
+                {"groups", Fixture::array({20, 20, 999})},
+                {"counters",
+                 Fixture::array({{{"uid", 10}, {"initial", 9}, {"min", 0}, {"max", 10}}})},
+                {"production",
+                 {{"lines",
+                   Fixture::array(
+                       {{{"uid", 40},
+                         {"runtimeMs", 100},
+                         {"input", Fixture::array()},
+                         {"outcome", {{"type", "sequence"}, {"outcome", Fixture::array()}}}}})}}},
+                {"interval",
+                 Fixture::array({{{"uid", 30},
+                                  {"intervalMs", 1000},
+                                  {"type", "sequence"},
+                                  {"outcome", Fixture::array()}}})}}},
+              {"2", {{"ui", "detail"}, {"trigger", "open"}}}}},
+            {"spaces",
+             Fixture::array(
+                 {{{"uid", 100},
+                   {"width", 4},
+                   {"height", 4},
+                   {"mask", Fixture::array({{{"x", 1}, {"y", 1}}})},
+                   {"board", Fixture::array()}},
+                  {{"uid", 101}, {"width", 4}, {"height", 4}, {"board", Fixture::array()}}})},
+            {"counters", Fixture::array({{{"uid", 10}}})},
+            {"groups", Fixture::array({{{"uid", 20}}})},
+            {"atmospheres",
+             Fixture::array({{{"uid", 200}, {"lighting", {{"phases", Fixture::array()}}}}})},
+            {"music", {{"playlists", {{"300", Fixture::object()}}}, {"defaultPlaylistUid", 300}}},
+            {"start",
+             {{"currentSpaceUid", 100},
+              {"time", 1500},
+              {"initialSpaceUids", Fixture::array({100})}}}};
+    }
+
+    Fixture checkpoint() {
+        return Fixture{
+            {"sequence", 9},
+            {"identityCursor", 7},
+            {"random", Fixture::array({1, 2, 3, 4})},
+            {"state",
+             {{"time", 0},
+              {"entrySeen", true},
+              {"cheats", {{"everEnabled", true}, {"speedUpGameplay", false}}},
+              {"currentSpace", 1},
+              {"spaces",
+               Fixture::array(
+                   {{{"id", 1}, {"ownerId", 0}, {"creatingDef", 100}, {"activeDef", 100}}})},
+              {"items",
+               Fixture::array(
+                   {{{"id", 2},
+                     {"revision", 3},
+                     {"itemHoldId", 4},
+                     {"itemUid", 1},
+                     {"location", {{"space", 1}, {"position", {{"x", 0}, {"y", 0}}}}},
+                     {"counters", Fixture::object()},
+                     {"schedule", {{"30", {{"remainingMs", 333}}}}}},
+                    {{"id", 5},
+                     {"revision", 6},
+                     {"itemUid", 2},
+                     {"location", {{"space", 1}, {"position", {{"x", 1}, {"y", 0}}}}}}})},
+              {"jobs",
+               Fixture::array({{{"id", 7},
+                                {"ownerItemId", 2},
+                                {"productionUid", 40},
+                                {"durationMs", 777},
+                                {"remainingMs", 0}}})},
+              {"atmosphereBySpace",
+               {{"1",
+                 {{"atmosphereUid", 200},
+                  {"transition",
+                   {{"fromAtmosphereUid", 200}, {"duration", 1}, {"elapsed", 0.0000001}}}}}}}}}};
+    }
+
+    Failure rejection(const Fixture &source, const Catalog &catalog) {
+        try {
+            static_cast<void>(WorldAdmission::checkpoint(FixtureInput(source), catalog));
+        } catch (const Failure &failure) {
+            return failure;
+        }
+        throw std::runtime_error("Malformed admission fixture was accepted");
+    }
 } // namespace
 
 // The existing 22 shadow cases own the public intrinsic matrix. This scenario
