@@ -5,7 +5,7 @@ import { createWasmGameEngineFx } from "~web/engine-worker/fx/createWasmGameEngi
 export const loadWasmGameEngineFx = () =>
 	Effect.tryPromise(async (signal) => {
 		const response = await fetch(
-			new URL("../../../../.out/engine/wasm/serakki-engine.wasm", import.meta.url),
+			new URL("../../../../wasm/.out/release/wasm/wasm32/release/serakki-engine.wasm", import.meta.url),
 			{
 				signal,
 			},

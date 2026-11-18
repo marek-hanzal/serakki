@@ -28,7 +28,7 @@ inbound support mail. Steam delivery and native application builds have separate
 Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 [`mise.toml`](../mise.toml) pins the toolchain.
 
-- `argc web build` prepares the site locally. `argc web preview` serves that
+- `mise -C web run build` prepares the site locally. `mise -C web run preview` serves that
   prepared static site without provider access.
 - `argc infra-init <workspace>` prepares credentials, the backend and the named
   workspace. `argc deploy <workspace>` additionally prepares the site DNS and

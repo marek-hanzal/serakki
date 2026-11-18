@@ -1,4 +1,4 @@
-import { routeTree } from "~web-route-tree";
+import { routeTree } from "./routeTree.gen";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";

@@ -40,9 +40,6 @@
 			],
 			"~game-route-tree": [
 				"../game/src/_route.ts"
-			],
-			"~web-route-tree": [
-				"./src/_route.ts"
 			]
 		},
 		"resolveJsonModule": true,

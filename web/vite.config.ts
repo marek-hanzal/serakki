@@ -12,24 +12,25 @@ import { sourceAliases } from "../game/vite.aliases.ts";
 import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 
-const buildOutput = "../.out/web-build";
-const routeTree = fileURLToPath(new URL("./.out/web-route.ts", import.meta.url));
-const publicRoot = fileURLToPath(new URL("../.out/website-playground/public", import.meta.url));
+const buildOutput = "./.out/build";
+const publicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
 export default defineConfig(({ command }) => {
 	const output = fileURLToPath(
-		new URL(command === "serve" ? "../.out/web-dev" : buildOutput, import.meta.url),
+		new URL(command === "serve" ? "./.out/dev" : buildOutput, import.meta.url),
 	);
 	const clientOutput = `${output}/client`;
 	return {
 		// Other Vite entrypoints may run alongside Start without replacing its optimized dependencies.
 		appType: "mpa",
-		cacheDir: fileURLToPath(new URL("../.out/cache/vite-start", import.meta.url)),
+		cacheDir: fileURLToPath(new URL("./.out/cache/vite", import.meta.url)),
 		base:
 			command === "serve"
 				? "/"
 				: `${(process.env.SERAKKI_APP_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
 		server: {
 			host: "127.0.0.1",
+			port: 4173,
+			strictPort: true,
 			fs: {
 				allow: [
 					searchForWorkspaceRoot(fileURLToPath(new URL("..", import.meta.url))),
@@ -42,9 +43,6 @@ export default defineConfig(({ command }) => {
 				],
 			},
 		},
-		preview: {
-			host: "127.0.0.1",
-		},
 		publicDir: publicRoot,
 		worker: {
 			format: "es",
@@ -52,7 +50,7 @@ export default defineConfig(({ command }) => {
 		},
 		define: {
 			__WEBSITE_PLAYGROUND__: readFileSync(
-				new URL("../.out/website-playground/data.json", import.meta.url),
+				new URL("./.out/site/data.json", import.meta.url),
 				"utf8",
 			),
 		},
@@ -60,7 +58,6 @@ export default defineConfig(({ command }) => {
 			alias: {
 				...sourceAliases,
 				"~web": fileURLToPath(new URL("./src", import.meta.url)),
-				"~web-route-tree": routeTree,
 			},
 			dedupe: Object.keys(webPackage.dependencies),
 		},
@@ -89,7 +86,6 @@ export default defineConfig(({ command }) => {
 				router: {
 					basepath: "/",
 					routesDirectory: "./@routes",
-					generatedRouteTree: routeTree,
 					tmpDir: ".out/cache/tanstack-start",
 					quoteStyle: "double",
 				},

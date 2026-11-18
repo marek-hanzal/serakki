@@ -56,8 +56,9 @@ const compileFx = (command: string, arguments_: readonly string[], logFile: stri
 export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function* (
 	props: WebBuildInputSchema.Type,
 ) {
-	const applicationDirectory = resolve(".out/web-build");
-	const outputDirectory = resolve(`.out/web/${props.environment}`);
+	const root = fileURLToPath(new URL("../../../", import.meta.url));
+	const applicationDirectory = resolve(root, ".out/build");
+	const outputDirectory = resolve(root, ".out/deploy", props.environment);
 	const logFile = `${outputDirectory}/build.log`;
 	// Join each accepted native mutation; cancellation still gates the next one.
 	yield* Effect.tryPromise(() =>
@@ -87,15 +88,15 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 	yield* compileFx(
 		"node",
 		[
-			"--import",
-			"tsx",
-			"src/application-build/script/build.ts",
+			"node_modules/vite/bin/vite.js",
+			"build",
+			"--app",
 		],
 		logFile,
 	);
 	return yield* prepareWebDeploymentFx({
 		environment: props.environment,
-		sourceDirectory: resolve("."),
+		sourceDirectory: resolve(root, ".."),
 		applicationDirectory: `${applicationDirectory}/client`,
 	});
 });

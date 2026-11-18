@@ -22,11 +22,10 @@ module.exports = {
 				path: "^(?![.][.]/)",
 				orphan: true,
 				pathNot: [
-					"^src/(?:client|router|server|start|_route)[.]tsx?$",
+					"^src/(?:client|router|server|start)[.]tsx?$",
 					"^deploy[.]mjs$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
-					"^src/application-build/script/build[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
@@ -189,7 +188,8 @@ module.exports = {
 				pathNot: [
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
-					"^src/(?:client|router|server|start|_route)[.]tsx?$",
+					"^src/(?:client|router|server|start)[.]tsx?$",
+					"^src/routeTree[.]gen[.]ts$",
 					"^src/application-shell/(?:fx/createSerakkiRouterFx|route/createDocumentRootRouteFn)[.]tsx$",
 				],
 			},
@@ -205,7 +205,7 @@ module.exports = {
 			from: {
 				path: "^src(?:/|$)",
 				pathNot: [
-					"^src/(?:@routes(?:/|$)|_route[.]ts$)",
+					"^src/(?:@routes(?:/|$)|routeTree[.]gen[.]ts$)",
 				],
 			},
 			to: {

@@ -1,9 +1,8 @@
 # Serakki development
 
-The [root Argcfile](../../../Argcfile.sh) dispatches to the Game, Web, Tools,
-Engine, Node-API and WASM modules. Use `argc <module> <command>` from the repository
-root or `argc <command>` inside that module. Each Argcfile exposes its arguments
-through `--help`. [`mise.toml`](../../../mise.toml) pins the toolchain. Game, Web and
+Each module owns its commands and tools in `mise.toml`. Use
+`mise -C <module> run <task>` from the repository root or `mise run <task>` inside
+the module. The [Web setup](../../../web/README.md) owns its local workflow. Game, Web and
 Tools own their own npm manifests, lockfiles and TypeScript configurations. npm
 applies the pinned patches during installation. Web installs the same History and
 Router patches as Game. Game's package postinstall prepares Electron.
@@ -91,13 +90,11 @@ owns an independent World and exchanges SKB2 with the binding.
 
 Web is the sole consumer of the WASM engine. Its build validates the demo project
 with the reactor in Node. In a browser, each playable demo runs it in a dedicated
-Worker. Prepare the pinned WASI SDK and Boost closure with `argc wasm setup` on
-macOS arm64 or Linux x64. `argc web build` and `argc web test` admit the exact
-source-bound reactor. `argc web test` includes the standalone memory-growth check.
-On Windows x64 the Web commands verify the imported `.out/engine/wasm` image and
-its original receipt and input manifests. Copy all four files from a compiler host
-with the same source. Native desktop validation needs only the Node-API addon.
-Raw engine build and timing receipts stay under repository `.out/`.
+Worker. `mise -C wasm run build` compiles the reactor on macOS arm64 using the
+pinned WASI SDK. Web's `build` and `test` tasks build that dependency before use;
+the latter includes the standalone memory-growth check. Both Web readers consume
+the image from `wasm/.out/release/wasm/wasm32/release/serakki-engine.wasm`.
+Native desktop validation needs only the Node-API addon.
 
 `argc napi build` builds the current host addon. `argc game test-native` exercises
 explicit native byte admission, response ownership, and Worker save and close
@@ -144,15 +141,14 @@ of Web and the WASM engine. `wiki/` holds public and internal Markdown source. W
 compiles the public corpus and its search index. Desktop MCP embeds its internal
 Studio guides directly from the same source.
 
-`argc web build` prepares the authored examples and writes the static site to
-`.out/web-build/client/`. `argc web preview` serves it at http://127.0.0.1:4173.
-Use `argc web dev` there for HMR. `--project <path>` selects an alternate playground
-with the expected website media roles. After changing authored resources, rerun
-preparation. `argc tools routes` refreshes the generated TypeScript route trees
-when a route file changes.
+`mise -C web run build` prepares the authored examples and writes the static site
+to `web/.out/build/client/`. `mise -C web run preview` serves it at
+http://127.0.0.1:4173. Use `mise -C web run dev` for HMR. After changing authored
+resources, rerun preparation. TanStack Start generates its native
+`web/src/routeTree.gen.ts`; the Web router imports that file directly.
 
-Terraform and local site builds share disposable output under the repository
-`.out/`. Keep the planned bytes available through apply. Run `argc web build`
+Terraform and local site builds share disposable output under `web/.out/`.
+Keep the planned bytes available through apply. Run `mise -C web run build`
 again to regenerate local URLs after a Terraform build. Game writes its Start
 server and renderer to `game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `game/.out/`.
@@ -545,7 +541,7 @@ tracked report and joins the owned child process before returning.
 
 ### Local validation
 
-Run `argc game test <paths...>` or `argc web test <paths...>` for focused regression feedback, `argc typecheck`
+Run `argc game test <paths...>` or `mise -C web run test -- <paths...>` for focused regression feedback, `argc typecheck`
 for source, test, Electron and repository-entrypoint types, and
 `argc check --project project/serakki --project project/serakki-mini` for
 the complete repository gate. `check --skip-game --skip-tests` retains both public site
@@ -923,6 +919,6 @@ release packaging requires signing and notarization. Steam delivery uses the art
 
 ## Landing inputs and demos
 
-`project/serakki-web` is the website's portable authored project. Web builds validate and compile it and emit `.out/website-playground` metadata and prepared public inputs. `argc web build` invokes this preparation before building the site; `argc web preview` serves the prepared output without repeating any content preparation.
+`project/serakki-web` is the website's portable authored project. Web builds validate and compile it and emit `web/.out/site` metadata and prepared public inputs. `mise -C web run build` invokes this preparation before building the site; `mise -C web run preview` serves the prepared output without repeating any content preparation.
 
 The public build prerenders landing, legal, wiki and demo entry documents. The Electron build emits its own local SPA shell. Board, production and memory-router Studio frames are routes in the Web build with independent physical document lifetimes. `web/src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats ; it never changes authored sources or the game resource contract. `web/static/` holds static site inputs. Native preparation stages the canonical `.pr/brand/serakki-logo.png` and `.pr/brand/serakki-mini-logo.png` directly as `/hero.png` and `/mini-hero.png`, alongside `game/assets/icon-512.png` as `/icon-512.png`. The immutable application mode selects its launcher fallback; public site preparation never stages these native assets. [Brand artwork ownership](../../../.pr/brand/README.md) distinguishes editorial masters from required portable project bodies and channel exports.

@@ -82,7 +82,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve(project);
 	const outputRoot = fileURLToPath(
-		new URL("../../../../.out/website-playground", import.meta.url),
+		new URL("../../../.out/site", import.meta.url),
 	);
 	// Conservatively reject case aliases too: macOS may resolve them to the same source.
 	const projectBoundary = projectRoot.normalize("NFC").toLowerCase();

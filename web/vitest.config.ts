@@ -41,7 +41,6 @@ export default defineConfig({
 			...sharedPackages,
 			...sourceAliases,
 			"~web": fileURLToPath(new URL("./src", import.meta.url)),
-			"~web-route-tree": fileURLToPath(new URL("./src/_route.ts", import.meta.url)),
 		},
 		dedupe: [
 			"react",

@@ -1,6 +1,6 @@
 import type { Router } from "@tanstack/react-router";
 import type { routeTree as gameTree, FileRouteTypes as GameRoutes } from "../../game/src/_route";
-import type { routeTree as webTree, FileRouteTypes as WebRoutes } from "./_route";
+import type { routeTree as webTree, FileRouteTypes as WebRoutes } from "./routeTree.gen";
 
 // Reused Studio owners can link to either registered route family in the web TypeScript program.
 type SharedRoutes = {

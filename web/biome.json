@@ -19,7 +19,7 @@
 			"!**/coverage",
 			"!**/results",
 			"!**/node_modules",
-			"!**/_route.ts"
+			"!**/*.gen.ts"
 		]
 	},
 	"formatter": {
