@@ -462,17 +462,22 @@ namespace {
             "Missing numeric explanation must select the first hinted prerequisite after a "
             "silent one"
         );
-        const auto rejects =
-            [&](DefinitionId uid, FrameFacts candidate, FailureTag tag, const Fixture &expected) {
-                try {
-                    static_cast<void>(conditions.evaluate(uid, candidate));
-                } catch (const Failure &failure) {
-                    auto fields = wire_failure(failure);
-                    fields.erase("code");
-                    return failure.tag() == tag && fields == expected;
-                }
-                return false;
-            };
+        const auto rejects = [&](
+                                 DefinitionId uid,
+                                 FrameFacts candidate,
+                                 FailureTag tag,
+                                 std::initializer_list<std::pair<FailureField, Fixture>> expected
+                             ) {
+            try {
+                static_cast<void>(conditions.evaluate(uid, candidate));
+            } catch (const Failure &failure) {
+                auto fields = Fixture::array({failure.wire_code()});
+                for (const auto &[field, value] : expected)
+                    fields.push_back(Fixture::array({std::to_underlying(field), value}));
+                return failure.tag() == tag && wire_failure(failure) == fields;
+            }
+            return false;
+        };
         auto candidate = facts;
         candidate.origin.reset();
         require(
@@ -480,18 +485,18 @@ namespace {
                 321,
                 candidate,
                 FailureTag::condition,
-                {{"definitionsUid", 1},
-                 {"conditionUid", 321},
-                 {"ruleSetUid", 322},
-                 {"ruleIndex", 1},
-                 {"reason", "missing-origin"}}
+                {{FailureField::definitions_uid, 1},
+                 {FailureField::condition_uid, 321},
+                 {FailureField::ruleset_uid, 322},
+                 {FailureField::rule_index, 1},
+                 {FailureField::reason, "missing-origin"}}
             ),
             "Later spatial prerequisites must admit origin before a passing OR alternative"
         );
         auto absent_room = facts;
         absent_room.origin = BoardLocation{999, 0, 0};
         require(
-            rejects(321, absent_room, FailureTag::space, {{"space", 999}}),
+            rejects(321, absent_room, FailureTag::space, {{FailureField::space, 999}}),
             "An uninitialized origin must preserve its exact missing instance failure"
         );
         auto invalid_origin = facts;
@@ -501,29 +506,31 @@ namespace {
                 321,
                 invalid_origin,
                 FailureTag::condition,
-                {{"definitionsUid", 1},
-                 {"conditionUid", 321},
-                 {"ruleSetUid", 322},
-                 {"ruleIndex", 1},
-                 {"reason", "invalid-origin"}}
+                {{FailureField::definitions_uid, 1},
+                 {FailureField::condition_uid, 321},
+                 {FailureField::ruleset_uid, 322},
+                 {FailureField::rule_index, 1},
+                 {FailureField::reason, "invalid-origin"}}
             ) &&
                 rejects(
                     323,
                     facts,
                     FailureTag::condition,
-                    {{"definitionsUid", 1},
-                     {"conditionUid", 323},
-                     {"ruleSetUid", 324},
-                     {"ruleIndex", 1},
-                     {"reason", "missing-space"},
-                     {"spaceUid", 999}}
+                    {{FailureField::definitions_uid, 1},
+                     {FailureField::condition_uid, 323},
+                     {FailureField::ruleset_uid, 324},
+                     {FailureField::rule_index, 1},
+                     {FailureField::reason, "missing-space"},
+                     {FailureField::space_uid, 999}}
                 ) &&
-                rejects(325, facts, FailureTag::item, {{"itemUid", 999}}) &&
+                rejects(325, facts, FailureTag::item, {{FailureField::item_uid, 999}}) &&
                 rejects(
                     999,
                     facts,
                     FailureTag::condition,
-                    {{"definitionsUid", 1}, {"conditionUid", 999}, {"reason", "missing-condition"}}
+                    {{FailureField::definitions_uid, 1},
+                     {FailureField::condition_uid, 999},
+                     {FailureField::reason, "missing-condition"}}
                 ),
             "Condition preflight must preserve exact invalid origin and missing static references"
         );
@@ -534,7 +541,9 @@ namespace {
                 300,
                 invalid_self,
                 FailureTag::condition,
-                {{"definitionsUid", 1}, {"conditionUid", 300}, {"reason", "invalid-subject"}}
+                {{FailureField::definitions_uid, 1},
+                 {FailureField::condition_uid, 300},
+                 {FailureField::reason, "invalid-subject"}}
             ),
             "An explicit Self receipt must match the supplied subject identity even for a "
             "time-only gate"
@@ -912,22 +921,23 @@ namespace {
             "environment"
         );
         for (const auto &[uid, reason, field, value] :
-             {std::tuple<DefinitionId, const char *, const char *, DefinitionId>{
+             {std::tuple<DefinitionId, const char *, FailureField, DefinitionId>{
                   509,
                   "missing-atmosphere",
-                  "atmosphereUid",
+                  FailureField::atmosphere_uid,
                   999},
-              {510, "missing-atmosphere-phase", "phaseUid", 202},
-              {511, "missing-space", "spaceUid", 999}}) {
+              {510, "missing-atmosphere-phase", FailureField::phase_uid, 202},
+              {511, "missing-space", FailureField::space_uid, 999}}) {
             bool rejected = false;
             try {
                 static_cast<void>(conditions.evaluate(uid, facts(home)));
             } catch (const Failure &failure) {
+                const auto error = wire_failure(failure);
                 rejected = failure.tag() == FailureTag::condition &&
-                           wire_failure(failure).at("reason") == reason &&
-                           wire_failure(failure).at(field) == value &&
-                           wire_failure(failure).at("conditionUid") == uid &&
-                           wire_failure(failure).at("definitionsUid") == 1;
+                           wire_reference(error, FailureField::reason) == reason &&
+                           wire_reference(error, field) == value &&
+                           wire_reference(error, FailureField::condition_uid) == uid &&
+                           wire_reference(error, FailureField::definitions_uid) == 1;
             }
             require(
                 rejected,
@@ -1059,20 +1069,22 @@ void run_condition_tests() {
     try {
         static_cast<void>(conditions.evaluate(50, missing_frame));
     } catch (const Failure &failure) {
+        const auto error = wire_failure(failure);
         rejected = failure.tag() == FailureTag::condition &&
-                   wire_failure(failure).at("reason") == "missing-subject" &&
-                   wire_failure(failure).at("counterUid") == 999;
+                   wire_reference(error, FailureField::reason) == "missing-subject" &&
+                   wire_reference(error, FailureField::counter_uid) == 999;
     }
     require(rejected, "Missing Self admission must precede missing Counter catalogue admission");
     rejected = false;
     try {
         static_cast<void>(conditions.evaluate(51, missing_frame));
     } catch (const Failure &failure) {
+        const auto error = wire_failure(failure);
         rejected = failure.tag() == FailureTag::condition &&
-                   wire_failure(failure).at("reason") == "missing-group" &&
-                   wire_failure(failure).at("groupUid") == 999 &&
-                   wire_failure(failure).at("ruleSetUid") == 52 &&
-                   wire_failure(failure).at("ruleIndex") == 1;
+                   wire_reference(error, FailureField::reason) == "missing-group" &&
+                   wire_reference(error, FailureField::group_uid) == 999 &&
+                   wire_reference(error, FailureField::ruleset_uid) == 52 &&
+                   wire_reference(error, FailureField::rule_index) == 1;
     }
     require(
         rejected,
@@ -1088,7 +1100,7 @@ void run_condition_tests() {
     try {
         static_cast<void>(conditions.evaluate(60, invalid_origin));
     } catch (const Failure &failure) {
-        rejected = wire_failure(failure).at("reason") == "invalid-origin";
+        rejected = wire_reference(wire_failure(failure), FailureField::reason) == "invalid-origin";
     }
     require(
         rejected,

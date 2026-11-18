@@ -165,9 +165,9 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				});
 				expect(engine.commandFn(start(a.id, Uids.work)).outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.LineRunUnavailableError,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.LineRunUnavailableError,
+					]),
 				});
 				expect(engine.readCheckpointFn()).toEqual(initial);
 				expect(
@@ -365,9 +365,9 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				const beforeRetry = restored.readCheckpointFn();
 				expect(restored.commandFn(start(a.id, Uids.work)).outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.LineRunUnavailableError,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.LineRunUnavailableError,
+					]),
 				});
 				expect(restored.readCheckpointFn()).toEqual(beforeRetry);
 			}),

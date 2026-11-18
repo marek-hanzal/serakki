@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
 import { PlacementTestUids as U, placementTestConfig } from "../support/placementTestConfig";
 
@@ -144,10 +145,13 @@ it("rejects a full enabled-cell destination without allocating revisions", async
 					});
 				expect(reply.outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.PlacementUnavailableError,
-						reason: "board:full",
-					},
+					error: [
+						EngineErrorCode.PlacementUnavailableError,
+						[
+							Skb2.FailureField.reason,
+							"board:full",
+						],
+					],
 				});
 				expect(fixture.readCheckpointFn()).toEqual(before);
 				expect(before.state.items.find(({ id }) => id === source.id)).toEqual(source);

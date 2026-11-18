@@ -36,7 +36,10 @@ const admitFn = (state: StateSchema.Type, config: GameConfigSchema.Type) =>
 	);
 const expectInvalidFn = (result: Awaited<ReturnType<typeof admitFn>>) => {
 	expect(Result.isFailure(result)).toBe(true);
-	if (Result.isFailure(result)) expect(result.failure.code).toBe(EngineErrorCode.InvalidRuntime);
+	if (Result.isFailure(result))
+		expect(result.failure).toEqual({
+			code: EngineErrorCode.InvalidRuntime,
+		});
 };
 
 it.each([

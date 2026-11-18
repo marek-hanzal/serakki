@@ -444,7 +444,7 @@ namespace {
         const auto released = snapshot(*engine);
         require(
             failed.at("failed") == true &&
-                failed.at("error").at("code") ==
+                failed.at("error").at(0) ==
                     static_cast<std::uint32_t>(FailureWireCode::counter_evaluation) &&
                 !instance(released, 3).contains("itemHoldId") &&
                 released.at("sequence").number<std::uint64_t>() ==
@@ -509,8 +509,10 @@ namespace {
         require(
             missing.at("failed") == true &&
                 missing.at("error") ==
-                    Fixture{{"code", static_cast<std::uint32_t>(FailureWireCode::space_not_found)},
-                            {"space", last_identity}} &&
+                    Fixture::array({
+                        std::to_underlying(FailureWireCode::space_not_found),
+                        Fixture::array({std::to_underlying(FailureField::space), last_identity})
+                    }) &&
                 snapshot(*restored) == navigated,
             "Missing exact Space selection initialized a destination or changed canonical state."
         );

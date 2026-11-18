@@ -69,9 +69,9 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			const before = engine.readCheckpointFn();
 			expect(engine.commandFn(start).outcome).toMatchObject({
 				kind: "error",
-				error: {
-					code: EngineErrorCode.JobOwnerBusyError,
-				},
+				error: expect.arrayContaining([
+					EngineErrorCode.JobOwnerBusyError,
+				]),
 			});
 			expect(engine.readCheckpointFn()).toEqual(before);
 			const restored = yield* createEngineFixtureFx({

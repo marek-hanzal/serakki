@@ -4,50 +4,6 @@
 
 namespace serakki {
     namespace {
-        std::string_view name(FailureField key) {
-            switch (key) {
-            case FailureField::item_id:
-                return "itemId";
-            case FailureField::item_uid:
-                return "itemUid";
-            case FailureField::item_count:
-                return "itemCount";
-            case FailureField::entity_id:
-                return "entityId";
-            case FailureField::owner_item_id:
-                return "ownerItemId";
-            case FailureField::production_uid:
-                return "productionUid";
-            case FailureField::input_index:
-                return "inputIndex";
-            case FailureField::space:
-                return "space";
-            case FailureField::space_uid:
-                return "spaceUid";
-            case FailureField::atmosphere_uid:
-                return "atmosphereUid";
-            case FailureField::phase_uid:
-                return "phaseUid";
-            case FailureField::counter_uid:
-                return "counterUid";
-            case FailureField::group_uid:
-                return "groupUid";
-            case FailureField::definitions_uid:
-                return "definitionsUid";
-            case FailureField::condition_uid:
-                return "conditionUid";
-            case FailureField::ruleset_uid:
-                return "ruleSetUid";
-            case FailureField::rule_index:
-                return "ruleIndex";
-            case FailureField::reason:
-                return "reason";
-            case FailureField::job_ids:
-                return "jobIds";
-            }
-            std::unreachable();
-        }
-
         std::string_view schedule_reason(ScheduleIssueReason reason) {
             switch (reason) {
             case ScheduleIssueReason::unexpected:
@@ -128,20 +84,23 @@ namespace serakki {
     } // namespace
 
     void BinaryReplyWriter::failure(const Failure &error) {
-        if (const auto *references = std::get_if<std::vector<FailureReference>>(&error.data_)) {
-            object(1 + references->size());
-            field("code", error.wire_code());
+        if (const auto *references = std::get_if<std::vector<FailureReference>>(&error.data_);
+            references && !references->empty()) {
+            array(1 + references->size());
+            integer_value(error.wire_code());
             for (const auto &entry : *references) {
-                const auto key = name(entry.field);
+                array(2);
+                integer_value(std::to_underlying(entry.field));
                 std::visit(
                     [&](const auto &value) {
                         using T = std::decay_t<decltype(value)>;
                         if constexpr (std::is_same_v<T, SingleJobReference>) {
-                            text(key);
                             array(1);
                             integer_value(value.id);
-                        } else
-                            field(key, value);
+                        } else if constexpr (std::is_same_v<T, std::string>)
+                            string_value(value);
+                        else
+                            integer_value(value);
                     },
                     entry.value
                 );

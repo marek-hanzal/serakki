@@ -137,9 +137,9 @@ it("leaves an incomplete recipe wholly unclaimed so a competing owner can use it
 				};
 				expect(engine.commandFn(start).outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.LineRunUnavailableError,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.LineRunUnavailableError,
+					]),
 				});
 				expect(engine.readCheckpointFn()).toEqual(before);
 				expect(
@@ -263,9 +263,9 @@ it("resolves fresh stock on an explicit retry after previous supply was lost", a
 				};
 				expect(engine.commandFn(start).outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.LineRunUnavailableError,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.LineRunUnavailableError,
+					]),
 				});
 				expect(
 					engine.commandFn({

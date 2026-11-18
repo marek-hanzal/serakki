@@ -702,7 +702,7 @@ namespace {
             failed.advance(2);
         } catch (const Failure &failure) {
             rejected = failure.tag() == FailureTag::condition &&
-                       wire_failure(failure).at("conditionUid") == 999;
+                       wire_reference(wire_failure(failure), FailureField::condition_uid) == 999;
         }
         require(
             rejected && failed.state() == before && failed.random.words() == before_words &&

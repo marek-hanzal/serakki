@@ -97,9 +97,9 @@ describe("interaction random stream lifecycle", () => {
 					for (let index = 0; index < 2; index++) {
 						expect(live.interactionFn().reply.outcome).toMatchObject({
 							kind: "error",
-							error: {
-								code: EngineErrorCode.PlacementUnavailableError,
-							},
+							error: expect.arrayContaining([
+								EngineErrorCode.PlacementUnavailableError,
+							]),
 						});
 						const rejected = live.readCheckpointFn();
 						expect(rejected.state).toEqual(before.state);
@@ -116,9 +116,9 @@ describe("interaction random stream lifecycle", () => {
 					const restored = yield* createRandomFixtureFx(config, saved);
 					expect(restored.interactionFn().reply.outcome).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.PlacementUnavailableError,
-						},
+						error: expect.arrayContaining([
+							EngineErrorCode.PlacementUnavailableError,
+						]),
 					});
 					restored.removeOutputsFn();
 					const retried = restored.interactionFn();

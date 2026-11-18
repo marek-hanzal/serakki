@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
@@ -82,15 +83,16 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 		)
 		.pipe(Effect.orDie);
 	if (failure === null) return [];
-	if (failure.code >= EngineErrorCode.NativeEngineFailure)
+	const code = readEngineErrorCodeFn(failure);
+	if (code >= EngineErrorCode.NativeEngineFailure)
 		return yield* Effect.die(
 			new Error("Engine start validation failed.", {
 				cause: failure,
 			}),
 		);
 	const failureTag =
-		Object.entries(EngineErrorCode).find(([, code]) => code === failure.code)?.[0] ??
-		`engine:0x${failure.code.toString(16)}`;
+		Object.entries(EngineErrorCode).find(([, value]) => value === code)?.[0] ??
+		`engine:0x${code.toString(16)}`;
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,

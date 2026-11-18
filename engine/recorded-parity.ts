@@ -5,6 +5,8 @@ import { isMatching, match, P } from "ts-pattern";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
@@ -1358,10 +1360,13 @@ const runAdmissionFx = Effect.fn("runNumericAdmissionParityFx")(function* (
 				const foreignItem = fixture.checkpoint.state.items[0];
 				assert.ok(foreignItem);
 				const expectedError = match(candidate.name)
-					.with("missing-item-definition", () => ({
-						code: EngineErrorCode.ItemNotFoundError,
-						itemUid: 4000000000,
-					}))
+					.with("missing-item-definition", () => [
+						EngineErrorCode.ItemNotFoundError,
+						[
+							Skb2.FailureField.itemUid,
+							4000000000,
+						],
+					])
 					.with("foreign-counter", () => ({
 						code: EngineErrorCode.RuntimeInvalidError,
 						result: {
@@ -1450,7 +1455,7 @@ const runAdmissionFx = Effect.fn("runNumericAdmissionParityFx")(function* (
 						const failure = EngineErrorSchema.parse(binding.decodeFn(bytes));
 						assert.equal(
 							Object.getOwnPropertyDescriptor(error, "code")?.value,
-							failure.code,
+							readEngineErrorCodeFn(failure),
 							candidate.name + ": direct code",
 						);
 						assert.deepEqual(

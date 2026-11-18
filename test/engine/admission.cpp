@@ -205,7 +205,7 @@ void run_admission_tests() {
     source["state"]["items"][1]["id"] = 2;
     auto error = rejection(source, catalog);
     require(
-        error.tag() == FailureTag::item && wire_failure(error).at("itemUid") == 999,
+        error.tag() == FailureTag::item && wire_reference(wire_failure(error), FailureField::item_uid) == 999,
         "A missing Item definition must precede that row's duplicate-role failure"
     );
     source = checkpoint();

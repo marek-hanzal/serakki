@@ -8,6 +8,7 @@ import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 const L = {
 	expiry: 701,
 } as const;
@@ -244,10 +245,13 @@ it("keeps direct transport's original placement failure and does not publish the
 				});
 				expect(reply.outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.DropDestinationUnavailableError,
-						reason: "full",
-					},
+					error: [
+						EngineErrorCode.DropDestinationUnavailableError,
+						[
+							Skb2.FailureField.reason,
+							"full",
+						],
+					],
 				});
 				expect(reply.events).toEqual([]);
 				const after = engine.readCheckpointFn();

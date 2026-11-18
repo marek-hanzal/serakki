@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 
@@ -134,10 +135,13 @@ it("rejects an already populated runtime without changing it", async () => {
 				});
 				expect(reply.outcome).toEqual({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.RuntimeNotEmptyError,
-						itemCount: 2,
-					},
+					error: [
+						EngineErrorCode.RuntimeNotEmptyError,
+						[
+							Skb2.FailureField.itemCount,
+							2,
+						],
+					],
 				});
 				expect(reply.events).toEqual([]);
 				expect(fixture.readCheckpointFn()).toEqual(before);
@@ -190,10 +194,13 @@ it("rolls back the complete start when an initial Space item cannot resolve", as
 				});
 				expect(reply.outcome).toEqual({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.ItemNotFoundError,
-						itemUid: U.missingItem,
-					},
+					error: [
+						EngineErrorCode.ItemNotFoundError,
+						[
+							Skb2.FailureField.itemUid,
+							U.missingItem,
+						],
+					],
 				});
 				expect(reply.events).toEqual([]);
 				const after = fixture.readCheckpointFn();
@@ -236,10 +243,13 @@ it("serializes concurrent start attempts against one empty runtime", async () =>
 				).toEqual([
 					{
 						kind: "error",
-						error: {
-							code: EngineErrorCode.RuntimeNotEmptyError,
-							itemCount: 1,
-						},
+						error: [
+							EngineErrorCode.RuntimeNotEmptyError,
+							[
+								Skb2.FailureField.itemCount,
+								1,
+							],
+						],
 					},
 				]);
 				expect(fixture.readCheckpointFn().state.items).toHaveLength(1);

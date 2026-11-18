@@ -7,6 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect, Result } from "effect";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { describe, expect, it } from "vitest";
@@ -328,10 +329,13 @@ describe("C++ State admission", () => {
 		);
 		expect(unknown).toMatchObject({
 			_tag: "Failure",
-			failure: {
-				code: EngineErrorCode.ItemNotFoundError,
-				itemUid: U.missing,
-			},
+			failure: [
+				EngineErrorCode.ItemNotFoundError,
+				[
+					Skb2.FailureField.itemUid,
+					U.missing,
+				],
+			],
 		});
 		const playlist = await Effect.runPromise(
 			admitFx({

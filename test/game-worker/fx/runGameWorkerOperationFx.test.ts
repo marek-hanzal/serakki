@@ -197,6 +197,8 @@ describe("C++ Worker finite operation admission", () => {
 					).toMatchObject({
 						code: "admission-rejected",
 						domainTag: "LineRunUnavailableError",
+						itemId: f.owner.id,
+						productionUid: disabled,
 					});
 					expect(yield* f.requestFx(f.start(hidden))).toMatchObject({
 						op: "production.start",

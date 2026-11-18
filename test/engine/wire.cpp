@@ -259,9 +259,9 @@ namespace {
             "Internal diagnostic only"
         );
         require(
-            wire_failure(item) == Fixture{{"code", 0x00060002}, {"itemId", 42}} &&
+            wire_failure(item) == Fixture::array({0x00060002, Fixture::array({1, 42})}) &&
                 item.wire_code() == static_cast<std::uint32_t>(FailureWireCode::item_not_found),
-            "Typed errors must expose one stable code and flat references"
+            "Typed errors must encode both error and reference IDs as numbers"
         );
         const Failure generic_error(FailureCode::runtime, "Internal runtime diagnostic");
         require(

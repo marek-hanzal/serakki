@@ -229,10 +229,13 @@ describe("player Item hold", () => {
 							}).outcome,
 						).toMatchObject({
 							kind: "error",
-							error: {
-								code: EngineErrorCode.ItemHeldError,
-								itemId: target.id,
-							},
+							error: [
+								EngineErrorCode.ItemHeldError,
+								[
+									Skb2.FailureField.itemId,
+									target.id,
+								],
+							],
 						});
 						expect(fixture.readCheckpointFn()).toEqual(before);
 					}
@@ -424,9 +427,9 @@ describe("player Item hold", () => {
 						}).outcome,
 					).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.LineRunUnavailableError,
-						},
+						error: expect.arrayContaining([
+							EngineErrorCode.LineRunUnavailableError,
+						]),
 					});
 					expect(fixture.readCheckpointFn()).toEqual(before);
 					fixture.resultFn(

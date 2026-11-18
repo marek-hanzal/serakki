@@ -4,6 +4,7 @@ import { isMatching, P } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
 
@@ -162,10 +163,13 @@ it("does not publish a removed snapshot when the enclosing transaction fails", a
 				});
 				expect(reply.outcome).toEqual({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.ItemNotFoundError,
-						itemUid: 999,
-					},
+					error: [
+						EngineErrorCode.ItemNotFoundError,
+						[
+							Skb2.FailureField.itemUid,
+							999,
+						],
+					],
 				});
 				expect(reply.events).toEqual([]);
 				const after = fixture.readCheckpointFn();

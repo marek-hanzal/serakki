@@ -160,9 +160,9 @@ it("checks start-only Counter availability and debits exactly once with successf
 				).toBe(0);
 				expect(engine.commandFn(start).outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.LineRunUnavailableError,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.LineRunUnavailableError,
+					]),
 				});
 			}),
 		),

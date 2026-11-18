@@ -86,7 +86,9 @@ it.each([
 						});
 						expect(Result.isFailure(result)).toBe(true);
 						if (Result.isFailure(result))
-							expect(result.failure.code).toBe(EngineErrorCode.InvalidRuntime);
+							expect(result.failure).toEqual({
+								code: EngineErrorCode.InvalidRuntime,
+							});
 					}
 					expect(engine.readCheckpointFn()).toEqual(before);
 				}),

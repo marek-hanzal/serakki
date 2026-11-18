@@ -299,7 +299,9 @@ it("preserves valid canonical row order without borrowing another Catalog's admi
 	);
 	expect(Result.isFailure(rejected)).toBe(true);
 	if (Result.isFailure(rejected))
-		expect(rejected.failure.code).toBe(EngineErrorCode.RuntimeInvalidError);
+		expect(rejected.failure).toMatchObject({
+			code: EngineErrorCode.RuntimeInvalidError,
+		});
 });
 it("rejects a public invalid write without changing checkpoint or committing facts", async () => {
 	await Effect.runPromise(

@@ -129,7 +129,8 @@ namespace {
                 static_cast<void>(start(world));
             });
             require(
-                failure.tag() == FailureTag::item && wire_failure(failure).at("itemUid") == 999 &&
+                failure.tag() == FailureTag::item &&
+                    wire_reference(wire_failure(failure), FailureField::item_uid) == 999 &&
                     issuer.cursor() == 2 && world.read().room_count() == 0,
                 "A missing initial Item must consume its actual Item ID after the Space ID."
             );
@@ -240,7 +241,8 @@ namespace {
                 world.settle_construction();
             });
             require(
-                failure.tag() == FailureTag::item && wire_failure(failure).at("itemUid") == 999 &&
+                failure.tag() == FailureTag::item &&
+                    wire_reference(wire_failure(failure), FailureField::item_uid) == 999 &&
                     issuer.cursor() == 5 && world.read().room_count() == 0,
                 "Earlier geometry must not hide a later initial-Space birth fault."
             );

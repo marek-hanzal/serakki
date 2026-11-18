@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import {
 	StudioTestUids as U,
 	studioTestConfig,
@@ -35,10 +36,13 @@ describe("canonical catalog ownership", () => {
 					});
 					expect(reply.outcome).toEqual({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.ItemNotFoundError,
-							itemUid,
-						},
+						error: [
+							EngineErrorCode.ItemNotFoundError,
+							[
+								Skb2.FailureField.itemUid,
+								itemUid,
+							],
+						],
 					});
 					expect(reply.events).toEqual([]);
 					expect(fixture.readCheckpointFn()).toEqual(before);

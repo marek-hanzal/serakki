@@ -1,13 +1,23 @@
 import { match, P } from "ts-pattern";
 import type { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+
+const diagnosticFieldNames = new Map(
+	Object.entries(Skb2.FailureField).map(([name, field]) => [
+		field,
+		name,
+	]),
+);
 
 /** Only expected gameplay refusals become recoverable public errors; native defects remain fatal. */
 export const readEngineRequestErrorFn = (
 	error: EngineErrorSchema.Type,
 ): GameWorkerErrorSchema.Type | Error => {
-	const rejection = match(error.code)
+	const code = readEngineErrorCodeFn(error);
+	const rejection = match(code)
 		.returnType<Pick<GameWorkerErrorSchema.Type, "code" | "message"> | null>()
 		.with(EngineErrorCode.InteractionBusy, () => ({
 			code: "interaction-busy",
@@ -70,12 +80,31 @@ export const readEngineRequestErrorFn = (
 			}),
 		)
 		.otherwise(() => null);
+	const [, ...references] = Array.isArray(error) ? error : [];
 	if (rejection === null)
-		return new Error(`C++ engine failure 0x${error.code.toString(16)}.`, {
-			cause: error,
+		return new Error(`C++ engine failure 0x${code.toString(16)}.`, {
+			cause:
+				references.length === 0
+					? error
+					: {
+							code,
+							...Object.fromEntries(
+								references.map(([field, value]) => [
+									diagnosticFieldNames.get(field) ?? field,
+									value,
+								]),
+							),
+						},
 		});
-	const tag = Object.entries(EngineErrorCode).find(([, value]) => value === error.code)?.[0];
-	const itemId = error.itemId ?? error.ownerItemId ?? error.entityId;
+	const tag = Object.entries(EngineErrorCode).find(([, value]) => value === code)?.[0];
+	const readReferenceFn = (field: (typeof Skb2.FailureField)[keyof typeof Skb2.FailureField]) =>
+		references.findLast(([id]) => id === field)?.[1];
+	const fields = Skb2.FailureField;
+	const itemId =
+		readReferenceFn(fields.itemId) ??
+		readReferenceFn(fields.ownerItemId) ??
+		readReferenceFn(fields.entityId);
+	const productionUid = readReferenceFn(fields.productionUid);
 	return {
 		...rejection,
 		...(typeof itemId === "number" && Number.isSafeInteger(itemId) && itemId > 0
@@ -83,9 +112,9 @@ export const readEngineRequestErrorFn = (
 					itemId,
 				}
 			: {}),
-		...(typeof error.productionUid === "number"
+		...(typeof productionUid === "number"
 			? {
-					productionUid: error.productionUid,
+					productionUid,
 				}
 			: {}),
 		...(tag?.endsWith("Error")

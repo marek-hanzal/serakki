@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 const configFn = (stock: number) => {
@@ -184,9 +185,9 @@ describe("paid Production admission", () => {
 					};
 					expect(engine.commandFn(start).outcome).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.LineRunUnavailableError,
-						},
+						error: expect.arrayContaining([
+							EngineErrorCode.LineRunUnavailableError,
+						]),
 					});
 					expect(engine.readCheckpointFn()).toEqual(before);
 					for (let x = 1; x <= 3; x++)
@@ -257,13 +258,19 @@ describe("paid Production admission", () => {
 					const before = engine.readCheckpointFn();
 					expect(engine.commandFn(start).outcome).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.JobOwnerBusyError,
-							ownerItemId: owner.id,
-							jobIds: [
-								before.state.jobs[0]?.id,
+						error: [
+							EngineErrorCode.JobOwnerBusyError,
+							[
+								Skb2.FailureField.ownerItemId,
+								owner.id,
 							],
-						},
+							[
+								Skb2.FailureField.jobIds,
+								[
+									before.state.jobs[0]?.id,
+								],
+							],
+						],
 					});
 					expect(engine.readCheckpointFn()).toEqual(before);
 				}),

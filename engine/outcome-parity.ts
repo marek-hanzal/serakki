@@ -17,6 +17,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
+import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 
 const expectedEngineErrorCodes: Readonly<Partial<Record<string, number>>> = EngineErrorCode;
 
@@ -322,7 +323,7 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 									const expected = expectedEngineErrorCodes[step.errorTag];
 									assert.ok(expected, label + ": unspecified error code");
 									assert.equal(
-										reply.outcome.error.code,
+										readEngineErrorCodeFn(reply.outcome.error),
 										expected,
 										label + ": numeric refusal code",
 									);

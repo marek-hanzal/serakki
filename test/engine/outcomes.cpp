@@ -393,7 +393,7 @@ void run_outcome_tests() {
     }
     auto error = rejection(planner, program(catalog, 504), frame, random);
     require(
-        error.tag() == FailureTag::counter && wire_failure(error).at("counterUid") == 999 &&
+        error.tag() == FailureTag::counter && wire_reference(wire_failure(error), FailureField::counter_uid) == 999 &&
             std::string_view(error.what()) == "Counter is missing from the project catalog.",
         "Every packet leaf must admit Self/catalog before delta and before any application"
     );
@@ -434,7 +434,8 @@ void run_outcome_tests() {
     }
     error = rejection(planner, program(catalog, 506), absent, random);
     require(
-        error.tag() == FailureTag::context && wire_failure(error).at("reason") == "missing-self",
+        error.tag() == FailureTag::context &&
+            wire_reference(wire_failure(error), FailureField::reason) == "missing-self",
         "Remove Self namespace admission must precede a false leaf gate"
     );
     {
@@ -454,13 +455,13 @@ void run_outcome_tests() {
     error = rejection(planner, program(catalog, 509), frame, random);
     require(
         error.tag() == FailureTag::context &&
-            wire_failure(error).at("reason") == "missing-interaction-target",
+            wire_reference(wire_failure(error), FailureField::reason) == "missing-interaction-target",
         "Inventory destination namespace admission must precede malformed Drop subject admission"
     );
     error = rejection(planner, program(catalog, 512), frame, random);
     require(
         error.tag() == FailureTag::order_reference &&
-            wire_failure(error).at("productionUid") == 999,
+            wire_reference(wire_failure(error), FailureField::production_uid) == 999,
         "A selected Order must admit its exact owner-local recipe during preparation"
     );
 }

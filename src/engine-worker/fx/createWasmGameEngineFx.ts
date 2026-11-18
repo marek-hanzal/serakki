@@ -1,5 +1,6 @@
 import { Clock, Console, Effect } from "effect";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
 import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
@@ -202,9 +203,13 @@ export const createWasmGameEngineFx = Effect.fn("createWasmGameEngineFx")(functi
 				if (!decoded.ok) throw failureFn(EngineErrorCode.NativeEngineFailure);
 				const parsed = EngineErrorSchema.safeParse(decoded.value);
 				if (!parsed.success) throw failureFn(EngineErrorCode.NativeEngineFailure);
-				throw Object.defineProperty(failureFn(parsed.data.code), "nativeError", {
-					value: bytes,
-				});
+				throw Object.defineProperty(
+					failureFn(readEngineErrorCodeFn(parsed.data)),
+					"nativeError",
+					{
+						value: bytes,
+					},
+				);
 			};
 			const inputFn = (value: Uint8Array) => {
 				if (

@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
+import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
 import { createDiagnosticExecutionFx } from "./createGameWorkerDiagnosticsFx.test/fixture";
 
@@ -99,11 +103,14 @@ describe("Game fatal-state diagnostics", () => {
 					expect(before.history.entries.map(({ sequence }) => sequence)).toEqual(
 						sequences.slice(-32),
 					);
-					const cause = Object.assign(
-						new Error("Failed while paid work remains active"),
-						{
-							ownerItemId: owner.id,
-						},
+					const cause = readEngineRequestErrorFn(
+						EngineErrorSchema.parse([
+							EngineErrorCode.CounterEvaluationError,
+							[
+								Skb2.FailureField.ownerItemId,
+								owner.id,
+							],
+						]),
 					);
 					fixture.execution.freezeFn("ui", cause);
 					yield* fixture.execution.quiesceFx;
@@ -115,6 +122,12 @@ describe("Game fatal-state diagnostics", () => {
 						event: "session-failed",
 						level: "fatal",
 						data: {
+							error: {
+								cause: {
+									code: EngineErrorCode.CounterEvaluationError,
+									ownerItemId: owner.id,
+								},
+							},
 							lastCommitted: {
 								sequence: before.checkpoint.sequence,
 								events: [],

@@ -356,7 +356,7 @@ void run_production_tests() {
             static_cast<void>(refused(production, world, receipts, owner, 41));
         } catch (const Failure &failure) {
             gate_fault = failure.tag() == FailureTag::condition &&
-                         wire_failure(failure).at("conditionUid") == 31;
+                         wire_reference(wire_failure(failure), FailureField::condition_uid) == 31;
         }
         require(gate_fault, "False Available hid RunWhile admission or yielded to held/busy state");
         require_quantity_error(
@@ -409,8 +409,8 @@ void run_production_tests() {
         );
         const auto error = start_error(busy_refusal);
         require(
-            wire_failure(error).at("jobIds")[0] == busy.id &&
-                wire_failure(start_error(shortage)).at("reason") == "input-unavailable",
+            wire_reference(wire_failure(error), FailureField::job_ids)[0] == busy.id &&
+                wire_reference(wire_failure(start_error(shortage)), FailureField::reason) == "input-unavailable",
             "Refusal diagnostics borrowed later scratch or mutable paid membership"
         );
     }

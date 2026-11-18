@@ -283,10 +283,13 @@ describe("C++ Item activation", () => {
 						}).outcome,
 					).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.ItemNotFoundError,
-							itemUid: 202,
-						},
+						error: [
+							EngineErrorCode.ItemNotFoundError,
+							[
+								Skb2.FailureField.itemUid,
+								202,
+							],
+						],
 					});
 					expect(fixture.readCheckpointFn()).toEqual(before);
 				}),

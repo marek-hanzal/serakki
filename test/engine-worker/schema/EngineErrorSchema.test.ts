@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
 import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
@@ -35,25 +36,30 @@ describe("C++ numeric wire errors", () => {
 		expect(
 			codes.every((code) => Number.isInteger(code) && code > 0 && code <= 0xffffffff),
 		).toBe(true);
-		const error = {
-			code: EngineErrorCode.ConditionEvaluationError,
-			itemId: Number.MAX_SAFE_INTEGER,
-			conditionUid: 0xffffffff,
-			ruleSetUid: 30,
-			ruleIndex: 0,
-			hasHint: false,
-			origin: {
-				space: 3,
-				position: {
-					x: 0,
-					y: 63,
-				},
-			},
-		};
-		expect(EngineErrorSchema.parse(readMessageFn(genericBytesFn(error)))).toEqual({
-			...error,
-			code: 0x00050005,
-		});
+		const error = [
+			0x00050005,
+			[
+				Skb2.FailureField.itemId,
+				Number.MAX_SAFE_INTEGER,
+			],
+			[
+				Skb2.FailureField.conditionUid,
+				0xffffffff,
+			],
+			[
+				Skb2.FailureField.ruleSetUid,
+				30,
+			],
+			[
+				Skb2.FailureField.ruleIndex,
+				0,
+			],
+			[
+				Skb2.FailureField.reason,
+				"missing-condition",
+			],
+		];
+		expect(EngineErrorSchema.parse(readMessageFn(genericBytesFn(error)))).toEqual(error);
 		const reply = NativeCommandReplySchema.parse(readMessageFn(commandErrorBytesFn(error)));
 		expect(reply).toEqual({
 			sequence: 7,
@@ -66,7 +72,7 @@ describe("C++ numeric wire errors", () => {
 		});
 	});
 
-	it("rejects unknown numeric identities and string or wrapped C++ error payloads", () => {
+	it("rejects unknown IDs and malformed C++ error payloads", () => {
 		for (const error of [
 			{
 				code: 0x00050014,
@@ -103,6 +109,27 @@ describe("C++ numeric wire errors", () => {
 					itemId: 3,
 				},
 			},
+			[
+				EngineErrorCode.ConditionEvaluationError,
+				[
+					256,
+					3,
+				],
+			],
+			[
+				EngineErrorCode.ConditionEvaluationError,
+				[
+					"itemId",
+					3,
+				],
+			],
+			[
+				EngineErrorCode.ConditionEvaluationError,
+				[
+					Skb2.FailureField.itemId,
+					"3",
+				],
+			],
 		]) {
 			const value = readMessageFn(genericBytesFn(error));
 			expect(EngineErrorSchema.safeParse(value).success).toBe(false);

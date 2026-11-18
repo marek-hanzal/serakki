@@ -282,9 +282,9 @@ describe("Apply/Receive atomicity", () => {
 		);
 		expect(result.attempt.outcome).toMatchObject({
 			kind: "error",
-			error: {
-				code: EngineErrorCode.PlacementUnavailableError,
-			},
+			error: expect.arrayContaining([
+				EngineErrorCode.PlacementUnavailableError,
+			]),
 		});
 		expect(result.attempt.events).toEqual([]);
 		expect(result.after.state).toEqual(result.before.state);

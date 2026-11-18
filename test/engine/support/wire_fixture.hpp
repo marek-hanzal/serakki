@@ -245,6 +245,15 @@ namespace serakki::test {
         return read_fixture(bytes.view());
     }
 
+    inline Fixture wire_reference(const Fixture &failure, FailureField field) {
+        for (std::size_t index = 1; index < failure.size(); ++index) {
+            const auto &reference = failure.at(index);
+            if (reference.at(0) == std::to_underlying(field))
+                return reference.at(1);
+        }
+        throw std::out_of_range("Missing wire failure reference.");
+    }
+
     // The temporary owns both the encoded bytes and their index through the call.
     class FixtureInput {
       public:

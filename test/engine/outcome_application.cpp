@@ -475,7 +475,7 @@ void run_outcome_application_tests() {
             );
         } catch (const Failure &failure) {
             rejected = failure.tag() == FailureTag::item &&
-                       wire_failure(failure).at("itemUid") == 999 &&
+                       wire_reference(wire_failure(failure), FailureField::item_uid) == 999 &&
                        std::string_view(failure.what()) == (recipe == 43
                                                                 ? "Drop Item definition is missing."
                                                                 : "Item definition is missing.");

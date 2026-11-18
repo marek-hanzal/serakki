@@ -81,12 +81,15 @@ channel are rejected. The public UI protocol and authored content use semantic n
 
 The Node-API host copies every response into JavaScript-owned bytes before
 reusing retained native output capacity. Constructor and transport admission
-Failures attach one SKB2 `nativeError` buffer to the thrown Error. Errors carry a
-stable unsigned 32-bit `code` and flat reference fields, without human messages or
-domain wrappers. The upper 16 bits identify the failure family and the lower 16
-bits the exact failure; explicit values never depend on enum order. For example,
-`{ code: 0x00060002, itemId: 42 }` identifies a missing Item. Exceptions created by this
-native host expose the same numeric `code` and an empty message. Preexisting
+Failures attach one SKB2 `nativeError` buffer to the thrown Error. The stable
+unsigned 32-bit error code identifies a family in the upper word and the exact
+failure in the lower word. Failures with deciding references use
+`[code, [fieldId, value], ...]` in both command replies and `nativeError`.
+For example, `[0x00060002, [1, 42]]` identifies a missing runtime Item. The
+[native IDs](src/game_error/error/failure.hpp) and [Worker IDs](../src/engine-worker/constant/Skb2.ts)
+are explicit. Code-only errors, structured interaction details and world admission
+issues use their `{ code, ... }` objects. Exceptions created by this native host
+expose the same numeric `code` and an empty message. Preexisting
 JavaScript exceptions and V8 receiver guards retain their own identity. Human
 text for gameplay errors belongs to the consumer that presents the error. `inspectWorld` runs complete
 canonical admission and independent index inspection only when explicitly called;

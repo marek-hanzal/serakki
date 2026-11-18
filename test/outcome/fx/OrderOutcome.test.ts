@@ -1,4 +1,5 @@
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -412,10 +413,13 @@ it("uses Chebyshev ties and reach, skips absent Counter candidates and rejects i
 				});
 				expect(reply.outcome).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.OrderReferenceError,
-						productionUid: U.line,
-					},
+					error: expect.arrayContaining([
+						EngineErrorCode.OrderReferenceError,
+						[
+							Skb2.FailureField.productionUid,
+							U.line,
+						],
+					]),
 				});
 				expect(invalid.engine.readCheckpointFn().state).toEqual(before.state);
 			}),

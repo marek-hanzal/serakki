@@ -6,6 +6,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb2 } from "~/engine-worker/constant/Skb2";
 const U = {
 	worker: 11,
 	upgrade: 12,
@@ -366,10 +367,13 @@ it("rejects a new start after the source was consumed by an earlier atomic start
 					}).outcome,
 				).toMatchObject({
 					kind: "error",
-					error: {
-						code: EngineErrorCode.ItemNotFoundError,
-						itemId: worker.id,
-					},
+					error: [
+						EngineErrorCode.ItemNotFoundError,
+						[
+							Skb2.FailureField.itemId,
+							worker.id,
+						],
+					],
 				});
 				expect(engine.readCheckpointFn()).toEqual(before);
 			}),

@@ -278,9 +278,9 @@ describe("Board Item semantic identity", () => {
 						}).outcome,
 					).toMatchObject({
 						kind: "error",
-						error: {
-							code: EngineErrorCode.RevisionConflictError,
-						},
+						error: expect.arrayContaining([
+							EngineErrorCode.RevisionConflictError,
+						]),
 					});
 					const state = fixture.readCheckpointFn().state;
 					expect(state.items.some(({ id }) => id === semantic.id)).toBe(false);
@@ -348,9 +348,9 @@ describe("Board Item semantic identity", () => {
 							}).outcome,
 						).toMatchObject({
 							kind: "error",
-							error: {
-								code: EngineErrorCode.BoardItemReferenceConflictError,
-							},
+							error: expect.arrayContaining([
+								EngineErrorCode.BoardItemReferenceConflictError,
+							]),
 						});
 						expect(
 							fixture.dropFn({
