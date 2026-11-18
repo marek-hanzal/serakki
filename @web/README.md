@@ -7,13 +7,13 @@ runs the standalone WASM engine.
 ## Setup
 
 Run inside `@web/` on macOS arm64 with mise and Xcode Command Line Tools. Node
-and npm plus the standalone srvx CLI are pinned here. Prepare the
+and npm plus the standalone srvx and sharp CLIs are pinned here. Prepare the
 [CLI module](../@cli/README.md) for native pack compilation and the
 [WASM module](../@wasm/README.md) for browser demos.
 
 ```bash
 mise trust
-mise install node npm npm:srvx
+mise install node npm npm:srvx npm:sharp-cli
 mise run install
 ```
 
@@ -45,6 +45,12 @@ Nitro mounts that project's exact `build/` directory under
 `/__packs/site/<pack SHA-256>/` in development and copies it into the static build.
 The manifest and flat resource filenames stay unchanged. A changed pack gives
 all its resources a new URL namespace.
+
+`media` follows `prepare` and runs the three sharp conversions declared in
+`mise.toml`: the 1200 × 630 social PNG, the 1200 × 630 Unicorn JPEG on `#181221`,
+and the 32 × 32 PNG favicon. Source UIDs come from the generated page metadata
+and the pack's configured icon through mise's JSON templates. Outputs live in
+`.out/site/public/media/`; Vite publishes them with the remaining public inputs.
 
 Use `mise run test` for Web tests or `mise run check` for tests, TypeScript,
 Biome/Grit and the complete Web dependency graph. The individual checks remain

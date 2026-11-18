@@ -5,14 +5,12 @@ import { basename, join } from "node:path";
 import { Clock, Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { WebsitePlaygroundSchema } from "~web/site-playground/schema/WebsitePlaygroundSchema";
 import { readWebsitePlaygroundFn } from "~web/site-playground/fn/readWebsitePlaygroundFn";
 import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlots";
 import { readWebsiteBindingIssueFn } from "~web/site-playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteImagesSchema } from "~web/site-playground/schema/WebsiteImagesSchema";
 import { websiteDiscoverySlots } from "~web/site-playground/constant/websiteDiscoverySlots";
-import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
 import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
@@ -98,13 +96,9 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	);
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	yield* writeWikiPublicationFx(publicRoot);
-	const sourceResources = pack.resources.map((resource) => ({
-		...resource,
-		path: join(packRoot, readGameResourcePathFn(resource)),
-	}));
 	const imageBindings: Record<string, number> = {};
 	for (const role of WebsiteImagesSchema.keyType.options) {
-		const matches = sourceResources.filter((resource) =>
+		const matches = pack.resources.filter((resource) =>
 			isMatching(
 				{
 					type: P.union("artwork", "image"),
@@ -125,15 +119,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		try: () => WebsiteImagesSchema.parse(imageBindings),
 		catch: (cause) => cause,
 	});
-	const mediaStarted = yield* Clock.currentTimeMillis;
-	yield* writeWebsiteMediaFx({
-		config: pack.config,
-		resources: sourceResources,
-		publicRoot,
-		images,
-	});
-	const mediaFinished = yield* Clock.currentTimeMillis;
-	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	const data = yield* Effect.try({
 		try: () =>
 			WebsitePlaygroundSchema.parse(

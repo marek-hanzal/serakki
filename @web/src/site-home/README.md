@@ -45,12 +45,17 @@ can do, rather than repeating author-gives framing. The adventure invitation hea
 by desktop, mobile, public metadata and generated Markdown.
 
 The shared Open Graph, Twitter and structured-data image is the authored
-`social-preview` Image in Serakki Web. Website preparation exports it as an opaque
+`social-preview` Image in Serakki Web. The mise `media` task uses sharp-cli to export an opaque
 1200 × 630 PNG at `siteImages.socialImagePath`; sitemap references the same public
 media. Its hero composition includes the brand and claim and carries no product
 runtime or browser capture dependency during builds. The old Board screenshot is
 not staged. All decorative website images enter through Serakki Web, including
 static sharing artwork.
+
+The same task exports `world-unicorn` as the Mini's 1200 × 630 JPEG with a
+`#181221` background, and the configured project icon as `/media/favicon.png`
+at 32 × 32. These three conversions live directly in [`mise.toml`](../../mise.toml),
+after page metadata preparation; Game image workers are used by Studio operations.
 
 The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the public header height. The public tagline prioritizes interaction; the header, document title and generated text use the same action list. Marketing copy describes interactions rather than positioning either edition as an economy game.
 
