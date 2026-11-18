@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { useStudioResourceDeleteController } from "~/resource-authoring/ui/useStudioResourceDeleteController";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 const Uids = {
 	first: 6033,
 	image: 6041,
@@ -43,13 +44,15 @@ it("admits only one same-stack confirmed deletion", async () => {
 	) =>
 		act(async () => {
 			root.render(
-				<Probe
-					projectId="exact.project"
-					expectedRevision={7}
-					resourceUid={resourceUid}
-					canDelete={canDelete}
-					onDeletedFn={onDeletedFn}
-				/>,
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe
+						projectId="exact.project"
+						expectedRevision={7}
+						resourceUid={resourceUid}
+						canDelete={canDelete}
+						onDeletedFn={onDeletedFn}
+					/>
+				</StudioEntryProvider>,
 			);
 		});
 	try {
@@ -110,12 +113,30 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		return controller;
 	};
 	try {
-		await act(async () => root.render(<Probe canDelete />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe canDelete />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(async () => readControllerFn().openFn());
-		await act(async () => root.render(<Probe canDelete={false} />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe canDelete={false} />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(async () => readControllerFn().confirmFn());
 		expect(lower.deleteFx).not.toHaveBeenCalled();
-		await act(async () => root.render(<Probe canDelete />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe canDelete />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(async () => readControllerFn().openFn());
 		await act(async () => readControllerFn().confirmFn());
 		expect(readControllerFn().error).toBe(failure);
@@ -167,7 +188,13 @@ it("settles an accepted deletion after retirement and reports its unexpected Cau
 	const root = createRoot(document.createElement("div"));
 	let deletion: Promise<void> | undefined;
 	try {
-		await act(() => root.render(<Probe />));
+		await act(() =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(() => controller?.openFn());
 		await act(() => {
 			deletion = controller?.confirmFn();

@@ -38,6 +38,7 @@ import {
 // @vitest-environment jsdom
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const boardRelease = vi.hoisted(
 	(): {
@@ -186,7 +187,9 @@ const mountStudioRouteSessionFx = Effect.fn("mountStudioRouteSessionFx")(functio
 	yield* Effect.sync(() =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<RouterProvider router={router} />
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<RouterProvider router={router} />
+				</StudioEntryProvider>
 			</RegistryContext.Provider>,
 		),
 	);

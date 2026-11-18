@@ -59,6 +59,7 @@ import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/stud
 import { createStudioProjectIdItemsItemUidDetailSectionIdViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsItemUidDetailSectionIdViewFn";
 import { StudioProjectIdNotesView as Notes } from "~/studio-entry/ui/StudioProjectIdNotesView";
 import { studioNotesTestState as state } from "~test/project-note/support/StudioNotesFixture";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
@@ -202,7 +203,9 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={registry}>
-				<RouterProvider router={router} />
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<RouterProvider router={router} />
+				</StudioEntryProvider>
 			</RegistryContext.Provider>,
 		),
 	);

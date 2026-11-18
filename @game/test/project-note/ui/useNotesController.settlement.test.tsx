@@ -21,6 +21,7 @@ import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { useNotesController } from "~/project-note/ui/useNotesController";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -93,7 +94,9 @@ it.each([
 			act(async () =>
 				root.render(
 					<RegistryContext.Provider value={registry}>
-						<Harness />
+						<StudioEntryProvider value="/desktop/studio/$projectId">
+							<Harness />
+						</StudioEntryProvider>
 					</RegistryContext.Provider>,
 				),
 			);

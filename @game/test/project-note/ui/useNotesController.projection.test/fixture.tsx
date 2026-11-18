@@ -19,6 +19,7 @@ import { createStudioUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { useNotesController } from "~/project-note/ui/useNotesController";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 export const initialNote: NoteSchema.Type = {
 	noteId: 20001,
@@ -82,7 +83,9 @@ export const createFixtureFn = async (note: NoteSchema.Type = initialNote) => {
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<Harness />
+					<StudioEntryProvider value="/desktop/studio/$projectId">
+						<Harness />
+					</StudioEntryProvider>
 				</RegistryContext.Provider>,
 			),
 		);

@@ -37,6 +37,7 @@ import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -74,21 +75,23 @@ describe("BoardGrid maximum board", () => {
 		];
 		const renderFn = () =>
 			root.render(
-				<BoardGrid
-					cells={cells}
-					height={largeSpace.height}
-					mask={largeSpace.mask}
-					mode="edit"
-					sourceRevision={boardSpaceProject.revision}
-					onMaskPaintFn={() => {
-						throw new Error("Unexpected mask paint while editing Items.");
-					}}
-					onCellsChangeFn={(next) => {
-						cells = typeof next === "function" ? next(cells) : next;
-						renderFn();
-					}}
-					width={largeSpace.width}
-				/>,
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<BoardGrid
+						cells={cells}
+						height={largeSpace.height}
+						mask={largeSpace.mask}
+						mode="edit"
+						sourceRevision={boardSpaceProject.revision}
+						onMaskPaintFn={() => {
+							throw new Error("Unexpected mask paint while editing Items.");
+						}}
+						onCellsChangeFn={(next) => {
+							cells = typeof next === "function" ? next(cells) : next;
+							renderFn();
+						}}
+						width={largeSpace.width}
+					/>
+				</StudioEntryProvider>,
 			);
 		await act(async () => renderFn());
 		const x = largeSpace.width - 2;

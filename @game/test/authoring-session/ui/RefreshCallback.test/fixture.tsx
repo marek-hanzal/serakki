@@ -25,6 +25,7 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 interface Settings {
 	readonly blocked: boolean;
@@ -141,7 +142,9 @@ export const createFixtureFn = async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<SettingsContext.Provider value={settings}>
-						<RouterProvider router={router} />
+						<StudioEntryProvider value="/desktop/studio/$projectId">
+							<RouterProvider router={router} />
+						</StudioEntryProvider>
 					</SettingsContext.Provider>
 				</RegistryContext.Provider>,
 			);

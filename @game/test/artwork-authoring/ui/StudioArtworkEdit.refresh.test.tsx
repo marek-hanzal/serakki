@@ -31,6 +31,7 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => useAtomValue(StudioProjectAtom("artwork-refresh-session")),
@@ -196,9 +197,15 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 								},
 							},
 						},
-						createElement(RouterProvider, {
-							router,
-						}),
+						createElement(
+							StudioEntryProvider,
+							{
+								value: "/desktop/studio/$projectId",
+							},
+							createElement(RouterProvider, {
+								router,
+							}),
+						),
 					),
 				),
 			),

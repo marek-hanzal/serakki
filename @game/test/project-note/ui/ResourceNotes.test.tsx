@@ -104,6 +104,7 @@ vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/studio-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { StudioProjectIdNotesView as GlobalNotes } from "~/studio-entry/ui/StudioProjectIdNotesView";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
@@ -161,7 +162,13 @@ const renderNotes = async (global = false) => {
 				{
 					value: registry,
 				},
-				createElement(component),
+				createElement(
+					StudioEntryProvider,
+					{
+						value: "/desktop/studio/$projectId",
+					},
+					createElement(component),
+				),
 			),
 		),
 	);

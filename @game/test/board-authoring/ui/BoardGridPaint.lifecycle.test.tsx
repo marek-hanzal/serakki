@@ -9,6 +9,7 @@ import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { paintSpaceMaskFn } from "~/space-authoring/fn/paintSpaceMaskFn";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -109,7 +110,14 @@ const mountFn = async () => {
 			/>
 		);
 	};
-	const renderFn = () => act(async () => root.render(<Form />));
+	const renderFn = () =>
+		act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form />
+				</StudioEntryProvider>,
+			),
+		);
 	let mounted = true;
 	const unmountFn = async () => {
 		if (!mounted) return;

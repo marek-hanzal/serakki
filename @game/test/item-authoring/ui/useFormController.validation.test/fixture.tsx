@@ -22,6 +22,7 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 export const projectAtom = StudioProjectAtom("form-validation");
 
@@ -138,7 +139,9 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<Probe />
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>
 			</RegistryContext.Provider>,
 		),
 	);

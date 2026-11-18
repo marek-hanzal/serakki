@@ -13,6 +13,7 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { useSpaceFormController } from "~/space-authoring/ui/useSpaceFormController";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const state = vi.hoisted(() => {
 	const project: {
@@ -132,7 +133,13 @@ afterEach(async () => {
 
 describe("space draft settlement", () => {
 	it("rebases a pristine draft before a title edit so save preserves the newer board", async () => {
-		await act(async () => root.render(<Form value={space} />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form value={space} />
+				</StudioEntryProvider>,
+			),
+		);
 		const changed = {
 			...space,
 			board: [
@@ -146,7 +153,13 @@ describe("space draft settlement", () => {
 		state.project.current = projectFn(2, [
 			changed,
 		]);
-		await act(async () => root.render(<Form value={changed} />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form value={changed} />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(async () =>
 			controller.setValueFn({
 				...controller.value,
@@ -171,7 +184,13 @@ describe("space draft settlement", () => {
 
 	it("keeps an accepted new space canonical while its saved navigation is pending", async () => {
 		state.project.current = projectFn(1, []);
-		await act(async () => root.render(<Form />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form />
+				</StudioEntryProvider>,
+			),
+		);
 		await act(async () =>
 			controller.setValueFn((current) => ({
 				...current,
@@ -197,7 +216,11 @@ describe("space draft settlement", () => {
 		state.save.mockImplementation(async (input) => {
 			if (!input.config.spaces) throw new Error("Saved spaces are missing.");
 			state.project.current = projectFn(2, input.config.spaces);
-			root.render(<Form />);
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form />
+				</StudioEntryProvider>,
+			);
 		});
 		let saving!: Promise<boolean>;
 		await act(async () => {
@@ -223,7 +246,13 @@ describe("space draft settlement", () => {
 	});
 
 	it("keeps a same-turn first edit pinned to its source when a newer space is published", async () => {
-		await act(async () => root.render(<Form value={space} />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form value={space} />
+				</StudioEntryProvider>,
+			),
+		);
 		const initial = controller.value;
 		const changed = {
 			...space,
@@ -242,7 +271,11 @@ describe("space draft settlement", () => {
 			state.project.current = projectFn(2, [
 				changed,
 			]);
-			root.render(<Form value={changed} />);
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form value={changed} />
+				</StudioEntryProvider>,
+			);
 		});
 		expect(controller.value).toEqual({
 			...initial,

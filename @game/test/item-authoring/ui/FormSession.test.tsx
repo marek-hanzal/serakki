@@ -56,6 +56,7 @@ import { TimerSection } from "~/item-authoring/ui/TimerSection";
 import { InteractionsSection } from "~/item-authoring/ui/InteractionsSection";
 import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~/item-authoring/type/SectionId";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
@@ -448,22 +449,24 @@ const render = async (
 	) => {
 		await act(async () => {
 			root.render(
-				<Form
-					{...(newItem
-						? {
-								defaultTitle: "Dirty Bucket",
-								create: true as const,
-							}
-						: {})}
-					sectionId={sectionId}
-					interactionIndex={interactionIndex}
-					conditionUid={conditionUid}
-					enableCapability={enableCapability}
-					productionUid={productionUid}
-					uid={item.uid}
-				>
-					{section}
-				</Form>,
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Form
+						{...(newItem
+							? {
+									defaultTitle: "Dirty Bucket",
+									create: true as const,
+								}
+							: {})}
+						sectionId={sectionId}
+						interactionIndex={interactionIndex}
+						conditionUid={conditionUid}
+						enableCapability={enableCapability}
+						productionUid={productionUid}
+						uid={item.uid}
+					>
+						{section}
+					</Form>
+				</StudioEntryProvider>,
 			);
 		});
 	};

@@ -33,6 +33,7 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 export const space: SpaceSchema.Type = {
 	atmosphereUid: 301,
@@ -275,14 +276,16 @@ export const mountFormFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
-					value={{
-						leaveFn: async () => undefined,
-					}}
-				>
-					<RouterProvider router={router} />
-					{children}
-				</StudioHostNavigationProvider>
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<RouterProvider router={router} />
+						{children}
+					</StudioHostNavigationProvider>
+				</StudioEntryProvider>
 			</RegistryContext.Provider>,
 		),
 	);

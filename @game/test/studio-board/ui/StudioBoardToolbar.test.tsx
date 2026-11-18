@@ -24,6 +24,7 @@ import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
 import { failedCreationProject } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~/authoring-shell/ui/StudioHistoryBackButton", () => ({
 	StudioHistoryBackButton: () => null,
@@ -176,7 +177,9 @@ it("edits the live template and time without changing the saved project or gamep
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<Toolbar />
+					<StudioEntryProvider value="/desktop/studio/$projectId">
+						<Toolbar />
+					</StudioEntryProvider>
 				</RegistryContext.Provider>,
 			),
 		);

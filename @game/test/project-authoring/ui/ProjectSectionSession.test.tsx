@@ -294,6 +294,7 @@ import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSess
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -349,7 +350,15 @@ describe("project section form session", () => {
 
 		state.section = <ProjectGeneralSection />;
 		await act(async () => {
-			root.render(createElement(StudioProjectForm));
+			root.render(
+				createElement(
+					StudioEntryProvider,
+					{
+						value: "/desktop/studio/$projectId",
+					},
+					createElement(StudioProjectForm),
+				),
+			);
 		});
 
 		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
@@ -387,7 +396,17 @@ describe("project section form session", () => {
 		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
 		state.sectionId = "board";
 		state.section = <ProjectBoardSection />;
-		await act(async () => root.render(createElement(StudioProjectForm)));
+		await act(async () =>
+			root.render(
+				createElement(
+					StudioEntryProvider,
+					{
+						value: "/desktop/studio/$projectId",
+					},
+					createElement(StudioProjectForm),
+				),
+			),
+		);
 		const spaceInput = container.querySelector<HTMLSelectElement>('select[data-label="Space"]');
 		if (spaceInput === null) throw new Error("Missing named Space selector.");
 		const selectSpaceFn = async (uid: number) =>
@@ -464,7 +483,12 @@ describe("project section form session", () => {
 		};
 		const root = createRoot(document.createElement("div"));
 		roots.push(root);
-		const renderFn = () => root.render(<Probe />);
+		const renderFn = () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			);
 		const readFn = () => {
 			if (controller === undefined) throw new Error("Missing normalized save controller.");
 			return controller;
@@ -518,7 +542,16 @@ describe("project section form session", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		const renderFn = () => root.render(createElement(StudioProjectForm));
+		const renderFn = () =>
+			root.render(
+				createElement(
+					StudioEntryProvider,
+					{
+						value: "/desktop/studio/$projectId",
+					},
+					createElement(StudioProjectForm),
+				),
+			);
 		const readSessionFn = () => {
 			if (session === undefined) throw new Error("Missing Board form session.");
 			return session;

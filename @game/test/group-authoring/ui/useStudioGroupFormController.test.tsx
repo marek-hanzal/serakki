@@ -20,6 +20,7 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 let current: ProjectPayloadSchema.Type;
 const writes: saveProjectConfigFx.Props[] = [];
@@ -140,7 +141,13 @@ it("discards Group name and membership together and confirms one atomic save ove
 		await act(async () => readFn().addMemberFn(U.second));
 	};
 	try {
-		await act(async () => root.render(<Probe />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			),
+		);
 		await editFn();
 		expect(readFn().members.map(({ uid }) => uid)).toEqual([
 			U.second,
@@ -173,7 +180,13 @@ it("discards Group name and membership together and confirms one atomic save ove
 				},
 			}),
 		};
-		await act(async () => root.render(<Probe />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			),
+		);
 		let saving: Promise<boolean> | undefined;
 		await act(async () => {
 			saving = readFn().saveFn();
@@ -203,7 +216,13 @@ it("discards Group name and membership together and confirms one atomic save ove
 			U.other,
 			U.group,
 		]);
-		await act(async () => root.render(<Probe />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			),
+		);
 		expect(readFn().dirty).toBe(false);
 		await act(async () => readFn().setTitleFn("Keep this draft"));
 		await act(async () => readFn().addMemberFn(U.first));
@@ -217,7 +236,13 @@ it("discards Group name and membership together and confirms one atomic save ove
 				items: remainingItems,
 			}),
 		};
-		await act(async () => root.render(<Probe />));
+		await act(async () =>
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<Probe />
+				</StudioEntryProvider>,
+			),
+		);
 		expect(readFn().missingMemberUids).toEqual([
 			U.first,
 		]);

@@ -13,6 +13,7 @@ import {
 import { expect, it, vi } from "vitest";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
 import { StudioBoardViewport } from "~/studio-board/ui/StudioBoardViewport";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -84,7 +85,11 @@ it("keeps the live Board mounted through F toggles and retires its shortcut on r
 	};
 	try {
 		await act(async () => {
-			root.render(<RouterProvider router={router} />);
+			root.render(
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<RouterProvider router={router} />
+				</StudioEntryProvider>,
+			);
 			await router.load();
 		});
 		const canvas = container.querySelector("canvas");

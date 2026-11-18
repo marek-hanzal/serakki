@@ -34,6 +34,7 @@ import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useS
 // @vitest-environment jsdom
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
@@ -265,9 +266,15 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 								}),
 						},
 					},
-					createElement(RouterProvider, {
-						router,
-					}),
+					createElement(
+						StudioEntryProvider,
+						{
+							value: "/desktop/studio/$projectId",
+						},
+						createElement(RouterProvider, {
+							router,
+						}),
+					),
 				),
 			),
 		);

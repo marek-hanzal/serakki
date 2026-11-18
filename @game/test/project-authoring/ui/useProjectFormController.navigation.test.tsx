@@ -30,6 +30,7 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const state = vi.hoisted(
 	(): {
@@ -148,7 +149,9 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<RouterProvider router={router} />
+					<StudioEntryProvider value="/desktop/studio/$projectId">
+						<RouterProvider router={router} />
+					</StudioEntryProvider>
 				</RegistryContext.Provider>,
 			);
 		});

@@ -99,6 +99,7 @@ import { StudioProjectIdNotesView as StudioNotes } from "~/studio-entry/ui/Studi
 
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -171,15 +172,21 @@ const renderNotes = async (itemUid?: number) => {
 	await act(async () =>
 		root.render(
 			createElement(
-				RegistryContext.Provider,
+				StudioEntryProvider,
 				{
-					value: registry,
+					value: "/desktop/studio/$projectId",
 				},
-				itemUid === undefined
-					? createElement(StudioNotes)
-					: createElement(ItemNotes, {
-							itemUid,
-						}),
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					itemUid === undefined
+						? createElement(StudioNotes)
+						: createElement(ItemNotes, {
+								itemUid,
+							}),
+				),
 			),
 		),
 	);

@@ -24,9 +24,11 @@ stay in this module.
 
 Vite and Vitest declare Web's source aliases directly: `~` imports Game production
 source, `~web` imports Web source, and Vitest's `~test` imports Web tests. They do
-not import Game's bundler configuration. TypeScript still admits Game's route and
-Electron contract types for reused Studio owners through its explicit paths and
-`src/router-register.d.ts`.
+not import Game's bundler configuration. TypeScript registers only Web's generated
+route tree in `src/router-register.d.ts`. Shared Studio routes narrow their IDs
+to the consuming application's registered paths; each host supplies its own Studio
+entry through the required provider. Electron contract types remain explicit
+dependencies of reused Game source.
 
 Web uses unpatched TanStack packages. Prerendered timestamps may change between
 builds. The pinned upstream Router can leave rejected navigation promises pending;

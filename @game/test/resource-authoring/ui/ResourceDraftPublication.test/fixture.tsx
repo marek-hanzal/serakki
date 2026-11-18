@@ -34,6 +34,7 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
 	const resourceUid = match(type)
@@ -236,7 +237,9 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 							leaveFn: async () => undefined,
 						}}
 					>
-						<RouterProvider router={router} />
+						<StudioEntryProvider value="/desktop/studio/$projectId">
+							<RouterProvider router={router} />
+						</StudioEntryProvider>
 					</StudioHostNavigationProvider>
 				</HotkeysProvider>
 			</RegistryContext.Provider>,

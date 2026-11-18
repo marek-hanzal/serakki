@@ -27,6 +27,7 @@ vi.mock("~/authoring-form/ui/useStudioItemSearchOptions", () => ({
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -49,36 +50,38 @@ describe("BoardGrid", () => {
 		roots.push(root);
 		await act(async () => {
 			root.render(
-				<BoardGrid
-					cells={[
-						{
-							itemUid: U.water,
-							x: 0,
-							y: 0,
-						},
-					]}
-					height={1}
-					mask={[]}
-					mode="edit"
-					sourceRevision={boardSpaceProject.revision}
-					onMaskPaintFn={() => {
-						throw new Error("Unexpected mask paint while moving an Item.");
-					}}
-					onCellsChangeFn={(change) =>
-						onCellsChangeFn(
-							typeof change === "function"
-								? change([
-										{
-											itemUid: U.water,
-											x: 0,
-											y: 0,
-										},
-									])
-								: change,
-						)
-					}
-					width={2}
-				/>,
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<BoardGrid
+						cells={[
+							{
+								itemUid: U.water,
+								x: 0,
+								y: 0,
+							},
+						]}
+						height={1}
+						mask={[]}
+						mode="edit"
+						sourceRevision={boardSpaceProject.revision}
+						onMaskPaintFn={() => {
+							throw new Error("Unexpected mask paint while moving an Item.");
+						}}
+						onCellsChangeFn={(change) =>
+							onCellsChangeFn(
+								typeof change === "function"
+									? change([
+											{
+												itemUid: U.water,
+												x: 0,
+												y: 0,
+											},
+										])
+									: change,
+							)
+						}
+						width={2}
+					/>
+				</StudioEntryProvider>,
 			);
 		});
 		const source = container.querySelector<HTMLElement>('[data-board-grid-cell][data-x="0"]');

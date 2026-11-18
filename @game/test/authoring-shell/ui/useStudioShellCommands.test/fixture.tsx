@@ -33,6 +33,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -199,9 +200,15 @@ export const renderFn = async ({
 							leaveFn: leaveFn ?? (async () => undefined),
 						},
 					},
-					createElement(RouterProvider, {
-						router,
-					}),
+					createElement(
+						StudioEntryProvider,
+						{
+							value: "/desktop/studio/$projectId",
+						},
+						createElement(RouterProvider, {
+							router,
+						}),
+					),
 				),
 			),
 		);

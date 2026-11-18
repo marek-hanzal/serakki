@@ -24,6 +24,7 @@ import { StudioPlaybackEvent } from "~/studio-board/constant/StudioPlaybackEvent
 import { createStudioBoardGameResourceFx } from "~/studio-board/fx/createStudioBoardGameResourceFx";
 import { StudioBoardPlayback } from "~/studio-board/ui/StudioBoardPlayback";
 import { failedCreationProject as project } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -103,11 +104,13 @@ it("pauses the exact Board under a blocking shell while refusing resume and a re
 		if (board === null) throw new Error("Missing published Board.");
 		await act(async () => {
 			root.render(
-				<RegistryContext value={registry}>
-					<StudioShellNavigationContext value={navigation}>
-						<RouterProvider router={router} />
-					</StudioShellNavigationContext>
-				</RegistryContext>,
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<RegistryContext value={registry}>
+						<StudioShellNavigationContext value={navigation}>
+							<RouterProvider router={router} />
+						</StudioShellNavigationContext>
+					</RegistryContext>
+				</StudioEntryProvider>,
 			);
 			await router.load();
 		});

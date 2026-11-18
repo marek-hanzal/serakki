@@ -38,6 +38,7 @@ import {
 	studioNotesTestState as state,
 } from "~test/project-note/support/StudioNotesFixture";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { StudioEntryProvider } from "~/studio-entry/ui/StudioEntryProvider";
 
 const ItemDetailRoute = createStudioProjectIdItemsItemUidDetailViewFn(
 	"/desktop/studio/$projectId/items/$itemUid/detail",
@@ -265,7 +266,9 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<RouterProvider router={router} />
+				<StudioEntryProvider value="/desktop/studio/$projectId">
+					<RouterProvider router={router} />
+				</StudioEntryProvider>
 			</RegistryContext.Provider>,
 		),
 	);
