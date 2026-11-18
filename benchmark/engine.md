@@ -184,6 +184,17 @@ U všech tří filtrovaných dotazů klesl průměr v každém ze 16 procesů. U
 
 Šestnáct kombinací filtrů jsme ověřili na původním checkpointu i na checkpointu s obráceným pořadím Itemů. Všech 32 odpovědí bylo bajtově shodných a jejich obsah odpovídal řádkům vybraným nezávisle z checkpointu. Kontrola zahrnula pořadí výsledků, duplicity, 200 požadovaných ID, průnik filtrů a chybějící místnost. `missingItemIds` obsahovalo pouze neexistující Itemy, každé ID jednou v pořadí prvního požadavku. Další čtyři odpovědi se shodly po přesunu Itemu 2 z místnosti 1 do místnosti 376. Přesunutý Item byl v cílové místnosti první podle pořadí Worldu.
 
+## Pojmenované tagy SKB2 na gameplay-30
+
+Na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) jsme 18. 11. 2026 porovnali `3ad21e50f` s explicitními tagy v C++ i ve Workeru. Původní i upravený kodek jsme měřili s odpovídajícím nativním addonem na stejném checkpointu `gameplay-30`. Ve 12 párech samostatných procesů se střídalo pořadí verzí. Každý proces provedl 350 zahřívacích a 700 měřených ticků. Časy v ms zahrnují zakódování požadavku, celé nativní volání i dekódování odpovědi.
+
+| Verze | Ticky | Průměr | P50 | P95 | P99 | Maximum | Nad 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Před | 8 400 | 0,13447 | 0,10029 | 0,78504 | 0,94375 | 1,87371 | 0 |
+| Po | 8 400 | 0,13443 | 0,10013 | 0,76292 | 0,94462 | 1,70654 | 0 |
+
+Průměr se změnil o −0,04 µs. Všechny běhy skončily stejným checkpointem a ve všech 14 blocích provedly shodnou práci. V samostatné kontrole jsme porovnali 1 371 nativních odpovědí přímo po bajtech, včetně 330 odpovědí na příkaz a všech 14 druhů událostí. Shodovaly se i vstupy zakódované oběma verzemi Workeru.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

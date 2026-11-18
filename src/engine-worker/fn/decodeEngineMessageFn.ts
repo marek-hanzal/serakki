@@ -1,3 +1,5 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
+
 interface Reader {
 	readonly bytes: Uint8Array;
 	readonly view: DataView;
@@ -114,18 +116,18 @@ const terminalItemFn = (reader: Reader) => {
 	}
 	return value;
 };
-const jobEventTypes = [
-	"job:started",
-	"job:completed",
-	"job:aborted",
-] as const;
+const jobEventTypes = {
+	[Skb2.EventTag.JobStarted]: "job:started",
+	[Skb2.EventTag.JobCompleted]: "job:completed",
+	[Skb2.EventTag.JobAborted]: "job:aborted",
+} as const;
 const eventFn = (reader: Reader): unknown => {
 	const tag = byteFn(reader);
 	// biome-ignore lint/plugin/no-switch: This bounded command hot-path reader dispatches primitive wire opcodes directly; unknown tags reject the entire reply.
 	switch (tag) {
-		case 0:
-		case 1:
-		case 2: {
+		case Skb2.EventTag.JobStarted:
+		case Skb2.EventTag.JobCompleted:
+		case Skb2.EventTag.JobAborted: {
 			const value: Record<string, unknown> = {
 				type: jobEventTypes[tag],
 				space: identityFn(reader),
@@ -134,29 +136,29 @@ const eventFn = (reader: Reader): unknown => {
 				itemUid: wordFn(reader),
 				productionUid: wordFn(reader),
 			};
-			if (tag === 2)
+			if (tag === Skb2.EventTag.JobAborted)
 				value.reason = flagsFn(reader, 1) === 0 ? "owner-removed" : "player-cancelled";
 			return value;
 		}
-		case 3:
+		case Skb2.EventTag.SpaceReset:
 			return {
 				type: "space:reset",
 				space: identityFn(reader),
 				spaceUid: wordFn(reader),
 			};
-		case 4:
-		case 5: {
+		case Skb2.EventTag.ItemMoved:
+		case Skb2.EventTag.ItemPlaced: {
 			const value: Record<string, unknown> = {
-				type: tag === 4 ? "item:moved" : "item:placed",
+				type: tag === Skb2.EventTag.ItemMoved ? "item:moved" : "item:placed",
 				itemId: identityFn(reader),
 				itemUid: wordFn(reader),
 				previousLocation: locationFn(reader),
 				location: locationFn(reader),
 			};
-			if (tag === 5) value.originItemId = identityFn(reader);
+			if (tag === Skb2.EventTag.ItemPlaced) value.originItemId = identityFn(reader);
 			return value;
 		}
-		case 6:
+		case Skb2.EventTag.ItemSwapped:
 			return {
 				type: "item:swapped",
 				sourceItemId: identityFn(reader),
@@ -166,7 +168,7 @@ const eventFn = (reader: Reader): unknown => {
 				sourceLocation: locationFn(reader),
 				targetLocation: locationFn(reader),
 			};
-		case 7: {
+		case Skb2.EventTag.ItemInteracted: {
 			const value: Record<string, unknown> = {
 				type: "item:interacted",
 				space: identityFn(reader),
@@ -182,7 +184,7 @@ const eventFn = (reader: Reader): unknown => {
 			if ((flags & 4) !== 0) value.targetLocation = locationFn(reader);
 			return value;
 		}
-		case 8:
+		case Skb2.EventTag.ItemDisappeared:
 			return {
 				type: "item:disappeared",
 				space: identityFn(reader),
@@ -190,7 +192,7 @@ const eventFn = (reader: Reader): unknown => {
 				itemUid: wordFn(reader),
 				location: locationFn(reader),
 			};
-		case 9:
+		case Skb2.EventTag.CounterChanged:
 			return {
 				type: "counter:changed",
 				itemId: identityFn(reader),
@@ -199,12 +201,12 @@ const eventFn = (reader: Reader): unknown => {
 				previous: counterFn(reader),
 				state: counterFn(reader),
 			};
-		case 10:
+		case Skb2.EventTag.ItemRemoved:
 			return {
 				type: "item:removed",
 				snapshot: terminalItemFn(reader),
 			};
-		case 11:
+		case Skb2.EventTag.ItemSpawned:
 			return {
 				type: "item:spawned",
 				itemId: identityFn(reader),
@@ -212,7 +214,7 @@ const eventFn = (reader: Reader): unknown => {
 				originItemId: identityFn(reader),
 				location: locationFn(reader),
 			};
-		case 12:
+		case Skb2.EventTag.ItemConsumed:
 			return {
 				type: "item:consumed",
 				space: identityFn(reader),
@@ -221,7 +223,7 @@ const eventFn = (reader: Reader): unknown => {
 				itemUid: wordFn(reader),
 				sourceLocation: locationFn(reader),
 			};
-		case 13: {
+		case Skb2.EventTag.CurrentSpaceChanged: {
 			const value: Record<string, unknown> = {
 				type: "current-space:changed",
 				previousSpace: identityFn(reader),
@@ -249,22 +251,22 @@ const valueFn = (reader: Reader): unknown => {
 		let next: ValueFrame | undefined;
 		// biome-ignore lint/plugin/no-switch: The nonrecursive command codec advances one bounded wire opcode per iteration without a pattern-dispatch allocation.
 		switch (tag) {
-			case 0:
+			case Skb2.ValueTag.Null:
 				value = null;
 				break;
-			case 1:
+			case Skb2.ValueTag.False:
 				value = false;
 				break;
-			case 2:
+			case Skb2.ValueTag.True:
 				value = true;
 				break;
-			case 3:
+			case Skb2.ValueTag.Number:
 				value = numberFn(reader);
 				break;
-			case 4:
+			case Skb2.ValueTag.String:
 				value = textFn(reader);
 				break;
-			case 5: {
+			case Skb2.ValueTag.Array: {
 				const array: unknown[] = [];
 				const count = countFn(reader, 1);
 				value = array;
@@ -276,7 +278,7 @@ const valueFn = (reader: Reader): unknown => {
 					};
 				break;
 			}
-			case 6: {
+			case Skb2.ValueTag.Object: {
 				const object: Record<string, unknown> = {};
 				const count = countFn(reader, 5);
 				value = object;
@@ -331,9 +333,9 @@ export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.
 			offset: 0,
 			invalid: false,
 		};
-		if (wordFn(reader) !== 0x32424b53) return failure;
+		if (wordFn(reader) !== Skb2.Magic) return failure;
 		const messageKind = byteFn(reader);
-		if (messageKind === 0) {
+		if (messageKind === Skb2.MessageKind.Value) {
 			const value = valueFn(reader);
 			if (reader.invalid || reader.offset !== bytes.byteLength) return failure;
 			return {
@@ -341,7 +343,7 @@ export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.
 				value,
 			};
 		}
-		if (messageKind !== 1) return failure;
+		if (messageKind !== Skb2.MessageKind.CommandReply) return failure;
 		const flags = flagsFn(reader, 1);
 		const sequence = identityFn(reader),
 			identityCursor = identityFn(reader);

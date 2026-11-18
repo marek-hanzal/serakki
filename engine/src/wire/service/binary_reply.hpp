@@ -1,10 +1,12 @@
 #pragma once
 
 #include "session/schema/command_result.hpp"
+#include "wire/schema/skb2.hpp"
 #include "wire/service/wire_bytes.hpp"
 #include <concepts>
 #include <optional>
 #include <span>
+#include <utility>
 
 namespace serakki {
     class Failure;
@@ -29,7 +31,7 @@ namespace serakki {
         void close_array(std::size_t offset, std::size_t values);
 
         void null_value() {
-            byte(0);
+            tag(skb2::ValueTag::null);
         }
 
         void text(std::string_view value);
@@ -89,6 +91,10 @@ namespace serakki {
         );
 
       private:
+        template <typename Tag> void tag(Tag value) {
+            byte(std::to_underlying(value));
+        }
+
         void byte(std::uint8_t value);
         void word(std::uint32_t value);
         void number(double value);

@@ -11,8 +11,6 @@
 
 namespace serakki {
     namespace {
-        constexpr std::uint32_t magic = UINT32_C(0x32424b53);
-
         [[noreturn]] void malformed() {
             throw Failure(FailureCode::message, "Input must be a complete SKB2 generic value.");
         }
@@ -66,7 +64,7 @@ namespace serakki {
                 malformed();
             return std::pair{offset, length};
         };
-        if (word() != magic || byte() != 0)
+        if (word() != skb2::magic || static_cast<skb2::MessageKind>(byte()) != skb2::MessageKind::value)
             malformed();
 
         struct Frame {
@@ -126,7 +124,7 @@ namespace serakki {
             if (!frames.empty()) {
                 auto &parent = frames.back();
                 auto &container = nodes_[parent.node];
-                if (container.kind == Kind::object)
+                if (container.kind == skb2::ValueTag::object)
                     std::tie(node.key_offset, node.key_size) = read_text();
                 if (parent.last == end)
                     container.child = index;
@@ -135,39 +133,38 @@ namespace serakki {
                 parent.last = index;
                 --parent.remaining;
             }
-            const auto tag = byte();
-            if (tag > static_cast<std::uint8_t>(Kind::object))
-                malformed();
-            node.kind = static_cast<Kind>(tag);
+            node.kind = static_cast<skb2::ValueTag>(byte());
             switch (node.kind) {
-            case Kind::null:
-            case Kind::false_value:
-            case Kind::true_value:
+            case skb2::ValueTag::null:
+            case skb2::ValueTag::false_value:
+            case skb2::ValueTag::true_value:
                 break;
-            case Kind::number: {
+            case skb2::ValueTag::number: {
                 node.offset = static_cast<std::uint32_t>(position);
                 const auto bits = little_endian<std::uint64_t>(take(8));
                 if (!std::isfinite(std::bit_cast<double>(bits)))
                     malformed();
                 break;
             }
-            case Kind::string:
+            case skb2::ValueTag::string:
                 std::tie(node.offset, node.size) = read_text();
                 break;
-            case Kind::array:
-            case Kind::object:
+            case skb2::ValueTag::array:
+            case skb2::ValueTag::object:
                 node.size = word();
-                if (node.size > (bytes.size() - position) / (node.kind == Kind::object ? 5U : 1U))
+                if (node.size > (bytes.size() - position) / (node.kind == skb2::ValueTag::object ? 5U : 1U))
                     malformed();
                 if (node.size)
                     frames.push_back({index, node.size});
                 break;
+            default:
+                malformed();
             }
             nodes_.push_back(node);
             while (!frames.empty() && !frames.back().remaining) {
                 const auto frame = frames.back();
                 frames.pop_back();
-                if (nodes_[frame.node].kind == Kind::object)
+                if (nodes_[frame.node].kind == skb2::ValueTag::object)
                     order_members(frame.node);
             }
         } while (!frames.empty());
@@ -176,34 +173,34 @@ namespace serakki {
     }
 
     bool WireValue::is_null() const {
-        return node().kind == WireInput::Kind::null;
+        return node().kind == skb2::ValueTag::null;
     }
 
     bool WireValue::is_boolean() const {
-        return node().kind == WireInput::Kind::false_value ||
-               node().kind == WireInput::Kind::true_value;
+        return node().kind == skb2::ValueTag::false_value ||
+               node().kind == skb2::ValueTag::true_value;
     }
 
     bool WireValue::is_number() const {
-        return node().kind == WireInput::Kind::number;
+        return node().kind == skb2::ValueTag::number;
     }
 
     bool WireValue::is_string() const {
-        return node().kind == WireInput::Kind::string;
+        return node().kind == skb2::ValueTag::string;
     }
 
     bool WireValue::is_array() const {
-        return node().kind == WireInput::Kind::array;
+        return node().kind == skb2::ValueTag::array;
     }
 
     bool WireValue::is_object() const {
-        return node().kind == WireInput::Kind::object;
+        return node().kind == skb2::ValueTag::object;
     }
 
     bool WireValue::boolean() const {
         if (!is_boolean())
             throw WireShapeError{};
-        return node().kind == WireInput::Kind::true_value;
+        return node().kind == skb2::ValueTag::true_value;
     }
 
     double WireValue::number() const {

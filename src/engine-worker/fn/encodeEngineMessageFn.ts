@@ -1,3 +1,5 @@
+import { Skb2 } from "~/engine-worker/constant/Skb2";
+
 interface Writer {
 	bytes: Uint8Array;
 	view: DataView;
@@ -117,8 +119,8 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 			offset: 0,
 			invalid: false,
 		};
-		wordFn(writer, 0x32424b53);
-		byteFn(writer, 0);
+		wordFn(writer, Skb2.Magic);
+		byteFn(writer, Skb2.MessageKind.Value);
 		const frames: ValueFrame[] = [];
 		const ancestors = new WeakSet<object>();
 		let value = input;
@@ -126,29 +128,29 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 			// biome-ignore lint/plugin/no-switch: This wire hot path emits primitive value opcodes directly and rejects every unsupported JavaScript kind.
 			switch (typeof value) {
 				case "boolean":
-					byteFn(writer, value ? 2 : 1);
+					byteFn(writer, value ? Skb2.ValueTag.True : Skb2.ValueTag.False);
 					break;
 				case "number":
 					if (!Number.isFinite(value)) return failure;
-					byteFn(writer, 3);
+					byteFn(writer, Skb2.ValueTag.Number);
 					if (reserveFn(writer, 8)) {
 						writer.view.setFloat64(writer.offset, value, true);
 						writer.offset += 8;
 					}
 					break;
 				case "string":
-					byteFn(writer, 4);
+					byteFn(writer, Skb2.ValueTag.String);
 					textFn(writer, value);
 					break;
 				case "object": {
 					if (value === null) {
-						byteFn(writer, 0);
+						byteFn(writer, Skb2.ValueTag.Null);
 						break;
 					}
 					if (ancestors.has(value)) return failure;
 					const container = membersFn(value);
 					if (container === undefined) return failure;
-					byteFn(writer, container.array ? 5 : 6);
+					byteFn(writer, container.array ? Skb2.ValueTag.Array : Skb2.ValueTag.Object);
 					wordFn(writer, container.members.length);
 					if (container.members.length !== 0) {
 						ancestors.add(value);

@@ -16,8 +16,6 @@
 
 namespace serakki {
     namespace {
-        constexpr std::uint32_t magic = UINT32_C(0x32424b53);
-
         std::string_view drop_reason(DropRejectedReason reason) {
             switch (reason) {
             case DropRejectedReason::occupied:
@@ -36,12 +34,12 @@ namespace serakki {
     } // namespace
 
     void BinaryReplyWriter::begin_value() {
-        word(magic);
-        byte(0);
+        word(skb2::magic);
+        tag(skb2::MessageKind::value);
     }
 
     std::size_t BinaryReplyWriter::open_array() {
-        byte(5);
+        tag(skb2::ValueTag::array);
         const auto offset = output_.view().size();
         word(0);
         return offset;
@@ -96,12 +94,12 @@ namespace serakki {
     }
 
     void BinaryReplyWriter::object(std::size_t fields) {
-        byte(6);
+        tag(skb2::ValueTag::object);
         count(fields);
     }
 
     void BinaryReplyWriter::array(std::size_t values) {
-        byte(5);
+        tag(skb2::ValueTag::array);
         count(values);
     }
 
@@ -114,22 +112,22 @@ namespace serakki {
     }
 
     void BinaryReplyWriter::string_value(std::string_view value) {
-        byte(4);
+        tag(skb2::ValueTag::string);
         text(value);
     }
 
     void BinaryReplyWriter::integer_value(std::uint64_t value) {
-        byte(3);
+        tag(skb2::ValueTag::number);
         integer(value);
     }
 
     void BinaryReplyWriter::number_value(double value) {
-        byte(3);
+        tag(skb2::ValueTag::number);
         number(value);
     }
 
     void BinaryReplyWriter::boolean_value(bool value) {
-        byte(value ? 2 : 1);
+        tag(value ? skb2::ValueTag::true_value : skb2::ValueTag::false_value);
     }
 
     void BinaryReplyWriter::location(BoardLocation value) {
@@ -190,17 +188,14 @@ namespace serakki {
         const auto flags = static_cast<unsigned>(value.bounds.present);
         object(1U + ((flags & 1U) ? 1U : 0U) + ((flags & 2U) ? 1U : 0U));
         text("value");
-        byte(3);
-        number(value.value.number());
+        number_value(value.value.number());
         if (flags & 1U) {
             text("min");
-            byte(3);
-            number(value.bounds.minimum / 100.0);
+            number_value(value.bounds.minimum / 100.0);
         }
         if (flags & 2U) {
             text("max");
-            byte(3);
-            number(value.bounds.maximum / 100.0);
+            number_value(value.bounds.maximum / 100.0);
         }
     }
 
@@ -307,14 +302,14 @@ namespace serakki {
                 } else if constexpr (std::is_same_v<T, WorkRecord>) {
                     switch (entry.event) {
                     case WorkEvent::admitted:
-                        byte(0);
+                        tag(skb2::EventTag::job_started);
                         break;
                     case WorkEvent::completed:
-                        byte(1);
+                        tag(skb2::EventTag::job_completed);
                         break;
                     case WorkEvent::owner_removed:
                     case WorkEvent::cancelled:
-                        byte(2);
+                        tag(skb2::EventTag::job_aborted);
                         break;
                     }
                     integer(entry.space);
@@ -326,12 +321,12 @@ namespace serakki {
                         entry.event == WorkEvent::cancelled)
                         byte(entry.event == WorkEvent::cancelled ? 1 : 0);
                 } else if constexpr (std::is_same_v<T, ResetRecord>) {
-                    byte(3);
+                    tag(skb2::EventTag::space_reset);
                     integer(entry.space);
                     word(entry.definition);
                 } else if constexpr (std::is_same_v<T, MovementRecord> ||
                                      std::is_same_v<T, PlacementRecord>) {
-                    byte(std::is_same_v<T, MovementRecord> ? 4 : 5);
+                    tag(std::is_same_v<T, MovementRecord> ? skb2::EventTag::item_moved : skb2::EventTag::item_placed);
                     integer(entry.item);
                     word(entry.definition);
                     location(entry.previous);
@@ -339,7 +334,7 @@ namespace serakki {
                     if constexpr (std::is_same_v<T, PlacementRecord>)
                         integer(entry.origin);
                 } else if constexpr (std::is_same_v<T, SwapRecord>) {
-                    byte(6);
+                    tag(skb2::EventTag::item_swapped);
                     integer(entry.source);
                     word(entry.source_definition);
                     integer(entry.target);
@@ -347,7 +342,7 @@ namespace serakki {
                     location(entry.source_location);
                     location(entry.target_location);
                 } else if constexpr (std::is_same_v<T, InteractionRecord>) {
-                    byte(7);
+                    tag(skb2::EventTag::item_interacted);
                     integer(entry.space);
                     integer(entry.source);
                     word(entry.source_definition);
@@ -360,36 +355,36 @@ namespace serakki {
                     if (entry.target_location.space)
                         location(entry.target_location);
                 } else if constexpr (std::is_same_v<T, RetirementRecord>) {
-                    byte(8);
+                    tag(skb2::EventTag::item_disappeared);
                     integer(entry.location.space);
                     integer(entry.item);
                     word(entry.definition);
                     location(entry.location);
                 } else if constexpr (std::is_same_v<T, CounterRecord>) {
-                    byte(9);
+                    tag(skb2::EventTag::counter_changed);
                     integer(entry.item);
                     word(entry.definition);
                     word(entry.counter);
                     counter(entry.previous);
                     counter(entry.state);
                 } else if constexpr (std::is_same_v<T, RemovalRecord>) {
-                    byte(10);
+                    tag(skb2::EventTag::item_removed);
                     item(arena.capture(entry.capture));
                 } else if constexpr (std::is_same_v<T, CreationRecord>) {
-                    byte(11);
+                    tag(skb2::EventTag::item_spawned);
                     integer(entry.item);
                     word(entry.definition);
                     integer(entry.origin);
                     location(entry.location);
                 } else if constexpr (std::is_same_v<T, ConsumptionRecord>) {
-                    byte(12);
+                    tag(skb2::EventTag::item_consumed);
                     integer(entry.space);
                     integer(entry.source);
                     integer(entry.consumer);
                     word(entry.definition);
                     location(entry.location);
                 } else if constexpr (std::is_same_v<T, NavigationRecord>) {
-                    byte(13);
+                    tag(skb2::EventTag::current_space_changed);
                     integer(entry.previous);
                     integer(entry.current);
                     byte(entry.destroyed_definition ? 1 : 0);
@@ -469,7 +464,7 @@ namespace serakki {
         if (entry.current)
             value_current(*entry.current);
         else
-            byte(0);
+            null_value();
         if (definition) {
             text("itemUid");
             integer_value(*definition);
@@ -568,7 +563,7 @@ namespace serakki {
             [&](const auto &entry) {
                 using T = std::decay_t<decltype(entry)>;
                 if constexpr (std::is_same_v<T, std::monostate>)
-                    byte(0);
+                    null_value();
                 else if constexpr (std::is_same_v<T, bool>)
                     boolean_value(entry);
                 else if constexpr (std::is_same_v<T, AdvanceResult>)
@@ -643,8 +638,8 @@ namespace serakki {
         const Failure *failure,
         std::optional<double> core_ms
     ) {
-        word(magic);
-        byte(1);
+        word(skb2::magic);
+        tag(skb2::MessageKind::command_reply);
         byte(core_ms ? 1 : 0);
         integer(sequence);
         integer(cursor);

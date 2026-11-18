@@ -1,5 +1,6 @@
 #pragma once
 
+#include "wire/schema/skb2.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <exception>
@@ -21,21 +22,12 @@ namespace serakki {
         WireValue root() const && = delete;
 
       private:
-        enum class Kind : std::uint8_t {
-            null,
-            false_value,
-            true_value,
-            number,
-            string,
-            array,
-            object
-        };
         static constexpr std::uint32_t end = UINT32_MAX;
 
         struct Node {
             std::uint32_t child = end, next = end;
             std::uint32_t offset = 0, size = 0, key_offset = 0, key_size = 0;
-            Kind kind = Kind::null;
+            skb2::ValueTag kind = skb2::ValueTag::null;
         };
 
         std::string_view bytes_;

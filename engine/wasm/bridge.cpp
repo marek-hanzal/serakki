@@ -1,5 +1,6 @@
 #include "game_error/error/failure.hpp"
 #include "session/service/engine.hpp"
+#include "wire/schema/skb2.hpp"
 #include "wire/service/binary_reply.hpp"
 #include "wire/service/wire_bytes.hpp"
 #include "wire/service/wire_input.hpp"
@@ -37,8 +38,10 @@ namespace {
         void error(FailureWireCode code) noexcept {
             // SKB2 kind 0, {code: f64}. Allocation failure itself must be encodable
             // without allocating or retaining a partially written normal response.
-            emergency = {'S', 'K', 'B', '2', 0, 6, 1, 0, 0, 0, 4, 0, 0, 0,
-                         'c', 'o', 'd', 'e', 3, 0, 0, 0, 0, 0, 0, 0, 0};
+            using namespace serakki::skb2;
+            emergency = {'S', 'K', 'B', '2', static_cast<char>(MessageKind::value),
+                         static_cast<char>(ValueTag::object), 1, 0, 0, 0, 4, 0, 0, 0,
+                         'c', 'o', 'd', 'e', static_cast<char>(ValueTag::number), 0, 0, 0, 0, 0, 0, 0, 0};
             const auto bits = std::bit_cast<std::uint64_t>(static_cast<double>(code));
             for (std::size_t i = 0; i < sizeof(bits); ++i)
                 emergency[19 + i] = static_cast<char>((bits >> (i * 8)) & 0xffU);
