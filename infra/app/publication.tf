@@ -1,14 +1,14 @@
 locals {
-  assets = { for key, file in local.build.files : key => file if !endswith(key, ".html") }
-  html   = { for key, file in local.build.files : key => file if endswith(key, ".html") }
+  assets = { for key, file in local.files : key => file if !endswith(key, ".html") }
+  html   = { for key, file in local.files : key => file if endswith(key, ".html") }
 }
 
 resource "terraform_data" "publication" {
-  input = sha256(jsonencode(local.build))
+  input = sha256(jsonencode(local.files))
   lifecycle {
     precondition {
-      condition     = local.build.environment == terraform.workspace
-      error_message = "Prepared publication must belong to the selected workspace."
+      condition     = alltrue([for path in ["index.html", "board-demo/index.html", "production-demo/index.html", "studio-demo/index.html"] : contains(keys(local.files), path)])
+      error_message = "Build the Web and its demo pages before planning publication."
     }
     precondition {
       condition     = alltrue([for key in keys(local.assets) : can(regex("^assets/[^/]+-[A-Za-z0-9_-]{8}\\.[A-Za-z0-9]+$", key)) if startswith(key, "assets/")])

@@ -79,7 +79,7 @@ run = "./node_modules/.bin/biome lint ."
 
 [tasks.deps]
 dir = "{{ config_root }}"
-run = "./node_modules/.bin/depcruise src test vite.config.ts vitest.config.ts deploy.mjs --output-type err-long"
+run = "./node_modules/.bin/depcruise src test vite.config.ts vitest.config.ts --output-type err-long"
 
 [tasks.check]
 depends = ["test", "typecheck", "lint", "deps"]

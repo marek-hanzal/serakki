@@ -13,11 +13,11 @@ inbound support mail. Steam delivery and native application builds have separate
 - [`app/`](app/main.tf) owns one Bunny Storage and Pull Zone, its DNS/TLS records,
   static publication through S3 Sync and Resend inbound support mail. The site
   hosts its documents, Worker scripts and example packs on the same origin.
-- The Script provider runs [Web compiler](../@web/deploy.mjs) during plan with only the
-  selected toolchain environment and public site origin. The compiler prepares
-  the authored examples and admits exact generated files and hashes. S3 Sync
-  publishes assets before HTML. Successful reconciliation triggers the Bunny
-  purge. Keep the source and output files stable through saved-plan apply.
+- Web's [mise build](../@web/mise.toml) prepares the site before Terraform runs.
+  [`files.tf`](app/files.tf) reads `@web/.out/build/client/` with native `fileset`
+  and `filesha256` and assigns content types. S3 Sync verifies the planned hashes
+  before writing and publishes assets before HTML. Successful reconciliation
+  triggers the Bunny purge. Keep the output unchanged through saved-plan apply.
 - [`provider/`](provider) pins the custom provider binaries and their checksums.
   [`secrets.example.json`](secrets.example.json) documents the required credentials.
   SOPS stores each workspace's keys independently and reads its age identity from
@@ -25,21 +25,26 @@ inbound support mail. Steam delivery and native application builds have separate
 
 ## Commands
 
-Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
-[`mise.toml`](../mise.toml) pins the toolchain.
+Run from the repository root. [`mise.toml`](../mise.toml) pins Terraform;
+[`@web/mise.toml`](../@web/mise.toml) owns compilation. With the backend, provider
+mirror and workspace credentials configured, prepare a development publication:
 
-- `mise -C @web run build` prepares the site locally. `mise -C @web run preview` serves that
-  prepared static site without provider access.
-- `argc infra-init <workspace>` prepares credentials, the backend and the named
-  workspace. `argc deploy <workspace>` additionally prepares the site DNS and
-  Resend domain before applying the complete website publication plan. Resend
-  returns the exact DNS records after its domain exists. If Bunny cannot yet
-  issue the certificate, retry publication after the new DNS records propagate.
-- `argc infra-plan <workspace>` saves a plan under `.out/terraform/`.
-  `argc infra-apply <workspace> -- <saved-plan>` applies that plan to the same
-  workspace. Verify its scope and artifact inputs before applying.
-- `argc infra-provider-install` verifies and installs custom providers for the
-  current host. `argc infra-lock` updates the provider lock files.
+```bash
+SERAKKI_APP_ORIGIN=https://dev.serakki.dev mise -C @web run build
+TF_WORKSPACE=dev mise exec -- terraform -chdir=infra/app plan -out=../../@web/.out/deploy.tfplan
+TF_WORKSPACE=dev mise exec -- terraform -chdir=infra/app apply ../../@web/.out/deploy.tfplan
+```
+
+The selected workspace and build origin must match [`workspace.json`](workspace.json).
+Production uses workspace `prod` and origin `https://serakki.dev`. Plan consumes
+the prepared output; it never compiles it. Rebuilding between plan and apply
+invalidates the planned file hashes. Rebuild without `SERAKKI_APP_ORIGIN` to return
+to local preview URLs.
+
+`mise -C @web run preview` serves prepared output without provider access.
+Bootstrap, encrypted credential loading and provider installation orchestration
+have not been restored after the Argc retirement. Provider releases and checksums
+remain pinned in `provider/`; use their documented filesystem-mirror installation.
 
 The hosted product stack was retired in #1029. Its source and infrastructure
 definitions are preserved at

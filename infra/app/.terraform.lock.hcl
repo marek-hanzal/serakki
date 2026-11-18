@@ -52,13 +52,3 @@ provider "registry.terraform.io/marek-hanzal/s3sync" {
     "h1:sG3Z6xrZ5YOvHuzSH22uFHkXPklHCJlBvcF9KkLCo3U=",
   ]
 }
-
-provider "registry.terraform.io/marek-hanzal/script" {
-  version     = "0.2.0"
-  constraints = "0.2.0"
-  hashes = [
-    "h1:GZFsxjci7QLih6wEggD6D1vKWgSORNzqc3sGrJJfpOM=",
-    "h1:SD9P0qE5lddY3iwEBrpRBXM42Cx+vfAEFMowTqWGMsc=",
-    "h1:f8blJ8Mli2ALzDOPsRLlQXtf2uNg72zwsWzp8W9M6/8=",
-  ]
-}

@@ -10,10 +10,6 @@ terraform {
       source  = "marek-hanzal/s3sync"
       version = "= 0.1.3"
     }
-    script = {
-      source  = "marek-hanzal/script"
-      version = "= 0.2.0"
-    }
     resend = {
       source  = "marek-hanzal/resend"
       version = "= 1.0.1-serakki.1"
@@ -24,7 +20,6 @@ terraform {
 }
 
 provider "bunnynet" {}
-provider "script" {}
 provider "resend" {}
 
 locals {

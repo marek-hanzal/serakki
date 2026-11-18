@@ -364,11 +364,11 @@ Release uses one private recipe that requires Developer ID signing, notarization
 
 
 
-`argc deploy <workspace>` publishes the static public website via Terraform. It is independent of desktop packaging and Steam delivery.
+Web's module-owned mise build prepares the static public website before Terraform plans publication. It is independent of desktop packaging and Steam delivery.
 
 ## Public website publication
 
-[`infra/`](../../../infra/README.md) owns Bunny site storage, pull zone, DNS/TLS and Resend inbound support mail. Terraform runs the website compiler during plan with explicit origins and a credential-free build environment. It publishes assets before HTML through S3 Sync and purges the public pull zone after successful reconciliation. Public pages, example packs and Worker scripts use the same origin. Published files include prerendered documents, wiki Markdown and demo entrypoints; the Electron Start server and its protocol routes are local application components.
+[`infra/`](../../../infra/README.md) owns Bunny site storage, pull zone, DNS/TLS and Resend inbound support mail. Build Web through its module-owned mise task with the selected public origin before planning publication. Terraform reads the prepared `@web/.out/build/client/` tree directly through `fileset` and `filesha256`; [`files.tf`](../../../infra/app/files.tf) owns its content types. S3 Sync verifies those planned hashes before uploading, publishes assets before HTML and purges the public pull zone after successful reconciliation. Keep the exact output unchanged through saved-plan apply. Public pages, example packs and Worker scripts use the same origin. Published files include prerendered documents, wiki Markdown and demo entrypoints; the Electron Start server and its protocol routes are local application components.
 
 The former hosted Game, Studio, account and commerce implementations are available at [`ancient/serakki-before-cloud-retirement`](https://github.com/marek-hanzal/serakki/tree/ancient/serakki-before-cloud-retirement).
 

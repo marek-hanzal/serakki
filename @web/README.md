@@ -123,5 +123,7 @@ SERAKKI_APP_ORIGIN=http://127.0.0.1:4217 mise run build
 mise run preview -- --port 4217
 ```
 
-Deployment continues through the existing infrastructure-owned publication flow;
-local build and preview do not publish anything.
+For publication, build with the selected `SERAKKI_APP_ORIGIN` before Terraform
+plans. [Infrastructure](../infra/README.md) reads the prepared `.out/build/client/`
+tree directly and verifies its planned hashes during apply. Keep that output
+unchanged between plan and apply. Local build and preview do not publish anything.

@@ -148,13 +148,14 @@ http://127.0.0.1:4173. Use `mise -C @web run dev` for HMR. After changing author
 resources, rerun preparation. TanStack Start generates its native
 `@web/src/routeTree.gen.ts`; the Web router imports that file directly.
 
-Terraform and local site builds share disposable output under `@web/.out/`.
-Keep the planned bytes available through apply. Run `mise -C @web run build`
-again to regenerate local URLs after a Terraform build. Game writes its Start
+Build with the selected `SERAKKI_APP_ORIGIN` before Terraform plans publication.
+Terraform reads `@web/.out/build/client/` through native `fileset` and `filesha256`;
+it never invokes the compiler. Keep those planned bytes unchanged through apply.
+Rebuild without that origin override to regenerate local preview URLs. Game writes its Start
 server and renderer to `@game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `@game/.out/`.
 
-`argc deploy <workspace>` publishes the public website and manages its domain and support mail. [Infrastructure operations](../../../infra/README.md) owns setup and the publication graph. Desktop builds and Steam delivery use the separate release flow.
+[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Desktop builds and Steam delivery use the separate release flow.
 
 ## Local development and CLI
 
@@ -759,7 +760,7 @@ See [Apple's custom notarization workflow](https://developer.apple.com/documenta
 Use `argc game build --platform macos --project project/serakki --project
 project/serakki-mini` and `argc game build --platform macos --mode mini --project
 project/serakki-mini` for unsigned local macOS installers. `argc game release <version>`
-and `argc deploy <workspace>` select mandatory signing and notarization for both
+selects mandatory signing and notarization for both
 editions. Prepared artifact verification does not replace downloading the final
 published DMG through a browser and testing a normal Finder installation and
 Game/Studio/CLI launch on a clean macOS account, including offline Gatekeeper

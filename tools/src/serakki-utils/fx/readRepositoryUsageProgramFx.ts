@@ -46,10 +46,8 @@ const repositoryEntrypoints = [
 	"tools/src/serakki-utils/serakki-utils.ts",
 	"@web/src/application-build/script/build.ts",
 	"@web/src/site-build/main.ts",
-	"@web/src/web-deployment/script/build.ts",
 	"tools/press/graphics.ts",
 	"tools/press/press.ts",
-	"@web/deploy.mjs",
 ];
 
 const readElectronBuilderHookExportsFn = (config: string) => {
