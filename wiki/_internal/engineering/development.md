@@ -65,6 +65,11 @@ Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
 ## Native C++ engine
 
+`Argcfile.sh` owns public commands, desktop staging and release orchestration.
+The private `engine/build-macos.sh`, `engine/build-windows.sh` and
+`engine/build-wasm.sh` recipes own toolchain preparation, compilation and the
+matching editor arguments. Build receipts bind those recipe sources.
+
 The [C++ engine](../../../engine/README.md) owns the pinned native core and its
 strict SKB2 byte boundary. macOS arm64 distributions require macOS 14 or later;
 both Serakki and Mini declare that same minimum. Core and addon compilation/linking
@@ -100,8 +105,12 @@ Electron utility-process execution remain separate checks from compiling or
 inspecting the binary.
 
 Prepare the Windows cross toolchain on Apple Silicon with
-`argc engine-windows-setup`, then build with `argc engine-windows-native-build`.
-Preparation pins native xwin 0.6.5, the exact Microsoft product manifest, Windows
+`argc macos-windows-setup`, then build with `argc macos-windows-build`.
+The desktop release uses that cross-build. On a Windows x64 host, use
+`argc windows-engine-setup` and `argc windows-engine-build` to compile the addon
+locally with the Windows LLVM distribution. Both commands request the same
+Windows x64 compile and link settings and record the compiler host.
+Preparation pins xwin 0.6.5, the exact Microsoft product manifest, Windows
 SDK 10.0.22621, MSVC CRT 14.44.17.14 (package 14.44.35220) and Electron 45.2.3
 headers/import library by SHA-256. It uses the same LLVM 23.1.5 host tools as macOS
 and derives a separate Boost 1.92.0 header closure for the Windows target. It
@@ -109,6 +118,15 @@ checks the selected MSVC Standard Library's C++23 support before publishing the
 prepared dependency inventory. `--archive <path>` can reuse the official Boost
 archive after checksum verification. Preparation accepts the Microsoft SDK/CRT
 license through xwin; keep those terms available on the build host.
+
+Run `argc engine-compile-commands` after preparing the relevant host toolchain
+and `argc engine-wasm-setup`. On Windows x64, WASI setup prepares the editor SDK
+and headers; `argc engine-wasm-build` still verifies the imported WASM artifact.
+The command writes `.out/engine/clangd/compile_commands.json` from the same
+compiler arguments as the builds. macOS and Windows use their desktop recipe
+for shared sources and the WASI recipe for the bridge. Linux x64 uses the WASI
+recipe for the shared core and bridge. Launch Neovim from the checkout root.
+Regenerate the database after adding C++ files or changing toolchain inputs.
 
 The Windows addon is compiled for `x86_64-pc-windows-msvc` with one static CRT
 selection across the core, addon and node-gyp delay-load hook. The final link

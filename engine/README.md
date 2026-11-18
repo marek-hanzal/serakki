@@ -100,7 +100,8 @@ recipe digest, exact current project source closure, image SHA and actual module
 imports/exports. It preserves the original compiler/SDK identity and does not
 claim a Windows compilation. Transfer all four output files from a supported
 build host before running the native Windows test gate; stale or corrupt imports
-fail. SDK setup remains limited to the two pinned compiler hosts.
+fail. Windows x64 can also prepare the pinned WASI headers for clangd through
+`argc engine-wasm-setup`.
 
 The wasm32 reactor uses C++23, `-ffp-contract=off` and standard WebAssembly
 exception handling at compilation and linking. Its pinned libc++/libunwind use

@@ -69,7 +69,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no
 
 FROM dependencies AS wasm-dependencies
 COPY Argcfile.sh ./
-COPY engine/dependencies.json engine/dependencies.json
+COPY engine/build-*.sh engine/dependencies.json engine/
 RUN SERAKKI_MISE_ACTIVE=1 bash -c 'source Argcfile.sh; engine-wasm-setup'
 
 # Flatten after pruning: deleting files in a child layer would retain their original bytes.
@@ -93,7 +93,7 @@ COPY src/ src/
 COPY engine/src/ engine/src/
 COPY engine/vendor/ engine/vendor/
 COPY engine/wasm/ engine/wasm/
-COPY engine/dependencies.json engine/dependencies.json
+COPY engine/build-*.sh engine/dependencies.json engine/
 COPY shared/ shared/
 COPY .out/desktop/build/ .out/desktop/build/
 COPY .out/desktop/legal/ .out/desktop/legal/

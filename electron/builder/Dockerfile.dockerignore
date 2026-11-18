@@ -22,6 +22,7 @@
 !shared/
 !shared/**
 !engine/
+!engine/build-*.sh
 !engine/dependencies.json
 !engine/src/
 !engine/src/**

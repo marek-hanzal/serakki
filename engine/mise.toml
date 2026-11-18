@@ -1,2 +1,0 @@
-[tools]
-"github:llvm/llvm-project" = { version = "llvmorg-23.1.5", asset_pattern = "LLVM-23.1.5-macOS-ARM64.tar.zst", checksum = "sha256:503de30ef90311e0b143623801b19af2250adac6d69faed65ad0051170202e3b", strip_components = 1, bin_path = "bin", os = ["macos"] }
