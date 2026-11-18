@@ -1,8 +1,10 @@
 import { fileURLToPath } from "node:url";
+import mdx from "@mdx-js/rollup";
+import rehypeMdxToc from "rehype-mdx-toc";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 import { defineConfig } from "vitest/config";
-import { markdownHtmlPlugin } from "../@game/src/application-build/plugin/markdownHtmlPlugin.ts";
 import { sourceAliases } from "../@game/vite.aliases.ts";
-import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
 
 // Vitest's Node loader may externalize dependencies relative to imported Game source.
 // Bind these shared modules to one installation, including mock and JSX entrypoints.
@@ -26,8 +28,22 @@ const sharedPackages = Object.fromEntries(
 
 export default defineConfig({
 	plugins: [
-		markdownHtmlPlugin,
-		wikiPlugin,
+		mdx({
+			format: "md",
+			exclude: "**/wiki/_internal/**",
+			remarkPlugins: [
+				remarkGfm,
+			],
+			rehypePlugins: [
+				rehypeSlug,
+				[
+					rehypeMdxToc,
+					{
+						default: [],
+					},
+				],
+			],
+		}),
 	],
 	server: {
 		fs: {

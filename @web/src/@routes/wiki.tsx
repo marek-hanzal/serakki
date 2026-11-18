@@ -14,9 +14,19 @@ export const Route = createFileRoute("/wiki")({
 				href: wikiStylesheetUrl,
 			},
 			{
+				rel: "stylesheet",
+				href: "/pagefind/pagefind-component-ui.css",
+			},
+			{
 				rel: "describedby",
 				type: "text/plain",
 				href: "/wiki/llms.txt",
+			},
+		],
+		scripts: [
+			{
+				type: "module",
+				src: "/pagefind/pagefind-component-ui.js",
 			},
 		],
 	}),

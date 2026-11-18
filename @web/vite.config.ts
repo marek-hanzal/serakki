@@ -1,13 +1,15 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import mdx from "@mdx-js/rollup";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
+import rehypeMdxToc from "rehype-mdx-toc";
+import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 import { defineConfig } from "vite";
-import { markdownHtmlPlugin } from "../@game/src/application-build/plugin/markdownHtmlPlugin.ts";
-import { wikiPlugin } from "./src/application-build/plugin/wikiPlugin.ts";
 import { searchForWorkspaceRoot } from "vite";
 import { sourceAliases } from "../@game/vite.aliases.ts";
 import webPackage from "./package.json" with { type: "json" };
@@ -95,8 +97,25 @@ export default defineConfig(({ command }) => {
 			},
 		},
 		plugins: [
-			wikiPlugin,
-			markdownHtmlPlugin,
+			{
+				enforce: "pre",
+				...mdx({
+					format: "md",
+					exclude: "**/wiki/_internal/**",
+					remarkPlugins: [
+						remarkGfm,
+					],
+					rehypePlugins: [
+						rehypeSlug,
+						[
+							rehypeMdxToc,
+							{
+								default: [],
+							},
+						],
+					],
+				}),
+			},
 			tanstackStart({
 				serverFns: {
 					base: "/_server",
@@ -144,6 +163,16 @@ export default defineConfig(({ command }) => {
 				node: true,
 				minify: true,
 				publicAssets: [
+					...(command === "serve"
+						? [
+								{
+									dir: fileURLToPath(
+										new URL("./.out/build/client/pagefind", import.meta.url),
+									),
+									baseURL: "/pagefind",
+								},
+							]
+						: []),
 					{
 						dir: generatedPublicRoot,
 					},
@@ -167,7 +196,9 @@ export default defineConfig(({ command }) => {
 				},
 			}),
 			tailwindcss(),
-			viteReact(),
+			viteReact({
+				include: /\.(?:jsx?|tsx?|md)$/u,
+			}),
 		],
 	};
 });

@@ -30,7 +30,7 @@ In Studio, open **Game → Atmospheres**, then assign it through **Space → Atm
 
 A named daily part of an Atmosphere, such as Dawn or Night. With several phases, it begins at **Phase start** and lasts until the next phase. Its incoming visual blend finishes at that start time. One phase is active all day.
 
-In Studio, open **Atmospheres → Timeline → Edit → Phases → Create phase**. [Guide](studio/atmospheres.md#build-a-day-night-cycle).
+In Studio, open **Atmospheres → Timeline → Edit → Phases → Create phase**. [Guide](studio/atmospheres.md#build-a-daynight-cycle).
 
 ## Available
 
@@ -378,7 +378,7 @@ In Studio, choose **Create outcome → Transfer Counter** after Replace. [Guide]
 
 A timed visual change. An Atmosphere phase's incoming transition finishes at its Phase start. An Atmosphere Outcome's transition changes the room from one selected Atmosphere to another.
 
-In Studio, edit **Transition duration** on a phase or Atmosphere Outcome. [Guide](studio/atmospheres.md#build-a-day-night-cycle).
+In Studio, edit **Transition duration** on a phase or Atmosphere Outcome. [Guide](studio/atmospheres.md#build-a-daynight-cycle).
 
 ## UID
 

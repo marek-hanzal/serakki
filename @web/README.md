@@ -7,13 +7,13 @@ runs the standalone WASM engine.
 ## Setup
 
 Run inside `@web/` on macOS arm64 with mise and Xcode Command Line Tools. Node
-and npm plus the standalone srvx, sharp, cpy and rimraf CLIs are pinned here. Prepare the
+and npm plus the standalone srvx, sharp, cpy, rimraf and Pagefind CLIs are pinned here. Prepare the
 [CLI module](../@cli/README.md) for native pack compilation and the
 [WASM module](../@wasm/README.md) for browser demos.
 
 ```bash
 mise trust
-mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli npm:rimraf
+mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli npm:rimraf npm:pagefind
 mise run install
 ```
 
@@ -40,8 +40,10 @@ mise run preview
 
 `build` builds the CLI, compiles and validates `project/serakki-web` through its
 native engine, stages public files, and builds WASM for the browser
-demos before running `vite build --app`. `dev` performs the same preparation
-before starting Vite with HMR. `preview` serves the prepared static site with srvx
+demos before running `vite build --app`, then indexes the rendered wiki with Pagefind.
+`dev` performs the same preparation before starting Vite with HMR and serves the
+Pagefind index from the last build. Rebuild to refresh search; no development
+indexer runs. `preview` serves the prepared static site with srvx
 at http://127.0.0.1:4173. Restart `dev` after changing authored demo inputs.
 
 `pack` runs the CLI build and `game build --project ../project/serakki-web`.
@@ -67,11 +69,22 @@ and the pack's configured icon through mise's JSON templates. Outputs live in
 and `PRIVACY.md` into generated public output at `/legal/`. Third-party notices
 belong to the Electron distribution; Web does not publish them or link to them.
 
+EULA, Privacy, Changelog and public wiki articles compile into React components
+through `@mdx-js/rollup` in Vite and Vitest. `format: "md"` retains plain Markdown
+and omits embedded HTML; `remark-gfm` handles tables, `rehype-slug` owns heading IDs
+and `rehype-mdx-toc` exports their table of contents. Internal wiki sources stay
+outside compilation. These build dependencies belong to Web. Raw downloads
+remain independent.
+
 `wiki` follows `clean` and uses cpy-cli to publish `wiki/**/*.md` and
 `wiki/llms.txt` under `/wiki/`, preserving source bytes, relative links and directory
 structure. The single `!_internal/**` glob excludes the internal corpus. Maintain
 the authored index when article titles, paths or the document inventory change.
-HTML reading, navigation and search use their existing pipeline.
+Article components load together with the wiki route. Route loaders read their title and table of
+contents; navigation stays in `wiki/navigation.json`. Existing relative Markdown
+links map to Web routes only when rendered. The source downloads stay unchanged.
+Pagefind indexes only rendered `.wiki-document` content under `/wiki/`, supplies
+its stock modal search UI and publishes its own static assets under `/pagefind/`.
 
 Use `mise run test` for Web tests or `mise run check` for tests, TypeScript,
 Biome/Grit and the complete Web dependency graph. The individual checks remain

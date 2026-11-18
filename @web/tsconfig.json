@@ -51,7 +51,6 @@
 	"include": [
 		"src",
 		"test",
-		"*.config.ts",
-		"../@game/src/application-build/type/markdown-html.d.ts"
+		"*.config.ts"
 	]
 }

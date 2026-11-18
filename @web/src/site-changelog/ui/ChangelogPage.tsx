@@ -1,4 +1,4 @@
-import changelogHtml from "../../../../CHANGELOG.md?html";
+import ChangelogMarkdown from "../../../../CHANGELOG.md";
 import { SiteShell } from "~web/site-shell/ui/SiteShell";
 
 export function ChangelogPage() {
@@ -10,11 +10,9 @@ export function ChangelogPage() {
 					className="site-document mx-auto w-page max-w-200 py-section max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:py-12.5"
 				>
 					<h1>Changelog</h1>
-					<div
-						dangerouslySetInnerHTML={{
-							__html: changelogHtml,
-						}}
-					/>
+					<div>
+						<ChangelogMarkdown />
+					</div>
 				</article>
 			</div>
 		</SiteShell>

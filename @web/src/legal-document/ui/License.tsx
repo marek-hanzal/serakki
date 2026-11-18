@@ -1,11 +1,10 @@
-import serakkiLicense from "../../../../EULA.md?html";
+import LicenseMarkdown from "../../../../EULA.md";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { LegalDocument } from "~web/legal-document/ui/LegalDocument";
 
 export function License() {
 	return (
 		<LegalDocument
-			html={serakkiLicense}
 			source="EULA.md"
 			footer={
 				<>
@@ -40,6 +39,8 @@ export function License() {
 					.
 				</>
 			}
-		/>
+		>
+			<LicenseMarkdown />
+		</LegalDocument>
 	);
 }

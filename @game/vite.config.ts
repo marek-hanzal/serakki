@@ -4,7 +4,6 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { sourceAliases } from "./vite.aliases.ts";
 
 const publicDir = fileURLToPath(new URL("./.out/desktop/public", import.meta.url));
@@ -51,7 +50,6 @@ export default defineConfig({
 		},
 	},
 	plugins: [
-		markdownHtmlPlugin,
 		tanstackStart({
 			serverFns: {
 				base: "/_server",

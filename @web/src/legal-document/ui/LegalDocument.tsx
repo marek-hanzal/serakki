@@ -2,24 +2,19 @@ import type { ReactNode } from "react";
 import { Download } from "lucide-react";
 
 interface Props {
-	readonly html: string;
+	readonly children: ReactNode;
 	readonly source: string;
 	readonly footer: ReactNode;
 }
 
-/** Only repository Markdown compiled by .md?html enters the document's native HTML boundary. */
-export function LegalDocument({ html, source, footer }: Props) {
+export function LegalDocument({ children, source, footer }: Props) {
 	return (
 		<div className="bg-paper text-ink">
 			<article
 				data-ui="LegalDocument"
 				className="site-document mx-auto w-page max-w-200 py-section max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:py-12.5"
 			>
-				<div
-					dangerouslySetInnerHTML={{
-						__html: html,
-					}}
-				/>
+				<div>{children}</div>
 				<a
 					className="mt-10 inline-flex items-center gap-2"
 					href={`/legal/${source}`}

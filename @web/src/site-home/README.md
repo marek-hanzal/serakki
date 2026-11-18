@@ -14,7 +14,7 @@ The static site serves the landing, public wiki, legal documents, and the three 
 The public `/timeline` page uses the same SiteShell and brand palette as the landing, with icons instead of illustrations. [`projectTimeline`](../site-timeline/constant/projectTimeline.ts) is the handwritten content owner: a newest-first list of milestones and explicitly tentative plans, using broad periods rather than exact days or relative "right now" wording. Each entry stays within two short sentences; the oldest entry records the month of the first repository commit. Completed work uses lasting milestone descriptions; the end of the hosted playtest is highlighted and Early Access remains a tentative early-December target. Entries and highlights are maintained manually. [`TimelinePage`](../site-timeline/ui/TimelinePage.tsx) renders the complete vertical timeline on the server at both desktop and mobile widths. Event kinds select consistent icons aligned with the dates and joined by a rail; mobile omits that icon column. It adds no account, product host, fetch, clock or client-only admission. The route is explicitly prerendered and linked from the public footer.
 
 The public `/changelog` uses root [`CHANGELOG.md`](../../../CHANGELOG.md), compiled by
-the same `.md?html` loader as legal documents. [`ChangelogPage`](../site-changelog/ui/ChangelogPage.tsx)
+the same official Markdown integration as legal documents. [`ChangelogPage`](../site-changelog/ui/ChangelogPage.tsx)
 supplies the only h1 and shared document typography; Markdown starts at `##` and
 owns the latest updates and version highlights. The route is explicitly
 prerendered, indexed and linked from the footer, with ordinary public document
@@ -32,14 +32,16 @@ Legal pages offer byte-for-byte downloads at `/legal/EULA.md` and `/legal/PRIVAC
 The mise `legal` task copies those two root sources with cpy-cli. Third-party
 notices are owned by the Electron distribution and have no public Web download.
 
-The generic `.md?html` build loader compiles repository Markdown through
-[`readMarkdownHtmlFx`](../../../@game/src/application-build/fx/readMarkdownHtmlFx.ts), retaining
-embedded-HTML exclusion, safe URLs and stable heading anchors. Imports return only
-HTML strings: authored headings and dates live in the Markdown, without frontmatter,
-section objects or a generated table of contents. Shared public `.site-document`
-typography styles the native HTML; [`LegalDocument`](../legal-document/ui/LegalDocument.tsx)
-only owns the page frame, original Markdown download and contact footer. Start
-prerender and hydration consume the same compiled HTML. Canonical Markdown downloads
+Web's [Vite config](../../vite.config.ts) compiles the root EULA, Privacy, Changelog
+and public wiki through `@mdx-js/rollup` with `format: "md"`, `remark-gfm` and
+standard `rehype-slug` heading IDs.
+The sources remain plain Markdown; embedded HTML is omitted. Imports return React
+components, without a runtime parser, HTML-string boundary, frontmatter or generated
+table of contents. Shared public `.site-document` typography styles their native
+elements; [`LegalDocument`](../legal-document/ui/LegalDocument.tsx) owns only the page
+frame, original Markdown download and contact footer. Start prerender and hydration
+consume the same compiled components. Wiki consumes the compiler's `rehype-mdx-toc`
+export and uses Pagefind for search. Canonical Markdown downloads
 remain independent of HTML compilation. Product and edition
 copy belongs to [`homeProductFacts`](constant/homeProductFacts.ts); route descriptions
 belong to their route heads. Offer copy focuses on what the player receives and

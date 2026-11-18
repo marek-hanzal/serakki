@@ -1,36 +1,8 @@
-import { Link, Outlet } from "@tanstack/react-router";
-import { BookOpen, Search, X, ArrowUpRight } from "lucide-react";
-import { useMemo, useState } from "react";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
-import { wikiCatalog } from "../constant/wikiCatalog";
-import { readWikiSearchCandidatesFn } from "../fn/readWikiSearchCandidatesFn";
-
-function readPreviewFn(text: string, query: string): string {
-	const term = query.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
-	const position = text.toLowerCase().indexOf(term);
-	const start = Math.max(0, position - 65);
-	return `${start > 0 ? "…" : ""}${text.slice(start, start + 240)}${text.length > start + 240 ? "…" : ""}`;
-}
+import { ClientOnly, Link, Outlet } from "@tanstack/react-router";
+import { BookOpen, ArrowUpRight } from "lucide-react";
+import navigation from "../../../../wiki/navigation.json";
 
 export function WikiLayout() {
-	const [query, setQueryFn] = useState("");
-	const searchQuery = useDebouncedSearchQuery(query.trim());
-	const searchFn = useMemo(
-		() =>
-			createFuzzySearchFn({
-				candidates: readWikiSearchCandidatesFn(wikiCatalog.documents),
-			}),
-		[],
-	);
-	const searching = searchQuery !== "";
-	const results = useMemo(
-		() => (searchQuery === "" ? [] : searchFn(searchQuery)),
-		[
-			searchFn,
-			searchQuery,
-		],
-	);
 	return (
 		<div
 			data-ui="Wiki"
@@ -66,29 +38,14 @@ export function WikiLayout() {
 					data-ui="WikiNavigation"
 					className="sticky top-18 h-[calc(100dvh_-_72px)] overflow-y-auto border-r border-border-paper p-6 max-[900px]:static max-[900px]:h-auto max-[900px]:border-r-0 max-[900px]:border-b"
 				>
-					<div className="relative mb-7">
-						<Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-paper" />
-						<input
-							type="search"
-							placeholder="Search everything…"
-							value={query}
-							onChange={(event) => setQueryFn(event.currentTarget.value)}
-							className="h-11 w-full rounded-lg border border-border-paper bg-white/45 pr-8 pl-9 text-[13px] outline-none placeholder:text-muted-paper focus:border-accent-paper"
-						/>
-						{query !== "" && (
-							<button
-								type="button"
-								data-action="clear wiki search"
-								onClick={() => setQueryFn("")}
-								title="Clear search"
-								className="absolute top-3 right-2.5 text-muted-paper"
-							>
-								<X className="size-4" />
-							</button>
-						)}
+					<div className="mb-7">
+						<ClientOnly>
+							<pagefind-modal-trigger placeholder="Search the wiki…" />
+							<pagefind-modal />
+						</ClientOnly>
 					</div>
 					<nav className="space-y-7 max-[900px]:grid max-[900px]:grid-cols-2 max-[900px]:gap-5 max-[900px]:space-y-0">
-						{wikiCatalog.navigation.map((category) => (
+						{navigation.map((category) => (
 							<div key={category.title}>
 								<p className="mb-3 text-[11px] font-bold tracking-[0.13em] text-ink uppercase">
 									{category.title}
@@ -112,7 +69,6 @@ export function WikiLayout() {
 													params={{
 														_splat: slug,
 													}}
-													onClick={() => setQueryFn("")}
 													className="block rounded-lg px-3 py-1.5 text-[13px] leading-5 text-muted-paper hover:bg-ink/4 data-[status=active]:bg-accent-paper/10 data-[status=active]:font-semibold data-[status=active]:text-accent-paper"
 												>
 													{title}
@@ -129,54 +85,7 @@ export function WikiLayout() {
 					</p>
 				</aside>
 				<main className="min-w-0">
-					{searching ? (
-						<div
-							data-ui="WikiSearchResults"
-							className="mx-auto max-w-230 px-12 py-12 max-[900px]:px-6"
-						>
-							<p className="mb-3 text-xs font-semibold tracking-widest text-accent-paper uppercase">
-								Search the library
-							</p>
-							<h1 className="mb-4 font-display text-4xl">
-								Results for “{searchQuery}”
-							</h1>
-							<p className="mb-8 text-sm text-muted-paper">
-								{results.length} matching sections across{" "}
-								{wikiCatalog.documents.length} documents
-								{results.length > 20 ? "; showing the first 20" : ""}.
-							</p>
-							{results.slice(0, 20).map(({ document, section }) => (
-								<Link
-									key={`${document.slug}#${section.id}`}
-									to="/wiki/$"
-									params={{
-										_splat: document.slug,
-									}}
-									hash={section.id}
-									onClick={() => setQueryFn("")}
-									className="mb-3 block rounded-xl border border-border-paper bg-white/30 p-5 hover:border-accent-paper/45"
-								>
-									<p className="mb-2 text-[11px] text-muted-paper">
-										{section.path.slice(0, -1).join(" / ") || document.title}
-									</p>
-									<p className="mb-2 text-lg font-semibold text-accent-paper">
-										{section.title}
-									</p>
-									<p className="m-0 text-sm leading-6 text-muted-paper">
-										{readPreviewFn(section.text, searchQuery)}
-									</p>
-								</Link>
-							))}
-							{results.length === 0 && (
-								<p className="text-muted-paper">
-									Try a Studio term such as Production, Counter, Condition, or
-									Space.
-								</p>
-							)}
-						</div>
-					) : (
-						<Outlet />
-					)}
+					<Outlet />
 				</main>
 			</div>
 		</div>

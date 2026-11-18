@@ -5,6 +5,7 @@ npm = "12.2.2"
 "npm:sharp-cli" = "6.1.0"
 "npm:cpy-cli" = "7.0.0"
 "npm:rimraf" = "6.1.4"
+"npm:pagefind" = "1.6.0"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -49,7 +50,10 @@ run = "cpy '**/*.md' llms.txt '!_internal/**' '{{ config_root }}/.out/site/publi
 [tasks.build]
 dir = "{{ config_root }}"
 depends = ["wasm", "media", "legal", "wiki"]
-run = "./node_modules/.bin/vite build --app"
+run = [
+  "./node_modules/.bin/vite build --app",
+  "pagefind --site .out/build/client --glob 'wiki/**/*.html' --root-selector '.wiki-document'",
+]
 
 [tasks.dev]
 dir = "{{ config_root }}"

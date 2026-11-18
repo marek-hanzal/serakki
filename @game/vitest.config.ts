@@ -1,4 +1,3 @@
-import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import { sourceAliases } from "./vite.aliases.ts";
 
@@ -25,9 +24,6 @@ const engineDesktopTests = [
 ];
 
 export default defineConfig({
-	plugins: [
-		markdownHtmlPlugin,
-	],
 	resolve: {
 		alias: sourceAliases,
 	},

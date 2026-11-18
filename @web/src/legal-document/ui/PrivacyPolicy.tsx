@@ -1,11 +1,10 @@
-import serakkiPrivacyPolicy from "../../../../PRIVACY.md?html";
+import PrivacyMarkdown from "../../../../PRIVACY.md";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { LegalDocument } from "~web/legal-document/ui/LegalDocument";
 
 export function PrivacyPolicy() {
 	return (
 		<LegalDocument
-			html={serakkiPrivacyPolicy}
 			source="PRIVACY.md"
 			footer={
 				<>
@@ -19,6 +18,8 @@ export function PrivacyPolicy() {
 					.
 				</>
 			}
-		/>
+		>
+			<PrivacyMarkdown />
+		</LegalDocument>
 	);
 }

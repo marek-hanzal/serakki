@@ -5,13 +5,10 @@ import { WikiArticle } from "~web/wiki/ui/WikiArticle";
 
 export const Route = createFileRoute("/wiki/")({
 	loader: async () => {
-		const { wikiCatalog } = await import("~web/wiki/constant/wikiCatalog");
-		const document = wikiCatalog.documents.find((candidate) => candidate.slug === "index");
-		const html = await Effect.runPromise(readWikiPageFx("index"));
-		if (document === undefined || html === undefined) throw notFound();
+		const document = await Effect.runPromise(readWikiPageFx("index"));
+		if (document === undefined) throw notFound();
 		return {
 			document,
-			html,
 		};
 	},
 	head: () => ({

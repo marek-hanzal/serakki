@@ -1,14 +1,22 @@
 import { FileText, List } from "lucide-react";
+import type { MDXContent } from "mdx/types";
 import navigation from "../../../../wiki/navigation.json";
+import { readWikiUrlFn } from "../fn/readWikiUrlFn";
 import type { WikiDocument } from "../type/WikiDocument";
 
-export function WikiArticle({
-	document,
-	html,
-}: {
-	readonly document: WikiDocument;
-	readonly html: string;
-}) {
+const pages = import.meta.glob<MDXContent>(
+	[
+		"../../../../wiki/**/*.md",
+		"!../../../../wiki/_internal/**",
+	],
+	{
+		eager: true,
+		import: "default",
+	},
+);
+
+export function WikiArticle({ document }: { readonly document: WikiDocument }) {
+	const Content = pages[`../../../../wiki/${document.slug}.md`];
 	const category = navigation.find((entry) =>
 		entry.groups.some((group) => group.pages.some((page) => page.slug === document.slug)),
 	);
@@ -33,12 +41,27 @@ export function WikiArticle({
 						Markdown
 					</a>
 				</div>
-				<article
-					className="wiki-document max-w-[76ch]"
-					dangerouslySetInnerHTML={{
-						__html: html,
-					}}
-				/>
+				<article className="wiki-document max-w-[76ch]">
+					<Content
+						components={{
+							a: ({ href, ...props }) => (
+								<a
+									{...props}
+									href={readWikiUrlFn(href ?? "", document.slug)}
+								/>
+							),
+							img: ({ src, ...props }) => (
+								<img
+									{...props}
+									src={readWikiUrlFn(
+										typeof src === "string" ? src : "",
+										document.slug,
+									)}
+								/>
+							),
+						}}
+					/>
+				</article>
 			</div>
 			<aside className="min-w-0 max-[1200px]:row-start-1">
 				<details
@@ -50,18 +73,18 @@ export function WikiArticle({
 						On this page
 					</summary>
 					<nav className="space-y-2.5 text-muted-paper">
-						{document.sections
+						{document.toc
 							.filter((section) => section.depth <= 3)
 							.map((section) => (
 								<a
 									key={section.id}
-									href={`#${section.id}`}
+									href={section.href}
 									style={{
 										paddingLeft: `${Math.max(0, section.depth - 2) * 12}px`,
 									}}
 									className="block leading-5 hover:text-accent-paper"
 								>
-									{section.title}
+									{section.value}
 								</a>
 							))}
 					</nav>
