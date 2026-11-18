@@ -2,6 +2,7 @@
 #include "receipt/service/retirement.hpp"
 #include "wire/service/read_interaction.hpp"
 #include "wire/service/wire_input.hpp"
+#include "wire/service/world_encoding.hpp"
 #include "world/service/world_inspector.hpp"
 #include "world_admission/service/world_admission.hpp"
 #include <algorithm>
@@ -1050,7 +1051,7 @@ namespace serakki {
         for (const auto word : random_.words())
             output.integer_value(word);
         output.text("state");
-        encoding_.state(output, world_.read(), mode);
+        append_world_state(output, world_.read(), mode);
     }
 
     void Engine::append_session_view(BinaryReplyWriter &output, const WorldRead &read) const {
@@ -1217,7 +1218,7 @@ namespace serakki {
                 output.object(2);
                 output.field("kind", "world");
                 output.text("value");
-                encoding_.state(output, read);
+                append_world_state(output, read);
             } else {
                 if (kind != "item")
                     malformed("Unknown diagnostic focus.");

@@ -122,8 +122,7 @@ namespace {
             WireBytes bytes;
             BinaryReplyWriter writer(bytes);
             writer.begin_value();
-            WorldEncoding encoding;
-            encoding.state(writer, world.read());
+            append_world_state(writer, world.read());
             return read_fixture(bytes.view());
         }
 

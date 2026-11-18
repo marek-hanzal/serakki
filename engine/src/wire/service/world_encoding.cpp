@@ -1,22 +1,11 @@
 #include "wire/service/world_encoding.hpp"
 #include "catalog/service/catalog.hpp"
 #include "wire/service/write_values.hpp"
-#include <algorithm>
+#include "world/service/world.hpp"
 #include <stdexcept>
-#include <utility>
 
 namespace serakki {
-    void WorldEncoding::state(BinaryReplyWriter &output, const WorldRead &read, CheckpointMode mode) {
-        atmosphere_order_.clear();
-
-        struct ClearScratch {
-            std::vector<AtmosphereKey> &values;
-
-            ~ClearScratch() {
-                values.clear();
-            }
-        } clear_scratch{atmosphere_order_};
-
+    void append_world_state(BinaryReplyWriter &output, const WorldRead &read, CheckpointMode mode) {
         output.object(
             7U + (read.previous_space() ? 1U : 0U) + (read.playlist() ? 1U : 0U) +
             (read.has_atmosphere_map() ? 1U : 0U)
@@ -61,25 +50,20 @@ namespace serakki {
         for (auto job = read.first_job(); job.slot != no_slot; job = read.next_job(job))
             append_job(output, read.job(job));
         if (read.has_atmosphere_map()) {
-            for (auto room = read.first_atmosphere(); room != no_slot;
-                 room = read.next_atmosphere(room))
-                atmosphere_order_.push_back({read.room_id(room), room, atmosphere_order_.size()});
-            std::ranges::sort(atmosphere_order_, [](const auto &left, const auto &right) {
-                const auto key = [](const auto &value) {
-                    const bool ordinary = value.id >= UINT32_MAX;
-                    return std::pair{ordinary,
-                                     ordinary ? static_cast<std::uint64_t>(value.insertion)
-                                              : value.id};
-                };
-                return key(left) < key(right);
-            });
+            // SKB2 needs the field count first. The World already owns the wire key order.
+            const auto first = read.first_atmosphere();
+            std::size_t count = 0;
+            for (auto room = first; room != no_slot; room = read.next_atmosphere(room)) {
+                ++count;
+            }
             output.text("atmosphereBySpace");
-            output.object(atmosphere_order_.size());
-            for (const auto &key : atmosphere_order_) {
-                const auto value = read.atmosphere(key.room);
-                if (!value)
+            output.object(count);
+            for (auto room = first; room != no_slot; room = read.next_atmosphere(room)) {
+                const auto value = read.atmosphere(room);
+                if (!value) {
                     throw std::logic_error("Atmosphere order points to an absent override.");
-                output.numeric_key(key.id);
+                }
+                output.numeric_key(value->space);
                 append_atmosphere(output, *value);
             }
         }

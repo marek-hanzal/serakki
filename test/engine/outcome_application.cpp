@@ -226,9 +226,8 @@ namespace {
         const auto image = [&] {
             WireBytes bytes;
             BinaryReplyWriter writer(bytes);
-            WorldEncoding encoding;
             writer.begin_value();
-            encoding.state(writer, world.read());
+            append_world_state(writer, world.read());
             return read_fixture(bytes.view());
         };
         const auto before = image();

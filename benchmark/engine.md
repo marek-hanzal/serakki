@@ -145,6 +145,28 @@ Na Ultra se průměr celého příkazu v prvním páru změnil o +0,80 ms a ve d
 
 Při střídání po blocích byl celý příkaz v průměru o 0,31 ms pomalejší (+0,41 %) a samotné jádro o 0,16 ms rychlejší (63,03 → 62,86 ms). Nová verze měla rychlejší celý příkaz v 6 ze 14 bloků. U celého ticku na Ultra měření neukazují stálý směr změny.
 
+## Pořadí `atmosphereBySpace` v nativním snapshotu
+
+Dne 18. 11. 2026 jsme na Apple M3 Max (macOS arm64 27.0.1, Node 26.13.0, LLVM 23.1.5, release s ThinLTO) porovnali `73e769316` se zápisem v pořadí Worldu. Oběma verzím jsme předali stejné bajty konstruktoru SKB2. Stopky běžely od zavolání `NativeEngine.snapshot()` po návrat `Uint8Array` včetně kopie do paměti JavaScriptu. Obnova checkpointu, dekódování a kontrola bajtů proběhly mimo měření.
+
+První svět měl ve všech variantách 512 místností, 2 Itemy a 1 Job. Měnila se jen mapa přepisů atmosféry. Druhý svět vycházel z `gameplay-30` s 30 místnostmi, 2 583 Itemy a 30 Joby. V 16 párech samostatných procesů jsme střídali pořadí verzí. Každá verze a varianta měla v každém procesu 64 zahřívacích a 256 měřených volání, celkem 4 096 vzorků na buňku. Tabulka uvádí **před → po v µs**. Žádné volání nepřekročilo 100 ms.
+
+| Svět | Přepisy | Průměr | Změna průměru | P50 | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 místností | pole vynecháno | 59,44 → 55,46 | −6,7 % | 57,38 → 52,92 | 73,21 → 68,04 | 80,04 → 73,29 | 217,75 → 170,12 |
+| 512 místností | 0 (`{}`) | 59,67 → 55,20 | −7,5 % | 56,83 → 52,71 | 72,50 → 67,83 | 83,17 → 73,79 | 1 859,79 → 145,00 |
+| 512 místností | 1 | 59,44 → 55,93 | −5,9 % | 57,71 → 54,71 | 71,92 → 67,71 | 78,96 → 73,42 | 165,92 → 128,04 |
+| 512 místností | 8 | 60,68 → 56,75 | −6,5 % | 58,21 → 54,33 | 74,71 → 69,67 | 85,88 → 75,88 | 182,42 → 111,33 |
+| 512 místností | 64 | 68,58 → 63,60 | −7,3 % | 66,79 → 61,04 | 82,71 → 77,83 | 96,88 → 84,62 | 173,83 → 193,83 |
+| 512 místností | 256 | 92,99 → 87,85 | −5,5 % | 90,96 → 85,25 | 109,83 → 103,96 | 121,50 → 113,21 | 195,92 → 192,17 |
+| 512 místností | 512 | 124,68 → 118,44 | −5,0 % | 121,96 → 115,54 | 144,88 → 138,83 | 157,46 → 151,38 | 314,21 → 264,42 |
+| gameplay-30 | 0 (`{}`) | 1 033,05 → 963,86 | −6,7 % | 1 031,21 → 961,75 | 1 116,58 → 1 041,58 | 1 172,96 → 1 095,50 | 1 830,21 → 1 530,25 |
+| gameplay-30 | 30 | 1 035,93 → 964,27 | −6,9 % | 1 032,92 → 961,79 | 1 124,79 → 1 037,46 | 1 173,75 → 1 090,29 | 2 078,96 → 1 801,75 |
+
+V doplňkovém měření jsme v každém ze 16 procesů načetli obě verze a střídali je po 32 voláních. Průměr opět klesl ve všech devíti variantách, při 512 přepisech o 4,3 % a na `gameplay-30` s 30 přepisy o 7,0 %. Zrychlily i checkpointy s vynechanou nebo prázdnou mapou. Měření tedy ukazuje přínos pro celý snapshot v tomto sestavení, samostatnou cenu řazení z něj určit nelze.
+
+Všech devět checkpointů dalo před a po změně bajtově shodný `snapshot()`, `checkpoint.save` i odpověď `studio.inspectState`. Ověřili jsme také vynechané pole proti explicitnímu `{}` a přímo v bajtech pořadí klíčů. ID do 4 294 967 294 byla číselně vzestupně, ID od 4 294 967 295 v pořadí vložení, včetně 9 007 199 254 740 991. Po smazání a opětovném vložení za běhu se malé ID vrátilo na číselnou pozici a velké ID se přesunulo na konec. Obě verze vrátily shodné bajty ve všech pěti kontrolovaných stavech této sekvence.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

@@ -11,7 +11,7 @@
 #include "session/schema/command_result.hpp"
 #include "session/service/presentation.hpp"
 #include "simulation/service/simulation.hpp"
-#include "wire/service/world_encoding.hpp"
+#include "wire/service/binary_reply.hpp"
 #include "world/service/world.hpp"
 #include <memory>
 #include <optional>
@@ -19,7 +19,6 @@
 #include <vector>
 
 namespace serakki {
-    class BinaryReplyWriter;
     class WireValue;
     struct AdmittedCheckpoint;
 
@@ -74,7 +73,6 @@ namespace serakki {
         Presentation presentation_;
         Random random_;
         ReceiptArena receipts_;
-        mutable WorldEncoding encoding_;
         std::vector<std::uint32_t> published_;
         std::vector<std::uint64_t> settled_jobs_;
         std::vector<std::size_t> settled_job_words_;

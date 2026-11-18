@@ -108,6 +108,5 @@ namespace serakki {
         void event(const Receipt &value, const ReceiptArena &arena);
         void result(const CommandResult &value, const WorldRead &read, const ReceiptArena &arena);
         WireBytes &output_;
-        friend class WorldEncoding;
     };
 } // namespace serakki

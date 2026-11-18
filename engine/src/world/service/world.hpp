@@ -16,7 +16,6 @@
 namespace serakki {
     class Catalog;
     class WorldRead;
-    class WorldEncoding;
     class BinaryReplyWriter;
     class WorldInspector;
     class AdmittedWorld;
@@ -418,7 +417,6 @@ namespace serakki {
         std::vector<TimerColumn> timers_;
         friend class WorldRead;
         friend class RouteRead;
-        friend class WorldEncoding;
         friend class BinaryReplyWriter;
         friend class WorldInspector;
     };
@@ -544,7 +542,6 @@ namespace serakki {
         const UndoScope *before_;
         friend class World;
         friend class RouteRead;
-        friend class WorldEncoding;
         friend class BinaryReplyWriter;
     };
 } // namespace serakki
