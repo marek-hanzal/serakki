@@ -1,5 +1,9 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 100
-NamespaceIndentation: None
+NamespaceIndentation: All
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: None
 SortIncludes: CaseSensitive
