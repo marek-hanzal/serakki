@@ -35,8 +35,10 @@ commands or clear receipts. Ordinary host work reads cheap scalar context and
 current C++ projections; complete checkpoints cross explicit save, restore,
 inspection or cold diagnostic boundaries. No live JavaScript world is maintained.
 
-Board reads and publications carry each actor as an ordered SKB2 row. The shared
-view schema restores the named actor fields and the optional progress value.
+Board reads and publications carry each actor as an ordered SKB2 row. The Worker binds
+each published row once to named fields, preserving absent and zero progress. The array
+comes from the native Board writer through the SKB2 decoder. Explicit `board.read` checks
+each tuple against the full schema and uses the same field mapping.
 When C++ has pending Board presentation facts, the Worker supplies the acknowledged
 Board's epoch, space and actor identity/definition/material triples. Other reads
 need no previous actors. Publication uses session facts from the same commit's context.

@@ -144,6 +144,24 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					},
 				});
 				const projection = yield* execution.readProjectionFx(null);
+				const pinned = yield* execution.executeFx(
+					{
+						op: "board.read",
+						payload: {},
+					},
+					admission,
+					() => true,
+				);
+				expect(pinned).toStrictEqual({
+					op: "board.read",
+					value: {
+						readSequence: projection?.throughSequence,
+						value: {
+							kind: "ready",
+							board: projection?.view.board,
+						},
+					},
+				});
 				expect(
 					projection?.view.board?.actors.find((actor) => actor.id === forge.id),
 				).toMatchObject({

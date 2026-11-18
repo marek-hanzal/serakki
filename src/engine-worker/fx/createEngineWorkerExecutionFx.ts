@@ -15,7 +15,7 @@ import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
-import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { EngineWorkerPublishedViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { bindEngineWorkerViewFn } from "~/engine-worker/fn/bindEngineWorkerViewFn";
 import { readEngineWorkerQueryFn } from "~/engine-worker/fn/readEngineWorkerQueryFn";
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
@@ -46,7 +46,10 @@ const publication = z.strictObject({
 			sequence: NonNegativeIntegerSchema,
 		})
 		.nullable(),
-	view: EngineWorkerViewSchema,
+	view: EngineWorkerPublishedViewSchema,
+});
+const publicationConsumed = z.strictObject({
+	pending: z.boolean(),
 });
 const relocation = z.strictObject({
 	itemId: RuntimeIdSchema,
@@ -984,19 +987,14 @@ export const createEngineWorkerExecutionFx = (
 				}),
 			projectionPublishedFn: (projection) => {
 				if (pendingProjection?.projection !== projection) return;
-				const { pending } = z
-					.strictObject({
-						pending: z.boolean(),
-					})
-					.parse(
-						controlFn("publication.consume", {
-							throughSequence: projection.throughSequence,
-							viewRevision: projection.viewRevision,
-							resetRevision: pendingProjection.resetRevision,
-							navigationSequence:
-								projection.liveCurrentSpaceChanged?.sequence ?? null,
-						}),
-					);
+				const { pending } = publicationConsumed.parse(
+					controlFn("publication.consume", {
+						throughSequence: projection.throughSequence,
+						viewRevision: projection.viewRevision,
+						resetRevision: pendingProjection.resetRevision,
+						navigationSequence: projection.liveCurrentSpaceChanged?.sequence ?? null,
+					}),
+				);
 				pendingProjection = null;
 				if (pending) notifyFn();
 				else context.hasBoardFacts = false;

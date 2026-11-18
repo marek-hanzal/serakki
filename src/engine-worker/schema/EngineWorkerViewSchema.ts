@@ -13,32 +13,40 @@ const witness = z.strictObject({
 const board = GameViewSchema.shape.board.unwrap();
 const actor = board.shape.actors.element.shape;
 // GameView::append_board writes the same row for publications and explicit Board reads.
-const actorRow = z
-	.tuple([
-		actor.id,
-		actor.itemUid,
-		actor.position.shape.x,
-		actor.position.shape.y,
-		actor.materialUid,
-		actor.running,
-		actor.shortcutAvailable,
-		actor.progressRatio,
-	])
-	.transform(([id, itemUid, x, y, materialUid, running, shortcutAvailable, progressRatio]) => {
-		const result: GameViewSchema.Actor = {
-			id,
-			itemUid,
-			position: {
-				x,
-				y,
-			},
-			materialUid,
-			running,
-			shortcutAvailable,
-		};
-		if (progressRatio !== undefined) result.progressRatio = progressRatio;
-		return result;
-	});
+const actorRow = z.tuple([
+	actor.id,
+	actor.itemUid,
+	actor.position.shape.x,
+	actor.position.shape.y,
+	actor.materialUid,
+	actor.running,
+	actor.shortcutAvailable,
+	actor.progressRatio,
+]);
+const bindActorFn = ([
+	id,
+	itemUid,
+	x,
+	y,
+	materialUid,
+	running,
+	shortcutAvailable,
+	progressRatio,
+]: z.infer<typeof actorRow>): GameViewSchema.Actor => {
+	const result: GameViewSchema.Actor = {
+		id,
+		itemUid,
+		position: {
+			x,
+			y,
+		},
+		materialUid,
+		running,
+		shortcutAvailable,
+	};
+	if (progressRatio !== undefined) result.progressRatio = progressRatio;
+	return result;
+};
 const detail = GameViewSchema.shape.detail.unwrap();
 const line = detail.shape.actionLine.unwrap().extend({
 	blockingHint: witness.optional(),
@@ -47,7 +55,7 @@ const line = detail.shape.actionLine.unwrap().extend({
 export const EngineWorkerViewSchema = GameViewSchema.extend({
 	board: board
 		.extend({
-			actors: z.array(actorRow),
+			actors: z.array(actorRow.transform(bindActorFn)),
 		})
 		.nullable(),
 	detail: detail
@@ -62,3 +70,14 @@ export namespace EngineWorkerViewSchema {
 	export type Type = z.infer<EngineWorkerViewSchema>;
 	export type Witness = z.infer<typeof witness>;
 }
+
+// The SKB2 reader owns the bytes. The C++ Board writer owns the tuple contract.
+export const EngineWorkerPublishedViewSchema = EngineWorkerViewSchema.extend({
+	board: board
+		.extend({
+			actors: z
+				.custom<z.infer<typeof actorRow>[]>(Array.isArray)
+				.transform((rows) => rows.map(bindActorFn)),
+		})
+		.nullable(),
+});

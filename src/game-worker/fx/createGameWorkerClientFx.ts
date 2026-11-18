@@ -3,7 +3,10 @@ import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransport
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import {
+	GameWorkerProtocolSchema,
+	GameWorkerPublishedViewSchema,
+} from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
@@ -534,7 +537,14 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	const onMessageFn = (candidate: unknown) => {
 		if (!active) return;
-		const parsed = GameWorkerProtocolSchema.safeParse(candidate);
+		const parsed = isMatching(
+			{
+				kind: "view",
+			},
+			candidate,
+		)
+			? GameWorkerPublishedViewSchema.safeParse(candidate)
+			: GameWorkerProtocolSchema.safeParse(candidate);
 		if (!parsed.success) {
 			loseTransportFn({
 				code: "invalid-message",
@@ -590,7 +600,13 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				{
 					kind: "view",
 				},
-				({ frame }) => acceptFrameFn(frame),
+				({ frame }) => {
+					try {
+						acceptFrameFn(frame);
+					} catch (cause) {
+						failStopFn("presentation", cause);
+					}
+				},
 			)
 			.with(
 				{

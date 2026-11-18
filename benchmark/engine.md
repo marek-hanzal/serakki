@@ -34,6 +34,40 @@ Homogenní řada má 175 Itemů na Space (1 400 až 33 600). Její workload se l
 
 Naměřené binárky: native `388769d4f6991b3067dcab632b4fedc85dd96c3effa3c6dc2a4736816c41575d`, WASM `86e19b359cfc910cf80fe9aa708058b09fe0c69fd5afed5badd5473fbc978fad`. Zdrojový fingerprint `07cb6d4fd91464b67e147fac285454bf814c4a844d3cf0dc399ec9915cd70a11`.
 
+## Publikace Boardu až po ACK v Electronu
+
+Dne 18. 11. 2026 jsme na Apple M3 Max porovnali commit `92ffd8ad0` s verzí, která na cestě C++ → Worker → renderer důvěřuje obsahu Boardu. Obě verze použily Electron 45.2.3, stejný nativní addon (`f368d4a9d0334dbdea9523a26484b10b667ac5b11ee63a1145d742a152e465bd`) a stejné uložené výchozí světy.
+
+Stopky v utility procesu běžely od začátku čtení nativní projekce do návratu z obsluhy odpovídajícího ACK. Interval zahrnuje dekódování SKB2, sestavení snímku nebo delty, přenos přes MessagePort, aplikaci do cache skutečného rendereru a zpáteční cestu potvrzení. Čekání na publikační limit 30 Hz předchází začátku měření. Skryté okno nevykresluje scénu.
+
+Časy v ms před změnou → po změně. Každý údaj je medián dané statistiky ze čtyř procesů pro příslušnou verzi. Pořadí A/B se mezi páry střídalo. Každý proces měl na scénář 16 zahřívacích a 48 měřených publikací.
+
+| Aktéři na Boardu | Publikace | Průměr | P50 | P95 |
+| ---: | --- | ---: | ---: | ---: |
+| 3 | Pouze čas | 1,374 → 1,359 | 1,368 → 1,367 | 2,028 → 2,082 |
+| 3 | Vložení jednoho aktéra | 1,615 → 1,606 | 1,638 → 1,612 | 2,135 → 2,098 |
+| 3 | Odebrání jednoho aktéra | 1,695 → 1,643 | 1,712 → 1,677 | 2,345 → 2,243 |
+| 3 | Výměna celého Boardu | 1,576 → 1,468 | 1,596 → 1,493 | 2,298 → 2,189 |
+| 220 | Pouze čas | 2,009 → 1,552 | 2,015 → 1,557 | 2,819 → 2,175 |
+| 220 | Vložení jednoho aktéra | 2,444 → 1,873 | 2,368 → 1,879 | 3,762 → 2,644 |
+| 220 | Odebrání jednoho aktéra | 3,049 → 2,324 | 2,925 → 2,219 | 4,952 → 3,042 |
+| 220 | Výměna celého Boardu | 3,676 → 2,158 | 3,665 → 2,177 | 4,946 → 2,890 |
+| 576 | Pouze čas | 2,964 → 1,907 | 2,896 → 1,797 | 4,274 → 2,863 |
+| 576 | Vložení jednoho aktéra | 3,448 → 2,149 | 3,252 → 2,064 | 4,810 → 2,962 |
+| 576 | Odebrání jednoho aktéra | 4,305 → 3,211 | 4,204 → 3,180 | 5,799 → 4,396 |
+| 576 | Výměna celého Boardu | 7,418 → 3,161 | 7,349 → 3,021 | 9,225 → 4,682 |
+
+Při změně času zůstává Board v cache rendereru. Výměnu vyvolal přechod mezi dvěma stejně obsazenými Spaces. Změna jednoho aktéra prošla jako delta s jediným ID. Obě verze měly shodný aplikovaný stav, posloupnost potvrzených publikací a konečný checkpoint.
+
+U tří aktérů stoupl P95 samotného času v první sérii o 0,054 ms. Proto následovalo samostatné potvrzení se šesti páry, 24 zahřívacími a 96 měřenými publikacemi na proces a scénář.
+
+| Potvrzení pro 3 aktéry | Průměr v ms | P50 v ms | P95 v ms |
+| --- | ---: | ---: | ---: |
+| Pouze čas | 1,573 → 1,452 | 1,531 → 1,464 | 2,328 → 2,004 |
+| Výměna celého Boardu | 1,740 → 1,572 | 1,712 → 1,536 | 2,569 → 2,115 |
+
+P95 času byl nižší ve všech šesti párech. U výměny celého malého Boardu se jednotlivá maxima rozcházela. Jejich medián vzrostl z 3,522 na 4,125 ms. Při 96 vzorcích je výběrový P99 každého procesu současně jeho maximum. P99 ze všech 576 výměn na verzi vyšel 3,493 → 3,304 ms.
+
 ## Jednotlivé běhy a hranice měření
 
 ### Engine benchmark — Apple M3 Max; 16 CPUs; 48 GiB; darwin arm64 27.0.0

@@ -2,6 +2,7 @@ import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
+import { isMatching, P } from "ts-pattern";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
@@ -989,6 +990,35 @@ const frameSchema = z.discriminatedUnion("mode", [
 		})
 		.strict(),
 ]);
+const viewMessage = z.strictObject({
+	...headerFields,
+	kind: z.literal("view"),
+	frame: frameSchema,
+});
+// Only the private Worker port supplies these Board values. Frame routing and credit still use the full contract.
+export const GameWorkerPublishedViewSchema = viewMessage.extend({
+	frame: z.discriminatedUnion("mode", [
+		frameSchema.options[0].extend({
+			board: z
+				.custom<GameViewSchema.Board>(
+					isMatching({
+						actors: P.array(),
+					}),
+				)
+				.nullable(),
+		}),
+		frameSchema.options[1].extend({
+			board: z
+				.custom<z.infer<typeof boardPatchSchema>>(
+					isMatching({
+						kind: P.union("replace", "patch"),
+					}),
+				)
+				.nullable()
+				.optional(),
+		}),
+	]),
+});
 const interactionTargetSchema = z
 	.object({
 		interactionId: counterSchema,
@@ -1047,13 +1077,7 @@ export const GameWorkerProtocolSchema = z
 				]),
 			})
 			.strict(),
-		z
-			.object({
-				...headerFields,
-				kind: z.literal("view"),
-				frame: frameSchema,
-			})
-			.strict(),
+		viewMessage,
 		z
 			.object({
 				...headerFields,
@@ -1142,6 +1166,7 @@ export namespace GameWorkerProtocolSchema {
 	export type InteractionExecution = z.infer<typeof interactionExecutionSchema>;
 	export type Frame = z.infer<typeof frameSchema>;
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;
+
 	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;
 	export type HostSave = z.infer<typeof hostSaveSchema>;
 	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;
