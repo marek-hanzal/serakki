@@ -1,30 +1,27 @@
 # Serakki WebAssembly reactor
 
-[`src/bridge.cpp`](src/bridge.cpp) exposes the [C++ core](../engine/README.md)
-through the SKB2 C ABI. Run `argc setup` and `argc build` here, or use
-`argc wasm setup` and `argc wasm build` from the repository root.
+[`src/wasm.cpp`](src/wasm.cpp) exposes the [C++ core](../engine/README.md)
+through the SKB2 C ABI for the public website, its demo pack and Web tests.
 
-`argc wasm setup` prepares the checksum-pinned WASI SDK 34.0 for macOS
-arm64 or Linux x64 and an independent wasm32 Boost header closure under
-`.out/engine/dependencies/wasm-sdk34-<platform>_<arch>/`. Setup is explicit; builds
-use the prepared compiler. The reactor serves the public website, its authored
-demo pack and Web tests.
-`argc wasm build` compiles the same
-[engine implementation](../engine/src) and the reactor entrypoint into
-`.out/engine/wasm/serakki-engine.wasm`, with an artifact receipt and before/after
-input manifests. Repeated calls reuse output only after its original receipt,
-actual module SHA/import/export table and complete current input fingerprint
-match. Missing, stale or corrupt output is rebuilt. The website build and its test suite run this gate. No native object, Node header, generated JavaScript runtime,
-Embind or alternative gameplay implementation enters this build.
+Build on macOS arm64 with Xcode Command Line Tools and mise. Keep `wasm/` next
+to `engine/`; no npm installation or other repository module is required.
 
-On Windows x64, the same command verifies an imported image with its original
-artifact receipt and complete before/after input manifests. It checks the original
-recipe digest, exact current project source closure, image SHA and actual module
-imports/exports. It preserves the original compiler/SDK identity and does not
-claim a Windows compilation. Transfer all four output files from a supported
-build host before building or testing Web on Windows; stale or corrupt imports
-fail. Windows x64 can also prepare the pinned WASI headers for clangd through
-`argc wasm setup`.
+```bash
+mise trust
+mise install github:xmake-io/xmake github:WebAssembly/wasi-sdk
+mise run build
+```
+
+From the repository root, use `mise -C wasm run build`.
+[`mise.toml`](mise.toml) pins xmake and WASI SDK 34.0.
+[`xmake.lua`](xmake.lua) uses xmake's built-in `wasi` toolchain to compile the
+canonical engine sources and the bridge into
+`.out/release/wasm/wasm32/release/serakki-engine.wasm`. Generated configuration
+also stays in `.out/`. Xmake handles dependencies and incremental compilation.
+
+Boost is prepared by its standard host B2 package and consumed only as headers;
+native archives and libraries do not enter the WASM link. The result needs no
+generated JavaScript runtime or Embind. Website staging is restored separately.
 
 The wasm32 reactor uses C++23, `-ffp-contract=off` and standard WebAssembly
 exception handling at compilation and linking. Its pinned libc++/libunwind use
@@ -66,7 +63,7 @@ read `memory.buffer` again, validate unsigned pointer/length bounds and copy the
 completed response into its own `Uint8Array` before another call or asynchronous
 handoff. No borrowed World or WASM memory view escapes as a public reply.
 
-The build admits exactly seven function imports in `wasi_snapshot_preview1`:
+The reactor imports exactly seven functions from `wasi_snapshot_preview1`:
 `environ_get`, `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`,
 `fd_write` and `proc_exit`. The host provides an empty environment, real-time and
 monotonic clocks, and a bounded stderr/stdout/fatal boundary for libc. There are

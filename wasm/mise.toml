@@ -1,0 +1,24 @@
+[tools."github:xmake-io/xmake"]
+version = "v3.1.2"
+bin_path = "."
+rename_exe = "xmake"
+os = ["macos/arm64"]
+asset_pattern = "xmake-bundle-v3.1.2.macos.arm64"
+checksum = "sha256:e719121c56cd34f5f0c0731954a154c1df1b0915f303e5c82dfb6c6cb9e3ef9e"
+
+[tools."github:WebAssembly/wasi-sdk"]
+version = "wasi-sdk-34"
+# Xmake finds the SDK through WASI_SDK_PATH; native dependencies keep the host PATH.
+bin_path = "."
+strip_components = 1
+os = ["macos/arm64"]
+asset_pattern = "wasi-sdk-34.0-arm64-macos.tar.gz"
+checksum = "sha256:9c59398106b417f8f14913380fdf0097a8cc0ff4af9eb3ce0065a859e88d49e9"
+
+[env]
+XMAKE_CONFIGDIR = "{{ config_root }}/.out/config"
+WASI_SDK_PATH = {value = "{{ tools['github:WebAssembly/wasi-sdk'].path }}", tools = true}
+
+[tasks.build]
+dir = "{{ config_root }}"
+run = ["xmake config --yes --plat=wasm --arch=wasm32 --builddir=.out/release --mode=release", "xmake build serakki-engine"]

@@ -1,6 +1,6 @@
 # Serakki Node-API addon
 
-[`src/addon.cpp`](src/addon.cpp) exposes the [C++ engine](../engine/README.md)
+[`src/napi.cpp`](src/napi.cpp) exposes the [C++ engine](../engine/README.md)
 through Node-API 8. Each instance owns a C++ World and returns copied SKB2 bytes.
 The addon can be loaded by Node and by Electron.
 
