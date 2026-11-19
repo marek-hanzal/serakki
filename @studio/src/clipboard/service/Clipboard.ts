@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
 
-/** System clipboard writes shared by renderer surfaces. */
+/** Clipboard writes used by Studio authoring surfaces. */
 export interface Clipboard {
 	readonly writeTextFx: (text: string) => Effect.Effect<void, unknown>;
 }

@@ -15,7 +15,6 @@ export namespace SerakkiElectronApi {
 		engineStatus: "serakki:engine:status",
 		engineClose: "serakki:engine:close",
 		directorySelectImportFile: "serakki:directory:select-import-file",
-		clipboardWriteText: "serakki:clipboard:write-text",
 
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
 		diagnosticsExport: "serakki:diagnostics:export",
@@ -57,9 +56,6 @@ export namespace SerakkiElectronApi {
 		};
 		readonly engine: {
 			readonly closeFn: (connectionId: string) => void;
-		};
-		readonly clipboard: {
-			readonly writeTextFn: (text: string) => Promise<void>;
 		};
 		readonly directory: {
 			readonly selectImportFileFn: () => Promise<string | null>;

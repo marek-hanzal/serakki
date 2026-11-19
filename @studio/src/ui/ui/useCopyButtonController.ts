@@ -2,7 +2,7 @@ import { Effect, Exit, Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Clipboard } from "~/clipboard/service/Clipboard";
+import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { useLayoutEffect, useRef, useState } from "react";
 
 export namespace useCopyButtonController {

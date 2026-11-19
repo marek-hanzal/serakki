@@ -47,7 +47,6 @@ export const createRegisteredIpcHarness = async () => {
 	vi.clearAllMocks();
 	electronHarness.handlers.clear();
 	electronHarness.appListeners.clear();
-	electronHarness.writeClipboardText.mockReset();
 
 	const userDataPath = await mkdtemp(join(tmpdir(), "serakki-ipc-"));
 	electronHarness.userDataPath.value = userDataPath;
@@ -156,6 +155,5 @@ export const createRegisteredIpcHarness = async () => {
 		userDataPaths,
 		writeDiagnostic,
 		writeApplicationLog,
-		writeClipboardText: electronHarness.writeClipboardText,
 	};
 };

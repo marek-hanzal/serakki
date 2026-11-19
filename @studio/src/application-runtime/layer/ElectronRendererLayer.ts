@@ -12,8 +12,8 @@ import { BackendConnection } from "~studio/backend-connection/service/BackendCon
 import { createBackendConnectionFx } from "~studio/backend-connection/fx/createBackendConnectionFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { Clipboard } from "~/clipboard/service/Clipboard";
-import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
+import { Clipboard } from "~studio/clipboard/service/Clipboard";
+import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
 import { CliInstallation } from "~studio/cli-installation/service/CliInstallation";
 import { createElectronCliInstallationFx } from "~studio/cli-installation/fx/createElectronCliInstallationFx";
 import { ShellCompletionInstallation } from "~studio/cli-installation/service/ShellCompletionInstallation";

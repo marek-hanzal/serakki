@@ -41,8 +41,6 @@ import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
-import { Clipboard } from "~/clipboard/service/Clipboard";
-import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -52,7 +50,6 @@ export interface TestRendererRuntimeProps {
 	readonly gameDirectorySelection?: GameDirectorySelection;
 	readonly lastPlayedPackage?: LastPlayedPackage;
 	readonly gameIncidentStorage?: GameIncidentStorage;
-	readonly clipboard?: Clipboard;
 
 	readonly applicationUserData?: ApplicationUserData;
 
@@ -98,7 +95,6 @@ export const createTestRendererRuntime = ({
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.incident,
 		),
 	),
-	clipboard = Effect.runSync(createElectronClipboardFx(() => readTestRendererApiFn().clipboard)),
 	applicationUserData = Effect.runSync(
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 	),
@@ -155,7 +151,6 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 			Layer.succeed(LastPlayedPackage, lastPlayedPackage),
 			Layer.succeed(GameIncidentStorage, gameIncidentStorage),
-			Layer.succeed(Clipboard, clipboard),
 			Layer.succeed(ApplicationUserData, applicationUserData),
 
 			Layer.succeed(GameDirectoryStorage, directoryStorage),

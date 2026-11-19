@@ -118,10 +118,6 @@ const api: SerakkiElectronApi.Api = {
 		closeFn: (connectionId) =>
 			ipcRenderer.send(SerakkiElectronApi.channels.engineClose, connectionId),
 	},
-	clipboard: {
-		writeTextFn: (text) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.clipboardWriteText, text),
-	},
 	directory: {
 		selectImportFileFn: () =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.directorySelectImportFile),

@@ -14,8 +14,6 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { Clipboard } from "~/clipboard/service/Clipboard";
-import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
@@ -86,10 +84,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.effect(
 		RendererLifecycle,
 		createRendererLifecycleFx(() => window.serakki.lifecycle),
-	),
-	Layer.effect(
-		Clipboard,
-		createElectronClipboardFx(() => window.serakki.clipboard),
 	),
 	Layer.effect(
 		ApplicationUserData,

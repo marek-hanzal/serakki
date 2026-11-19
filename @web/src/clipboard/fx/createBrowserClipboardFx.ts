@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { Clipboard } from "~/clipboard/service/Clipboard";
+import type { Clipboard } from "~studio/clipboard/service/Clipboard";
 
 export const createBrowserClipboardFx = Effect.succeed({
 	writeTextFx: (text) =>

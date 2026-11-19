@@ -64,9 +64,6 @@ export namespace TestRendererApi {
 				volume: SoundVolumeSchema.Type,
 			) => Promise<void>;
 		};
-		readonly clipboard: {
-			readonly writeTextFn: (text: string) => Promise<void>;
-		};
 		readonly launcher: {
 			readonly readLastPackageIdFn: () => Promise<OpaqueIdSchema.Type | null>;
 			readonly writeLastPackageIdFn: (packageId: OpaqueIdSchema.Type) => Promise<void>;

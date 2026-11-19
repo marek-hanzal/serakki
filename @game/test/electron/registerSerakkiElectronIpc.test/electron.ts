@@ -8,7 +8,6 @@ const electronHarness = vi.hoisted(() => {
 	const powerListeners = new Map<string, () => void>();
 	const requestWindowMode = vi.fn();
 	const openPath = vi.fn(() => Promise.resolve(""));
-	const writeClipboardText = vi.fn(() => Promise.resolve());
 	const preferredSystemLanguages: {
 		value: ReadonlyArray<string>;
 	} = {
@@ -39,7 +38,6 @@ const electronHarness = vi.hoisted(() => {
 		preferredSystemLanguages,
 		requestWindowMode,
 		userDataPath,
-		writeClipboardText,
 		module: {
 			powerMonitor: {
 				on: (event: string, listenerFn: () => void) =>
@@ -60,9 +58,6 @@ const electronHarness = vi.hoisted(() => {
 				getAllWindows: () => [
 					browserWindow,
 				],
-			},
-			clipboard: {
-				writeText: writeClipboardText,
 			},
 			ipcMain: {
 				handle: (

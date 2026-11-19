@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import type { Clipboard } from "~/clipboard/service/Clipboard";
+import type { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
+import type { Clipboard } from "~studio/clipboard/service/Clipboard";
 
 /** Resolves the native clipboard only when a write is requested. */
 export const createElectronClipboardFx = Effect.fn("createElectronClipboardFx")(

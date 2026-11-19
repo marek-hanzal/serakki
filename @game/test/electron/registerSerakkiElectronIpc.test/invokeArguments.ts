@@ -24,12 +24,6 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		[],
 	],
 	[
-		SerakkiElectronApi.channels.clipboardWriteText,
-		[
-			"https://example.com/api/mcp",
-		],
-	],
-	[
 		SerakkiElectronApi.channels.windowModeRead,
 		[],
 	],

@@ -41,8 +41,6 @@ import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
-import { Clipboard } from "~/clipboard/service/Clipboard";
-import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -125,10 +123,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		createTestGameIncidentStorageFx(() =>
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.incident,
 		),
-	),
-	Layer.effect(
-		Clipboard,
-		createElectronClipboardFx(() => readTestRendererApiFn().clipboard),
 	),
 	Layer.effect(
 		ApplicationUserData,

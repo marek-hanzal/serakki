@@ -38,8 +38,8 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { Clipboard } from "~/clipboard/service/Clipboard";
-import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
+import { Clipboard } from "~studio/clipboard/service/Clipboard";
+import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
 import { CliInstallation } from "~studio/cli-installation/service/CliInstallation";
 import { createElectronCliInstallationFx } from "~studio/cli-installation/fx/createElectronCliInstallationFx";
 import { ShellCompletionInstallation } from "~studio/cli-installation/service/ShellCompletionInstallation";

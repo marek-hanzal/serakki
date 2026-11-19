@@ -3,7 +3,6 @@ import { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/Plat
 import {
 	app,
 	BrowserWindow,
-	clipboard,
 	dialog,
 	ipcMain,
 	powerMonitor,
@@ -29,7 +28,6 @@ import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
 import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 
 let registered = false;
-const maxClipboardTextLength = 65_536;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
@@ -112,23 +110,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.simulationPauseRead, (event) =>
 					runAuthorizedFn(event, Effect.sync(simulationPause.readFn)),
-				);
-				ipcMain.handle(SerakkiElectronApi.channels.clipboardWriteText, (event, candidate) =>
-					runAuthorizedFn(
-						event,
-						Effect.tryPromise({
-							try: async () => {
-								if (
-									typeof candidate !== "string" ||
-									candidate.length > maxClipboardTextLength
-								) {
-									throw new Error("Clipboard text is invalid or too large.");
-								}
-								await clipboard.writeText(candidate);
-							},
-							catch: (cause) => cause,
-						}),
-					),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsOpenDirectory, (event) =>
 					runAuthorizedFn(event, diagnostics.openDirectoryFx),
@@ -237,7 +218,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.platformRead,
 						SerakkiElectronApi.channels.overlayRead,
 						SerakkiElectronApi.channels.overlayOpen,
-						SerakkiElectronApi.channels.clipboardWriteText,
 						SerakkiElectronApi.channels.directorySelectImportFile,
 						SerakkiElectronApi.channels.diagnosticsOpenDirectory,
 						SerakkiElectronApi.channels.diagnosticsExport,
