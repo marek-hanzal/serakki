@@ -9,8 +9,6 @@ const platformTests = [
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.cause.test.ts",
 	"test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts",
 	"test/game-directory/fx/hashGameDirectoryFx.lifecycle.test.ts",
-];
-const engineDesktopTests = [
 	"test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts",
 	"test/engine-worker/fx/loadNativeGameEngineFx.test.ts",
 ];
@@ -20,40 +18,28 @@ export default defineConfig({
 		alias: sourceAliases,
 	},
 	test: {
-		projects:
-			process.env.SERAKKI_ENGINE_DESKTOP_TEST === "1"
-				? [
-						{
-							extends: true,
-							test: {
-								name: "engine-desktop",
-								include: engineDesktopTests,
-							},
-						},
-					]
-				: [
-						{
-							extends: true,
-							test: {
-								name: "unit",
-								include: [
-									"test/**/*.test.{ts,tsx}",
-								],
-								exclude: [
-									...configDefaults.exclude,
-									...platformTests,
-									...engineDesktopTests,
-								],
-							},
-						},
-						{
-							extends: true,
-							test: {
-								name: "platform",
-								include: platformTests,
-							},
-						},
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "unit",
+					include: [
+						"test/**/*.test.{ts,tsx}",
 					],
+					exclude: [
+						...configDefaults.exclude,
+						...platformTests,
+					],
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "platform",
+					include: platformTests,
+				},
+			},
+		],
 		clearMocks: true,
 		environment: "node",
 		fileParallelism: true,

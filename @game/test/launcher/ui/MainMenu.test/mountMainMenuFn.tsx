@@ -12,7 +12,8 @@ import { afterEach, vi } from "vitest";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { useMainMenuController } from "~/launcher/ui/useMainMenuController";
 import { MainMenu } from "~/launcher/ui/MainMenu";
-import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];
@@ -40,8 +41,9 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 				catalogPending={input.packageId === null}
 				renderGameLinkFn={(link) => {
 					links.push(link);
+					const Link = link.primary ? PrimaryButtonLink : LinkButtonLink;
 					return (
-						<ButtonLink
+						<Link
 							data-action={link.newGame ? "start new game" : "continue game"}
 							to="/desktop/enter-game/$packageId"
 							params={{
@@ -71,7 +73,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 							}}
 						>
 							{link.children}
-						</ButtonLink>
+						</Link>
 					);
 				}}
 			/>

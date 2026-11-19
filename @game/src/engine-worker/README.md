@@ -67,5 +67,8 @@ commit-producing command-history rows, excluding idle steps and error-only rows.
 Native host scenarios exercise the actual Node addon through
 [byte ownership and admission](../../test/engine-worker/fx/loadNativeGameEngineFx.test.ts)
 and the [Worker lifecycle](../../test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts).
+Both run in Game's ordinary `platform` test suite. The module's mise test task
+builds `@napi` and selects its current output through `SERAKKI_ENGINE`; the native
+test loader requires that explicit selection.
 The [WASM host test](../../../@web/test/engine-worker/fx/createWasmGameEngineFx.test.ts)
 checks byte ownership across linear memory growth and instance close.
