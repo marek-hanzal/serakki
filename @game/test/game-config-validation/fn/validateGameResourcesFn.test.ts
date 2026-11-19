@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import {

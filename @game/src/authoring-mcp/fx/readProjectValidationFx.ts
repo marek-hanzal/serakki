@@ -2,7 +2,7 @@ import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLin
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { Effect } from "effect";
 
 import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";

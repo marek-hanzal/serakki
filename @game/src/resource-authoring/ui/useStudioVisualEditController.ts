@@ -23,12 +23,12 @@ import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useS
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 interface VisualDraft {
 	readonly identity: string;
-	readonly source: ProjectResourceSchema.Type | undefined;
+	readonly source: ResourceProjectionSchema.Type | undefined;
 	readonly title: string;
 	readonly file?: File;
 }
@@ -37,7 +37,7 @@ interface VisualDraft {
 const readVisualDraftFn = (
 	draft: VisualDraft | undefined,
 	identity: string,
-	resource: ProjectResourceSchema.Type | undefined,
+	resource: ResourceProjectionSchema.Type | undefined,
 	pending: boolean,
 ) => {
 	if (draft?.identity !== identity) return;

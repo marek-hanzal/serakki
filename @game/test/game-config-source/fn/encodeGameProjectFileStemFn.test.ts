@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 
 describe("encodeGameProjectFileStemFn", () => {
 	it("preserves canonical filenames for valid project identities", () => {

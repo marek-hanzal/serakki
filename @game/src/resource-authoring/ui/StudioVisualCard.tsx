@@ -2,7 +2,7 @@ import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/Artw
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Image as ImageIcon } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
@@ -20,7 +20,7 @@ export const StudioVisualCard = ({
 	readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	readonly type: "artwork" | "image";
 	readonly query: string;
-	readonly resource: ProjectResourceSchema.Type;
+	readonly resource: ResourceProjectionSchema.Type;
 	readonly unused: boolean;
 }) => {
 	const studioEntry = useStudioEntry();

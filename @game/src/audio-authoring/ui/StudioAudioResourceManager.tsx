@@ -4,7 +4,7 @@ import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionD
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
@@ -33,7 +33,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly controller: useStudioAudioResourceManagerController.Output;
 	readonly extraError?: unknown;
 	readonly sidePanel?: ReactNode;
-	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
+	readonly renderResourceActionFn?: (resource: ResourceProjectionSchema.Type) => ReactNode;
 	readonly secondaryNavigation: ReactNode;
 	readonly headerActions?: ReactNode;
 	readonly headerTitle?: ReactNode;

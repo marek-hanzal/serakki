@@ -69,7 +69,7 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 
 The Materials catalog shares one static Item preview across its virtual cards;
 rendered Item Detail images use the same capture owner in their own preview lifetime.
-Both static thumbnail readers use [MaterialThumbnailLighting](../atmosphere-authoring/constant/MaterialThumbnailLighting.ts)
+Both static thumbnail readers use [MaterialThumbnailLighting](../tile-rendering/constant/MaterialThumbnailLighting.ts)
 for the same noon ambient environment and upper-left test light; renderer and capture lifetimes remain caller-owned.
 `createAtmospherePreviewFx.renderToCanvasFx` serializes each frame's complete material
 readiness, a fresh native frame, then synchronous demand-frame flush and pixel copy.
@@ -378,7 +378,7 @@ conversion once. Existing artistic surface ceilings still act before this final 
 MSAA, temporal AA and GI are disabled. Rendering uses one backing pixel per CSS pixel (DPR 1),
 including resize; camera and pointer geometry remain in CSS pixels.
 
-[createAtmospherePreviewFx](../atmosphere-authoring/fx/createAtmospherePreviewFx.ts) shares these exact
+[createAtmospherePreviewFx](../tile-rendering/fx/createAtmospherePreviewFx.ts) shares these exact
 actors, material/light owners, floor and output pipeline for Board, Material and Item previews.
 The default Board sample is 3×3 with a hole in the center. Space General previews use their authored dimensions,
 mask and placements at noon without simulation or interaction. Item composition centers one face on a 3×3 floor and expands

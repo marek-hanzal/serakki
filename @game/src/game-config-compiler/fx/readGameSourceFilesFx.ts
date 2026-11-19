@@ -6,7 +6,7 @@ import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFi
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 
 export namespace readGameSourceFilesFx {
 	export interface Props {
@@ -69,7 +69,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 			path,
 		})),
 	);
-	const collision = readPortableProjectFileCollisionFn(bodies.map(({ path }) => path));
+	const collision = readPortablePathCollisionFn(bodies.map(({ path }) => path));
 	if (collision !== undefined)
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,

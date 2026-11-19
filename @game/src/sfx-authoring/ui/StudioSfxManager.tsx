@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ChevronRight, CircleCheck, LoaderCircle, Pause, Play, SearchX } from "lucide-react";
@@ -36,7 +36,7 @@ export const StudioSfxManager = createClientOnlyFn(() => {
 	] as const satisfies ReadonlyArray<
 		Omit<StudioSectionShortcutNavigation.Option<useStudioSfxManagerController.View>, "icon">
 	>;
-	const renderResourceActionFn = (resource: ProjectResourceSchema.Type) => {
+	const renderResourceActionFn = (resource: ResourceProjectionSchema.Type) => {
 		const assignedEvents = SfxEventPresentation.filter(
 			({ event }) => controller.resourceUidByEvent[event] === resource.uid,
 		);

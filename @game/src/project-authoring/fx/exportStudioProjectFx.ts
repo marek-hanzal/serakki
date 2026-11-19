@@ -1,12 +1,12 @@
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
 import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -120,7 +120,7 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 					});
 				}
 			}
-			const collision = readPortableProjectFileCollisionFn(files.map(({ path }) => path));
+			const collision = readPortablePathCollisionFn(files.map(({ path }) => path));
 			if (collision !== undefined)
 				return yield* Effect.fail(
 					new Error(

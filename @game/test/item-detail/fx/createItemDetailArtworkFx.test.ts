@@ -2,7 +2,7 @@
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import type { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtworkFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -53,7 +53,7 @@ const state = vi.hoisted(() => ({
 		>(),
 	closeFx: vi.fn<() => Effect.Effect<void>>(),
 }));
-vi.mock("~/atmosphere-authoring/fx/createAtmospherePreviewFx", async () => {
+vi.mock("~/tile-rendering/fx/createAtmospherePreviewFx", async () => {
 	const { Effect } = await import("effect");
 	return {
 		createAtmospherePreviewFx: (props: unknown) =>

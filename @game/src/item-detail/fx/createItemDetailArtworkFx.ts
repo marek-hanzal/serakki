@@ -1,6 +1,6 @@
 import { Effect, Exit, Fiber, Scope } from "effect";
-import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
-import { MaterialThumbnailLighting } from "~/atmosphere-authoring/constant/MaterialThumbnailLighting";
+import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
+import { MaterialThumbnailLighting } from "~/tile-rendering/constant/MaterialThumbnailLighting";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { GameEngine } from "~/playable-game/type/GameEngine";

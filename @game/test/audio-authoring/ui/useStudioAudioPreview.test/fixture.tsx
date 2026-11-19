@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -45,10 +45,10 @@ export const setMediaUrlFn = (resourceUid: number, url: MediaUrl, version = "1")
 	mediaUrls.set(mediaKeyFn(resourceUid, version), url);
 };
 export const resourceFn = (
-	entry: Pick<ProjectResourceSchema.Type, "uid" | "title">,
+	entry: Pick<ResourceProjectionSchema.Type, "uid" | "title">,
 	version = "1",
 	type: "music" | "sfx" = "music",
-): ProjectResourceSchema.Type => ({
+): ResourceProjectionSchema.Type => ({
 	uid: entry.uid,
 	version,
 	type,

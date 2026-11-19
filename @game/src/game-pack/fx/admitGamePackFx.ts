@@ -4,12 +4,12 @@ import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/re
 import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 
 /** Compiled input retains canonical semantic admission without reading Studio sources. */
 export const admitGamePackFx = Effect.fn("admitGamePackFx")(function* (pack: GamePackSchema.Type) {
@@ -35,7 +35,7 @@ export const admitGamePackFx = Effect.fn("admitGamePackFx")(function* (pack: Gam
 		}),
 	];
 	const paths = resources.map(({ path }) => path);
-	const collision = readPortableProjectFileCollisionFn(paths);
+	const collision = readPortablePathCollisionFn(paths);
 	if (collision !== undefined)
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,

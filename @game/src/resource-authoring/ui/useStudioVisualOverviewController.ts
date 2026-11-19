@@ -10,7 +10,7 @@ import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNav
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { optimizeStudioVisualFx } from "~/resource-authoring/fx/optimizeStudioVisualFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
@@ -21,7 +21,7 @@ interface ImageDimensions {
 
 export namespace useStudioVisualOverviewController {
 	export interface Props {
-		readonly resource: ProjectResourceSchema.Type;
+		readonly resource: ResourceProjectionSchema.Type;
 		readonly url?: MediaUrl;
 		readonly packUrl?: MediaUrl;
 	}

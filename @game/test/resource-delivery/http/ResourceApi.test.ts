@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Route as StudioMediaRoute } from "~/@routes/api/media/studio";
 import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
-import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
+import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
@@ -37,7 +37,7 @@ it("serves exact project and resource identities and rejects stale versions", as
 	const metadata = await stat(file, {
 		bigint: true,
 	});
-	const fileVersion = readProjectResourceVersionFn({
+	const fileVersion = readResourceFileVersionFn({
 		size: Number(metadata.size),
 		dev: metadata.dev,
 		ino: metadata.ino,

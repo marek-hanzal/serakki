@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { type ChangeEventHandler, type RefObject, useMemo, useState } from "react";
 
 import { useStudioAudioPreview } from "~/audio-authoring/ui/useStudioAudioPreview";
@@ -24,7 +24,7 @@ export namespace useStudioAudioResourceManagerController {
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
 		readonly query: string;
-		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly setQueryFn: (query: string) => void;
 		readonly totalResourceCount: number;
 		readonly type: ResourceType;

@@ -16,7 +16,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectContext } from "~/authoring-session/ui/StudioProjectContext";
 import { StudioShellNavigationContext } from "~/authoring-shell/ui/StudioShellNavigationContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createStudioProjectSearchFx } from "~/project-search/fx/createStudioProjectSearchFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -44,7 +44,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-const resource: ProjectResourceSchema.Type = {
+const resource: ResourceProjectionSchema.Type = {
 	uid: Uids.first,
 	type: "image",
 	title: "First image",
@@ -65,7 +65,7 @@ const mountFn = () => {
 		enabled: true,
 		canNavigateFn: () => true,
 	};
-	const renderFn = (current: ProjectResourceSchema.Type, url?: MediaUrl) => {
+	const renderFn = (current: ResourceProjectionSchema.Type, url?: MediaUrl) => {
 		const project = {
 			projectId: "visual-overview",
 			title: "Visual overview",

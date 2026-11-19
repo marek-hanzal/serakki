@@ -5,7 +5,7 @@ import { useStudioRetainedSource } from "~/authoring-session/ui/useStudioRetaine
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcut";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 const AudioDetailSections = [
@@ -29,8 +29,8 @@ export namespace useStudioAudioResourceDetailController {
 	}
 	export interface Output {
 		readonly projectId: string;
-		readonly resource: ProjectResourceSchema.Type | undefined;
-		readonly retainedResource: ProjectResourceSchema.Type | undefined;
+		readonly resource: ResourceProjectionSchema.Type | undefined;
+		readonly retainedResource: ResourceProjectionSchema.Type | undefined;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly to: "./music/$resourceUid/$sectionId" | "./sfx/$resourceUid/$sectionId";
 		readonly sections: typeof AudioDetailSections;

@@ -15,7 +15,7 @@ import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 
 export namespace buildGameDirectoryFx {
 	export interface Props {
@@ -105,7 +105,7 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 				: resource.path,
 		relative: readGameResourcePathFn(resource),
 	}));
-	const collision = readPortableProjectFileCollisionFn(files.map(({ relative }) => relative));
+	const collision = readPortablePathCollisionFn(files.map(({ relative }) => relative));
 	if (collision !== undefined) {
 		const firstIndex = files.findIndex(({ relative }) => relative === collision.previous);
 		const first = files[firstIndex];

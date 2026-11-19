@@ -1,4 +1,4 @@
-import type { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import type { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import type { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
 import type { RuntimeInspectionSchema } from "~/studio-board/schema/RuntimeInspectionSchema";
 

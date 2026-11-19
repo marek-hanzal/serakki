@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect } from "effect";
 
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
@@ -46,7 +46,7 @@ export const createStudioProjectSearchFx = Effect.fn("createStudioProjectSearchF
 		music: project.resources.filter(({ type }) => type === "music"),
 		sfx: project.resources.filter(({ type }) => type === "sfx"),
 	};
-	const readReferenceCandidateFn = (resource: ProjectResourceSchema.Type) => ({
+	const readReferenceCandidateFn = (resource: ResourceProjectionSchema.Type) => ({
 		terms: [
 			resource.uid,
 			resource.title,

@@ -2,7 +2,7 @@ import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeInspectionInputSchema } from "~/studio-board/schema/RuntimeInspectionInputSchema";
-import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
+import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";

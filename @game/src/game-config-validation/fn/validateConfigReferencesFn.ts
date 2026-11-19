@@ -8,7 +8,7 @@ import { isMatching, match, P } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";

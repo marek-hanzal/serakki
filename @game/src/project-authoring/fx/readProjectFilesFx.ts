@@ -6,10 +6,10 @@ import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import { createProjectPathsFx } from "~/project-authoring/fx/createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "~/project-authoring/fx/readProjectResourceMetadataFx";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 /** Admits the single authored snapshot and its typed media inventory without opening media bodies. */
 export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (projectRoot: string) {
@@ -48,14 +48,14 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 					];
 		}),
 	)).flat();
-	const collision = readPortableProjectFileCollisionFn(targets);
+	const collision = readPortablePathCollisionFn(targets);
 	if (collision !== undefined)
 		return yield* Effect.fail(
 			new Error(
 				`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
 			),
 		);
-	const resources: ProjectResourceSchema.Type[] = yield* Effect.forEach(
+	const resources: ResourceProjectionSchema.Type[] = yield* Effect.forEach(
 		snapshot.resources,
 		(resource) =>
 			Effect.gen(function* () {

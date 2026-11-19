@@ -1,5 +1,5 @@
 /** Finds the first path alias on case-insensitive, Unicode-normalizing filesystems. */
-export const readPortableProjectFileCollisionFn = (targets: readonly string[]) => {
+export const readPortablePathCollisionFn = (targets: readonly string[]) => {
 	const admitted = new Map<string, string>();
 	for (const target of targets) {
 		const key = target.normalize("NFD").toLowerCase();

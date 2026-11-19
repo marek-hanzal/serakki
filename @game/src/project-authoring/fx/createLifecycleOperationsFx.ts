@@ -17,7 +17,7 @@ import type { createProjectAutosaveFx } from "~/project-authoring/fx/createProje
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";

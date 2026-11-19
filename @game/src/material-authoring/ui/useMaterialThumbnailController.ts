@@ -4,10 +4,10 @@ import { isMatching, match } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
-import type { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 import type { useMaterialCatalogPreviewController } from "~/material-authoring/ui/useMaterialCatalogPreviewController";
 import { usePreviewMaterial } from "~/material-authoring/ui/usePreviewMaterial";
-import { MaterialThumbnailLighting } from "~/atmosphere-authoring/constant/MaterialThumbnailLighting";
+import { MaterialThumbnailLighting } from "~/tile-rendering/constant/MaterialThumbnailLighting";
 
 export namespace useMaterialThumbnailController {
 	export interface Props {

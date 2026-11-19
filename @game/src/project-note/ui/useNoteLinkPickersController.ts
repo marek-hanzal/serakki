@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 export namespace useNoteLinkPickersController {
 	export interface Props {
@@ -13,7 +13,7 @@ export namespace useNoteLinkPickersController {
 	}
 	export interface Output {
 		readonly includeItemFn: (item: ItemSchema.Type) => boolean;
-		readonly includeResourceFn: (resource: ProjectResourceSchema.Type) => boolean;
+		readonly includeResourceFn: (resource: ResourceProjectionSchema.Type) => boolean;
 		readonly addItemFn: (itemUid: number) => void;
 		readonly addResourceFn: (resourceUid: number) => void;
 	}
@@ -35,7 +35,7 @@ export const useNoteLinkPickersController = ({
 		],
 	);
 	const includeResourceFn = useCallback(
-		(resource: ProjectResourceSchema.Type) => !resourceUids.includes(resource.uid),
+		(resource: ResourceProjectionSchema.Type) => !resourceUids.includes(resource.uid),
 		[
 			resourceUids,
 		],

@@ -1,15 +1,15 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { RuntimeInspectionSchema } from "~/studio-board/schema/RuntimeInspectionSchema";
 import { z } from "zod";
-import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
+import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
-import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
-import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
+import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 const SuccessBaseSchema = z
 	.object({

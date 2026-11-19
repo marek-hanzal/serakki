@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
 import type { ProjectPaths } from "~/project-authoring/type/ProjectPaths";
 
@@ -9,7 +9,7 @@ export interface ProjectState {
 	/** Last confirmed media versions for this persistence target, never authored truth. */
 	readonly persistedResources: Map<
 		number,
-		Pick<ProjectResourceSchema.Type, "type" | "version"> & {
+		Pick<ResourceProjectionSchema.Type, "type" | "version"> & {
 			readonly packVersion?: string;
 		}
 	>;

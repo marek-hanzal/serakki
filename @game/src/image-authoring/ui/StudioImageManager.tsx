@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
@@ -60,7 +60,7 @@ const imageFilters = [
 	},
 ] as const;
 
-const readImageKeyFn = (resource: ProjectResourceSchema.Type) => resource.uid;
+const readImageKeyFn = (resource: ResourceProjectionSchema.Type) => resource.uid;
 
 const StudioImageGrid = memo(
 	({
@@ -71,11 +71,11 @@ const StudioImageGrid = memo(
 	}: {
 		readonly filter: ImageCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}) => {
 		const renderImageFn = useCallback(
-			(resource: ProjectResourceSchema.Type) => (
+			(resource: ResourceProjectionSchema.Type) => (
 				<StudioVisualCard
 					type="image"
 					filter={filter}

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";

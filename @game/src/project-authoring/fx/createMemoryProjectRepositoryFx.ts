@@ -46,8 +46,8 @@ import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestamp
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import { match, P } from "ts-pattern";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import type { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProjectMaterialsFx";
 
 interface MemoryProjectState {
@@ -134,7 +134,7 @@ const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(
 });
 
 const assertResourceIdentitiesFx = (
-	resources: readonly ProjectResourceSchema.Type[],
+	resources: readonly ResourceProjectionSchema.Type[],
 	operation: ProjectRepositoryOperation = "upsert-resource",
 ) =>
 	Effect.gen(function* () {
@@ -146,7 +146,7 @@ const assertResourceIdentitiesFx = (
 			if (resource.type === "image" || resource.type === "artwork")
 				targets.push(`${resource.type}/${resource.uid}.pack.avif`);
 		}
-		const collision = readPortableProjectFileCollisionFn(targets);
+		const collision = readPortablePathCollisionFn(targets);
 		if (collision !== undefined)
 			return yield* Effect.fail(
 				errorFn(
@@ -191,7 +191,7 @@ export namespace createMemoryProjectRepositoryFx {
 			readonly expectedRevision?: number;
 			readonly admitPublicationFn?: () => ProjectRepositoryError | undefined;
 			readonly resources: readonly {
-				readonly resource: ProjectResourceSchema.Type;
+				readonly resource: ResourceProjectionSchema.Type;
 				readonly source: MemoryProjectResource["source"];
 			}[];
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
@@ -1207,7 +1207,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						const admitted = new Set<number>();
 						for (const candidate of candidates) {
 							const resource = yield* Effect.try({
-								try: () => ProjectResourceSchema.parse(candidate.resource),
+								try: () => ResourceProjectionSchema.parse(candidate.resource),
 								catch: (cause) =>
 									errorFn("upsert-resource", "The resource is invalid.", cause),
 							});

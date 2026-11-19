@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { createArtworkUsageFilterFn } from "~/artwork-authoring/fn/createArtworkUsageFilterFn";
@@ -18,7 +18,7 @@ export const createArtworkSearchFn = ({
 	config,
 	filter,
 	resources,
-}: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<ProjectResourceSchema.Type>) => {
+}: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<ResourceProjectionSchema.Type>) => {
 	const matchesUsageFn = createArtworkUsageFilterFn(config, filter);
 	const filteredResources = resources.filter((resource) => resource.type === "artwork");
 	const searchFn = createFuzzySearchFn({

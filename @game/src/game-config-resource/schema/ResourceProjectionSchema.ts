@@ -5,7 +5,7 @@ import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSc
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 
 /** A host-backed typed Resource reference; binary bodies are not part of the project projection. */
-export const ProjectResourceSchema = z
+export const ResourceProjectionSchema = z
 	.object({
 		uid: IdSchema,
 		type: ResourceTypeSchema,
@@ -22,7 +22,7 @@ export const ProjectResourceSchema = z
 	})
 	.strict();
 
-export type ProjectResourceSchema = typeof ProjectResourceSchema;
-export namespace ProjectResourceSchema {
-	export type Type = z.infer<ProjectResourceSchema>;
+export type ResourceProjectionSchema = typeof ResourceProjectionSchema;
+export namespace ResourceProjectionSchema {
+	export type Type = z.infer<ResourceProjectionSchema>;
 }

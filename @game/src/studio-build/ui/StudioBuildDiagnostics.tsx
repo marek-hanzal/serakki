@@ -1,7 +1,7 @@
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match, P } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
@@ -23,7 +23,7 @@ type StudioDiagnosticTarget =
 	| {
 			readonly kind: "resource";
 			readonly resourceUid: number;
-			readonly resourceType: ProjectResourceSchema.Type["type"];
+			readonly resourceType: ResourceProjectionSchema.Type["type"];
 			readonly label: string;
 	  }
 	| {

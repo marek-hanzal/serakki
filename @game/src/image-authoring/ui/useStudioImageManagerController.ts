@@ -1,5 +1,5 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -27,7 +27,7 @@ export namespace useStudioImageManagerController {
 		readonly notesLoading: boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openImportFn: () => void;
-		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}
 }

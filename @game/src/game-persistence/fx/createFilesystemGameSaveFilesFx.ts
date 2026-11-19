@@ -4,7 +4,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { isGameSaveCheckpointDueFn } from "~/game-persistence/fn/isGameSaveCheckpointDueFn";

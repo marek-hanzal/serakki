@@ -1,4 +1,4 @@
-export namespace readProjectResourceVersionFn {
+export namespace readResourceFileVersionFn {
 	export interface Props {
 		readonly size: number;
 		readonly dev: bigint;
@@ -9,10 +9,10 @@ export namespace readProjectResourceVersionFn {
 }
 
 /** File metadata invalidates renderer URLs without reading or hashing visual resource contents. */
-export const readProjectResourceVersionFn = ({
+export const readResourceFileVersionFn = ({
 	size,
 	dev,
 	ino,
 	mtimeMs,
 	birthtimeMs,
-}: readProjectResourceVersionFn.Props): string => `${size}:${mtimeMs}:${birthtimeMs}:${dev}:${ino}`;
+}: readResourceFileVersionFn.Props): string => `${size}:${mtimeMs}:${birthtimeMs}:${dev}:${ino}`;

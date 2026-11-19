@@ -1,7 +1,7 @@
 import { isMatching, match, P } from "ts-pattern";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";

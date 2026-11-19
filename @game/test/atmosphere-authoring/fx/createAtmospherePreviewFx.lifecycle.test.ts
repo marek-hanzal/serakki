@@ -9,7 +9,7 @@ import { expect, it, vi } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
-import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
 const Uids = {
 	old: 1001,

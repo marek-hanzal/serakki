@@ -1,4 +1,4 @@
-import type { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 
 /** Fixed noon environment and upper-left test light for static Material and Detail captures. */
 export const MaterialThumbnailLighting = {

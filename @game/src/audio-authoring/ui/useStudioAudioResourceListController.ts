@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, type DragEvent, type RefObject } from "react";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 export namespace useStudioAudioResourceListController {
 	export interface Props {
-		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly revealedResource?: {
 			readonly id: number;
 		};

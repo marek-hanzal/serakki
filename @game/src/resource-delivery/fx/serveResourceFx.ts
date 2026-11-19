@@ -5,7 +5,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { Readable } from "node:stream";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
-import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
+import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 
 const readByteRangeFn = (
 	range: string | null,
@@ -83,7 +83,7 @@ export const serveResourceFx = (
 				const size = Number(metadata.size);
 				if (
 					location.fileVersion !== undefined &&
-					readProjectResourceVersionFn({
+					readResourceFileVersionFn({
 						size,
 						mtimeMs: metadata.mtime.getTime(),
 						birthtimeMs: metadata.birthtime.getTime(),

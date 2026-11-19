@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { ProjectTransportSchema } from "~/project-authoring/schema/ProjectTransportSchema";
 import { materializeProjectRecordFn } from "~/project-authoring/fn/materializeProjectRecordFn";
 
 export const ProjectPayloadSchema = ProjectTransportSchema.safeExtend({
-	resources: ProjectResourceSchema.array(),
+	resources: ResourceProjectionSchema.array(),
 }).transform((project) => {
-	const resources: ReadonlyArray<ProjectResourceSchema.Type> = project.resources
+	const resources: ReadonlyArray<ResourceProjectionSchema.Type> = project.resources
 		.map((resource) => ({
 			...resource,
 		}))

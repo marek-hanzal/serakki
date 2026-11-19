@@ -4,7 +4,7 @@ import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 export const StudioProjectBuildSchema = z
 	.object({
@@ -22,7 +22,7 @@ export const StudioProjectBuildSchema = z
 			config: GamePackSchema.shape.config,
 		}),
 		resources: z.array(
-			ProjectResourceSchema.omit({
+			ResourceProjectionSchema.omit({
 				pack: true,
 			}).extend({
 				hash: z.string().regex(/^[a-f0-9]{64}$/),

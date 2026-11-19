@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
@@ -15,7 +15,7 @@ export const GamePackSchema = z
 		config: CompiledGameConfigSchema,
 		resources: z
 			.array(
-				ProjectResourceSchema.extend({
+				ResourceProjectionSchema.extend({
 					version: z.string().regex(/^[a-f0-9]{64}$/),
 				}),
 			)

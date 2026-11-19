@@ -1,7 +1,7 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 
 export namespace useMaterialCatalogPreviewController {
 	export type State =

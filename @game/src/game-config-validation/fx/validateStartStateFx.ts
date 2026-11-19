@@ -8,7 +8,7 @@ import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
 import type { StartInvalidDiagnosticSchema } from "~/game-config-diagnostic/schema/StartInvalidDiagnosticSchema";
 
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";

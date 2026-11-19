@@ -5,7 +5,7 @@ import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useStudioAudioResourceDetailController } from "~/audio-authoring/ui/useStudioAudioResourceDetailController";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { StudioAudioPreviewPlayer } from "~/audio-authoring/ui/StudioAudioPreviewPlayer";
@@ -43,7 +43,7 @@ const StudioAudioPreview = ({
 	resource,
 	type,
 }: {
-	readonly resource: ProjectResourceSchema.Type;
+	readonly resource: ResourceProjectionSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const resourceUids = useMemo(
@@ -103,7 +103,7 @@ const StudioAudioResourceEdit = ({
 	resource,
 	type,
 }: {
-	readonly resource: ProjectResourceSchema.Type;
+	readonly resource: ResourceProjectionSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const studioEntry = useStudioEntry();
@@ -195,7 +195,7 @@ const StudioAudioResourceDelete = ({
 	resource,
 	type,
 }: {
-	readonly resource: ProjectResourceSchema.Type;
+	readonly resource: ResourceProjectionSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useStudioProject();

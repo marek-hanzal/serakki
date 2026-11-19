@@ -1,6 +1,6 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
-import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
+import type { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 
 /** Human and machine status share one projection; text adds no admission decisions. */
 export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): string => {

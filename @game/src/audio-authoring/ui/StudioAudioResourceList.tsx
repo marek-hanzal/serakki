@@ -5,7 +5,7 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioAudioResourceListController } from "~/audio-authoring/ui/useStudioAudioResourceListController";
 import type { useStudioAudioPreview } from "~/audio-authoring/ui/useStudioAudioPreview";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -21,7 +21,7 @@ export namespace StudioAudioResourceList {
 interface StudioAudioResourceListProps extends useStudioAudioResourceListController.Props {
 	readonly controller: useStudioAudioPreview.Output;
 	readonly type: "music" | "sfx";
-	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
+	readonly renderResourceActionFn?: (resource: ResourceProjectionSchema.Type) => ReactNode;
 	readonly selection?: StudioAudioResourceList.Selection;
 }
 

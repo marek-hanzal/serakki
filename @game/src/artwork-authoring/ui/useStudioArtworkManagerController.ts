@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match } from "ts-pattern";
 import type { ChangeEventHandler, RefObject } from "react";
 
@@ -26,7 +26,7 @@ export namespace useStudioArtworkManagerController {
 		readonly importedCount?: number;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
-		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 	}
 }
 

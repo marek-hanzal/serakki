@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { readRuntimeInspectionFn } from "~/studio-board/fn/readRuntimeInspectionFn";
-import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { formatRuntimeInspectionFn } from "~/studio-board/fn/formatRuntimeInspectionFn";
 
 it("keeps nonempty counters and paid Jobs bound to the exact selected item rather than its inventory ownership closure", () => {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import type { StudioSearchOption } from "~/studio-control/type/StudioSearchOption";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -9,7 +9,7 @@ export namespace useResourceReferenceController {
 	export interface Props {
 		readonly value: number;
 		readonly resourceType?: ResourceTypeSchema.Type;
-		readonly includeResourceFn?: (resource: ProjectResourceSchema.Type) => boolean;
+		readonly includeResourceFn?: (resource: ResourceProjectionSchema.Type) => boolean;
 	}
 	export interface Output {
 		readonly options: ReadonlyArray<StudioSearchOption<number>>;

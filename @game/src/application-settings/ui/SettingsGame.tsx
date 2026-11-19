@@ -1,6 +1,6 @@
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { FormSectionDivider } from "~/ui/ui/FormSectionDivider";
+import { Select } from "~/ui/ui/Select";
 import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";
 import { SettingsSimpleMode } from "~/application-settings/ui/SettingsSimpleMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -56,9 +56,9 @@ export const SettingsGame = () => {
 					className="mx-4 mb-4 grid gap-3"
 					disabled={model.blocked}
 				>
-					<StudioFormSectionDivider title={translate("Window")} />
+					<FormSectionDivider title={translate("Window")} />
 					<div data-ui="SettingsWindowModeOptions">
-						<StudioSelect
+						<Select
 							label={translate("Window")}
 							actionLabel="window mode"
 							size="control"

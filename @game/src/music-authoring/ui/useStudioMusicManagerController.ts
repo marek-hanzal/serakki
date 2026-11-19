@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useMemo, useState } from "react";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -7,7 +7,7 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 export namespace useStudioMusicManagerController {
 	export type View = "all" | "unused";
 	export interface Output extends useStudioAudioResourceManagerController.Output {
-		readonly music: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly music: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly setViewFn: (view: View) => void;
 		readonly view: View;
 	}

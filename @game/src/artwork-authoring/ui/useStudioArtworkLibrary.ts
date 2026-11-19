@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useMemo } from "react";
 
@@ -17,7 +17,7 @@ interface UseStudioArtworkLibraryOutput {
 	readonly notesLoading: boolean;
 	readonly notesError?: unknown;
 	readonly projectId: string;
-	readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+	readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
 }
 
 /** Projects the canonical resource catalog through its usage and fuzzy-search filters. */

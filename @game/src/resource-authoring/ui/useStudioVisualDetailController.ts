@@ -10,7 +10,7 @@ import { useStudioEditShortcut } from "~/authoring-shell/ui/useStudioEditShortcu
 import { StudioArtworkDetailSections } from "~/artwork-authoring/type/StudioArtworkDetailSections";
 import { StudioImageDetailSections } from "~/image-authoring/type/StudioImageDetailSections";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useStudioVisualDetailController {
@@ -23,7 +23,7 @@ export namespace useStudioVisualDetailController {
 
 	export interface Output {
 		readonly projectId: string;
-		readonly resource: ProjectResourceSchema.Type | undefined;
+		readonly resource: ResourceProjectionSchema.Type | undefined;
 		readonly canEdit: boolean;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly sections: ReadonlyArray<

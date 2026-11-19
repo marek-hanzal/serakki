@@ -1,6 +1,6 @@
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
-import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameSourceProvenanceSchema } from "~/game-config-diagnostic/schema/GameSourceProvenanceSchema";
+import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
 
 /** Keeps missing source keys distinct from inherited JavaScript properties. */
 export const prepareGameSourceProvenanceFn = ({

@@ -1,4 +1,4 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
@@ -29,7 +29,7 @@ export namespace useStudioSfxManagerController {
 		readonly mutationDisabled: boolean;
 		readonly dropResourceFn: (event: SfxEventEnumSchema.Type) => void;
 		readonly setViewFn: (view: View) => void;
-		readonly sfx: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly sfx: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly assignResourceFn: (
 			event: SfxEventEnumSchema.Type,
 			resourceUid: number | undefined,
@@ -42,7 +42,7 @@ export namespace useStudioSfxManagerController {
 		readonly setDraggedResourceUidFn: (resourceUid: number | undefined) => void;
 		readonly hoveredEvent?: SfxEventEnumSchema.Type;
 		readonly setHoveredEventFn: (event: SfxEventEnumSchema.Type | undefined) => void;
-		readonly allSfx: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly allSfx: ReadonlyArray<ResourceProjectionSchema.Type>;
 		readonly view: View;
 	}
 }

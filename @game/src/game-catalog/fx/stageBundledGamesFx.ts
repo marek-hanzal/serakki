@@ -1,5 +1,5 @@
 import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { FileSystem, Effect, Exit } from "effect";
 import { dirname, join } from "node:path";
 

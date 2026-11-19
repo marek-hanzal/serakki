@@ -7,7 +7,7 @@ import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProj
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import type { ProjectState } from "~/project-authoring/type/ProjectState";
 import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
-import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 
 /** A single filesystem target: changed media first, atomic project snapshot, then obsolete media. */
@@ -66,7 +66,7 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 						];
 			}),
 		)).flat();
-		const collision = readPortableProjectFileCollisionFn([
+		const collision = readPortablePathCollisionFn([
 			...targets,
 			...deletes,
 		]);

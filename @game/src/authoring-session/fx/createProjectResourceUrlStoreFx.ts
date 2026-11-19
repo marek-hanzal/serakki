@@ -1,7 +1,7 @@
 import { type Context, Effect, Exit, type Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -42,8 +42,8 @@ export const createProjectResourceUrlStoreFx = ({
 		const projectAtom = StudioProjectAtom(initialProject.projectId);
 		const urls = new Map<string, createProjectResourceUrlStoreFx.Receipt>();
 		let snapshot: Exit.Exit<void> = Exit.void;
-		let indexedResources: readonly ProjectResourceSchema.Type[] | undefined;
-		let resourcesById: ReadonlyMap<number, ProjectResourceSchema.Type> = new Map();
+		let indexedResources: readonly ResourceProjectionSchema.Type[] | undefined;
+		let resourcesById: ReadonlyMap<number, ResourceProjectionSchema.Type> = new Map();
 		const listenersById = new Map<
 			string,
 			{

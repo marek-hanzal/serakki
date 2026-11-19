@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";

@@ -1,7 +1,7 @@
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { StudioSelect } from "~/studio-control/ui/StudioSelect";
+import { Select } from "~/ui/ui/Select";
 
 export const SettingsLanguage = () => {
 	const model = useModelContext();
@@ -12,7 +12,7 @@ export const SettingsLanguage = () => {
 			data-ui="SettingsLanguage"
 		>
 			<span className="text-sm font-semibold text-foreground">{translate("Language")}</span>
-			<StudioSelect
+			<Select
 				actionLabel="language"
 				label={translate("Language")}
 				size="control"

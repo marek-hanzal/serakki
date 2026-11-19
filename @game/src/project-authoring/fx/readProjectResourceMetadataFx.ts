@@ -1,8 +1,8 @@
 import { Effect, FileSystem, Option } from "effect";
 
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
+import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 
 /** Reads resource presentation and cache identity without opening or decoding media bodies. */
 export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetadataFx")(function* (
@@ -21,12 +21,12 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 		type,
 		title,
 		size,
-		version: readProjectResourceVersionFn({
+		version: readResourceFileVersionFn({
 			size,
 			mtimeMs: Option.getOrUndefined(stat.mtime)?.getTime() ?? 0,
 			birthtimeMs: Option.getOrUndefined(stat.birthtime)?.getTime() ?? 0,
 			dev: stat.dev,
 			ino: Option.getOrUndefined(stat.ino) ?? 0n,
 		}),
-	} satisfies ProjectResourceSchema.Type;
+	} satisfies ResourceProjectionSchema.Type;
 });

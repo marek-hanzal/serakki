@@ -3,13 +3,13 @@ import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
-import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
-import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
-import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
+import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
+import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { formatBoardSnapshotTextFn } from "~/studio-board/fn/formatBoardSnapshotTextFn";
+import { formatBoardSnapshotTextFn } from "~/engine-worker/fn/formatBoardSnapshotTextFn";
 import { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import { readEngineConditionHintFn } from "~/engine-worker/fn/readEngineConditionHintFn";
 

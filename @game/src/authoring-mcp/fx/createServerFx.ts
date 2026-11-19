@@ -20,8 +20,8 @@ import type { StudioMcpRunPromiseFn } from "~/authoring-mcp/type/StudioMcpRunPro
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/studio-board/schema/BoardCommandStepSchema";
-import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
-import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
+import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
+import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";

@@ -6,7 +6,7 @@ import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMateria
 import { readMaterialBakeRecipeFn } from "~/artwork-material/fn/readMaterialBakeRecipeFn";
 import { bakeArtworkMaterialFx } from "~/artwork-material/fx/bakeArtworkMaterialFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
@@ -15,14 +15,14 @@ export namespace prepareProjectMaterialsFx {
 	export interface Props {
 		readonly previous?: Pick<ProjectPayloadSchema.Type, "config" | "resources">;
 		readonly materials: readonly MaterialSchema.Type[];
-		readonly resources: readonly ProjectResourceSchema.Type[];
+		readonly resources: readonly ResourceProjectionSchema.Type[];
 		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 		readonly versionFx: Effect.Effect<string>;
 		readonly uidFx: Effect.Effect<number>;
 	}
 	export interface Output {
 		readonly materials: readonly MaterialSchema.Type[];
-		readonly resources: readonly ProjectResourceSchema.Type[];
+		readonly resources: readonly ResourceProjectionSchema.Type[];
 		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 	}
 }

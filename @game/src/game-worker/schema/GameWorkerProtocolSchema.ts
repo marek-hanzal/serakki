@@ -1,11 +1,11 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
+import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
@@ -13,8 +13,8 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
-import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
-import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
+import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
+import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameWorkerErrorSchema } from "./GameWorkerErrorSchema";
 import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";

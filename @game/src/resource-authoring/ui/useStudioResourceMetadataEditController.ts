@@ -1,6 +1,6 @@
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useRouter } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
@@ -19,14 +19,14 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { readStudioFormValidationMessageFn } from "~/studio-control/fn/readStudioFormValidationMessageFn";
 
 interface TitleDraft {
-	readonly source: ProjectResourceSchema.Type;
+	readonly source: ResourceProjectionSchema.Type;
 	readonly title: string;
 }
 
 /** Raw whitespace is editing intent only while its exact canonical source remains current. */
 const readTitleDraftFn = (
 	draft: TitleDraft | undefined,
-	canonical: ProjectResourceSchema.Type | undefined,
+	canonical: ResourceProjectionSchema.Type | undefined,
 	pending: boolean,
 ) => {
 	if (draft === undefined) return;
@@ -36,7 +36,7 @@ const readTitleDraftFn = (
 
 export namespace useStudioResourceMetadataEditController {
 	export interface Props {
-		readonly resource: ProjectResourceSchema.Type;
+		readonly resource: ResourceProjectionSchema.Type;
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {
