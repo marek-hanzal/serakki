@@ -30,7 +30,7 @@ module.exports = {
 			to: {
 				circular: true,
 				viaOnly: {
-					pathNot: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/router[.]tsx$",
+					pathNot: "^src/router[.]tsx$",
 				},
 			},
 		},
@@ -84,7 +84,6 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
-					"^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
 				],
 			},
 			to: {
@@ -106,12 +105,9 @@ module.exports = {
 			severity: "error",
 			from: {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
-				pathNot: [
-					"^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
-				],
 			},
 			to: {
-				path: "^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
+				path: "^[.][.]/(?:tool|tools)(?:/|$)",
 			},
 		},
 		{
@@ -135,7 +131,7 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 			},
 			to: {
-				path: "(?:^(?:[.][.]/(?:@game|@web)/)?test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
+				path: "(?:^(?:[.][.]/@game/)?test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
 			},
 		},
 		{
@@ -146,7 +142,7 @@ module.exports = {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/_archive(?:/|$)",
+				path: "^src/_archive(?:/|$)",
 			},
 		},
 		{
@@ -164,7 +160,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/[^\\n]*/ui(?:/|$)",
+				path: "^src/[^\\n]*/ui(?:/|$)",
 			},
 		},
 		{
@@ -179,7 +175,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/@routes(?:/|$)",
+				path: "^src/@routes(?:/|$)",
 			},
 		},
 		{
@@ -191,13 +187,13 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^(?:(?:main|preload|utility)|(?:[.][.]/(?:@game|@web)/)?node_modules/electron)(?:/|$)",
+				path: "^(?:(?:main|preload|utility)|(?:[.][.]/@game/)?node_modules/electron)(?:/|$)",
 			},
 		},
 		{
 			name: "studio-is-independent-of-web-and-wasm",
 			comment:
-				"Web may reuse Game. Desktop code, types, and tests compile independently of Web and the WASM engine.",
+				"Web may reuse Studio. Studio code, types, and tests compile independently of Web and the WASM engine.",
 			severity: "error",
 			from: {
 				path: "^(?![.][.]/)",
@@ -223,7 +219,7 @@ module.exports = {
 			},
 		},
 		{
-			name: "game-fn-does-not-import-runtime-fx",
+			name: "studio-fn-does-not-import-runtime-fx",
 			comment:
 				"Fn provides total value operations to Fx. A Fn never imports runtime Fx composition; type-only references do not execute an Fx.",
 			severity: "error",
@@ -261,7 +257,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
+				path: "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -302,7 +298,7 @@ module.exports = {
 				path: "^contract(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)|^(?:[.][.]/@web/)?node_modules/electron(?:/|$)",
+				path: "^(?:src|main|preload|utility|contract|node_modules/electron)(?:/|$)",
 				pathNot: [
 					"^contract(?:/|$)",
 				],

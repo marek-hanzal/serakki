@@ -6,10 +6,10 @@ Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
 the module. The [Game setup](../../../@game/README.md), [Studio setup](../../../@studio/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Studio, Web and
 Tools own their own npm manifests, lockfiles and TypeScript configurations. npm
-applies Game's pinned History and Router patches during installation. Web uses
-unmodified upstream packages. Game's package postinstall prepares Electron.
+applies Studio's pinned History and Router navigation fix during installation.
+Game and Web use unmodified upstream packages. Game's package postinstall prepares Electron.
 
-The pinned History/Router patches settle a rejected push or replace navigation
+Studio's pinned History/Router patches settle a rejected push or replace navigation
 without settling an older accepted load. History reports its existing blocker
 decision to that exact Router commit; blockers and later requests retain their
 own admission. Keep the source, ESM/CJS outputs and History types together when
@@ -100,7 +100,7 @@ check. Both Web WASM readers consume
 the image from `@wasm/.out/release/wasm/wasm32/release/serakki-engine.wasm`.
 Native desktop validation needs only the Node-API addon.
 
-`argc napi build` builds the current host addon. `argc game test-native` exercises
+`mise -C @napi run build` builds the current host binding. `mise -C @game run test -- test/engine-worker` exercises
 explicit native byte admission, response ownership, and Worker save and close
 settlement. Electron utility-process execution has its own platform verification.
 

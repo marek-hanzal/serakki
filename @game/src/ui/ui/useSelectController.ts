@@ -164,7 +164,7 @@ export const useSelectController = <Value extends string | number>({
 		}
 		const menu = refs.floating.current;
 		const active = menu?.querySelector<HTMLElement>(
-			'[data-ui="StudioSelectOption"][data-ui-active="true"]',
+			'[data-ui="SelectOption"][data-ui-active="true"]',
 		);
 		if (menu === null || active === undefined || active === null) return;
 		scrollToActiveRef.current = false;

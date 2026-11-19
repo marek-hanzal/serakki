@@ -6,7 +6,7 @@ Gameplay meaning belongs to [`GAME.MD`](../engine/game.md), portable authoring t
 
 ## Reading the architecture
 
-[`argc dc`](../../../tools/.dependency-cruiser.cjs) enforces an acyclic runtime module graph. Authored type cycles are also rejected except TanStack Start's generated route-tree registration through `getRouter`; that native type bridge still permits no runtime cycle. Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
+Module-owned Dependency Cruiser rules enforce an acyclic runtime module graph. Authored type cycles are also rejected except TanStack Start's generated route-tree registration through `getRouter`; that native type bridge still permits no runtime cycle. Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
 
 Use exact edge language:
 
@@ -395,8 +395,9 @@ Desktop MCP bundles its topic indexes and focused guides from `wiki/_internal/st
 Game and Web consume unpatched TanStack packages. Build timestamps remain upstream-owned,
 so repeated prerenders need not have identical bytes. The pinned Router's unresolved
 rejected-navigation promise is an accepted limitation of the browser Studio demo;
-Game and Web carry no local Router or History fix. Studio keeps its independently
-owned dependency patches.
+Game and Web carry no local Router or History fix. Studio retains only the
+History/Router navigation fix for rejected unsaved-draft departures; its prerender
+timestamps remain upstream-owned too.
 
 Each product owns its router assembly and RootContext. Native contexts expose only desktop activation; Web owns demo activation, public-page transitions and artwork readiness. Studio alone owns authoring transition rules and My Projects routing.
 

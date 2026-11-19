@@ -37,13 +37,6 @@ export const setUpStudioProjectRouteTest = () => {
 						type: "ready" as const,
 					}),
 			},
-			studioMcp: {
-				activateFn: () =>
-					Promise.resolve({
-						type: "ready" as const,
-						port: 32310,
-					}),
-			},
 		},
 	});
 };

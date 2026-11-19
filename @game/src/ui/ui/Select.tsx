@@ -8,8 +8,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 import { useSelectController } from "./useSelectController";
 
-interface SelectProps<Value extends string | number>
-	extends useSelectController.Props<Value> {
+interface SelectProps<Value extends string | number> extends useSelectController.Props<Value> {
 	readonly label: string;
 	readonly actionLabel?: string;
 	readonly fill?: boolean;
@@ -74,7 +73,7 @@ export const Select = <Value extends string | number>({
 					onBlur: blurFn,
 				})}
 				{...readDataUiFn({
-					dataUi: "StudioSelectTrigger",
+					dataUi: "SelectTrigger",
 					state: {
 						fill,
 						size,
@@ -101,7 +100,7 @@ export const Select = <Value extends string | number>({
 						ref={menuRefFn}
 						className={`${ModalStyle.panel} z-50 grid max-h-[560px] gap-1 overflow-y-auto overscroll-contain p-1.5 data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0`}
 						{...readDataUiFn({
-							dataUi: "StudioSelectMenu",
+							dataUi: "SelectMenu",
 							state: {
 								virtual: virtualized,
 							},
@@ -112,7 +111,7 @@ export const Select = <Value extends string | number>({
 						<div
 							className="data-[ui-virtual=false]:contents relative w-full"
 							{...readDataUiFn({
-								dataUi: "StudioSelectOptions",
+								dataUi: "SelectOptions",
 								state: {
 									virtual: virtualized,
 								},
@@ -159,7 +158,7 @@ export const Select = <Value extends string | number>({
 										type="button"
 										tabIndex={-1}
 										{...readDataUiFn({
-											dataUi: "StudioSelectOption",
+											dataUi: "SelectOption",
 											state: {
 												selected: option.value === value,
 												active: option.value === activeValue,

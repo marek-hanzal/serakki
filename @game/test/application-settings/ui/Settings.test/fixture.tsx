@@ -94,7 +94,7 @@ export const settingsOptionByValue = async (
 	const owner = Array.from(container.querySelectorAll<HTMLElement>("[data-ui]")).find(
 		(candidate) => candidate.dataset.ui === ownerDataUi,
 	);
-	const trigger = owner?.querySelector<HTMLButtonElement>('[data-ui="StudioSelectTrigger"]');
+	const trigger = owner?.querySelector<HTMLButtonElement>('[data-ui="SelectTrigger"]');
 	if (trigger === undefined || trigger === null)
 		throw new Error(`Expected ${ownerDataUi} selector.`);
 	await act(async () => trigger.click());

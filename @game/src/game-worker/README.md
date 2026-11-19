@@ -246,6 +246,6 @@ the old session ID, subscriptions, Detail watches, interaction IDs and media cap
 actual MessageChannel structured cloning, held acknowledgements, cancellation, protected
 host writes, malformed deltas and bursts. [`test/engine-worker`](../../test/engine-worker)
 owns the separately selected native checkpoint/projection/save/close integration proof;
-`argc game test-native` builds its exact addon before execution. Actual browser/Electron packaging and
+`mise -C @game run test -- test/engine-worker` builds its native binding before execution. Actual browser/Electron packaging and
 runtime execution require their own platform verification; an in-process transport test
 does not establish either.
