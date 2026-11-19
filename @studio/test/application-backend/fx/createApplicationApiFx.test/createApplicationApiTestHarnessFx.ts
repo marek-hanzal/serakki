@@ -11,7 +11,6 @@ import type { StudioProjectServiceOwnership } from "~studio/project-authoring/se
 import type { BackendClients } from "~studio/application-backend/service/BackendClients";
 import type { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import type { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
-
 /** Unused capabilities fail if a request escapes its tested backend boundary. */
 export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApiTestHarnessFx")(
 	function* (
@@ -39,20 +38,9 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 		const local: LocalBackend = {
 			clients,
 			runPromiseFn,
-
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),
 			preferences: {
 				graphicsPreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
-				simpleModePreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
-				gameOnboardingPreferences: {
-					readWriteRevisionFn: () => 0,
-					acknowledgeIfUnchangedFx: () => Effect.void,
 					readFx: unusedFx,
 					writeFx: () => unusedFx,
 				},
@@ -60,24 +48,9 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 					readFx: unusedFx,
 					writeFx: () => unusedFx,
 				},
-				gameLanguagePreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
-				appearancePreferences: {
-					readAccentFx: unusedFx,
-				},
-				cheatPreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
 				soundPreferences: {
 					readFx: unusedFx,
 					writeVolumeFx: () => unusedFx,
-				},
-				launcherPreferences: {
-					readLastPackageIdFx: unusedFx,
-					writeLastPackageIdFx: () => unusedFx,
 				},
 			},
 			diagnosticDelivery: {

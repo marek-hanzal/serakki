@@ -4,14 +4,14 @@ import { isMatching } from "ts-pattern";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioAtmosphereFormController {
 	export interface Props {

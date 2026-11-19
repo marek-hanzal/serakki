@@ -1,0 +1,431 @@
+import type { ReactNode } from "react";
+import { isMatching, match, P } from "ts-pattern";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+
+import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
+import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
+import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
+
+type NonItemOutcome =
+	| OutcomeProjection.Order
+	| OutcomeProjection.Move
+	| OutcomeProjection.Space
+	| OutcomeProjection.SpaceReset
+	| OutcomeProjection.Atmosphere
+	| OutcomeProjection.Playlist
+	| OutcomeProjection.Time
+	| OutcomeProjection.Replace
+	| OutcomeProjection.SelfDrop
+	| OutcomeProjection.Counter
+	| OutcomeProjection.CounterTransfer
+	| OutcomeProjection.Remove;
+
+// Keep the caller's concrete Item subtype for its render callbacks; a generic match loses it.
+const isItemOutcomeFn = <Item extends OutcomeProjection.Item>(
+	outcome: Item | NonItemOutcome,
+): outcome is Item =>
+	isMatching({
+		type: "item",
+	})(outcome);
+
+const OutcomeItem = <Item extends OutcomeProjection.Item>({
+	item,
+	eyebrow,
+	renderItemDetailFn,
+	renderItemFn,
+}: {
+	readonly item: Item;
+	readonly renderItemDetailFn?: (item: Item) => ReactNode;
+	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
+	readonly eyebrow?: ReactNode;
+}) => {
+	const { translate } = useGameTranslation();
+	return (
+		<div
+			className="grid gap-1.5"
+			data-ui="TileLineOutcomeItem"
+		>
+			<div className="flex min-w-0 items-center justify-between gap-4 text-sm border-l-2 border-accent">
+				{renderItemFn(item, eyebrow)}
+				<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
+					×<QuantityValue quantity={item.quantity} />
+				</span>
+			</div>
+			{item.destinationLabel === undefined ? null : (
+				<p className="text-xs text-muted">
+					{translate("Target space:")} {item.destinationLabel}
+				</p>
+			)}
+			{item.targetLabel === undefined ? null : (
+				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
+			)}
+			{renderItemDetailFn?.(item)}
+		</div>
+	);
+};
+
+const OutcomeGroup = <Item extends OutcomeProjection.Item>({
+	outcome,
+	chance,
+	renderItemDetailFn,
+	renderNonItemDetailFn,
+	renderItemFn,
+	renderSpaceReferenceFn,
+}: {
+	readonly outcome: OutcomeProjection.Roll<Item>["outcome"];
+	readonly chance?: number;
+	readonly renderItemDetailFn?: (item: Item) => ReactNode;
+	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
+	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
+}) => {
+	const { translate } = useGameTranslation();
+	const { translateCounterFn, translateItemFn, translateLineFn } = useGamePackTranslation();
+
+	const renderSpaceFn = (spaceUid: number, label: ReactNode) =>
+		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
+	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
+		match(item)
+			.with(
+				{
+					type: "order",
+				},
+				(order) => (
+					<span className="grid gap-1">
+						<span>{translate("Order")}</span>
+						<span className="text-xs text-muted">
+							{match(order.target)
+								.with(
+									{
+										type: "self",
+									},
+									() => translate("Self"),
+								)
+								.with(
+									{
+										type: "query",
+									},
+									({ itemUid, distance }) => (
+										<>
+											{translateItemFn(
+												itemUid,
+												"title",
+												order.targetItemTitle ?? String(itemUid),
+											)}
+											{" · "}
+											{translate(BoardDistancePresentation[distance].label)}
+										</>
+									),
+								)
+								.exhaustive()}
+							{" · "}
+							{match(order)
+								.with(
+									{
+										lineUid: P.number,
+										title: P.string,
+									},
+									({ lineUid, title }) =>
+										translateLineFn(lineUid, "title", title),
+								)
+								.otherwise(({ title, productionUid }) => title ?? productionUid)}
+						</span>
+						<span className="text-xs text-muted">
+							Production UID: {order.productionUid}
+						</span>
+					</span>
+				),
+			)
+			.with(
+				{
+					type: "time",
+				},
+				({ time }) => (
+					<>
+						{translate("Time")} · {formatGameTimeFn(time)}
+					</>
+				),
+			)
+			.with(
+				{
+					type: "self-drop",
+				},
+				(value) => (
+					<span>
+						Drop Self · {value.placement === "random" ? "Random" : "Local"}
+						{value.destinationLabel === undefined ? "" : ` · ${value.destinationLabel}`}
+					</span>
+				),
+			)
+			.with(
+				{
+					type: "replace",
+				},
+				(value) => <span>Replace Self → {value.title}</span>,
+			)
+			.with(
+				{
+					type: "counter",
+				},
+				(counter) => {
+					const title = match(counter)
+						.with(
+							{
+								title: P.string,
+							},
+							({ title }) => translateCounterFn(counter.counterUid, title),
+						)
+						.otherwise(() => counter.counterUid || translate("Counter not found."));
+					return (
+						<>
+							{title}
+							<strong className="ml-2 font-semibold tabular-nums text-accent">
+								{counter.delta > 0 ? "+" : ""}
+								{counter.delta}
+							</strong>
+						</>
+					);
+				},
+			)
+			.with(
+				{
+					type: "counter-transfer",
+				},
+				({ counterUid, title }) => (
+					<span>
+						Transfer Counter ·{" "}
+						{translateCounterFn(counterUid, title ?? String(counterUid))}
+					</span>
+				),
+			)
+
+			.with(
+				{
+					type: "remove",
+				},
+				() => <>{translate("Remove")}</>,
+			)
+			.with(
+				{
+					type: "atmosphere",
+				},
+				({ atmosphereUid, title, duration }) => (
+					<span>
+						Atmosphere · {title ?? atmosphereUid} ·{" "}
+						{duration === 0 ? "Instant" : formatGameTimeFn(duration)}
+					</span>
+				),
+			)
+			.with(
+				{
+					type: "playlist",
+				},
+				({ title }) => (
+					<>
+						{translate("Playlist ·")} {title ?? translate("Playlist not found.")}
+					</>
+				),
+			)
+			.with(
+				{
+					type: "move",
+				},
+				({ title }) => (
+					<>
+						{translate("Move")} · {title ?? translate("Wander")}
+					</>
+				),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				({ space, spaceTitle }) =>
+					match(space)
+						.with(
+							{
+								type: "inventory",
+							},
+							({ spaceUid }) =>
+								renderSpaceFn(
+									spaceUid,
+									<>
+										{translate("Inventory ·")} {spaceTitle ?? spaceUid}
+									</>,
+								),
+						)
+						.with("previous", () => translate("Previous Space"))
+						.with(
+							{
+								type: "space",
+							},
+							({ spaceUid }) =>
+								renderSpaceFn(
+									spaceUid,
+									<>
+										{translate("Space")} {spaceTitle ?? spaceUid}
+									</>,
+								),
+						)
+						.exhaustive(),
+			)
+			.with(
+				{
+					type: "space-reset",
+				},
+				({ spaceUid, title, targetSpaceUid }) => (
+					<>
+						{renderSpaceFn(
+							spaceUid,
+							<>
+								{translate("Reset Space")} {title ?? spaceUid}
+							</>,
+						)}
+						{targetSpaceUid === undefined ? null : (
+							<>
+								{" · "}
+								{translate("Space")} {targetSpaceUid}
+							</>
+						)}
+					</>
+				),
+			)
+			.exhaustive();
+	const eyebrow =
+		chance === undefined ? undefined : (
+			<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
+				{Math.round(chance * 100)}
+				{translate("% chance")}
+			</span>
+		);
+	return (
+		<div
+			className="flex flex-col gap-3"
+			data-ui={chance === undefined ? "TileLineOutcomeSequence" : "TileLineOutcomeRoll"}
+		>
+			{outcome.map((item, index) =>
+				isItemOutcomeFn(item) ? (
+					<OutcomeItem
+						key={index}
+						item={item}
+						eyebrow={eyebrow}
+						renderItemDetailFn={renderItemDetailFn}
+						renderItemFn={renderItemFn}
+					/>
+				) : (
+					<div
+						key={index}
+						data-ui="NonItemOutcome"
+						className="grid gap-1.5 text-sm"
+					>
+						<div>
+							{eyebrow}
+							{renderNonItemFn(item)}
+						</div>
+						{renderNonItemDetailFn?.(item)}
+					</div>
+				),
+			)}
+		</div>
+	);
+};
+
+/** Renders every authored outcome alternative and roll for one visible product line. */
+export const Outcomes = <Item extends OutcomeProjection.Item>({
+	emptyLabel,
+	outcome,
+	renderItemDetailFn,
+	renderNonItemDetailFn,
+	renderItemFn,
+	renderSetDetailFn,
+	renderSpaceReferenceFn,
+}: {
+	readonly emptyLabel?: ReactNode;
+	readonly outcome: readonly OutcomeProjection.Set<Item>[];
+	readonly renderItemDetailFn?: (item: Item) => ReactNode;
+	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
+	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
+	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
+	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
+}) => {
+	const { translate } = useGameTranslation();
+
+	const totalWeight = outcome.reduce((total, set) => total + (set.weight ?? 0), 0);
+	return (
+		<section
+			className="min-w-0"
+			data-ui="Outcomes"
+			data-variant="studio-tree"
+		>
+			{outcome.length === 0 ? (
+				<p className="py-3 text-sm text-muted">{emptyLabel ?? translate("No outcome")}</p>
+			) : (
+				<div className="flex flex-col gap-6">
+					{outcome.map((set, setIndex) => (
+						<div
+							key={`${setIndex}:${set.weight}`}
+							className="min-w-0"
+						>
+							{outcome.length > 1 ? (
+								<header
+									className="mb-3 flex items-center gap-3"
+									data-ui="OutcomeSetHeading"
+								>
+									<h5 className="shrink-0 text-lg font-semibold text-foreground">
+										{translate("Outcome set")} {setIndex + 1}
+									</h5>
+									<span className="min-w-0 flex-1 border-t border-line-strong" />
+									<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
+										{translate("Weight")} {set.weight} ·{" "}
+										{Number(
+											(((set.weight ?? 0) / totalWeight) * 100).toFixed(1),
+										)}{" "}
+										%
+									</span>
+								</header>
+							) : null}
+							{renderSetDetailFn?.(set)}
+							<div className="flex flex-col gap-3">
+								{match(set)
+									.with(
+										{
+											type: "sequence",
+										},
+										({ outcome }) => (
+											<OutcomeGroup
+												outcome={outcome}
+												renderItemDetailFn={renderItemDetailFn}
+												renderNonItemDetailFn={renderNonItemDetailFn}
+												renderItemFn={renderItemFn}
+												renderSpaceReferenceFn={renderSpaceReferenceFn}
+											/>
+										),
+									)
+									.with(
+										{
+											type: "roll",
+										},
+										({ roll }) =>
+											roll.map((entry, rollIndex) => (
+												<OutcomeGroup
+													key={rollIndex}
+													outcome={entry.outcome}
+													chance={entry.chance}
+													renderItemDetailFn={renderItemDetailFn}
+													renderNonItemDetailFn={renderNonItemDetailFn}
+													renderItemFn={renderItemFn}
+													renderSpaceReferenceFn={renderSpaceReferenceFn}
+												/>
+											)),
+									)
+									.exhaustive()}
+							</div>
+						</div>
+					))}
+				</div>
+			)}
+		</section>
+	);
+};

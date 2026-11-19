@@ -5,29 +5,13 @@ import * as Atom from "effect/reactivity/Atom";
 import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
-import { readAppearanceAccentFx } from "~/application-settings/fx/readAppearanceAccentFx";
-import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
-import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~studio/launcher/atom/LauncherHeroAtom";
-import { LauncherAccentReadyAtom } from "~studio/launcher/atom/LauncherAccentReadyAtom";
 import { LauncherStartupConfigAtom } from "~studio/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { readSoundSettingsFx } from "~/application-settings/fx/readSoundSettingsFx";
-
-/** Publishes the persisted accent once without overwriting later user changes on retry. */
-const applyLauncherAccentHydrationFx = Effect.fn("applyLauncherAccentHydrationFx")(
-	(accent: AppearanceAccentSchema.Type) =>
-		Effect.uninterruptible(
-			Effect.gen(function* () {
-				if (yield* Atom.get(LauncherAccentReadyAtom)) return;
-				yield* Atom.set(AccentAtom, accent);
-				yield* Atom.set(LauncherAccentReadyAtom, true);
-			}),
-		),
-);
 
 /** Publishes persisted mode once without overwriting later native window events. */
 const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHydrationFx")(
@@ -44,7 +28,7 @@ const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHyd
 /**
  * The authoritative launcher bootstrap AsyncResult.
  *
- * Accent and cheat preferences publish as soon as their reads complete;
+ * Required preferences publish as soon as their reads complete;
  * the final success still waits for every required bootstrap branch.
  */
 export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
@@ -53,7 +37,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
 	return Effect.gen(function* () {
-		const accentFx = readAppearanceAccentFx().pipe(Effect.tap(applyLauncherAccentHydrationFx));
 		const windowModeFx = Effect.serviceOption(WindowModePreferences).pipe(
 			Effect.flatMap((preferences) =>
 				Option.isSome(preferences)
@@ -76,7 +59,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
 		const defaultBootstrapFx = Effect.all(
 			{
-				accent: accentFx,
 				catalog: catalogFx,
 				hero: Atom.getResult(LauncherHeroAtom, {
 					suspendOnWaiting: true,
@@ -89,8 +71,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 				concurrency: "unbounded",
 			},
 		).pipe(
-			Effect.map(({ accent, sound, windowMode }) => ({
-				accent,
+			Effect.map(({ sound, windowMode }) => ({
 				sound,
 				windowMode,
 			})),
@@ -100,7 +81,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			Effect.tap((result) =>
 				Effect.all(
 					[
-						applyLauncherAccentHydrationFx(result.accent),
 						Atom.set(SoundSettingsAtom, result.sound),
 						result.windowMode === undefined
 							? Effect.void

@@ -32,7 +32,7 @@ interface CreateMainReconcilerProps {
 	readonly dropPresentation: DropPresentation;
 	readonly game: GameEngine;
 	readonly readAdvancedMaterialsFn: () => boolean;
-	readonly readPaletteFn: () => ScenePalette;
+	readonly palette: ScenePalette;
 	readonly textures: TextureStore.Materials;
 }
 
@@ -44,7 +44,6 @@ interface MainReconciler {
 		actor: TileActor,
 		swap?: boolean,
 	) => Effect.Effect<void, never, never>;
-	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
 
@@ -128,7 +127,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	dropPresentation,
 	game,
 	readAdvancedMaterialsFn,
-	readPaletteFn,
+	palette,
 	textures,
 }: CreateMainReconcilerProps) {
 	const actorStore = yield* MainActorStore;
@@ -163,7 +162,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			crossfadeArtworkFx: presentation.crossfadeArtworkFx,
 			frames: application.frames,
 			item,
-			palette: readPaletteFn(),
+			palette,
 			size: pose.size,
 			textures,
 		});
@@ -1080,19 +1079,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* drag.requestRefreshFx;
 	});
 
-	const refreshVisualsFx = Effect.gen(function* () {
-		if (closed) return;
-		for (const actor of actorStore.actors.values()) {
-			const pose = yield* surface.readActorPoseFx(actor.item);
-			if (pose === null) continue;
-			yield* updateActorFx({
-				actor,
-				item: actor.item,
-				pose,
-			});
-		}
-	});
-
 	const locateFn = (event: Event) => {
 		if (!(event instanceof CustomEvent)) return;
 		const detail: unknown = event.detail;
@@ -1151,7 +1137,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				targetActor: undefined,
 			});
 		}),
-		refreshVisualsFx,
 		closeFx: Effect.gen(function* () {
 			closed = true;
 			latestItems = [];

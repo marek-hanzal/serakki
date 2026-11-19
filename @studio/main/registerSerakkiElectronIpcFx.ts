@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import {
 	app,
 	BrowserWindow,
@@ -9,18 +10,17 @@ import {
 	type IpcMainInvokeEvent,
 	type WebContents,
 } from "electron";
-import { Effect } from "effect";
-import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
-import type { TrustedRenderer } from "./security/TrustedRenderer";
-import type { NativeClientAdmission } from "./security/NativeClientAdmission";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { WindowModeSchema } from "../contract/window/WindowModeSchema";
+import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
+import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
+import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import type { NativeClientAdmission } from "./security/NativeClientAdmission";
+import type { TrustedRenderer } from "./security/TrustedRenderer";
 import type { WindowPreferences } from "./window/createFilesystemWindowPreferencesFx";
 import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
-import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
-import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
 
 let registered = false;
 const maxClipboardTextLength = 65_536;
@@ -32,7 +32,7 @@ export namespace registerSerakkiElectronIpcFx {
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
 		readonly windowPreferences: WindowPreferences;
-		readonly diagnostics: DiagnosticLog;
+		readonly diagnostics: StudioDiagnosticLog;
 		readonly userDataPaths: StudioUserDataPaths;
 	}
 }

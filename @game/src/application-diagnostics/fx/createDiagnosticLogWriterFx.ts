@@ -1,12 +1,11 @@
-import { match } from "ts-pattern";
 import { Clock, Effect } from "effect";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
+import { formatApplicationLogRecordFn } from "~/application-diagnostics/fn/formatApplicationLogRecordFn";
+import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
+import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
-import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
 const sensitiveDiagnosticKeys = new Set([
 	"authorization",
@@ -67,21 +66,6 @@ const sanitizeDiagnosticRecordFn = (
 			}),
 });
 
-const formatApplicationLogRecordFn = (
-	record: ApplicationLogRecordSchema.Type,
-	timestamp: number,
-	runtimeIdentity: string,
-	includeDetails: boolean,
-	pathRoots: readonly redactDiagnosticPathsFn.Root[],
-): string => {
-	const body = record.body.trim();
-	const detail = includeDetails || body === "" ? body : "Details omitted from support log.";
-	return redactDiagnosticPathsFn(
-		`# ${new Date(timestamp).toISOString()} [${record.level.toUpperCase()}] - ${record.message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`,
-		pathRoots,
-	);
-};
-
 const formatDiagnosticLogRecordFn = (record: DiagnosticRecordSchema.Type, timestamp: number) =>
 	JSON.stringify({
 		"@timestamp": new Date(timestamp).toISOString(),
@@ -133,33 +117,14 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 			Effect.try(() => {
 				if (closed) return;
 				const sanitized = sanitizeDiagnosticRecordFn(record, pathRoots);
-				const lastGame = readLastGameFn(sanitized);
-				if (lastGame !== undefined)
-					writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
+				if (writeLastGameFn !== undefined) {
+					const lastGame = readLastGameFn(sanitized);
+					if (lastGame !== undefined)
+						writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
+				}
 				writeFileFn(
 					DiagnosticLogFiles.session,
 					formatDiagnosticLogRecordFn(sanitized, clock.currentTimeMillisUnsafe()),
-				);
-			}),
-		writeStudioMcpFx: (record) =>
-			Effect.try(() => {
-				if (closed) return;
-				const level = match(record.level)
-					.with("debug", "info", () => "info" as const)
-					.otherwise(() => "warning" as const);
-				writeFileFn(
-					DiagnosticLogFiles.studioMcp,
-					formatApplicationLogRecordFn(
-						{
-							...record,
-							level,
-							body: record.body.slice(0, 64 * 1024),
-						},
-						clock.currentTimeMillisUnsafe(),
-						runtimeIdentity,
-						true,
-						pathRoots,
-					),
 				);
 			}),
 		writeApplicationFx: (record) =>
@@ -193,10 +158,7 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 		closeFx: Effect.sync(() => {
 			closed = true;
 		}),
-	} satisfies Pick<
-		DiagnosticLog,
-		"writeFx" | "writeApplicationFx" | "writeStudioMcpFx" | "closeFx"
-	>;
+	} satisfies Pick<DiagnosticLog, "writeFx" | "writeApplicationFx" | "closeFx">;
 });
 
 export namespace createDiagnosticLogWriterFx {
@@ -204,6 +166,6 @@ export namespace createDiagnosticLogWriterFx {
 		readonly runtimeIdentity: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly writeFileFn: (name: string, contents: string) => void;
-		readonly writeLastGameFn: (contents: string) => void;
+		readonly writeLastGameFn?: (contents: string) => void;
 	}
 }

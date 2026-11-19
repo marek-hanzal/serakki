@@ -1,14 +1,14 @@
-import { type BrowserWindow, dialog } from "electron";
 import { Clock, Effect } from "effect";
+import { dialog, type BrowserWindow } from "electron";
 import { zip, type AsyncZippable } from "fflate";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { rename, rm, writeFile } from "node:fs/promises";
 import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 
 export namespace exportDiagnosticsBundleFx {
 	export interface Display {
@@ -19,7 +19,7 @@ export namespace exportDiagnosticsBundleFx {
 
 	export interface Props {
 		readonly client: NativeClientAdmission;
-		readonly diagnostics: Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
+		readonly diagnostics: Pick<StudioDiagnosticLog, "snapshotFx">;
 		readonly display: Display;
 		readonly window: BrowserWindow;
 	}

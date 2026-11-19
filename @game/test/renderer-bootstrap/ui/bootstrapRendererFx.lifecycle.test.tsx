@@ -1,9 +1,8 @@
+// @vitest-environment jsdom
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { routeTree } from "~/routeTree.gen";
-// @vitest-environment jsdom
-import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -113,7 +112,6 @@ it.each([
 				baseUrl: "/api",
 				fetchFn: fetch,
 				readyFx: Effect.void,
-				localEvents: IdleBackendEvents,
 				subscribeSessionReplacedFn: (listenerFn: () => void) => {
 					replaceFn = listenerFn;
 					return () => {
@@ -213,14 +211,19 @@ it("rejects unsupported graphics before the Game catalog producer starts", async
 					onBeforeCloseReadyFn: () => () => {},
 				}).pipe(
 					Effect.scoped,
- Effect.provide(TestRendererLayer),
-					Effect.provideService(GameLanguagePreferences, {readFx: Effect.succeed("en" as const), writeFx: () => Effect.void}),
-					Effect.provideService(CursorSizePreferences, {readFx: Effect.succeed(48), writeFx: () => Effect.void}),
+					Effect.provide(TestRendererLayer),
+					Effect.provideService(GameLanguagePreferences, {
+						readFx: Effect.succeed("en" as const),
+						writeFx: () => Effect.void,
+					}),
+					Effect.provideService(CursorSizePreferences, {
+						readFx: Effect.succeed(48),
+						writeFx: () => Effect.void,
+					}),
 					Effect.provideService(BackendConnection, {
 						baseUrl: "/api",
 						fetchFn: fetch,
 						readyFx: Effect.void,
-						localEvents: IdleBackendEvents,
 						subscribeSessionReplacedFn: () => () => {},
 					}),
 				),

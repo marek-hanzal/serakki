@@ -36,7 +36,7 @@ import { Route as ApiStudioResourcesImportRouteImport } from "./@routes/api/stud
 import { Route as ApiStudioResourcesReplaceRouteImport } from "./@routes/api/studio/resources/replace"
 import { Route as DesktopLauncherSettingsIndexRouteImport } from "./@routes/desktop/_launcher/settings/index"
 import { Route as DesktopLauncherSettingsDevRouteImport } from "./@routes/desktop/_launcher/settings/dev"
-import { Route as DesktopLauncherSettingsGameRouteImport } from "./@routes/desktop/_launcher/settings/game"
+import { Route as DesktopLauncherSettingsGeneralRouteImport } from "./@routes/desktop/_launcher/settings/general"
 import { Route as DesktopLauncherSettingsGraphicsRouteImport } from "./@routes/desktop/_launcher/settings/graphics"
 import { Route as DesktopLauncherSettingsSoundRouteImport } from "./@routes/desktop/_launcher/settings/sound"
 import { Route as DesktopStudioProjectIdIndexRouteImport } from "./@routes/desktop/studio/$projectId/index"
@@ -274,10 +274,10 @@ const DesktopLauncherSettingsDevRoute =
     path: "/dev",
     getParentRoute: () => DesktopLauncherSettingsRoute,
   } as any)
-const DesktopLauncherSettingsGameRoute =
-  DesktopLauncherSettingsGameRouteImport.update({
-    id: "/game",
-    path: "/game",
+const DesktopLauncherSettingsGeneralRoute =
+  DesktopLauncherSettingsGeneralRouteImport.update({
+    id: "/general",
+    path: "/general",
     getParentRoute: () => DesktopLauncherSettingsRoute,
   } as any)
 const DesktopLauncherSettingsGraphicsRoute =
@@ -889,7 +889,7 @@ export interface FileRoutesByFullPath {
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
+  "/desktop/settings/general": typeof DesktopLauncherSettingsGeneralRoute
   "/desktop/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
@@ -1011,7 +1011,7 @@ export interface FileRoutesByTo {
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
+  "/desktop/settings/general": typeof DesktopLauncherSettingsGeneralRoute
   "/desktop/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
   "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/studio/$projectId/build": typeof DesktopStudioProjectIdBuildRoute
@@ -1120,7 +1120,7 @@ export interface FileRoutesById {
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
   "/api/studio/resources/replace": typeof ApiStudioResourcesReplaceRoute
   "/desktop/_launcher/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/_launcher/settings/game": typeof DesktopLauncherSettingsGameRoute
+  "/desktop/_launcher/settings/general": typeof DesktopLauncherSettingsGeneralRoute
   "/desktop/_launcher/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
   "/desktop/_launcher/settings/sound": typeof DesktopLauncherSettingsSoundRoute
   "/desktop/studio/$projectId/artwork": typeof DesktopStudioProjectIdArtworkRouteWithChildren
@@ -1248,7 +1248,7 @@ export interface FileRouteTypes {
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/desktop/settings/dev"
-    | "/desktop/settings/game"
+    | "/desktop/settings/general"
     | "/desktop/settings/graphics"
     | "/desktop/settings/sound"
     | "/desktop/studio/$projectId/artwork"
@@ -1370,7 +1370,7 @@ export interface FileRouteTypes {
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/desktop/settings/dev"
-    | "/desktop/settings/game"
+    | "/desktop/settings/general"
     | "/desktop/settings/graphics"
     | "/desktop/settings/sound"
     | "/desktop/studio/$projectId/build"
@@ -1478,7 +1478,7 @@ export interface FileRouteTypes {
     | "/api/studio/resources/import"
     | "/api/studio/resources/replace"
     | "/desktop/_launcher/settings/dev"
-    | "/desktop/_launcher/settings/game"
+    | "/desktop/_launcher/settings/general"
     | "/desktop/_launcher/settings/graphics"
     | "/desktop/_launcher/settings/sound"
     | "/desktop/studio/$projectId/artwork"
@@ -1788,11 +1788,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DesktopLauncherSettingsDevRouteImport
       parentRoute: typeof DesktopLauncherSettingsRoute
     }
-    "/desktop/_launcher/settings/game": {
-      id: "/desktop/_launcher/settings/game"
-      path: "/game"
-      fullPath: "/desktop/settings/game"
-      preLoaderRoute: typeof DesktopLauncherSettingsGameRouteImport
+    "/desktop/_launcher/settings/general": {
+      id: "/desktop/_launcher/settings/general"
+      path: "/general"
+      fullPath: "/desktop/settings/general"
+      preLoaderRoute: typeof DesktopLauncherSettingsGeneralRouteImport
       parentRoute: typeof DesktopLauncherSettingsRoute
     }
     "/desktop/_launcher/settings/graphics": {
@@ -2479,7 +2479,7 @@ declare module "@tanstack/react-router" {
 
 interface DesktopLauncherSettingsRouteChildren {
   DesktopLauncherSettingsDevRoute: typeof DesktopLauncherSettingsDevRoute
-  DesktopLauncherSettingsGameRoute: typeof DesktopLauncherSettingsGameRoute
+  DesktopLauncherSettingsGeneralRoute: typeof DesktopLauncherSettingsGeneralRoute
   DesktopLauncherSettingsGraphicsRoute: typeof DesktopLauncherSettingsGraphicsRoute
   DesktopLauncherSettingsSoundRoute: typeof DesktopLauncherSettingsSoundRoute
   DesktopLauncherSettingsIndexRoute: typeof DesktopLauncherSettingsIndexRoute
@@ -2488,7 +2488,7 @@ interface DesktopLauncherSettingsRouteChildren {
 const DesktopLauncherSettingsRouteChildren: DesktopLauncherSettingsRouteChildren =
   {
     DesktopLauncherSettingsDevRoute: DesktopLauncherSettingsDevRoute,
-    DesktopLauncherSettingsGameRoute: DesktopLauncherSettingsGameRoute,
+    DesktopLauncherSettingsGeneralRoute: DesktopLauncherSettingsGeneralRoute,
     DesktopLauncherSettingsGraphicsRoute: DesktopLauncherSettingsGraphicsRoute,
     DesktopLauncherSettingsSoundRoute: DesktopLauncherSettingsSoundRoute,
     DesktopLauncherSettingsIndexRoute: DesktopLauncherSettingsIndexRoute,

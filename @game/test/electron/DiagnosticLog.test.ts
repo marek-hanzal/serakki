@@ -7,6 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
+import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
+import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const electron = vi.hoisted(() => ({
 	isPackaged: false,
@@ -21,10 +24,6 @@ vi.mock("electron", () => ({
 		openPath: electron.openPath,
 	},
 }));
-
-import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const temporaryDirectories: string[] = [];
 
@@ -176,29 +175,6 @@ describe("Diagnostic log", () => {
 			expect(support).not.toContain("Studio project could not be opened");
 			expect(support).not.toContain("/Users/player/private");
 			expect(support).not.toContain("readProject");
-		} finally {
-			await Effect.runPromise(diagnostics.closeFx);
-		}
-	});
-	it("persists local MCP evidence without weakening support-log redaction or export privacy", async () => {
-		const directory = mkdtempSync(join(tmpdir(), "serakki-mcp-diagnostics-"));
-		temporaryDirectories.push(directory);
-		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
-		try {
-			const record = {
-				level: "warning" as const,
-				message: "Studio MCP tool completed",
-				body: 'Tool: "graph_schema"\nProtocol error -32602: Tool graph_schema not found',
-			};
-			await Effect.runPromise(diagnostics.writeStudioMcpFx(record));
-			await Effect.runPromise(diagnostics.writeApplicationFx(record));
-			const local = readFileSync(join(directory, "studio-mcp.md"), "utf8");
-			expect(local).toContain("Tool graph_schema not found");
-			expect(readFileSync(join(directory, "support.md"), "utf8")).not.toContain(
-				"Protocol error",
-			);
-			const files = await Effect.runPromise(diagnostics.snapshotFx);
-			expect(files.map(({ name }) => name)).not.toContain("studio-mcp.md");
 		} finally {
 			await Effect.runPromise(diagnostics.closeFx);
 		}

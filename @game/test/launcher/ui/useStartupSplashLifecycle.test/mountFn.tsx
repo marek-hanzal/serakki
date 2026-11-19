@@ -29,7 +29,6 @@ vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
 	return {
 		LauncherStartupAtom: Atom.make(
 			AsyncResult.success({
-				accent: "blue",
 				defaultPackageId: null,
 				cheatsAvailable: false,
 				sound: {
@@ -41,10 +40,10 @@ vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
 		).pipe(Atom.keepAlive),
 	};
 });
-vi.mock("~/launcher/atom/LauncherVisualReadyAtom", async () => {
+vi.mock("~/launcher/atom/LauncherHeroReadyAtom", async () => {
 	const Atom = await import("effect/reactivity/Atom");
 	return {
-		LauncherVisualReadyAtom: Atom.make(true).pipe(Atom.keepAlive),
+		LauncherHeroReadyAtom: Atom.make(true).pipe(Atom.keepAlive),
 	};
 });
 vi.mock("~/launcher/atom/retryLauncherStartupAtom", async () => {

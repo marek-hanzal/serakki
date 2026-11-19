@@ -4,7 +4,6 @@ import { createStudioProjectIdItemsItemUidRouteFn } from "~studio/studio-entry/u
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -18,19 +17,17 @@ import { Deferred, Effect, SubscriptionRef } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
-
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { type ProjectWriteAdmissionService } from "~studio/project-authoring/type/ProjectWriteAdmissionService";
 import {
-	studioTestResources,
 	studioTestPayload,
+	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
-
 const state = vi.hoisted(
 	(): {
 		writeAdmission: ProjectWriteAdmissionService | undefined;
@@ -38,21 +35,17 @@ const state = vi.hoisted(
 		writeAdmission: undefined,
 	}),
 );
-
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: () => state.writeAdmission,
 	},
 }));
-
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
 	for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 	state.writeAdmission = undefined;
 });
-
 export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const project = {
 		projectId: "project-one",
@@ -98,7 +91,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	};
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
 		studioBoardGameResource: board,
-		createResourceFx: () => Effect.never,
 		studioProjectRepository: {
 			...UnusedStudioProjectRepository,
 			awaitIdleFx: Effect.void,
@@ -150,7 +142,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		stringifyItemFn === undefined
 	)
 		throw new Error("Missing native Studio route parameter handlers.");
-
 	const studio = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
@@ -182,7 +173,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		path: "detail/$sectionId",
 		component: () => createElement("p", null, "Item section"),
 	});
-
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			studio.addChildren([
@@ -198,7 +188,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 				"/desktop/studio/project-one/draft",
 			],
 		}),
-		defaultPendingMs: 60_000,
+		defaultPendingMs: 60000,
 	});
 	await router.load();
 	const host = document.createElement("div");

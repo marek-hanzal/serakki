@@ -6,18 +6,13 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-
 import { expect, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -39,10 +34,6 @@ export const createFixture = async (projectId: string) => {
 	const projectRoot = await Effect.runPromise(repository.readProjectRootFx(projectId));
 	if (projectRoot === null) throw new Error("Missing project root.");
 	const releaseProjectFn = RendererAtomRegistry.mount(StudioProjectAtom(projectId));
-	RendererAtomRegistry.set(
-		GameDirectoryCatalogOwnerAtom,
-		RendererRuntime.runSync(GameDirectoryCatalog),
-	);
 	let changedFn: ((projectId: string) => void) | undefined;
 	let delayNextRead = false;
 	let finishReadFn = () => {};

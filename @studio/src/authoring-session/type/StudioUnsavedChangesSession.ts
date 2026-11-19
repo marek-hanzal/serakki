@@ -1,4 +1,4 @@
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export interface StudioUnsavedChangesSession {
 	readonly discardFn: () => void;

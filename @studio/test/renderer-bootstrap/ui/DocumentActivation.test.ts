@@ -1,5 +1,5 @@
-import { routeTree } from "~studio/routeTree.gen";
 // @vitest-environment jsdom
+import { routeTree } from "~studio/routeTree.gen";
 import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
@@ -8,7 +8,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 it.each([
 	"desktop",
-	"studio-demo",
 ] as const)(
 	"retains the document-owned %s activation when a route waiter aborts, then reentry joins the same host",
 	async (host) => {
@@ -27,7 +26,6 @@ it.each([
 			Effect.provideService(Scope.Scope, scope),
 		);
 		const desktopFn = vi.fn(() => activationFx);
-		const studioDemoFn = vi.fn(() => activationFx);
 		const router = Effect.runSync(
 			createSerakkiRouterFx({
 				routeTree,
@@ -35,12 +33,10 @@ it.each([
 				rendererRuntime: RendererRuntime,
 				documentScope: scope,
 				activateDesktopFx: desktopFn,
-				activateStudioDemoFx: studioDemoFn,
 			}),
 		);
 		const operationFx = {
 			desktop: router.options.context.desktopActivationFx,
-			"studio-demo": router.options.context.studioDemoActivationFx,
 		}[host];
 		const controller = new AbortController();
 		try {
@@ -58,7 +54,6 @@ it.each([
 			expect(
 				{
 					desktop: desktopFn,
-					"studio-demo": studioDemoFn,
 				}[host],
 			).toHaveBeenCalledOnce();
 		} finally {

@@ -1,4 +1,3 @@
-import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { fromJSON } from "seroval";
 import { Effect } from "effect";
@@ -14,7 +13,6 @@ import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/d
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",
 	readyFx: Effect.void,
-	localEvents: IdleBackendEvents,
 	subscribeSessionReplacedFn: () => () => {},
 	fetchFn,
 });

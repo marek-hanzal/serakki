@@ -13,8 +13,6 @@ module.exports = {
 					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
 					"^(?:main|preload)/index[.]ts$|^utility/game-engine[.]ts$",
 					"^builder/(?:beforeBuild|afterPack|gameBundleReceipt)[.]mjs$",
-					// The standalone CLI prepares catalog bundles.
-					"^src/game-catalog/fx/stageBundledGamesFx[.]ts$",
 					"^test/setup[.]ts$",
 					// The public home page consumes this breakpoint from Game.
 					"^src/ui/constant/mobileMediaQuery[.]ts$",
@@ -200,7 +198,7 @@ module.exports = {
 			},
 		},
 		{
-			name: "game-is-independent-of-web-and-wasm",
+			name: "studio-is-independent-of-web-and-wasm",
 			comment:
 				"Web may reuse Game. Desktop code, types, and tests compile independently of Web and the WASM engine.",
 			severity: "error",
@@ -209,165 +207,6 @@ module.exports = {
 			},
 			to: {
 				path: "^[.][.]/(?:@web|@wasm)(?:/|$)",
-			},
-		},
-		{
-			name: "application-version-does-not-import-game-version",
-			comment:
-				"Application writer admission is independent from project-owned gameplay compatibility.",
-			severity: "error",
-			from: {
-				path: "^src/application-version(?:/|$)",
-			},
-			to: {
-				path: "^src/game-version(?:/|$)",
-			},
-		},
-		{
-			name: "game-version-does-not-import-application-version",
-			comment:
-				"Project-owned gameplay compatibility does not depend on Serakki application releases.",
-			severity: "error",
-			from: {
-				path: "^src/game-version(?:/|$)",
-			},
-			to: {
-				path: "^src/application-version(?:/|$)",
-			},
-		},
-		{
-			name: "filesystem-write-stays-mechanical",
-			comment:
-				"The shared Node-only write capability owns lock and durable single-file mechanics without importing its product consumers.",
-			severity: "error",
-			from: {
-				path: "^src/filesystem-write(?:/|$)",
-			},
-			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
-				pathNot: [
-					"^src/filesystem-write(?:/|$)",
-				],
-			},
-		},
-		{
-			name: "game-value-stays-foundational",
-			comment:
-				"Game Value owns immutable scalar schemas without importing aggregate, runtime, authoring, or platform owners.",
-			severity: "error",
-			from: {
-				path: "^src/game-value(?:/|$)",
-			},
-			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
-				pathNot: [
-					"^src/game-value(?:/|$)",
-				],
-			},
-		},
-		{
-			name: "item-revision-stays-upstream",
-			comment:
-				"Item Revision uses the upstream numeric identity schema without importing command consumers.",
-			severity: "error",
-			from: {
-				path: "^src/item-revision(?:/|$)",
-			},
-			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
-				pathNot: [
-					"^src/item-revision(?:/|$)",
-					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
-				],
-			},
-		},
-		{
-			name: "game-session-stays-upstream-of-playable-game",
-			comment:
-				"The canonical session lifecycle provides runtime execution to playable and installed Game capabilities without importing their renderer/package ownership.",
-			severity: "error",
-			from: {
-				path: "^src/game-session(?:/|$)",
-			},
-			to: {
-				path: "^src/(?:playable-game|installed-game)(?:/|$)",
-			},
-		},
-		{
-			name: "playable-game-stays-package-independent",
-			comment:
-				"Package-independent live Game capabilities provide behavior to installed-game bootstrap and lifecycle without importing game-directory/save ownership.",
-			severity: "error",
-			from: {
-				path: "^src/playable-game(?:/|$)",
-			},
-			to: {
-				path: "^src/installed-game(?:/|$)",
-			},
-		},
-		{
-			name: "runtime-and-tick-stay-upstream-of-game-cheat",
-			comment:
-				"Runtime exposes live host cheat permission and saved cheat history/options; Tick and Game Cheat commands consume that owner without a reverse dependency.",
-			severity: "error",
-			from: {
-				path: "^src/(?:game-runtime|game-tick)(?:/|$)",
-			},
-			to: {
-				path: "^src/game-cheat(?:/|$)",
-			},
-		},
-		{
-			name: "item-query-dependencies-stay-upstream",
-			comment:
-				"Canonical Runtime, authored Item selection, and Location semantics provide facts to Item Query without importing query execution.",
-			severity: "error",
-			from: {
-				path: "^src/(?:game-runtime|item-definition|item-location)(?:/|$)",
-			},
-			to: {
-				path: "^src/item-query(?:/|$)",
-			},
-		},
-		{
-			name: "item-resolution-dependencies-stay-upstream",
-			comment:
-				"Loaded config, authored Item definitions, and Location values provide facts to Item Resolution without importing its lookup operation or failure. Physical Context's exact failure-type edge is constrained separately.",
-			severity: "error",
-			from: {
-				path: "^src/(?:game-config|item-definition|item-location)(?:/|$)",
-				pathNot: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
-			},
-			to: {
-				path: "^src/item-resolution(?:/|$)",
-			},
-		},
-		{
-			name: "item-physical-context-resolution-contract-is-exact",
-			comment:
-				"Physical Context exposes the canonical missing-Item failure type; no other Item Resolution dependency belongs to this Runtime lookup capability.",
-			severity: "error",
-			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
-			},
-			to: {
-				path: "^src/item-resolution(?:/|$)",
-				pathNot: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
-			},
-		},
-		{
-			name: "item-physical-context-resolution-failure-is-type-only",
-			comment:
-				"Physical Context declares ItemNotFoundError without importing its runtime value; the ancestry operation retains failure behavior.",
-			severity: "error",
-			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
-			},
-			to: {
-				path: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
-				dependencyTypesNot: [
-					"type-only",
-				],
 			},
 		},
 		{
@@ -395,17 +234,10 @@ module.exports = {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 				pathNot: [
 					"^src/application-backend/handler/handleBackendEventsFn[.]ts$",
-					"^src/authentication/serverfn/authLoginFn[.]ts$",
-					"^src/authentication/serverfn/authSessionFn[.]ts$",
-					"^src/authentication/serverfn/authVerifyOtpFn[.]ts$",
 					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
-					"^src/entitlement/serverfn/requireStudioFn[.]ts$",
-					"^src/game-catalog/serverfn/gamesReadFn[.]ts$",
-					"^src/mail-subscription/serverfn/changeMailSubscriptionFn[.]ts$",
-					"^src/mail-subscription/serverfn/readMailSubscriptionsFn[.]ts$",
 					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",
 					"^src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
 					"^src/project-authoring/serverfn/projectConfigFn[.]ts$",
@@ -423,14 +255,12 @@ module.exports = {
 					"^src/project-authoring/serverfn/projectReadFn[.]ts$",
 					"^src/project-authoring/serverfn/projectRefreshFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesDeleteManyFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
 					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
 					"^src/resource-authoring/handler/handleResourceImportFn[.]ts$",
 					"^src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
 					"^src/resource-delivery/handler/handleStudioMediaFn[.]ts$",
-					"^src/resource-delivery/handler/handleGameMediaFn[.]ts$",
 				],
 			},
 			to: {

@@ -1,11 +1,11 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { useCliMutationAdmission } from "~studio/application-settings/ui/useCliMutationAdmission";
-import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useContext, useEffect } from "react";
+import { match, P } from "ts-pattern";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { type InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
 import { CliCommandAtom } from "~studio/application-settings/atom/CliCommandAtom";
-import { type CliState } from "~/application-settings/type/CliState";
+import { type CliState } from "~studio/application-settings/type/CliState";
+import { useCliMutationAdmission } from "~studio/application-settings/ui/useCliMutationAdmission";
 export namespace useCliModel {
 	export interface Output {
 		readonly installationStatus: CliState<InstallationStatus>;

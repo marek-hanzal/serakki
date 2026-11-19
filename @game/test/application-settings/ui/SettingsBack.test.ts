@@ -2,7 +2,6 @@
 import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -12,7 +11,7 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 it("denies direct Dev entry in player mode while retaining ordinary Cheat tools", async () => {
-	const { container, router, hardReset, openDiagnostics, readCliStatus } = await renderSettings(
+	const { container, router, hardReset, openDiagnostics } = await renderSettings(
 		[
 			"/desktop/settings/dev",
 		],
@@ -24,7 +23,6 @@ it("denies direct Dev entry in player mode while retaining ordinary Cheat tools"
 	expect(container.querySelector('[data-action="open dev settings"]')).toBeNull();
 	expect(hardReset).not.toHaveBeenCalled();
 	expect(openDiagnostics).not.toHaveBeenCalled();
-	expect(readCliStatus).not.toHaveBeenCalled();
 	await act(async () => linkByText(container, "Game").click());
 	expect(container.querySelector('[data-ui="SettingsCheatAvailability"]')).not.toBeNull();
 });

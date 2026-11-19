@@ -1,10 +1,8 @@
-import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { createHttpSimpleModePreferencesFx } from "~/application-settings/fx/createHttpSimpleModePreferencesFx";
 import { createHttpGraphicsPreferencesFx } from "~/application-settings/fx/createHttpGraphicsPreferencesFx";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
-import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import { createHttpCursorSizePreferencesFx } from "~/application-settings/fx/createHttpCursorSizePreferencesFx";
@@ -16,7 +14,6 @@ it("retires all departed preference reads before the next write acquires backend
 		"sound",
 		"cursorSize",
 		"cheats",
-		"accent",
 		"lastPlayed",
 		"tutorial",
 		"simpleMode",
@@ -64,9 +61,6 @@ it("retires all departed preference reads before the next write acquires backend
 				readFx: pendingFx,
 				writeFx: () => Effect.void,
 			},
-			appearancePreferences: {
-				readAccentFx: pendingFx,
-			},
 			launcherPreferences: {
 				readLastPackageIdFx: pendingFx,
 				writeLastPackageIdFx: (packageId) =>
@@ -84,7 +78,6 @@ it("retires all departed preference reads before the next write acquires backend
 		const connection = {
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
-			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
 				const request = new Request(input, init);
@@ -116,7 +109,6 @@ it("retires all departed preference reads before the next write acquires backend
 		const cheats = await Effect.runPromise(
 			createHttpCheatAvailabilityPreferencesFx(connection),
 		);
-		const accent = await Effect.runPromise(createHttpAppearanceAccentPreferencesFx(connection));
 		const lastPlayed = await Effect.runPromise(createHttpLastPlayedPackageFx(connection));
 		const tutorial = await Effect.runPromise(createHttpGameOnboardingPreferencesFx(connection));
 		const simpleMode = await Effect.runPromise(createHttpSimpleModePreferencesFx(connection));
@@ -125,7 +117,6 @@ it("retires all departed preference reads before the next write acquires backend
 			sound: sound.readFx,
 			cursorSize: cursorSize.readFx,
 			cheats: cheats.readFx,
-			accent: accent.readFx,
 			lastPlayed: lastPlayed.readFx,
 			tutorial: tutorial.readFx,
 			simpleMode: simpleMode.readFx,
@@ -193,7 +184,6 @@ it("does not overwrite an explicit tutorial reset with an older automatic acknow
 		createHttpGameOnboardingPreferencesFx({
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
-			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => undefined,
 			fetchFn: async (input, init) => {
 				entered.resolve();

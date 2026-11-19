@@ -1,9 +1,8 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
 import stylesheetUrl from "~/main.css?url";
-import { NavigationProgress } from "~/application-shell/ui/NavigationProgress";
+import { FailureScreen } from "~/ui/ui/FailureScreen";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (
@@ -16,7 +15,6 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 			</head>
 			<body>
 				{children}
-				<NavigationProgress />
 				<Scripts />
 			</body>
 		</html>

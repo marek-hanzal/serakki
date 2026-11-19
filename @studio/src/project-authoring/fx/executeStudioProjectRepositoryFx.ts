@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 
-import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
@@ -54,7 +54,7 @@ const toApplicationFailureDetailFn = (error: ProjectRepositoryError) => ({
 });
 
 const reportFailureFx = (
-	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	diagnostics: Pick<StudioDiagnosticLog, "writeApplicationFx">,
 	phase: StudioProjectOperationPhase,
 	error: ProjectRepositoryError,
 ) =>
@@ -96,7 +96,7 @@ const readRevisionContextFn = (value: unknown) => {
 };
 
 const reportSuccessFx = (
-	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	diagnostics: Pick<StudioDiagnosticLog, "writeApplicationFx">,
 	operation: ProjectRepositoryOperation,
 	request: unknown,
 	value: unknown,
@@ -140,7 +140,7 @@ export const executeStudioProjectRepositoryFx = <
 				readonly type: "unavailable";
 				readonly message: string;
 		  },
-	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	diagnostics: Pick<StudioDiagnosticLog, "writeApplicationFx">,
 	requestFx: Effect.Effect<Request, ProjectRepositoryError, never>,
 	runFx: (
 		repository: Repository,

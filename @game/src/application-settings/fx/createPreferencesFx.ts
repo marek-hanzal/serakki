@@ -9,7 +9,6 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
-import { type AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
 import { type CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { type SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { type LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
@@ -19,7 +18,6 @@ export namespace createPreferencesFx {
 		readonly readFx: Effect.Effect<Uint8Array | null, unknown>;
 	}
 	export interface Output {
-		readonly appearancePreferences: AppearancePreferences;
 		readonly cheatPreferences: CheatAvailabilityPreferences;
 		readonly simpleModePreferences: SimpleModePreferences;
 		readonly graphicsPreferences: GraphicsPreferences;
@@ -42,7 +40,6 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	const defaults = PreferencesSchema.parse({
 		sound: defaultSoundSettings,
 		cheats: false,
-		accent: "rose",
 		lastPackageId: null,
 		language: "en",
 		cursorSize: CursorSize.default,
@@ -201,9 +198,6 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 					...snapshot,
 					language,
 				})),
-		},
-		appearancePreferences: {
-			readAccentFx: readValueFx((snapshot) => snapshot.accent),
 		},
 		cheatPreferences: {
 			readFx: readValueFx((snapshot) => snapshot.cheats),

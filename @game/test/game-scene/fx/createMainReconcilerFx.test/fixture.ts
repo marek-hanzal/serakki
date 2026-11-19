@@ -20,7 +20,6 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
-import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 const Uids = {
 	water: 1025,
@@ -498,7 +497,6 @@ export const createReconcilerHarness = ({
 		renderDropFeedbackFx: () => Effect.void,
 		renderHoverFeedbackFx: () => Effect.void,
 		redrawFx: Effect.void,
-		setPaletteFx: () => Effect.void,
 		setBoardFx: () => Effect.void,
 		transientActorLayer,
 	} satisfies MainSurface;
@@ -530,11 +528,11 @@ export const createReconcilerHarness = ({
 			drag: dragHarness.drag,
 			game,
 			readAdvancedMaterialsFn: () => false,
-			readPaletteFn: (): ScenePalette => ({
+			palette: {
 				accent: 0,
 				danger: 0,
 				overlay: 0x231c2d,
-			}),
+			},
 			textures: {
 				acquireMaterialFn: () => ({
 					releaseFn: () => {},

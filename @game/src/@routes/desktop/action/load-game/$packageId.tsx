@@ -1,15 +1,15 @@
-import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
-import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
-import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
+import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
+import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
 
-import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { Cause, Effect, Exit, Option } from "effect";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
+import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
 
 const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame = false) =>
 	Effect.scoped(
@@ -44,8 +44,7 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame
  * This action route is the only route-level Game acquisition owner. A newly
  * acquired lease survives the scoped loader only when adoption publishes it;
  * interruption otherwise releases it. Package switches first traverse the
- * current Game's leave route, while Studio handoff joins its ephemeral disposal
- * here, preventing two live resources from overlapping.
+ * current Game's leave route before acquisition, preventing overlapping live resources.
  */
 export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 	params: {

@@ -1,14 +1,14 @@
-import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { Effect } from "effect";
-import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
+import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
+import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
+import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
+import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
-import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
-import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 
 export namespace exportStudioProjectFx {

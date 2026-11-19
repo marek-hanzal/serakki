@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 import { MaterialBakeSchema } from "~/artwork-material/schema/MaterialBakeSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
-import { readMaterialBakeRecipeFn } from "~/artwork-material/fn/readMaterialBakeRecipeFn";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { readMaterialBakeRecipeFn } from "~studio/artwork-material/fn/readMaterialBakeRecipeFn";
 
 /** Save and draft preview use the same worker preparation. Files remain ordinary AVIF/f16 bodies. */
 export const bakeArtworkMaterialFx = Effect.fn("bakeArtworkMaterialFx")(function* ({

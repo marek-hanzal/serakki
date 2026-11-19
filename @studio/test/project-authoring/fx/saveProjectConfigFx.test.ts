@@ -7,14 +7,13 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import {
-	studioTestResources,
 	studioTestPayload,
+	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	createTestRendererRuntime,
 	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
-
 const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: studioTestPayload.config.meta.title,
@@ -28,12 +27,10 @@ const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	config: prepareGameConfigFn(studioTestPayload.config),
 	resources: studioTestResources,
 });
-
 it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
 	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
 	const onCommittedFn = vi.fn(async () => undefined);
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-		createResourceFx: () => Effect.die("Unused Game resource."),
 		studioProjectRepository: {
 			...UnavailableStudioProjectRepository,
 			readProjectFx: () => Effect.succeed(createProject(1)),
@@ -76,7 +73,6 @@ it("rejects a stale form before validation or write and does not publish a fake 
 		atomRegistry.dispose();
 	}
 });
-
 it.each([
 	false,
 	true,
@@ -105,7 +101,6 @@ it.each([
 			}),
 		);
 		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-			createResourceFx: () => Effect.die("Unused Game resource."),
 			studioProjectRepository: {
 				...UnavailableStudioProjectRepository,
 				readProjectFx: () => Effect.succeed(original),

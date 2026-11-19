@@ -2,14 +2,12 @@ import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-
 import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { createSettingsDirectoryCommandAtomFx } from "~/application-settings/fx/createSettingsDirectoryCommandAtomFx";
-import { createCliCommandAtomFx } from "~/application-settings/fx/createCliCommandAtomFx";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
@@ -18,14 +16,10 @@ const rejection = new RendererLifecycleError({
 	operation: "request-close",
 	cause: new Error("Command rejected"),
 });
-const status = {
-	type: "not-installed",
-} as const;
 const owners = [
 	"settings",
 	"main-menu-exit",
 	"directory",
-	"cli",
 ] as const;
 type Owner = (typeof owners)[number];
 
@@ -127,33 +121,7 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 			},
 		};
 	}
-	const cliFx = () => commandFx.pipe(Effect.andThen(Effect.succeed(status)));
-	const atom = Effect.runSync(
-		createCliCommandAtomFx(RendererCommandRuntime, {
-			readFx: cliFx,
-			installFx: cliFx,
-			replaceFx: cliFx,
-			uninstallFx: cliFx,
-		}),
-	);
-	registry.mount(atom);
-	return {
-		runFn: () => registry.set(atom, "read"),
-		readFn: () => registry.get(atom),
-		setOutcomeFn,
-		countCallsFn,
-		errorState: {
-			kind: "error",
-			message: rejection.message,
-		},
-		settledState: {
-			kind: "ready",
-			status,
-		},
-		pendingState: {
-			kind: "loading",
-		},
-	};
+	throw new Error("Unknown command owner.");
 };
 
 const expectThrownCauseFn = (readFn: () => unknown, cause: Cause.Cause<RendererLifecycleError>) => {

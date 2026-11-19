@@ -12,25 +12,21 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope } from "effect";
-
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { routeTree } from "~studio/routeTree.gen";
-
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import {
-	studioTestResources,
 	studioTestPayload,
+	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
-
 const scopes: Scope.Closeable[] = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
-
 export const setUpStudioProjectRouteTest = () => {
 	Object.defineProperty(window, "serakkiStudio", {
 		configurable: true,
@@ -45,13 +41,12 @@ export const setUpStudioProjectRouteTest = () => {
 				activateFn: () =>
 					Promise.resolve({
 						type: "ready" as const,
-						port: 32_310,
+						port: 32310,
 					}),
 			},
 		},
 	});
 };
-
 export const tearDownStudioProjectRouteTest = async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -59,7 +54,6 @@ export const tearDownStudioProjectRouteTest = async () => {
 	for (const registry of registries.splice(0)) registry.dispose();
 	Reflect.deleteProperty(window, "serakkiStudio");
 };
-
 const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Type => ({
 	projectId,
 	title: studioTestPayload.config.meta.title,
@@ -79,7 +73,6 @@ const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Ty
 	}),
 	resources: studioTestResources,
 });
-
 const createRepository = (
 	projects: ReadonlyMap<string, ProjectPayloadSchema.Type>,
 	readRequests: string[],
@@ -99,7 +92,6 @@ const createRepository = (
 	deleteItemFx: () => Effect.die("Unexpected deleteItemFx call."),
 	upsertItemFx: () => Effect.die("Unexpected upsertItemFx call."),
 });
-
 export const createStudioProjectRouteHarness = async () => {
 	const scope = Effect.runSync(Scope.make());
 	scopes.push(scope);
@@ -215,7 +207,6 @@ export const createStudioProjectRouteHarness = async () => {
 			}).pipe(Effect.andThen(owner.syncFx(project))),
 	};
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-		createResourceFx: () => Effect.die("Unexpected package Game acquisition."),
 		studioProjectRepository: createRepository(projects, readRequests),
 		studioBoardGameResource: trackedOwner,
 	});
@@ -235,7 +226,6 @@ export const createStudioProjectRouteHarness = async () => {
 			],
 		}),
 	});
-
 	return {
 		events,
 		owner: trackedOwner,

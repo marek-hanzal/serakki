@@ -1,41 +1,41 @@
-import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
-import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
+import { Effect, Exit, FiberSet, FileSystem, Path, Scope } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
-import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
-import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
-import type { LocalBackend } from "~/application-backend/service/LocalBackend";
-import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
-import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
-import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
-import { match } from "ts-pattern";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
-import { Effect, FiberSet, Scope, Exit, FileSystem, Path } from "effect";
+import { match } from "ts-pattern";
+import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
+import { installLocalBackendFx } from "~/application-backend/fx/installLocalBackendFx";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
+import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import { createMainWindowFx } from "./createMainWindowFx";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
-import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
-import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
-import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
-import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
-import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
-import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { installLocalBackendFx } from "~/application-backend/fx/installLocalBackendFx";
+import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
+import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
+import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
+import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
+import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
 import {
 	applicationHardResetArgument,
 	consumeApplicationHardResetFx,
 } from "./consumeApplicationHardResetFx";
-import { startLocalStartServerFx } from "./startLocalStartServerFx";
-import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
-import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
+import { createMainWindowFx } from "./createMainWindowFx";
 import { createSteamPlatformFx } from "./createSteamPlatformFx";
-import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
-import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
-import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
+import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
+import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
+import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
+import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
+import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
+import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
+import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
+import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
+import { startLocalStartServerFx } from "./startLocalStartServerFx";
+import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
+import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
@@ -168,7 +168,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				);
 				return {
 					writeFx: () => Effect.void,
-					writeStudioMcpFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,
 					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.fail(new Error("Serakki diagnostic logs are unavailable.")),

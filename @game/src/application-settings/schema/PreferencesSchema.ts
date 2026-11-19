@@ -2,7 +2,6 @@ import { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { z } from "zod";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
-import { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { CursorSizeSchema } from "~/application-settings/schema/CursorSizeSchema";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
@@ -17,7 +16,6 @@ export const PreferencesSchema = z.strictObject({
 		sfx: SoundVolumeSchema,
 	}),
 	cheats: CheatAvailabilitySchema,
-	accent: AppearanceAccentSchema,
 	lastPackageId: OpaqueIdSchema.nullable(),
 	language: GameLanguageSchema.default("en"),
 	cursorSize: CursorSizeSchema.default(CursorSize.default),

@@ -12,7 +12,6 @@ type VisualRouteId =
 	| "games"
 	| "board"
 	| "entry"
-	| "studio"
 	| "main-menu"
 	| "settings"
 	| "startup";
@@ -23,8 +22,7 @@ const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRout
 		.with("/desktop/_launcher/main-menu", () => "main-menu" as const)
 		.with("/desktop/_launcher/settings", () => "settings" as const)
 		.with("/desktop/_launcher/about", () => "about" as const)
-		.with("/desktop/_launcher/games", "/desktop/studio", () => "games" as const)
-		.with("/desktop/studio/$projectId", () => "studio" as const)
+		.with("/desktop/_launcher/games", () => "games" as const)
 		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
 		.with("/desktop/enter-game/$packageId", () => "entry" as const)
 		.with(
@@ -47,44 +45,7 @@ const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
 	return undefined;
 };
 
-const isPublicDocumentFn = (matches: ReadonlyArray<TransitionMatch>) =>
-	matches.some((route) =>
-		match(route.routeId)
-			.with(
-				"/",
-				"/legal/license",
-				"/legal/privacy",
-				"/credits",
-				"/timeline",
-				"/changelog",
-				() => true,
-			)
-			.otherwise(() => false),
-	);
-
-const isSameStudioArtworkDetailTransitionFn = (
-	from: ReadonlyArray<TransitionMatch>,
-	to: ReadonlyArray<TransitionMatch>,
-) => {
-	const fromDetail = from.find(
-		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
-	);
-	const toDetail = to.find(
-		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
-	);
-	return (
-		fromDetail !== undefined &&
-		toDetail !== undefined &&
-		"projectId" in fromDetail.params &&
-		"projectId" in toDetail.params &&
-		"resourceUid" in fromDetail.params &&
-		"resourceUid" in toDetail.params &&
-		fromDetail.params.projectId === toDetail.params.projectId &&
-		fromDetail.params.resourceUid === toDetail.params.resourceUid
-	);
-};
-
-const isHeroRouteFn = (route: VisualRouteId) => route !== "board" && route !== "studio";
+const isHeroRouteFn = (route: VisualRouteId) => route !== "board";
 
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
@@ -99,12 +60,6 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 	}) =>
 		Effect.sync(() => {
 			if (fromMatches === undefined || !pathChanged) return false;
-			if (isPublicDocumentFn(fromMatches) && isPublicDocumentFn(toMatches)) {
-				return [
-					"serakki-site",
-				];
-			}
-			if (isSameStudioArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);
 			if (from === undefined || to === undefined) {

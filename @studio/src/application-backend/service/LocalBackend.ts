@@ -1,9 +1,9 @@
 import { Context, type Effect, type FileSystem, type Path } from "effect";
-import { type ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
-import { type StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
-import { type BackendClients } from "~studio/application-backend/service/BackendClients";
 import type { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
-import type { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { type BackendClients } from "~studio/application-backend/service/BackendClients";
+import type { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";
+import { type StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
+import { type ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 
 /** Native capabilities exist only in the process installed by Electron main. */
 export interface LocalBackend {
@@ -20,4 +20,4 @@ export interface LocalBackend {
 	readonly preferences: createPreferencesFx.Output;
 }
 
-export const LocalBackend = Context.Service<LocalBackend>("LocalBackend");
+export const LocalBackend = Context.Service<LocalBackend>("studio/LocalBackend");

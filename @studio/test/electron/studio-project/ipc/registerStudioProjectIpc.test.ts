@@ -1,25 +1,23 @@
 import type { IpcMainInvokeEvent } from "electron";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainError } from "~studio-electron/main/ElectronMainError";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
 import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
 import { createStudioProjectIpcRepository } from "./support/createStudioProjectIpcRepository";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 
 const writeApplicationLog = vi.fn();
 const diagnostics = {
 	writeFx: () => Effect.void,
-	writeStudioMcpFx: () => Effect.void,
+	writeMcpFx: () => Effect.void,
 	writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),
-	readLastGameFx: Effect.succeed(null),
 	snapshotFx: Effect.succeed([]),
 	openDirectoryFx: Effect.void,
 	closeFx: Effect.void,
-} satisfies DiagnosticLog;
+} satisfies StudioDiagnosticLog;
 
 const electron = vi.hoisted(() => {
 	const handlers = new Map<string, (event: unknown, candidate?: unknown) => unknown>();

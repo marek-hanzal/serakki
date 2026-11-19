@@ -23,8 +23,6 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
-import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 /** Native renderer data uses the admitted local HTTP connection. */
@@ -47,10 +45,6 @@ export const HttpBackendLayer = Layer.unwrap(
 			Layer.effect(
 				CheatAvailabilityPreferences,
 				createHttpCheatAvailabilityPreferencesFx(connection),
-			),
-			Layer.effect(
-				AppearanceAccentPreferences,
-				createHttpAppearanceAccentPreferencesFx(connection),
 			),
 		);
 		const installedLayer = InstalledGameLayer((effect) => RendererRuntime.runSync(effect)).pipe(

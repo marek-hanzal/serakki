@@ -3,7 +3,6 @@ import { Cause, Effect, Exit, Layer, Scope } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
@@ -53,7 +52,6 @@ describe("LauncherStartupAtom", () => {
 					sfx: 40,
 				},
 				cheats: true,
-				accent: "blue",
 				lastPackageId: null,
 			});
 			const readSnapshotFn = vi.fn(() => new TextEncoder().encode(JSON.stringify(stored)));
@@ -71,9 +69,6 @@ describe("LauncherStartupAtom", () => {
 				.mockImplementation(() => Effect.runPromise(preferences.soundPreferences.readFx));
 			vi.spyOn(readTestRendererApiFn().cheats, "readAvailableFn").mockImplementation(() =>
 				Effect.runPromise(preferences.cheatPreferences.readFx),
-			);
-			vi.spyOn(readTestRendererApiFn().appearance, "readAccentFn").mockImplementation(() =>
-				Effect.runPromise(preferences.appearancePreferences.readAccentFx),
 			);
 			const previousSound = {
 				master: 60,
@@ -124,7 +119,6 @@ describe("LauncherStartupAtom", () => {
 				if (attempt === 1) return Effect.fail(new Error("first failed"));
 				return Effect.promise(() => retryGate).pipe(
 					Effect.as({
-						accent: "rose" as const,
 						defaultPackageId: "built-in",
 						cheatsAvailable: false,
 						sound: {
@@ -162,7 +156,6 @@ describe("LauncherStartupAtom", () => {
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "hero.png",
 			bootstrapFx: Effect.succeed({
-				accent: "blue" as const,
 				defaultPackageId: "built-in",
 				cheatsAvailable: true,
 				sound: {
@@ -178,7 +171,6 @@ describe("LauncherStartupAtom", () => {
 		await vi.waitFor(() =>
 			expect(AsyncResult.isSuccess(registry.get(LauncherStartupAtom))).toBe(true),
 		);
-		registry.set(AccentAtom, "rose");
 		registry.set(CheatAvailabilityAtom, false);
 		registry.set(WindowModeAtom, "fullscreen");
 		registry.set(retryLauncherStartupAtom, undefined);
@@ -186,8 +178,6 @@ describe("LauncherStartupAtom", () => {
 			const startup = registry.get(LauncherStartupAtom);
 			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
 		});
-
-		expect(registry.get(AccentAtom)).toBe("rose");
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(registry.get(WindowModeAtom)).toBe("fullscreen");
 	});

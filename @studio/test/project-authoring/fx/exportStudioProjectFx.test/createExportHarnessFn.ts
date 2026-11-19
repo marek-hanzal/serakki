@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { onTestFinished, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { exportStudioProjectFx } from "~studio/project-authoring/fx/exportStudioProjectFx";
-import type { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
+import type { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";

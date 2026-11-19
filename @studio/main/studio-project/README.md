@@ -24,8 +24,8 @@ Desktop runs one backend-process in-memory Project Repository shared by UI, MCP 
 | Versioned image/audio delivery | [ProjectResourceUrls](../../src/project-resource/service/ProjectResourceUrls.ts), [handleStudioMediaFn](../../src/resource-delivery/handler/handleStudioMediaFn.ts) |
 | Canonical resource URL projection and mounted presentation leases | [createProjectResourceUrlStoreFx](../../src/authoring-session/fx/createProjectResourceUrlStoreFx.ts), [ProjectResourceUrlProvider](../../src/authoring-session/ui/ProjectResourceUrlProvider.tsx) |
 | Native source import and directory dialogs | [registerStudioProjectIpcFx](ipc/registerStudioProjectIpcFx.ts), [StudioProjectTransfer](../../src/project-authoring/service/StudioProjectTransfer.ts), [StudioProjectDirectoryHost](../../src/project-authoring/service/StudioProjectDirectoryHost.ts) |
-| Shared source Export and browser target | [exportStudioProjectFx](../../src/project-authoring/fx/exportStudioProjectFx.ts), [ProjectExport](../../src/project-authoring/ui/ProjectExport.tsx), [useDirectoryPicker](../../../@game/src/browser/ui/useDirectoryPicker.ts) |
-| Shared directory save lifecycle and writer | [useDirectorySaveController](../../../@game/src/browser/ui/useDirectorySaveController.ts), [saveDirectoryFx](../../../@game/src/browser/fx/saveDirectoryFx.ts), [saveStudioBuildFx](../../src/studio-build/fx/saveStudioBuildFx.ts) |
+| Shared source Export and browser target | [exportStudioProjectFx](../../src/project-authoring/fx/exportStudioProjectFx.ts), [ProjectExport](../../src/project-authoring/ui/ProjectExport.tsx), [useDirectoryPicker](../../../@studio/src/browser/ui/useDirectoryPicker.ts) |
+| Shared directory save lifecycle and writer | [useDirectorySaveController](../../../@studio/src/browser/ui/useDirectorySaveController.ts), [saveDirectoryFx](../../../@studio/src/browser/fx/saveDirectoryFx.ts), [saveStudioBuildFx](../../src/studio-build/fx/saveStudioBuildFx.ts) |
 
 These are behavior/lifecycle links. Prepared config and payload schemas are value contracts; HTTP types do not grant filesystem authority.
 

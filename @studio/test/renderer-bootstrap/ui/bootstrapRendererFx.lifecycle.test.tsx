@@ -19,9 +19,6 @@ vi.mock("~studio/routeTree.gen", async () => ({
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 	readGraphicsAvailabilityFx: () => Effect.succeed(true),
 }));
-vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
-	bootstrapGameDirectoryCatalogFx: () => Effect.void,
-}));
 vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
 	bootstrapRendererLifecycleFx: () => Effect.void,
 }));
@@ -34,18 +31,11 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 vi.mock("~studio/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: probes.launcherFx,
 }));
-vi.mock("~/game-language/fx/bootstrapGameLanguageFx", () => ({
-	bootstrapGameLanguageFx: () => Effect.void,
-}));
 vi.mock("~/application-settings/fx/bootstrapCursorSizeFx", () => ({
 	bootstrapCursorSizeFx: () => Effect.void,
 }));
 vi.mock("~/application-settings/fx/bootstrapGraphicsSettingsFx", () => ({
 	bootstrapGraphicsSettingsFx: () => Effect.void,
-}));
-
-vi.mock("~/application-settings/fx/bootstrapSimpleModeFx", () => ({
-	bootstrapSimpleModeFx: () => Effect.void,
 }));
 
 beforeEach(() => {

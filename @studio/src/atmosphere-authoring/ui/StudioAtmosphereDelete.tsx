@@ -1,17 +1,17 @@
-import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
-import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { Map as MapIcon } from "lucide-react";
 import { match, P } from "ts-pattern";
-import { useStudioAtmosphereFormController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereFormController";
-import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
-import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
+import { useStudioAtmosphereFormController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereFormController";
+import { readAtmosphereOutcomeReferencesFn } from "~studio/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
+import { readAtmosphereRuleReferencesFn } from "~studio/atmosphere/fn/readAtmosphereRuleReferencesFn";
+import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
+import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
+import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioAtmosphereDelete = ({
 	atmosphere,

@@ -1,4 +1,3 @@
-import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
@@ -53,10 +52,6 @@ export namespace TestRendererApi {
 			readonly selectImportFileFn: () => Promise<string | null>;
 			readonly importFn: (sourcePath: string) => Promise<GameDirectoryFile>;
 			readonly removeFn: (packageId: string) => Promise<void>;
-		};
-		readonly appearance: {
-			readonly readAccentFn: () => Promise<AppearanceAccentSchema.Type>;
-			readonly writeAccentFn: (accent: AppearanceAccentSchema.Type) => Promise<void>;
 		};
 		readonly cheats: {
 			readonly readAvailableFn: () => Promise<CheatAvailabilitySchema.Type>;

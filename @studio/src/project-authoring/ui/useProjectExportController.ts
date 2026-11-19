@@ -2,9 +2,9 @@ import { RegistryContext } from "@effect/atom-react";
 import { use } from "react";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { useDirectorySaveController } from "~/browser/ui/useDirectorySaveController";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import { useDirectorySaveController } from "~studio/browser/ui/useDirectorySaveController";
 import { exportStudioProjectFx } from "~studio/project-authoring/fx/exportStudioProjectFx";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 export namespace useProjectExportController {
 	export interface Props {

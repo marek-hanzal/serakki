@@ -43,10 +43,8 @@ const state = vi.hoisted(() => ({
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
 	transitionFn: (_value: GameSceneFrame): void | PromiseLike<void> => undefined,
-	appearanceFn: (): void => undefined,
 	redraw: vi.fn(),
 	hydrate: vi.fn(),
-	refreshVisuals: vi.fn(),
 	refreshLighting: vi.fn(),
 	graphicsListeners: new Set<() => void>(),
 	present: vi.fn(),
@@ -250,7 +248,6 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 					mask: [],
 				}),
 				redrawFx: Effect.sync(state.redraw),
-				setPaletteFx: () => Effect.void,
 			};
 
 			return surface;
@@ -310,7 +307,6 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 				hydrateFx: () => Effect.sync(state.hydrate),
 				reconcileFx: () => Effect.void,
 				boardArriveFx: () => Effect.void,
-				refreshVisualsFx: Effect.sync(state.refreshVisuals),
 			};
 		}),
 }));
@@ -513,18 +509,6 @@ export const resetSceneMocksFn = () => {
 	applicationControl.frames = frames;
 	state.captureRender.mockReset();
 	state.captureExtract.mockReset().mockResolvedValue("data:image/png;base64,captured");
-	vi.stubGlobal(
-		"MutationObserver",
-		class {
-			constructor(callbackFn: () => void) {
-				state.appearanceFn = callbackFn;
-			}
-			observe() {}
-			disconnect() {
-				state.closed.push("appearance");
-			}
-		},
-	);
 };
 
 export const useCaptureFramesFn = () => {

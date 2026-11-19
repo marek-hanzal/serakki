@@ -11,12 +11,12 @@ const launcherPagePresentation = {
 		panel: `${MenuStyle.shape} max-h-full w-full flex flex-col overflow-hidden`,
 		viewTransitionName: "serakki-panel-about",
 	},
-	games: {
+	projects: {
 		content: "h-full",
 		scroll: false,
 		layout: "split-catalog",
 		panel: `${MenuStyle.panel} h-[min(40rem,100%)] max-h-full w-full overflow-hidden`,
-		viewTransitionName: "serakki-panel-games",
+		viewTransitionName: "serakki-panel-projects",
 	},
 	"main-menu": {
 		content: "py-6",
@@ -54,7 +54,7 @@ export const LauncherPageLayout = ({
 	const presentation = launcherPagePresentation[page];
 	return (
 		<LauncherScene
-			compactHero={page === "games"}
+			compactHero={page === "projects"}
 			dataUi="LauncherPageLayout"
 			foregroundOverlay={foregroundOverlay}
 			hero={hero}

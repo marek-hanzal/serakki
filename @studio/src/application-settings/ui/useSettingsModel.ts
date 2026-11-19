@@ -1,12 +1,6 @@
-import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
-import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
-import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
-import { setCursorSizeAtom } from "~/application-settings/atom/setCursorSizeAtom";
-import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import {
 	useCallback,
 	useContext,
@@ -15,14 +9,20 @@ import {
 	useMemo,
 	type MouseEvent,
 } from "react";
-import { type WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
-import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
-import { type SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
+import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { setCursorSizeAtom } from "~/application-settings/atom/setCursorSizeAtom";
+import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
+import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 import { type SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import { type SoundSettings } from "~/application-settings/type/SoundSettings";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
+import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { type WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
+import { SettingsCommandAtom } from "~studio/application-settings/atom/SettingsCommandAtom";
+import { type SettingsCommandState } from "~studio/application-settings/type/SettingsCommandState";
 export namespace useSettingsModel {
 	export interface Output {
 		readonly blocked: boolean;

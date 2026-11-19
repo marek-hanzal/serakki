@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Notifications and commands target one connected client; none are replayed mutations. */
+/** Connection handshake and session retirement target one native client. */
 export const BackendEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
@@ -11,16 +11,6 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 		.object({
 			type: z.literal("connected"),
 			generation: z.uuid(),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("reconnected"),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("disconnected"),
 		})
 		.strict(),
 ]);

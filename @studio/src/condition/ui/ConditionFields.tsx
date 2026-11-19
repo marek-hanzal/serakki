@@ -1,13 +1,13 @@
-import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
+import { GitBranch } from "lucide-react";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
-import { GitBranch } from "lucide-react";
-import { editConditionTreeFn } from "~/condition/fn/editConditionTreeFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { RuleSchema } from "~/rule/schema/RuleSchema";
+import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
+import { editConditionTreeFn } from "~studio/condition/fn/editConditionTreeFn";
 import { ConditionTree } from "~studio/condition/ui/ConditionTree";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
-import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import {
 	RuleFields,
 	readRuleAddOptionsFn,
@@ -17,8 +17,8 @@ import {
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioAddChoice } from "~studio/studio-control/ui/StudioAddChoice";
+import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioCollectionPanel } from "~studio/studio-control/ui/StudioCollectionPanel";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";

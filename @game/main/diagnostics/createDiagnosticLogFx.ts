@@ -1,5 +1,5 @@
-import { app, shell } from "electron";
 import { Effect } from "effect";
+import { app, shell } from "electron";
 import {
 	appendFileSync,
 	mkdirSync,
@@ -11,14 +11,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { isMatching } from "ts-pattern";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
-import { DiagnosticLogMaxBytes } from "~/application-diagnostics/constant/DiagnosticLogMaxBytes";
 import { DiagnosticLogMaxArchives } from "~/application-diagnostics/constant/DiagnosticLogMaxArchives";
-import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
-import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import { DiagnosticLogMaxBytes } from "~/application-diagnostics/constant/DiagnosticLogMaxBytes";
 import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
+import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
+import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
+import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 /** Native owns synchronous file writes and rotation; diagnostic encoding stays in its domain. */
 export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function* (
@@ -41,7 +41,6 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 				[
 					DiagnosticLogFiles.application,
 					DiagnosticLogFiles.localApplication,
-					DiagnosticLogFiles.studioMcp,
 					DiagnosticLogFiles.session,
 				].map((name) => {
 					const path = join(directoryPath, name);

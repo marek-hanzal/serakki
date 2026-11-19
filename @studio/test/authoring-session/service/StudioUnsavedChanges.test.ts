@@ -1,8 +1,7 @@
 import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 const Uids = {
 	item: 6017,
 };

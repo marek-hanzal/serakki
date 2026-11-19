@@ -1,18 +1,18 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { Effect, Exit, Cause, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
-import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
+import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
+import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
+import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
+import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 
 export namespace createDocumentRouteSessionFx {
 	export interface Props {
-		readonly context: RootContext;
+		readonly context: Pick<RootContext, "rendererRuntime">;
 		readonly router: AnyRouter;
 		readonly retireCommandsFx?: Effect.Effect<void>;
 	}

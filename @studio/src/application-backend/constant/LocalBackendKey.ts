@@ -1,1 +1,1 @@
-export const LocalBackendKey = Symbol.for("serakki.application-backend.local");
+export const LocalBackendKey = Symbol.for("serakki.studio.application-backend.local");

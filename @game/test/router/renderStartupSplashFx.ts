@@ -22,7 +22,7 @@ import { Route as StartupRouteDefinition } from "~/@routes/desktop/index";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
-import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
+import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
 
 const StartupSplash = StartupRouteDefinition.options.component;
 if (StartupSplash === undefined) throw new Error("Startup route component is missing.");
@@ -74,7 +74,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 						? []
 						: [
 								[
-									LauncherVisualReadyAtom,
+									LauncherHeroReadyAtom,
 									visualReady,
 								],
 							],

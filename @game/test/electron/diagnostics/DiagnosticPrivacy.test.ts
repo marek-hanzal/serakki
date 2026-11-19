@@ -6,10 +6,14 @@ import { join } from "node:path";
 import type { BrowserWindow } from "electron";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
+import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
+import { exportDiagnosticsBundleFx } from "~electron/main/diagnostics/exportDiagnosticsBundleFx";
 
 const electron = vi.hoisted(() => ({
 	showSaveDialog: vi.fn(),
 }));
+
 vi.mock("electron", () => ({
 	app: {
 		isPackaged: true,
@@ -21,10 +25,6 @@ vi.mock("electron", () => ({
 		showSaveDialog: electron.showSaveDialog,
 	},
 }));
-
-import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
-import { exportDiagnosticsBundleFx } from "~electron/main/diagnostics/exportDiagnosticsBundleFx";
 
 const layouts = [
 	{
@@ -50,7 +50,7 @@ afterEach(async () => {
 
 describe("native diagnostic privacy", () => {
 	it.each(layouts)(
-		"replaces the two roots in persisted application, MCP, structured and fatal records: $app",
+		"replaces the two roots in persisted application, structured and fatal records: $app",
 		async ({ app, data, separator }) => {
 			const pathRoots = [
 				{
@@ -92,7 +92,6 @@ describe("native diagnostic privacy", () => {
 					body,
 				};
 				Effect.runSync(log.writeApplicationFx(record));
-				Effect.runSync(log.writeStudioMcpFx(record));
 				Effect.runSync(
 					log.writeFx({
 						category: [

@@ -1,6 +1,9 @@
-import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
-
+import {
+	StudioTestUids,
+	studioTestPayload,
+	studioTestResources,
+} from "~test/project-authoring/support/studioTestPayload";
 import { Effect, Fiber } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
@@ -8,11 +11,6 @@ import { ProjectWriteAdmission } from "~studio/project-authoring/service/Project
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
-import {
-	studioTestPayload,
-	studioTestResources,
-} from "~test/project-authoring/support/studioTestPayload";
-
 const project = {
 	projectId: "project",
 	title: "Studio test",
@@ -40,14 +38,10 @@ const props = {
 	type: "artwork",
 	files: [],
 } as const;
-
 afterEach(() => vi.unstubAllGlobals());
-
 describe("resource import settlement", () => {
 	it("rejects import before native dispatch during project replacement", async () => {
-		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-			createResourceFx: () => Effect.die("Unused Game resource."),
-		});
+		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({});
 		const admission = await rendererRuntime.runPromise(ProjectWriteAdmission);
 		const release = Effect.runSync(
 			admission.acquireReplacementFx("refresh-project", () => false),
@@ -72,7 +66,6 @@ describe("resource import settlement", () => {
 			atomRegistry.dispose();
 		}
 	});
-
 	it("publishes a dispatched native commit even when its caller is interrupted", async () => {
 		let finishNative!: (value: typeof response) => void;
 		const native = new Promise<typeof response>((resolve) => {
@@ -90,9 +83,7 @@ describe("resource import settlement", () => {
 				},
 			},
 		});
-		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
-			createResourceFx: () => Effect.die("Unused Game resource."),
-		});
+		const { rendererRuntime, atomRegistry } = createTestRendererRuntime({});
 		const fiber = rendererRuntime.runFork(importStudioResourcesFx(props));
 		try {
 			await started;

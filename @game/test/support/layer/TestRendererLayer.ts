@@ -25,11 +25,9 @@ import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSave
 
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
-import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -169,10 +167,6 @@ const PreferencesLayer = Layer.mergeAll(
 	Layer.effect(
 		CheatAvailabilityPreferences,
 		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
-	),
-	Layer.effect(
-		AppearanceAccentPreferences,
-		createTestAppearanceAccentPreferencesFx(() => readTestRendererApiFn().appearance),
 	),
 	Layer.effect(
 		WindowModePreferences,

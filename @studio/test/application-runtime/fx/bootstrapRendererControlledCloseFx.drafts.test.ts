@@ -2,7 +2,6 @@
 
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-
 import { bootstrapRendererControlledCloseFx } from "~studio/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -11,14 +10,11 @@ import {
 	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 import { createLifecycle } from "./bootstrapRendererControlledCloseFx.test/fixture";
-
 const cleanups: Array<() => Promise<void>> = [];
-
 beforeEach(() => vi.useRealTimers());
 afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
 });
-
 const createIdlePassFn = () => {
 	const entered = Effect.runSync(Deferred.make<void>());
 	const release = Effect.runSync(Deferred.make<void>());
@@ -28,7 +24,6 @@ const createIdlePassFn = () => {
 		effect: Deferred.succeed(entered, undefined).pipe(Effect.andThen(Deferred.await(release))),
 	};
 };
-
 const createDraftCloseFn = ({
 	awaitIdleFx,
 	saveFn = () => Promise.resolve(),
@@ -37,7 +32,6 @@ const createDraftCloseFn = ({
 	readonly saveFn?: () => Promise<void>;
 }) => {
 	const { rendererRuntime } = createTestRendererRuntime({
-		createResourceFx: () => Effect.never,
 		studioProjectRepository: {
 			...UnavailableStudioProjectRepository,
 			awaitIdleFx,
@@ -82,7 +76,6 @@ const createDraftCloseFn = ({
 		owner,
 	};
 };
-
 it("lets a draft created during admitted native work cancel native close", async () => {
 	const idle = createIdlePassFn();
 	const close = createDraftCloseFn({
@@ -113,7 +106,6 @@ it("lets a draft created during admitted native work cancel native close", async
 	expect(close.owner.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(close.navigateFn).not.toHaveBeenCalled();
 });
-
 it("joins native work after a late Save and checks drafts again before native acknowledgement", async () => {
 	const firstIdle = createIdlePassFn();
 	const afterSaveIdle = createIdlePassFn();

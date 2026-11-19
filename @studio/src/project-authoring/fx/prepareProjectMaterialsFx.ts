@@ -1,15 +1,15 @@
 import { Effect, FileSystem, Option } from "effect";
 import { match, P } from "ts-pattern";
-import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { readMaterialTextureChannelsFn } from "~/artwork-material/fn/readMaterialTextureChannelsFn";
-import { readMaterialBakeRecipeFn } from "~/artwork-material/fn/readMaterialBakeRecipeFn";
-import { bakeArtworkMaterialFx } from "~studio/artwork-material/fx/bakeArtworkMaterialFx";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
-import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
+import { readMaterialBakeRecipeFn } from "~studio/artwork-material/fn/readMaterialBakeRecipeFn";
+import { bakeArtworkMaterialFx } from "~studio/artwork-material/fx/bakeArtworkMaterialFx";
+import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 
 export namespace prepareProjectMaterialsFx {
 	export interface Props {

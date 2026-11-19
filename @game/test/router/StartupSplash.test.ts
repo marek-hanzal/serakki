@@ -25,7 +25,6 @@ const catalog: GameDirectoryCatalog = {
 	removeFx: () => Effect.die("unused"),
 };
 const readyResult = {
-	accent: "rose" as const,
 	defaultPackageId: "canonical-built-in",
 	cheatsAvailable: false,
 	sound: {

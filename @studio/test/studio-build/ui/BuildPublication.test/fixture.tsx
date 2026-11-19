@@ -3,13 +3,12 @@ import {
 	createRootRoute,
 	createRoute,
 	createRouter,
-	RouterProvider,
 	Outlet,
+	RouterProvider,
 } from "@tanstack/react-router";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
-
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import { act, createContext, use } from "react";
@@ -23,8 +22,6 @@ import { StudioProjectReplacementBoundary } from "~studio/authoring-session/ui/S
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
-import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -34,7 +31,6 @@ import type { TestStudioProjectTransport } from "~test/support/type/TestStudioPr
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
-
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
@@ -46,10 +42,6 @@ export const createFixtureFn = async (projectId: string) => {
 	const releaseProjects = [
 		RendererAtomRegistry.mount(StudioProjectAtom(projectId)),
 	];
-	RendererAtomRegistry.set(
-		GameDirectoryCatalogOwnerAtom,
-		RendererRuntime.runSync(GameDirectoryCatalog),
-	);
 	let changedFn: ((projectId: string) => void) | undefined;
 	const readProjectFn = vi.fn(async (requestedId: string) => {
 		const source = await Effect.runPromise(repository.readProjectFx(requestedId));

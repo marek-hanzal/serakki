@@ -2,7 +2,6 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
-import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { LauncherAudio } from "~/launcher/ui/LauncherAudio";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
@@ -42,7 +41,6 @@ export const Route = createFileRoute("/desktop")({
 			className="h-dvh min-h-0"
 			data-ui="DesktopLayout"
 		>
-			<AccentDataset />
 			<LauncherStartupHydrator />
 			<LauncherAudio />
 			<Canvas>

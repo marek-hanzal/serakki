@@ -26,8 +26,6 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
-import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
@@ -67,7 +65,6 @@ export interface TestRendererRuntimeProps {
 	readonly simpleModePreferences?: SimpleModePreferences;
 	readonly graphicsPreferences?: GraphicsPreferences;
 	readonly gameOnboardingPreferences?: GameOnboardingPreferences;
-	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
 
 	/** Null deliberately omits a capability; undefined retains the native test default. */
@@ -136,9 +133,6 @@ export const createTestRendererRuntime = ({
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
 	},
-	appearanceAccentPreferences = Effect.runSync(
-		createTestAppearanceAccentPreferencesFx(() => readTestRendererApiFn().appearance),
-	),
 	windowModePreferences = Effect.runSync(
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
 	),
@@ -185,7 +179,6 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(SimpleModePreferences, simpleModePreferences),
 			Layer.succeed(GraphicsPreferences, graphicsPreferences),
 			Layer.succeed(GameOnboardingPreferences, gameOnboardingPreferences),
-			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
 			GameEngineResourceLayer({
 				clearSaveFx,

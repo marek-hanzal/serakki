@@ -1,5 +1,5 @@
+import { match } from "ts-pattern";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { match, P } from "ts-pattern";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -34,13 +34,7 @@ export const SettingsStatus = () => {
 				.with(
 					{
 						kind: "pending",
-						action: P.union(
-							"graphics",
-							"simple-mode",
-							"cheat-tools",
-							"game-language",
-							"tutorial",
-						),
+						action: "graphics",
 					},
 					() => null,
 				)

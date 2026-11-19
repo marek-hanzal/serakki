@@ -1,7 +1,7 @@
-import { useRouter } from "@tanstack/react-router";
 import { RegistryContext } from "@effect/atom-react";
+import { useRouter } from "@tanstack/react-router";
 import { useContext, useLayoutEffect, useMemo } from "react";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
+import { SettingsCommandAtom } from "~studio/application-settings/atom/SettingsCommandAtom";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 
 export namespace useCliMutationAdmission {

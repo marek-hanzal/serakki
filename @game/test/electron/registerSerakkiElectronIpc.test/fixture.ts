@@ -9,14 +9,13 @@ import { vi } from "vitest";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import { readElectronHarness } from "./electron";
-
-export { invokeArguments } from "./invokeArguments";
-
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
 import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
+
+export { invokeArguments } from "./invokeArguments";
 
 const electronHarness = readElectronHarness();
 
@@ -114,7 +113,6 @@ export const createRegisteredIpcHarness = async () => {
 				windowPreferences,
 				diagnostics: {
 					writeFx: (record) => Effect.sync(() => writeDiagnostic(record)),
-					writeStudioMcpFx: () => Effect.void,
 					writeApplicationFx: (record) => Effect.sync(() => writeApplicationLog(record)),
 					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.succeed([]),

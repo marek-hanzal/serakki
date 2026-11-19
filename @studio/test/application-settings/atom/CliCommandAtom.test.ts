@@ -1,13 +1,11 @@
-import type { InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
 // @vitest-environment jsdom
-
+import type { InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
-
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { CliCommandAtom } from "~studio/application-settings/atom/CliCommandAtom";
-import { createCliCommandAtomFx } from "~/application-settings/fx/createCliCommandAtomFx";
+import { createCliCommandAtomFx } from "~studio/application-settings/fx/createCliCommandAtomFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";

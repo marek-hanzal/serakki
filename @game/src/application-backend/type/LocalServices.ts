@@ -6,7 +6,6 @@ import { CursorSizePreferences } from "~/application-settings/service/CursorSize
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
-import { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
@@ -16,7 +15,6 @@ export type LocalServices =
 	| LocalBackend
 	| GameBackend
 	| GameSaveStorage
-	| AppearancePreferences
 	| CheatAvailabilityPreferences
 	| SimpleModePreferences
 	| GraphicsPreferences

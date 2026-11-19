@@ -7,7 +7,6 @@ import { Context, Layer } from "effect";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
@@ -18,7 +17,6 @@ export const LocalLayer = (backend: LocalBackend) =>
 		Context.make(LocalBackend, backend).pipe(
 			Context.add(GameBackend, backend.games),
 			Context.add(GameSaveStorage, backend.saves),
-			Context.add(AppearancePreferences, backend.preferences.appearancePreferences),
 			Context.add(CheatAvailabilityPreferences, backend.preferences.cheatPreferences),
 			Context.add(SimpleModePreferences, backend.preferences.simpleModePreferences),
 			Context.add(GraphicsPreferences, backend.preferences.graphicsPreferences),

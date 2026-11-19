@@ -13,7 +13,6 @@ const selectAudioAtom = RendererCommandRuntime.fn(
 		Effect.gen(function* () {
 			if (surface === "game" || surface === "action") return;
 			const playback = yield* PackageAudio;
-			if (surface === "studio") return yield* playback.selectFx(null);
 			const installed = yield* GameEngineResourceFx;
 			// Settings can borrow an active Game; accepted finalization must settle before selection.
 			if ((yield* installed.admitCurrentFx) !== null) return;
@@ -41,8 +40,6 @@ export const LauncherAudio = () => {
 	});
 	const surface = useMatches({
 		select: (matches) => {
-			if (matches.some(({ routeId }) => routeId.startsWith("/desktop/studio/")))
-				return "studio";
 			if (matches.some(({ routeId }) => routeId.startsWith("/desktop/game/"))) return "game";
 			if (matches.some(({ routeId }) => routeId.startsWith("/desktop/action/")))
 				return "action";

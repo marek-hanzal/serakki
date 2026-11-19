@@ -20,7 +20,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 			JSON.stringify({
 				sound: defaultSoundSettings,
 				cheats: false,
-				accent: "blue",
 				lastPackageId: null,
 			}),
 		);
@@ -82,7 +81,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				music: 25,
 			},
 			cheats: true,
-			accent: "blue",
 			cursorSize: 64,
 			tutorialSeen: true,
 			simpleMode: true,
@@ -98,7 +96,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 				}).pipe(
 					Effect.flatMap((reopened) =>
 						Effect.gen(function* () {
-							expect(yield* reopened.appearancePreferences.readAccentFx).toBe("blue");
 							expect(yield* reopened.cursorSizePreferences.readFx).toBe(64);
 							expect(yield* reopened.gameOnboardingPreferences.readFx).toBe(true);
 							expect(yield* reopened.simpleModePreferences.readFx).toBe(true);
@@ -116,7 +113,6 @@ it("preserves accepted memory and the stable file after failed atomic replacemen
 		);
 		expect(PreferencesSchema.parse(JSON.parse(await readFile(target, "utf8")))).toMatchObject({
 			tutorialSeen: false,
-			accent: "blue",
 		});
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -150,7 +146,6 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 							music: 37,
 						},
 						cheats: false,
-						accent: "rose",
 						lastPackageId: null,
 					}),
 				);
@@ -202,7 +197,6 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					JSON.stringify({
 						sound: defaultSoundSettings,
 						cheats: false,
-						accent: "rose",
 						lastPackageId: null,
 					}),
 				);

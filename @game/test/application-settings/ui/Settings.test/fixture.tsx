@@ -1,6 +1,5 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
-
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
@@ -16,8 +15,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
-import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings";
@@ -30,7 +27,6 @@ import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
-import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 
 const SettingsRoute = SettingsRouteDefinition.options.component;
 const DevSection = DevSettingsRouteDefinition.options.component;
@@ -116,21 +112,11 @@ export const renderSettings = async (
 		activeGame = false,
 		deferWindowMode = false,
 		beforeGameLoadFn,
-		cliStatus = {
-			type: "unavailable",
-			message: "Available in packaged builds.",
-		},
-		completionStatus = {
-			type: "unavailable",
-			message: "Available in packaged builds.",
-		},
 	}: {
 		readonly developerMode?: boolean;
 		readonly activeGame?: boolean;
 		readonly deferWindowMode?: boolean;
 		readonly beforeGameLoadFn?: () => Promise<void>;
-		readonly cliStatus?: InstallationStatus;
-		readonly completionStatus?: CompletionStatus;
 	} = {},
 ) => {
 	const deferred = createDeferred();
@@ -139,21 +125,6 @@ export const renderSettings = async (
 	const openDiagnostics = vi.fn(() => Promise.resolve());
 	const hardReset = vi.fn(() => Promise.resolve());
 	const openUserData = vi.fn(() => Promise.resolve());
-	const replaceCli = vi.fn(() =>
-		Promise.resolve({
-			type: "installed" as const,
-			commandPath: "/tmp/serakki-cli",
-		}),
-	);
-	const readCliStatus = vi.fn(() => Promise.resolve(cliStatus));
-	const readCompletionStatus = vi.fn(() => Promise.resolve(completionStatus));
-	const uninstallCompletion = vi.fn(() =>
-		Promise.resolve({
-			type: "not-installed",
-			completionPath: "/tmp/_serakki-cli",
-			shell: "zsh",
-		} satisfies CompletionStatus),
-	);
 	const registry = AtomRegistry.make({
 		initialValues: [
 			[
@@ -175,18 +146,6 @@ export const renderSettings = async (
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			cli: {
-				statusFn: readCliStatus,
-				installFn: vi.fn(),
-				replaceFn: replaceCli,
-				uninstallFn: vi.fn(),
-				completion: {
-					statusFn: readCompletionStatus,
-					installFn: vi.fn(),
-					replaceFn: vi.fn(),
-					uninstallFn: uninstallCompletion,
-				},
-			},
 			cheats: {
 				writeAvailableFn: writeCheatAvailability,
 			},
@@ -249,7 +208,6 @@ export const renderSettings = async (
 				{
 					value: registry,
 				},
-				createElement(AccentDataset),
 				createElement(SettingsRoute),
 			),
 	});
@@ -336,10 +294,6 @@ export const renderSettings = async (
 		openDiagnostics,
 		openUserData,
 		hardReset,
-		readCliStatus,
-		readCompletionStatus,
-		replaceCli,
-		uninstallCompletion,
 		registry,
 	};
 };

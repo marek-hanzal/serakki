@@ -12,19 +12,16 @@ import { createTestRendererRuntime } from "~test/support/createTestRendererRunti
 const Uids = {
 	prepared: 6036,
 };
-
 const preparation = vi.hoisted(() => ({
 	prepareFx:
 		vi.fn<
 			(files: ReadonlyArray<File>) => Effect.Effect<ReadonlyArray<File>, AudioProcessingError>
 		>(),
 }));
-
 // Codec and native decoder proofs live below this orchestration boundary.
 vi.mock("~studio/audio-authoring/fx/prepareStudioAudioFilesFx", () => ({
 	prepareStudioAudioFilesFx: preparation.prepareFx,
 }));
-
 const project: ProjectPayloadSchema.Type = {
 	projectId: studioTestConfig.meta.id,
 	title: studioTestConfig.meta.title,
@@ -38,7 +35,6 @@ const project: ProjectPayloadSchema.Type = {
 	config: prepareGameConfigFn(studioTestConfig),
 	resources: [],
 };
-
 const fixtureFn = () => {
 	preparation.prepareFx.mockReset();
 	const result = {
@@ -52,7 +48,6 @@ const fixtureFn = () => {
 	);
 	return {
 		...createTestRendererRuntime({
-			createResourceFx: () => Effect.die("Unexpected installed Game."),
 			studioResourceFiles: {
 				replaceResourceFx: () =>
 					Effect.die("Unexpected visual replacement in an audio import fixture."),
@@ -63,7 +58,6 @@ const fixtureFn = () => {
 		result,
 	};
 };
-
 it("waits for the complete prepared audio batch before dispatching only its output files", async () => {
 	const fixture = fixtureFn();
 	const started = Promise.withResolvers<void>();
@@ -115,7 +109,6 @@ it("waits for the complete prepared audio batch before dispatching only its outp
 		fixture.atomRegistry.dispose();
 	}
 });
-
 it("keeps failed audio preparation out of transport and the project projection", async () => {
 	const fixture = fixtureFn();
 	const cause = new AudioProcessingError({

@@ -1,9 +1,9 @@
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Effect, Scope } from "effect";
 import type { AnyRouter } from "@tanstack/react-router";
-import type { RootContext } from "~/application-shell/context/RootContext";
-import { createBrowserStudioHostFx } from "~web/studio-demo/fx/createBrowserStudioHostFx";
+import { Effect, Scope } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
+import type { RootContext } from "~web/application-shell/context/RootContext";
+import { createBrowserStudioHostFx } from "~web/studio-demo/fx/createBrowserStudioHostFx";
 /** The isolated memory-router document acquires its Studio host and producer scope exactly once. */
 export const activateStudioDemoDocumentFx = Effect.fn("activateStudioDemoDocumentFx")(function* ({
 	context,

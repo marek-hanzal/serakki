@@ -21,8 +21,6 @@ import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectRes
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { createHttpSoundPreferencesFx } from "~studio/application-settings/fx/createHttpSoundPreferencesFx";
-import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createHttpAppearanceAccentPreferencesFx } from "~studio/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 
@@ -44,10 +42,6 @@ export const HttpBackendLayer = Layer.unwrap(
 			Layer.effect(CursorSizePreferences, createHttpCursorSizePreferencesFx(connection)),
 
 			Layer.effect(SoundPreferences, createHttpSoundPreferencesFx(connection)),
-			Layer.effect(
-				AppearanceAccentPreferences,
-				createHttpAppearanceAccentPreferencesFx(connection),
-			),
 			projectLayer,
 		);
 		const studioLayer = Layer.mergeAll(

@@ -1,51 +1,51 @@
-import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
-import { openStudioLaunchFx } from "./openStudioLaunchFx";
-import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
-import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
+import { Effect, Exit, FiberSet, FileSystem, Path, Scope, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
-import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
-import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
-import type { BackendClient } from "~studio/application-backend/type/BackendClient";
-import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
-import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
-import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
-import { match } from "ts-pattern";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, join, resolve } from "node:path";
-import { Effect, Semaphore, FiberSet, Scope, Exit, FileSystem, Path } from "effect";
 import { toFetchHandler } from "srvx/node";
+import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
+import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
+import { installLocalBackendFx } from "~studio/application-backend/fx/installLocalBackendFx";
+import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
+import type { BackendClient } from "~studio/application-backend/type/BackendClient";
+import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
+import { createFilesystemPreferencesFx } from "~studio/application-settings/fx/createFilesystemPreferencesFx";
+import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
+import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
+import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
+import { createCompletionFx } from "./cli/createCompletionFx";
+import { createInstallationFx } from "./cli/createInstallationFx";
 import { createMainWindowFx } from "./createMainWindowFx";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
-import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
-import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
-import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
+import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
+import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import { openStudioLaunchFx } from "./openStudioLaunchFx";
+import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
+import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
+import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
+import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
+import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
+import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
+import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
-import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
-import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
-import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
-import { installLocalBackendFx } from "~studio/application-backend/fx/installLocalBackendFx";
-import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
-import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
-import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
-import { createInstallationFx } from "./cli/createInstallationFx";
-import { createCompletionFx } from "./cli/createCompletionFx";
 
-import { registerCliIpcFx } from "./cli/registerCliIpcFx";
-import { startLocalStartServerFx } from "./startLocalStartServerFx";
+import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
+import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
-import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
-import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
-import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
-import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
 import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
+import { registerCliIpcFx } from "./cli/registerCliIpcFx";
+import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
+import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { startLocalStartServerFx } from "./startLocalStartServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
@@ -103,9 +103,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				);
 				return {
 					writeFx: () => Effect.void,
-					writeStudioMcpFx: () => Effect.void,
+					writeMcpFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,
-					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.fail(new Error("Serakki diagnostic logs are unavailable.")),
 					openDirectoryFx: Effect.void,
 					closeFx: Effect.void,
@@ -347,7 +346,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		port: localServer.port,
 		boardCommandFx: mcpRequestBridge.runFx,
 		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
-		writeMcpLogFx: diagnostics.writeStudioMcpFx,
+		writeMcpLogFx: diagnostics.writeMcpFx,
 		studio: studioProjectServiceOwnership,
 		notifyOverviewChangedFn: (overview) =>
 			clients.broadcastFn({

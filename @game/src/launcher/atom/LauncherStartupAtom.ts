@@ -6,32 +6,16 @@ import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchem
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
-import { readAppearanceAccentFx } from "~/application-settings/fx/readAppearanceAccentFx";
-import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
-import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { readCheatAvailabilityFx } from "~/application-settings/fx/readCheatAvailabilityFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
-import { LauncherAccentReadyAtom } from "~/launcher/atom/LauncherAccentReadyAtom";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { readSoundSettingsFx } from "~/application-settings/fx/readSoundSettingsFx";
-
-/** Publishes the persisted accent once without overwriting later user changes on retry. */
-const applyLauncherAccentHydrationFx = Effect.fn("applyLauncherAccentHydrationFx")(
-	(accent: AppearanceAccentSchema.Type) =>
-		Effect.uninterruptible(
-			Effect.gen(function* () {
-				if (yield* Atom.get(LauncherAccentReadyAtom)) return;
-				yield* Atom.set(AccentAtom, accent);
-				yield* Atom.set(LauncherAccentReadyAtom, true);
-			}),
-		),
-);
 
 /** Completes the cheat preference readiness gate exactly once. */
 const applyLauncherCheatAvailabilityHydrationFx = Effect.fn(
@@ -61,7 +45,7 @@ const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHyd
 /**
  * The authoritative launcher bootstrap AsyncResult.
  *
- * Accent and cheat preferences publish as soon as their reads complete;
+ * Required preferences publish as soon as their reads complete;
  * the final success still waits for every required bootstrap branch.
  */
 export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
@@ -71,8 +55,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 	}
 	return Effect.gen(function* () {
 		const catalog = yield* GameDirectoryCatalog;
-
-		const accentFx = readAppearanceAccentFx().pipe(Effect.tap(applyLauncherAccentHydrationFx));
 		const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
 			Effect.tap(applyLauncherCheatAvailabilityHydrationFx),
 		);
@@ -101,7 +83,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
 		const defaultBootstrapFx = Effect.all(
 			{
-				accent: accentFx,
 				catalog: catalogFx,
 				cheatsAvailable: cheatAvailabilityFx,
 				hero: Atom.getResult(LauncherHeroAtom, {
@@ -116,14 +97,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			},
 		).pipe(
 			Effect.map(
-				({
-					accent,
-					catalog,
-					cheatsAvailable,
-					sound,
-					windowMode,
-				}): LauncherStartup.Result => ({
-					accent,
+				({ catalog, cheatsAvailable, sound, windowMode }): LauncherStartup.Result => ({
 					defaultPackageId: catalog,
 					cheatsAvailable,
 					sound,
@@ -136,7 +110,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			Effect.tap((result) =>
 				Effect.all(
 					[
-						applyLauncherAccentHydrationFx(result.accent),
 						applyLauncherCheatAvailabilityHydrationFx(result.cheatsAvailable),
 						Atom.set(SoundSettingsAtom, result.sound),
 						result.windowMode === undefined

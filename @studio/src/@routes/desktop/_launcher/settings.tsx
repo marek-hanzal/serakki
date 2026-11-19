@@ -13,7 +13,7 @@ import { useLauncherSettingsBack } from "~studio/launcher/ui/useLauncherSettings
 
 const sections = [
 	{
-		to: "/desktop/settings/game",
+		to: "/desktop/settings/general",
 		label: "General",
 	},
 	{

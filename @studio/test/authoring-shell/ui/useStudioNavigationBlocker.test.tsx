@@ -1,12 +1,10 @@
+// @vitest-environment jsdom
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-// @vitest-environment jsdom
-
 import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFixture } from "./useStudioNavigationBlocker.test/fixture";
@@ -191,7 +189,7 @@ it("preserves dirty Item ownership through numeric and opaque route parsing and 
 		}),
 	);
 	const ownsRouteFn = vi.fn(
-		(location: import("~/tss/type/BlockerLocation").BlockerLocation) =>
+		(location: import("~studio/tss/type/BlockerLocation").BlockerLocation) =>
 			location.routeId === to &&
 			"projectId" in location.params &&
 			location.params.projectId === projectId &&

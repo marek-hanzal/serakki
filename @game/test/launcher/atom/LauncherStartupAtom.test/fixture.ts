@@ -6,13 +6,11 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
-import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
 import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
@@ -54,10 +52,6 @@ export const LauncherStartupHostLayer = Layer.mergeAll(
 		CheatAvailabilityPreferences,
 		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
 	),
-	Layer.effect(
-		AppearanceAccentPreferences,
-		createTestAppearanceAccentPreferencesFx(() => readTestRendererApiFn().appearance),
-	),
 );
 
 afterEach(() => {
@@ -81,9 +75,6 @@ export const prepareDefaultStartupFn = (nativeWindow = true) => {
 	const writeLogFn = vi.fn(() => Promise.resolve());
 	const readSoundFn = vi.fn(() => Promise.resolve(defaultSoundSettings));
 	vi.stubGlobal("serakki", {
-		appearance: {
-			readAccentFn: async () => "rose",
-		},
 		cheats: {
 			readAvailableFn: async () => false,
 		},

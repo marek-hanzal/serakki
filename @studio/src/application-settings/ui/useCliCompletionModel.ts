@@ -1,15 +1,15 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { useCliMutationAdmission } from "~studio/application-settings/ui/useCliMutationAdmission";
-import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useContext, useEffect } from "react";
+import { match, P } from "ts-pattern";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type {
 	CompletionShell,
 	CompletionStatus,
 } from "~studio-electron/contract/cli/CompletionStatus";
 import { CliCommandAtom } from "~studio/application-settings/atom/CliCommandAtom";
-import { type CliState } from "~/application-settings/type/CliState";
 import { CompletionCommandAtom } from "~studio/application-settings/atom/CompletionCommandAtom";
+import { type CliState } from "~studio/application-settings/type/CliState";
+import { useCliMutationAdmission } from "~studio/application-settings/ui/useCliMutationAdmission";
 const shellLabelFn = (shell: CompletionShell) =>
 	match(shell)
 		.with("zsh", () => "Zsh")

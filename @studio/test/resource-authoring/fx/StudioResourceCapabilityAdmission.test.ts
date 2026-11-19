@@ -6,7 +6,6 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
-
 it("rejects omitted resource tools without native fallback or retaining write admission", async () => {
 	const nativeLookupFn = vi.fn(() => {
 		throw new Error("Native transport must not be selected.");
@@ -16,7 +15,6 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 		get: nativeLookupFn,
 	});
 	const { rendererRuntime: runtime, atomRegistry: registry } = createTestRendererRuntime({
-		createResourceFx: () => Effect.die("Unexpected installed Game."),
 		studioResourceFiles: null,
 	});
 	try {

@@ -1,16 +1,16 @@
-import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
 import { Effect, FileSystem } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
 import { z } from "zod";
 
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
-import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
 import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
+import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { parseStudioProjectRequestFx } from "~studio/project-authoring/fx/parseStudioProjectRequestFx";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import { importStudioJsonDirectoryFx } from "../importStudioJsonDirectoryFx";
 import { openInvalidStudioProjectDirectoryFx } from "../openInvalidStudioProjectDirectoryFx";
@@ -32,7 +32,7 @@ let registered = false;
 export namespace registerStudioProjectIpcFx {
 	export interface Props {
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
-		readonly diagnostics: DiagnosticLog;
+		readonly diagnostics: StudioDiagnosticLog;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: StudioProjectServiceOwnership;
 	}

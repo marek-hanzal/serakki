@@ -9,4 +9,4 @@ export interface BackendRequest {
 	readonly isClientActiveFn: () => boolean;
 }
 
-export const BackendRequest = Context.Service<BackendRequest>("BackendRequest");
+export const BackendRequest = Context.Service<BackendRequest>("studio/BackendRequest");

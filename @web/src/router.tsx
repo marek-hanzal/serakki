@@ -1,16 +1,16 @@
-import { routeTree } from "./routeTree.gen";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-import type { RootContext } from "~/application-shell/context/RootContext";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import type { RootContext } from "~web/application-shell/context/RootContext";
+import { createWebRouterFx } from "~web/application-shell/fx/createWebRouterFx";
 import { waitForVisibleArtworkFx } from "~web/site-artwork/fx/waitForVisibleArtworkFx";
+import { routeTree } from "./routeTree.gen";
 
 export const getRouter = (rendererRuntime: RootContext["rendererRuntime"] = RendererRuntime) => {
 	const router = Effect.runSync(
-		createSerakkiRouterFx({
+		createWebRouterFx({
 			routeTree,
 			rendererRuntime,
 			pendingComponent: LoadingScreen,

@@ -9,7 +9,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 
-it("keeps finite requests usable across SSE reconnect while rejecting obsolete live commands and disposed requests", async () => {
+it("keeps finite requests usable across SSE reconnect and rejects disposed requests", async () => {
 	const streams: TestSseStream[] = [];
 	const generations: string[] = [];
 	let releaseReconnectFn = () => {};
@@ -41,10 +41,6 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 					});
 					await new Promise<void>((resolveFn) => stream.onAbort(resolveFn));
 				});
-			if (path === "/api/read")
-				return Response.json({
-					generation: request.headers.get("x-serakki-generation") ?? undefined,
-				});
 			if (path === "/api/write") {
 				mutationFn();
 				await new Promise<void>((resolveFn) => {
@@ -73,37 +69,20 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 			}).pipe(Scope.provide(scope)),
 		);
 		await Effect.runPromise(connection.readyFx);
-		const events = connection.localEvents;
-		if (events === undefined) throw new Error("Missing local events");
-		await Effect.runPromise(events.readyFx);
+		await vi.waitFor(() => expect(generations).toHaveLength(1));
 		expect(openFn).toHaveBeenCalledOnce();
-		const received: string[] = [];
-		events.subscribeFn((event) => received.push(event.type));
-		const request = events.fetchFn(`${baseUrl}/write`, {
-			method: "POST",
-		});
-		const rejected = expect(request).rejects.toThrow("connection changed");
-		await vi.waitFor(() => expect(mutationFn).toHaveBeenCalledOnce());
 		await streams[0]?.close();
-		await vi.waitFor(() => expect(received).toContain("disconnected"));
-		releaseResponseFn?.();
-		await rejected;
-		expect(received).not.toContain("reconnected");
-		expect(mutationFn).toHaveBeenCalledOnce();
 		const finite = connection.fetchFn(`${baseUrl}/write`, {
 			method: "POST",
 		});
-		await vi.waitFor(() => expect(mutationFn).toHaveBeenCalledTimes(2));
+		await vi.waitFor(() => expect(mutationFn).toHaveBeenCalledOnce());
 		releaseReconnectFn();
-		await vi.waitFor(() => expect(received).toContain("reconnected"));
+		await vi.waitFor(() => expect(generations).toHaveLength(2));
 		expect(openFn).toHaveBeenCalledOnce();
 		expect(generations[1]).not.toBe(generations[0]);
 		releaseResponseFn?.();
 		expect(await (await finite).json()).toEqual({
 			saved: true,
-		});
-		expect(await (await events.fetchFn(`${baseUrl}/read`)).json()).toEqual({
-			generation: generations[1],
 		});
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		await expect(
@@ -111,7 +90,7 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 				method: "POST",
 			}),
 		).rejects.toThrow("connection is closed");
-		expect(mutationFn).toHaveBeenCalledTimes(2);
+		expect(mutationFn).toHaveBeenCalledOnce();
 	} finally {
 		releaseReconnectFn();
 		releaseResponseFn?.();
@@ -191,7 +170,7 @@ it.each([
 				}).pipe(Scope.provide(scope)),
 			);
 			await Effect.runPromise(connection.readyFx);
-			await Effect.runPromise(connection.localEvents.readyFx);
+			await vi.waitFor(() => expect(stream).toBeDefined());
 			const received: string[] = [];
 			connection.subscribeSessionReplacedFn(() => received.push("session-replaced"));
 			if (replacement === "event") {

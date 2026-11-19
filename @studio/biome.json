@@ -92,29 +92,6 @@
 		"./grit/no-nested-ternary.grit",
 		"./grit/review-if-heavy-block.grit",
 		"./grit/review-long-condition.grit",
-		{
-			"path": "./grit/no-switch.grit",
-			"includes": [
-				"**/*",
-				"!src/condition/**",
-				"!src/counter/**",
-				"!src/game-event/**",
-				"!src/game-runtime/**",
-				"!src/game-tick/**",
-				"!src/item-apply-receive/**",
-				"!src/item-definition/**",
-				"!src/item-location/**",
-				"!src/item-move/**",
-				"!src/item-query/**",
-				"!src/item-schedule/**",
-				"!src/outcome/**",
-				"!src/production/**",
-				"!src/production-input/**",
-				"!src/production-job/**",
-				"!src/rule/**",
-				"!src/space/**",
-				"src/**/ui/**"
-			]
-		}
+		"./grit/no-switch.grit"
 	]
 }

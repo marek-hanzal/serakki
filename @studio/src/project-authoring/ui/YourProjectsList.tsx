@@ -1,24 +1,24 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { match } from "ts-pattern";
-import { useMemo, type MouseEvent, type ReactNode } from "react";
-import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import {
 	FolderKanban,
-	PackageOpen,
 	FolderOpen,
 	FolderX,
 	LoaderCircle,
+	PackageOpen,
 	Play,
 	Trash2,
 } from "lucide-react";
+import { useMemo, type MouseEvent, type ReactNode } from "react";
+import { match } from "ts-pattern";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
+import { MenuStyle } from "~studio/ui/constant/MenuStyle";
+import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
 import { LinkButton } from "~studio/ui/ui/LinkButton";
 import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { MenuStyle } from "~studio/ui/constant/MenuStyle";
 import { Status } from "~studio/ui/ui/Status";
 
 const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
@@ -90,7 +90,7 @@ const CatalogOpenLink = ({
 			if (blocked || readBlockedFn?.()) event.preventDefault();
 		}}
 		className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline"
-		data-ui="YourGamesCardOpen"
+		data-ui="YourProjectsCardOpen"
 	>
 		{children}
 	</LinkButtonLink>
@@ -195,7 +195,7 @@ export const YourProjectsList = ({
 					<article
 						key={candidate.root}
 						className={`${catalogCardClassName} min-h-72 p-4`}
-						data-ui="YourGamesInvalidProjectRow"
+						data-ui="YourProjectsInvalidProjectRow"
 					>
 						<div className="grid h-32 place-items-center">
 							<FolderX className="size-14 text-danger" />
@@ -238,7 +238,7 @@ export const YourProjectsList = ({
 					<article
 						key={candidate.project.projectId}
 						className={`${catalogCardClassName} h-72`}
-						data-ui="YourGamesRow"
+						data-ui="YourProjectsRow"
 						data-row-kind="project"
 					>
 						<CatalogOpenLink
@@ -279,7 +279,7 @@ export const YourProjectsList = ({
 								data-action={`delete project ${candidate.project.projectId}`}
 								disabled={blocked}
 								className="absolute bottom-3 right-3 z-2 grid size-8 place-items-center rounded-lg text-muted hover:bg-danger/10 hover:text-danger"
-								data-ui="YourGamesProjectDelete"
+								data-ui="YourProjectsProjectDelete"
 								title={translate("Remove project")}
 								onClick={() => onDeleteProjectFn(candidate)}
 							>

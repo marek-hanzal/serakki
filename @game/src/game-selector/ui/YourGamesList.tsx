@@ -1,20 +1,20 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useAtomValue } from "@effect/atom-react";
-import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { match } from "ts-pattern";
-import { type MouseEvent, type ReactNode } from "react";
-import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
+import { LoaderCircle, PackageOpen, Play, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { type MouseEvent, type ReactNode } from "react";
+import { match } from "ts-pattern";
+import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
+import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import { FolderKanban, LoaderCircle, PackageOpen, Play, Trash2 } from "lucide-react";
+import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import { MenuStyle } from "~/ui/constant/MenuStyle";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
 import { Status } from "~/ui/ui/Status";
 
 const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
@@ -38,14 +38,12 @@ const CatalogOpenLink = ({
 	blocked,
 	readBlockedFn,
 	id,
-	kind,
 	navigation,
 }: {
 	readonly children: ReactNode;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly id: string;
-	readonly kind: "game";
 	readonly navigation?: YourGamesList.Navigation;
 }) => {
 	const blockNavigationFn = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -55,7 +53,7 @@ const CatalogOpenLink = ({
 		const href = navigation.gameHrefFn(id);
 		return (
 			<a
-				data-action={`open ${kind} ${id}`}
+				data-action={`open game ${id}`}
 				href={blocked ? undefined : href}
 				onClick={blockNavigationFn}
 				className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
@@ -90,11 +88,9 @@ const CatalogOpenLink = ({
 
 const GamePreview = ({
 	iconUrl,
-	kind,
 	opening = false,
 	pending = false,
 }: {
-	readonly kind: "directory" | "project";
 	readonly opening?: boolean;
 } & useGamePreviewController.Props) => {
 	const preview = useGamePreviewController({
@@ -116,12 +112,7 @@ const GamePreview = ({
 					{
 						status: "pending",
 					},
-					() =>
-						kind === "project" ? (
-							<FolderKanban className="size-16 text-subtle/40" />
-						) : (
-							<PackageOpen className="size-16 text-subtle/40" />
-						),
+					() => <PackageOpen className="size-16 text-subtle/40" />,
 				)
 				.with(
 					{
@@ -141,12 +132,7 @@ const GamePreview = ({
 					{
 						status: "fallback",
 					},
-					() =>
-						kind === "directory" ? (
-							<Play className="size-14 text-accent" />
-						) : (
-							<FolderKanban className="size-14 text-accent" />
-						),
+					() => <Play className="size-14 text-accent" />,
 				)
 				.exhaustive()}
 			{opening ? (
@@ -178,16 +164,12 @@ const GameDirectoryCardContent = ({
 		<>
 			<CatalogOpenLink
 				id={directory.packageId}
-				kind="game"
 				blocked={blocked}
 				readBlockedFn={readBlockedFn}
 				navigation={navigation}
 			>
 				<div className="absolute inset-0">
-					<GamePreview
-						iconUrl={directory.iconUrl}
-						kind="directory"
-					/>
+					<GamePreview iconUrl={directory.iconUrl} />
 				</div>
 				<div className="relative z-1 mt-auto grid shrink-0 gap-1 rounded-b-[inherit] bg-canvas/55 py-3 pl-8 pr-4 text-shadow-caption backdrop-blur-sm">
 					<div className="flex items-center gap-2.5">
@@ -275,10 +257,7 @@ export const YourGamesList = ({
 					className={`${catalogCardClassName} h-72`}
 					data-ui="YourGamesCatalogPending"
 				>
-					<GamePreview
-						kind="directory"
-						pending
-					/>
+					<GamePreview pending />
 				</article>
 			) : null}
 			{state.type === "failed" ? (
@@ -343,10 +322,7 @@ export const YourGamesList = ({
 										duration: 0.2,
 									}}
 								>
-									<GamePreview
-										kind="directory"
-										pending
-									/>
+									<GamePreview pending />
 								</motion.div>
 							) : (
 								<motion.div

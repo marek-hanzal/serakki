@@ -1,9 +1,9 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
-import { FailureScreen } from "~studio/ui/ui/FailureScreen";
-import stylesheetUrl from "~studio/main.css?url";
 import { NavigationProgress } from "~studio/application-shell/ui/NavigationProgress";
+import stylesheetUrl from "~studio/main.css?url";
+import { FailureScreen } from "~studio/ui/ui/FailureScreen";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (

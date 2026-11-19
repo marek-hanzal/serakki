@@ -107,7 +107,7 @@ authored Material or Engine state.
 - Tile Rendering always refreshes actor metadata from that projection, but writes Three.js geometry,
   progress only when their rendered values change. Applied values belong to each
   physical face or actor; retained and loading faces still receive resize and geometry updates.
-  The current palette styles actor-level Production progress.
+  The fixed CSS palette is read once at scene acquisition and styles actor-level Production progress.
   Texture readiness, animated pose and alpha keep their existing owners.
 - Board actors project timed Production Job progress automatically. Item Detail keeps its own progress and timer presentation.
 - Bounded `placement-origin` hints give new Board items a visible origin when that

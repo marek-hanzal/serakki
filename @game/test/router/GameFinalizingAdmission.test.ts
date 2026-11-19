@@ -161,7 +161,6 @@ it("preserves Main Menu when it supersedes accepted reset finalization", async (
 		Atom.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
 			bootstrapFx: Effect.succeed({
-				accent: "rose",
 				defaultPackageId: null,
 				cheatsAvailable: false,
 				sound: defaultSoundSettings,

@@ -1,7 +1,7 @@
-import type { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
-import type { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
-import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
+import type { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
+import type { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
+import type { WindowModeSchema } from "./window/WindowModeSchema";
 
 export namespace SerakkiElectronApi {
 	export const channels = {
@@ -39,13 +39,6 @@ export namespace SerakkiElectronApi {
 	export interface SimulationPauseState {
 		readonly revision: number;
 		readonly paused: boolean;
-	}
-
-	export interface InstallationCommands<Status> {
-		readonly statusFn: () => Promise<Status>;
-		readonly installFn: () => Promise<Status>;
-		readonly replaceFn: () => Promise<Status>;
-		readonly uninstallFn: () => Promise<Status>;
 	}
 
 	export interface Api {

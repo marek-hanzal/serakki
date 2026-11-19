@@ -1,10 +1,8 @@
 import { routeTree } from "~studio/routeTree.gen";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
-import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
@@ -104,10 +102,6 @@ const runBootstrapFn = (
 				readFx: Effect.succeed(48),
 				writeFx: () => Effect.void,
 			}),
-			Effect.provideService(SimpleModePreferences, {
-				readFx: Effect.succeed(false),
-				writeFx: () => Effect.void,
-			}),
 			Effect.provideService(GraphicsPreferences, {
 				readFx: Effect.succeed(defaultGraphicsSettings),
 				writeFx: () => Effect.void,
@@ -120,10 +114,6 @@ const runBootstrapFn = (
 				readFx: Effect.succeed("default" as const),
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
 				subscribeFx: () => Effect.void,
-			}),
-			Effect.provideService(GameLanguagePreferences, {
-				readFx: Effect.succeed("en" as const),
-				writeFx: () => Effect.die("This bootstrap proof does not change language."),
 			}),
 			Effect.provideService(BackendConnection, {
 				baseUrl: "/api",

@@ -1,24 +1,24 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
-import { z } from "zod";
 import { isMatching, match, P } from "ts-pattern";
+import { z } from "zod";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
 import { useStudioDraftWrite } from "~studio/authoring-session/ui/useStudioDraftWrite";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
+import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { readStudioFormValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
 
 interface CatalogEntryIdentity {

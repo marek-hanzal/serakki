@@ -1,0 +1,24 @@
+type SettingsCommandAction = "graphics" | "window-mode" | "exit";
+
+export type SettingsCommandState =
+	| {
+			readonly kind: "idle";
+	  }
+	| {
+			readonly kind: "pending";
+			readonly action: SettingsCommandAction;
+	  }
+	| {
+			readonly kind: "navigation-error";
+			readonly error: unknown;
+	  }
+	| {
+			readonly kind: "save-error";
+			readonly label: "Graphics" | "Window";
+
+			readonly error: unknown;
+	  }
+	| {
+			readonly kind: "saved";
+			readonly label: "Window";
+	  };

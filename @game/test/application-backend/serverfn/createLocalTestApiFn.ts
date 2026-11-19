@@ -14,7 +14,6 @@ import { savesWriteFn } from "~/game-persistence/serverfn/savesWriteFn";
 import { savesRestoreFn } from "~/game-persistence/serverfn/savesRestoreFn";
 import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
 import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
-import { preferencesAccentReadFn } from "~/application-backend/serverfn/preferencesAccentReadFn";
 import { preferencesCheatsReadFn } from "~/application-backend/serverfn/preferencesCheatsReadFn";
 import { preferencesCheatsWriteFn } from "~/application-backend/serverfn/preferencesCheatsWriteFn";
 import { preferencesSoundReadFn } from "~/application-backend/serverfn/preferencesSoundReadFn";
@@ -37,7 +36,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/games/register": gamesRegisterFn,
 	"/api/games/remove": gamesRemoveFn,
 	"/api/games/release": gamesReleaseFn,
-	"/api/preferences/accent/read": preferencesAccentReadFn,
 	"/api/preferences/cheats/read": preferencesCheatsReadFn,
 	"/api/preferences/cheats/write": preferencesCheatsWriteFn,
 	"/api/preferences/sound/read": preferencesSoundReadFn,

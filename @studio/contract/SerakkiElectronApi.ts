@@ -1,21 +1,17 @@
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
-import type { InstallationStatus } from "./cli/InstallationStatus";
-import type { CompletionStatus } from "./cli/CompletionStatus";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
+import type { CompletionStatus } from "./cli/CompletionStatus";
+import type { InstallationStatus } from "./cli/InstallationStatus";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 
 export namespace SerakkiElectronApi {
 	export const channels = {
 		developerModeRead: "serakki:development:read",
-		platformRead: "serakki:platform:read",
-		overlayRead: "serakki:overlay:read",
-		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
 		enginePerformanceConnect: "serakki:engine-performance:connect",
 		engineConnect: "serakki:engine:connect",
 		engineStatus: "serakki:engine:status",
 		engineClose: "serakki:engine:close",
-		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
 		cliStatus: "serakki:cli:status",
 		cliInstall: "serakki:cli:install",

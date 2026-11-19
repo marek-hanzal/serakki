@@ -60,8 +60,6 @@ it("settles an admitted write before a new app session opens and prevents old SS
 	await readerA.read();
 	const clientA = clients.readFn(idA);
 	if (clientA === undefined) throw new Error("Missing active SSE client");
-	const disconnected = vi.fn();
-	clients.subscribeDisconnectFn(disconnected);
 	const headersA = {
 		"x-serakki-client": idA,
 		"x-serakki-generation": clientA.generation,
@@ -107,7 +105,6 @@ it("settles an admitted write before a new app session opens and prevents old SS
 			`release:${idA}`,
 			"open:B",
 		]);
-		expect(disconnected).toHaveBeenCalledExactlyOnceWith(clientA);
 		expect(new TextDecoder().decode((await readerA.read()).value)).toContain(
 			'"type":"session-replaced"',
 		);

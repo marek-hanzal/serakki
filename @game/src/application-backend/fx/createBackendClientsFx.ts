@@ -13,28 +13,18 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 		readonly id: string;
 		retired: boolean;
 	}>();
-	const listeners = new Set<(client: BackendClient) => void>();
 	const disconnectFn = (client: BackendClient) => {
 		if (clients.get(client.id) === client) {
 			clients.delete(client.id);
-			for (const listenerFn of listeners) listenerFn(client);
 		}
 		Effect.runSync(Queue.shutdown(client.events));
 	};
-	const admitFx = <A, E, R>(
-		id: string,
-		operation: Effect.Effect<A, E, R>,
-		client?: BackendClient,
-	) =>
+	const admitFx = <A, E, R>(id: string, operation: Effect.Effect<A, E, R>) =>
 		operations.withPermits(1)(
 			Effect.suspend((): Effect.Effect<BackendClients.Admission<A>, E, R> => {
 				if (activeId !== id)
 					return Effect.succeed({
 						type: "replaced",
-					});
-				if (client !== undefined && clients.get(id) !== client)
-					return Effect.succeed({
-						type: "reconnected",
 					});
 				return operation.pipe(
 					Effect.map(
@@ -72,7 +62,6 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 									type: "session-replaced",
 								});
 								clients.delete(previousId);
-								for (const listenerFn of listeners) listenerFn(previous);
 								// The old stream closes its own queue after writing this terminal notification.
 							}
 							yield* releasePreviousFx(previousId);
@@ -113,7 +102,6 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 				if (client !== undefined) disconnectFn(client);
 				return operations.withPermits(1)(releaseFx(id));
 			}),
-		withActiveFx: (client, operation) => admitFx(client.id, operation, client),
 		withActiveIdFx: (id, operation) => admitFx(id, operation),
 		connectFn: (id) => {
 			const previous = clients.get(id);
@@ -138,21 +126,11 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 				? client
 				: undefined;
 		},
-		broadcastFn: (event, excludeClient) => {
-			for (const client of clients.values()) {
-				if (client !== excludeClient) client.sendFn(event);
-			}
-		},
-		subscribeDisconnectFn: (listenerFn) => {
-			listeners.add(listenerFn);
-			return () => listeners.delete(listenerFn);
-		},
 		closeFn: () => {
 			for (const opening of openings) opening.retired = true;
 			openings.clear();
 			activeId = undefined;
 			for (const client of clients.values()) disconnectFn(client);
-			listeners.clear();
 		},
 	};
 	return ownership;

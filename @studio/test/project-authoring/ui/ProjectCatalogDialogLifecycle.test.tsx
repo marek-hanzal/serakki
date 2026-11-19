@@ -1,19 +1,18 @@
 // @vitest-environment jsdom
 
-import { Effect, SubscriptionRef } from "effect";
+import { Effect } from "effect";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import {
 	buttonByText,
-	cleanupGameDirectorySelectorTests,
-	renderGameDirectorySelector,
-} from "~test/game-selector/ui/GameDirectorySelector.test/fixture";
+	cleanupProjectCatalogTests,
+	renderProjectCatalog,
+} from "~test/project-authoring/ui/ProjectCatalog.test/fixture";
 
 const creation = vi.hoisted(() => ({
 	runFx: vi.fn<
@@ -40,22 +39,8 @@ const descriptorFn = (projectId: string): ProjectDescriptorSchema.Type => ({
 	updatedAtMs: 1,
 });
 
-const readyCatalogFn = (): GameDirectoryCatalog => ({
-	state: Effect.runSync(
-		SubscriptionRef.make<GameDirectoryCatalog.State>({
-			type: "ready",
-			games: [],
-		}),
-	),
-	awaitIdleFx: Effect.void,
-	refreshFx: Effect.void,
-	importFileFx: () => Effect.die("Unexpected Game import."),
-
-	removeFx: () => Effect.die("Unexpected Game removal."),
-});
-
 afterEach(async () => {
-	await cleanupGameDirectorySelectorTests();
+	await cleanupProjectCatalogTests();
 	creation.runFx.mockReset();
 	vi.restoreAllMocks();
 });
@@ -63,13 +48,9 @@ afterEach(async () => {
 describe("project catalog dialog request identity", () => {
 	it("does not admit a retained project refresh after Back claims the same event turn", async () => {
 		const loadProjectsFn = vi.fn(() => []);
-		const { container, router } = await renderGameDirectorySelector({
-			catalog: readyCatalogFn(),
+		const { container, router } = await renderProjectCatalog({
 			loadProjectsFn,
 		});
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
 		const refresh = buttonByText(container, "Refresh");
 		const back = buttonByText(container, "Back");
 		const readsBeforeLeaving = loadProjectsFn.mock.calls.length;
@@ -97,8 +78,7 @@ describe("project catalog dialog request identity", () => {
 				}),
 			),
 		);
-		const { container, router } = await renderGameDirectorySelector({
-			catalog: readyCatalogFn(),
+		const { container, router } = await renderProjectCatalog({
 			projectRepository: {
 				...UnavailableStudioProjectRepository,
 				listProjectsFx: Effect.suspend(() =>
@@ -113,9 +93,6 @@ describe("project catalog dialog request identity", () => {
 				),
 			},
 		});
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
 		const openFn = () => {
 			const button = container.querySelector<HTMLButtonElement>(
 				'[data-action="create project"]',

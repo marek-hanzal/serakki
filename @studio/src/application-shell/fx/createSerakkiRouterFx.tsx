@@ -1,11 +1,11 @@
-import { isMatching, P } from "ts-pattern";
 import {
 	createRouter,
-	type RouteComponent,
 	type AnyRoute,
+	type RouteComponent,
 	type Router,
 } from "@tanstack/react-router";
 import { Effect, Fiber, Scope } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { disposeRendererDocumentFx } from "~/application-runtime/fx/disposeRendererDocumentFx";
 import { type RootContext } from "~studio/application-shell/context/RootContext";
 import { resolveRouteViewTransitionTypesFx } from "~studio/application-shell/fx/resolveRouteViewTransitionTypesFx";
@@ -44,14 +44,6 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 						readonly rendererRuntime: RootContext["rendererRuntime"];
 					}
 				>;
-				readonly activateStudioDemoFx?: RouteActivationFx<
-					Tree,
-					{
-						readonly demoProjectId: string;
-						readonly rendererRuntime: RootContext["rendererRuntime"];
-					}
-				>;
-				readonly waitForVisibleArtworkFx?: () => Effect.Effect<void>;
 			},
 	) =>
 		Effect.sync(() => {
@@ -81,7 +73,6 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				documentRetirementFx: Effect.runSync(
 					Effect.cached(Effect.forkDetach(disposeRendererDocumentFx(documentScope))),
 				).pipe(Effect.flatMap(Fiber.join)),
-				studioDemoActivationFx: activateFx(context.activateStudioDemoFx),
 				desktopActivationFx: activateFx(context.activateDesktopFx),
 			};
 			const router = createRouter({
@@ -133,7 +124,6 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					route.options.pendingMs = Infinity;
 			}
 
-			const waitForVisibleArtworkFx = context.waitForVisibleArtworkFx;
 			const startRouterViewTransitionFn = router.startViewTransition.bind(router);
 			router.startViewTransition = (updateFn) => {
 				if (
@@ -159,18 +149,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					value: guardedStartViewTransitionFn,
 				});
 				try {
-					return startRouterViewTransitionFn(async () => {
-						await updateFn();
-						if (
-							waitForVisibleArtworkFx !== undefined &&
-							supportsTypedViewTransitions &&
-							document.documentElement.matches(
-								":active-view-transition-type(serakki-site)",
-							)
-						) {
-							await Effect.runPromise(waitForVisibleArtworkFx());
-						}
-					});
+					return startRouterViewTransitionFn(updateFn);
 				} finally {
 					if (document.startViewTransition === guardedStartViewTransitionFn) {
 						if (ownStartViewTransition === undefined) {

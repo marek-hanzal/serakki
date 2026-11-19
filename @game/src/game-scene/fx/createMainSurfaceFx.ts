@@ -38,16 +38,9 @@ interface CreateMainSurfaceProps {
 
 /** Owns main-scene geometry, layers, masks, hit testing and drop feedback paint. */
 export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
-	({
-		application,
-		dropFeedback,
-		game,
-		initialBoard,
-		palette: initialPalette,
-	}: CreateMainSurfaceProps) =>
+	({ application, dropFeedback, game, initialBoard, palette }: CreateMainSurfaceProps) =>
 		Effect.gen(function* () {
 			const actorStore = yield* MainActorStore;
-			let palette = initialPalette;
 			let board = initialBoard;
 			let layoutRevision = 0;
 			const readGeometryFn = (): SpaceGeometry.Prepared => {
@@ -354,11 +347,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 							});
 							yield* application.frames.invalidateFx;
 						}),
-				),
-				setPaletteFx: Effect.fn("MainSurface.setPaletteFx")((nextPalette) =>
-					Effect.sync(() => {
-						palette = nextPalette;
-					}),
 				),
 				setBoardFx: Effect.fn("MainSurface.setBoardFx")((nextBoard) =>
 					Effect.sync(() => {

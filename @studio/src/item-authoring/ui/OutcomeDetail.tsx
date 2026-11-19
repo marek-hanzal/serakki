@@ -1,23 +1,23 @@
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { Markdown } from "~studio/ui/ui/Markdown";
 import type { ReactNode } from "react";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { match, P } from "ts-pattern";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { projectAuthoredOutcomeFn } from "~/outcome/fn/projectAuthoredOutcomeFn";
-import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
-import { Outcomes } from "~/outcome/ui/Outcomes";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~studio/item-authoring/ui/DetailReference";
-import { match, P } from "ts-pattern";
+import { projectAuthoredOutcomeFn } from "~studio/outcome/fn/projectAuthoredOutcomeFn";
+import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
+import { Outcomes } from "~studio/outcome/ui/Outcomes";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { ButtonLink } from "~studio/ui/ui/ButtonLink";
 import { Fact } from "~studio/ui/ui/Fact";
 import { FactList } from "~studio/ui/ui/FactList";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { Markdown } from "~studio/ui/ui/Markdown";
 
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
 import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
 
 import { SpaceDetailReference } from "~studio/space-authoring/ui/SpaceDetailReference";
 

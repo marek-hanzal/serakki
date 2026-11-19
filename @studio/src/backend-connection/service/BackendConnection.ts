@@ -19,4 +19,4 @@ export namespace BackendConnection {
 	}
 }
 
-export const BackendConnection = Context.Service<BackendConnection>("BackendConnection");
+export const BackendConnection = Context.Service<BackendConnection>("studio/BackendConnection");

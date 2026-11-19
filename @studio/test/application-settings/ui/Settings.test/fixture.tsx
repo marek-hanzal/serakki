@@ -1,6 +1,4 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
-
 import { RegistryContext } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
@@ -18,35 +16,23 @@ import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import type { CompletionStatus } from "~studio-electron/contract/cli/CompletionStatus";
 import type { InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~studio/@routes/desktop/_launcher/settings";
 import { Route as DevSettingsRouteDefinition } from "~studio/@routes/desktop/_launcher/settings/dev";
-import { Route as GameSettingsRouteDefinition } from "~studio/@routes/desktop/_launcher/settings/game";
+import { Route as GeneralSettingsRouteDefinition } from "~studio/@routes/desktop/_launcher/settings/general";
 import { Route as SoundSettingsRouteDefinition } from "~studio/@routes/desktop/_launcher/settings/sound";
-import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import {
-	adoptTestGameEngineResourceFx,
-	createTestRendererRuntime,
-} from "~test/support/createTestRendererRuntime";
-import { AccentDataset } from "~studio/application-settings/ui/AccentDataset";
-
+import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 const SettingsRoute = SettingsRouteDefinition.options.component;
 const DevSection = DevSettingsRouteDefinition.options.component;
-const GameSection = GameSettingsRouteDefinition.options.component;
+const GeneralSection = GeneralSettingsRouteDefinition.options.component;
 const SoundSection = SoundSettingsRouteDefinition.options.component;
 if (SettingsRoute === undefined) throw new Error("Settings route component is missing.");
 if (DevSection === undefined) throw new Error("Dev Settings route component is missing.");
-if (GameSection === undefined) throw new Error("Game Settings route component is missing.");
+if (GeneralSection === undefined) throw new Error("Game Settings route component is missing.");
 if (SoundSection === undefined) throw new Error("Sound Settings route component is missing.");
-
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
 export const roots: Array<ReturnType<typeof createRoot>> = [];
 export const registries: Array<ReturnType<typeof AtomRegistry.make>> = [];
 const runtimeHarnesses: Array<ReturnType<typeof createTestRendererRuntime>> = [];
-
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
@@ -60,7 +46,6 @@ afterEach(async () => {
 	document.body.replaceChildren();
 	Reflect.deleteProperty(window, "serakkiStudio");
 });
-
 const createDeferred = () => {
 	let resolve: () => void = () => undefined;
 	let reject: (error: unknown) => void = () => undefined;
@@ -81,7 +66,6 @@ export const buttonByText = (container: ParentNode, text: string) => {
 	if (!(button instanceof HTMLButtonElement)) throw new Error(`Expected ${text}.`);
 	return button;
 };
-
 export const linkByText = (container: ParentNode, text: string) => {
 	const link = Array.from(container.querySelectorAll("a")).find(
 		(candidate) => candidate.textContent === text,
@@ -89,7 +73,6 @@ export const linkByText = (container: ParentNode, text: string) => {
 	if (!(link instanceof HTMLAnchorElement)) throw new Error(`Expected ${text}.`);
 	return link;
 };
-
 export const settingsOptionByValue = async (
 	container: ParentNode,
 	ownerDataUi: string,
@@ -108,12 +91,10 @@ export const settingsOptionByValue = async (
 	if (option === null) throw new Error(`Expected ${ownerDataUi} option ${value}.`);
 	return option;
 };
-
 export const renderSettings = async (
 	initialEntries: ReadonlyArray<string>,
 	{
 		developerMode = true,
-		activeGame = false,
 		deferWindowMode = false,
 		beforeProjectLoadFn,
 		cliStatus = {
@@ -126,7 +107,6 @@ export const renderSettings = async (
 		},
 	}: {
 		readonly developerMode?: boolean;
-		readonly activeGame?: boolean;
 		readonly deferWindowMode?: boolean;
 		readonly beforeProjectLoadFn?: () => Promise<void>;
 		readonly cliStatus?: InstallationStatus;
@@ -134,7 +114,6 @@ export const renderSettings = async (
 	} = {},
 ) => {
 	const deferred = createDeferred();
-	const writeCheatAvailability = vi.fn(() => Promise.resolve());
 	const writeSound = vi.fn(() => Promise.resolve());
 	const openDiagnostics = vi.fn(() => Promise.resolve());
 	const openUserData = vi.fn(() => Promise.resolve());
@@ -186,9 +165,6 @@ export const renderSettings = async (
 					uninstallFn: uninstallCompletion,
 				},
 			},
-			cheats: {
-				writeAvailableFn: writeCheatAvailability,
-			},
 			sound: {
 				writeFn: writeSound,
 			},
@@ -203,35 +179,6 @@ export const renderSettings = async (
 			},
 		},
 	});
-	let game: GameEngine | null = null;
-	if (activeGame) {
-		const config = createJobTestConfig();
-		const { game: createdGame } = createInstalledGameFixture({
-			directory: {
-				packageId: "package:settings",
-				contentHash: "content:settings",
-				title: "Settings game",
-				version: "1.0",
-				serakki: "1.0",
-				source: "user",
-			},
-			config: prepareGameConfigFn(config),
-			resources: [],
-			getResourceUrlFn: () => "blob:test",
-			saveKey: {
-				packageId: "package:settings",
-			},
-		});
-		const runtimeHarness = createTestRendererRuntime({
-			createResourceFx: () => createGameEngineResourceFx(createdGame),
-		});
-		runtimeHarnesses.push(runtimeHarness);
-		game = (
-			await runtimeHarness.rendererRuntime.runPromise(
-				adoptTestGameEngineResourceFx(createdGame.directory.packageId),
-			)
-		).game;
-	}
 	const rootRoute = createRootRoute({
 		beforeLoad: () => ({
 			developerMode,
@@ -247,7 +194,6 @@ export const renderSettings = async (
 				{
 					value: registry,
 				},
-				createElement(AccentDataset),
 				createElement(SettingsRoute),
 			),
 	});
@@ -256,15 +202,15 @@ export const renderSettings = async (
 		path: "/",
 		beforeLoad: () => {
 			throw redirect({
-				to: "/desktop/settings/game",
+				to: "/desktop/settings/general",
 				replace: true,
 			});
 		},
 	});
-	const settingsGameRoute = createRoute({
+	const settingsGeneralRoute = createRoute({
 		getParentRoute: () => settingsRoute,
-		path: "/game",
-		component: GameSection,
+		path: "/general",
+		component: GeneralSection,
 	});
 	const settingsSoundRoute = createRoute({
 		getParentRoute: () => settingsRoute,
@@ -297,7 +243,7 @@ export const renderSettings = async (
 		routeTree: rootRoute.addChildren([
 			settingsRoute.addChildren([
 				settingsIndexRoute,
-				settingsGameRoute,
+				settingsGeneralRoute,
 				settingsSoundRoute,
 				settingsDevRoute,
 			]),
@@ -325,10 +271,8 @@ export const renderSettings = async (
 	return {
 		container,
 		deferred,
-		game,
 		root,
 		router,
-		writeCheatAvailability,
 		writeSound,
 		writeWindowMode,
 		openDiagnostics,

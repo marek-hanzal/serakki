@@ -1,6 +1,6 @@
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 import type { StudioUnsavedChangesSession } from "~studio/authoring-session/type/StudioUnsavedChangesSession";
 import type { StudioUnsavedChangesSnapshot } from "~studio/authoring-session/type/StudioUnsavedChangesSnapshot";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 type StudioUnsavedChangesDecision = "cancel" | "discard" | "save";
 

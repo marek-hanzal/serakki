@@ -17,7 +17,6 @@ it.effect(
 					JSON.stringify({
 						sound: defaultSoundSettings,
 						cheats: false,
-						accent: "amber",
 						lastPackageId: null,
 					}),
 				),
@@ -48,7 +47,6 @@ it.effect(
 				},
 			);
 			expect(saved).toHaveLength(0);
-			expect(yield* preferences.appearancePreferences.readAccentFx).toBe("amber");
 			expect(yield* preferences.gameLanguagePreferences.readFx).toBe("cs");
 			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(true);
 			expect(yield* preferences.simpleModePreferences.readFx).toBe(true);
@@ -77,7 +75,6 @@ it.effect(
 					language: "cs",
 					cursorSize: 64,
 					tutorialSeen: true,
-					accent: "amber",
 					lastPackageId: " exact/\u0000\ud800 ",
 				},
 			]);

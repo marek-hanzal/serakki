@@ -12,7 +12,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
-import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
+import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 
 const minimumSplashMs = 5_000;
@@ -54,7 +54,7 @@ export namespace useStartupSplashLifecycle {
 export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output => {
 	const registry = useContext(RegistryContext);
 	const startup = useAtomValue(LauncherStartupAtom);
-	const visualReady = useAtomValue(LauncherVisualReadyAtom);
+	const visualReady = useAtomValue(LauncherHeroReadyAtom);
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const completeSplashFn = useAtomSet(completeLauncherSplashAtom);
 	const retryStartupFn = useAtomSet(retryLauncherStartupAtom);
@@ -139,7 +139,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 		const currentVisibility = registry.get(visibilityAtom);
 		if (!AsyncResult.isSuccess(currentStartup) || currentStartup.waiting) return false;
 		if (!AsyncResult.isSuccess(currentVisibility) || currentVisibility.waiting) return false;
-		if (!registry.get(LauncherVisualReadyAtom)) return false;
+		if (!registry.get(LauncherHeroReadyAtom)) return false;
 		const source = router.state.location;
 		const pending = AsyncResult.initial<void, unknown>(true);
 		owner.navigation.set(pending);

@@ -1,14 +1,14 @@
-import { app } from "electron";
 import { Effect } from "effect";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import { app } from "electron";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 
 const MEMORY_LIMIT_KIB = 4 * 1024 * 1024;
 const SAMPLES_PER_REPORT = 30;
 
 /** Protects the host from sustained memory growth across Electron's own processes. */
 export const registerMemoryWatchdogFx = Effect.fn("registerMemoryWatchdogFx")(function* (
-	writeApplicationFx: DiagnosticLog["writeApplicationFx"],
-	writeMemorySampleFx: DiagnosticLog["writeFx"],
+	writeApplicationFx: StudioDiagnosticLog["writeApplicationFx"],
+	writeMemorySampleFx: StudioDiagnosticLog["writeFx"],
 ) {
 	yield* Effect.forkScoped(
 		Effect.gen(function* () {

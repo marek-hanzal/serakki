@@ -2,13 +2,13 @@ import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioMaterialFormController {
 	export interface Props {

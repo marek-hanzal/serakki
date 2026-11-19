@@ -1,10 +1,10 @@
-import { match } from "ts-pattern";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import type { StudioUnsavedChangesService } from "~studio/authoring-session/type/StudioUnsavedChangesService";
 import type { StudioUnsavedChangesSession } from "~studio/authoring-session/type/StudioUnsavedChangesSession";
 import type { StudioUnsavedChangesSnapshot } from "~studio/authoring-session/type/StudioUnsavedChangesSnapshot";
-import type { BlockerLocation } from "~/tss/type/BlockerLocation";
+import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 const idleSnapshot: StudioUnsavedChangesSnapshot = {
 	canSave: false,

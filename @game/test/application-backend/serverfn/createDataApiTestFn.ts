@@ -42,9 +42,6 @@ export const createDataApiTestFn = (
 			readFx: unusedFx,
 			writeFx: () => unusedFx,
 		},
-		appearancePreferences: {
-			readAccentFx: unusedFx,
-		},
 		cheatPreferences: {
 			readFx: unusedFx,
 			writeFx: () => unusedFx,

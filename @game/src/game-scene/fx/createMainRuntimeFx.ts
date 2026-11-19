@@ -210,9 +210,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			height: 2,
 			view: "lit",
 		};
-		const paletteState = {
-			current: yield* readScenePaletteFx(host),
-		};
+		const palette = yield* readScenePaletteFx(host);
 		const actorStore = yield* acquireOwnerFx(createMainActorStoreFx());
 		const actorContext = Context.add(frameContext, MainActorStore, actorStore);
 		const animationDriver = yield* acquireOwnerFx(
@@ -236,7 +234,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					dropFeedback,
 					game,
 					initialBoard: latestTransition.board,
-					palette: paletteState.current,
+					palette: palette,
 				}).pipe(Effect.provideContext(animatorContext)),
 			).pipe(
 				Effect.tap((surface) =>
@@ -412,7 +410,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				dropPresentation,
 				game,
 				readAdvancedMaterialsFn: () => advancedMaterials,
-				readPaletteFn: () => paletteState.current,
+				palette,
 				textures,
 			}).pipe(Effect.provideContext(reconcileContext)),
 		);
@@ -536,22 +534,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				),
 			),
 		);
-		const appearanceObserver = new MutationObserver(() => {
-			if (closed) return;
-			paletteState.current = runSyncFn(readScenePaletteFx(host));
-			runSyncFn(lightingOwner.refreshFx);
-			runSyncFn(surface.setPaletteFx(paletteState.current));
-			if (!runSyncFn(transitionPresenter.isSettledFx)) return;
-			runSyncFn(surface.redrawFx);
-			runReconcileFn(reconciler.refreshVisualsFx);
-		});
-		appearanceObserver.observe(document.documentElement, {
-			attributeFilter: [
-				"data-accent",
-			],
-			attributes: true,
-		});
-		registerRollbackFn(Effect.sync(() => appearanceObserver.disconnect()));
 
 		const capture = yield* createBoardCaptureFx({
 			application,

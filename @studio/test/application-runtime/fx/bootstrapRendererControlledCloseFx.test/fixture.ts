@@ -1,34 +1,6 @@
-import { Effect } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
-import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
-import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 type CloseListener = () => Promise<void>;
-
-export const createResource = async (
-	packageId: string,
-	saveError?: Error,
-): Promise<InstalledGameEngineResource> => {
-	const { game } = createInstalledGameFixture({
-		disposeFx: saveError === undefined ? Effect.void : Effect.fail(saveError),
-		disposeWithoutSaveFx: Effect.void,
-		directory: {
-			packageId,
-			contentHash: `content:${packageId}`,
-			title: testGameDirectoryConfig.meta.title,
-			version: "1.0",
-			serakki: SerakkiAppVersion,
-			source: "user" as const,
-		},
-		saveKey: {
-			packageId,
-		},
-	});
-	return Effect.runSync(createGameEngineResourceFx(game));
-};
 
 export const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 

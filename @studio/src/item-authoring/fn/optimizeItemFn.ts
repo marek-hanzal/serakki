@@ -1,9 +1,9 @@
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizeProductionLineFn } from "~/production/fn/optimizeProductionLineFn";
-import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
-import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
+import { optimizeConditionsFn } from "~studio/condition/fn/optimizeConditionsFn";
+import { optimizeOutcomeTableFn } from "~studio/outcome/fn/optimizeOutcomeTableFn";
+import { optimizeProductionLineFn } from "~studio/production/fn/optimizeProductionLineFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],

@@ -1,5 +1,4 @@
 import type { Effect } from "effect";
-import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendClient } from "~/application-backend/type/BackendClient";
 
 /** Activation waits for admitted operations; reconnect never changes the active app identity. */
@@ -20,10 +19,6 @@ export interface BackendClients {
 		id: string,
 		releaseFx: (id: string) => Effect.Effect<void, E, R>,
 	) => Effect.Effect<void, E, R>;
-	readonly withActiveFx: <A, E, R>(
-		client: BackendClient,
-		operation: Effect.Effect<A, E, R>,
-	) => Effect.Effect<BackendClients.Admission<A>, E, R>;
 	readonly withActiveIdFx: <A, E, R>(
 		id: string,
 		operation: Effect.Effect<A, E, R>,
@@ -31,8 +26,6 @@ export interface BackendClients {
 	readonly connectFn: (id: string) => BackendClient;
 	readonly disconnectFn: (client: BackendClient) => void;
 	readonly readFn: (id: string, generation?: string) => BackendClient | undefined;
-	readonly broadcastFn: (event: BackendEventSchema.Type, excludeClient?: BackendClient) => void;
-	readonly subscribeDisconnectFn: (listenerFn: (client: BackendClient) => void) => () => void;
 	readonly closeFn: () => void;
 }
 
@@ -44,8 +37,5 @@ export namespace BackendClients {
 		  }
 		| {
 				readonly type: "replaced";
-		  }
-		| {
-				readonly type: "reconnected";
 		  };
 }

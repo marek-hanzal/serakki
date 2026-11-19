@@ -1,10 +1,10 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
 import { Download, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { DirectorySaveFeedback } from "~/browser/ui/DirectorySaveFeedback";
+import { DirectorySaveFeedback } from "~studio/browser/ui/DirectorySaveFeedback";
 import { useProjectExportController } from "~studio/project-authoring/ui/useProjectExportController";
 import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
+import { Scrollable } from "~studio/ui/ui/Scrollable";
 import { Status } from "~studio/ui/ui/Status";
 
 export const ProjectExport = () => {

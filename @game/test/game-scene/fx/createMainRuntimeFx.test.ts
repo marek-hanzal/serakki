@@ -78,7 +78,6 @@ const teardownOrder = [
 	"submission",
 	"transitions",
 	"board-view",
-	"appearance",
 	"resize",
 	"transition-presenter",
 	"reconciler",
@@ -419,20 +418,16 @@ describe("main scene ownership", () => {
 		await rendered;
 		expect(state.flush).not.toHaveBeenCalled();
 	});
-	it("does not repaint outgoing contents from resize or appearance callbacks", async () => {
+	it("does not repaint outgoing contents from resize callbacks", async () => {
 		const runtime = await Effect.runPromise(createFx());
 		vi.clearAllMocks();
 		state.boardSettled = false;
 		state.resizeFn();
-		state.appearanceFn();
 		expect(state.redraw).not.toHaveBeenCalled();
 		expect(state.hydrate).not.toHaveBeenCalled();
-		expect(state.refreshVisuals).not.toHaveBeenCalled();
 		state.boardSettled = true;
 		state.resizeFn();
-		state.appearanceFn();
 		expect(state.hydrate).toHaveBeenCalledOnce();
-		expect(state.refreshVisuals).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("joins interrupted and concurrent close callers before destroying the application, while route textures survive", async () => {
@@ -452,7 +447,7 @@ describe("main scene ownership", () => {
 				const interrupted = yield* Effect.forkChild(Fiber.interrupt(closer));
 				const joined = yield* Effect.forkChild(runtime.closeFx);
 				yield* Effect.yieldNow;
-				expect(state.closed).toEqual(teardownOrder.slice(0, 6));
+				expect(state.closed).toEqual(teardownOrder.slice(0, 5));
 				expect(closer.pollUnsafe()).toBeUndefined();
 				expect(joined.pollUnsafe()).toBeUndefined();
 				yield* Deferred.succeed(release, undefined);
@@ -564,7 +559,7 @@ describe("main scene ownership", () => {
 			"submission",
 			"transitions",
 			"board-view",
-			...teardownOrder.slice(7),
+			...teardownOrder.slice(6),
 		]);
 		state.failAt = "";
 		state.closed = [];
@@ -572,10 +567,8 @@ describe("main scene ownership", () => {
 		await Effect.runPromise(runtime.closeFx);
 		vi.clearAllMocks();
 		state.resizeFn();
-		state.appearanceFn();
 		state.transitionFn(transition);
 		expect(state.redraw).not.toHaveBeenCalled();
-		expect(state.refreshVisuals).not.toHaveBeenCalled();
 		expect(state.present).not.toHaveBeenCalled();
 	});
 });

@@ -7,13 +7,6 @@ import type { Effect, Exit, Scope } from "effect";
 export interface RootContext {
 	readonly documentScope: Scope.Closeable;
 	readonly documentRetirementFx: Effect.Effect<void, never>;
-	readonly studioDemoActivationFx: Effect.Effect<
-		{
-			readonly demoProjectId: string;
-			readonly rendererRuntime: RootContext["rendererRuntime"];
-		},
-		unknown
-	>;
 	readonly desktopActivationFx: Effect.Effect<
 		{
 			readonly rendererRuntime: RootContext["rendererRuntime"];

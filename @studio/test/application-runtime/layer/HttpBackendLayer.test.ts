@@ -2,7 +2,6 @@ import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
-
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { HttpBackendLayer } from "~studio/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
@@ -11,21 +10,15 @@ import { ProjectWriteAdmission } from "~studio/project-authoring/service/Project
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-
 const HostLayer = Layer.mergeAll(
 	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
 	}),
-	Layer.succeed(GameIncidentStorage, {
-		writeFx: () => Effect.void,
-	}),
 );
-
 it("shares one HTTP connection and write authority while resolving media against that exact API", async () => {
 	const fixture = createProjectApiFixtureFn();
 	const registry = AtomRegistry.make();
@@ -51,7 +44,6 @@ it("shares one HTTP connection and write authority while resolving media against
 			const deleted = await runtime.runPromise(
 				Effect.flip(repository.deleteProjectFx("project-one")),
 			);
-
 			expect(deleted.operation).toBe("delete-project");
 			expect(fixture.connection.fetchFn).not.toHaveBeenCalled();
 		} finally {
@@ -80,7 +72,6 @@ it("shares one HTTP connection and write authority while resolving media against
 		registry.dispose();
 	}
 });
-
 it("binds desktop MCP to the local event port and releases its listeners", async () => {
 	const fixture = createProjectApiFixtureFn();
 	const registry = AtomRegistry.make();

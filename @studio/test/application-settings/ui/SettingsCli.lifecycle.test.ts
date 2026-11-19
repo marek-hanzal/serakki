@@ -9,12 +9,12 @@ import {
 } from "./SettingsCli.lifecycle.test/fixture";
 import { Effect } from "effect";
 import { act } from "react";
-import { beforeAll, afterAll, beforeEach, it, expect, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { CliCommandAtom } from "~studio/application-settings/atom/CliCommandAtom";
 import { CompletionCommandAtom } from "~studio/application-settings/atom/CompletionCommandAtom";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
+import { SettingsCommandAtom } from "~studio/application-settings/atom/SettingsCommandAtom";
 
 const kinds = [
 	"cli",
@@ -34,7 +34,7 @@ it.each(kinds)("retires %s mutation callbacks after Dev leave and remount", asyn
 	const mutateFn = kind === "cli" ? f.cliUninstall : f.completionUninstall;
 	await act(async () => {
 		await f.router.navigate({
-			to: "/desktop/settings/game",
+			to: "/desktop/settings/general",
 		});
 		oldFn();
 	});

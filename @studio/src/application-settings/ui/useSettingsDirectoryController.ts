@@ -1,10 +1,10 @@
-import { useRouter } from "@tanstack/react-router";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { useRouter } from "@tanstack/react-router";
 import { useContext, useLayoutEffect, useMemo } from "react";
-import { useModelContext } from "~studio/application-settings/ui/useModelContext";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SettingsDiagnosticsCommandAtom } from "~/application-settings/atom/SettingsDiagnosticsCommandAtom";
-import { SettingsUserDataCommandAtom } from "~/application-settings/atom/SettingsUserDataCommandAtom";
+import { SettingsCommandAtom } from "~studio/application-settings/atom/SettingsCommandAtom";
+import { SettingsUserDataCommandAtom } from "~studio/application-settings/atom/SettingsUserDataCommandAtom";
+import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 
 export namespace useSettingsDirectoryController {
 	export interface Props {

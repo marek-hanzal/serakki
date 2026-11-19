@@ -5,4 +5,6 @@ export interface ApplicationUserData {
 	readonly openDirectoryFx: Effect.Effect<void, unknown>;
 }
 
-export const ApplicationUserData = Context.Service<ApplicationUserData>("ApplicationUserData");
+export const ApplicationUserData = Context.Service<ApplicationUserData>(
+	"studio/ApplicationUserData",
+);

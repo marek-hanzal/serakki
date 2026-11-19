@@ -53,7 +53,7 @@ export const YourProjects = () => {
 	);
 	return (
 		<LauncherPageLayout
-			page="games"
+			page="projects"
 			foregroundOverlay={
 				<div className="pointer-events-auto">
 					{dialogs.createDialog === null ? null : (

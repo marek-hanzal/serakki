@@ -336,38 +336,9 @@ module.exports = {
 			severity: "error",
 			from: {
 				path: "^src/(?:game-config|item-definition|item-location)(?:/|$)",
-				pathNot: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
 			},
 			to: {
 				path: "^src/item-resolution(?:/|$)",
-			},
-		},
-		{
-			name: "item-physical-context-resolution-contract-is-exact",
-			comment:
-				"Physical Context exposes the canonical missing-Item failure type; no other Item Resolution dependency belongs to this Runtime lookup capability.",
-			severity: "error",
-			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
-			},
-			to: {
-				path: "^src/item-resolution(?:/|$)",
-				pathNot: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
-			},
-		},
-		{
-			name: "item-physical-context-resolution-failure-is-type-only",
-			comment:
-				"Physical Context declares ItemNotFoundError without importing its runtime value; the ancestry operation retains failure behavior.",
-			severity: "error",
-			from: {
-				path: "^src/item-location/context/ItemPhysicalContextFx[.]ts$",
-			},
-			to: {
-				path: "^src/item-resolution/error/ItemNotFoundError[.]ts$",
-				dependencyTypesNot: [
-					"type-only",
-				],
 			},
 		},
 		{
@@ -395,41 +366,7 @@ module.exports = {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 				pathNot: [
 					"^src/application-backend/handler/handleBackendEventsFn[.]ts$",
-					"^src/authentication/serverfn/authLoginFn[.]ts$",
-					"^src/authentication/serverfn/authSessionFn[.]ts$",
-					"^src/authentication/serverfn/authVerifyOtpFn[.]ts$",
-					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
-					"^src/entitlement/serverfn/requireStudioFn[.]ts$",
 					"^src/game-catalog/serverfn/gamesReadFn[.]ts$",
-					"^src/mail-subscription/serverfn/changeMailSubscriptionFn[.]ts$",
-					"^src/mail-subscription/serverfn/readMailSubscriptionsFn[.]ts$",
-					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",
-					"^src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
-					"^src/project-authoring/serverfn/projectConfigFn[.]ts$",
-					"^src/project-authoring/serverfn/projectCreateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectDismissFn[.]ts$",
-					"^src/project-authoring/serverfn/projectItemsDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectItemsUpsertFn[.]ts$",
-					"^src/project-authoring/serverfn/projectListFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesCreateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesListFn[.]ts$",
-					"^src/project-authoring/serverfn/projectNotesUpdateFn[.]ts$",
-					"^src/project-authoring/serverfn/projectPersistenceStatusFn[.]ts$",
-					"^src/project-authoring/serverfn/projectReadFn[.]ts$",
-					"^src/project-authoring/serverfn/projectRefreshFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesDeleteManyFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesOptimizeFn[.]ts$",
-					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
-					"^src/resource-authoring/handler/handleResourceImportFn[.]ts$",
-					"^src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
-					"^src/resource-delivery/handler/handleStudioMediaFn[.]ts$",
 					"^src/resource-delivery/handler/handleGameMediaFn[.]ts$",
 				],
 			},
@@ -438,32 +375,6 @@ module.exports = {
 				dependencyTypesNot: [
 					"type-only",
 				],
-			},
-		},
-		{
-			name: "authoring-mcp-backend-does-not-import-electron-contract",
-			comment:
-				"The Node-compatible MCP backend owns its semantic contracts without depending on the Electron transport seam.",
-			severity: "error",
-			from: {
-				path: "^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)",
-				pathNot: "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$",
-			},
-			to: {
-				path: "^contract(?:/|$)",
-			},
-		},
-		{
-			name: "authoring-mcp-backend-does-not-import-electron-factories",
-			comment:
-				"Explicit renderer Electron factories may bind the preload contract; the Node-compatible MCP backend never consumes those bindings.",
-			severity: "error",
-			from: {
-				path: "^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)",
-				pathNot: "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$",
-			},
-			to: {
-				path: "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$",
 			},
 		},
 		{

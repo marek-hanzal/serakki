@@ -1,26 +1,26 @@
-import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Markdown } from "~studio/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { AnimatePresence, motion } from "motion/react";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { Download, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
+import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
+import { DirectorySaveFeedback } from "~studio/browser/ui/DirectorySaveFeedback";
+import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { StudioBuildStatus } from "~studio/studio-build/ui/StudioBuildStatus";
 import { StudioBuildValidation } from "~studio/studio-build/ui/StudioBuildValidation";
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { formatByteSizeFn } from "~studio/ui/fn/formatByteSizeFn";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { DirectorySaveFeedback } from "~/browser/ui/DirectorySaveFeedback";
+import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { Markdown } from "~studio/ui/ui/Markdown";
+import { Scrollable } from "~studio/ui/ui/Scrollable";
 
 const StudioBuildContent = () => {
 	const entry = useStudioEntry();

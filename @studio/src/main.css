@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @import "./ui/ui/tokens.css";
-@import "./ui/ui/accent.css";
 @import "./ui/ui/platform.css";
 @import "./authoring-shell/ui/studio-workspace.css";
 @import "./ui/ui/shared-primitives.css";
