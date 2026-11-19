@@ -9,13 +9,13 @@ SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/s
 dir = "{{ config_root }}"
 run = "npm ci"
 
-[tasks.napi]
+[tasks.napi-macos]
 dir = "{{ config_root }}"
-run = "mise -C ../@napi run build"
+run = "mise -C ../@napi run build-macos"
 
 [tasks.build]
 dir = "{{ config_root }}"
-depends = ["napi"]
+depends = ["napi-macos"]
 run = "./node_modules/.bin/vite build"
 
 [tasks.run]

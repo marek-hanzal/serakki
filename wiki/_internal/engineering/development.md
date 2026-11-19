@@ -68,20 +68,16 @@ Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
 ## Native C++ engine
 
-[`@engine/Argcfile.sh`](../../../@engine/Argcfile.sh),
-[`@napi/Argcfile.sh`](../../../@napi/Argcfile.sh) and
-[`@wasm/Argcfile.sh`](../../../@wasm/Argcfile.sh) own their setup and build commands.
-Use `argc <module> <command>` from the root, or `argc <command>` in the module.
-Build receipts bind the actual recipes and source inputs. Game owns desktop staging and release. The root Argcfile owns repository-wide workflows.
+The [Engine](../../../@engine/README.md), [Node-API binding](../../../@napi/README.md)
+and [WASM reactor](../../../@wasm/README.md) own their xmake configuration and mise
+tasks. Game and Studio own their desktop staging and packaging.
 
 The [C++ engine](../../../@engine/README.md) owns the pinned native core and its
 strict SKB2 byte boundary. macOS arm64 distributions require macOS 14 or later;
 both Serakki and Mini declare that same minimum. Core and addon compilation/linking
-explicitly target 14.0 against SDK libc++; the dependency inventory, native debug
-receipt and staged artifact record the floor. Native build and packaging inspect
-actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
-Prepare it with `argc engine setup`, then use
-`argc engine test` and `argc engine lint`. `mise -C tool/benchmark run run`
+use Xcode's compiler, SDK and libc++ with target 14.0. Use
+`mise -C @engine run build-macos`, `mise -C @engine run test` and
+`mise -C @engine run test-sanitize`. `mise -C tool/benchmark run run`
 measures the current Node-API build on the synthetic matrix. Benchmark tooling
 and setup belong to [`tool/benchmark`](../../../tool/benchmark/README.md).
 Native profiler restoration remains a separate step.
@@ -100,42 +96,26 @@ check. Both Web WASM readers consume
 the image from `@wasm/.out/release/wasm/wasm32/release/serakki-engine.wasm`.
 Native desktop validation needs only the Node-API addon.
 
-`mise -C @napi run build` builds the current host binding. `mise -C @game run test -- test/engine-worker` exercises
+`mise -C @napi run build-macos` builds the Mac binding. `mise -C @game run test -- test/engine-worker` exercises
 explicit native byte admission, response ownership, and Worker save and close
 settlement. Electron utility-process execution has its own platform verification.
 
-Prepare the Windows cross toolchain on Apple Silicon with
-`argc napi setup --target windows`, then build with `argc napi build --target windows`.
-The desktop release uses that cross-build. On a Windows x64 host, use
-`argc napi setup` and `argc napi build` to compile the addon
-locally with the Windows LLVM distribution. Both commands request the same
-Windows x64 compile and link settings and record the compiler host.
-Preparation pins xwin 0.6.5, the exact Microsoft product manifest, Windows
-SDK 10.0.22621, MSVC CRT 14.44.17.14 (package 14.44.35220) and Electron 45.2.3
-headers/import library by SHA-256. It uses the same LLVM 23.1.5 host tools as macOS
-and derives a separate Boost 1.92.0 header closure for the Windows target. The
-Node-gyp archive supplying the delay-load hook is pinned separately by SHA-512. Setup
-checks the selected MSVC Standard Library's C++23 support before publishing the
-prepared dependency inventory. `--archive <path>` can reuse the official Boost
-archive after checksum verification. Preparation accepts the Microsoft SDK/CRT
-license through xwin; keep those terms available on the build host.
+Cross-compile on Apple Silicon with `mise -C @engine run build-win` for the
+static core or `mise -C @napi run build-win` for the complete binding. Each
+task owns its pinned LLVM 23.1.5; Engine's `sdk-win` task prepares Windows SDK
+10.0.22621 and MSVC CRT 14.44.17.14 through pinned xwin 0.6.5. SDK and download
+cache stay under `@engine/.out/`; each module owns its Windows configuration and
+artifacts. Boost supplies portable host-installed headers. The core and addon use
+the static Windows CRT. Node-API's macros export the entrypoints. NAPI's mise task
+downloads Electron 45.2.3's `node.lib` and node-gyp 12.4.0's unchanged
+`win_delay_load_hook.cc`; xmake links the hook directly into the addon with
+`delayimp` and delayed `node.exe` imports. The hook resolves the running host's API.
 
-Run `argc compile-commands` after preparing the relevant host toolchain
-and `argc wasm setup`. On Windows x64, WASI setup prepares the editor SDK
-and headers; `argc wasm build` still verifies the imported WASM artifact.
-The command writes `.out/engine/clangd/compile_commands.json` from the same
-compiler arguments as the builds. macOS and Windows use their desktop recipe
-for shared sources and the WASI recipe for the bridge. Linux x64 uses the WASI
-recipe for the shared core and bridge. Launch Neovim from the checkout root.
-Regenerate the database after adding C++ files or changing toolchain inputs.
-
-The Windows addon is compiled for `x86_64-pc-windows-msvc` with one static CRT
-selection across the core, addon and node-gyp delay-load hook. The final link
-contains the hook object directly, Electron's x64 `node.lib`, `delayimp.lib` and
-`/DELAYLOAD:node.exe`. The build records compiler dependency inputs, PE imports,
-exports and debug symbols. A successful cross-build establishes a Windows x64
-image, not successful execution in Windows Electron or Proton; record those
-runtime checks on their actual target separately.
+The addon targets `x86_64-pc-windows-msvc`; its output is
+`@napi/.out/release/windows/x64/release/serakki-engine.node`. A successful cross-build
+establishes a Windows x64 image; execution in Windows Electron or Proton requires
+its own runtime check. Desktop staging and packaging belong to the applications.
+In both native modules, `build` runs `build-macos` and then `build-win`.
 
 ## Application builds and infrastructure
 
@@ -166,24 +146,44 @@ Build the desktop processes and launch the prepared application on macOS arm64:
 
 ```bash
 mise -C @game run build
-mise -C @game run electron
-mise -C @game run preview
+mise -C @game run electron-macos
+mise -C @game run preview-macos
 ```
 
-`electron` builds Node-API and Steam, runs electron-vite for main and preload,
+`electron-macos` builds Node-API and Steam, runs electron-vite for main and preload,
 then stages the engine and Steam binding/library through cpy-cli. Main, utility
 and Node worker inputs emit adjacent `.mjs` entries/chunks under
 `@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
 under `preload/`. Node codecs retain their package-owned runtime dependencies; SQLite belongs only to Studio.
 
-For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
-edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
-it neither recompiles Game nor stages authored games. After `build`, `electron`
-and `pack`, run `mise -C @game run package` to assemble an unsigned macOS arm64
+For Mini, pass `-- --mode mini` to both `build` and `electron-macos`. Select the same
+edition for both outputs. `preview-macos` runs `electron-vite preview --skipBuild`;
+it neither recompiles Game nor stages authored games. After `build`, `electron-macos`
+and `pack`, run `mise -C @game run package-macos` to assemble an unsigned macOS arm64
 `.app` under `@game/.out/desktop/release/mac-arm64/`. It consumes the prepared
 edition and game bundle without rebuilding them. Engine and Steam native files
 are outside ASAR in `Contents/Resources/engine/` and `steam/osx/`. CLI distribution,
-DMG, Windows packaging and signed release remain separate steps.
+DMG and signed release remain separate steps.
+
+For Windows x64, use `mise -C @game run electron-win` after the same renderer
+and Serapack preparation, then `mise -C @game run package-win`. Pass the same
+`--mode game|mini` to the renderer, Electron and pack preparation. `napi-win` and
+`steam-win` build their own modules; cpy stages the engine under
+`.out/desktop/engine/win32_x64/` and the Steam addon/library under
+`.out/desktop/steam/win64/`. Builder copies those native files to `resources/engine/`
+and `resources/steam/win64/`, outside ASAR, and produces
+`.out/desktop/release/serakki-x64.exe` or `serakki-mini-x64.exe` plus `win-unpacked/`.
+The standard one-click, per-user NSIS installer uses each edition's package name
+for its separate installation directory. `extraMetadata.name` selects `serakki`
+or `serakki-mini`; app IDs remain `dev.serakki.game` and `dev.serakki.mini`.
+No custom NSIS include or packaging hook is used.
+
+These Windows recipes run on macOS arm64, with the native bindings compiled by
+LLVM and Windows SDK/CRT. Electron Builder owns Electron/NSIS downloads and
+installer creation. macOS arm64 is the only supported build host; Windows is a
+runtime target.
+The `package-*` tasks consume prepared output without rebuilding or publishing.
+Installation and Windows/Proton execution remain separate smoke steps.
 
 `mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini`
 builds the CLI and compiles each selected project in argument order into its own
@@ -198,7 +198,7 @@ the complete preparation flow sharing that disposable output.
 
 For Mini, use `pack -- --mode mini --project ../project/serakki-mini`; its bundle
 accepts one project. `--mode` selects application capabilities independently of
-the authored package ID. Pass the same mode to `build`, `electron` and `pack`.
+the authored package ID. Pass the same mode to `build`, `electron-macos` and `pack`.
 Both editions use the same prepared output directories; the latest build replaces
 the previous one. Pack compilation failure stops before the old bundle is cleared;
 a staging failure leaves no partially prepared bundle. Preparation always builds
@@ -208,7 +208,7 @@ To forward application arguments, preserve electron-vite's own separator after
 mise's separator. For example, an isolated smoke run from the repository root:
 
 ```bash
-mise -C @game run preview -- -- --data /absolute/path/to/.out/electron-smoke --control 9341 --port 4248 --dev
+mise -C @game run preview-macos -- -- --data /absolute/path/to/.out/electron-smoke --control 9341 --port 4248 --dev
 ```
 
 `--data` isolates the invoked app's preferences, catalogs and Chromium state. The optional
@@ -219,25 +219,31 @@ the application retires its local server and native processes.
 Individual `test`, `typecheck`, `lint` and `deps` tasks remain available. The test
 task builds Node-API and points `SERAKKI_ENGINE` at its current macOS arm64 output;
 the default Vitest run includes both unit and filesystem/platform suites. Native
-Electron worker tests retain their separate runtime requirement. Windows
-Node-API build support is pending.
+Electron worker tests retain their separate runtime requirement. The binding's
+cross-build belongs to `mise -C @napi run build-win`.
 
 Studio follows the same three explicit preparation/launch steps, without an edition or Steam:
 
 ```bash
 mise -C @studio run install
 mise -C @studio run build
-mise -C @studio run electron
-mise -C @studio run preview
+mise -C @studio run electron-macos
+mise -C @studio run preview-macos
 ```
 
-`mise -C @studio run package` consumes its prepared Start/native outputs and writes
+`mise -C @studio run package-macos` consumes its prepared Start/native outputs and writes
 `@studio/.out/desktop/release/mac-arm64/Serakki Studio.app`. It stages the native
 engine plus its own image and SQL workers. `check`, `test`, `typecheck`, `lint`
 and `deps` belong to Studio. Game owns the same named checks for its player.
 Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki`
 and port 32311. Both can run together. For controlled previews pass different
 explicit `--control` ports and isolated `--data` directories.
+
+Studio's Windows steps are `mise -C @studio run electron-win` and
+`mise -C @studio run package-win`, following its renderer build. They stage only
+the Windows engine binding and Studio's existing workers, then produce
+`@studio/.out/desktop/release/serakki-studio-x64.exe` and `win-unpacked/`.
+Studio has no Steam, edition or bundled Game project preparation.
 
 Studio owns My Projects and all authoring/MCP. Game owns My Games and playback.
 Build / Save as exports a portable pack for Import in Game; there is no direct
@@ -444,15 +450,15 @@ Build the standalone [Steam addon](../../../@steam/README.md) from the repositor
 
 ```bash
 mise -C @steam install github:xmake-io/xmake
-mise -C @steam run build
+mise -C @steam run build-macos
 ```
 
 The macOS arm64 build uses SDK headers and writes
 `@steam/.out/release/macosx/arm64/release/serakki-steam.node`. The host supplies the
-exact redistributable path at runtime. Game's `electron` task stages this addon
+exact redistributable path at runtime. Game's `electron-macos` task stages this addon
 and the selected SDK library together in `.out/desktop/steam/osx/`. The native
 loader always opens the binding beside that library. Preview reads this staged
-directory; `package` copies it outside ASAR to `Contents/Resources/steam/osx/`.
+directory; `package-macos` copies it outside ASAR to `Contents/Resources/steam/osx/`.
 `STEAM_SDK_PATH` also selects the staged library, with relative paths resolved
 from `@steam/` consistently with its build.
 The SDK interface names in the native owner target this SDK version.
@@ -542,7 +548,7 @@ discovery, timelines and playback; see its
 Native launch parameters also work independently of Press:
 
 ```sh
-mise -C @studio run preview -- -- --studio ../project/serakki-press --mcp --space 3184766948 --paused --control 9222
+mise -C @studio run preview-macos -- -- --studio ../project/serakki-press --mcp --space 3184766948 --paused --control 9222
 ```
 
 `--studio` opens a portable project directory on its Board; `--space` takes a positive-u32 definition UID and selects a
@@ -565,7 +571,7 @@ not an executable legacy workflow.
 
 ## Application modes
 
-Vite `build`/`dev` and `electron` select the immutable edition with
+Vite `build`/`dev` and `electron-macos` select the immutable edition with
 `--mode game|mini`; their default is Game. Native content is selected separately
 by `pack --project`, first default and then the other bundled games. Mini accepts
 one default package, independently of its identity. There are no implicit
@@ -575,24 +581,24 @@ Prepare full Serakki from the repository root:
 
 ```bash
 mise -C @game run build
-mise -C @game run electron
+mise -C @game run electron-macos
 mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini
-mise -C @game run preview
+mise -C @game run preview-macos
 ```
 
 For standalone Mini:
 
 ```bash
 mise -C @game run build -- --mode mini
-mise -C @game run electron -- --mode mini
+mise -C @game run electron-macos -- --mode mini
 mise -C @game run pack -- --mode mini --project ../project/serakki-mini
-mise -C @game run preview
+mise -C @game run preview-macos
 ```
 
 These builds replace the same prepared directories. Preview opens that prepared
-edition without compiling or changing its bundle. Installer/export workflows are
-pending their own tooling rebuild; old installer command examples below are not
-restored commands.
+edition without compiling or changing its bundle. Signed release and Steam export
+workflows remain pending their tooling rebuild; old Argc/release examples below
+are not restored commands.
 
 Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct `--data` directories and ports. Packaged applications retain launch-time `--port` selection.
 
@@ -654,15 +660,17 @@ The public build commands name their output:
 | Command | Output and responsibility |
 | --- | --- |
 | `mise -C @game run build` | Renderer and local Start server; application-only compilation. |
-| `mise -C @game run electron` | Native main, preload, utility and workers, plus current engine and Steam staging. |
-| `mise -C @game run package` | Unsigned macOS arm64 `.app` from prepared Start, Electron and game bundle outputs. |
+| `mise -C @game run electron-macos` | Native main, preload, utility and workers, plus current engine and Steam staging. |
+| `mise -C @game run package-macos` | Unsigned macOS arm64 `.app` from prepared Start, Electron and game bundle outputs. |
+| `mise -C @game run electron-win` | Main, preload and utility build plus Windows x64 engine and Steam staging. |
+| `mise -C @game run package-win` | Unsigned Windows x64 NSIS installer and unpacked app from prepared outputs. |
 | `mise -C @game run pack -- --project PATH [--project PATH ...]` | Compile selected projects and replace the disposable default/pack bundle. |
-| `mise -C @game run preview` | Open the prepared application without compilation or staging. |
+| `mise -C @game run preview-macos` | Open the prepared application without compilation or staging. |
 | `mise -C @cli run build` | Standalone `@cli/.out/serakki.mjs`, independent of desktop and bundled games. |
 | `mise -C @cli run run -- game build --project PATH [--project PATH ...]` | Only each selected `<PATH>/build/`; no desktop compilation or installers. |
 | `mise -C @web run build` | Static public site, including its declared preparation steps. |
 
-Installer/export orchestration remains pending its tooling rebuild.
+Signed release and Steam export orchestration remain pending their tooling rebuild.
 After `mise -C @cli run build`, `mise -C @cli run run -- game build --project <directory>` builds a
 playable pack.json plus flat media at `<directory>/build/`; the authoring
 project.json remains unchanged. Build copies required visual `.pack.avif` siblings
@@ -680,126 +688,11 @@ The `pack` task stages the first explicit project at
 bundled packs appear in My Games. Preparation stops on compilation or admission
 failure. Preview never builds or stages content.
 
-`argc game build --project project/serakki --project project/serakki-mini` produces
-macOS arm64 DMG and Windows x64 EXE. These are the only
-supported desktop targets for both Serakki and Mini.
-`--mode mini --project project/serakki-mini` builds the standalone Mini edition.
-Use `--platform macos|windows` to select one platform. Architecture is fixed:
-macOS requires Apple Silicon; Windows targets x64. Linux runs the Windows build
-through Proton; native Linux packaging and distribution are retired for both editions. The full matrix needs an
-Apple Silicon Mac with Docker running. Compilation, staging and packaging are
-one command; there are no standalone packaging commands.
-
-Private packaging operations reuse the prepared application and staged games
-without compilation. They read the runtime from its compiled `SerakkiBuild`
-export at `@game/.out/desktop/build/main/build.mjs`, independently of ambient mode or
-Vite's development/production mode. Missing or invalid compiled metadata requires
-a new build. Release prepares desktop assets once, compiles each application mode once and shares the current Serakki/Mini
-Builds between editions, building each game once. Standalone
-`argc game build` prepares its own inputs. Keep sources
-and prepared outputs stable throughout the complete operation.
-Every installer and macOS preview derives its application ID from that compiled
-mode: `dev.serakki.game` for Serakki and `dev.serakki.mini` for Mini. The NSIS include uses the application ID for its Windows
-installation directory, with edition-specific shortcut and uninstall names
-`Serakki` and `Serakki Mini`, while both editions retain the shared package name.
-Product metadata uses `Serakki` and `Serakki Mini` on every platform. macOS bundles
-are `Serakki.app` and `Serakki Mini.app`, with matching executable names; the bundled
-CLI launcher reads the executable from `Info.plist`. Windows executables are
-`Serakki.exe` and `Serakki Mini.exe`. Both editions keep the
-canonical shared `~/.serakki` data root.
-Development, macOS preview and desktop packaging explicitly rebuild and stage the
-selected C++ addon under `@game/.out/desktop/engine/<platform>_<arch>/`. Each stage owns
-`serakki-engine.node` and `artifact.json`, binding the bytes, exact build inputs,
-source inputs, Electron version, platform and architecture. A combined desktop
-build rejects differing source inputs between macOS and Windows. The packager
-requires the matching stage and copies it outside ASAR to
-`resources/engine/serakki-engine.node`; it does not compile native code in Docker.
-Before signing, the packaging hooks check Mach-O arm64 or PE x64 headers and
-compare both packaged files with that exact stage. Missing, stale, wrong-target
-or changed bytes fail packaging.
-Packaging verifies entrypoints, the exact CLI version, bundle layout, package
-identities, distribution layout for that compiled mode and media integrity once
-on the host and once in the immutable Docker snapshot. Windows runs
-in one container per edition. Every target still byte-compares the packaged games and legal documents.
-Windows scopes 7z compression level 1 to its packager. Its per-user NSIS installer
-omits the unused updater elevation helper. Distributions use full
-downloads: DMG and NSIS blockmaps are disabled.
-The build also copies
-the canonical `EULA.md` and `PRIVACY.md` unchanged into `@game/.out/desktop/legal/`.
-Each native package includes both files in its `licenses/` resources and verifies their bytes alongside the staged
-game directories. The website pre-renders these same Markdown documents as native HTML.
-Game uses Vite's native `build.license` to generate
-`licenses/THIRD-PARTY-NOTICES.txt` from each UI, Electron main and preload bundle's
-dependencies. Reports stay with their own production build output. Game's asset
-preparation also copies the canonical `@game/resources/licenses/` static notices
-into desktop public resources. Web does not publish third-party notices or link
-to them. Its mise `legal` task uses pinned cpy-cli to publish the root EULA/Privacy
-files at `/legal/EULA.md` and `/legal/PRIVACY.md`.
-Native packaging verifies the prepared `@game/.out/desktop/start/public/licenses/`
-tree alongside EULA and Privacy.
-Mini has no first-run EULA dialog: the official website presents the notice before
-download.
-
-For local cross-platform artifacts on an Apple Silicon Mac, install Docker with a running Linux
-engine and support for `linux/amd64` containers. macOS packages remain native;
-Windows uses the pinned Docker/Wine image:
-
-```bash
-argc game build --project project/serakki --project project/serakki-mini
-argc game build --mode mini --project project/serakki-mini
-```
-
-The supported native targets are macOS arm64 (Apple Silicon, macOS 14 or later) and Windows x64.
-Linux uses the Windows build through Proton. Intel macOS, Windows ARM64 and
-32-bit builds are unsupported; no native Linux artifacts are produced.
-The verified installers use fixed
-`serakki-<arch>.<ext>` or `serakki-mini-<arch>.<ext>` names in
-`@game/.out/release/`. A selected build replaces only its own edition/platform files;
-Release clears the directory before building the complete four-file set.
-Internal unpacked applications and packager diagnostics stay in
-`@game/.out/desktop/release/{macos,windows}/`.
-
-[`@game/builder/Dockerfile`](../../../@game/builder/Dockerfile) pins the base and mise
-images by digest. Its Wine 10.0 base avoids the Wine 11.0 NSIS uninstaller crash
-under QEMU on Apple Silicon ([Wine bug 58084](https://list.winehq.org/hyperkitty/list/wine-gitlab%40list.winehq.org/thread/7B6VXZ5IUIGUOSORLUIYQT2FT6MAEWWJ/)).
-Its build stages install Node, npm and argc from `mise.toml` and narrow only the
-Game dependency edges to electron-builder and the explicit application externals.
-The native host admits the staged games before packaging. Docker verifies the
-admitted file inventory and hashes before producing the Windows installer. `npm ci --ignore-scripts`
-uses the original lock's exact transitive versions, overrides, repository patches
-and vendored packages; no second dependency manifest or lock is maintained.
-Normalized application name/version metadata keeps this install layer reusable
-across releases. npm's download cache stays in a BuildKit cache mount. The final
-stage copies only the selected installed dependencies and runnable tools, without
-mise, its installation cache or the unused development Electron download. It restores
-the original application manifest before packaging. A system stage removes upstream
-compiler/Qt development packages, PowerShell, the old Node/Yarn installation and
-the precreated Wine prefix. APT preserves Wine 10 and its 32-bit/runtime dependencies:
-NSIS uses an x86 installer/helper even for the x64 Electron application.
-Git/LFS stay because their removal hooks fail under QEMU. The final stage copies
-that pruned filesystem into a fresh image so deleted files do not remain in inherited
-layers, and explicitly restores its runtime environment and Bash default command.
-Windows packaging creates a fresh disposable Wine prefix on first use. There is no custom Wine build, package repository or
-per-library/DLL allowlist. The original pinned base remains in local build cache,
-so the final image size does not describe total cache or active-container disk use.
-Host `node_modules`, credentials and `.env` files are excluded from the Docker
-build context. Each invocation snapshots the prepared application, Windows x64 C++
-addon with its byte receipt, games, legal documents and packaging sources into the image; no checkout mount or
-Windows installation is needed. Docker caches dependency layers and the two named
-Electron/toolset download volumes. `docker run --rm` bind-mounts only the host
-`@game/.out/release/` and `@game/.out/steam/` as writable distribution outputs. After packaging and verification,
-the same export operation used by native packaging writes the final files there;
-each file replaces its predecessor through a temporary sibling and rename. Docker
-removes the container on exit. Within one edition, native macOS packaging runs
-alongside the Windows Docker packager. Each platform has a separate internal
-output directory. All accepted
-packagers settle, including after failure or interruption, before the next mode
-can replace their shared prepared inputs. Separate builds still run sequentially.
-Ordinary `build-desktop` creates unsigned installers without contacting Apple.
-`release` explicitly selects signed and notarized macOS DMGs; Windows artifacts remain unsigned. Packaging does not launch or publish applications. The
-[`afterPack` hook](../../../@game/builder/afterPack.mjs) invokes the canonical
-`verify_packaged_native` operation before signing can change C++, Koffi or Steam native
-bytes. Game and legal payload checks still run against the completed application.
+Windows packaging uses the module-owned `electron-win` and `package-win` steps
+[above](#application-builds-and-infrastructure). Both editions target Windows x64;
+Linux uses that artifact through Proton. The renderer and authored pack selection
+are independent of the target platform. `package-win -- --dir` emits only the
+unpacked application when an installer is unnecessary.
 
 ### macOS signing and notarization
 

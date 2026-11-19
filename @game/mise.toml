@@ -32,13 +32,21 @@ dir = "{{ config_root }}"
 depends = ["assets"]
 run = "./node_modules/.bin/vite"
 
-[tasks.napi]
+[tasks.napi-macos]
 dir = "{{ config_root }}"
-run = "mise -C ../@napi run build"
+run = "mise -C ../@napi run build-macos"
 
-[tasks.steam]
+[tasks.napi-win]
 dir = "{{ config_root }}"
-run = "mise -C ../@steam run build"
+run = "mise -C ../@napi run build-win"
+
+[tasks.steam-macos]
+dir = "{{ config_root }}"
+run = "mise -C ../@steam run build-macos"
+
+[tasks.steam-win]
+dir = "{{ config_root }}"
+run = "mise -C ../@steam run build-win"
 
 [tasks.pack]
 dir = "{{ config_root }}"
@@ -54,9 +62,9 @@ run = [
   "mise -C ../@cli run run -- game bundle --output {{ [config_root, '.out/desktop/game'] | join_path | quote }} --mode {{ usage.mode }} {% for project in usage.project %}--project {{ [config_root, project] | join_path | absolute | quote }} {% endfor %}",
 ]
 
-[tasks.electron]
+[tasks.electron-macos]
 dir = "{{ config_root }}"
-depends = ["napi", "steam"]
+depends = ["napi-macos", "steam-macos"]
 usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
 run = [
   "./node_modules/.bin/electron-vite build --mode {{ usage.mode }}",
@@ -65,18 +73,33 @@ run = [
   "cpy {{ [config_root, '../@steam', get_env(name='STEAM_SDK_PATH', default='../.steam/sdk'), 'redistributable_bin/osx/libsteam_api.dylib'] | join_path | quote }} .out/desktop/steam/osx/ --flat",
 ]
 
-[tasks.package]
+[tasks.package-macos]
 dir = "{{ config_root }}"
 env.SERAKKI_RELEASE = "false"
 run = "./node_modules/.bin/electron-builder --mac --arm64 --dir --config electron-builder.mjs --publish never"
 
-[tasks.preview]
+[tasks.electron-win]
+dir = "{{ config_root }}"
+depends = ["napi-win", "steam-win"]
+usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
+run = [
+  "./node_modules/.bin/electron-vite build --mode {{ usage.mode }}",
+  "cpy ../@napi/.out/release/windows/x64/release/serakki-engine.node .out/desktop/engine/win32_x64/ --flat",
+  "cpy ../@steam/.out/release/windows/x64/release/serakki-steam.node .out/desktop/steam/win64/ --flat",
+  "cpy {{ [config_root, '../@steam', get_env(name='STEAM_SDK_PATH', default='../.steam/sdk'), 'redistributable_bin/win64/steam_api64.dll'] | join_path | quote }} .out/desktop/steam/win64/ --flat",
+]
+
+[tasks.package-win]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/electron-builder --win --x64 --config electron-builder.mjs --publish never"
+
+[tasks.preview-macos]
 dir = "{{ config_root }}"
 run = "./node_modules/.bin/electron-vite preview --skipBuild"
 
 [tasks.test]
 dir = "{{ config_root }}"
-depends = ["napi"]
+depends = ["napi-macos"]
 run = "./node_modules/.bin/vitest run"
 
 [tasks.test.env]

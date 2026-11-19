@@ -69,15 +69,15 @@ dmg:
 nsis:
   differentialPackage: false
   packElevateHelper: false
-  include: resources/installer.nsh
 win:
   extraResources:
-    - from: ../.out/engine/native-windows/serakki-engine.node
-      to: "@engine/serakki-engine.node"
-    - from: ../@steam/.out/windows/serakki-steam.node
-      to: "@steam/win64/serakki-steam.node"
-    - from: ../.steam/sdk/redistributable_bin/win64/steam_api64.dll
-      to: "@steam/win64/steam_api64.dll"
+    - from: .out/desktop/engine/win32_x64/serakki-engine.node
+      to: engine/serakki-engine.node
+    - from: .out/desktop/steam/win64
+      to: steam/win64
+      filter:
+        - serakki-steam.node
+        - steam_api64.dll
   signExecutable: false
   icon: icon.png
   target:

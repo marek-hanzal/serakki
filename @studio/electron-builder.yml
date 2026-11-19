@@ -73,3 +73,17 @@ mac:
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false
+
+nsis:
+  differentialPackage: false
+  packElevateHelper: false
+win:
+  signExecutable: false
+  icon: icon.png
+  target:
+    - target: nsis
+      arch:
+        - x64
+  extraResources:
+    - from: .out/desktop/engine/win32_x64/serakki-engine.node
+      to: engine/serakki-engine.node

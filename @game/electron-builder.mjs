@@ -8,6 +8,7 @@ export default {
   extends: "./electron-builder.yml",
   appId: `dev.serakki.${SerakkiBuild.mode}`,
   productName: name,
+  extraMetadata: { name: mini ? "serakki-mini" : "serakki" },
   artifactName: `${mini ? "serakki-mini" : "serakki"}-\${arch}.\${ext}`,
   nsis: { shortcutName: name, uninstallDisplayName: name },
   mac: {

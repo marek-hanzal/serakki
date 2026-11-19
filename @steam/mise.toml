@@ -11,5 +11,27 @@ XMAKE_CONFIGDIR = "{{ config_root }}/.out/config"
 STEAM_SDK_PATH = "{{ get_env(name='STEAM_SDK_PATH', default=config_root ~ '/../.steam/sdk') }}"
 
 [tasks.build]
+run = [{ task = "build-macos" }, { task = "build-win" }]
+
+[tasks.build-macos]
 dir = "{{ config_root }}"
 run = ["xmake config --yes --mode=release --builddir=.out/release", "xmake build serakki-steam"]
+
+[tasks.sdk-win]
+dir = "{{ config_root }}"
+tools."github:Jake-Shadle/xwin" = { version = "0.6.5", asset_pattern = "xwin-0.6.5-aarch64-apple-darwin.tar.gz", checksum = "sha256:21acd1e35d23b72efc8c47cbeda5028989f98089174b8c87074f892b65adbc01" }
+run = "xwin --accept-license --arch x86_64 --sdk-version 10.0.22621 --crt-version 14.44.17.14 --cache-dir .out/windows-cache splat --output .out/windows-sdk"
+
+[tasks.build-win]
+dir = "{{ config_root }}"
+depends = ["sdk-win"]
+tools."github:llvm/llvm-project" = { version = "llvmorg-23.1.5", asset_pattern = "LLVM-23.1.5-macOS-ARM64.tar.xz", bin_path = "bin", checksum = "sha256:aba592b4a15e8f90c634c5367b51ec8418b8bcd2829865db331a17dc9418dcff" }
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/windows"
+env.INCLUDE = "{{ config_root }}/.out/windows-sdk/crt/include;{{ config_root }}/.out/windows-sdk/sdk/include/ucrt;{{ config_root }}/.out/windows-sdk/sdk/include/um;{{ config_root }}/.out/windows-sdk/sdk/include/shared"
+env.LIB = "{{ config_root }}/.out/windows-sdk/crt/lib/x86_64;{{ config_root }}/.out/windows-sdk/sdk/lib/ucrt/x86_64;{{ config_root }}/.out/windows-sdk/sdk/lib/um/x86_64"
+run = [
+    "curl --fail --location --create-dirs --output .out/windows-node/node.lib https://artifacts.electronjs.org/headers/dist/v45.2.3/win-x64/node.lib",
+    "curl --fail --location --create-dirs --output .out/windows-node/win_delay_load_hook.cc https://raw.githubusercontent.com/nodejs/node-gyp/v12.4.0/src/win_delay_load_hook.cc",
+    "xmake config --yes --plat=windows --arch=x64 --mode=release --builddir=.out/release",
+    "xmake build serakki-steam",
+]

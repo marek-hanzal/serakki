@@ -17,8 +17,15 @@ mise install
 mise -C ../@game run install
 mise run install
 mise run build
-mise run electron
-mise run preview
+mise run electron-macos
+mise run preview-macos
 ```
+
+For a Windows x64 cross-build on the same Apple Silicon Mac, use
+`mise run electron-win` after `build`, then `mise run package-win`.
+The latter consumes the prepared outputs and emits an unsigned NSIS installer
+under `.out/desktop/release/`. Studio stages its engine binding and authoring
+workers; Steam belongs only to Game. Installation and Windows execution are
+separate from packaging.
 
 `mise run check` runs Studio's tests, types, lint and dependency graph. Native data defaults to `~/.serakki-studio`; `--data` selects an isolated complete root. Use [Development](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure) for project launch and packaging.

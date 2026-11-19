@@ -18,12 +18,12 @@ needs no npm installation.
 ```bash
 mise trust
 mise install github:xmake-io/xmake
-mise run build
+mise run build-macos
 mise run test
 mise run test-sanitize
 ```
 
-From the repository root, use `mise -C @engine run build` or
+From the repository root, use `mise -C @engine run build-macos` or
 `mise -C @engine run test`. [`xmake.lua`](xmake.lua) owns the static engine target,
 its existing native tests and the pinned Boost header dependency. Xmake handles
 dependency installation, incremental compilation and test execution.
@@ -31,6 +31,19 @@ dependency installation, incremental compilation and test execution.
 Release artifacts go under `.out/release/`. AddressSanitizer and
 UndefinedBehaviorSanitizer use a separate debug build under `.out/sanitize/`.
 Both configurations keep their generated state under `.out/`.
+
+To cross-compile Windows x64 on the same Apple Silicon Mac, run
+`mise run build-win` (or `mise -C @engine run build-win` from the root).
+Its task pins LLVM 23.1.5 and delegates SDK preparation to `sdk-win`, which
+uses xwin 0.6.5 to install Windows SDK 10.0.22621 and MSVC CRT 14.44.17.14 under
+`.out/windows-sdk/`. Downloads stay in `.out/windows-cache/`.
+The built-in LLVM toolchain targets `x86_64-pc-windows-msvc` with the static CRT
+and emits `.out/release/windows/x64/release/engine.lib`.
+Boost contributes portable headers installed by its host Xcode/CMake recipe;
+the engine itself is compiled entirely for Windows. Windows configuration stays
+in `.out/config/windows/`, separately from the native Mac and sanitizer builds.
+Executing Windows tests remains a separate Windows-host validation step.
+`mise run build` runs `build-macos` followed by `build-win`.
 
 The core uses C++23 and the established flat native grammar:
 `src/<semantic-domain>/<kind>/<snake_case>.hpp/.cpp`, concrete structs, methods,

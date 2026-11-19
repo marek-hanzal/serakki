@@ -14,13 +14,13 @@ run = "npm ci"
 dir = "{{ config_root }}"
 run = "mise -C ../../@game run install"
 
-[tasks.napi]
+[tasks.napi-macos]
 dir = "{{ config_root }}"
-run = "mise -C ../../@napi run build"
+run = "mise -C ../../@napi run build-macos"
 
 [tasks.run]
 dir = "{{ config_root }}"
-depends = ["napi"]
+depends = ["napi-macos"]
 run = "./node_modules/.bin/tsx src/runner.ts"
 
 [tasks.typecheck]
