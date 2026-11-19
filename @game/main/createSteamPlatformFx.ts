@@ -178,7 +178,7 @@ export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 					),
 				);
 				// Presentation has a different cadence from SDK dispatch; neither advances game time.
-				if (process.platform !== "darwin")
+				if (process.platform === "win32")
 					yield* Effect.forkScoped(
 						Effect.forever(
 							Effect.sleep("30 millis").pipe(

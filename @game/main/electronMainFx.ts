@@ -75,13 +75,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			},
 			() => "win64/steam_api64.dll",
 		)
-		.with(
-			{
-				platform: "linux",
-				arch: "x64",
-			},
-			() => "linux64/libsteam_api.so",
-		)
 		.otherwise(() => undefined);
 	const platform: createSteamPlatformFx.Output = steamRequested
 		? yield* createSteamPlatformFx({

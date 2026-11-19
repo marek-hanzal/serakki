@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as AppShellRouteImport } from "./@routes/app-shell"
 import { Route as DesktopRouteImport } from "./@routes/desktop"
-import { Route as HealthRouteImport } from "./@routes/health"
 import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
@@ -49,11 +48,6 @@ const AppShellRoute = AppShellRouteImport.update({
 const DesktopRoute = DesktopRouteImport.update({
   id: "/desktop",
   path: "/desktop",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HealthRoute = HealthRouteImport.update({
-  id: "/health",
-  path: "/health",
   getParentRoute: () => rootRouteImport,
 } as any)
 const SessionReplacedRoute = SessionReplacedRouteImport.update({
@@ -213,7 +207,6 @@ const DesktopGamePackageIdActionResetRoute =
 export interface FileRoutesByFullPath {
   "/app-shell": typeof AppShellRoute
   "/desktop": typeof DesktopRouteWithChildren
-  "/health": typeof HealthRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -243,7 +236,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/app-shell": typeof AppShellRoute
-  "/health": typeof HealthRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -274,7 +266,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/app-shell": typeof AppShellRoute
   "/desktop": typeof DesktopRouteWithChildren
-  "/health": typeof HealthRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -309,7 +300,6 @@ export interface FileRouteTypes {
   fullPaths:
     | "/app-shell"
     | "/desktop"
-    | "/health"
     | "/session-replaced"
     | "/api/$"
     | "/api/events"
@@ -339,7 +329,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/app-shell"
-    | "/health"
     | "/session-replaced"
     | "/api/$"
     | "/api/events"
@@ -369,7 +358,6 @@ export interface FileRouteTypes {
     | "__root__"
     | "/app-shell"
     | "/desktop"
-    | "/health"
     | "/session-replaced"
     | "/api/$"
     | "/api/events"
@@ -403,7 +391,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppShellRoute: typeof AppShellRoute
   DesktopRoute: typeof DesktopRouteWithChildren
-  HealthRoute: typeof HealthRoute
   SessionReplacedRoute: typeof SessionReplacedRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
@@ -425,13 +412,6 @@ declare module "@tanstack/react-router" {
       path: "/desktop"
       fullPath: "/desktop"
       preLoaderRoute: typeof DesktopRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/health": {
-      id: "/health"
-      path: "/health"
-      fullPath: "/health"
-      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/session-replaced": {
@@ -744,7 +724,6 @@ const DesktopRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AppShellRoute: AppShellRoute,
   DesktopRoute: DesktopRouteWithChildren,
-  HealthRoute: HealthRoute,
   SessionReplacedRoute: SessionReplacedRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,

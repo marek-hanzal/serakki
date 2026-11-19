@@ -86,7 +86,6 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
-					"^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
 				],
 			},
 			to: {
@@ -108,12 +107,9 @@ module.exports = {
 			severity: "error",
 			from: {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
-				pathNot: [
-					"^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
-				],
 			},
 			to: {
-				path: "^src/application-build/(?:plugin|config|script)(?:/|$)|^builder/|^[.][.]/tools/",
+				path: "^[.][.]/(?:tool|tools)(?:/|$)",
 			},
 		},
 		{
