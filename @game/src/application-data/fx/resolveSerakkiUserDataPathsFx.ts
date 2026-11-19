@@ -1,11 +1,13 @@
 import { userInfo } from "node:os";
-import { join, resolve } from "node:path";
-import { parseArgs } from "node:util";
+import { join } from "node:path";
 import { Effect } from "effect";
 
 import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
 
 interface Props {
+	/** Absolute override admitted by the process entrypoint before Chromium starts. */
+	readonly data?: string;
+	readonly steamRequired?: boolean;
 	readonly steam?: {
 		readonly appId: number;
 		readonly userId: string;
@@ -16,34 +18,11 @@ interface Props {
 
 /** Selects one complete storage tree before any application data is opened. */
 export const resolveSerakkiUserDataPathsFx = Effect.fn("resolveSerakkiUserDataPathsFx")(
-	({ steam }: Props = {}) =>
+	({ data, steamRequired = false, steam }: Props = {}) =>
 		Effect.try({
 			try: () => {
-				const { values } = parseArgs({
-					args: process.argv.slice(1),
-					options: {
-						steam: {
-							type: "boolean",
-						},
-						data: {
-							type: "string",
-							multiple: true,
-						},
-					},
-					strict: false,
-					allowPositionals: true,
-				});
-				if (values.data !== undefined) {
-					const [data] = values.data;
-					if (
-						values.data.length !== 1 ||
-						typeof data !== "string" ||
-						data.trim().length === 0
-					)
-						throw new Error("Supply --data once with a non-empty user data directory.");
-					return createSerakkiUserDataPathsFn(resolve(data));
-				}
-				if (values.steam) {
+				if (data !== undefined) return createSerakkiUserDataPathsFn(data);
+				if (steamRequired) {
 					if (steam === undefined)
 						throw new Error(
 							"Steam user data requires an available Steam account. Start Steam and retry, or launch without --steam for local data.",

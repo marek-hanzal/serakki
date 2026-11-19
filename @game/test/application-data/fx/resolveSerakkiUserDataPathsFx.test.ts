@@ -10,25 +10,12 @@ vi.mock("node:os", () => ({
 }));
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
+import { readApplicationLaunchFx } from "~electron/main/readApplicationLaunchFx";
 
 beforeEach(() => {
 	harness.userInfo.mockReset();
 });
 afterEach(() => vi.unstubAllEnvs());
-
-const runWithArgvFn = <A>(args: readonly string[], effect: Effect.Effect<A, unknown>): A => {
-	const argv = process.argv;
-	try {
-		process.argv = [
-			process.execPath,
-			"serakki",
-			...args,
-		];
-		return Effect.runSync(effect);
-	} finally {
-		process.argv = argv;
-	}
-};
 
 describe("Serakki data root selection", () => {
 	it("keeps the system user's home authoritative when no override is supplied", () => {
@@ -37,36 +24,49 @@ describe("Serakki data root selection", () => {
 			homedir: home,
 		});
 		vi.stubEnv("HOME", resolve("other-home"));
-		const paths = runWithArgvFn([], resolveSerakkiUserDataPathsFx());
+		const paths = Effect.runSync(resolveSerakkiUserDataPathsFx());
 		expect(paths.root).toBe(join(home, ".serakki"));
 	});
 
-	it("roots persistence and Studio discovery in the override without reading the system home", () => {
+	it("roots persistence in the admitted override without reading the system home", () => {
 		const root = resolve("isolated-profile");
 		harness.userInfo.mockImplementation(() => {
 			throw new Error("system home unavailable");
 		});
-		const paths = runWithArgvFn(
-			[
-				"--data",
-				root,
-			],
-			resolveSerakkiUserDataPathsFx(),
+		const launch = Effect.runSync(
+			readApplicationLaunchFx(
+				[
+					"--data",
+					"isolated-profile",
+				],
+				process.cwd(),
+			),
+		);
+		const paths = Effect.runSync(
+			resolveSerakkiUserDataPathsFx({
+				data: launch.data,
+			}),
 		);
 		expect(paths.root).toBe(root);
 		expect(harness.userInfo).not.toHaveBeenCalled();
 	});
 
 	it("rejects an empty override instead of selecting another data root", () => {
-		expect(() =>
-			runWithArgvFn(
-				[
-					"--data",
-					"  ",
-				],
-				resolveSerakkiUserDataPathsFx(),
+		expect(
+			Effect.runSync(
+				Effect.result(
+					readApplicationLaunchFx(
+						[
+							"--data",
+							"  ",
+						],
+						process.cwd(),
+					),
+				),
 			),
-		).toThrow("Supply --data once with a non-empty user data directory.");
+		).toMatchObject({
+			_tag: "Failure",
+		});
 		expect(harness.userInfo).not.toHaveBeenCalled();
 	});
 	it("shares a Steam account across editions while isolating other accounts, local data and explicit overrides", () => {
@@ -78,27 +78,24 @@ describe("Serakki data root selection", () => {
 			appId: 5475010,
 			userId: "76561198000000001",
 		};
-		const steamArgs = [
-			"--steam",
-		];
-		const first = runWithArgvFn(
-			steamArgs,
+		const first = Effect.runSync(
 			resolveSerakkiUserDataPathsFx({
+				steamRequired: true,
 				steam,
 			}),
 		);
-		const otherAccount = runWithArgvFn(
-			steamArgs,
+		const otherAccount = Effect.runSync(
 			resolveSerakkiUserDataPathsFx({
+				steamRequired: true,
 				steam: {
 					...steam,
 					userId: "76561198000000002",
 				},
 			}),
 		);
-		const otherApp = runWithArgvFn(
-			steamArgs,
+		const otherApp = Effect.runSync(
 			resolveSerakkiUserDataPathsFx({
+				steamRequired: true,
 				steam: {
 					...steam,
 					appId: 5475020,
@@ -110,17 +107,16 @@ describe("Serakki data root selection", () => {
 		expect(first.game.saves).toBe(
 			join(home, ".serakki-steam-76561198000000001", "game", "saves"),
 		);
-		const local = runWithArgvFn(
-			[],
+		const local = Effect.runSync(
 			resolveSerakkiUserDataPathsFx({
 				steam,
 			}),
 		);
 		expect(local.root).toBe(join(home, ".serakki"));
 		const dataHome = resolve("redirected-app-data");
-		const redirected = runWithArgvFn(
-			steamArgs,
+		const redirected = Effect.runSync(
 			resolveSerakkiUserDataPathsFx({
+				steamRequired: true,
 				steam: {
 					...steam,
 					dataHome,
@@ -128,32 +124,37 @@ describe("Serakki data root selection", () => {
 			}),
 		);
 		expect(redirected.root).toBe(join(dataHome, ".serakki-steam-76561198000000001"));
-		const override = runWithArgvFn(
-			[
-				"--steam",
-				"--data",
-				"sandbox",
-			],
-			resolveSerakkiUserDataPathsFx(),
+		const launch = Effect.runSync(
+			readApplicationLaunchFx(
+				[
+					"--steam",
+					"--data",
+					"sandbox",
+				],
+				process.cwd(),
+			),
+		);
+		const override = Effect.runSync(
+			resolveSerakkiUserDataPathsFx({
+				data: launch.data,
+				steamRequired: true,
+			}),
 		);
 		expect(override.root).toBe(resolve("sandbox"));
 	});
 
 	it("rejects unknown or unsafe Steam identity instead of admitting another profile", () => {
 		expect(() =>
-			runWithArgvFn(
-				[
-					"--steam",
-				],
-				resolveSerakkiUserDataPathsFx(),
+			Effect.runSync(
+				resolveSerakkiUserDataPathsFx({
+					steamRequired: true,
+				}),
 			),
 		).toThrow("Steam user data requires an available Steam account");
 		expect(() =>
-			runWithArgvFn(
-				[
-					"--steam",
-				],
+			Effect.runSync(
 				resolveSerakkiUserDataPathsFx({
+					steamRequired: true,
 					steam: {
 						appId: 5475010,
 						userId: "../other-account",

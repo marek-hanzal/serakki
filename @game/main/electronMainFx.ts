@@ -39,8 +39,10 @@ import { createWindowModeControllerOwnershipFx } from "./window/createWindowMode
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
+	data: string | undefined,
 	onDataPathsFn: (paths: SerakkiUserDataPaths) => void,
 ) {
+	const steamRequested = process.argv.includes("--steam");
 	const developerMode = process.argv.includes("--dev");
 	const parallelPreview =
 		process.argv.includes("--serakki-parallel-preview") &&
@@ -52,7 +54,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 	// Steam identity selects its account-scoped data before admission; local launches can
 	// acquire Electron's singleton before Chromium creates its profile singleton.
-	if (process.argv.includes("--steam")) yield* Effect.promise(() => app.whenReady());
+	if (steamRequested) yield* Effect.promise(() => app.whenReady());
 
 	const steamAppId = SerakkiBuild.mode === "mini" ? 5475010 : 5475020;
 	const steamLibrary = match({
@@ -81,7 +83,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			() => "linux64/libsteam_api.so",
 		)
 		.otherwise(() => undefined);
-	const platform: createSteamPlatformFx.Output = process.argv.includes("--steam")
+	const platform: createSteamPlatformFx.Output = steamRequested
 		? yield* createSteamPlatformFx({
 				appId: steamAppId,
 				libraryPath:
@@ -116,6 +118,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const userDataPaths = yield* Effect.gen(function* () {
 		const identity = yield* platform.identity.readFx;
 		return yield* resolveSerakkiUserDataPathsFx({
+			data,
+			steamRequired: steamRequested,
 			steam:
 				identity.type === "ready"
 					? {
@@ -127,13 +131,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					: undefined,
 		});
 	}).pipe(Effect.onError((cause) => Scope.close(backendScope, Exit.failCause(cause))));
-	if (
-		!(yield* admitApplicationInstanceFx(
-			userDataPaths.root,
-			process.argv.includes("--steam"),
-			parallelPreview,
-		))
-	) {
+	if (!(yield* admitApplicationInstanceFx(userDataPaths.root, steamRequested, parallelPreview))) {
 		yield* Scope.close(backendScope, Exit.void);
 		app.quit();
 		return;
