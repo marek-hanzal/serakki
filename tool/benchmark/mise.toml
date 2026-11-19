@@ -2,6 +2,10 @@
 node = "26.13.0"
 npm = "12.2.2"
 "npm:jscpd" = "5.4.2"
+"npm:tsx" = "4.23.15"
+
+[settings]
+npm.package_manager = "npm"
 
 [env]
 SERAKKI_ENGINE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
@@ -22,7 +26,7 @@ run = "mise -C ../../@napi run build-macos"
 [tasks.run]
 dir = "{{ config_root }}"
 depends = ["napi-macos"]
-run = "./node_modules/.bin/tsx src/runner.ts"
+run = "tsx src/runner.ts"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"

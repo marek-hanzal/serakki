@@ -14,7 +14,10 @@ mise -C tool/benchmark run run -- --prepare-only scale-008
 ```
 
 `install` also installs [Game's dependencies](../../@game/README.md), because the
-runner imports its production TypeScript sources. `run` builds Node-API first.
+runner imports its production TypeScript sources. `run` builds Node-API first
+and uses the `tsx` version pinned in this module's mise tools.
+The npm backend uses npm's standard launcher, without injecting `NODE_PATH` into
+the isolated benchmark process.
 With no scenario arguments it measures the complete
 19-case matrix and atomically replaces [`benchmark/engine.md`](../../benchmark/engine.md).
 Named scenarios publish only into this module's `.out/<timestamp>/`. The authored

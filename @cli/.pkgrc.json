@@ -6,9 +6,6 @@
 		"useSnapshot": false
 	},
 	"ignore": [
-		"**/node_modules/tsx/**",
-		"**/node_modules/esbuild/**",
-		"**/node_modules/@esbuild/**",
 		"**/tsconfig.json"
 	],
 	"assets": [
