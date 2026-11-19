@@ -1,5 +1,5 @@
-import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
-import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission";
+import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
+import { useNearViewportAdmission } from "~web/site-shell/ui/useNearViewportAdmission";
 /** A separate document keeps the real Studio's runtime, routing and visual tokens inside its viewport. */
 export function StudioDemo() {
 	const desktop = useDesktopViewport();

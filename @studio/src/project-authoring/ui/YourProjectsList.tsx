@@ -1,12 +1,4 @@
-import {
-	FolderKanban,
-	FolderOpen,
-	FolderX,
-	LoaderCircle,
-	PackageOpen,
-	Play,
-	Trash2,
-} from "lucide-react";
+import { FolderKanban, FolderOpen, FolderX, LoaderCircle, Trash2 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { match } from "ts-pattern";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
@@ -67,8 +59,6 @@ const CatalogOpenLink = ({
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly id: string;
-	readonly kind: "project";
-	readonly navigation?: undefined;
 }) => (
 	<LinkButtonLink
 		data-action={`open project ${id}`}
@@ -87,13 +77,11 @@ const CatalogOpenLink = ({
 		{children}
 	</LinkButtonLink>
 );
-const GamePreview = ({
+const ProjectPreview = ({
 	iconUrl,
-	kind,
 	opening = false,
 	pending = false,
 }: {
-	readonly kind: "directory" | "project";
 	readonly opening?: boolean;
 } & useGamePreviewController.Props) => {
 	const preview = useGamePreviewController({
@@ -115,12 +103,7 @@ const GamePreview = ({
 					{
 						status: "pending",
 					},
-					() =>
-						kind === "project" ? (
-							<FolderKanban className="size-16 text-subtle/40" />
-						) : (
-							<PackageOpen className="size-16 text-subtle/40" />
-						),
+					() => <FolderKanban className="size-16 text-subtle/40" />,
 				)
 				.with(
 					{
@@ -140,12 +123,7 @@ const GamePreview = ({
 					{
 						status: "fallback",
 					},
-					() =>
-						kind === "directory" ? (
-							<Play className="size-14 text-accent" />
-						) : (
-							<FolderKanban className="size-14 text-accent" />
-						),
+					() => <FolderKanban className="size-14 text-accent" />,
 				)
 				.exhaustive()}
 			{opening ? (
@@ -234,14 +212,12 @@ export const YourProjectsList = ({
 					>
 						<CatalogOpenLink
 							id={candidate.project.projectId}
-							kind="project"
 							blocked={blocked}
 							readBlockedFn={readBlockedFn}
 						>
 							<div className="absolute inset-0">
-								<GamePreview
+								<ProjectPreview
 									iconUrl={candidate.iconUrl}
-									kind="project"
 									opening={openingProjectId === candidate.project.projectId}
 								/>
 							</div>

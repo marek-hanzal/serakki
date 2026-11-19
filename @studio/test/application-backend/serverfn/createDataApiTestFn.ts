@@ -25,15 +25,15 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Partial<LocalBackend["preferences"]> &
-		Partial<LocalBackend["diagnosticDelivery"]> & {
-			readonly studioProjects?: StudioProjectServiceOwnership;
-			readonly projectBackend?: ProjectBackend;
-			readonly clients?: BackendClients;
-			readonly mcpBackend?: StudioMcpBackend;
-			readonly clientId?: string;
-			readonly isClientActiveFn?: (id: string) => boolean;
-		} = {},
+	input: Partial<LocalBackend["preferences"]> & {
+		readonly diagnostics?: LocalBackend["diagnostics"];
+		readonly studioProjects?: StudioProjectServiceOwnership;
+		readonly projectBackend?: ProjectBackend;
+		readonly clients?: BackendClients;
+		readonly mcpBackend?: StudioMcpBackend;
+		readonly clientId?: string;
+		readonly isClientActiveFn?: (id: string) => boolean;
+	} = {},
 ) => {
 	const initial = Effect.runSync(
 		createApplicationApiTestHarnessFx(
@@ -61,10 +61,7 @@ export const createDataApiTestFn = (
 			...base.preferences,
 			...input,
 		},
-		diagnosticDelivery: {
-			diagnostics: input.diagnostics ?? base.diagnosticDelivery.diagnostics,
-			writeIncidentFx: input.writeIncidentFx ?? base.diagnosticDelivery.writeIncidentFx,
-		},
+		diagnostics: input.diagnostics ?? base.diagnostics,
 	};
 	let admittedLocal = local;
 	if (input.isClientActiveFn !== undefined) {

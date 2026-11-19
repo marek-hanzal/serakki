@@ -4,7 +4,7 @@ Standalone Electron authoring application. Studio owns portable projects, compil
 
 Studio has an English-only interface. It owns Serapack translation import/export and patches; Game owns runtime translation reading. The Board can preview translated Game content without changing the Studio interface or player preferences.
 
-Studio has no Steam integration, Game/Mini editions, player cheats, Simple mode, tutorial preference or hard reset. Its project catalog, preferences, Chromium profile and logs live in its own data directory. Its strict preferences contain only sound, graphics and cursor size. My Projects retains project cards; Game My Games retains installed-game cards. Build / Save as exports a portable game for import in Game; there is no direct installation between apps.
+Studio has no Steam integration, Game/Mini editions, player cheats, Simple mode, tutorial preference or hard reset. Its project catalog, preferences, Chromium profile and logs live in its own data directory. Its strict preferences contain only sound, graphics and cursor size. Native launch selects one data root for Chromium and backend storage. Studio keeps diagnostic logs and Board records, without a Game incident archive. My Projects retains project cards; Game My Games retains installed-game cards. Build / Save as exports a portable game for import in Game; there is no direct installation between apps.
 
 Each document uses the exact Game RendererRuntime and Atom registry with Studio-owned host layers and route/close lifecycle. They are separate process instances, never synchronized application state.
 

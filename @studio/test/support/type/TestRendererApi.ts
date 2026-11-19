@@ -164,10 +164,8 @@ export namespace TestRendererApi {
 			readonly onSimulationPauseFn: (
 				listenerFn: (state: { revision: number; paused: boolean }) => void,
 			) => () => void;
-			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
-			readonly onBeforeCloseReadyFn: (listenerFn: () => Promise<void>) => () => void;
 			readonly requestCloseFn: () => Promise<void>;
 			readonly forceCloseFn: () => void;
 		};

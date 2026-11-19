@@ -57,7 +57,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			),
 		);
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
-		const defaultBootstrapFx = Effect.all(
+		return yield* Effect.all(
 			{
 				catalog: catalogFx,
 				hero: Atom.getResult(LauncherHeroAtom, {
@@ -69,32 +69,8 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			},
 			{
 				concurrency: "unbounded",
+				discard: true,
 			},
-		).pipe(
-			Effect.map(({ sound, windowMode }) => ({
-				sound,
-				windowMode,
-			})),
-		);
-
-		return yield* defaultBootstrapFx.pipe(
-			Effect.tap((result) =>
-				Effect.all(
-					[
-						Atom.set(SoundSettingsAtom, result.sound),
-						result.windowMode === undefined
-							? Effect.void
-							: applyLauncherWindowModeHydrationFx(result.windowMode),
-						Atom.getResult(LauncherHeroAtom, {
-							suspendOnWaiting: true,
-						}),
-					],
-					{
-						concurrency: "unbounded",
-						discard: true,
-					},
-				),
-			),
 		);
 	});
 }).pipe(Atom.keepAlive);

@@ -59,8 +59,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						trustedRenderer.isTrustedUrlFn(webContents.getURL())
 					) {
 						webContents.send(SerakkiElectronApi.channels.simulationPauseChanged, state);
-						if (state.paused)
-							webContents.send(SerakkiElectronApi.channels.systemPaused);
 					}
 				}
 			});

@@ -24,10 +24,7 @@ import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvai
 export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 	(
 		router: SerakkiRouter,
-		lifecycle: Pick<
-			Window["serakkiStudio"]["lifecycle"],
-			"onBeforeCloseFn" | "onBeforeCloseReadyFn"
-		>,
+		lifecycle: Pick<Window["serakkiStudio"]["lifecycle"], "onBeforeCloseFn">,
 	) =>
 		Effect.gen(function* () {
 			const rootElement = document.body;

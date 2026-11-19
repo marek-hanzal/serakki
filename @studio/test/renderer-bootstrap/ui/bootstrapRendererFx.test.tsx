@@ -90,7 +90,6 @@ const runBootstrapFn = (
 			),
 			{
 				onBeforeCloseFn: () => () => {},
-				onBeforeCloseReadyFn: () => () => {},
 			},
 		).pipe(
 			Effect.scoped,

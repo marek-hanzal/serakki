@@ -53,12 +53,9 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 					writeVolumeFx: () => unusedFx,
 				},
 			},
-			diagnosticDelivery: {
-				diagnostics: {
-					writeFx: () => unusedFx,
-					writeApplicationFx: () => unusedFx,
-				},
-				writeIncidentFx: () => unusedFx,
+			diagnostics: {
+				writeFx: () => unusedFx,
+				writeApplicationFx: () => unusedFx,
 			},
 			projectBackend: {
 				ownership: studioProjects,

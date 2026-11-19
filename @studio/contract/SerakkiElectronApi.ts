@@ -32,7 +32,6 @@ export namespace SerakkiElectronApi {
 		windowVisible: "serakki:lifecycle:window-visible",
 		simulationPauseRead: "serakki:lifecycle:simulation-pause:read",
 		simulationPauseChanged: "serakki:lifecycle:simulation-pause:changed",
-		systemPaused: "serakki:lifecycle:system-paused",
 		beforeClose: "serakki:lifecycle:before-close",
 		closeReady: "serakki:lifecycle:close-ready",
 		closeFailed: "serakki:lifecycle:close-failed",
@@ -96,10 +95,8 @@ export namespace SerakkiElectronApi {
 			readonly onSimulationPauseFn: (
 				listenerFn: (state: SimulationPauseState) => void,
 			) => () => void;
-			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
-			readonly onBeforeCloseReadyFn: (listenerFn: () => Promise<void>) => () => void;
 			readonly requestCloseFn: () => Promise<void>;
 			readonly forceCloseFn: () => void;
 		};

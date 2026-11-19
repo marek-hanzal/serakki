@@ -7,12 +7,10 @@ import { toFetchHandler } from "srvx/node";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
 import { installLocalBackendFx } from "~studio/application-backend/fx/installLocalBackendFx";
 import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
 import type { BackendClient } from "~studio/application-backend/type/BackendClient";
-import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
 import { createFilesystemPreferencesFx } from "~studio/application-settings/fx/createFilesystemPreferencesFx";
 import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
 import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
@@ -49,6 +47,7 @@ import { startLocalStartServerFx } from "./startLocalStartServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	backendScope: Scope.Closeable,
+	userDataPaths: StudioUserDataPaths,
 	onDataPathsFn: (paths: StudioUserDataPaths) => void,
 	launchArguments: readApplicationLaunchFx.Output = {},
 ) {
@@ -59,9 +58,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			app.quit();
 		});
 	});
-	const userDataPaths = yield* resolveStudioUserDataPathsFx().pipe(
-		Effect.onError((cause) => Scope.close(backendScope, Exit.failCause(cause))),
-	);
 	let secondLaunchFn: ((argv: readonly string[], directory: string) => void) | undefined;
 	let pendingLaunch:
 		| {
@@ -384,15 +380,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
 		preferences,
-		diagnosticDelivery: {
-			diagnostics,
-			writeIncidentFx: (incident) =>
-				writeLatestGameIncidentFx({
-					incident,
-					incidentsRoot: userDataPaths.incidents,
-					pathRoots,
-				}).pipe(Effect.provide(mainContext)),
-		},
+		diagnostics,
 		projectBackend: {
 			ownership: studioProjectServiceOwnership,
 			diagnostics,

@@ -2,8 +2,6 @@ import { contextBridge, ipcRenderer } from "electron";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 
 const beforeCloseListeners = new Set<() => Promise<void>>();
-const beforeCloseReadyListeners = new Set<() => Promise<void>>();
-const systemPauseListeners = new Set<() => void>();
 const simulationPauseListeners = new Set<
 	(state: SerakkiElectronApi.SimulationPauseState) => void
 >();
@@ -34,10 +32,6 @@ ipcRenderer.on(SerakkiElectronApi.channels.simulationPauseChanged, (_event, stat
 	for (const listenerFn of Array.from(simulationPauseListeners)) listenerFn(state);
 });
 
-ipcRenderer.on(SerakkiElectronApi.channels.systemPaused, () => {
-	for (const listenerFn of Array.from(systemPauseListeners)) listenerFn();
-});
-
 ipcRenderer.on(SerakkiElectronApi.channels.windowModeChanged, (_event, mode) => {
 	for (const listenerFn of Array.from(windowModeListeners)) listenerFn(mode);
 });
@@ -57,7 +51,6 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 	closing = true;
 	try {
 		await Promise.all(Array.from(beforeCloseListeners, (listenerFn) => listenerFn()));
-		await Promise.all(Array.from(beforeCloseReadyListeners, (listenerFn) => listenerFn()));
 		requestedClose?.resolveFn();
 		requestedClose = undefined;
 		ipcRenderer.send(SerakkiElectronApi.channels.closeReady);
@@ -158,18 +151,10 @@ const api: SerakkiElectronApi.Api = {
 			simulationPauseListeners.add(listenerFn);
 			return () => simulationPauseListeners.delete(listenerFn);
 		},
-		onSystemPauseFn: (listenerFn) => {
-			systemPauseListeners.add(listenerFn);
-			return () => systemPauseListeners.delete(listenerFn);
-		},
 		waitUntilVisibleFn: () => visiblePromise,
 		onBeforeCloseFn: (listenerFn) => {
 			beforeCloseListeners.add(listenerFn);
 			return () => beforeCloseListeners.delete(listenerFn);
-		},
-		onBeforeCloseReadyFn: (listenerFn) => {
-			beforeCloseReadyListeners.add(listenerFn);
-			return () => beforeCloseReadyListeners.delete(listenerFn);
 		},
 		requestCloseFn: () => {
 			if (requestedClose !== undefined) return requestedClose.promise;

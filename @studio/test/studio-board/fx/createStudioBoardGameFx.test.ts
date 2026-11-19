@@ -52,14 +52,10 @@ describe("Studio Board createStudioBoardGameFx", () => {
 		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>(() =>
 			Promise.resolve(),
 		);
-		const writeIncident = vi.fn(() => Promise.resolve());
 		vi.stubGlobal("window", {
 			serakkiStudio: {
 				diagnostics: {
 					writeFn: write,
-				},
-				incident: {
-					writeFn: writeIncident,
 				},
 			},
 		});
@@ -129,7 +125,6 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			]),
 		);
 		game.failStopFn("presentation", new Error("Board presentation failed"));
-		expect(writeIncident).not.toHaveBeenCalled();
 
 		await Effect.runPromise(game.disposeFx);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({

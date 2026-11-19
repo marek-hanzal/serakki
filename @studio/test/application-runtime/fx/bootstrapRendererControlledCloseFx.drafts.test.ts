@@ -9,7 +9,6 @@ import {
 	createTestRendererRuntime,
 	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
-import { createLifecycle } from "./bootstrapRendererControlledCloseFx.test/fixture";
 const cleanups: Array<() => Promise<void>> = [];
 beforeEach(() => vi.useRealTimers());
 afterEach(async () => {
@@ -53,11 +52,17 @@ const createDraftCloseFn = ({
 		},
 	});
 	const closeScope = Effect.runSync(Scope.make());
-	const lifecycle = createLifecycle();
-	const navigateFn = vi.fn(() => Promise.resolve());
+	let closeFn: (() => Promise<void>) | undefined;
 	rendererRuntime.runSync(
 		bootstrapRendererControlledCloseFx({
-			lifecycle: lifecycle.lifecycle,
+			lifecycle: {
+				onBeforeCloseFn: (listenerFn) => {
+					closeFn = listenerFn;
+					return () => {
+						closeFn = undefined;
+					};
+				},
+			},
 			rendererRuntime,
 		}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 	);
@@ -66,13 +71,13 @@ const createDraftCloseFn = ({
 		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 		await rendererRuntime.dispose();
 	});
+	if (closeFn === undefined) throw new Error("Missing native before-close listener.");
 	return {
-		closeFn: lifecycle.readBeforeClose(),
+		closeFn,
 		editFn: () => {
 			dirty = true;
 			owner.refreshFn();
 		},
-		navigateFn,
 		owner,
 	};
 };
@@ -104,7 +109,6 @@ it("lets a draft created during admitted native work cancel native close", async
 		}),
 	);
 	expect(close.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	expect(close.navigateFn).not.toHaveBeenCalled();
 });
 it("joins native work after a late Save and checks drafts again before native acknowledgement", async () => {
 	const firstIdle = createIdlePassFn();
@@ -146,5 +150,4 @@ it("joins native work after a late Save and checks drafts again before native ac
 	await result;
 	expect(idlePass).toBe(3);
 	expect(close.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	expect(close.navigateFn).not.toHaveBeenCalled();
 });

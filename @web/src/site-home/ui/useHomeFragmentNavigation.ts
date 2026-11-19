@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { mobileMediaQuery } from "~/ui/constant/mobileMediaQuery";
+import { mobileMediaQuery } from "~web/site-shell/constant/mobileMediaQuery";
 
 const mobileSectionAnchors: Readonly<Record<string, string | undefined>> = {
 	game: "mobile-game",

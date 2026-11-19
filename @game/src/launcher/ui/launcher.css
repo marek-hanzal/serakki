@@ -46,9 +46,3 @@
 		transparent 74%
 	);
 }
-
-@container (max-height: 36rem) {
-	[data-ui="LauncherSceneLayout"] {
-		--ak-compact-hero-width: min(55.5cqw, 30rem, 33cqh);
-	}
-}

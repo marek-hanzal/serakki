@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { desktopMediaQuery } from "~studio/ui/constant/desktopMediaQuery";
+import { desktopMediaQuery } from "~web/site-shell/constant/desktopMediaQuery";
 
 const subscribeFn = (notifyFn: () => void) => {
 	const query = window.matchMedia(desktopMediaQuery);
@@ -8,7 +8,7 @@ const subscribeFn = (notifyFn: () => void) => {
 	return () => query.removeEventListener("change", notifyFn);
 };
 
-// A native root supplies its own server snapshot so hydration preserves its HTML.
+// The public document selects its server snapshot so hydration preserves its HTML.
 export function useDesktopViewport(serverDesktop = false) {
 	return useSyncExternalStore(
 		subscribeFn,

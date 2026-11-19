@@ -1,6 +1,6 @@
 import { FailureScreen } from "~/ui/ui/FailureScreen";
-import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
-import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission";
+import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
+import { useNearViewportAdmission } from "~web/site-shell/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";

@@ -17,7 +17,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 
 	return (
 		<section
-			className="grid gap-[var(--ak-viewport-gap)] min-[64rem]:grid-cols-2"
+			className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioProjectOverview"
 		>
 			<ProjectNotesOverview projectId={project.projectId} />

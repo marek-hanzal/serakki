@@ -103,17 +103,10 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 				)
 				.exhaustive();
 			const pair = `${from}-to-${to}`;
-			const types =
-				pair === sceneRelationship
-					? [
-							"serakki-route",
-							sceneRelationship,
-						]
-					: [
-							"serakki-route",
-							sceneRelationship,
-							pair,
-						];
-			return types;
+			return [
+				"serakki-route",
+				sceneRelationship,
+				pair,
+			];
 		}),
 );

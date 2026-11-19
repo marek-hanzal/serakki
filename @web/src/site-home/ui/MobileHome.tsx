@@ -5,7 +5,7 @@ import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResourceUrlFn";
 import { siteContent } from "~web/site-home/constant/siteContent";
-import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
+import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { homeProductFacts } from "~web/site-home/constant/homeProductFacts";
 import { MobileBear } from "~web/site-home/ui/MobileBear";
 import { MobileExperienceCharacter } from "~web/site-home/ui/MobileExperienceCharacter";

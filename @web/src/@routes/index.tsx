@@ -1,5 +1,5 @@
 import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
-import { desktopMediaQuery } from "~/ui/constant/desktopMediaQuery";
+import { desktopMediaQuery } from "~web/site-shell/constant/desktopMediaQuery";
 import stylesheetUrl from "~web/site-style/style/site.css?url";
 import { readPageHeadFn } from "~web/site-head/fn/readPageHeadFn";
 import homeStylesheetUrl from "~web/site-home/style/home-document.css?url";

@@ -1,5 +1,5 @@
 import { Context, type Effect, type FileSystem, type Path } from "effect";
-import type { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
+import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
 import { type BackendClients } from "~studio/application-backend/service/BackendClients";
 import type { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";
 import { type StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
@@ -16,7 +16,7 @@ export interface LocalBackend {
 		operation: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
 		options?: Effect.RunOptions,
 	) => Promise<A>;
-	readonly diagnosticDelivery: DiagnosticDelivery;
+	readonly diagnostics: Pick<StudioDiagnosticLog, "writeFx" | "writeApplicationFx">;
 	readonly preferences: createPreferencesFx.Output;
 }
 

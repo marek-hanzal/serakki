@@ -115,7 +115,6 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				],
 			});
 			// Product navigation retains its presented route until the target is ready.
-			// Game actions keep their callsite while work settles, then commit the prepared destination.
 			for (const route of Object.values<AnyRoute>(router.routesById)) {
 				if (
 					/^\/desktop(?:\/|$)/.test(route.id) &&

@@ -1,5 +1,6 @@
 import { app, dialog } from "electron";
 import { join } from "node:path";
+import { userInfo } from "node:os";
 import { mkdirSync } from "node:fs";
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
 import { electronMainFx } from "./electronMainFx";
@@ -7,17 +8,18 @@ import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
 import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
+import { createStudioUserDataPathsFn } from "~studio/application-data/fn/createStudioUserDataPathsFn";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const launchArguments = Effect.runSync(
 	readApplicationLaunchFx(process.argv.slice(1), process.cwd()),
 );
+const selectedDataPaths = createStudioUserDataPathsFn(
+	launchArguments.data ?? join(userInfo().homedir, ".serakki-studio"),
+);
 {
-	const chromiumRoot = join(
-		launchArguments.data ?? join(app.getPath("home"), ".serakki-studio"),
-		"chromium",
-	);
+	const chromiumRoot = join(selectedDataPaths.root, "chromium");
 	mkdirSync(chromiumRoot, {
 		recursive: true,
 	});
@@ -37,6 +39,7 @@ void ElectronMainRuntime.runPromise(
 		const scope = yield* Scope.make();
 		yield* electronMainFx(
 			scope,
+			selectedDataPaths,
 			(paths) => {
 				userDataPaths = paths;
 			},

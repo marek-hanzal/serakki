@@ -3,8 +3,6 @@ productName: Serakki Studio
 asar: true
 npmRebuild: false
 electronLanguages:
-  - cs-CZ
-  - zh-CN
   - en-US
   - en-GB
   - en_GB
@@ -61,7 +59,7 @@ mac:
   identity: null
   hardenedRuntime: false
   signIgnore:
-    - Contents/Resources/(game|start|licenses)/
+    - Contents/Resources/(start|licenses)/
   target:
     - target: dmg
       arch:
@@ -75,7 +73,3 @@ mac:
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false
-nsis:
-  differentialPackage: false
-  packElevateHelper: false
-  include: resources/installer.nsh

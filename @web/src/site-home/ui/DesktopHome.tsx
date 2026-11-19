@@ -4,7 +4,7 @@ import { SerakkiExperience } from "~web/site-home/ui/SerakkiExperience";
 import { FurtherExperiments } from "~web/site-home/ui/FurtherExperiments";
 import { HomeStory } from "~web/site-home/ui/HomeStory";
 import { AgentInvitation } from "~web/site-home/ui/AgentInvitation";
-import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
+import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { ProductionDemo } from "~web/production-demo/ui/ProductionDemo";
