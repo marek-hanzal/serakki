@@ -111,7 +111,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 									? join(process.resourcesPath, "steam")
 									: resolve(
 											app.getAppPath(),
-											"../.steam/sdk/redistributable_bin",
+											".out/desktop/steam",
 										),
 								steamLibrary,
 							),

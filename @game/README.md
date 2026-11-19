@@ -10,5 +10,6 @@ tooling; it does not import Web or WASM. Canonical brand assets remain in `.pr/`
 and internal MCP guides in `wiki/`.
 
 [Development](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure)
-owns build, pack selection, launch and validation commands. Installer packaging
-is the next step of the tooling rebuild.
+owns build, pack selection, launch and validation commands. `mise run package`
+assembles an unsigned macOS arm64 `.app` from prepared outputs. CLI distribution,
+installers and release remain separate tooling steps.

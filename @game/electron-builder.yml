@@ -72,12 +72,13 @@ mac:
   extraResources:
     - from: resources/serakki-cli
       to: serakki-cli
-    - from: ../.out/engine/native/serakki-engine.node
-      to: "@engine/serakki-engine.node"
-    - from: ../@steam/.out/macos/serakki-steam.node
-      to: "@steam/osx/serakki-steam.node"
-    - from: ../.steam/sdk/redistributable_bin/osx/libsteam_api.dylib
-      to: "@steam/osx/libsteam_api.dylib"
+    - from: .out/desktop/engine/darwin_arm64/serakki-engine.node
+      to: engine/serakki-engine.node
+    - from: .out/desktop/steam/osx
+      to: steam/osx
+      filter:
+        - serakki-steam.node
+        - libsteam_api.dylib
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false

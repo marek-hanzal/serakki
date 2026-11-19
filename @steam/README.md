@@ -28,5 +28,9 @@ The addon loads the exact Steam redistributable path supplied by its host.
 Building needs only SDK headers; SDK initialization, callbacks and shutdown
 remain owned by the Game process scope. The existing host lifecycle tests live
 in [`createSteamPlatformFx.test.ts`](../@game/test/electron/createSteamPlatformFx.test.ts).
-Desktop staging and Windows builds are restored separately. Build/load checks
-do not establish that Steam attached its live overlay to an Electron window.
+Game's `mise run electron` builds this module and stages the addon beside the SDK
+library under `@game/.out/desktop/steam/osx/`; `mise run package` copies both to
+the application's `Contents/Resources/steam/osx/`. Relative `STEAM_SDK_PATH` values
+are resolved from `@steam/` for both compilation and Game staging. Windows builds
+remain separate. Build/load checks do not establish that Steam attached its live
+overlay to an Electron window.

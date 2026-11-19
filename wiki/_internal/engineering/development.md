@@ -170,8 +170,8 @@ mise -C @game run electron
 mise -C @game run preview
 ```
 
-`electron` builds Node-API, runs electron-vite for main and preload, then copies
-the native engine through cpy-cli. Main, utility
+`electron` builds Node-API and Steam, runs electron-vite for main and preload,
+then stages the engine and Steam binding/library through cpy-cli. Main, utility
 and Node worker inputs emit adjacent `.mjs` entries/chunks under
 `@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
 under `preload/`. Node codecs and SQLite retain their existing package-owned
@@ -179,8 +179,12 @@ WASM runtime dependencies.
 
 For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
 edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
-it neither recompiles Game nor stages authored games. Installer packaging remains
-the next tooling step.
+it neither recompiles Game nor stages authored games. After `build`, `electron`
+and `pack`, run `mise -C @game run package` to assemble an unsigned macOS arm64
+`.app` under `@game/.out/desktop/release/mac-arm64/`. It consumes the prepared
+edition and game bundle without rebuilding them. Engine and Steam native files
+are outside ASAR in `Contents/Resources/engine/` and `steam/osx/`. CLI distribution,
+DMG, Windows packaging and signed release remain separate steps.
 
 `mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini`
 builds the CLI and compiles each selected project in argument order into its own
@@ -371,7 +375,7 @@ Start/Nitro separately in the current macOS Preview when changing that boundary.
 Desktop Steam integration is optional and enabled only by the process argument
 `--steam`. Steam launch options must include that argument. Application mode
 selects Mini App ID **5475010** or Game App ID **5475020**. Ordinary standalone
-launches do not load Koffi or Steam; website examples have no provider.
+launches do not load Steam; website examples have no provider.
 There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam's own overlay. The trusted native bridge also exposes exact overlay, Store and Community commands; the Game Menu contains no Steam buttons or availability polling. Activation pauses through the existing Game Menu, which stays open after the overlay closes.
 
 Without `--data`, both Steam editions select the same `.serakki-steam-<SteamID>`
@@ -423,9 +427,12 @@ mise -C @steam run build
 
 The macOS arm64 build uses SDK headers and writes
 `@steam/.out/release/macosx/arm64/release/serakki-steam.node`. The host supplies the
-exact redistributable path at runtime. Desktop staging must place the addon
-beside the selected SDK library outside ASAR under `resources/steam/`.
-Game packaging and preview commands are being restored separately.
+exact redistributable path at runtime. Game's `electron` task stages this addon
+and the selected SDK library together in `.out/desktop/steam/osx/`. The native
+loader always opens the binding beside that library. Preview reads this staged
+directory; `package` copies it outside ASAR to `Contents/Resources/steam/osx/`.
+`STEAM_SDK_PATH` also selects the staged library, with relative paths resolved
+from `@steam/` consistently with its build.
 The SDK interface names in the native owner target this SDK version.
 No `steam_appid.txt` is generated or shipped:
 the host supplies `SteamAppId` for its SDK lifetime and restores it on closure.
@@ -625,7 +632,8 @@ The public build commands name their output:
 | Command | Output and responsibility |
 | --- | --- |
 | `mise -C @game run build` | Renderer and local Start server; application-only compilation. |
-| `mise -C @game run electron` | Native main, preload, utility and workers, plus native engine staging. |
+| `mise -C @game run electron` | Native main, preload, utility and workers, plus current engine and Steam staging. |
+| `mise -C @game run package` | Unsigned macOS arm64 `.app` from prepared Start, Electron and game bundle outputs. |
 | `mise -C @game run pack -- --project PATH [--project PATH ...]` | Compile selected projects and replace the disposable default/pack bundle. |
 | `mise -C @game run preview` | Open the prepared application without compilation or staging. |
 | `mise -C @cli run build` | Standalone `@cli/.out/serakki.mjs`, independent of desktop and bundled games. |
