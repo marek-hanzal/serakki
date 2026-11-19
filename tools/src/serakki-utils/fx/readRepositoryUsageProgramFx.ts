@@ -16,7 +16,7 @@ const startRouterExports = [
 	site: "TanStack Start #tanstack-router-entry",
 }));
 
-// Start/Vite, Electron, their builders and the repository's independent commands.
+// Start/Vite, Electron and the repository's independent commands.
 const repositoryEntrypoints = [
 	"@game/.dependency-cruiser.cjs",
 	"@web/.dependency-cruiser.cjs",
@@ -35,38 +35,14 @@ const repositoryEntrypoints = [
 	"@game/main/index.ts",
 	"@game/preload/index.ts",
 	"@game/utility/game-engine.ts",
-	"@game/builder/afterPack.mjs",
-	"@game/builder/beforeBuild.mjs",
-	"@game/builder/gameBundleReceipt.mjs",
 	"@game/src/application-build/constant/SerakkiBuild.ts",
 	"@cli/vite.config.ts",
 	"@cli/src/serakki.ts",
 	"tools/src/serakki-utils/serakki-utils.ts",
-	"@web/src/application-build/script/build.ts",
-	"@web/src/site-build/main.ts",
 	"tools/press/graphics.ts",
 	"tools/press/press.ts",
 ];
 
-const readElectronBuilderHookExportsFn = (config: string) => {
-	const lines = config.split(/\r?\n/u);
-	return [
-		"afterPack",
-		"beforeBuild",
-	].flatMap((name) => {
-		const path = `builder/${name}.mjs`;
-		const index = lines.findIndex((line) => line.trimEnd() === `${name}: ./${path}`);
-		return index < 0
-			? []
-			: [
-					{
-						name,
-						path: `@game/${path}`,
-						site: `@game/electron-builder.yml:${index + 1}`,
-					},
-				];
-	});
-};
 const sourceExtensions = [
 	".ts",
 	".tsx",
@@ -85,7 +61,6 @@ const sourceDirectories = [
 	"@game/preload",
 	"@game/utility",
 	"@game/contract",
-	"@game/builder",
 	"@game/test",
 	"@web/src",
 	"@web/test",
@@ -357,23 +332,19 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 					version,
 				]),
 			);
-			let electronBuilderConfig: string | undefined;
 			for (const path of [
-				...[
-					"@cli",
-					"@game",
-					"@web",
-					"tools",
-					"tool/benchmark",
-				].flatMap((module) =>
-					[
-						"tsconfig.json",
-						"package.json",
-						"package-lock.json",
-					].map((name) => `${module}/${name}`),
-				),
-				"@game/electron-builder.yml",
-			]) {
+				"@cli",
+				"@game",
+				"@web",
+				"tools",
+				"tool/benchmark",
+			].flatMap((module) =>
+				[
+					"tsconfig.json",
+					"package.json",
+					"package-lock.json",
+				].map((name) => `${module}/${name}`),
+			)) {
 				const fileName = resolve(repository, path);
 				const content = existsSync(fileName) ? readFileSync(fileName, "utf8") : undefined;
 				fingerprint.update(
@@ -382,7 +353,6 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 						content ?? null,
 					]),
 				);
-				if (path === "@game/electron-builder.yml") electronBuilderConfig = content;
 			}
 			for (const path of [
 				...files.keys(),
@@ -402,10 +372,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 				roots,
 				relativePathFn,
 				sourceFingerprint: fingerprint.digest("hex"),
-				frameworkCalls: [
-					...startRouterExports,
-					...readElectronBuilderHookExportsFn(electronBuilderConfig ?? ""),
-				],
+				frameworkCalls: startRouterExports,
 			};
 		});
 	}).pipe(

@@ -49,7 +49,6 @@
 		"press",
 		"src",
 		"../infra/**/*.mjs",
-		"../@game/builder/*.mjs",
 		"../@game/contract/SerakkiElectronApi.ts",
 		"../@game/src/**/*.d.ts"
 	]
