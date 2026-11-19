@@ -1,5 +1,5 @@
-import type { MaterialBakeRequest } from "~/image-processing/schema/MaterialBakeRequest";
-import type { MaterialBakeOutput } from "~/image-processing/schema/MaterialBakeOutput";
+import type { MaterialBakeRequest } from "~studio/image-processing/schema/MaterialBakeRequest";
+import type { MaterialBakeOutput } from "~studio/image-processing/schema/MaterialBakeOutput";
 import { Context, type Effect } from "effect";
 import type { ImageProcessingError } from "../error/ImageProcessingError";
 import type { ImageProcessingOutput } from "../schema/ImageProcessingOutput";

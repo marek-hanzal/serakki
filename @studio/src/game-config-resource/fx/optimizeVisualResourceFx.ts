@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import { ArtworkLimits } from "~studio/game-config-resource/constant/ArtworkLimits";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
 /** Pack preparation always starts from the full source; general Images retain their bytes. */
 export const optimizeVisualResourceFx = Effect.fn("optimizeVisualResourceFx")(function* ({
@@ -26,6 +26,5 @@ export const optimizeVisualResourceFx = Effect.fn("optimizeVisualResourceFx")(fu
 		inputHeight: pixels.height,
 		output: "avif",
 		width: ArtworkLimits.packedMaxDimension,
-		fit: "inside",
 	})).bytes;
 });

@@ -15,7 +15,7 @@ import {
 import type { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { createProjectAutosaveFx } from "~studio/project-authoring/fx/createProjectAutosaveFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
-import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
+import { readVisualIconFx } from "~/game-config-resource/fx/readVisualIconFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -213,7 +213,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				iconUid === undefined
 					? undefined
 					: yield* state.paths.artworkFileFx(iconUid).pipe(
-							Effect.flatMap(createVisualThumbnailFx),
+							Effect.flatMap(readVisualIconFx),
 							Effect.catchCause((cause) => {
 								if (Option.isSome(readExactCauseFailureFn(cause)))
 									return Effect.succeed(undefined);

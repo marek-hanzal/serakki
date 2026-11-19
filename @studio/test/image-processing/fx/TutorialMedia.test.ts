@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -7,8 +7,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
 import { TutorialMedia } from "~/game-onboarding/constant/TutorialMedia";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
 it("opens bundled practice Materials from flat images with matching padded placement dimensions", async () => {
 	const media = new Map<number, (typeof TutorialMedia)[number]>(
@@ -28,7 +28,16 @@ it("opens bundled practice Materials from flat images with matching padded place
 					const resource = maskUid === undefined ? undefined : media.get(maskUid);
 					if (!resource) throw Error("Missing prepared tutorial texture");
 					const bytes = yield* Effect.tryPromise(() =>
-						readFile(resolve(resource.url.slice(1))),
+						readFile(
+							resource.url.startsWith("/@fs/")
+								? resource.url.slice(4)
+								: fileURLToPath(
+										new URL(
+											`../../../../@game${resource.url}`,
+											import.meta.url,
+										),
+									),
+						),
 					);
 					const decoded = yield* processor.processFx({
 						bytes,

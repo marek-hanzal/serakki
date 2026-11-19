@@ -17,7 +17,7 @@ import { createLifecycleOperationsFx } from "~studio/project-authoring/fx/create
 import { persistFilesystemProjectSnapshotFx } from "~studio/project-authoring/fx/persistFilesystemProjectSnapshotFx";
 import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 const HeldProjectPublication = Context.Reference<

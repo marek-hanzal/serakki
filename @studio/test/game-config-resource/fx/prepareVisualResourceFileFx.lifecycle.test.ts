@@ -5,7 +5,7 @@ import { setImmediate } from "node:timers/promises";
 import { Effect, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
 import { prepareVisualResourceFileFx } from "~studio/game-config-resource/fx/prepareVisualResourceFileFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
 const read = vi.hoisted(() => ({
 	path: "",

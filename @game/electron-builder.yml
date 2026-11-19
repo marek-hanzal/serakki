@@ -21,14 +21,6 @@ files:
     to: node_modules/fflate
     filter:
       - '**/*'
-  - from: node_modules/@jsquash
-    to: node_modules/@jsquash
-    filter:
-      - '**/*'
-  - from: node_modules/wasm-feature-detect
-    to: node_modules/wasm-feature-detect
-    filter:
-      - '**/*'
   - from: .out/desktop/build
     to: app
     filter:

@@ -8,7 +8,7 @@ import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMateria
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
-import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
+import { withBrowserImageProcessingFx } from "~studio/image-processing/fx/withBrowserImageProcessingFx";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

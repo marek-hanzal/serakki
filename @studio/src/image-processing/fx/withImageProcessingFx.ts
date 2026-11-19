@@ -1,7 +1,7 @@
 import { Effect, type Layer } from "effect";
 import * as RpcClient from "effect/rpc/RpcClient";
 import type * as Worker from "effect/workers/Worker";
-import { withWorkerRpcFx } from "~/worker-rpc/fx/withWorkerRpcFx";
+import { withWorkerRpcFx } from "~studio/worker-rpc/fx/withWorkerRpcFx";
 import { ImageProcessingError } from "../error/ImageProcessingError";
 import { ImageProcessing } from "../service/ImageProcessing";
 import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";

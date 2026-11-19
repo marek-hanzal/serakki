@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Effect, FileSystem, Option, Path, Semaphore } from "effect";
 import { z } from "zod";
 import { type GameBackend } from "~/game-catalog/service/GameBackend";
-import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
+import { readVisualIconFx } from "~/game-config-resource/fx/readVisualIconFx";
 import { type GameDirectory } from "~/game-directory/type/GameDirectory";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
@@ -181,7 +181,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 	const readIconFx = (iconPath: string | undefined) =>
 		iconPath === undefined
 			? Effect.succeed(undefined)
-			: createVisualThumbnailFx(iconPath).pipe(
+			: readVisualIconFx(iconPath).pipe(
 					Effect.catchCause((cause) =>
 						Option.isSome(readExactCauseFailureFn(cause))
 							? Effect.succeed(undefined)

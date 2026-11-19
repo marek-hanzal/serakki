@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import * as NodeWorkerRunner from "@effect/platform-node/NodeWorkerRunner";
 import { Effect, Layer } from "effect";
 import * as RpcServer from "effect/rpc/RpcServer";
-import { createImageWorkerLayerFx } from "~/image-processing/fx/createImageWorkerLayerFx";
-import { ImageCodecFiles } from "~/image-processing/constant/ImageCodecFiles";
-import { ImageProcessingRpc } from "~/image-processing/schema/ImageProcessingRpc";
+import { createImageWorkerLayerFx } from "~studio/image-processing/fx/createImageWorkerLayerFx";
+import { ImageCodecFiles } from "~studio/image-processing/constant/ImageCodecFiles";
+import { ImageProcessingRpc } from "~studio/image-processing/schema/ImageProcessingRpc";
 
 const handlers = createImageWorkerLayerFx((codec) =>
 	Effect.tryPromise({

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
 import { readArtworkPreviewFx } from "./readArtworkPreviewFx";

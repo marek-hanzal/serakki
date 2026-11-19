@@ -2,9 +2,9 @@ import { Worker } from "node:worker_threads";
 import * as NodeWorker from "@effect/platform-node/NodeWorker";
 import { Cause, Effect, Exit, Layer } from "effect";
 import { expect, it } from "vitest";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import { withImageProcessingFx } from "~/image-processing/fx/withImageProcessingFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
+import { withImageProcessingFx } from "~studio/image-processing/fx/withImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 
 it("retains the caller's exact subview across repeated real-worker transfers", async () => {
 	const owned = new Uint8Array([

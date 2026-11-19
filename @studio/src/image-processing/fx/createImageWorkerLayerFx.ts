@@ -1,4 +1,4 @@
-import { bakeMaterialImagesFx } from "~/image-processing/fx/bakeMaterialImagesFx";
+import { bakeMaterialImagesFx } from "~studio/image-processing/fx/bakeMaterialImagesFx";
 import { Effect, Semaphore } from "effect";
 import { createImageCodecFx } from "./createImageCodecFx";
 import type { ImageCodecFiles } from "../constant/ImageCodecFiles";

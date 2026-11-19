@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 import { ImageProcessing } from "../service/ImageProcessing";
-import { createBrowserWorkerHostFx } from "~/worker-rpc/fx/createBrowserWorkerHostFx";
+import { createBrowserWorkerHostFx } from "~studio/worker-rpc/fx/createBrowserWorkerHostFx";
 import { withImageProcessingFx } from "./withImageProcessingFx";
 import imageWorkerUrl from "../worker/imageProcessing.browser.worker.ts?worker&url";
 

@@ -9,7 +9,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
+import { ImageProcessingError } from "~studio/image-processing/error/ImageProcessingError";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 const Uids = {
 	material: 6023,
@@ -87,7 +87,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			),
 	},
 }));
-vi.mock("~/image-processing/fx/withBrowserImageProcessingFx", () => ({
+vi.mock("~studio/image-processing/fx/withBrowserImageProcessingFx", () => ({
 	withBrowserImageProcessingFx: (effect: Effect.Effect<unknown>) => effect,
 }));
 vi.mock("~studio/artwork-material/fx/bakeArtworkMaterialFx", () => ({

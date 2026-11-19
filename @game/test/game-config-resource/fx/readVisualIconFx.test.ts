@@ -3,8 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Cause, Effect, Exit, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
-import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { readVisualIconFx } from "~/game-config-resource/fx/readVisualIconFx";
 
 const read = vi.hoisted(() => ({
 	path: "",
@@ -27,8 +26,8 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 	};
 });
 
-it("aborts the native thumbnail read when its caller leaves without starting the codec", async () => {
-	const root = await mkdtemp(join(tmpdir(), "serakki-thumbnail-read-"));
+it("aborts the native icon read when its caller leaves", async () => {
+	const root = await mkdtemp(join(tmpdir(), "serakki-icon-read-"));
 	const source = join(root, "icon.avif");
 	await writeFile(source, new Uint8Array(1024));
 	const started = Promise.withResolvers<{
@@ -41,15 +40,7 @@ it("aborts the native thumbnail read when its caller leaves without starting the
 			signal,
 			pending,
 		});
-	const processFx = vi.fn(() => Effect.die("Cancelled thumbnail must not enter its codec."));
-	const fiber = Effect.runFork(
-		createVisualThumbnailFx(source).pipe(
-			Effect.provideService(ImageProcessing, {
-				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
-				processFx,
-			}),
-		),
-	);
+	const fiber = Effect.runFork(readVisualIconFx(source));
 	try {
 		const { signal, pending } = await started.promise;
 		const nativeExit = pending.then(
@@ -63,7 +54,7 @@ it("aborts the native thumbnail read when its caller leaves without starting the
 		);
 		await Effect.runPromise(Fiber.interrupt(fiber));
 		const exit = await Effect.runPromise(Fiber.await(fiber));
-		if (Exit.isSuccess(exit)) throw new Error("Cancelled thumbnail was published.");
+		if (Exit.isSuccess(exit)) throw new Error("Cancelled icon was published.");
 		expect(exit.cause.reasons.every(Cause.isInterruptReason)).toBe(true);
 		expect(await nativeExit).toMatchObject({
 			type: "failure",
@@ -73,7 +64,6 @@ it("aborts the native thumbnail read when its caller leaves without starting the
 			},
 		});
 		expect(signal?.aborted).toBe(true);
-		expect(processFx).not.toHaveBeenCalled();
 	} finally {
 		await Effect.runPromise(Fiber.interrupt(fiber));
 		read.path = "";

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as RpcClient from "effect/rpc/RpcClient";
-import { createBrowserWorkerHostFx } from "~/worker-rpc/fx/createBrowserWorkerHostFx";
-import { withWorkerRpcFx } from "~/worker-rpc/fx/withWorkerRpcFx";
+import { createBrowserWorkerHostFx } from "~studio/worker-rpc/fx/createBrowserWorkerHostFx";
+import { withWorkerRpcFx } from "~studio/worker-rpc/fx/withWorkerRpcFx";
 import { AudioProcessingError } from "../error/AudioProcessingError";
 import { AudioProcessing } from "../service/AudioProcessing";
 import { AudioProcessingRpc } from "../schema/AudioProcessingRpc";

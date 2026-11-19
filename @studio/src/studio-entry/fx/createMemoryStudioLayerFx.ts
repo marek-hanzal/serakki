@@ -6,7 +6,7 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { createMemoryProjectResourceUrlsFx } from "~studio/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
-import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
+import { withBrowserImageProcessingFx } from "~studio/image-processing/fx/withBrowserImageProcessingFx";
 
 export namespace createMemoryStudioLayerFx {
 	export interface Props extends createMemoryProjectRepositoryFx.Props {

@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 
 import { ArtworkLimits } from "~studio/game-config-resource/constant/ArtworkLimits";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
 export namespace readArtworkPreviewFx {
@@ -66,7 +66,6 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 			output,
 			width: maxDimension,
 			height: maxDimension,
-			fit: "inside",
 		})
 		.pipe(
 			Effect.mapError(

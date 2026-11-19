@@ -1,8 +1,8 @@
 import { Effect } from "effect";
-import { bakeMaterialPixelsFn } from "~/image-processing/fn/bakeMaterialPixelsFn";
-import type { MaterialBakeRequest } from "~/image-processing/schema/MaterialBakeRequest";
-import type { ImageProcessingRequest } from "~/image-processing/schema/ImageProcessingRequest";
-import type { ImageProcessingOutput } from "~/image-processing/schema/ImageProcessingOutput";
+import { bakeMaterialPixelsFn } from "~studio/image-processing/fn/bakeMaterialPixelsFn";
+import type { MaterialBakeRequest } from "~studio/image-processing/schema/MaterialBakeRequest";
+import type { ImageProcessingRequest } from "~studio/image-processing/schema/ImageProcessingRequest";
+import type { ImageProcessingOutput } from "~studio/image-processing/schema/ImageProcessingOutput";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
 
 /** Shared workers return ordinary images and the few numbers needed to place them. */

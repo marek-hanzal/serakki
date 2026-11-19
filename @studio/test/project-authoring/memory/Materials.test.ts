@@ -2,7 +2,7 @@ import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { encodeGameConfigJsonFn } from "~studio/game-config/fn/encodeGameConfigJsonFn";

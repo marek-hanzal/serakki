@@ -1,7 +1,7 @@
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { Effect } from "effect";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { prepareVisualResourceFx } from "./prepareVisualResourceFx";
 
 export namespace prepareVisualResourceFileFx {

@@ -3,19 +3,32 @@ import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
 
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
 
+const iconRead = vi.hoisted<{
+	cause?: Cause.Cause<unknown>;
+}>(() => ({}));
+vi.mock("~/game-config-resource/fx/readVisualIconFx", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/game-config-resource/fx/readVisualIconFx")>();
+	return {
+		readVisualIconFx: (source: string) =>
+			iconRead.cause === undefined
+				? original.readVisualIconFx(source)
+				: Effect.failCause(iconRead.cause),
+	};
+});
+
 let harness: ProjectTestHarness | undefined;
 
 afterEach(async () => {
+	iconRead.cause = undefined;
 	await harness?.close();
 	harness = undefined;
 });
@@ -36,17 +49,11 @@ describe("filesystem Studio project admission", () => {
 		);
 		const before = await readFile(target, "utf8");
 		const catalogBefore = await readFile(harness.catalogPath, "utf8");
-		const failure = new ImageProcessingError({
-			message: "Icon could not be decoded.",
-		});
-		const defect = new Error("Icon worker cleanup failed.");
+		const failure = new Error("Icon could not be read.");
+		const defect = new Error("Icon read cleanup failed.");
 		let cause = Cause.fail(failure);
-		const listFx = repository.listProjectsFx.pipe(
-			Effect.provideService(ImageProcessing, {
-				bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
-				processFx: () => Effect.failCause(cause),
-			}),
-		);
+		iconRead.cause = cause;
+		const listFx = repository.listProjectsFx;
 		const candidates = await Effect.runPromise(listFx);
 		expect(candidates).toEqual([
 			expect.objectContaining({
@@ -58,6 +65,7 @@ describe("filesystem Studio project admission", () => {
 		]);
 		expect(candidates[0]).not.toHaveProperty("iconUrl");
 		cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(601));
+		iconRead.cause = cause;
 		const exit = await Effect.runPromiseExit(listFx);
 		if (Exit.isSuccess(exit)) throw new Error("Mixed icon failure was hidden.");
 		expect(exit.cause.reasons).toHaveLength(1);
@@ -72,10 +80,11 @@ describe("filesystem Studio project admission", () => {
 		expect(await readFile(target, "utf8")).toBe(before);
 		expect(await readFile(harness.catalogPath, "utf8")).toBe(catalogBefore);
 		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
+		iconRead.cause = undefined;
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
 			expect.objectContaining({
 				type: "valid",
-				iconUrl: expect.stringMatching(/^data:image\/png;base64,/),
+				iconUrl: expect.stringMatching(/^data:image\/avif;base64,/),
 			}),
 		]);
 	});

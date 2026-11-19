@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { bakeArtworkMaterialFx } from "~studio/artwork-material/fx/bakeArtworkMaterialFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 const Uids = {
 	baked: 6001,

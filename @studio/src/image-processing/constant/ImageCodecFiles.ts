@@ -5,7 +5,6 @@ export const ImageCodecFiles = {
 	avif: "@jsquash/avif/codec/enc/avif_enc.wasm",
 	avifDecode: "@jsquash/avif/codec/dec/avif_dec.wasm",
 	resize: "@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm",
-	jpeg: "@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm",
 };
 export namespace ImageCodecFiles {
 	export type Codec = keyof typeof ImageCodecFiles;

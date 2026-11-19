@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { optimizeVisualResourceFx } from "~studio/game-config-resource/fx/optimizeVisualResourceFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 
 it("prepares only oversized Artwork for pack delivery while preserving the full source and exact other bodies", async () => {

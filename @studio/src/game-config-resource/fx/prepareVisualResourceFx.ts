@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessingError } from "~studio/image-processing/error/ImageProcessingError";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
 /** Portable import admission; AVIF retains authored bytes, PNG/WebP become exact lossless AVIF. */
 export const prepareVisualResourceFx = Effect.fn("prepareVisualResourceFx")(function* ({

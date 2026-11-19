@@ -11,7 +11,7 @@ import { prepareVisualResourceFileFx } from "~studio/game-config-resource/fx/pre
 import { validateOggOpusFileFx } from "~studio/game-config-resource/fx/validateOggOpusFileFx";
 import type { LoadedProjectState } from "~studio/project-authoring/type/LoadedProjectState";
 import { optimizeVisualResourceFx } from "~studio/game-config-resource/fx/optimizeVisualResourceFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
 type Operations = Pick<

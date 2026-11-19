@@ -6,7 +6,7 @@ import { alphaWebp, createTestImage, readTestImage } from "~test/image-processin
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { prepareVisualResourceFileFx } from "~studio/game-config-resource/fx/prepareVisualResourceFileFx";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
 let root = "";
 beforeEach(async () => {

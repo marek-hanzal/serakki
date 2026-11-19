@@ -26,15 +26,11 @@ export default defineConfig(({ mode }) => ({
 				preserveEntrySignatures: "strict",
 				external: [
 					"fflate",
-					/^@jsquash\//,
 				],
 				input: {
 					index: resolve("main/index.ts"),
 					"game-engine": resolve("utility/game-engine.ts"),
 					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
-					"imageProcessing.worker": resolve(
-						"src/image-processing/worker/imageProcessing.node.worker.ts",
-					),
 				},
 				output: {
 					entryFileNames: "[name].mjs",

@@ -1,11 +1,11 @@
-import { MaterialBakeRequest } from "~/image-processing/schema/MaterialBakeRequest";
-import { MaterialBakeOutput } from "~/image-processing/schema/MaterialBakeOutput";
+import { MaterialBakeRequest } from "~studio/image-processing/schema/MaterialBakeRequest";
+import { MaterialBakeOutput } from "~studio/image-processing/schema/MaterialBakeOutput";
 import { Schema } from "effect";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
-import { ImageProcessingRequest } from "~/image-processing/schema/ImageProcessingRequest";
-import { ImageProcessingOutput } from "~/image-processing/schema/ImageProcessingOutput";
+import { ImageProcessingRequest } from "~studio/image-processing/schema/ImageProcessingRequest";
+import { ImageProcessingOutput } from "~studio/image-processing/schema/ImageProcessingOutput";
 
 export const ImageProcessingRpc = RpcGroup.make(
 	Rpc.make("BakeMaterial", {

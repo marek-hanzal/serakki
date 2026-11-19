@@ -8,7 +8,7 @@ import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
 import { validateOggOpusFileFx } from "~studio/game-config-resource/fx/validateOggOpusFileFx";
-import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { ResourceImportLimit } from "~studio/resource-authoring/constant/ResourceImportLimit";
 import { readResourceImportTitleFn } from "~studio/resource-authoring/fn/readResourceImportTitleFn";
 import { prepareVisualResourceFileFx } from "~studio/game-config-resource/fx/prepareVisualResourceFileFx";

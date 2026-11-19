@@ -3,12 +3,11 @@ import avifDecode from "@jsquash/avif/codec/dec/avif_dec.wasm?url";
 import png from "@jsquash/png/codec/pkg/squoosh_png_bg.wasm?url";
 import webp from "@jsquash/webp/codec/dec/webp_dec.wasm?url";
 import resize from "@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm?url";
-import jpeg from "@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm?url";
 import * as BrowserWorkerRunner from "@effect/platform-browser/BrowserWorkerRunner";
 import { Effect, Layer } from "effect";
 import * as RpcServer from "effect/rpc/RpcServer";
-import { createImageWorkerLayerFx } from "../fx/createImageWorkerLayerFx";
-import { ImageProcessingRpc } from "../schema/ImageProcessingRpc";
+import { createImageWorkerLayerFx } from "~studio/image-processing/fx/createImageWorkerLayerFx";
+import { ImageProcessingRpc } from "~studio/image-processing/schema/ImageProcessingRpc";
 
 const urls = {
 	avif,
@@ -16,7 +15,6 @@ const urls = {
 	png,
 	webp,
 	resize,
-	jpeg,
 };
 const handlers = createImageWorkerLayerFx((codec) =>
 	Effect.tryPromise({

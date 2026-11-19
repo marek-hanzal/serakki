@@ -3,15 +3,27 @@ import { Cause, Deferred, Effect, Exit, Fiber, FileSystem, PlatformError } from 
 import { access, mkdtemp, readdir, realpath, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import { ImageProcessingError } from "~/image-processing/error/ImageProcessingError";
+
+const iconRead = vi.hoisted<{
+	cause?: Cause.Cause<unknown>;
+}>(() => ({}));
+vi.mock("~/game-config-resource/fx/readVisualIconFx", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/game-config-resource/fx/readVisualIconFx")>();
+	return {
+		readVisualIconFx: (source: string) =>
+			iconRead.cause === undefined
+				? original.readVisualIconFx(source)
+				: Effect.failCause(iconRead.cause),
+	};
+});
 
 let root = "";
 const run = Effect.runPromise;
@@ -40,6 +52,7 @@ beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-game-directory-catalog-")));
 });
 afterEach(async () => {
+	iconRead.cause = undefined;
 	await rm(root, {
 		recursive: true,
 		force: true,
@@ -86,21 +99,19 @@ it("plays bundled directories in place and resolves the exact external override"
 	if (session === undefined) throw new Error("Missing resource session");
 	expect(catalog.readResourceFn(session, U.waterArtwork)?.root).toBe(main);
 	await expect(access(join(root, "installed"))).rejects.toThrow();
-	const failure = new ImageProcessingError({
-		message: "Invalid icon",
-	});
-	const defect = new Error("Icon worker cleanup failed");
-	let cause = Cause.fail(failure);
-	const listFx = catalog.listFx.pipe(
-		Effect.provideService(ImageProcessing, {
-			bakeMaterialFx: () => Effect.die("Unexpected Material bake"),
-			processFx: () => Effect.failCause(cause),
-		}),
+	expect((await run(catalog.listFx)).find(({ source }) => source === "user")?.iconUrl).toBe(
+		`data:image/avif;base64,${(await readFile(join(main, `${U.waterArtwork}.avif`))).toString("base64")}`,
 	);
+	const failure = new Error("Invalid icon");
+	const defect = new Error("Icon read cleanup failed");
+	let cause = Cause.fail(failure);
+	iconRead.cause = cause;
+	const listFx = catalog.listFx;
 	expect((await run(listFx)).find(({ source }) => source === "user")?.iconUrl).toBeUndefined();
 	cause = Cause.combine(Cause.combine(cause, Cause.die(defect)), Cause.interrupt(472));
+	iconRead.cause = cause;
 	const exit = await Effect.runPromiseExit(listFx);
-	if (Exit.isSuccess(exit)) throw new Error("Fatal thumbnail failure was hidden");
+	if (Exit.isSuccess(exit)) throw new Error("Fatal icon failure was hidden");
 	expect(exit.cause.reasons).toMatchObject(
 		cause.reasons.map(({ annotations: _, ...reason }) => reason),
 	);
