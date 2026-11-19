@@ -1,4 +1,4 @@
-import { routeTree } from "~game-route-tree";
+import { routeTree } from "~/routeTree.gen";
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 

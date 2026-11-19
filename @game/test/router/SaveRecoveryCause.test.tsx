@@ -3,7 +3,7 @@ import { createMemoryHistory, createRouter, type AnyRouter } from "@tanstack/rea
 import { Cause, Effect, Exit, Option } from "effect";
 import { act, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";

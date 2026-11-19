@@ -12,7 +12,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";

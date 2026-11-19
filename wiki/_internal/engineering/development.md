@@ -2,10 +2,10 @@
 
 Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
-the module. The [Web setup](../../../@web/README.md) owns its local workflow. Game, Web and
+the module. The [Game setup](../../../@game/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Web and
 Tools own their own npm manifests, lockfiles and TypeScript configurations. npm
-applies the pinned patches during installation. Web installs the same History and
-Router patches as Game. Game's package postinstall prepares Electron.
+applies Game's pinned History and Router patches during installation. Web uses
+unmodified upstream packages. Game's package postinstall prepares Electron.
 
 The pinned History/Router patches settle a rejected push or replace navigation
 without settling an older accepted load. History reports its existing blocker
@@ -141,6 +141,33 @@ Game components, types and domain behavior. Game code and tests are independent
 of Web and the WASM engine. `wiki/` holds public and internal Markdown source. Web
 compiles the public corpus and its search index. Desktop MCP embeds its internal
 Studio guides directly from the same source.
+
+`mise -C @game run build` stages the two canonical `.pr/brand/` hero PNGs,
+`assets/icon-512.png` and authored `resources/licenses/` through pinned cpy-cli,
+then runs `vite build --app`. Pinned rimraf clears only the generated public
+staging directory first. Vite emits bundle license notices. TanStack Start owns
+`@game/src/routeTree.gen.ts`; the router imports that output directly.
+
+Use `mise -C @game run build -- --mode mini` for Mini; the ordinary build selects
+Game. Vite validates the edition through the existing mode schema and bakes it
+into the renderer and server. The resulting self-contained Fetch entry lives at
+`@game/.out/desktop/start/server/index.mjs`, with its static files and SPA shell
+under `public/`. Nitro serves the indexed client assets through the same Fetch
+entry. Start writes the physical SPA shell after that asset index is built.
+No authored game, CLI, native engine, Web or WASM build is needed to compile
+these sources.
+
+`mise -C @game run dev` stages the same assets and starts native Vite with HMR.
+The product document still needs its Electron host; a browser cannot supply the
+native desktop API. Electron main/preload compilation, launching, bundled-game
+staging and installer packaging remain the next tooling step.
+
+`mise -C @game run check` runs tests, TypeScript, Biome/Grit and Dependency Cruiser.
+Individual `test`, `typecheck`, `lint` and `deps` tasks remain available. The test
+task builds Node-API and points `SERAKKI_ENGINE` at its current macOS arm64 output;
+the default Vitest run includes both unit and filesystem/platform suites. Native
+Electron worker tests retain their separate runtime requirement. Windows
+Node-API build support is pending.
 
 `mise -C @web run build` prepares the authored examples and writes the static site
 to `@web/.out/build/client/`. `mise -C @web run preview` serves it at

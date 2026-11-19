@@ -1,0 +1,60 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+"npm:cpy-cli" = "7.0.0"
+"npm:rimraf" = "6.1.4"
+
+[tasks.install]
+dir = "{{ config_root }}"
+run = "npm ci"
+
+[tasks.clean]
+dir = "{{ config_root }}"
+run = "rimraf .out/desktop/public"
+
+[tasks.assets]
+dir = "{{ config_root }}"
+depends = ["clean"]
+run = [
+  "cpy '**/*' '{{ config_root }}/.out/desktop/public/licenses' --cwd=resources/licenses --base=cwd",
+  "cpy ../.pr/brand/serakki-logo.png .out/desktop/public/ --flat --rename=hero.png",
+  "cpy ../.pr/brand/serakki-mini-logo.png .out/desktop/public/ --flat --rename=mini-hero.png",
+  "cpy assets/icon-512.png .out/desktop/public/ --flat",
+]
+
+[tasks.build]
+dir = "{{ config_root }}"
+depends = ["assets"]
+run = "./node_modules/.bin/vite build --app"
+
+[tasks.dev]
+dir = "{{ config_root }}"
+depends = ["assets"]
+run = "./node_modules/.bin/vite"
+
+[tasks.napi]
+dir = "{{ config_root }}"
+run = "mise -C ../@napi run build"
+
+[tasks.test]
+dir = "{{ config_root }}"
+depends = ["napi"]
+run = "./node_modules/.bin/vitest run"
+
+[tasks.test.env]
+SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+
+[tasks.typecheck]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.lint]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/biome lint ."
+
+[tasks.deps]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
+
+[tasks.check]
+depends = ["test", "typecheck", "lint", "deps"]

@@ -12,7 +12,7 @@ The public website includes interactive examples and a temporary Studio preview.
 
 Each software module owns its tools and mise tasks. Follow the local setup for
 [Engine](@engine/README.md), [Node-API](@napi/README.md), [WASM](@wasm/README.md),
-[CLI](@cli/README.md) or [Web](@web/README.md). Desktop tooling in `@game/` is being rebuilt.
+[CLI](@cli/README.md), [Game](@game/README.md) or [Web](@web/README.md).
 
 The standalone product CLI lives in [@cli/](@cli/README.md), the desktop application
 in [@game/](@game/), the website in [@web/](@web/README.md), repository commands in

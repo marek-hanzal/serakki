@@ -12,7 +12,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import type { Game } from "~/installed-game/type/Game";

@@ -22,9 +22,6 @@
 			],
 			"~test/*": [
 				"./test/*"
-			],
-			"~game-route-tree": [
-				"./src/_route.ts"
 			]
 		},
 		"resolveJsonModule": true,

@@ -5,16 +5,20 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { sourceAliases } from "./vite.aliases.ts";
+import { SerakkiBuildSchema } from "./src/application-build/schema/SerakkiBuildSchema.ts";
 
 const publicDir = fileURLToPath(new URL("./.out/desktop/public", import.meta.url));
 const output = fileURLToPath(new URL("./.out/desktop/start", import.meta.url));
-const routeTree = fileURLToPath(new URL("./.out/desktop-route.ts", import.meta.url));
-const clientOutput = `${output}/public`;
 
-export default defineConfig({
-	appType: "custom",
+export default defineConfig(({ mode }) => ({
 	cacheDir: ".out/cache/vite",
-	publicDir,
+	define: {
+		__SERAKKI_BUILD__: JSON.stringify({
+			mode: SerakkiBuildSchema.shape.mode.parse(
+				mode === "production" || mode === "development" ? "game" : mode,
+			),
+		} satisfies SerakkiBuildSchema.Type),
+	},
 	server: {
 		host: "127.0.0.1",
 		watch: {
@@ -24,28 +28,16 @@ export default defineConfig({
 		},
 	},
 	resolve: {
-		alias: {
-			...sourceAliases,
-			"~game-route-tree": routeTree,
-		},
+		alias: sourceAliases,
 	},
 	worker: {
 		format: "es",
-		plugins: () => [],
 	},
 	build: {
-		outDir: clientOutput,
 		license: { fileName: "licenses/THIRD-PARTY-NOTICES.txt" },
 		rolldownOptions: {
 			checks: {
 				moduleLevelDirective: false,
-			},
-		},
-	},
-	environments: {
-		client: {
-			build: {
-				outDir: clientOutput,
 			},
 		},
 	},
@@ -56,7 +48,6 @@ export default defineConfig({
 			},
 			router: {
 				routesDirectory: "./@routes",
-				generatedRouteTree: routeTree,
 				tmpDir: ".out/cache/tanstack-start",
 				quoteStyle: "double",
 			},
@@ -67,23 +58,19 @@ export default defineConfig({
 		}),
 		nitro({
 			preset: "standard",
-			node: true,
-			minify: true,
 			publicAssets: [
 				{
 					dir: publicDir,
 				},
 			],
-			inlineDynamicImports: true,
+			// Electron imports this Fetch entry without a separate server dependency install.
 			noExternals: true,
 			serveStatic: true,
 			output: {
 				dir: output,
-				serverDir: `${output}/server`,
-				publicDir: clientOutput,
 			},
 		}),
 		tailwindcss(),
 		viteReact(),
 	],
-});
+}));

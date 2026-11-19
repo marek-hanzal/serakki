@@ -1,4 +1,4 @@
-import { routeTree } from "~game-route-tree";
+import { routeTree } from "~/routeTree.gen";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
@@ -12,7 +12,7 @@ const probes = vi.hoisted(() => ({
 }));
 // These scenarios use the real router's document retirement; navigation itself is observed.
 // The generated route tree and terminal page have separate route integration proofs.
-vi.mock("~/_route", async () => ({
+vi.mock("~/routeTree.gen", async () => ({
 	routeTree: (await import("~/@routes/__root")).Route,
 }));
 

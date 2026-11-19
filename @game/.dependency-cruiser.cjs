@@ -10,10 +10,10 @@ module.exports = {
 				path: "^(?![.][.]/)",
 				orphan: true,
 				pathNot: [
-					"^src/(?:client|router|server|start|_route)[.]tsx?$",
+					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
 					"^(?:main|preload)/index[.]ts$|^utility/game-engine[.]ts$",
 					"^builder/(?:beforeBuild|afterPack|gameBundleReceipt)[.]mjs$",
-					"^src/application-build/script/(?:build|prepareDesktopAssets|gameDirectory)[.]ts$",
+					"^src/application-build/script/gameDirectory[.]ts$",
 					"^test/setup[.]ts$",
 					// The public home page consumes this breakpoint from Game.
 					"^src/ui/constant/mobileMediaQuery[.]ts$",
@@ -163,7 +163,7 @@ module.exports = {
 				pathNot: [
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
-					"^src/(?:client|router|server|start|_route)[.]tsx?$",
+					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
 					"^src/application-shell/(?:fx/createSerakkiRouterFx|route/createDocumentRootRouteFn)[.]tsx$",
 				],
 			},
@@ -179,7 +179,7 @@ module.exports = {
 			from: {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 				pathNot: [
-					"^src/(?:@routes(?:/|$)|_route[.]ts$)",
+					"^src/(?:@routes(?:/|$)|routeTree[.]gen[.]ts$)",
 				],
 			},
 			to: {

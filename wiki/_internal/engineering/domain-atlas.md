@@ -2,7 +2,7 @@
 
 This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [the dependency graph rules](../../../tools/.dependency-cruiser.cjs) remain the authority for exact imports.
 
-One root Start application composes public, example and desktop branches under [`src/@routes`](../../../@web/src/@routes). All semantic owners live in root `src/`; [`infra/`](../../../infra/README.md) owns Bunny provisioning and secrets.
+Game and Web own separate Start entries and native generated route trees under their own `src/`. Web imports exact Game owners; Game does not import Web or WASM; [`infra/`](../../../infra/README.md) owns Bunny provisioning and secrets.
 
 ## How to read an edge
 
@@ -172,7 +172,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | --- | --- | --- |
 | `application-data` | Canonical system-user Serakki data root and complete path tree | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](../../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | `serakki-utils` | Repository-only Effect CLI for build, authoring, maintenance and engine benchmarks | [`local map`](../../../tools/src/serakki-utils/README.md), [`CLI entrypoint`](../../../tools/src/serakki-utils/serakki-utils.ts) |
-| `application-build` | Validated distribution inputs, immutable compiled metadata, bundled game staging and packaging admission | [`compiler entrypoint`](../../../@game/src/application-build/script/build.ts), [`SerakkiBuild`](../../../@game/src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](../../../@game/src/application-build/schema/SerakkiBuildSchema.ts), [`stageBundledGamesFx`](../../../@game/src/application-build/fx/stageBundledGamesFx.ts), [`verifyBundledGamesFx`](../../../@game/src/application-build/fx/verifyBundledGamesFx.ts) |
+| `application-build` | Validated distribution inputs, immutable compiled metadata, bundled game staging and packaging admission | [`Game Vite configuration`](../../../@game/vite.config.ts), [`SerakkiBuild`](../../../@game/src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](../../../@game/src/application-build/schema/SerakkiBuildSchema.ts), [`stageBundledGamesFx`](../../../@game/src/application-build/fx/stageBundledGamesFx.ts), [`verifyBundledGamesFx`](../../../@game/src/application-build/fx/verifyBundledGamesFx.ts) |
 | `serakki-brand` | Immutable public Serakki identity, palette and typography for public documents; no landing copy, pricing, product layout or behavior | [`serakkiIdentity`](../../../@game/src/serakki-brand/constant/serakkiIdentity.ts), [`style/tokens.css`](../../../@game/src/serakki-brand/style/tokens.css) |
 | `game-pack` | Compiled game pack manifest and shared admission for desktop and static examples | [`GamePackSchema`](../../../@game/src/game-pack/schema/GamePackSchema.ts), [`admitGamePackFx`](../../../@game/src/game-pack/fx/admitGamePackFx.ts) |
 | `site-home` | Public landing content, composition and isolated demo frames; pack projection stays outside production | [`src/site-home/README.md`](../../../@web/src/site-home/README.md), [`build/site.ts`](../../../@web/build/site.ts) |

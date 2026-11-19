@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 
 const clientOnlyFn = vi.hoisted(() =>

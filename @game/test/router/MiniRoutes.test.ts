@@ -4,7 +4,7 @@ import { createTestRootContextFn } from "~test/application-shell/fn/createTestRo
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 import {
 	createTestRendererRuntime,
 	UnavailableStudioProjectRepository,

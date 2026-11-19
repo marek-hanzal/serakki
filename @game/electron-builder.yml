@@ -77,11 +77,11 @@ mac:
     - from: resources/serakki-cli
       to: serakki-cli
     - from: ../.out/engine/native/serakki-engine.node
-      to: @engine/serakki-engine.node
+      to: "@engine/serakki-engine.node"
     - from: ../@steam/.out/macos/serakki-steam.node
-      to: @steam/osx/serakki-steam.node
+      to: "@steam/osx/serakki-steam.node"
     - from: ../.steam/sdk/redistributable_bin/osx/libsteam_api.dylib
-      to: @steam/osx/libsteam_api.dylib
+      to: "@steam/osx/libsteam_api.dylib"
 dmg:
   title: ${productName} ${version}
   writeUpdateInfo: false
@@ -92,11 +92,11 @@ nsis:
 win:
   extraResources:
     - from: ../.out/engine/native-windows/serakki-engine.node
-      to: @engine/serakki-engine.node
+      to: "@engine/serakki-engine.node"
     - from: ../@steam/.out/windows/serakki-steam.node
-      to: @steam/win64/serakki-steam.node
+      to: "@steam/win64/serakki-steam.node"
     - from: ../.steam/sdk/redistributable_bin/win64/steam_api64.dll
-      to: @steam/win64/steam_api64.dll
+      to: "@steam/win64/steam_api64.dll"
   signExecutable: false
   icon: icon.png
   target:

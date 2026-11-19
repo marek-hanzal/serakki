@@ -1,10 +1,11 @@
-import { routeTree } from "~game-route-tree";
+import { routeTree } from "~/routeTree.gen";
+import type { Router } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Effect, Scope } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-export const getRouter = () =>
+export const getRouter = (): Router<typeof routeTree, "never", false> =>
 	Effect.runSync(
 		createSerakkiRouterFx({
 			routeTree,

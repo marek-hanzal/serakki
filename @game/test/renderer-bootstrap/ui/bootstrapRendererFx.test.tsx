@@ -1,4 +1,4 @@
-import { routeTree } from "~game-route-tree";
+import { routeTree } from "~/routeTree.gen";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom

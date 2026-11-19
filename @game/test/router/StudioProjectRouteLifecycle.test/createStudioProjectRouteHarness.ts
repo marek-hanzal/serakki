@@ -15,7 +15,7 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~/authoring-session/atom/StudioProjectAtom";
-import { routeTree } from "~/_route";
+import { routeTree } from "~/routeTree.gen";
 
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
