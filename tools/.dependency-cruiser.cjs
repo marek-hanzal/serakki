@@ -22,7 +22,7 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					"^src/serakki-utils/serakki-utils[.]ts$",
-					"^(?:benchmark-runner|benchmark-kernel|press/(?:graphics|press))[.]ts$",
+					"^press/(?:graphics|press)[.]ts$",
 					"[.]worker[.]tsx?$",
 					"[.]d[.](?:c|m)?ts$",
 				],

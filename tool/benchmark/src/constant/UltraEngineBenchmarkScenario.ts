@@ -1,4 +1,4 @@
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 /** Deliberately synchronized stress; ordinary benchmark cases remain regression controls. */
 export const UltraEngineBenchmarkScenario = {

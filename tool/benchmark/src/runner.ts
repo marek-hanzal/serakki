@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpus, totalmem, platform, arch, release } from "node:os";
-import { cp, copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
-import { dirname, relative, resolve } from "node:path";
+import { copyFile, mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { EngineBenchmarkScenarios } from "~tools/serakki-utils/constant/EngineBenchmarkScenarios";
-import { UltraEngineBenchmarkScenario } from "~tools/serakki-utils/constant/UltraEngineBenchmarkScenario";
-import { UltraConditionEngineBenchmarkScenario } from "~tools/serakki-utils/constant/UltraConditionEngineBenchmarkScenario";
-import { createEngineBenchmarkConfigFn } from "~tools/serakki-utils/fn/createEngineBenchmarkConfigFn";
-import { EngineBenchmarkResultSchema } from "~tools/serakki-utils/schema/EngineBenchmarkResultSchema";
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import { EngineBenchmarkScenarios } from "~benchmark/constant/EngineBenchmarkScenarios";
+import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
+import { UltraConditionEngineBenchmarkScenario } from "~benchmark/constant/UltraConditionEngineBenchmarkScenario";
+import { createEngineBenchmarkConfigFn } from "~benchmark/fn/createEngineBenchmarkConfigFn";
+import { EngineBenchmarkResultSchema } from "~benchmark/schema/EngineBenchmarkResultSchema";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
-const root = resolve(import.meta.dirname, "..");
+const directory = resolve(import.meta.dirname, "..");
+const root = resolve(directory, "../..");
 for (const key of [
 	"NODE_OPTIONS",
 	"NODE_PATH",
@@ -26,15 +26,10 @@ for (const key of [
 	"LD_PRELOAD",
 ])
 	assert.ok(!process.env[key], `Unpinned benchmark runtime override: ${key}`);
-const profile = process.argv.includes("--profile");
-const prepareOnly = profile || process.argv.includes("--prepare-only");
-const nativeArtifact =
-	process.env.SERAKKI_BENCHMARK_ENGINE_ADDON ?? ".out/engine/native-profile/serakki-engine.node";
-const output = resolve(
-	root,
-	".out/engine/benchmark",
-	new Date().toISOString().replaceAll(":", "-"),
-);
+const prepareOnly = process.argv.includes("--prepare-only");
+const nativeArtifact = process.env.SERAKKI_ENGINE;
+assert.ok(nativeArtifact, "SERAKKI_ENGINE must identify the native engine build.");
+const output = resolve(directory, ".out", new Date().toISOString().replaceAll(":", "-"));
 await mkdir(output, {
 	recursive: true,
 });
@@ -50,7 +45,7 @@ const fingerprintFn = async () => {
 			"--",
 			"@engine",
 			"@napi",
-			"tools",
+			"tool/benchmark",
 			"@game/src",
 			"@game/package.json",
 			"@game/package-lock.json",
@@ -65,12 +60,7 @@ const fingerprintFn = async () => {
 	)
 		.split("\0")
 		.filter(Boolean);
-	files.push(
-		nativeArtifact,
-		nativeArtifact + ".debug.json",
-		resolve(dirname(nativeArtifact), "build-inputs.after.json"),
-		process.execPath,
-	);
+	files.push(nativeArtifact, process.execPath);
 	const hashes: Record<string, string> = {};
 	for (const file of [
 		...new Set(files),
@@ -100,33 +90,6 @@ const fingerprintFn = async () => {
 	};
 };
 const before = await fingerprintFn();
-const nativeReceipt = JSON.parse(
-	await readFile(resolve(root, nativeArtifact + ".debug.json"), "utf8"),
-);
-const nativeInputs = JSON.parse(
-	await readFile(resolve(root, dirname(nativeArtifact), "build-inputs.after.json"), "utf8"),
-);
-assert.equal(nativeReceipt.artifact.sha256, before.inputs[nativeArtifact]);
-assert.equal(nativeReceipt.buildInputSha256, nativeInputs.sha256);
-const nativeSourceFn = (path: string) =>
-	/^(?:@engine\/(?:src|test)|@napi\/src)\/.*\.(?:cpp|hpp|json)$/.test(path);
-const nativeFiles: {
-	path: string;
-	sha256: string;
-}[] = nativeInputs.files;
-for (const { path, sha256 } of nativeFiles)
-	if (path in before.inputs)
-		assert.equal(before.inputs[path], sha256, "Build source changed: " + path);
-assert.deepEqual(
-	Object.keys(before.inputs)
-		.filter((path) => before.inputs[path] !== "deleted" && nativeSourceFn(path))
-		.sort(),
-	nativeFiles
-		.map(({ path }) => path)
-		.filter(nativeSourceFn)
-		.sort(),
-	"Exact benchmark engine source membership",
-);
 const head = execFileSync(
 	"git",
 	[
@@ -150,13 +113,7 @@ const dirty = execFileSync(
 		maxBuffer: 16 * 1024 * 1024,
 	},
 );
-const selected = process.argv.slice(2).filter(
-	(argument) =>
-		![
-			"--prepare-only",
-			"--profile",
-		].includes(argument),
-);
+const selected = process.argv.slice(2).filter((argument) => argument !== "--prepare-only");
 const powerBefore =
 	platform() === "darwin"
 		? execFileSync(
@@ -187,15 +144,24 @@ const template = GameConfigSchema.parse(
 );
 const builtInputs = new Map<string, string>();
 await build({
-	...StandaloneNodeViteConfig,
+	envDir: false,
+	publicDir: false,
 	resolve: {
+		dedupe: [
+			"effect",
+			"ts-pattern",
+			"zod",
+		],
 		alias: {
-			...StandaloneNodeViteConfig.resolve.alias,
-			"~tools": resolve(root, "tools/src"),
+			"~": resolve(root, "@game/src"),
+			"~benchmark": resolve(directory, "src"),
 		},
 	},
+	ssr: {
+		noExternal: true,
+	},
 	configFile: false,
-	root,
+	root: directory,
 	logLevel: "warn",
 	plugins: [
 		{
@@ -211,55 +177,23 @@ await build({
 		},
 	],
 	build: {
-		...StandaloneNodeViteConfig.build,
-		ssr: resolve(root, "tools/benchmark-kernel.ts"),
+		target: "node26",
+		emitAssets: true,
+		rolldownOptions: {
+			output: {
+				entryFileNames: "[name].mjs",
+				codeSplitting: false,
+			},
+		},
+		ssr: resolve(directory, "src/kernel.ts"),
 		outDir: resolve(output, "build"),
 		minify: true,
 		sourcemap: true,
 	},
 });
-const runner = resolve(output, "build/benchmark-kernel.mjs");
-const modulePath = resolve(output, profile ? "native" : ".", "serakki-engine.node");
-if (profile) {
-	const source = resolve(root, nativeArtifact);
-	execFileSync(
-		"mise",
-		[
-			"exec",
-			"--",
-			"mise",
-			"-C",
-			resolve(root, "@engine"),
-			"run",
-			"debug-check",
-			`${source}.debug.json`,
-		],
-		{
-			cwd: root,
-			stdio: "inherit",
-		},
-	);
-	await cp(dirname(source), dirname(modulePath), {
-		recursive: true,
-	});
-	execFileSync(
-		"mise",
-		[
-			"exec",
-			"--",
-			"mise",
-			"-C",
-			resolve(root, "@engine"),
-			"run",
-			"debug-check",
-			`${modulePath}.debug.json`,
-		],
-		{
-			cwd: root,
-			stdio: "inherit",
-		},
-	);
-} else await copyFile(resolve(root, nativeArtifact), modulePath);
+const runner = resolve(output, "build/kernel.mjs");
+const modulePath = resolve(output, "serakki-engine.node");
+await copyFile(nativeArtifact, modulePath);
 const bundleHash = hashFn(await readFile(runner));
 const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
@@ -351,8 +285,7 @@ const runFn = async (
 		spawnError: Error | undefined;
 	let escalation: ReturnType<typeof setTimeout> | undefined;
 	const stopFn = () => {
-		if (child.exitCode !== null || child.signalCode !== null || escalation !== undefined)
-			return;
+		if (child.exitCode !== null || child.signalCode !== null || escalation !== undefined) return;
 		child.kill("SIGTERM");
 		escalation = setTimeout(() => {
 			if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
@@ -428,8 +361,7 @@ for (const scenario of cases) {
 				: {}),
 			hubUids: config.spaces
 				.filter(
-					(_, index) =>
-						scenario.rooms[index].fill >= 0.75 && scenario.rooms[index].activity >= 0.5,
+					(_, index) => scenario.rooms[index].fill >= 0.75 && scenario.rooms[index].activity >= 0.5,
 				)
 				.map(({ uid }) => uid),
 			config,
@@ -476,11 +408,7 @@ for (const [home, away] of [
 const verifyInputsFn = async () => {
 	assert.ok(!shutdown.signal.aborted, "Benchmark controller was interrupted");
 	for (const input of inputs)
-		assert.equal(
-			hashFn(await readFile(input.path)),
-			input.hash,
-			`Changed fixture ${input.name}`,
-		);
+		assert.equal(hashFn(await readFile(input.path)), input.hash, `Changed fixture ${input.name}`);
 	const after = await fingerprintFn();
 	assert.equal(
 		after.hash,
@@ -524,15 +452,6 @@ if (prepareOnly) {
 				cases: inputs,
 				bundleHash,
 				sourceMapHash,
-				...(profile
-					? {
-							native: {
-								path: "native/serakki-engine.node",
-								sha256: hashFn(await readFile(modulePath)),
-								debugSha256: hashFn(await readFile(`${modulePath}.debug.json`)),
-							},
-						}
-					: {}),
 			},
 			null,
 			2,
@@ -679,7 +598,7 @@ const report = [
 			`| ${r.core.name} | ${r.boundary} | ${repeat} | ${numberFn(r.startup.nativeModuleLoadMs)} | ${numberFn(r.startup.instanceCreateMs)} | ${numberFn(totalMs)} |`,
 	),
 	"",
-	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine/benchmark/\`.`,
+	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`tool/benchmark/.out/\`.`,
 	"",
 ].join("\n");
 await writeFile(resolve(output, "report.md"), report);

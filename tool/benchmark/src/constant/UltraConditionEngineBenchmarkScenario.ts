@@ -1,5 +1,5 @@
-import { UltraEngineBenchmarkScenario } from "~tools/serakki-utils/constant/UltraEngineBenchmarkScenario";
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 /** Keep the original Ultra comparison intact while exercising optional boolean work. */
 export const UltraConditionEngineBenchmarkScenario = {

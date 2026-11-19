@@ -9,10 +9,10 @@ import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
-import { EngineBenchmarkInputSchema } from "~tools/serakki-utils/schema/EngineBenchmarkInputSchema";
-import { PreparedEngineBenchmarkSchema } from "~tools/serakki-utils/schema/PreparedEngineBenchmarkSchema";
-import { EngineBenchmarkUids } from "~tools/serakki-utils/constant/EngineBenchmarkUids";
-import { readEngineBenchmarkGameplayFn } from "~tools/serakki-utils/fn/readEngineBenchmarkGameplayFn";
+import { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchmarkInputSchema";
+import { PreparedEngineBenchmarkSchema } from "~benchmark/schema/PreparedEngineBenchmarkSchema";
+import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
+import { readEngineBenchmarkGameplayFn } from "~benchmark/fn/readEngineBenchmarkGameplayFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 /** Setup uses ordinary closed C++ commands; no arbitrary state callback or JS simulation exists. */

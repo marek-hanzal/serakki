@@ -345,7 +345,8 @@ The Node-API, Worker and WASM host checks belong to their respective modules;
 their build commands are being restored separately. Native benchmarks measure
 one frozen post-setup checkpoint per scenario. Whole SKB2 call cost is primary.
 Addon load and instance creation are separate startup observations.
-Ultra profiling retains its explicit event/population witnesses and finite cadence.
+[`tool/benchmark`](../tool/benchmark/README.md) owns native measurements and their
+mise tasks. Native profiler restoration remains a separate step.
 
 Within each comparison, freeze common inputs, kernels, cadence, toolchain and
 byte boundary. Coordinate exclusive CPU ownership for timing and profiling.

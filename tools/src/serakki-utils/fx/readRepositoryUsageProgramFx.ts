@@ -21,6 +21,7 @@ const repositoryEntrypoints = [
 	"@game/.dependency-cruiser.cjs",
 	"@web/.dependency-cruiser.cjs",
 	"tools/.dependency-cruiser.cjs",
+	"tool/benchmark/.dependency-cruiser.cjs",
 	"@game/vite.config.ts",
 	"@game/electron.vite.config.ts",
 	"@game/src/client.tsx",
@@ -29,8 +30,8 @@ const repositoryEntrypoints = [
 	"@game/src/start.ts",
 	"@web/vite.config.ts",
 	"@web/src/client.tsx",
-	"tools/benchmark-runner.ts",
-	"tools/benchmark-kernel.ts",
+	"tool/benchmark/src/runner.ts",
+	"tool/benchmark/src/kernel.ts",
 	"@game/main/index.ts",
 	"@game/preload/index.ts",
 	"@game/utility/game-engine.ts",
@@ -89,6 +90,7 @@ const sourceDirectories = [
 	"@web/src",
 	"@web/test",
 	"tools/src",
+	"tool/benchmark/src",
 	"infra",
 	"tools/press",
 ];
@@ -115,7 +117,7 @@ const isImportMetaUrlFn = (node: ts.Node | undefined) =>
 	node.name.text === "url";
 
 const isRepoSpecifierFn = (name: string) =>
-	/^(?:[.]\.?\/|\/|~(?:cli|electron|test|web|tools)?\/)/u.test(name);
+	/^(?:[.]\.?\/|\/|~(?:cli|electron|test|web|tools|benchmark)?\/)/u.test(name);
 
 const isCodeSpecifierFn = (name: string) =>
 	!/[.][^/.]+$/u.test(name) || sourceExtensions.some((extension) => name.endsWith(extension));
@@ -362,6 +364,7 @@ const loadRepositorySourcesFx = (repository: string, api: API) =>
 					"@game",
 					"@web",
 					"tools",
+					"tool/benchmark",
 				].flatMap((module) =>
 					[
 						"tsconfig.json",

@@ -31,6 +31,9 @@
 			],
 			"~web/*": [
 				"../@web/src/*"
+			],
+			"~benchmark/*": [
+				"../tool/benchmark/src/*"
 			]
 		},
 		"resolveJsonModule": true,

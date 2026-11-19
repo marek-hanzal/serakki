@@ -1,4 +1,4 @@
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 const roomsFn = (count: number, width: number, height: number, fill: number, activity: number) =>
 	Array.from(

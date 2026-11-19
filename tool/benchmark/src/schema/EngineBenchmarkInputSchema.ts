@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 const gameplay = z.strictObject({
 	fill: z.number().min(0).max(1),

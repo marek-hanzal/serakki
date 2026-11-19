@@ -1,9 +1,9 @@
-import { EngineBenchmarkUids } from "~tools/serakki-utils/constant/EngineBenchmarkUids";
+import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { EngineBenchmarkInputSchema } from "~tools/serakki-utils/schema/EngineBenchmarkInputSchema";
-import type { EngineBenchmarkResultSchema } from "~tools/serakki-utils/schema/EngineBenchmarkResultSchema";
+import type { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchmarkInputSchema";
+import type { EngineBenchmarkResultSchema } from "~benchmark/schema/EngineBenchmarkResultSchema";
 
 // These authored role groups survive blueprint UID rebinding. Courier Production
 // owners have no Move timer and therefore never count toward the being budget.

@@ -79,9 +79,10 @@ explicitly target 14.0 against SDK libc++; the dependency inventory, native debu
 receipt and staged artifact record the floor. Native build and packaging inspect
 actual `LC_BUILD_VERSION`, and package verification checks the app Info.plist.
 Prepare it with `argc engine setup`, then use
-`argc engine test` and `argc engine lint`. `argc tools engine-benchmark`
-measures the native addon on the synthetic matrix. Profiling uses
-`argc tools engine-profile-prepare` and `argc tools engine-profile`.
+`argc engine test` and `argc engine lint`. `mise -C tool/benchmark run run`
+measures the current Node-API build on the synthetic matrix. Benchmark tooling
+and setup belong to [`tool/benchmark`](../../../tool/benchmark/README.md).
+Native profiler restoration remains a separate step.
 
 Desktop Game, Studio, the product CLI and product tests use Node-API on macOS
 arm64 or Windows x64. Electron runs live Worlds in its utility process. The CLI
@@ -582,11 +583,16 @@ separate; application identity and data-directory ownership are unchanged.
 
 ### Engine benchmark
 
-`argc tools engine-benchmark` measures the macOS arm64 native addon on the synthetic matrix.
+`mise -C tool/benchmark run run` builds the macOS arm64 Node-API engine and measures
+it on the synthetic matrix. Install its dependencies with
+`mise -C tool/benchmark run install`; checks use `mise -C tool/benchmark run check`.
+Pass a scenario after `--`, for example `mise -C tool/benchmark run run -- scale-008`.
+Use `--prepare-only` to freeze the selected inputs without measuring them.
 Running the complete matrix updates the single tracked
 [`benchmark/engine.md`](../../../benchmark/engine.md); Git retains previous results.
-Raw inputs, timing samples, source/image hashes and logs stay under `.out/`.
-Benchmarks are explicit diagnostics, outside application builds and `argc check`.
+Raw inputs, timing samples, source/image hashes and logs stay under
+`tool/benchmark/.out/`. Benchmarks are explicit diagnostics, outside application
+builds and source checks.
 
 Preparation executes finite C++ commands, then freezes one complete checkpoint
 per scenario. Each fresh process restores it and executes 350 warmup and
@@ -598,7 +604,7 @@ Named dense, sparse, hub/away, homogeneous Space-scaling and high-work worlds
 retain fixed seeds, occupancy and real activity checks. Hub/away pairs change only
 the current Space. Every initialized Space participates in simulation. Reports use
 milliseconds with actual Item/Job/Space counts, percentile tails and startup
-costs; raw receipts bind exact source, flags, images and executing runtime.
+costs; fingerprints bind the source, exact native image and executing runtime.
 Each timing boundary runs twice in fresh processes on the same machine. Final
 checkpoint and committed work checks establish that repeated timings cover the
 same workload. Stop other CPU work before measuring.

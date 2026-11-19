@@ -1,8 +1,8 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EngineBenchmarkUids } from "~tools/serakki-utils/constant/EngineBenchmarkUids";
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
 const readLastUidFn = (template: GameConfigSchema.Type) => {
 	let lastUid = 0;

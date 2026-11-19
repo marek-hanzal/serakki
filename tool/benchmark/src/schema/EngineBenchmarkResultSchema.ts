@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { EngineBenchmarkInputSchema } from "~tools/serakki-utils/schema/EngineBenchmarkInputSchema";
+import { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchmarkInputSchema";
 
 const population = {
 	items: z.number().int().nonnegative(),

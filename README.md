@@ -16,7 +16,7 @@ Each software module owns its tools and mise tasks. Follow the local setup for
 
 The standalone product CLI lives in [@cli/](@cli/README.md), the desktop application
 in [@game/](@game/), the website in [@web/](@web/README.md), repository commands in
-[tools/](tools/), and authored content in [project/](project/).
+[tools/](tools/) and [tool/benchmark/](tool/benchmark/), and authored content in [project/](project/).
 
 ## Find your way
 

@@ -8,10 +8,10 @@ import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandRe
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
-import type { PreparedEngineBenchmarkSchema } from "~tools/serakki-utils/schema/PreparedEngineBenchmarkSchema";
-import { EngineBenchmarkResultSchema } from "~tools/serakki-utils/schema/EngineBenchmarkResultSchema";
-import { EngineBenchmarkUids } from "~tools/serakki-utils/constant/EngineBenchmarkUids";
-import { summarizeEngineBenchmarkFn } from "~tools/serakki-utils/fn/summarizeEngineBenchmarkFn";
+import type { PreparedEngineBenchmarkSchema } from "~benchmark/schema/PreparedEngineBenchmarkSchema";
+import { EngineBenchmarkResultSchema } from "~benchmark/schema/EngineBenchmarkResultSchema";
+import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
+import { summarizeEngineBenchmarkFn } from "~benchmark/fn/summarizeEngineBenchmarkFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace runPreparedEngineBenchmarkFx {

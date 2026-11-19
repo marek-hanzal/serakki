@@ -1,0 +1,39 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+
+[env]
+SERAKKI_ENGINE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+
+[tasks.install]
+dir = "{{ config_root }}"
+depends = ["game"]
+run = "npm ci"
+
+[tasks.game]
+dir = "{{ config_root }}"
+run = "mise -C ../../@game run install"
+
+[tasks.napi]
+dir = "{{ config_root }}"
+run = "mise -C ../../@napi run build"
+
+[tasks.run]
+dir = "{{ config_root }}"
+depends = ["napi"]
+run = "./node_modules/.bin/tsx src/runner.ts"
+
+[tasks.typecheck]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.lint]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/biome lint ."
+
+[tasks.deps]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/depcruise src --output-type err-long"
+
+[tasks.check]
+depends = ["typecheck", "lint", "deps"]

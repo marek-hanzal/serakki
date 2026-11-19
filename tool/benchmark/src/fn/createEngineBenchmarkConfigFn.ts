@@ -1,10 +1,10 @@
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { EngineBenchmarkUids } from "~tools/serakki-utils/constant/EngineBenchmarkUids";
-import type { EngineBenchmarkScenario } from "~tools/serakki-utils/type/EngineBenchmarkScenario";
+import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
+import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { createUltraEngineBenchmarkConfigFn } from "~tools/serakki-utils/fn/createUltraEngineBenchmarkConfigFn";
+import { createUltraEngineBenchmarkConfigFn } from "~benchmark/fn/createUltraEngineBenchmarkConfigFn";
 
 /** Rebind authored UID fields only; quantities, periods, coordinates and Counter values are data. */
 const rebindFn = (
