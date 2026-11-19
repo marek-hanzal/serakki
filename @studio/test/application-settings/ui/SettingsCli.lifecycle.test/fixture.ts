@@ -26,7 +26,7 @@ export const missingCli = {
 	type: "not-installed",
 	commandPath: "/tmp/serakki-cli",
 } satisfies InstallationStatus;
-export const installedCompletion = {
+const installedCompletion = {
 	type: "installed",
 	shell: "zsh",
 	completionPath: "/tmp/_serakki-cli",

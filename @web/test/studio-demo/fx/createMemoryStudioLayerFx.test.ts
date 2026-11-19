@@ -8,13 +8,13 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
-import { createMemoryStudioLayerFx } from "~studio/studio-entry/fx/createMemoryStudioLayerFx";
+import { createMemoryStudioLayerFx } from "~web/studio-demo/fx/createMemoryStudioLayerFx";
 import { saveFx } from "~studio/item-authoring/fx/saveFx";
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestConfig";
 
 it("wires memory creation and authoring publication into the routed Board and leases binary URLs on use", async () => {
 	const scope = Effect.runSync(Scope.make());
@@ -64,12 +64,23 @@ it("wires memory creation and authoring publication into the routed Board and le
 					_tag: "None",
 				});
 				const project = yield* repository.createProjectFx({
-					config: studioTestPayload.config,
+					config: studioTestConfig,
 					version: {
 						major: 1,
 						minor: 0,
 					},
-					resources: studioTestPayload.resources,
+					resources: [
+						{
+							uid: 401,
+							type: "image",
+							bytes: Uint8Array.of(1),
+						},
+						{
+							uid: 402,
+							type: "artwork",
+							bytes: Uint8Array.of(2),
+						},
+					],
 				});
 				const atom = StudioProjectAtom(project.projectId);
 				unmountFn = RendererAtomRegistry.mount(atom);

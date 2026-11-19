@@ -17,7 +17,8 @@ import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
-import { createMemoryStudioLayerFx } from "~studio/studio-entry/fx/createMemoryStudioLayerFx";
+import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
+import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -50,21 +51,18 @@ export const isTextureReleasedFn = (texture: Texture) => {
 export const releaseBitmap = vi.fn<(bitmap: ImageBitmap) => void>();
 
 beforeAll(async () => {
-	const studio = await Effect.runPromise(
-		createMemoryStudioLayerFx({
-			projects: [
-				project,
-			],
-			createObjectUrlFn: () => "blob:unused",
-			revokeObjectUrlFn: () => undefined,
-		}),
-	);
 	Effect.runSync(
 		RendererRuntime.installFx(
-			studio.pipe(
+			StudioSessionLayer.pipe(
 				Layer.provideMerge(
 					Layer.mergeAll(
 						Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
+						Layer.succeed(ProjectResourceUrls, {
+							openSessionFx: () =>
+								Effect.succeed({
+									readUrlFn: ({ resourceUid }) => `memory:${resourceUid}`,
+								}),
+						}),
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,
 							writeDiagnosticRecordFx: () => Effect.void,

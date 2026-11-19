@@ -24,7 +24,3 @@ export const CreateMaterialsInputSchema = z
 		description:
 			"Append 1–20 new Materials using imported Artwork UIDs and one current project token. No existing Material is replaced.",
 	});
-export type CreateMaterialsInputSchema = typeof CreateMaterialsInputSchema;
-export namespace CreateMaterialsInputSchema {
-	export type Type = z.infer<CreateMaterialsInputSchema>;
-}

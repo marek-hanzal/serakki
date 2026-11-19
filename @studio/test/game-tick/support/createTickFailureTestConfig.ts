@@ -2,7 +2,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
-export const TickFailureTestUids = {
+const TickFailureTestUids = {
 	completionOutput: 14,
 } as const;
 

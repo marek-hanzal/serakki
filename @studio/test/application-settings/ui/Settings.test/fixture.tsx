@@ -30,8 +30,8 @@ if (DevSection === undefined) throw new Error("Dev Settings route component is m
 if (GeneralSection === undefined) throw new Error("Game Settings route component is missing.");
 if (SoundSection === undefined) throw new Error("Sound Settings route component is missing.");
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-export const roots: Array<ReturnType<typeof createRoot>> = [];
-export const registries: Array<ReturnType<typeof AtomRegistry.make>> = [];
+const roots: Array<ReturnType<typeof createRoot>> = [];
+const registries: Array<ReturnType<typeof AtomRegistry.make>> = [];
 const runtimeHarnesses: Array<ReturnType<typeof createTestRendererRuntime>> = [];
 afterEach(async () => {
 	await act(async () => {
@@ -58,38 +58,6 @@ const createDeferred = () => {
 		reject,
 		resolve,
 	};
-};
-export const buttonByText = (container: ParentNode, text: string) => {
-	const button = Array.from(container.querySelectorAll("button")).find(
-		(candidate) => candidate.textContent === text,
-	);
-	if (!(button instanceof HTMLButtonElement)) throw new Error(`Expected ${text}.`);
-	return button;
-};
-export const linkByText = (container: ParentNode, text: string) => {
-	const link = Array.from(container.querySelectorAll("a")).find(
-		(candidate) => candidate.textContent === text,
-	);
-	if (!(link instanceof HTMLAnchorElement)) throw new Error(`Expected ${text}.`);
-	return link;
-};
-export const settingsOptionByValue = async (
-	container: ParentNode,
-	ownerDataUi: string,
-	value: string,
-) => {
-	const owner = Array.from(container.querySelectorAll<HTMLElement>("[data-ui]")).find(
-		(candidate) => candidate.dataset.ui === ownerDataUi,
-	);
-	const trigger = owner?.querySelector<HTMLButtonElement>('[data-ui="StudioSelectTrigger"]');
-	if (trigger === undefined || trigger === null)
-		throw new Error(`Expected ${ownerDataUi} selector.`);
-	await act(async () => trigger.click());
-	const option = document.querySelector<HTMLButtonElement>(
-		`[data-action="select window mode ${value}"]`,
-	);
-	if (option === null) throw new Error(`Expected ${ownerDataUi} option ${value}.`);
-	return option;
 };
 export const renderSettings = async (
 	initialEntries: ReadonlyArray<string>,

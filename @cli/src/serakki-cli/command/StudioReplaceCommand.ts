@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
-import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
-import { requestStudioCliResourceFx } from "~studio/resource-authoring/fx/requestStudioCliResourceFx";
+import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
+import { requestStudioCliResourceFx } from "~cli/serakki-cli/fx/requestStudioCliResourceFx";
 import { StudioCliReplaceArtworkResultSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
 import { StudioCliReplaceArtworkSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 

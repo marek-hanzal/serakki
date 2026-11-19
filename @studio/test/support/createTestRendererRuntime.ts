@@ -5,7 +5,7 @@ import { createElectronStudioProjectDirectoryHostFx } from "~studio/project-auth
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { StudioLayer } from "~studio/authoring-session/layer/StudioLayer";
+import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { scheduleTask } from "@effect/atom-react";
@@ -180,7 +180,10 @@ export const createTestRendererRuntime = ({
 	).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry)));
 	const studioCoreLayer = (
 		studioBoardGameResource === undefined
-			? StudioLayer
+			? Layer.mergeAll(
+					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+					StudioSessionLayer,
+				)
 			: Layer.mergeAll(
 					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
 					Layer.effect(

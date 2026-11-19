@@ -1,7 +1,7 @@
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { createMemoryProjectResourceUrlsFx } from "~studio/project-resource/fx/createMemoryProjectResourceUrlsFx";
+import { createMemoryProjectResourceUrlsFx } from "~web/studio-demo/fx/createMemoryProjectResourceUrlsFx";
 import type { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

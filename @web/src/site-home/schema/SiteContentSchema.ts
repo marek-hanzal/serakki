@@ -30,8 +30,3 @@ export const SiteContentSchema = z.strictObject({
 	packUrl: z.url(),
 	packHash: z.string().regex(/^[a-f0-9]{64}$/),
 });
-
-export type SiteContentSchema = typeof SiteContentSchema;
-export namespace SiteContentSchema {
-	export type Type = z.infer<SiteContentSchema>;
-}

@@ -1,7 +1,7 @@
 import { Console, Effect } from "effect";
 import { CliError, Command } from "effect/cli";
 
-import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
+import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 
 const listProjectsFx = Effect.scoped(

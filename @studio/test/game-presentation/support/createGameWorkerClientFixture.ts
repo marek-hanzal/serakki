@@ -7,7 +7,7 @@ import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema"
 
 let nextSessionId = 0;
 
-export const createDetailProjectionFn = (
+const createDetailProjectionFn = (
 	itemUid: IdSchema.Type,
 	itemId: RuntimeIdSchema.Type,
 	materialUid: IdSchema.Type = 2,

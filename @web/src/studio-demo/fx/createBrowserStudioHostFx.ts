@@ -3,7 +3,7 @@ import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createBrowserClipboardFx } from "~web/clipboard/fx/createBrowserClipboardFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
-import { createMemoryStudioLayerFx } from "~studio/studio-entry/fx/createMemoryStudioLayerFx";
+import { createMemoryStudioLayerFx } from "~web/studio-demo/fx/createMemoryStudioLayerFx";
 import { createStudioDemoSeedFx } from "~web/studio-demo/fx/createStudioDemoSeedFx";
 import { WebsiteRendererLayer } from "~web/website-runtime/layer/WebsiteRendererLayer";
 

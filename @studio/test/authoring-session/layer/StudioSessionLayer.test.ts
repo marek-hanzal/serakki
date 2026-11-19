@@ -6,7 +6,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { StudioLayer } from "~studio/authoring-session/layer/StudioLayer";
+import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
@@ -50,7 +50,7 @@ it("owns host-injected Board resources and exact UI projections until the Studio
 			}),
 	};
 	const runtime = ManagedRuntime.make(
-		StudioLayer.pipe(
+		StudioSessionLayer.pipe(
 			Layer.provide(
 				Layer.mergeAll(
 					Layer.succeed(AtomRegistry.AtomRegistry, registry),

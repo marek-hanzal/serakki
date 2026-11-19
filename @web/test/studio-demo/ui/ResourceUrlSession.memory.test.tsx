@@ -1,4 +1,4 @@
-import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
+import { StudioTestUids } from "~test/project-authoring/support/studioTestConfig";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -16,12 +16,12 @@ import { useResourceUrls } from "~studio/authoring-session/ui/useResourceUrls";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { createMemoryProjectResourceUrlsFx } from "~studio/project-resource/fx/createMemoryProjectResourceUrlsFx";
+import { createMemoryProjectResourceUrlsFx } from "~web/studio-demo/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { studioTestConfig } from "~test/project-authoring/support/studioTestConfig";
 const Uids = {
 	overlay: 6015,
 	unused: 6018,
@@ -86,7 +86,7 @@ afterEach(async () => {
 
 const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayloadSchema.Type => ({
 	projectId: "project-one",
-	title: studioTestPayload.config.meta.title,
+	title: studioTestConfig.meta.title,
 	version: {
 		major: 1,
 		minor: 0,
@@ -94,7 +94,7 @@ const projectFn = (version = "1", extra = false, packVersion = "1"): ProjectPayl
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision: Number(version),
-	config: prepareGameConfigFn(studioTestPayload.config),
+	config: prepareGameConfigFn(studioTestConfig),
 	resources: [
 		{
 			uid: StudioTestUids.hero,

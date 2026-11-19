@@ -17,7 +17,7 @@ const paths = vi.hoisted(() => ({
 	projects: "",
 	runtime: "",
 }));
-vi.mock("~studio/application-data/fx/resolveStudioUserDataPathsFx", () => ({
+vi.mock("~cli/serakki-cli/fx/resolveStudioUserDataPathsFx", () => ({
 	resolveStudioUserDataPathsFx: () => Effect.succeed(paths),
 }));
 

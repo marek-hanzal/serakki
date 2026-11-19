@@ -1,4 +1,4 @@
-import { StudioRuntimeMetadataSchema } from "~studio/application-runtime/schema/StudioRuntimeMetadataSchema";
+import { StudioRuntimeMetadataSchema } from "~cli/serakki-cli/schema/StudioRuntimeMetadataSchema";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { isMatching } from "ts-pattern";

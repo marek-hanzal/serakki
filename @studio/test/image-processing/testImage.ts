@@ -95,7 +95,3 @@ export const alphaWebp = Buffer.from(
 	"UklGRk4AAABXRUJQVlA4TEEAAAAvAkAAEC+gIAABNCcmMMQxRAIknaeMdYMTTHbCbCOTTf589j4bgkka+jw6fIvCfUFbjOV+CwQClLFiiyEi+h/vAAA=",
 	"base64",
 );
-export const squareWebp = Buffer.from(
-	"UklGRj4AAABXRUJQVlA4TDIAAAAvAUAAEB8gJCBjXZZlQgIydkKWrSMQSEwm2Z8mCAEJkeeeMS1myVkOKEjbgEXdjeh/5A==",
-	"base64",
-);

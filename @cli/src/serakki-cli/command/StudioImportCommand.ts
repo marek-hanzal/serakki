@@ -2,11 +2,11 @@ import { basename, resolve } from "node:path";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 
-import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
+import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
-import { requestStudioCliResourceFx } from "~studio/resource-authoring/fx/requestStudioCliResourceFx";
+import { requestStudioCliResourceFx } from "~cli/serakki-cli/fx/requestStudioCliResourceFx";
 import { StudioCliImportResultSchema } from "~studio/resource-authoring/schema/StudioCliImportResultSchema";
 import { ResourceImportLimit } from "~studio/resource-authoring/constant/ResourceImportLimit";
 import type { StudioCliImportSchema } from "~studio/resource-authoring/schema/StudioCliImportSchema";

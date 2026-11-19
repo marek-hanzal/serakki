@@ -12,7 +12,7 @@ import {
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
 
-export const studioProjectIpcDescriptor = {
+const studioProjectIpcDescriptor = {
 	projectId: "project-one",
 	title: studioTestPayload.config.meta.title,
 	version: parseVersionFn(studioTestPayload.version),
@@ -20,7 +20,7 @@ export const studioProjectIpcDescriptor = {
 	updatedAtMs: 2,
 };
 
-export const studioProjectIpcCommit = {
+const studioProjectIpcCommit = {
 	...studioProjectIpcDescriptor,
 	previousRevision: 0,
 	revision: 1,
@@ -38,7 +38,7 @@ export const studioProjectIpcProject = {
 const compiledBuildConfig = compileGameConfigFn(
 	serializeGameConfigFn(studioProjectIpcProject.config),
 );
-export const studioProjectIpcBuild = {
+const studioProjectIpcBuild = {
 	version: formatVersionFn(studioProjectIpcProject.version),
 	projectId: studioProjectIpcProject.projectId,
 	revision: studioProjectIpcProject.revision,
@@ -70,7 +70,7 @@ export const studioProjectIpcBuild = {
 	),
 };
 
-export const studioProjectIpcNote = {
+const studioProjectIpcNote = {
 	noteId: 7001,
 	projectId: studioProjectIpcProject.projectId,
 	content: "A project note",

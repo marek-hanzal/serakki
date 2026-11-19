@@ -1,3 +1,5 @@
+import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
+import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -22,7 +24,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { encodeRouteIdFn } from "~studio/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~studio/application-shell/fn/decodeRouteIdFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { StudioLayer } from "~studio/authoring-session/layer/StudioLayer";
+import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -128,7 +130,10 @@ beforeAll(async () => {
 	Reflect.deleteProperty(window, "serakkiStudio");
 	await Effect.runPromise(
 		RendererRuntime.installFx(
-			StudioLayer.pipe(
+			Layer.mergeAll(
+				Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+				StudioSessionLayer,
+			).pipe(
 				Layer.provideMerge(
 					Layer.mergeAll(
 						Layer.succeed(RendererLifecycle, IdleRendererLifecycle),

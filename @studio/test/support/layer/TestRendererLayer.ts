@@ -1,3 +1,5 @@
+import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
+import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";
@@ -11,7 +13,7 @@ import { Effect, Fiber, Layer, type Scope } from "effect";
 import { vi } from "vitest";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { StudioLayer } from "~studio/authoring-session/layer/StudioLayer";
+import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -191,7 +193,8 @@ const PreferencesLayer = Layer.mergeAll(
 	),
 );
 const StudioDesktopLayer = StudioCapabilitiesLayer.pipe(
-	Layer.provideMerge(StudioLayer),
+	Layer.provideMerge(StudioSessionLayer),
+	Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)),
 	Layer.provideMerge(RendererProcessCapabilitiesLayer),
 	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
 	Layer.provideMerge(
