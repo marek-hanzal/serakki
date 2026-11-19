@@ -1,0 +1,22 @@
+{
+	"$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+	"project": [
+		"src/**/*.ts!",
+		"press/**/*.ts!"
+	],
+	"includeEntryExports": true,
+	"dependency-cruiser": true,
+	"entry": [
+		"src/serakki-utils/serakki-utils.ts!",
+		"press/press.ts!",
+		"press/graphics.ts!"
+	],
+	"treatConfigHintsAsErrors": true,
+	"treatTagHintsAsErrors": true,
+	// PR exports invoke native macOS tools and ImageMagick outside npm.
+	"ignoreBinaries": [
+		"sips",
+		"iconutil",
+		"magick"
+	]
+}

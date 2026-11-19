@@ -1,0 +1,19 @@
+{
+	"$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+	"project": [
+		"src/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
+		"test/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}",
+		"*.{js,cjs,mjs,ts,mts,cts}"
+	],
+	"includeEntryExports": true,
+	"dependency-cruiser": true,
+	"treatConfigHintsAsErrors": true,
+	"treatTagHintsAsErrors": true,
+	// ImageCodecFiles resolves these WASM assets dynamically; .pkgrc.json packages them.
+	"ignoreDependencies": [
+		"@jsquash/avif",
+		"@jsquash/png",
+		"@jsquash/resize",
+		"@jsquash/webp"
+	]
+}

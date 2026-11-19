@@ -1,0 +1,11 @@
+{
+	"$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+	"project": ["src/**/*.ts!"],
+	"includeEntryExports": true,
+	"dependency-cruiser": true,
+	"entry": ["src/runner.ts!", "src/kernel.ts!"],
+	"treatConfigHintsAsErrors": true,
+	"treatTagHintsAsErrors": true,
+	// macOS power diagnostics are a host command, not an npm dependency.
+	"ignoreBinaries": ["pmset"]
+}

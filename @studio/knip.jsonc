@@ -1,0 +1,12 @@
+{
+	"$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+	"project": [
+		"{src,contract,main,preload,utility}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,css}!",
+		"test/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,css}",
+		"*.{js,cjs,mjs,ts,mts,cts}"
+	],
+	"includeEntryExports": true,
+	"dependency-cruiser": true,
+	"treatConfigHintsAsErrors": true,
+	"treatTagHintsAsErrors": true
+}

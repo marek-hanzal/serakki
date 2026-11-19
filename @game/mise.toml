@@ -2,6 +2,7 @@
 node = "26.13.0"
 npm = "12.2.2"
 "npm:@biomejs/biome" = "2.6.6"
+"npm:knip" = "6.46.1"
 "npm:typescript" = "7.1.0-beta"
 "npm:dependency-cruiser" = { version = "18.7.2", npm_args = "typescript@6.0.3" }
 "npm:jscpd" = "5.4.2"
@@ -173,8 +174,15 @@ dir = "{{ config_root }}"
 run = "depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
 
 [tasks.check]
-depends = ["test", "typecheck", "lint", "deps", "jscpd"]
+depends = ["knip", "test", "typecheck", "lint", "deps", "jscpd"]
 
 [tasks.jscpd]
 dir = "{{ config_root }}"
 run = "jscpd --config jscpd.json"
+
+[tasks.knip]
+dir = "{{ config_root }}"
+run = [
+  "knip",
+  "knip --production --include files,exports,nsExports,types,nsTypes,enumMembers,namespaceMembers,duplicates",
+]

@@ -40,7 +40,27 @@ There is no repository install hook or automatic Terraform operation.
 
 Validation runs locally. GitHub Actions are retired; no Actions cache or artifact
 supplies product inputs. Use the affected module's `test`, `typecheck`, `lint`,
-`deps` and aggregate `check` tasks. Engine owns `test` and `test-sanitize`.
+`deps`, `jscpd`, `knip` and aggregate `check` tasks where provided. Engine owns
+`test` and `test-sanitize`.
+
+Each JavaScript module owns its pinned Knip and `knip.jsonc`. The `knip` task first
+checks source, tests, build configuration and package dependencies, then checks
+shipped files and exports without tests keeping them alive. Package usage stays
+with the full scan: Vite configuration also binds runtime packages consumed
+through imported Game and Studio source. Web's task depends on `pack` to prepare
+the demo manifest read by its Vite config. The task belongs to `check` and stops
+on the first failed pass; findings and stale configuration/tag exceptions fail
+it. Framework plugins discover Start, Vite, Vitest and Electron entries; explicit
+entries cover actual standalone commands and dynamically launched processes.
+No downstream module is added as a consumer to rescue an unused owner. Review
+such findings for deletion or a move
+to their real owner; do not automatically delete externally consumed code.
+
+The tools have separate jobs: TypeScript checks types and unused locals/parameters,
+Biome and Grit check code grammar, dependency-cruiser checks dependency boundaries
+and cycles, jscpd checks duplication, and Knip checks unused files, exports and
+packages. Keep exceptions exact and explain dynamic runtime assets or host tools
+beside their local declaration; do not add a baseline or a success override.
 
 ```bash
 mise -C @game run test -- test/engine-worker

@@ -26,6 +26,7 @@ Serakki is an offline, data-driven economy game and Studio. Work as a senior eng
 ## Architecture defaults
 
 - Root directories prefixed with `@` are independently owned software modules. Each owns its build, dependencies, tests, tooling and lifecycle; cross-module dependencies remain explicit. Unprefixed root directories contain repository-level resources, authored content, documentation or supporting material.
+- Check code liveness within its owning module. Consumption only by another module is an ownership finding, not a reason to add consumers as analysis entrypoints, suppress a finding, or retain an otherwise unused owner.
 - Studio may import exact Game production owners; Game production source never imports Studio. Game build tooling may invoke the Studio CLI. Web may consume both. Each desktop app owns its UI, styles, data root, Start routes and Electron composition; Studio has no Steam or Game/Mini editions.
 - One canonical runtime truth; React, Pixi, events, caches, and persistence never become mirrors.
 - Domain-first ownership; no generic junk drawers or speculative frameworks. Application version, diagnostic limits and incident layouts belong to their Game domains. Other modules import those exact owners.
