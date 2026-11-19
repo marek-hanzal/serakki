@@ -4,21 +4,15 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+import { SerakkiViteBuildSchema } from "./SerakkiViteBuildSchema.ts";
 import { sourceAliases } from "./vite.aliases.ts";
-import { SerakkiBuildSchema } from "./src/application-build/schema/SerakkiBuildSchema.ts";
 
 const publicDir = fileURLToPath(new URL("./.out/desktop/public", import.meta.url));
 const output = fileURLToPath(new URL("./.out/desktop/start", import.meta.url));
 
 export default defineConfig(({ mode }) => ({
 	cacheDir: ".out/cache/vite",
-	define: {
-		__SERAKKI_BUILD__: JSON.stringify({
-			mode: SerakkiBuildSchema.shape.mode.parse(
-				mode === "production" || mode === "development" ? "game" : mode,
-			),
-		} satisfies SerakkiBuildSchema.Type),
-	},
+	define: SerakkiViteBuildSchema.parse(mode),
 	server: {
 		host: "127.0.0.1",
 		watch: {
@@ -52,7 +46,6 @@ export default defineConfig(({ mode }) => ({
 				quoteStyle: "double",
 			},
 			spa: {
-				enabled: true,
 				maskPath: "/app-shell",
 			},
 		}),

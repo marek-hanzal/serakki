@@ -1,17 +1,11 @@
 import { resolve } from "node:path";
-import { sourceAliases } from "./vite.aliases.ts";
 import { defineConfig } from "electron-vite";
-import { SerakkiBuildSchema } from "./src/application-build/schema/SerakkiBuildSchema.ts";
+import { SerakkiViteBuildSchema } from "./SerakkiViteBuildSchema.ts";
+import { sourceAliases } from "./vite.aliases.ts";
 
 export default defineConfig(({ mode }) => ({
 	main: {
-		define: {
-			__SERAKKI_BUILD__: JSON.stringify({
-				mode: SerakkiBuildSchema.shape.mode.parse(
-					mode === "production" || mode === "development" ? "game" : mode,
-				),
-			} satisfies SerakkiBuildSchema.Type),
-		},
+		define: SerakkiViteBuildSchema.parse(mode),
 		resolve: {
 			alias: sourceAliases,
 		},
