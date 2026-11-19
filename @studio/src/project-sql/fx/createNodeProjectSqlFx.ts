@@ -9,12 +9,7 @@ export const createNodeProjectSqlFx = createProjectSqlClientFx(
 	Effect.try({
 		try: (): ProjectSql.Host => {
 			const worker = new Worker(NodeProjectSqlWorkerUrl, {
-				execArgv: NodeProjectSqlWorkerUrl.pathname.endsWith(".ts")
-					? [
-							"--import",
-							import.meta.resolve("tsx"),
-						]
-					: [],
+				execArgv: [],
 			});
 			return {
 				postMessageFn: (request) => worker.postMessage(request),

@@ -19,8 +19,7 @@ vi.mock("proper-lockfile", async (importOriginal) => {
 	};
 });
 
-const helper = join(import.meta.dirname, "FilesystemWrite.test", "lock-holder.ts");
-const tsx = join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
+const helper = join(import.meta.dirname, "FilesystemWrite.test", "lock-holder.mjs");
 const encoder = new TextEncoder();
 let root = "";
 
@@ -257,9 +256,8 @@ describe("FilesystemWrite", () => {
 		expect(acquireLock).toHaveBeenCalledTimes(2);
 	});
 
-	it("waits for a live CLI process using the same lock", async () => {
+	it("waits for another process holding the same filesystem lock", async () => {
 		const child = spawn(process.execPath, [
-			tsx,
 			helper,
 			root,
 		]);

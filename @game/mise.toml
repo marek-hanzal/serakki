@@ -1,6 +1,7 @@
 [tools]
 node = "26.13.0"
 npm = "12.2.2"
+"npm:jscpd" = "5.4.2"
 "npm:cpy-cli" = "7.0.0"
 "npm:rimraf" = "6.1.4"
 
@@ -166,4 +167,8 @@ dir = "{{ config_root }}"
 run = "./node_modules/.bin/depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
 
 [tasks.check]
-depends = ["test", "typecheck", "lint", "deps"]
+depends = ["test", "typecheck", "lint", "deps", "jscpd"]
+
+[tasks.jscpd]
+dir = "{{ config_root }}"
+run = "jscpd --config jscpd.json"

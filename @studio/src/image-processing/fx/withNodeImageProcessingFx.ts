@@ -6,7 +6,7 @@ import { ImageProcessing } from "../service/ImageProcessing";
 import { NodeImageWorkerUrl } from "../worker/NodeImageWorkerUrl";
 import { withImageProcessingFx } from "./withImageProcessingFx";
 
-/** Nested native operations share the enclosing batch; source tools use the same TS worker through tsx. */
+/** Nested native operations share the enclosing batch. */
 export const withNodeImageProcessingFx = <Value, Failure, Requirements>(
 	effect: Effect.Effect<Value, Failure, Requirements>,
 ) =>
@@ -19,25 +19,9 @@ export const withNodeImageProcessingFx = <Value, Failure, Requirements>(
 			return yield* withImageProcessingFx(
 				effect,
 				NodeWorker.layer(() => {
-					const worker = new Worker(
-						fileURLToPath(NodeImageWorkerUrl),
-						NodeImageWorkerUrl.pathname.endsWith(".ts")
-							? {
-									execArgv: [
-										"--import",
-										import.meta.resolve("tsx"),
-									],
-									env: {
-										...process.env,
-										TSX_TSCONFIG_PATH: fileURLToPath(
-											new URL("../../../tsconfig.json", import.meta.url),
-										),
-									},
-								}
-							: {
-									execArgv: [],
-								},
-					);
+					const worker = new Worker(fileURLToPath(NodeImageWorkerUrl), {
+						execArgv: [],
+					});
 					workers.add(worker);
 					worker.once("exit", () => workers.delete(worker));
 					return worker;

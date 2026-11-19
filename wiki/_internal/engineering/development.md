@@ -192,7 +192,7 @@ mise -C @game run preview-macos -- -- --data /absolute/path/to/.out/electron-smo
 control port permits inspecting that renderer. Closing the application retires
 its local server and native processes.
 
-Game's `check` runs tests, TypeScript, Biome/Grit and Dependency Cruiser. The test
+Game's `check` runs tests, TypeScript, Biome/Grit, Dependency Cruiser and jscpd. The test
 task builds the Mac Node-API binding and supplies its exact `SERAKKI_ENGINE` path;
 Vitest includes unit and platform suites. Native Electron worker tests retain
 their runtime requirement. Tests and renderer compilation do not package an app.
@@ -214,6 +214,11 @@ lock also covers these flows. Studio emits `Serakki Studio.app` under
 It stages the engine and its own image/SQL workers. Its low-level `renderer`,
 `electron-*`, `package-*`, `preview-macos` and checks retain the same phase
 boundaries as Game.
+
+Studio's `test` task prepares `electron-macos` first and retains the desktop
+output lock through Vitest. Node image and SQL tests use those emitted `.mjs`
+workers; no TypeScript runtime loader participates. This compiles main/preload
+and workers but does not package the application.
 
 Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki` and
 port 32311. Both apps may run together. Controlled parallel previews need distinct
@@ -273,6 +278,13 @@ Game, Studio, Web and CLI each own their Biome, Dependency Cruiser and TypeScrip
 configuration. Run `mise -C <module> run lint`, `typecheck` or `deps`, or their
 aggregate `check`. There is no root dispatcher. Module-owned Grit rules stay with
 their Biome configuration.
+
+Game, Studio, Web, CLI and `tool/benchmark` each own `jscpd.json` and pin
+`npm:jscpd` in their mise tools. Run `mise -C <module> run jscpd` to inspect
+duplication within that module's production sources; `check` includes this task.
+It fails on any clone of at least eight lines and 80 tokens, excluding imports,
+`.d.ts`, test files and TanStack's generated route tree. Independent applications
+are not compared.
 
 Repository utilities and Press scripts remain unshipped source under `tools/`;
 their retired root commands have no restored mise entrypoints. See the

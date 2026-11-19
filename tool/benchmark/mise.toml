@@ -1,6 +1,7 @@
 [tools]
 node = "26.13.0"
 npm = "12.2.2"
+"npm:jscpd" = "5.4.2"
 
 [env]
 SERAKKI_ENGINE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
@@ -36,4 +37,8 @@ dir = "{{ config_root }}"
 run = "./node_modules/.bin/depcruise src --output-type err-long"
 
 [tasks.check]
-depends = ["typecheck", "lint", "deps"]
+depends = ["typecheck", "lint", "deps", "jscpd"]
+
+[tasks.jscpd]
+dir = "{{ config_root }}"
+run = "jscpd --config jscpd.json"
