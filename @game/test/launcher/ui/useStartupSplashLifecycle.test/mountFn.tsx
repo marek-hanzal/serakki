@@ -30,12 +30,6 @@ vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
 		LauncherStartupAtom: Atom.make(
 			AsyncResult.success({
 				defaultPackageId: null,
-				cheatsAvailable: false,
-				sound: {
-					master: 100,
-					music: 100,
-					sfx: 100,
-				},
 			}),
 		).pipe(Atom.keepAlive),
 	};

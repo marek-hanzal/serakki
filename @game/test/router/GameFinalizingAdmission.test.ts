@@ -3,12 +3,7 @@ import { Deferred, Effect } from "effect";
 import { Outlet } from "@tanstack/react-router";
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import * as Atom from "effect/reactivity/Atom";
-
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
 import {
 	createGame,
@@ -19,6 +14,17 @@ import {
 	tearDownGameLoadRouteTest,
 	renderRouter,
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
+
+vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
+	const Atom = await import("effect/reactivity/Atom");
+	return {
+		LauncherStartupAtom: Atom.make(
+			Effect.succeed({
+				defaultPackageId: null,
+			}),
+		),
+	};
+});
 
 beforeEach(() => {
 	setUpGameLoadRouteTest();
@@ -157,16 +163,6 @@ it.each([
 
 it("preserves Main Menu when it supersedes accepted reset finalization", async () => {
 	const f = await startFinalizingAction("reset");
-	f.rendererRuntime.runSync(
-		Atom.set(LauncherStartupConfigAtom, {
-			heroUrl: "/hero.png",
-			bootstrapFx: Effect.succeed({
-				defaultPackageId: null,
-				cheatsAvailable: false,
-				sound: defaultSoundSettings,
-			} satisfies LauncherStartup.Result),
-		}),
-	);
 	const accepted = f.navigateAction();
 	await f.started;
 	const admitting = f.watchAdmission("/desktop/_launcher");

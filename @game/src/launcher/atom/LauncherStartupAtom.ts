@@ -81,9 +81,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			),
 		);
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
-		const defaultBootstrapFx = Effect.all(
+		return yield* Effect.all(
 			{
-				catalog: catalogFx,
+				defaultPackageId: catalogFx,
 				cheatsAvailable: cheatAvailabilityFx,
 				hero: Atom.getResult(LauncherHeroAtom, {
 					suspendOnWaiting: true,
@@ -97,33 +97,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			},
 		).pipe(
 			Effect.map(
-				({ catalog, cheatsAvailable, sound, windowMode }): LauncherStartup.Result => ({
-					defaultPackageId: catalog,
-					cheatsAvailable,
-					sound,
-					windowMode,
+				({ defaultPackageId }): LauncherStartup.Result => ({
+					defaultPackageId,
 				}),
-			),
-		);
-
-		return yield* (config.bootstrapFx ?? defaultBootstrapFx).pipe(
-			Effect.tap((result) =>
-				Effect.all(
-					[
-						applyLauncherCheatAvailabilityHydrationFx(result.cheatsAvailable),
-						Atom.set(SoundSettingsAtom, result.sound),
-						result.windowMode === undefined
-							? Effect.void
-							: applyLauncherWindowModeHydrationFx(result.windowMode),
-						Atom.getResult(LauncherHeroAtom, {
-							suspendOnWaiting: true,
-						}),
-					],
-					{
-						concurrency: "unbounded",
-						discard: true,
-					},
-				),
 			),
 		);
 	});

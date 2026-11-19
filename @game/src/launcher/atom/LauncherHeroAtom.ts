@@ -10,11 +10,6 @@ export const LauncherHeroAtom = RendererCommandRuntime.atom((get) => {
 	if (config === undefined) {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
-	if (config.bootstrapFx !== undefined) {
-		return Effect.succeed({
-			url: config.heroUrl,
-		});
-	}
 	return prepareLauncherHeroFx({
 		fallbackUrl: config.heroUrl,
 	});

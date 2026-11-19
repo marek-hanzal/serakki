@@ -2,41 +2,52 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 // @vitest-environment jsdom
 
-import { Cause, Effect, SubscriptionRef } from "effect";
+import { Cause, Effect, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
+
+vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
+	preloadLauncherHeroFx: () => Effect.void,
+}));
 
 const roots: Root[] = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
+let refreshFx: Effect.Effect<void, unknown> = Effect.void;
 const catalog: GameDirectoryCatalog = {
 	awaitIdleFx: Effect.void,
 	state: Effect.runSync(
 		SubscriptionRef.make<GameDirectoryCatalog.State>({
-			type: "loading",
+			type: "ready",
+			games: [],
 		}),
 	),
-	refreshFx: Effect.void,
+	refreshFx: Effect.suspend(() => refreshFx),
 	importFileFx: () => Effect.die("unused"),
 
 	removeFx: () => Effect.die("unused"),
 };
-const readyResult = {
-	defaultPackageId: "canonical-built-in",
-	cheatsAvailable: false,
-	sound: {
-		master: 100,
-		music: 100,
-		sfx: 100,
-	},
-	windowMode: "bordered" as const,
-};
-
 beforeEach(() => {
+	refreshFx = Effect.void;
 	vi.useFakeTimers();
+	vi.stubGlobal("serakki", {
+		cheats: {
+			readAvailableFn: async () => false,
+		},
+		sound: {
+			readFn: async () => defaultSoundSettings,
+		},
+		window: {
+			readModeFn: async () => "bordered",
+		},
+		launcher: {
+			readLastPackageIdFn: async () => null,
+		},
+	});
 });
 
 afterEach(async () => {
@@ -46,6 +57,7 @@ afterEach(async () => {
 	for (const registry of registries.splice(0)) registry.dispose();
 	vi.useRealTimers();
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	document.body.replaceChildren();
 });
 
@@ -58,9 +70,9 @@ describe("StartupSplash", () => {
 		vi.spyOn(console, "error").mockImplementation(() => undefined);
 		vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		const caughtFn = vi.fn();
+		refreshFx = Effect.failCause(cause);
 		const harness = await Effect.runPromise(
 			renderStartupSplashFx({
-				bootstrapFx: Effect.failCause(cause),
 				catalog,
 				visualReady: true,
 				onFailureFn: caughtFn,
@@ -75,13 +87,10 @@ describe("StartupSplash", () => {
 	it("warms Main Menu under the splash and retains it until bootstrap and slow target loading settle", async () => {
 		const menu = Promise.withResolvers<void>();
 		const menuLoadFn = vi.fn(() => menu.promise);
-		let resolveBootstrapFn!: (result: typeof readyResult) => void;
-		const bootstrap = new Promise<typeof readyResult>((resolve) => {
-			resolveBootstrapFn = resolve;
-		});
+		const refresh = Promise.withResolvers<void>();
+		refreshFx = Effect.promise(() => refresh.promise);
 		const harness = await Effect.runPromise(
 			renderStartupSplashFx({
-				bootstrapFx: Effect.promise(() => bootstrap),
 				catalog,
 				visualReady: true,
 				beforeMainMenuLoadFn: menuLoadFn,
@@ -95,7 +104,7 @@ describe("StartupSplash", () => {
 		expect(harness.router.state.location.pathname).toBe("/desktop");
 
 		expect(menuLoadFn).not.toHaveBeenCalled();
-		await act(async () => resolveBootstrapFn(readyResult));
+		await act(async () => refresh.resolve());
 		await vi.waitFor(() => expect(menuLoadFn).toHaveBeenCalledOnce());
 		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
 		await act(async () => vi.advanceTimersByTime(10_000));
@@ -109,5 +118,11 @@ describe("StartupSplash", () => {
 	});
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+beforeAll(() =>
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.merge(TestRendererLayer, Layer.succeed(GameDirectoryCatalog, catalog)),
+		),
+	),
+);
 afterAll(() => RendererRuntime.dispose());

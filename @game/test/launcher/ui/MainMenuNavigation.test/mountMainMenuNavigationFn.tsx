@@ -26,6 +26,13 @@ import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsF
 
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
+vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
+	prepareLauncherHeroFx: ({ fallbackUrl }: { fallbackUrl: string }) =>
+		Effect.succeed({
+			url: fallbackUrl,
+		}),
+}));
+
 let closeRequestFx: NonNullable<RendererLifecycle["requestCloseFx"]> = Effect.void;
 let exportRequestFx: DiagnosticsFiles["exportFx"];
 const lifecycle: RendererLifecycle = {
@@ -127,7 +134,6 @@ export const mountMainMenuNavigationFn = async ({
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);
 	registry.set(LauncherStartupConfigAtom, {
 		heroUrl: "/hero.png",
-		bootstrapFx: Effect.die("unused"),
 	});
 	const Menu = MainMenuRoute.options.component;
 	if (!Menu) throw new Error("Missing MainMenu route.");

@@ -26,7 +26,6 @@ it("admits browser startup without reading or inventing a native window preferen
 	await vi.waitFor(() => {
 		const startup = registry.get(LauncherStartupAtom);
 		expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-		if (AsyncResult.isSuccess(startup)) expect(startup.value.windowMode).toBeUndefined();
 	});
 	expect(registry.get(WindowModeReadyAtom)).toBe(false);
 });

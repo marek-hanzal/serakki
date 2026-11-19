@@ -19,7 +19,6 @@ import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectory
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Route as StartupRouteDefinition } from "~/@routes/desktop/index";
-import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
@@ -29,7 +28,6 @@ if (StartupSplash === undefined) throw new Error("Startup route component is mis
 
 export namespace renderStartupSplashFx {
 	export interface Props {
-		readonly bootstrapFx: Effect.Effect<LauncherStartup.Result, unknown>;
 		readonly catalog: GameDirectoryCatalog;
 		readonly visualReady?: boolean;
 		readonly beforeMainMenuLoadFn?: () => Promise<void>;
@@ -39,13 +37,7 @@ export namespace renderStartupSplashFx {
 
 /** Renders the startup route under a fresh real Atom registry. */
 export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
-	({
-		bootstrapFx,
-		catalog,
-		visualReady,
-		onFailureFn,
-		beforeMainMenuLoadFn,
-	}: renderStartupSplashFx.Props) =>
+	({ catalog, visualReady, onFailureFn, beforeMainMenuLoadFn }: renderStartupSplashFx.Props) =>
 		Effect.promise(async () => {
 			let resolveVisible!: (value: number) => void;
 			const visible = new Promise<number>((resolve) => {
@@ -82,7 +74,6 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 			registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 			registry.set(LauncherStartupConfigAtom, {
-				bootstrapFx,
 				heroUrl: "/hero.png",
 			});
 			const Root = () =>

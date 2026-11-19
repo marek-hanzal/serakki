@@ -5,10 +5,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
-import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
@@ -93,7 +93,9 @@ describe("LauncherStartupAtom", () => {
 				const startup = registry.get(LauncherStartupAtom);
 				expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
 				if (AsyncResult.isSuccess(startup))
-					expect(startup.value.sound).toEqual(stored.sound);
+					expect(startup.value).toEqual({
+						defaultPackageId: null,
+					});
 			});
 			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
 			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
@@ -106,31 +108,11 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("joins duplicate retry requests without restarting the active attempt", async () => {
-		const { registry } = prepareDefaultStartupFn();
-		let attempt = 0;
-		let resolveRetry!: () => void;
-		const retryGate = new Promise<void>((resolve) => {
-			resolveRetry = resolve;
-		});
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "hero.png",
-			bootstrapFx: Effect.suspend(() => {
-				attempt += 1;
-				if (attempt === 1) return Effect.fail(new Error("first failed"));
-				return Effect.promise(() => retryGate).pipe(
-					Effect.as({
-						defaultPackageId: "built-in",
-						cheatsAvailable: false,
-						sound: {
-							master: 100,
-							music: 100,
-							sfx: 100,
-						},
-						windowMode: "bordered" as const,
-					}),
-				);
-			}),
-		});
+		const { registry, readSoundFn } = prepareDefaultStartupFn();
+		const retryGate = Promise.withResolvers<typeof defaultSoundSettings>();
+		readSoundFn
+			.mockRejectedValueOnce(new Error("first failed"))
+			.mockReturnValue(retryGate.promise);
 
 		registry.mount(LauncherStartupAtom);
 		await vi.waitFor(() =>
@@ -140,37 +122,30 @@ describe("LauncherStartupAtom", () => {
 		registry.set(retryLauncherStartupAtom, undefined);
 		await vi.waitFor(() => {
 			expect(registry.get(LauncherStartupAtom).waiting).toBe(true);
-			expect(attempt).toBe(2);
+			expect(readSoundFn).toHaveBeenCalledTimes(2);
 		});
 
-		resolveRetry();
+		retryGate.resolve(defaultSoundSettings);
 		await vi.waitFor(() => {
 			const startup = registry.get(LauncherStartupAtom);
 			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
 		});
-		expect(attempt).toBe(2);
+		expect(readSoundFn).toHaveBeenCalledTimes(2);
 	});
 
 	it("never reapplies consumed persisted preferences on retry", async () => {
 		const { registry } = prepareDefaultStartupFn();
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "hero.png",
-			bootstrapFx: Effect.succeed({
-				defaultPackageId: "built-in",
-				cheatsAvailable: true,
-				sound: {
-					master: 100,
-					music: 100,
-					sfx: 100,
-				},
-				windowMode: "bordered" as const,
-			}),
-		});
+		const readCheatsFn = vi
+			.spyOn(readTestRendererApiFn().cheats, "readAvailableFn")
+			.mockResolvedValue(true);
+		const readModeFn = vi.spyOn(readTestRendererApiFn().window, "readModeFn");
 
 		registry.mount(LauncherStartupAtom);
 		await vi.waitFor(() =>
 			expect(AsyncResult.isSuccess(registry.get(LauncherStartupAtom))).toBe(true),
 		);
+		expect(registry.get(CheatAvailabilityAtom)).toBe(true);
+		expect(registry.get(WindowModeAtom)).toBe("bordered");
 		registry.set(CheatAvailabilityAtom, false);
 		registry.set(WindowModeAtom, "fullscreen");
 		registry.set(retryLauncherStartupAtom, undefined);
@@ -180,5 +155,7 @@ describe("LauncherStartupAtom", () => {
 		});
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(registry.get(WindowModeAtom)).toBe("fullscreen");
+		expect(readCheatsFn).toHaveBeenCalledTimes(2);
+		expect(readModeFn).toHaveBeenCalledTimes(2);
 	});
 });
