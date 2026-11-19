@@ -60,7 +60,7 @@ export const registerGameEngineIpcFx = Effect.fn("registerGameEngineIpcFx")(func
 		const sender = event.sender;
 		try {
 			const child = utilityProcess.fork(
-				fileURLToPath(new URL("./game-engine.js", import.meta.url)),
+				fileURLToPath(new URL("./game-engine.mjs", import.meta.url)),
 				[],
 				{
 					serviceName: "Serakki Engine",

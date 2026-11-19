@@ -159,8 +159,38 @@ these sources.
 
 `mise -C @game run dev` stages the same assets and starts native Vite with HMR.
 The product document still needs its Electron host; a browser cannot supply the
-native desktop API. Electron main/preload compilation, launching, bundled-game
-staging and installer packaging remain the next tooling step.
+native desktop API.
+
+Build the desktop processes and launch the prepared application on macOS arm64:
+
+```bash
+mise -C @game run build
+mise -C @game run electron
+mise -C @game run preview
+```
+
+`electron` builds Node-API, runs electron-vite for main and preload, then copies
+the canonical MCP font/license and native engine through cpy-cli. Main, utility
+and Node worker inputs emit adjacent `.mjs` entries/chunks under
+`@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
+under `preload/`. The font stays under `build/assets/`. Node codecs, Resvg and
+SQLite retain their existing package-owned WASM runtime dependencies.
+
+For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
+edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
+it neither recompiles Game nor stages authored games. Bundled-game staging and
+installer packaging remain the next tooling step.
+
+To forward application arguments, preserve electron-vite's own separator after
+mise's separator. For example, an isolated smoke run from the repository root:
+
+```bash
+mise -C @game run preview -- -- --data /absolute/path/to/.out/electron-smoke --control 9341 --port 4248 --dev
+```
+
+`--data` isolates preferences, games, saves and Chromium state. The optional
+loopback control port permits inspecting that exact native renderer. Closing
+the application retires its local server and native processes.
 
 `mise -C @game run check` runs tests, TypeScript, Biome/Grit and Dependency Cruiser.
 Individual `test`, `typecheck`, `lint` and `deps` tasks remain available. The test
@@ -619,7 +649,7 @@ one command; there are no standalone packaging commands.
 
 Private packaging operations reuse the prepared application and staged games
 without compilation. They read the runtime from its compiled `SerakkiBuild`
-export at `@game/.out/desktop/build/main/build.js`, independently of ambient mode or
+export at `@game/.out/desktop/build/main/build.mjs`, independently of ambient mode or
 Vite's development/production mode. Missing or invalid compiled metadata requires
 a new build. Release prepares desktop assets once, compiles each application mode once and shares the current Serakki/Mini
 Builds between editions, building each game once. Standalone

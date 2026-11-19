@@ -10,7 +10,7 @@ electronLanguages:
   - en_GB
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 extraMetadata:
-  main: app/main/index.js
+  main: app/main/index.mjs
 directories:
   output: .out/desktop/release
   buildResources: resources

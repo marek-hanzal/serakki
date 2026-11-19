@@ -1,4 +1,4 @@
-import { SerakkiBuild } from "./.out/desktop/build/main/build.js";
+import { SerakkiBuild } from "./.out/desktop/build/main/build.mjs";
 
 const mini = SerakkiBuild.mode === "mini";
 const name = mini ? "Serakki Mini" : "Serakki";

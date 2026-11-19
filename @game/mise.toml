@@ -36,6 +36,21 @@ run = "./node_modules/.bin/vite"
 dir = "{{ config_root }}"
 run = "mise -C ../@napi run build"
 
+[tasks.electron]
+dir = "{{ config_root }}"
+depends = ["napi"]
+usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
+run = [
+  "./node_modules/.bin/electron-vite build --mode {{ usage.mode }}",
+  "cpy src/authoring-mcp/assets/NotoSansMono.ttf .out/desktop/build/assets/ --flat",
+  "cpy src/authoring-mcp/assets/NotoSansMono.OFL.txt .out/desktop/build/main/licenses/ --flat",
+  "cpy ../@napi/.out/release/macosx/arm64/release/serakki-engine.node .out/desktop/engine/darwin_arm64/ --flat",
+]
+
+[tasks.preview]
+dir = "{{ config_root }}"
+run = "./node_modules/.bin/electron-vite preview --skipBuild"
+
 [tasks.test]
 dir = "{{ config_root }}"
 depends = ["napi"]
