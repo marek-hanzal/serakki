@@ -8,7 +8,7 @@ import type { ItemLineReference } from "~/item-detail/type/ItemLineReference";
 import { canSubmitItemDetailLineFn } from "~/item-detail/fn/canSubmitItemDetailLineFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
+import { siteContent } from "~web/site-home/constant/siteContent";
 
 export namespace useProductionDemoController {
 	export interface Props {
@@ -35,7 +35,7 @@ export const useProductionDemoController = ({
 	const session = current?.session;
 	const [failed, setFailedFn] = useState(false);
 	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
-	const binding = websitePlayground.production;
+	const binding = siteContent.production;
 	useEffect(() => {
 		const controller = new AbortController();
 		const failFn = () => {

@@ -1,14 +1,14 @@
 import type { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { WebsitePlaygroundSchema } from "~web/site-playground/schema/WebsitePlaygroundSchema";
-import { readArtworkMaterialFn } from "../../../../@game/src/artwork-material/fn/readArtworkMaterialFn.ts";
+import type { SiteContentSchema } from "../src/site-home/schema/SiteContentSchema.ts";
+import { readArtworkMaterialFn } from "../../@game/src/artwork-material/fn/readArtworkMaterialFn.ts";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import site from "../../../site.json" with { type: "json" };
+import site from "../site.json" with { type: "json" };
 
 const readItemPreviewFn = (
 	item: ItemSchema.Type | undefined,
 	materials: readonly MaterialSchema.Type[],
-): WebsitePlaygroundSchema.Type["production"]["item"] | undefined => {
+): SiteContentSchema.Type["production"]["item"] | undefined => {
 	if (item === undefined) return undefined;
 	const material = readArtworkMaterialFn({
 		materials,
@@ -26,7 +26,7 @@ const readItemPreviewFn = (
 };
 
 /** Prerendered copy and exact runtime bindings come from the same admitted publication. */
-export const readWebsitePlaygroundFn = ({
+export const readSiteContentFn = ({
 	pack,
 	packUrl,
 	packHash,

@@ -1,7 +1,7 @@
 import * as m from "motion/react-m";
 import { useBearArtworkController } from "~web/site-home/ui/useBearArtworkController";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 
 /** Mobile scroll owns the corruption blend; desktop crafting cannot heal this illustration. */
 export function MobileBear() {

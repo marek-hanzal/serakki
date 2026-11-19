@@ -1,4 +1,4 @@
-import { readWebsitePackResourceUrlFn } from "~web/site-playground/fn/readWebsitePackResourceUrlFn";
+import { readDemoResourceUrlFn } from "~web/demo-game/fn/readDemoResourceUrlFn";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -8,14 +8,14 @@ import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/cre
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
+import { siteContent } from "~web/site-home/constant/siteContent";
 
 /** One browser-only editable projection of the packed playground; no native authoring host is installed. */
 export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(function* () {
 	const pack = yield* readGamePackFx({
-		url: websitePlayground.packUrl,
-		expectedHash: websitePlayground.packHash,
-		expectedProjectId: websitePlayground.projectId,
+		url: siteContent.packUrl,
+		expectedHash: siteContent.packHash,
+		expectedProjectId: siteContent.projectId,
 	});
 	const config = serializeGameConfigFn(prepareGameConfigFn(pack.config, "compiled"));
 	// The compiled demo has one visual body; both temporary authoring roles use those exact bytes.
@@ -55,7 +55,7 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		],
 		resources: resources.map((resource) => {
 			const source = {
-				url: readWebsitePackResourceUrlFn(websitePlayground.packUrl, resource),
+				url: readDemoResourceUrlFn(siteContent.packUrl, resource),
 			};
 			return {
 				identity: {

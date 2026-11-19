@@ -1,7 +1,7 @@
-import type { websiteBoardSlots as WebsiteBoardSlot } from "~web/site-playground/constant/websiteBoardSlots";
+import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";
 
 /** The native Game viewport fills its frame; its web document owns control sizing. */
-export default function LiveBoard({ demo }: { readonly demo: WebsiteBoardSlot }) {
+export default function LiveBoard({ demo }: { readonly demo: BoardDemoSlot }) {
 	return (
 		<div
 			className="relative h-full overflow-hidden"

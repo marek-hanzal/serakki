@@ -1,4 +1,4 @@
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { CampArtwork } from "~web/site-home/ui/CampArtwork";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "~web/scroll-artwork/ui/ScrollArtwork";

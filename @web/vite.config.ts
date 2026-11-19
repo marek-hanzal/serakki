@@ -14,8 +14,8 @@ import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 import site from "./site.json" with { type: "json" };
 import type { GamePackSchema } from "../@game/src/game-pack/schema/GamePackSchema.ts";
-import { readWebsitePlaygroundFn } from "./src/site-playground/fn/readWebsitePlaygroundFn.ts";
-import { WebsitePlaygroundSchema } from "./src/site-playground/schema/WebsitePlaygroundSchema.ts";
+import { readSiteContentFn } from "./build/site.ts";
+import { SiteContentSchema } from "./src/site-home/schema/SiteContentSchema.ts";
 
 const buildOutput = "./.out/build";
 const generatedPublicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
@@ -28,8 +28,8 @@ const packUrl = new URL(
 	`/__packs/site/${packHash}/pack.json`,
 	process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
 ).href;
-const playground = WebsitePlaygroundSchema.parse(
-	readWebsitePlaygroundFn({
+const siteContent = SiteContentSchema.parse(
+	readSiteContentFn({
 		pack,
 		packUrl,
 		packHash,
@@ -66,7 +66,7 @@ export default defineConfig(({ command }) => {
 			format: "es",
 		},
 		define: {
-			__WEBSITE_PLAYGROUND__: JSON.stringify(playground),
+			__SITE_CONTENT__: JSON.stringify(siteContent),
 		},
 		resolve: {
 			alias: {

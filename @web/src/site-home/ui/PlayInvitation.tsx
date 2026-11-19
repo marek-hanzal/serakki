@@ -1,6 +1,6 @@
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { BoardDemo } from "~web/board-demo/ui/BoardDemo";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { ScrollArtwork } from "~web/scroll-artwork/ui/ScrollArtwork";
 import { buildingVariants } from "~web/site-home/constant/buildingVariants";
 import { companionVariants } from "~web/site-home/constant/companionVariants";

@@ -3,7 +3,7 @@ import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
-import type { websiteBoardSlots as WebsiteBoardSlot } from "~web/site-playground/constant/websiteBoardSlots";
+import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";
 
 const LiveBoard = lazy(() => import("~web/board-demo/ui/LiveBoard"));
 
@@ -26,7 +26,7 @@ export function BoardDemo({
 	demo,
 	frameClassName = "aspect-[2348/1520] rounded-media",
 }: {
-	readonly demo: WebsiteBoardSlot;
+	readonly demo: BoardDemoSlot;
 	readonly frameClassName?: string;
 }) {
 	const desktop = useDesktopViewport();

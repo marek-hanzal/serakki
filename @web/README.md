@@ -74,8 +74,10 @@ all its resources a new URL namespace.
 `clean` removes `.out/site/` through rimraf before public staging.
 
 `site.json` owns explicit resource, Board, gallery Item and production UID bindings.
-Vite reads the CLI pack once, computes its hash and projects page metadata directly
-into the build. Titles can change freely; update bindings when replacing definitions
+Vite reads the CLI pack once and computes its hash and URL. The pure projection in
+`build/site.ts` selects page metadata; `src/site-home` owns its runtime schema and
+the single injected `siteContent` snapshot. Production never imports `build/`.
+Titles can change freely; update bindings when replacing definitions
 or resources with new UIDs. Gallery captions, Artwork and scale stay in the pack.
 
 `media` follows `pack` and `clean` and runs the three sharp conversions declared in

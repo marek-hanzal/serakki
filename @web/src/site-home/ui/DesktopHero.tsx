@@ -4,7 +4,7 @@ import { HeroWorld } from "~web/site-home/ui/HeroWorld";
 import { HeroCats } from "./HeroCats";
 import { EditionAction } from "./EditionAction";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { Gift } from "lucide-react";
 
 export function DesktopHero() {

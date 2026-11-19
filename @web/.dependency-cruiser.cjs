@@ -128,7 +128,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
+				path: "^build(?:/|$)|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
 			},
 		},
 		{

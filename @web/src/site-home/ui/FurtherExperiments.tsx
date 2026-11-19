@@ -1,6 +1,6 @@
 import { homeProductFacts } from "~web/site-home/constant/homeProductFacts";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { EditionAction } from "./EditionAction";
 
 /** Offer the player's next adventure without acquiring another game session. */

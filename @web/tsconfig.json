@@ -48,6 +48,7 @@
 	"include": [
 		"src",
 		"test",
+		"build",
 		"*.config.ts"
 	]
 }

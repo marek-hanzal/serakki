@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { createDemoGameFx } from "~web/demo-game/fx/createDemoGameFx";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
-import type { websiteBoardSlots as WebsiteBoardSlot } from "~web/site-playground/constant/websiteBoardSlots";
+import { siteContent } from "~web/site-home/constant/siteContent";
+import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";
 
 /** Acquires the canonical session; the shared Game shell owns Pixi and Item Detail. */
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
@@ -10,12 +10,12 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 		clockPreview = false,
 		onFailureFn,
 	}: {
-		readonly demo: WebsiteBoardSlot;
+		readonly demo: BoardDemoSlot;
 		readonly clockPreview?: boolean;
 		readonly onFailureFn: () => void;
 	}) =>
 		Effect.gen(function* () {
-			const spaceUid = websitePlayground.boards[demo];
+			const spaceUid = siteContent.boards[demo];
 			return yield* createDemoGameFx({
 				spaceUid,
 				onFailureFn,

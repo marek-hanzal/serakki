@@ -3,11 +3,11 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoBoardFx } from "~web/board-demo/fx/createDemoBoardFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";
-import type { websiteBoardSlots as WebsiteBoardSlot } from "~web/site-playground/constant/websiteBoardSlots";
+import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";
 
 export namespace useNativeBoardController {
 	export interface Props {
-		readonly demo: WebsiteBoardSlot;
+		readonly demo: BoardDemoSlot;
 		readonly clockPreview?: boolean;
 	}
 	export interface Output {

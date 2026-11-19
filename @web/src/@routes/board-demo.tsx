@@ -2,7 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { activateWebsiteDocumentFx } from "~web/website-runtime/fx/activateWebsiteDocumentFx";
-import { websiteBoardSlots } from "~web/site-playground/constant/websiteBoardSlots";
+import { boardDemoSlots } from "~web/board-demo/constant/boardDemoSlots";
 import { lazy } from "react";
 const NativeBoard = lazy(
 	createClientOnlyFn(() =>
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/board-demo")({
 	}),
 	beforeLoad: createClientOnlyFn(() => Effect.runSync(activateWebsiteDocumentFx)),
 	validateSearch: (search) => ({
-		board: websiteBoardSlots.find((slot) => slot === search.board) ?? "home-01",
+		board: boardDemoSlots.find((slot) => slot === search.board) ?? "home-01",
 		clockPreview:
 			import.meta.env.DEV && (search.clockPreview === true || search.clockPreview === "true"),
 	}),

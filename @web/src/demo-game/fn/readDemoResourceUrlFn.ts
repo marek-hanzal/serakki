@@ -2,7 +2,7 @@ import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResour
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 /** A pack hash namespaces the CLI's flat portable media files. */
-export const readWebsitePackResourceUrlFn = (
+export const readDemoResourceUrlFn = (
 	packUrl: string,
 	resource: Pick<ProjectResourceSchema.Type, "uid" | "type">,
 ) => {

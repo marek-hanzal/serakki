@@ -3,7 +3,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";
-import { readWebsitePackResourceUrlFn } from "~web/site-playground/fn/readWebsitePackResourceUrlFn";
+import { readDemoResourceUrlFn } from "~web/demo-game/fn/readDemoResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -11,8 +11,8 @@ import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompile
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
-import { readPlaygroundConfigFn } from "~web/site-playground/fn/readPlaygroundConfigFn";
+import { siteContent } from "~web/site-home/constant/siteContent";
+import { readDemoConfigFn } from "~web/demo-game/fn/readDemoConfigFn";
 
 /** Manifest admission precedes canonical session acquisition; the caller owns that session scope. */
 export const createDemoGameFx = Effect.fn("createDemoGameFx")(
@@ -29,9 +29,9 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 	}) =>
 		Effect.gen(function* () {
 			const pack = yield* readGamePackFx({
-				url: websitePlayground.packUrl,
-				expectedHash: websitePlayground.packHash,
-				expectedProjectId: websitePlayground.projectId,
+				url: siteContent.packUrl,
+				expectedHash: siteContent.packHash,
+				expectedProjectId: siteContent.projectId,
 			});
 			const resourcesByUid = new Map(
 				pack.resources.map((resource) => [
@@ -43,12 +43,12 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 				const resource = resourcesByUid.get(uid);
 				return resource === undefined
 					? ""
-					: readWebsitePackResourceUrlFn(websitePlayground.packUrl, resource);
+					: readDemoResourceUrlFn(siteContent.packUrl, resource);
 			};
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const config = prepareGameConfigFn(
-					readPlaygroundConfigFn(pack.config, spaceUid),
+					readDemoConfigFn(pack.config, spaceUid),
 					"compiled",
 				);
 				const session = yield* createGameWorkerClientFx({

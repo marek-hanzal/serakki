@@ -1,4 +1,4 @@
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { create } from "motion/react-m";
 import { useCampArtworkController } from "~web/site-home/ui/useCampArtworkController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";

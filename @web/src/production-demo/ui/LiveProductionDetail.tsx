@@ -4,8 +4,8 @@ import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailScen
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { useProductionDemoController } from "~web/production-demo/ui/useProductionDemoController";
-import { readWebsiteResourceUrlFn } from "~web/site-playground/fn/readWebsiteResourceUrlFn";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
+import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResourceUrlFn";
+import { siteContent } from "~web/site-home/constant/siteContent";
 import { useMemo } from "react";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
@@ -60,7 +60,7 @@ const ProductionLines = ({
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
 	const { session, target, failed, canSubmitFn } = useProductionDemoController(props);
-	const owner = websitePlayground.production.item;
+	const owner = siteContent.production.item;
 	let content = (
 		<div
 			className="p-9 text-muted"

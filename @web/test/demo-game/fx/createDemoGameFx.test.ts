@@ -19,8 +19,8 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-vi.mock("~web/site-playground/config/websitePlayground", () => ({
-	websitePlayground: {
+vi.mock("~web/site-home/constant/siteContent", () => ({
+	siteContent: {
 		packUrl: "https://fixture.invalid/pack.json",
 		packHash: "0".repeat(64),
 		projectId: "game:start",

@@ -1,7 +1,7 @@
 /** Public Board route slots; site.json binds each to an authored Space UID. */
-export const websiteBoardSlots = [
+export const boardDemoSlots = [
 	"home-01",
 	"home-02",
 	"gameplay",
 ] as const;
-export type websiteBoardSlots = (typeof websiteBoardSlots)[number];
+export type boardDemoSlots = (typeof boardDemoSlots)[number];

@@ -1,6 +1,6 @@
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { readWebsiteResourceUrlFn } from "~web/site-playground/fn/readWebsiteResourceUrlFn";
-import { websitePlayground } from "~web/site-playground/config/websitePlayground";
+import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResourceUrlFn";
+import { siteContent } from "~web/site-home/constant/siteContent";
 import { ArrowRight } from "lucide-react";
 
 const tones = [
@@ -19,14 +19,14 @@ export function WorldDiscoveries() {
 			id="worlds"
 		>
 			<div className="grid grid-cols-4 gap-[28px]">
-				{websitePlayground.discoveries.map((item, slot) => {
+				{siteContent.discoveries.map((item, slot) => {
 					return (
 						<article
 							className="world-discovery relative text-center"
 							data-ui-tone={tones[slot % tones.length]}
 							key={item.uid}
 						>
-							{slot < websitePlayground.discoveries.length - 1 && (
+							{slot < siteContent.discoveries.length - 1 && (
 								<ArrowRight className="absolute top-[66px] right-[-26px] w-[26px] h-[26px] text-accent/55" />
 							)}
 							<div className="world-discovery-art relative isolate h-[140px] mt-0 mx-0 mb-[10px]">

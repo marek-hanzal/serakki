@@ -1,6 +1,6 @@
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "~web/scroll-artwork/ui/ScrollArtwork";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { BoardDemo } from "~web/board-demo/ui/BoardDemo";
 import { homeProductFacts } from "~web/site-home/constant/homeProductFacts";
 import { WorldDiscoveries } from "./WorldDiscoveries";

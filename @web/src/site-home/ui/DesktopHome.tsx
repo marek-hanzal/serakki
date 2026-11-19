@@ -1,5 +1,5 @@
 import { OnlineInvitation } from "./OnlineInvitation";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { SerakkiExperience } from "~web/site-home/ui/SerakkiExperience";
 import { FurtherExperiments } from "~web/site-home/ui/FurtherExperiments";
 import { HomeStory } from "~web/site-home/ui/HomeStory";

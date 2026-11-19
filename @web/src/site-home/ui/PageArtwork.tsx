@@ -1,5 +1,5 @@
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~web/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 
 const illustrations = [
 	{
