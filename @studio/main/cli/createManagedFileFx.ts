@@ -36,10 +36,10 @@ const isMissingFn = (cause: unknown) =>
 export namespace createManagedFileFx {
 	export interface Props {
 		readonly path: string;
-		readonly managedPrefix: string;
+		readonly managedPrefix?: string;
 		readonly mode: number;
 		readonly subject: string;
-		readonly readExpectedContentsFn: () => Promise<string>;
+		readonly readExpectedContentsFn: () => Promise<string | Uint8Array>;
 		readonly executable?: boolean;
 	}
 }
@@ -80,7 +80,7 @@ export const admitManagedFileReplacementFn = (status: CompletionStatus | Install
 		)
 		.exhaustive();
 
-/** Owns the race-safe filesystem mechanics shared by Serakki-managed CLI artifacts. */
+/** Binary commands own exact bytes; generated completion owns its text prefix. */
 export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({
 	path,
 	managedPrefix,
@@ -91,8 +91,14 @@ export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({
 }: createManagedFileFx.Props) {
 	const assertManagedHandleFn = async (handle: FileHandle) => {
 		const opened = await handle.stat();
-		const contents = await handle.readFile("utf8");
-		if (!opened.isFile() || !contents.startsWith(managedPrefix)) {
+		const contents = await handle.readFile();
+		const owned =
+			managedPrefix === undefined
+				? contents.equals(Buffer.from(await readExpectedContentsFn()))
+				: contents
+						.subarray(0, Buffer.byteLength(managedPrefix))
+						.equals(Buffer.from(managedPrefix));
+		if (!opened.isFile() || !owned) {
 			throw new Error(`${subject} at ${path} is no longer managed by Serakki.`);
 		}
 		return opened;
@@ -117,8 +123,8 @@ export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({
 				replaceable: false,
 			};
 		}
-		const existingContents = await readFile(path, "utf8");
-		if (existingContents === (await readExpectedContentsFn())) {
+		const existingContents = await readFile(path);
+		if (existingContents.equals(Buffer.from(await readExpectedContentsFn()))) {
 			if (!executable) {
 				return {
 					type: "installed",
@@ -135,7 +141,12 @@ export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({
 				};
 			}
 		}
-		if (existingContents.startsWith(managedPrefix)) {
+		if (
+			managedPrefix !== undefined &&
+			existingContents
+				.subarray(0, Buffer.byteLength(managedPrefix))
+				.equals(Buffer.from(managedPrefix))
+		) {
 			return {
 				type: "repairable",
 			};
@@ -151,8 +162,11 @@ export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({
 		const handle = await open(path, "r+");
 		try {
 			await assertManagedHandleFn(handle);
-			await handle.truncate(0);
-			await handle.write(await readExpectedContentsFn(), 0, "utf8");
+			const contents = await readExpectedContentsFn();
+			if (typeof contents === "string") {
+				await handle.truncate(0);
+				await handle.write(contents, 0, "utf8");
+			}
 			if (executable) await handle.chmod(mode);
 		} finally {
 			await handle.close();

@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
@@ -25,28 +25,35 @@ afterEach(async () => {
 const createFixture = async () => {
 	const directory = await mkdtemp(join(tmpdir(), "serakki cli's installation-"));
 	temporaryDirectories.push(directory);
-	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
+	const executablePath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
 	const commandPath = join(directory, "home", ".local", "bin", "serakki-cli");
-	await mkdir(dirname(launcherPath), {
+	await mkdir(dirname(executablePath), {
 		recursive: true,
 	});
-	await writeFile(launcherPath, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n");
-	await chmod(launcherPath, 0o755);
+	await copyFile("/bin/echo", executablePath);
+	if (process.platform === "darwin")
+		await execFileAsync("codesign", [
+			"--force",
+			"--sign",
+			"-",
+			executablePath,
+		]);
+	await chmod(executablePath, 0o755);
 	const installation = Effect.runSync(
 		createInstallationFx({
 			commandPath,
-			launcherPath,
+			executablePath,
 		}),
 	);
 	return {
 		commandPath,
 		installation,
-		launcherPath,
+		executablePath,
 	};
 };
 
 describe.skipIf(process.platform === "win32")("filesystem CLI installation", () => {
-	it("installs and removes its managed command shim", async () => {
+	it("installs and removes an independent executable copy", async () => {
 		const fixture = await createFixture();
 		await expect(Effect.runPromise(fixture.installation.readStatusFx)).resolves.toMatchObject({
 			type: "not-installed",
@@ -54,16 +61,14 @@ describe.skipIf(process.platform === "win32")("filesystem CLI installation", () 
 		await expect(Effect.runPromise(fixture.installation.installFx)).resolves.toMatchObject({
 			type: "installed",
 		});
-		expect(await readFile(fixture.commandPath, "utf8")).toContain(
-			"# serakki-cli managed launcher",
-		);
+		expect(await readFile(fixture.commandPath)).toEqual(await readFile(fixture.executablePath));
 		await expect(
 			execFileAsync(fixture.commandPath, [
 				"game",
 				"validate",
 			]),
 		).resolves.toMatchObject({
-			stdout: "game\nvalidate\n",
+			stdout: "game validate\n",
 		});
 
 		await expect(Effect.runPromise(fixture.installation.uninstallFx)).resolves.toMatchObject({
@@ -71,29 +76,23 @@ describe.skipIf(process.platform === "win32")("filesystem CLI installation", () 
 		});
 	});
 
-	it("repairs its command after the packaged app moves", async () => {
+	it("requires explicit replacement after the bundled executable changes", async () => {
 		const fixture = await createFixture();
-		await mkdir(dirname(fixture.commandPath), {
-			recursive: true,
-		});
-		await writeFile(
-			fixture.commandPath,
-			"#!/bin/sh\n# serakki-cli managed launcher\nexec '/Volumes/Serakki/Serakki.app/Contents/Resources/serakki-cli' \"$@\"\n",
-		);
+		await Effect.runPromise(fixture.installation.installFx);
+		const previous = await readFile(fixture.commandPath);
+		await copyFile("/usr/bin/true", fixture.executablePath);
 
 		await expect(Effect.runPromise(fixture.installation.readStatusFx)).resolves.toMatchObject({
-			type: "repairable",
+			type: "conflict",
+			replaceable: true,
 		});
-		await expect(Effect.runPromise(fixture.installation.installFx)).resolves.toMatchObject({
+		await expect(Effect.runPromise(fixture.installation.installFx)).rejects.toThrow();
+		await expect(Effect.runPromise(fixture.installation.uninstallFx)).rejects.toThrow();
+		expect(await readFile(fixture.commandPath)).toEqual(previous);
+		await expect(Effect.runPromise(fixture.installation.replaceFx)).resolves.toMatchObject({
 			type: "installed",
 		});
-		await expect(
-			execFileAsync(fixture.commandPath, [
-				"--version",
-			]),
-		).resolves.toMatchObject({
-			stdout: "--version\n",
-		});
+		expect(await readFile(fixture.commandPath)).toEqual(await readFile(fixture.executablePath));
 	});
 
 	it("repairs its command when the executable bit is lost", async () => {
@@ -135,9 +134,7 @@ describe.skipIf(process.platform === "win32")("filesystem CLI installation", () 
 		await expect(Effect.runPromise(fixture.installation.replaceFx)).resolves.toMatchObject({
 			type: "installed",
 		});
-		expect(await readFile(fixture.commandPath, "utf8")).toContain(
-			"# serakki-cli managed launcher",
-		);
+		expect(await readFile(fixture.commandPath)).toEqual(await readFile(fixture.executablePath));
 	});
 
 	it("refuses to replace a conflicting directory", async () => {

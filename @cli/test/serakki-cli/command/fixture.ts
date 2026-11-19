@@ -11,7 +11,7 @@ import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-autho
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
 vi.mock("~studio/image-processing/worker/NodeImageWorkerUrl", () => ({
-	NodeImageWorkerUrl: new URL("../../../.out/imageProcessing.worker.mjs", import.meta.url),
+	NodeImageWorkerUrl: new URL("../../../.out/build/imageProcessing.worker.mjs", import.meta.url),
 }));
 
 export const U = {

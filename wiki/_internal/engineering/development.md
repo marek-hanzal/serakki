@@ -179,7 +179,7 @@ Both platform recipes run on macOS arm64 only. macOS uses Xcode; Windows native
 modules use LLVM with Windows SDK/CRT, and Electron Builder creates the installer.
 No custom NSIS include or packaging hook is used. Package success, installation,
 application launch, Steam overlay and Proton execution are separate evidence.
-CLI distribution, DMG and signed release automation remain separate work.
+CLI distribution belongs to Studio; DMG and signed release automation remain separate work.
 
 To forward application arguments, preserve electron-vite's separator after
 mise's separator. For an isolated smoke run:
@@ -207,7 +207,7 @@ mise -C @studio run preview-macos
 mise -C @studio run build-win
 ```
 
-Its sequence is `renderer → electron-<platform> → package-<platform>`;
+Its sequence is `renderer → CLI build-<platform> → electron-<platform> → package-<platform>`;
 `mise -C @studio run build` completes macOS then Windows sequentially. The shared
 lock also covers these flows. Studio emits `Serakki Studio.app` under
 `.out/desktop/release/mac-arm64/`, or `serakki-studio-x64.exe` and `win-unpacked/`.
@@ -280,18 +280,30 @@ their retired root commands have no restored mise entrypoints. See the
 The native benchmark has its own restored [module](../../../tool/benchmark/README.md).
 
 ```bash
-mise -C @cli run build
+mise -C @cli run compile
 mise -C @cli run run -- --help
 ```
 
-The standalone [CLI module](../../../@cli/README.md) compiles into `@cli/.out/serakki.mjs`,
+The standalone [CLI module](../../../@cli/README.md) compiles into `@cli/.out/build/serakki.mjs`,
 independently of Start, Electron and bundled game preparation. Its `run` task
-executes that exact prepared output and fails if it is missing. After an explicit
-build, drill into its commands with `mise -C @cli run run -- <command> --help`. The CLI defaults to
+executes that exact prepared output and fails if it is missing. `build-macos` and
+`build-win` instead produce standalone executables; `build` completes both
+sequentially. Their pinned pkg SEA configuration includes the CLI worker, its
+own codecs/WASM, matching NAPI image and exact Node runtime. The resulting
+`.out/release/macos/serakki-cli` and `.out/release/win/serakki-cli.exe` need no
+installed Node. Studio copies the matching executable to `resources/cli/` outside
+ASAR. Game/Web invoke `compile` plus `run` as build tooling, without shipping CLI.
+After an explicit compile, drill into its commands with `mise -C @cli run run -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
-CLI distribution belongs to Studio, not either Game edition.
+CLI distribution belongs to Studio, not either Game edition. On macOS, Settings
+copies its bundled executable to `~/.local/bin/serakki-cli`. An exact current copy
+is owned; another build or foreign file requires explicit Replace. Removal only
+accepts exact current bytes. The installed copy works independently of Studio's
+location and is refreshed explicitly after a Studio update. No shell launcher or
+symlink is installed. Windows includes `.exe` without PATH/registry automation.
+The packager manages native-addon extraction in its own cache.
 
 `studio import` works standalone. A running desktop application takes
 over the import through its local API so an open Studio sees the new resources
@@ -553,7 +565,7 @@ specified [above](#application-builds-and-infrastructure). Run focused checks
 while implementing, then affected module checks and actual build/package or
 runtime validation where the changed boundary requires them.
 
-After an explicit CLI build, `mise -C @cli run run -- game build --project <directory>`
+After an explicit CLI compile, `mise -C @cli run run -- game build --project <directory>`
 writes `pack.json` and flat media to `<directory>/build/`. The authoring
 `project.json` is unchanged. Build copies required visual `.pack.avif` siblings
 and audio without conversion. Both visual files must exist; no compatibility

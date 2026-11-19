@@ -25,7 +25,7 @@ const runBuild = (root: string, skipValidation = false) =>
 	execFileAsync(
 		process.execPath,
 		[
-			".out/serakki.mjs",
+			".out/build/serakki.mjs",
 			"game",
 			"build",
 			"--project",
@@ -45,7 +45,7 @@ const runValidate = (root: string) =>
 	execFileAsync(
 		process.execPath,
 		[
-			".out/serakki.mjs",
+			".out/build/serakki.mjs",
 			"game",
 			"validate",
 			"--project",

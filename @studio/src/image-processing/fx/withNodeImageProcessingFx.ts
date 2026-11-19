@@ -20,7 +20,7 @@ export const withNodeImageProcessingFx = <Value, Failure, Requirements>(
 				effect,
 				NodeWorker.layer(() => {
 					const worker = new Worker(
-						NodeImageWorkerUrl,
+						fileURLToPath(NodeImageWorkerUrl),
 						NodeImageWorkerUrl.pathname.endsWith(".ts")
 							? {
 									execArgv: [

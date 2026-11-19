@@ -1,4 +1,13 @@
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+	chmod,
+	copyFile,
+	mkdir,
+	mkdtemp,
+	readdir,
+	readFile,
+	rm,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Effect } from "effect";
@@ -57,13 +66,13 @@ afterEach(async () => {
 });
 
 const createLauncher = async (directory: string) => {
-	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
-	await mkdir(dirname(launcherPath), {
+	const executablePath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
+	await mkdir(dirname(executablePath), {
 		recursive: true,
 	});
-	await writeFile(launcherPath, "#!/bin/sh\nprintf '# generated %s completion\\n' \"$2\"\n");
-	await chmod(launcherPath, 0o755);
-	return launcherPath;
+	await copyFile("/bin/echo", executablePath);
+	await chmod(executablePath, 0o755);
+	return executablePath;
 };
 
 const expectForeignClaimPreserved = async (path: string) => {
@@ -92,12 +101,12 @@ describe.skipIf(process.platform === "win32")("CLI removal claims", () => {
 	it("preserves a command file swapped in before the removal claim", async () => {
 		const directory = await mkdtemp(join(tmpdir(), "serakki CLI removal claim-"));
 		temporaryDirectories.push(directory);
-		const launcherPath = await createLauncher(directory);
+		const executablePath = await createLauncher(directory);
 		const commandPath = join(directory, "home", ".local", "bin", "serakki-cli");
 		const installation = Effect.runSync(
 			createInstallationFx({
 				commandPath,
-				launcherPath,
+				executablePath,
 			}),
 		);
 		await Effect.runPromise(installation.installFx);

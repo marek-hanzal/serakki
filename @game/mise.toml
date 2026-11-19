@@ -100,7 +100,7 @@ flag "--mode <mode>" default="game" { choices "game" "mini" }
 flag "--project <project>" required=#true var=#true help="First project is default; repeat for additional games."
 '''
 run = [
-  "mise -C ../@cli run build",
+  "mise -C ../@cli run compile",
   "mise -C ../@cli run run -- game build {% for project in usage.project %}--project {{ [config_root, project] | join_path | absolute | quote }} {% endfor %}",
   "rimraf .out/desktop/game",
   "mise -C ../@cli run run -- game bundle --output {{ [config_root, '.out/desktop/game'] | join_path | quote }} --mode {{ usage.mode }} {% for project in usage.project %}--project {{ [config_root, project] | join_path | absolute | quote }} {% endfor %}",

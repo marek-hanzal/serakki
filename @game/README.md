@@ -26,4 +26,4 @@ Complete builds and standalone output-writing tasks share a native mise lock.
 The lower-level `renderer`, `pack`, `electron-*` and `package-*` tasks still
 operate on shared prepared outputs: finish a matching sequence before switching
 edition or source. `package-*` only packages; preview only opens prepared output.
-CLI distribution and signed release remain separate tooling steps.
+CLI distribution belongs to Studio; signed release remains a separate tooling step.

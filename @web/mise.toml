@@ -17,7 +17,7 @@ run = "mise -C ../@wasm run build"
 
 [tasks.cli]
 dir = "{{ config_root }}"
-run = "mise -C ../@cli run build"
+run = "mise -C ../@cli run compile"
 
 [tasks.pack]
 dir = "{{ config_root }}"

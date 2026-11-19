@@ -70,7 +70,7 @@ describe("game incident CLI", () => {
 			);
 			await Effect.runPromise(repository.closeFx);
 			const output = await execFileAsync(process.execPath, [
-				".out/serakki.mjs",
+				".out/build/serakki.mjs",
 				"project",
 				"list",
 				"--data",
@@ -89,7 +89,7 @@ describe("game incident CLI", () => {
 			execFileAsync(
 				process.execPath,
 				[
-					".out/serakki.mjs",
+					".out/build/serakki.mjs",
 					"game",
 					"replay",
 					...args,

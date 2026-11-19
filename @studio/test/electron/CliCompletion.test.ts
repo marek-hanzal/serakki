@@ -22,20 +22,20 @@ afterEach(async () => {
 const createFixture = async () => {
 	const directory = await mkdtemp(join(tmpdir(), "serakki CLI completion-"));
 	temporaryDirectories.push(directory);
-	const launcherPath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
+	const executablePath = join(directory, "Serakki.app", "Contents", "Resources", "serakki-cli");
 	const completionPath = join(directory, "home", ".zsh", "completions", "_serakki-cli");
-	await mkdir(dirname(launcherPath), {
+	await mkdir(dirname(executablePath), {
 		recursive: true,
 	});
-	await writeFile(launcherPath, "#!/bin/sh\nprintf '# generated %s completion\\n' \"$2\"\n");
-	await chmod(launcherPath, 0o755);
+	await writeFile(executablePath, "#!/bin/sh\nprintf '# generated %s completion\\n' \"$2\"\n");
+	await chmod(executablePath, 0o755);
 	const completion = Effect.runSync(
 		createCompletionFx({
 			completion: {
 				path: completionPath,
 				shell: "zsh",
 			},
-			launcherPath,
+			executablePath,
 		}),
 	);
 	return {

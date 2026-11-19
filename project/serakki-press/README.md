@@ -244,6 +244,6 @@ Studio Build writes the existing ignored `build/` output. See
 [development commands](../../wiki/_internal/engineering/development.md) for validation, Build and Preview.
 
 ```sh
-mise -C @cli run build
+mise -C @cli run compile
 mise -C @cli run run -- game build --project ../project/serakki-press
 ```

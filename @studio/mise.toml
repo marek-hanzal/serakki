@@ -24,11 +24,11 @@ run = [{ task = "build-macos" }, { task = "build-win" }]
 
 [tasks.build-macos]
 lock = "serakki-desktop"
-run = [{ task = "renderer" }, { task = "electron-macos" }, { task = "package-macos" }]
+run = [{ task = "renderer" }, "mise -C ../@cli run build-macos", { task = "electron-macos" }, { task = "package-macos" }]
 
 [tasks.build-win]
 lock = "serakki-desktop"
-run = [{ task = "renderer" }, { task = "electron-win" }, { task = "package-win" }]
+run = [{ task = "renderer" }, "mise -C ../@cli run build-win", { task = "electron-win" }, { task = "package-win" }]
 
 [tasks.renderer]
 dir = "{{ config_root }}"

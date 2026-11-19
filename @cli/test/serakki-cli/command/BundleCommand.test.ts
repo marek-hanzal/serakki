@@ -19,7 +19,7 @@ it("claims only a new bundle target, preserves ordered pack identities and remov
 			second,
 		];
 		await execFileAsync(process.execPath, [
-			".out/serakki.mjs",
+			".out/build/serakki.mjs",
 			"game",
 			"build",
 			...projects,
@@ -27,7 +27,7 @@ it("claims only a new bundle target, preserves ordered pack identities and remov
 		await writeFile(join(first, "build", "unrelated.txt"), "not a declared resource");
 		const runBundleFn = (output: string, mode = "game", inputs = projects) =>
 			execFileAsync(process.execPath, [
-				".out/serakki.mjs",
+				".out/build/serakki.mjs",
 				"game",
 				"bundle",
 				"--output",

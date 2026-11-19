@@ -467,27 +467,20 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const trustedRenderer = yield* createTrustedRendererFx({
 		rendererUrl,
 	});
-	const packagedCliLauncherPath = join(process.resourcesPath, "serakki-cli");
-	const transientMacAppPath =
-		process.execPath.startsWith("/Volumes/") || process.execPath.includes("/AppTranslocation/");
+	const packagedCliPath = join(
+		process.resourcesPath,
+		"cli",
+		process.platform === "win32" ? "serakki-cli.exe" : "serakki-cli",
+	);
 	const cliUnavailableMessage = match({
 		packaged: app.isPackaged,
 		platform: process.platform,
-		transientMacAppPath,
 	})
 		.with(
 			{
 				packaged: false,
 			},
-			() => "serakki-cli can be installed from a packaged Serakki build.",
-		)
-		.with(
-			{
-				platform: "darwin",
-				transientMacAppPath: true,
-			},
-			() =>
-				"Move the application from the disk image to Applications before installing serakki-cli.",
+			() => "serakki-cli can be installed from a packaged Studio build.",
 		)
 		.with(
 			{
@@ -501,7 +494,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const homePath = app.getPath("home");
 	const cliInstallation = yield* createInstallationFx({
 		commandPath: join(homePath, ".local", "bin", "serakki-cli"),
-		launcherPath: packagedCliLauncherPath,
+		executablePath: packagedCliPath,
 		unavailableMessage: cliUnavailableMessage,
 	});
 	const shellName = basename(process.env.SHELL ?? "");
@@ -527,7 +520,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				path: join(homePath, ".config", "fish", "completions", "serakki-cli.fish"),
 			}))
 			.otherwise(() => undefined),
-		launcherPath: packagedCliLauncherPath,
+		executablePath: packagedCliPath,
 		unavailableMessage: cliUnavailableMessage,
 	});
 	const nativeClients = yield* registerBackendClientIpcFx({

@@ -65,7 +65,7 @@ Pagefind index from the last build. Rebuild to refresh search; no development
 indexer runs. `preview` serves the prepared static site with srvx
 at http://127.0.0.1:4173. Restart `dev` after changing authored demo inputs.
 
-`pack` runs the CLI build and `game build --project ../project/serakki-web`.
+`pack` runs the CLI `compile` task and `game build --project ../project/serakki-web`.
 Nitro mounts that project's exact `build/` directory under
 `/__packs/site/<pack SHA-256>/` in development and copies it into the static build.
 The manifest and flat resource filenames stay unchanged. A changed pack gives

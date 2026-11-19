@@ -16,6 +16,7 @@ Prepare Game's source dependencies and the native [Node-API tools](../@napi/READ
 mise install
 mise -C ../@game run install
 mise run install
+mise -C ../@cli run install
 mise run build-macos
 mise run preview-macos
 ```
@@ -25,7 +26,9 @@ Each platform build prepares renderer, Electron/native output and package in
 order; `mise run build` completes macOS then Windows sequentially. Outputs are an
 unsigned macOS `.app`, or NSIS installer plus unpacked app under
 `.out/desktop/release/`. Studio stages its engine and authoring workers;
-Steam belongs only to Game.
+Steam belongs only to Game. Studio includes its matching standalone CLI under
+`resources/cli/`, outside ASAR. Its complete platform builds invoke CLI packaging
+before packaging Studio. See [CLI distribution](../@cli/README.md#distribution-with-studio).
 
 Complete builds and standalone output writers share a native mise lock with
 Game. The lower-level `renderer`, `electron-*` and `package-*` phases remain

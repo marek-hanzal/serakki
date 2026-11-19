@@ -1,0 +1,20 @@
+{
+	"sea": true,
+	"nativeBuild": false,
+	"seaConfig": {
+		"useCodeCache": false,
+		"useSnapshot": false
+	},
+	"ignore": [
+		"**/node_modules/tsx/**",
+		"**/node_modules/esbuild/**",
+		"**/node_modules/@esbuild/**",
+		"**/tsconfig.json"
+	],
+	"assets": [
+		".out/build/*.mjs",
+		".out/build/serakki-engine.node",
+		"node_modules/@jsquash/**/*",
+		"node_modules/wasm-feature-detect/**/*"
+	]
+}

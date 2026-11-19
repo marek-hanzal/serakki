@@ -65,8 +65,8 @@ mac:
       arch:
         - arm64
   extraResources:
-    - from: resources/serakki-cli
-      to: serakki-cli
+    - from: ../@cli/.out/release/macos/serakki-cli
+      to: cli/serakki-cli
     - from: .out/desktop/engine/darwin_arm64/serakki-engine.node
       to: engine/serakki-engine.node
 
@@ -85,5 +85,7 @@ win:
       arch:
         - x64
   extraResources:
+    - from: ../@cli/.out/release/win/serakki-cli.exe
+      to: cli/serakki-cli.exe
     - from: .out/desktop/engine/win32_x64/serakki-engine.node
       to: engine/serakki-engine.node

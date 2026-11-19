@@ -1,6 +1,6 @@
 import { match, P } from "ts-pattern";
 import { constants } from "node:fs";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Effect, Semaphore } from "effect";
 
@@ -8,10 +8,7 @@ import type { InstallationStatus } from "~studio-electron/contract/cli/Installat
 import { ElectronMainError } from "../ElectronMainError";
 import { admitManagedFileReplacementFn, createManagedFileFx } from "./createManagedFileFx";
 
-const managedCommandPrefix = "#!/bin/sh\n# serakki-cli managed launcher\n";
-const quoteShellArgumentFn = (value: string) => `'${value.replaceAll("'", `'"'"'`)}'`;
-
-/** Main-process ownership of the one user-level serakki-cli command link. */
+/** Main-process ownership of the user's copied CLI executable. */
 export interface Installation {
 	readonly readStatusFx: Effect.Effect<InstallationStatus, ElectronMainError, never>;
 	readonly installFx: Effect.Effect<InstallationStatus, ElectronMainError, never>;
@@ -22,26 +19,24 @@ export interface Installation {
 export namespace createInstallationFx {
 	export interface Props {
 		readonly commandPath: string;
-		readonly launcherPath: string;
+		readonly executablePath: string;
 		readonly unavailableMessage?: string;
 	}
 }
 
-/** Creates the owned command shim used by Settings; foreign file takeover stays explicit. */
+/** Copies the bundled executable; another build or foreign file requires explicit replacement. */
 export const createInstallationFx = Effect.fn("createInstallationFx")(function* ({
 	commandPath,
-	launcherPath,
+	executablePath,
 	unavailableMessage,
 }: createInstallationFx.Props) {
 	const semaphore = yield* Semaphore.make(1);
-	const resolvedLauncherPath = resolve(launcherPath);
-	const commandContents = `${managedCommandPrefix}exec ${quoteShellArgumentFn(resolvedLauncherPath)} "$@"\n`;
+	const resolvedExecutablePath = resolve(executablePath);
 	const managedFile = yield* createManagedFileFx({
 		path: commandPath,
-		managedPrefix: managedCommandPrefix,
 		mode: 0o755,
 		subject: "The CLI command",
-		readExpectedContentsFn: () => Promise.resolve(commandContents),
+		readExpectedContentsFn: () => readFile(resolvedExecutablePath),
 		executable: true,
 	});
 
@@ -53,11 +48,11 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 			};
 		}
 		try {
-			await access(resolvedLauncherPath, constants.X_OK);
+			await access(resolvedExecutablePath, constants.X_OK);
 		} catch (cause) {
 			return {
 				type: "unavailable",
-				message: `The packaged serakki-cli launcher is unavailable: ${String(cause)}`,
+				message: `The packaged serakki-cli executable is unavailable: ${String(cause)}`,
 			};
 		}
 
@@ -81,7 +76,7 @@ export const createInstallationFx = Effect.fn("createInstallationFx")(function* 
 				() => ({
 					type: "repairable",
 					message:
-						"serakki-cli no longer matches this app or its executable permissions changed. Repair the command to use this Serakki installation.",
+						"serakki-cli executable permissions changed. Repair the command to make it executable.",
 				}),
 			)
 			.with(

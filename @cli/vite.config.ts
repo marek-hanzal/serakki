@@ -24,7 +24,7 @@ export default defineConfig({
 	build: {
 		ssr: true,
 		target: "node26",
-		outDir: ".out",
+		outDir: ".out/build",
 		rolldownOptions: {
 			input: {
 				serakki: fileURLToPath(new URL("./src/serakki.ts", import.meta.url)),
