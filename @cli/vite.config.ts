@@ -1,5 +1,8 @@
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+
+const srcRoot = fileURLToPath(new URL("./src", import.meta.url));
 
 export default defineConfig({
 	envDir: false,
@@ -13,8 +16,7 @@ export default defineConfig({
 		],
 		alias: {
 			"~studio": fileURLToPath(new URL("../@studio/src", import.meta.url)),
-			"~studio-electron": fileURLToPath(new URL("../@studio", import.meta.url)),
-			"~cli": fileURLToPath(new URL("./src", import.meta.url)),
+			"~cli": srcRoot,
 			"~": fileURLToPath(new URL("../@game/src", import.meta.url)),
 		},
 	},
@@ -27,10 +29,8 @@ export default defineConfig({
 		outDir: ".out/build",
 		rolldownOptions: {
 			input: {
-				serakki: fileURLToPath(new URL("./src/serakki.ts", import.meta.url)),
-				"imageProcessing.worker": fileURLToPath(
-					new URL("./src/image-processing/worker/image.worker.ts", import.meta.url),
-				),
+				serakki: join(srcRoot, "serakki.ts"),
+				"imageProcessing.worker": join(srcRoot, "image-processing/worker/image.worker.ts"),
 			},
 			external: [
 				/^@jsquash\//,
