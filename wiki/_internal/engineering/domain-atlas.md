@@ -1,6 +1,6 @@
 # Serakki domain atlas
 
-This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [the dependency graph rules](../../../tools/.dependency-cruiser.cjs) remain the authority for exact imports.
+This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and each owning module's Dependency Cruiser rules remain the authority for exact imports.
 
 Game and Web own separate Start entries and native generated route trees under their own `src/`. Web imports exact Game owners; Game does not import Web or WASM; [`infra/`](../../../infra/README.md) owns Bunny provisioning and secrets.
 
@@ -173,7 +173,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | Domain | Role | First read |
 | --- | --- | --- |
 | `application-data` | App-owned independent data roots: Game ~/.serakki, Studio ~/.serakki-studio | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](../../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
-| `serakki-utils` | Repository-only Effect CLI for version stamping | [`local map`](../../../tools/src/serakki-utils/README.md), [`CLI entrypoint`](../../../tools/src/serakki-utils/serakki-utils.ts) |
+| `press graphics` | Unshipped Mini Steam asset composition and export | [`export script`](../../../tools/press/graphics.ts), [`authored recipe`](../../../project/serakki-press/production/steam-mini.json) |
 | `benchmark` | Repository-only native engine measurements and synthetic workloads | [`tool/benchmark`](../../../tool/benchmark/README.md) |
 | `application-build` | Immutable application edition and window title | [`SerakkiBuild`](../../../@game/src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](../../../@game/src/application-build/schema/SerakkiBuildSchema.ts), [`SerakkiWindowTitle`](../../../@game/src/application-build/constant/SerakkiWindowTitle.ts) |
 | `serakki-brand` | Immutable Serakki identity and palette; Web owns public document typography and responsive roles | [`serakkiIdentity`](../../../@game/src/serakki-brand/constant/serakkiIdentity.ts), [`palette.css`](../../../@game/src/serakki-brand/style/palette.css) |

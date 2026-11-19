@@ -20,7 +20,7 @@ run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParam
 
 [tasks.deps]
 dir = "{{ config_root }}"
-run = "depcruise src press --output-type err-long"
+run = "depcruise press --output-type err-long"
 
 [tasks.check]
 depends = ["knip", "typecheck", "lint", "deps"]

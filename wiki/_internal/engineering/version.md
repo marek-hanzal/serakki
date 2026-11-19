@@ -95,4 +95,15 @@ Desktop `build-macos` and `build-win` prepare the renderer, selected Game packs 
 
 Version preparation, release commit/tag creation, signing/notarization and Steam delivery automation remain pending. The current build tasks do not mutate package/project versions, create tags or publish artifacts. Any restored release flow must preserve writer stamps, project revisions and media according to this document and bind delivery to a clean committed source revision and immutable release tag.
 
+The explicit CLI `project stamp --root <directory> --serakki <release>` updates
+writer provenance for snapshots admitted by the current Studio `ProjectSchema`.
+It considers the directory itself and its direct children, skips invalid projects,
+and keeps their bytes unchanged. Valid projects retain their gameplay version,
+revision, authored data and media; only the `serakki` field is replaced. Validation
+and atomic publication share the existing per-project Studio lock. Stamping
+ignores writer-major compatibility and can set any structurally valid release
+version; it neither compiles gameplay nor opens media. It accepts only the current
+schema, without migrations. Ordinary readers/builds retain major admission, and
+build never invokes stamping implicitly. Earlier writes remain if a later write fails.
+
 Current unsigned outputs live under each app's `.out/desktop/release/`: a macOS arm64 `.app`, or a Windows x64 NSIS installer plus unpacked app. Installer filenames identify edition and architecture without embedding the version; package metadata owns it. Signed macOS distribution requires signing and notarization before release readiness. Steam export/upload, branch activation and readback, installation/runtime proof, Store publication, Coming Soon, Valve review and web publication remain separate from packaging. See [Development](development.md) for current commands.

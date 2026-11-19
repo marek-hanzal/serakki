@@ -46,6 +46,19 @@ one default project; the default `game` mode permits other bundled packs.
 The CLI owns bundle publication, copy lifetime and artifact verification; the Game
 catalog owns slot admission. No `application-build` helper or standalone bootstrap runs.
 
+`serakki-cli project stamp --root <directory> --serakki <release>` validates
+`project.json` in the given directory and its immediate children against Studio's
+current [ProjectSchema](../@studio/src/game-config-source/schema/ProjectSchema.ts).
+Invalid JSON or schema failures are reported and skipped. Writer compatibility,
+compilation and media files are irrelevant to stamping; any valid release version
+can replace any previous writer major. There is no recursive search.
+Only `project.json.serakki` changes; gameplay `version`, `revision`, authored
+content and media stay intact. Projects already at the requested version are
+validated and left untouched. Each validation/write holds the existing Studio
+project lock and publishes the file atomically. Write or lock failures fail the
+command; earlier successful stamps remain. Only the current schema is accepted;
+no migration runs. Normal project loading and builds keep their compatibility gates.
+
 `mise run check` runs the existing CLI scenarios, TypeScript, local Biome/Grit
 and Dependency Cruiser, jscpd and Knip. npm, the lockfile and tooling configs belong to this module.
 

@@ -317,9 +317,8 @@ It fails on any clone of at least eight lines and 80 tokens, excluding imports,
 `.d.ts`, test files and TanStack's generated route tree. Independent applications
 are not compared.
 
-Repository utilities and Press scripts remain unshipped source under `tools/`;
-their retired root commands have no restored mise entrypoints. See the
-[repository utility owners](../../../tools/src/serakki-utils/README.md).
+The remaining [Press graphics export](../../../tools/press/graphics.ts) is
+unshipped source under `tools/`; its retired command has no restored mise entrypoint.
 The native benchmark has its own restored [module](../../../tool/benchmark/README.md).
 
 ```bash
@@ -340,6 +339,10 @@ After an explicit compile, drill into its commands with `mise -C @cli run run --
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
+`serakki-cli project stamp --root <directory> --serakki <release>` validates and
+updates writer stamps in that directory and its immediate project children,
+skipping invalid projects. The [CLI contract](../../../@cli/README.md) owns scope
+and publication; no repository-only version command remains.
 For directing an already open Studio project, run
 `serakki-cli studio play --file /absolute/path/to/scene.jsonl`. There is no
 `--project` selection or application launch. Optional global `--data` chooses the
