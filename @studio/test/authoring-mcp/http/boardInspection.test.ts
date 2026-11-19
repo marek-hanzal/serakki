@@ -6,7 +6,7 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { BoardCommandSchema } from "~studio/authoring-mcp/schema/BoardCommandSchema";
+import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {

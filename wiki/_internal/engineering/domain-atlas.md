@@ -162,6 +162,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `studio-build` | Build descriptor, command identity, publication and UI | [`src/studio-build/service/StudioBuildRepository.ts`](../../../@studio/src/studio-build/service/StudioBuildRepository.ts) |
 | `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](../../../@studio/src/project-note/schema/NoteFileSchema.ts) |
 | `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Studio presentation | [`src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts`](../../../@studio/src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts) |
+| `studio-command` | Current-project command admission, Board execution and CLI/MCP directing | [`local map`](../../../@studio/src/studio-command/README.md), [`command contract`](../../../@studio/src/studio-command/schema/BoardCommandSchema.ts) |
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](../../../@studio/src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](../../../@studio/src/graph/fn/readItemChainQueryFn.ts) |
 | `graph` | Authored relationships, snapshot-local adjacency indexes and shared bounded queries | [`src/graph/README.md`](../../../@studio/src/graph/README.md) |
 

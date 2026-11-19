@@ -5,7 +5,7 @@ import { toFetchHandler } from "srvx/node";
 import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
 import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
-import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import type { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import type { BackendClients } from "~studio/application-backend/service/BackendClients";
@@ -26,7 +26,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 	) {
 		const unusedFx = Effect.die(new Error("MCP media must not use application data services."));
 		const clients = provided.clients ?? (yield* createBackendClientsFx());
-		const bridge = yield* createStudioMcpRequestBridgeFx({
+		const bridge = yield* createStudioCommandBridgeFx({
 			clients,
 			writeDiagnosticRecordFx: () => unusedFx,
 		});
@@ -71,9 +71,9 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 				if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
 			}),
+            commandBridge: bridge,
 			mcpBackend: {
 				ownership,
-				bridge,
 				setContextFn: () => {},
 				clearContextFn: () => {},
 				...provided.mcpBackend,

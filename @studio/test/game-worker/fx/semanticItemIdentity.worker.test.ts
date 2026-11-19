@@ -8,7 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { runBoardCommandBatchFx } from "~studio/studio-board/fx/runBoardCommandBatchFx";
+import { runBoardCommandBatchFx } from "~studio/studio-command/fx/runBoardCommandBatchFx";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 
 afterEach(() => vi.unstubAllGlobals());

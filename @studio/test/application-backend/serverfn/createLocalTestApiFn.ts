@@ -2,7 +2,7 @@ import {
 	fetchServerFunctionTestFn,
 	invokeServerFunctionTestFn,
 } from "~test/application-backend/serverfn/mockStartServerFunctions";
-import { studioMcpResultFn } from "~studio/authoring-mcp/serverfn/studioMcpResultFn";
+import { studioCommandResultFn } from "~studio/studio-command/serverfn/studioCommandResultFn";
 import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMcpContextClearFn";
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { studioMcpCommandFn } from "~studio/authoring-mcp/serverfn/studioMcpCommandFn";
@@ -74,7 +74,7 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/studio-mcp/command": studioMcpCommandFn,
 	"/api/studio-mcp/context/set": studioMcpContextSetFn,
 	"/api/studio-mcp/context/clear": studioMcpContextClearFn,
-	"/api/studio-mcp/result": studioMcpResultFn,
+	"/api/studio-mcp/result": studioCommandResultFn,
 	"/api/preferences/sound/read": preferencesSoundReadFn,
 	"/api/preferences/sound/write": preferencesSoundWriteFn,
 	"/api/diagnostics/batch": diagnosticsBatchFn,

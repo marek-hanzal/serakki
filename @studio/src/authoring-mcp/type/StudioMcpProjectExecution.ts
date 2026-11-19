@@ -1,8 +1,8 @@
 import type { Effect } from "effect";
 
-import type { BoardCommandSchema } from "~studio/authoring-mcp/schema/BoardCommandSchema";
-import type { ProjectRefreshResultSchema } from "~studio/authoring-mcp/schema/ProjectRefreshResultSchema";
-import type { BoardCommandBatchResultSchema } from "~studio/studio-board/schema/BoardCommandBatchResultSchema";
+import type { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
+import type { ProjectRefreshResultSchema } from "~studio/project-authoring/schema/ProjectRefreshResultSchema";
+import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 
 /** Host execution on the open Studio project; absence of Refresh means it is unavailable. */
 export interface StudioMcpProjectExecution {

@@ -2,7 +2,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { match, P } from "ts-pattern";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
-import type { BoardCommandBatchResultSchema } from "~studio/studio-board/schema/BoardCommandBatchResultSchema";
+import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 
 /** Text clients receive one representation; typed consumers retain the unchanged full receipt. */
 export const formatBoardCommandResponseFn = (

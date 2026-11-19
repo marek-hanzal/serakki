@@ -340,6 +340,12 @@ After an explicit compile, drill into its commands with `mise -C @cli run run --
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
+For directing an already open Studio project, run
+`serakki-cli studio play --file /absolute/path/to/scene.jsonl`. There is no
+`--project` selection or application launch. Optional global `--data` chooses the
+running Studio instance. [Studio commands](../../../@studio/src/studio-command/README.md)
+own JSONL playback, cancellation and the shared MCP command contract.
+
 CLI distribution belongs to Studio, not either Game edition. On macOS, Settings
 copies its bundled executable to `~/.local/bin/serakki-cli`. An exact current copy
 is owned; another build or foreign file requires explicit Replace. Removal only

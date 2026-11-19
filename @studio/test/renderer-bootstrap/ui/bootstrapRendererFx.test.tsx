@@ -34,8 +34,8 @@ const probes = vi.hoisted(() => ({
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 	readGraphicsAvailabilityFx: probes.graphicsFx,
 }));
-vi.mock("~studio/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx", () => ({
-	createClientStudioMcpRequestBridgeFx: probes.bridgeFx,
+vi.mock("~studio/studio-command/fx/createClientStudioCommandBridgeFx", () => ({
+	createClientStudioCommandBridgeFx: probes.bridgeFx,
 }));
 
 vi.mock("~studio/launcher/fx/bootstrapLauncherFx", () => ({

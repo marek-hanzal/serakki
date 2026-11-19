@@ -1,3 +1,4 @@
+import { StudioPlayCommand } from "~cli/serakki-cli/command/StudioPlayCommand";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
@@ -18,9 +19,10 @@ import { Layer } from "effect";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const enginePathFx = Effect.sync(() =>
-	process.env.SERAKKI_ENGINE ??
-	join(dirname(fileURLToPath(import.meta.url)), "serakki-engine.node"),
+const enginePathFx = Effect.sync(
+	() =>
+		process.env.SERAKKI_ENGINE ??
+		join(dirname(fileURLToPath(import.meta.url)), "serakki-engine.node"),
 );
 
 const GameCommand = Command.make("game")
@@ -46,6 +48,7 @@ const StudioCommand = Command.make("studio")
 		Command.withSubcommands([
 			StudioImportCommand,
 			StudioReplaceCommand,
+			StudioPlayCommand,
 		]),
 	)
 	.pipe(Command.withDescription("Studio project commands."));

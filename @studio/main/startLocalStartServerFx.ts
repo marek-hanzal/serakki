@@ -98,6 +98,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					token: apiToken,
 					importFn: cliImport?.importFn,
 					replaceArtworkFn: cliImport?.replaceArtworkFn,
+					boardCommandsFn: cliImport?.boardCommandsFn,
 				}),
 			);
 			const server = createServer((request, response) => {
@@ -112,6 +113,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				const publicApi =
 					pathname === "/api/health" ||
 					pathname === "/api/studio/cli-import" ||
+					pathname === "/api/studio/board" ||
 					pathname === "/api/mcp" ||
 					pathname === "/api/mcp/status" ||
 					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||

@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioUserDataPathsFx";
-import { requestStudioCliResourceFx } from "~cli/serakki-cli/fx/requestStudioCliResourceFx";
+import { requestStudioCliFx } from "~cli/serakki-cli/fx/requestStudioCliFx";
 import { StudioCliReplaceArtworkResultSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
 import { StudioCliReplaceArtworkSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 
@@ -32,7 +32,7 @@ const artworkCommand = Command.make(
 				}),
 			);
 			const paths = yield* resolveStudioUserDataPathsFx();
-			const result = yield* requestStudioCliResourceFx({
+			const result = yield* requestStudioCliFx({
 				runtimeMetadataPath: paths.runtime,
 				request,
 				resultSchema: StudioCliReplaceArtworkResultSchema,

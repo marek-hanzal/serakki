@@ -1,0 +1,16 @@
+{"id":"reset","atMs":0,"type":"reset","data":{"spaceUid":2262542561}}
+{"id":"prepare","atMs":0,"type":"mode","data":{"mode":"manual"}}
+{"id":"camera-0","atMs":0,"type":"camera","data":{"kind":"pose","x":0.522222,"y":0.5,"zoom":0.21}}
+{"id":"pointer-0","atMs":0,"type":"pointer","data":{"x":2.1,"y":5.2}}
+{"id":"play","atMs":0,"type":"mode","data":{"mode":"default"}}
+{"id":"pointer-1","atMs":320,"type":"pointer","data":{"x":3.5,"y":3.5,"itemUid":2046205664}}
+{"id":"pointer-2","atMs":500,"type":"pointer","data":{"x":3.5,"y":3.5,"itemUid":2046205664}}
+{"id":"button-0","atMs":500,"type":"button","data":{"down":true}}
+{"id":"pointer-3","atMs":620,"type":"pointer","data":{"x":3.5,"y":3.5,"itemUid":2046205664}}
+{"id":"pointer-4","atMs":1100,"type":"pointer","data":{"x":6.5,"y":3.5,"itemUid":825593277}}
+{"id":"pointer-5","atMs":1200,"type":"pointer","data":{"x":6.5,"y":3.5,"itemUid":825593277}}
+{"id":"button-1","atMs":1200,"type":"button","data":{"down":false}}
+{"id":"pointer-6","atMs":1350,"type":"pointer","data":{"x":7.4,"y":5.1}}
+{"id":"camera-1","atMs":6500,"type":"camera","data":{"kind":"pose","x":0.577778,"y":0.457143,"zoom":0.235}}
+{"id":"pointer-7","atMs":6500,"type":"pointer","data":{"x":7.4,"y":5.1}}
+{"id":"pause","atMs":6500,"type":"mode","data":{"mode":"manual"}}

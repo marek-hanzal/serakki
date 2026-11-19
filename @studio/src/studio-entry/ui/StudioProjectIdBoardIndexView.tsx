@@ -11,8 +11,12 @@ const StudioPlayableBoard = () => {
 	const game = useGameEngine();
 	const onBoardRuntimeReadyFn = useCallback(
 		(runtime: MainRuntime) =>
-			owner?.registerSceneCaptureFn(game, runtime.capturePngFx, runtime.waitForSpaceFx) ??
-			(() => undefined),
+			owner?.registerSceneCaptureFn(
+				game,
+				runtime.capturePngFx,
+				runtime.waitForSpaceFx,
+				runtime.canvas,
+			) ?? (() => undefined),
 		[
 			owner,
 			game,

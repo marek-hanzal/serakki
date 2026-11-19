@@ -1,8 +1,8 @@
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import type { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
-import type { StudioMcpRequestSchema } from "~studio/authoring-mcp/schema/StudioMcpRequestSchema";
-import type { StudioMcpResultSchema } from "~studio/authoring-mcp/schema/StudioMcpResultSchema";
+import type { StudioCommandRequestSchema } from "~studio/studio-command/schema/StudioCommandRequestSchema";
+import type { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
 import type { InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
 import type { CompletionStatus } from "~studio-electron/contract/cli/CompletionStatus";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
@@ -131,11 +131,11 @@ export namespace TestRendererApi {
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;
 			readonly clearProjectContextFn: (projectId: string) => Promise<void>;
 			readonly onRequestFn: (
-				listenerFn: (request: StudioMcpRequestSchema.Type) => void,
+				listenerFn: (request: StudioCommandRequestSchema.Type) => void,
 			) => () => void;
 			readonly respondRequestFn: (response: {
 				readonly id: string;
-				readonly result?: StudioMcpResultSchema.Type;
+				readonly result?: StudioCommandResultSchema.Type;
 			}) => void;
 			readonly onRequestCancelFn: (listenerFn: (id: string) => void) => () => void;
 		};

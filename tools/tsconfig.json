@@ -53,7 +53,6 @@
 		"*.ts",
 		"press",
 		"src",
-		"../infra/**/*.mjs",
-		"../@game/contract/SerakkiElectronApi.ts"
+		"../infra/**/*.mjs"
 	]
 }

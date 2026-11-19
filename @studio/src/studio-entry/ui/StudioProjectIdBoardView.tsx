@@ -1,4 +1,3 @@
-import { StudioBoardPlayback } from "~studio/studio-board/ui/StudioBoardPlayback";
 import { Scrollable } from "~studio/ui/ui/Scrollable";
 import { Markdown } from "~studio/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -43,10 +42,8 @@ const StudioBoardStatus = ({
 const StudioBoardReady = ({
 	resource,
 	language,
-	project,
 }: {
 	readonly resource: StudioGameResource;
-	readonly project: ProjectPayloadSchema.Type;
 	readonly language: GameLanguageSchema.Type;
 }) => {
 	const failure = useSyncExternalStore(
@@ -64,10 +61,7 @@ const StudioBoardReady = ({
 		);
 	}
 	return (
-		<StudioBoardPlayback
-			game={resource.game}
-			project={project}
-		>
+		<>
 			<GameEngineProvider game={resource.game}>
 				<GamePackTranslationProvider config={resource.game.config}>
 					<GameLanguageContext value={language}>
@@ -79,7 +73,7 @@ const StudioBoardReady = ({
 					</GameLanguageContext>
 				</GamePackTranslationProvider>
 			</GameEngineProvider>
-		</StudioBoardPlayback>
+		</>
 	);
 };
 
@@ -123,7 +117,6 @@ const StudioBoardProjectView = ({ project }: { readonly project: ProjectPayloadS
 							<StudioBoardReady
 								key={state.resource.game.diagnosticSessionId}
 								resource={state.resource}
-								project={project}
 								language={previewLanguage}
 							/>
 						),

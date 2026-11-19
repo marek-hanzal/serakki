@@ -22,6 +22,7 @@ import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaStudioRouteImport } from "./@routes/api/media/studio"
+import { Route as ApiStudioBoardRouteImport } from "./@routes/api/studio/board"
 import { Route as ApiStudioCliImportRouteImport } from "./@routes/api/studio/cli-import"
 import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
 import { Route as DesktopLauncherMainMenuRouteImport } from "./@routes/desktop/_launcher/main-menu"
@@ -196,6 +197,11 @@ const ApiMcpStatusRoute = ApiMcpStatusRouteImport.update({
 const ApiMediaStudioRoute = ApiMediaStudioRouteImport.update({
   id: "/api/media/studio",
   path: "/api/media/studio",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudioBoardRoute = ApiStudioBoardRouteImport.update({
+  id: "/api/studio/board",
+  path: "/api/studio/board",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStudioCliImportRoute = ApiStudioCliImportRouteImport.update({
@@ -870,6 +876,7 @@ export interface FileRoutesByFullPath {
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
+  "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -993,6 +1000,7 @@ export interface FileRoutesByTo {
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
+  "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -1099,6 +1107,7 @@ export interface FileRoutesById {
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/studio": typeof ApiMediaStudioRoute
+  "/api/studio/board": typeof ApiStudioBoardRoute
   "/api/studio/cli-import": typeof ApiStudioCliImportRoute
   "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
   "/desktop/_launcher/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -1226,6 +1235,7 @@ export interface FileRouteTypes {
     | "/api/artworks/atlas"
     | "/api/mcp/status"
     | "/api/media/studio"
+    | "/api/studio/board"
     | "/api/studio/cli-import"
     | "/desktop/about"
     | "/desktop/main-menu"
@@ -1349,6 +1359,7 @@ export interface FileRouteTypes {
     | "/api/artworks/atlas"
     | "/api/mcp/status"
     | "/api/media/studio"
+    | "/api/studio/board"
     | "/api/studio/cli-import"
     | "/desktop/about"
     | "/desktop/main-menu"
@@ -1454,6 +1465,7 @@ export interface FileRouteTypes {
     | "/api/artworks/atlas"
     | "/api/mcp/status"
     | "/api/media/studio"
+    | "/api/studio/board"
     | "/api/studio/cli-import"
     | "/desktop/_launcher/about"
     | "/desktop/_launcher/main-menu"
@@ -1577,6 +1589,7 @@ export interface RootRouteChildren {
   ApiMcpRoute: typeof ApiMcpRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiMediaStudioRoute: typeof ApiMediaStudioRoute
+  ApiStudioBoardRoute: typeof ApiStudioBoardRoute
   ApiStudioCliImportRoute: typeof ApiStudioCliImportRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
@@ -1675,6 +1688,13 @@ declare module "@tanstack/react-router" {
       path: "/api/media/studio"
       fullPath: "/api/media/studio"
       preLoaderRoute: typeof ApiMediaStudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/studio/board": {
+      id: "/api/studio/board"
+      path: "/api/studio/board"
+      fullPath: "/api/studio/board"
+      preLoaderRoute: typeof ApiStudioBoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/studio/cli-import": {
@@ -3217,6 +3237,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMcpRoute: ApiMcpRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiMediaStudioRoute: ApiMediaStudioRoute,
+  ApiStudioBoardRoute: ApiStudioBoardRoute,
   ApiStudioCliImportRoute: ApiStudioCliImportRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,

@@ -13,7 +13,7 @@ import type { LocalBackend } from "~studio/application-backend/service/LocalBack
 import type { BackendClient } from "~studio/application-backend/type/BackendClient";
 import { createFilesystemPreferencesFx } from "~studio/application-settings/fx/createFilesystemPreferencesFx";
 import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createScopedStudioMcpOwnershipFx";
-import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
@@ -274,6 +274,21 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		);
 	};
 	const sourceTransfers = yield* Semaphore.make(1);
+	const commandBridge = yield* createStudioCommandBridgeFx({
+		clients,
+		writeDiagnosticRecordFx: diagnostics.writeFx,
+		activateFn: () => {
+			const window = BrowserWindow.getAllWindows()[0];
+			if (window === undefined) throw new Error("The Studio window is unavailable.");
+			if (window.isMinimized()) window.restore();
+			window.show();
+			app.focus({
+				steal: true,
+			});
+			window.focus();
+			window.webContents.focus();
+		},
+	});
 	const localServer = yield* startLocalStartServerFx({
 		argv: process.argv,
 		root: app.isPackaged
@@ -284,6 +299,22 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		cliImport:
 			studioProjectServiceOwnership.type === "ready"
 				? {
+						boardCommandsFn: (input, signal) =>
+							runBackendPromiseFn(
+								Effect.gen(function* () {
+									const projectId = commandBridge.readProjectIdFn();
+									if (projectId === undefined)
+										return yield* Effect.fail(
+											new Error(
+												"Open a project in Studio before playing Board commands.",
+											),
+										);
+									return yield* commandBridge.runFx(projectId, input.commands);
+								}),
+								{
+									signal,
+								},
+							),
 						replaceArtworkFn: (input) =>
 							runBackendPromiseFn(
 								sourceTransfers
@@ -334,14 +365,11 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 				: undefined,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
-	const mcpRequestBridge = yield* createStudioMcpRequestBridgeFx({
-		clients,
-		writeDiagnosticRecordFx: diagnostics.writeFx,
-	});
+
 	const studioMcpOwnership = yield* createScopedStudioMcpOwnershipFx({
 		port: localServer.port,
-		boardCommandFx: mcpRequestBridge.runFx,
-		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
+		boardCommandFx: commandBridge.runFx,
+		refreshProjectFx: commandBridge.refreshProjectFx,
 		writeMcpLogFx: diagnostics.writeMcpFx,
 		studio: studioProjectServiceOwnership,
 		notifyOverviewChangedFn: (overview) =>
@@ -353,7 +381,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 	let contextClient: BackendClient | undefined;
 	const clearContextFn = (client: BackendClient, projectId: string) => {
-		mcpRequestBridge.clearOwnerFn(client, projectId);
+		commandBridge.clearOwnerFn(client, projectId);
 		if (contextClient !== client || studioMcpOwnership.readProjectContextFn() !== projectId)
 			return;
 		studioMcpOwnership.clearProjectContextFn(projectId);
@@ -376,6 +404,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 	const backend: LocalBackend = {
 		clients,
+		commandBridge: commandBridge,
 
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
@@ -416,11 +445,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		mcpFetchFn,
 		mcpBackend: {
 			ownership: studioMcpOwnership,
-			bridge: mcpRequestBridge,
 			setContextFn: (client, projectId) => {
 				contextClient = client;
 				studioMcpOwnership.setProjectContextFn(projectId);
-				mcpRequestBridge.setOwnerFn(client, projectId);
+				commandBridge.setOwnerFn(client, projectId);
 			},
 			clearContextFn,
 		},
@@ -430,7 +458,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		app.once("will-quit", () => {
 			uninstallLocalBackendFn();
 			clients.closeFn();
-			mcpRequestBridge.closeFn();
+			commandBridge.closeFn();
 			studioMcpOwnership.closeSyncFn();
 		}),
 	);

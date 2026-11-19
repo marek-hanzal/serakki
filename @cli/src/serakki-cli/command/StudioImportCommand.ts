@@ -6,7 +6,7 @@ import { resolveStudioUserDataPathsFx } from "~cli/serakki-cli/fx/resolveStudioU
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
-import { requestStudioCliResourceFx } from "~cli/serakki-cli/fx/requestStudioCliResourceFx";
+import { requestStudioCliFx } from "~cli/serakki-cli/fx/requestStudioCliFx";
 import { StudioCliImportResultSchema } from "~studio/resource-authoring/schema/StudioCliImportResultSchema";
 import { ResourceImportLimit } from "~studio/resource-authoring/constant/ResourceImportLimit";
 import type { StudioCliImportSchema } from "~studio/resource-authoring/schema/StudioCliImportSchema";
@@ -43,7 +43,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		projectId,
 		type,
 	};
-	const live = yield* requestStudioCliResourceFx({
+	const live = yield* requestStudioCliFx({
 		runtimeMetadataPath: paths.runtime,
 		request,
 		resultSchema: StudioCliImportResultSchema,

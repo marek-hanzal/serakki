@@ -1,10 +1,10 @@
 import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
 import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
 import { RendererGraphicsUnavailableError } from "~studio/application-shell/error/RendererGraphicsUnavailableError";
-import { createHttpStudioMcpRequestTransportFx } from "~studio/authoring-mcp/fx/createHttpStudioMcpRequestTransportFx";
+import { createHttpStudioCommandTransportFx } from "~studio/studio-command/fx/createHttpStudioCommandTransportFx";
 import { Deferred, Effect, Exit, Scope } from "effect";
 
-import { createClientStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
+import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
@@ -76,8 +76,8 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 				const boardOwner = yield* StudioBoardGameResource;
 				// Register after router creation in the host Scope: backend producers stop before Board disposal.
 				yield* Effect.acquireRelease(
-					createClientStudioMcpRequestBridgeFx({
-						api: yield* createHttpStudioMcpRequestTransportFx(connection.localEvents),
+					createClientStudioCommandBridgeFx({
+						api: yield* createHttpStudioCommandTransportFx(connection.localEvents),
 						owner: boardOwner,
 						router,
 						unsavedChanges: yield* StudioUnsavedChanges,

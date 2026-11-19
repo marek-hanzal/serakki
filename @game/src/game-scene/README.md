@@ -473,7 +473,7 @@ the exact live `[data-ui="BoardSurface"] canvas. Its detail is a strict
 [`CameraCommandSchema`](schema/CameraCommandSchema.ts) command or `null`:
 
 The existing `move`/`pose` directing port deliberately retains exact framing outside ordinary
-user travel limits. Press capture's [camera keyframes](../../../tools/press/press.ts)
+user travel limits. Press capture's [camera keyframes](../../../@studio/src/studio-command/README.md)
 and [practice Board framing](../game-onboarding/fx/frameTutorialBoardFx.ts) depend on exact poses;
 continuous directing retains its canvas-pixel motion. There is no new camera policy or store.
 Ordinary pointer/keyboard navigation, wheel, resize and Space replacement use the common bounds

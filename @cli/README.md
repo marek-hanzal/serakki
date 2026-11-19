@@ -5,6 +5,14 @@ diagnostic replay and Studio resource commands. Its commands and tests live here
 Studio owns authoring/compiler operations; Game owns player/runtime contracts. CLI owns its test fixtures. CLI, Studio and Game
 run in separate processes with their own engine instances and workers.
 
+`serakki-cli studio play --file scene.jsonl` sends a complete Board command batch
+to the currently open project in a running Studio. It requires neither a project
+flag nor Local MCP activation and never starts another application. Use global
+`--data` to select that instance's data root. Each nonblank JSONL row uses the
+[shared Studio command contract](../@studio/src/studio-command/README.md), with
+optional `atMs` for local timeline playback. Reset and mode changes are explicit
+commands. Cancellation retires directing and cancels a held pointer gesture.
+
 ## Setup and use
 
 On macOS arm64, prepare the [Node-API build tools](../@napi/README.md) and both Studio's and Game's

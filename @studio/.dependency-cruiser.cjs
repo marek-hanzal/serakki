@@ -229,7 +229,7 @@ module.exports = {
 					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",
-					"^src/authoring-mcp/serverfn/studioMcpResultFn[.]ts$",
+					"^src/studio-command/serverfn/studioCommandResultFn[.]ts$",
 					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",
 					"^src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
 					"^src/project-authoring/serverfn/projectConfigFn[.]ts$",

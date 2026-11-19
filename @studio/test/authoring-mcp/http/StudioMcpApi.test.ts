@@ -2,14 +2,14 @@ import { Effect, Queue } from "effect";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { expect, it, vi } from "vitest";
 import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
-import { createStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
+import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import type { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import type { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 
 it("rejects an old context body after reconnect without replacing or aborting the successor Board owner", async () => {
 	const clients = Effect.runSync(createBackendClientsFx());
 	const bridge = Effect.runSync(
-		createStudioMcpRequestBridgeFx({
+		createStudioCommandBridgeFx({
 			clients,
 			writeDiagnosticRecordFx: () => Effect.void,
 		}),
@@ -38,7 +38,6 @@ it("rejects an old context body after reconnect without replacing or aborting th
 	};
 	const backend = {
 		ownership,
-		bridge,
 		setContextFn: (client, projectId) => {
 			ownership.setProjectContextFn(projectId);
 			bridge.setOwnerFn(client, projectId);
@@ -99,7 +98,7 @@ it("rejects an old context body after reconnect without replacing or aborting th
 		expect(replacement.status).toBe(200);
 		const board = Effect.runPromise(bridge.runFx("B", []));
 		const event = await Effect.runPromise(Queue.take(successor.events));
-		if (event.type !== "mcp-request") throw new Error("Missing successor Board request.");
+		if (event.type !== "studio-request") throw new Error("Missing successor Board request.");
 		let settled = false;
 		void board.then(() => {
 			settled = true;

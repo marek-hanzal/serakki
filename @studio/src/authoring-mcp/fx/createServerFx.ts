@@ -18,8 +18,8 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
-import { BoardCommandRequestFailureSchema } from "~studio/studio-board/schema/BoardCommandRequestFailureSchema";
-import { BoardCommandStepSchema } from "~studio/studio-board/schema/BoardCommandStepSchema";
+import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";
+import { BoardCommandStepSchema } from "~studio/studio-command/schema/BoardCommandStepSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -55,8 +55,8 @@ import { downloadStudioArtworkFileFx } from "~studio/resource-authoring/fx/downl
 import { createProjectGraphFx } from "~studio/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~studio/graph/error/GraphQueryError";
 import type { ProjectGraphSnapshot } from "~studio/graph/type/ProjectGraphSnapshot";
-import { BoardCommandSchema } from "~studio/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResultSchema } from "~studio/studio-board/schema/BoardCommandBatchResultSchema";
+import { BoardCommandInputSchema } from "~studio/authoring-mcp/schema/BoardCommandInputSchema";
+import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "~studio/authoring-mcp/schema/CreateItemInputSchema";
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
 import { searchFn } from "~studio/item-authoring/fn/searchFn";
@@ -1144,9 +1144,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board and board_snapshot only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; optional atMs schedules rows locally. camera uses an absolute pose, pointer uses continuous Board cells with optional itemUid, and button uses {down}. reset optionally accepts {spaceUid} to start a fresh Board there without changing Project Start. response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board and board_snapshot only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
-										yield* createCatalogInputSchemaFx(BoardCommandSchema),
+										yield* createCatalogInputSchemaFx(BoardCommandInputSchema),
 								},
 								async (input, context) => {
 									let dispatched = false;
@@ -1156,7 +1156,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 												const epoch = readProjectContextEpochFn();
 												const project = yield* readProjectFx();
 												const { commands, publishEvidence } =
-													BoardCommandSchema.parse(input);
+													BoardCommandInputSchema.parse(input);
 												dispatched = true;
 												return {
 													projectId: project.projectId,

@@ -25,7 +25,8 @@ import { createStudioBoardGameFx } from "~studio/studio-board/fx/createStudioBoa
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { runBoardCommandBatchFx } from "~studio/studio-board/fx/runBoardCommandBatchFx";
+import { runBoardCommandBatchFx } from "~studio/studio-command/fx/runBoardCommandBatchFx";
+import { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -69,6 +70,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 			| {
 					readonly game: Pick<GameWorkerClient, "sessionId">;
 					readonly captureFx: Effect.Effect<string, unknown, never>;
+					readonly canvas?: HTMLCanvasElement;
 					readonly waitForSpaceFx?: (
 						space: number,
 					) => Effect.Effect<void, unknown, never>;
@@ -82,13 +84,13 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 		}>();
 		let routedProjectId: string | undefined;
 		let launch: StudioBoardLaunchSearchSchema.Type | undefined;
-		const createResourceFx = (project: ProjectPayloadSchema.Type) =>
+		const createResourceFx = (project: ProjectPayloadSchema.Type, spaceUid = launch?.space) =>
 			SubscriptionRef.get(manualMode).pipe(
 				Effect.flatMap((startPaused) =>
 					createStudioBoardGameFx({
 						project,
 						startPaused,
-						spaceUid: launch?.space,
+						spaceUid,
 						launchId: launch?.launch,
 					}),
 				),
@@ -129,7 +131,11 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				if (!recoverable) return yield* Effect.failCause(cause);
 			});
 
-		const syncOwnedProjectFx = (project: ProjectPayloadSchema.Type, restart = false) =>
+		const syncOwnedProjectFx = (
+			project: ProjectPayloadSchema.Type,
+			restart = false,
+			spaceUid?: number,
+		) =>
 			Effect.gen(function* () {
 				const snapshot = yield* SubscriptionRef.get(state);
 				if (ownsNewerRevisionFn(snapshot, project)) return;
@@ -154,7 +160,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 					}
 					current = undefined;
 				}
-				const created = yield* Effect.exit(createResourceFx(project));
+				const created = yield* Effect.exit(createResourceFx(project, spaceUid));
 				if (Exit.isFailure(created)) {
 					yield* publishFailureFx(project, created.cause);
 					return;
@@ -328,15 +334,44 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 						session: current.game,
 						commands,
 						requestId,
+						createDirectionFx: (session, commands) =>
+							Effect.gen(function* () {
+								const scene = yield* readSceneFx(session);
+								const game = current?.game;
+								if (scene.canvas === undefined || game !== session)
+									return yield* Effect.fail(
+										new Error(
+											"The mounted Studio Board cannot accept directing.",
+										),
+									);
+								if (scene.waitForSpaceFx !== undefined)
+									yield* scene.waitForSpaceFx(game.getStatusFn().currentSpace);
+								return yield* createBoardDirectionFx({
+									canvas: scene.canvas,
+									game,
+									commands,
+									isCurrentFn: () =>
+										current?.game === game &&
+										sceneCapture === scene &&
+										routedProjectId === project.projectId,
+								});
+							}),
 						writeDiagnosticRecordFx: (record) =>
 							diagnostics.writeDiagnosticRecordFx({
 								...record,
 								sessionId: current?.game.diagnosticSessionId,
 							}),
 						readModeFn,
-						resetSessionFx: () =>
+						resetSessionFx: (spaceUid) =>
 							Effect.gen(function* () {
-								yield* syncOwnedProjectFx(project, true);
+								if (
+									spaceUid !== undefined &&
+									!project.config.spaces.some((space) => space.uid === spaceUid)
+								)
+									return yield* Effect.fail(
+										new Error(`Unknown Studio Board Space: ${spaceUid}`),
+									);
+								yield* syncOwnedProjectFx(project, true, spaceUid);
 								if (current === undefined || !ownsRevisionFn(current, project))
 									return yield* Effect.fail(
 										new Error(
@@ -414,11 +449,13 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				game,
 				captureFx,
 				waitForSpaceFx?: (space: number) => Effect.Effect<void, unknown, never>,
+				canvas?: HTMLCanvasElement,
 			) => {
 				const registration = {
 					game,
 					captureFx,
 					waitForSpaceFx,
+					canvas,
 				};
 				sceneCapture = registration;
 				for (const waiter of captureWaiters) {

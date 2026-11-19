@@ -140,110 +140,33 @@ there is no current repository command for these exports.
 The script owns composition and format conversion. Working files stay under
 `.out/press/graphics/`.
 
-## External scene playback
+## Studio scene playback
 
-[`tools/press/press.ts`](../../tools/press/press.ts) animates camera and native mouse
-input in the actual Studio Board window. Each play prepares a fresh ephemeral
-session. It does not record, capture screenshots, request saves or write evidence.
-Record the application externally.
-All 18 PR sets and three About chapters have named timelines. The player remains
-source-only; its former root commands are unavailable and its mise task has not
-been restored.
-[`garden`](production/scenes/garden.json) plays the full water → magpie → dirty
-sprout → shower gag. [`about-apple`](production/scenes/about-apple.json) follows
-the returning roasted magpie wherever its ordinary movement takes it.
+The 21 timelines under [`production/scenes/`](production/scenes) use Studio's
+shared JSONL [Board command contract](../../@studio/src/studio-command/README.md).
+Open this project in a current Studio build, then run:
 
-Build current Studio after engine/application changes. To open a scene manually
-without the pending player task:
-
-```sh
-mise -C @studio run build-macos
-mise -C @studio run preview-macos -- -- --studio ../project/serakki-press --space 3184766948 --paused --control 9222
+```text
+serakki-cli studio play --file project/serakki-press/production/scenes/garden.jsonl
 ```
 
-`play` launches the prepared application with `--studio <project directory>`,
-`--space <numeric Space definition UID>`, `--paused` and `--control <port>`.
-It waits for the exact new session, expands the Board with F, sets the opening camera/cursor, counts
-down three seconds and starts ordinary gameplay with directing. Completion or
-interruption pauses the owned session. Interruption cancels a held drag before
-releasing the native mouse button. Record the application externally.
+The CLI targets the project already open in Studio; there is no project flag,
+application launcher or external browser controller. Local MCP need not be enabled.
+Use the CLI's global `--data` for an isolated existing Studio instance.
 
-The default application is `@studio/.out/desktop/release/mac-arm64/Serakki Studio.app`;
-`--app` accepts another prepared `.app` or native executable. `--port` selects the
-loopback Chromium control port (default 9222). An existing compatible application
-accepts repeat launches from its plain Studio Board or main menu; return from
-editing forms first. A running instance's control port cannot change.
+Each nonblank row is one canonical Board command with an `id`, `type`, optional
+`data`, and `atMs`. Camera/pointer keyframes interpolate in the renderer. Pointer
+coordinates are continuous Board cells; an optional `itemUid` follows the exact
+located runtime instance. Button commands use ordinary primary pointer input.
 
-For a separate instance alongside your normal Studio:
+These Press recipes explicitly reset the ephemeral Board, select their authored
+Space, prepare the camera/pointer, resume ordinary gameplay and pause at the end.
+Generic playback does none of those implicitly. Record the application externally;
+playback itself does not record or save a game. Expand the Board manually with F
+when desired. [`garden`](production/scenes/garden.jsonl) directs the water → magpie
+→ dirty sprout → shower gag; [`about-apple`](production/scenes/about-apple.jsonl)
+follows the returning roasted magpie.
 
-```sh
-mise -C @studio run preview-macos -- -- --studio ../project/serakki-press --space 3184766948 --paused --control 9223 --port 32426 --data /absolute/path/to/.out/press-player/native
-```
-
-Explicit `--data` isolates application and Chromium data; native `--port` selects
-its HTTP listener. Repeat the same command to prepare another clean take in that
-instance. The normal application's project and live Board remain independent.
-The source-only player owns its launch and needs no prior manual launch.
-Scene discovery, timelines and short names belong to this project.
-
-The player supplies an invocation UUID through `--launch` and accepts only the
-matching acquired Studio session. Failed launches cannot replay an old matching
-Board. Playback uses the exact mounted `StudioBoardPlayback` event bridge to
-acknowledge automatic/manual simulation changes; it installs no runtime global.
-Keep the window visible while playing.
-
-Camera keyframes carry the ordinary `camera` pose command: Board-relative center
-and absolute zoom. Pointer keyframes use continuous **cell coordinates**, so
-cell (7, 3)'s center is (7.5, 3.5). Geometry comes from the selected Space definition and
-the existing Board layout operation.
-The player projects cell offsets through the renderer's fixed isometric view and
-inverts that projection for located visual centers, including raised artwork.
-Playback targets 60 Hz from elapsed time and skips missed deadlines rather than
-bursting through overdue frames. [`production/motion.ts`](../../tools/press/motion.ts)
-owns the pointer path: gently curved approaches, asymmetric acceleration and
-small, smooth irregular drift while moving. A stationary hold stays still, with
-at most one subpixel nudge after a longer pause, then settles before the next
-action. Drift is measured in CSS pixels. The timeline's hash
-seeds the motion so repeated takes follow the same path. Button contacts have explicit pointer keyframes; drift settles around each
-grip/drop. An optional `itemUid` on a pointer keyframe binds its cell hint to the
-nearest live matching actor. The read-only `locate` canvas event returns the
-actual visible center after the camera pose. The approach pins the actor’s exact
-runtime ID and follows its motion; disappearance never switches to a duplicate.
-Consecutive anchors with the same UID and hint share that binding. After another
-anchor, a later occurrence resolves anew, which handles the returned About bird.
-The departure point stays fixed while dragging, so the held source cannot feed
-cursor movement back into itself.
-
-A contact targeting an Item waits up to eight seconds for that exact actor to be
-visible and finish positional travel. The directing timeline pauses during that
-wait; ordinary gameplay continues. A missing/retired target then stops playback.
-Live clock choices and random outcomes remain gameplay, so some takes need
-another attempt. A pending admitted Board command pauses the directing timeline
-until it settles, within the same eight-second limit; it does not retire the Board.
-No Shift shortcut is used: click-driven scenes use ordinary left clicks on their Press `direct` actors.
-
-Mouse press/move/release uses native Chromium input and the current game cursor.
-Ordinary hit testing, merge rules and clocks remain active. A retired canvas,
-hidden window or open menu stops animation. Interruption cancels a held drag
-through ordinary pointer cancellation before release; camera and focus ownership
-are released on exit.
-
-**Trailer work remains paused.** Future recording must use the newly created
-game cursors and the owner’s revised workflow. Capture the actual Game/Board
-window. A Board canvas screenshot omits the DOM cursor. This project does not
-publish, render a trailer or alter the real Mini/full game saves.
-
-The old custom recorder, replay/gallery-save helpers, screenshot retouches and
-trailer-rendering scripts have been removed. New footage comes from this project
-in the actual Game/Board. Necessary frozen trailer metadata and selected exports
-remain for reference, and superseded material has a recovery archive outside Git.
-
-Keep channel copy and delivery records under `.pr/` / `.steam/`. Keep raw footage
-in a persistent archive outside Git and generated exports/evidence under `.out/`.
-Studio Build writes the existing ignored `build/` output. See
-[development commands](../../wiki/_internal/engineering/development.md) for validation, Build and Preview.
-
-```sh
-mise -C @cli run compile
-mise -C @cli run run -- game build --project ../project/serakki-press
-```
+The game retains ordinary clocks and random outcomes, so some takes need another
+attempt. A held gesture is cancelled on interruption. Leaving the Board or
+replacing its session stops directing without targeting its successor.

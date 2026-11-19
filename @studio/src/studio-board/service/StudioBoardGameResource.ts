@@ -5,9 +5,9 @@ import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import type { BoardCommandSchema } from "~studio/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import type { BoardCommandBatchResultSchema } from "~studio/studio-board/schema/BoardCommandBatchResultSchema";
+import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 
 export namespace StudioBoardGameResource {
 	export type Resource = GameEngineResource<StudioBoardGame>;
@@ -58,6 +58,7 @@ export interface StudioBoardGameResource {
 		game: Pick<GameWorkerClient, "sessionId">,
 		captureFx: Effect.Effect<string, unknown, never>,
 		waitForSpaceFx?: (space: number) => Effect.Effect<void, unknown, never>,
+		canvas?: HTMLCanvasElement,
 	) => () => void;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */
 	readonly resetFx: (

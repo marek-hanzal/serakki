@@ -4,21 +4,21 @@ import type { StudioBoardGameResource } from "~studio/studio-board/service/Studi
 import { Deferred, Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { StudioMcpRequestTransport } from "~studio/authoring-mcp/service/StudioMcpRequestTransport";
+import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
 
-import { createClientStudioMcpRequestBridgeFx } from "~studio/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
+import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { createFixture } from "./useStudioNavigationBlocker.test/fixture";
 
-const bridges: createClientStudioMcpRequestBridgeFx.Output[] = [];
+const bridges: createClientStudioCommandBridgeFx.Output[] = [];
 afterEach(async () => {
 	for (const bridge of bridges.splice(0)) await Effect.runPromise(bridge.shutdownFx);
 });
 
 const createBridge = async () => {
 	const fixture = await createFixture();
-	const respondRequestFn = vi.fn<StudioMcpRequestTransport["respondRequestFn"]>();
-	let requestFn: Parameters<StudioMcpRequestTransport["onRequestFn"]>[0] | undefined;
+	const respondRequestFn = vi.fn<StudioCommandTransport["respondRequestFn"]>();
+	let requestFn: Parameters<StudioCommandTransport["onRequestFn"]>[0] | undefined;
 	const runCommandsFx = vi.fn(() =>
 		Effect.succeed({
 			status: "success" as const,
@@ -28,7 +28,7 @@ const createBridge = async () => {
 		}),
 	);
 	const bridge = await Effect.runPromise(
-		createClientStudioMcpRequestBridgeFx({
+		createClientStudioCommandBridgeFx({
 			refreshProjectFn: async () => {
 				throw new Error("Unexpected Refresh in Board-only fixture.");
 			},
