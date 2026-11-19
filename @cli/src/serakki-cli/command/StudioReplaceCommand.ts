@@ -1,10 +1,10 @@
 import { resolve } from "node:path";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
-import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
-import { StudioCliReplaceArtworkResultSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
-import { StudioCliReplaceArtworkSchema } from "~/resource-authoring/schema/StudioCliReplaceArtworkSchema";
+import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
+import { requestStudioCliResourceFx } from "~studio/resource-authoring/fx/requestStudioCliResourceFx";
+import { StudioCliReplaceArtworkResultSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkResultSchema";
+import { StudioCliReplaceArtworkSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 
 const artworkCommand = Command.make(
 	"artwork",
@@ -31,9 +31,9 @@ const artworkCommand = Command.make(
 					path: resolve(file),
 				}),
 			);
-			const paths = yield* resolveSerakkiUserDataPathsFx();
+			const paths = yield* resolveStudioUserDataPathsFx();
 			const result = yield* requestStudioCliResourceFx({
-				runtimeMetadataPath: paths.studio.runtime,
+				runtimeMetadataPath: paths.runtime,
 				request,
 				resultSchema: StudioCliReplaceArtworkResultSchema,
 			});

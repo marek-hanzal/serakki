@@ -3,7 +3,6 @@
 @import "./ui/ui/tokens.css";
 @import "./ui/ui/accent.css";
 @import "./ui/ui/platform.css";
-@import "./authoring-shell/ui/studio-workspace.css";
 @import "./ui/ui/shared-primitives.css";
 @import "./ui/ui/failure-screen.css";
 @import "./game-shell/ui/game-shell.css";

@@ -1,0 +1,120 @@
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { match } from "ts-pattern";
+import type { GraphOperation } from "~studio/graph/type/GraphOperation";
+import type { GraphDiscoveryOperation } from "~studio/graph/type/GraphDiscoveryOperation";
+import { readGraphOperationOutcomeFn } from "./readGraphOperationOutcomeFn";
+
+/** Bounded operation semantics shared by discovery and snapshot filter indexes. */
+export const readGraphOperationSummaryFn = (
+	operation: GraphOperation,
+	ownerTitle: string,
+): GraphDiscoveryOperation => {
+	const outcomes = readGraphOperationOutcomeFn(operation);
+	const base = {
+		id: operation.id,
+		owner: operation.owner,
+		hasOutcomes: readOutcomeSetsFn(outcomes).some((set) =>
+			readOutcomeRollsFn(set).some((roll) => roll.outcome.length > 0),
+		),
+	};
+	return match(operation)
+		.returnType<GraphDiscoveryOperation>()
+		.with(
+			{
+				kind: "line",
+			},
+			({ data, selfItemUids }) => ({
+				...base,
+				kind: "line",
+				title: data.title,
+				lineUid: data.uid,
+				outcomeForm: data.outcome.type,
+				selfItemUids,
+				runtimeSeconds: data.runtimeMs / 1000,
+				visibleConditionUid: data.visible,
+				runWhileConditionUid: data.runWhile,
+				availableConditionUid: data.available,
+			}),
+		)
+		.with(
+			{
+				kind: "interaction",
+			},
+			({ data }) => ({
+				...base,
+				kind: "interaction",
+				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
+				on: data.on,
+				draggedOutcomeCount:
+					data.dragged === undefined
+						? undefined
+						: readOutcomeSetsFn(data.dragged).flatMap((set) =>
+								readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+							).length,
+				targetOutcomeCount:
+					data.receiver === undefined
+						? undefined
+						: readOutcomeSetsFn(data.receiver).flatMap((set) =>
+								readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+							).length,
+				ownership: data.on === "receive" ? "receiver" : "source",
+				selectorType: data.selector.type,
+				...match(data.selector)
+					.with(
+						{
+							type: "item",
+						},
+						({ itemUid }) => ({
+							target: `item:${itemUid}`,
+						}),
+					)
+					.with(
+						{
+							type: "group",
+						},
+						({ groupUid }) => ({
+							targetGroupUid: groupUid,
+						}),
+					)
+					.with(
+						{
+							type: "any",
+						},
+						() => ({}),
+					)
+					.exhaustive(),
+			}),
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			({ data, interaction, branch, selfItemUids }) => ({
+				...base,
+				kind: "interaction-branch",
+				title: `${ownerTitle} · ${interaction.on === "apply" ? "Apply" : "Receive"} · ${branch === "dragged" ? "Dragged" : "Target"} Outputs`,
+				on: interaction.on,
+				outcomeForm: data.type,
+				interactionUid: interaction.uid,
+				interactionBranch: branch === "dragged" ? "dragged" : "target",
+				availableConditionUid: data.available,
+				selfItemUids,
+			}),
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			({ data }) => ({
+				...base,
+				kind: "interval",
+				title: `${ownerTitle} · Interval`,
+				intervalUid: data.uid,
+				intervalSeconds: data.intervalMs / 1000,
+				outcomeForm: data.type,
+				availableConditionUid: data.available,
+			}),
+		)
+		.exhaustive();
+};

@@ -173,7 +173,6 @@
 		"Package catalog failed.": "Načtení katalogu balíčků selhalo.",
 		"Partly ready. More is available.": "Částečně připraveno. Další materiál je k dispozici.",
 		"Partly ready. You'll need to find more.": "Částečně připraveno. Budeš muset najít další materiál.",
-		"Permanently delete all Serakki data: saves, Studio projects, Games, settings, and logs. The app will restart clean.": "Nenávratně smaž všechna data Serakki: uložené pozice, projekty Studia, Games, nastavení a logy. Aplikace se spustí od začátku.",
 		"Pillow": "Polštář",
 		"Pillow stuffing": "Výplň polštáře",
 		"Plans of its own": "Má vlastní plány",
@@ -344,7 +343,8 @@
 		"The world keeps moving.": "Svět žije dál.",
 		"Go exploring. Other places keep moving at the same pace.": "Vydej se objevovat. Ostatní místa žijí dál stejným tempem.",
 		"The whole world pauses when you pause the game.": "Když hru pozastavíš, zastaví se celý svět.",
-		"Movement, work and growth continue at their usual pace.": "Pohyb, práce i růst pokračují obvyklým tempem."
+		"Movement, work and growth continue at their usual pace.": "Pohyb, práce i růst pokračují obvyklým tempem.",
+		"Permanently delete Game data: saves, registered games, settings, and logs. The app will restart clean.": "Nenávratně smaž data Game: uložené pozice, registrované hry, nastavení a logy. Aplikace se spustí od začátku."
 	},
 	"zh-Hans": {
 		"Space “{destination}” was rebuilt.": "空间“{destination}”已重建。",
@@ -519,7 +519,6 @@
 		"Package catalog failed.": "游戏包目录加载失败。",
 		"Partly ready. More is available.": "已准备一部分，还有可用材料。",
 		"Partly ready. You'll need to find more.": "已准备一部分，还需要寻找更多材料。",
-		"Permanently delete all Serakki data: saves, Studio projects, Games, settings, and logs. The app will restart clean.": "永久删除 Serakki 的所有数据：存档、Studio 项目、Games、设置和日志。应用将以全新状态重启。",
 		"Pillow": "枕头",
 		"Pillow stuffing": "枕头填充物",
 		"Plans of its own": "它有自己的打算",
@@ -690,6 +689,7 @@
 		"The world keeps moving.": "世界继续运转。",
 		"Go exploring. Other places keep moving at the same pace.": "放心去探索吧。其他地方仍以相同的节奏运转。",
 		"The whole world pauses when you pause the game.": "暂停游戏时，整个世界也会暂停。",
-		"Movement, work and growth continue at their usual pace.": "移动、生产和生长都会按平常的节奏继续。"
+		"Movement, work and growth continue at their usual pace.": "移动、生产和生长都会按平常的节奏继续。",
+		"Permanently delete Game data: saves, registered games, settings, and logs. The app will restart clean.": "永久删除 Game 数据：存档、已注册游戏、设置和日志。应用将以全新状态重启。"
 	}
 }

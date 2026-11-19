@@ -1,0 +1,21 @@
+import { Effect, Exit, Scope } from "effect";
+import type { RootContext } from "~studio/application-shell/context/RootContext";
+/** Domain route proofs inject admitted execution; document admission has its own real lifecycle suite. */
+export const createTestRootContextFn = ({
+	rendererRuntime,
+}: {
+	readonly rendererRuntime: RootContext["rendererRuntime"];
+}): RootContext => {
+	const documentScope = Scope.makeUnsafe();
+	return {
+		rendererRuntime,
+		documentScope,
+		documentRetirementFx: Scope.close(documentScope, Exit.void),
+		desktopActivationFx: Effect.succeed({
+			rendererRuntime,
+		}),
+		studioDemoActivationFx: Effect.die(
+			new Error("Demo admission is not part of this domain route fixture."),
+		),
+	};
+};

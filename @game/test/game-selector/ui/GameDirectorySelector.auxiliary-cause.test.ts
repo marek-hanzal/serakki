@@ -26,7 +26,7 @@ const renderAuxiliaryActionFn = async (cause: Cause.Cause<unknown>) => {
 		awaitIdleFx: Effect.void,
 		refreshFx: Effect.die("Unexpected refresh"),
 		importFileFx: vi.fn(() => Effect.die("Unexpected import")),
-		installFx: () => Effect.die("Unexpected install"),
+
 		removeFx: () => Effect.die("Unexpected removal"),
 	};
 	const storage: GameDirectoryStorage = {

@@ -1,3 +1,6 @@
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { routeTree } from "~/routeTree.gen";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
@@ -5,10 +8,11 @@ import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
 
 const probes = vi.hoisted(() => ({
 	launcherFx: vi.fn(),
+	graphicsFx: vi.fn(),
+	catalogFx: vi.fn(),
 }));
 // These scenarios use the real router's document retirement; navigation itself is observed.
 // The generated route tree and terminal page have separate route integration proofs.
@@ -17,10 +21,10 @@ vi.mock("~/routeTree.gen", async () => ({
 }));
 
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
-	readGraphicsAvailabilityFx: () => Effect.succeed(true),
+	readGraphicsAvailabilityFx: probes.graphicsFx,
 }));
 vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
-	bootstrapGameDirectoryCatalogFx: () => Effect.void,
+	bootstrapGameDirectoryCatalogFx: probes.catalogFx,
 }));
 vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
 	bootstrapRendererLifecycleFx: () => Effect.void,
@@ -51,6 +55,8 @@ vi.mock("~/application-settings/fx/bootstrapSimpleModeFx", () => ({
 beforeEach(() => {
 	vi.resetModules();
 	probes.launcherFx.mockReset();
+	probes.graphicsFx.mockReturnValue(Effect.succeed(true));
+	probes.catalogFx.mockReturnValue(Effect.void);
 	document.body.innerHTML = '<a href="/">Drag</a>';
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -100,37 +106,25 @@ it.each([
 			})),
 		),
 	);
-	const hostLayer = Layer.effect(
-		StudioProjectHost,
+	const connectionLayer = Layer.effect(
+		BackendConnection,
 		Effect.acquireRelease(
 			Effect.succeed({
-				readServiceStatusFx: Effect.succeed({
-					type: "ready" as const,
-				}),
+				baseUrl: "/api",
+				fetchFn: fetch,
+				readyFx: Effect.void,
+				localEvents: IdleBackendEvents,
+				subscribeSessionReplacedFn: (listenerFn: () => void) => {
+					replaceFn = listenerFn;
+					return () => {
+						replaceFn = undefined;
+					};
+				},
 			}),
 			() => Effect.sync(() => events.push("host-released")),
 		),
 	);
-	Effect.runSync(
-		RendererRuntime.installFx(
-			Layer.mergeAll(
-				gameLayer,
-				hostLayer,
-				Layer.succeed(BackendConnection, {
-					baseUrl: "/api",
-					fetchFn: fetch,
-					readyFx: Effect.void,
-					localEvents: IdleBackendEvents,
-					subscribeSessionReplacedFn: (listenerFn) => {
-						replaceFn = listenerFn;
-						return () => {
-							replaceFn = undefined;
-						};
-					},
-				}),
-			),
-		),
-	);
+	Effect.runSync(RendererRuntime.installFx(Layer.mergeAll(gameLayer, connectionLayer)));
 	probes.launcherFx.mockReturnValue(
 		Deferred.succeed(started, undefined).pipe(
 			Effect.andThen(
@@ -193,5 +187,47 @@ it.each([
 		await RendererRuntime.dispose();
 		router.history.destroy();
 		reportFailure.mockRestore();
+	}
+});
+
+it("rejects unsupported graphics before the Game catalog producer starts", async () => {
+	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
+	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/fx/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/application-shell/fx/createSerakkiRouterFx");
+	const { RendererGraphicsUnavailableError } = await import(
+		"~/application-shell/error/RendererGraphicsUnavailableError"
+	);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			routeTree,
+			pendingComponent: LoadingScreen,
+			rendererRuntime: RendererRuntime,
+		}),
+	);
+	probes.graphicsFx.mockReturnValue(Effect.succeed(false));
+	try {
+		await expect(
+			Effect.runPromise(
+				bootstrapRendererFx(router, {
+					onBeforeCloseFn: () => () => {},
+					onBeforeCloseReadyFn: () => () => {},
+				}).pipe(
+					Effect.scoped,
+ Effect.provide(TestRendererLayer),
+					Effect.provideService(GameLanguagePreferences, {readFx: Effect.succeed("en" as const), writeFx: () => Effect.void}),
+					Effect.provideService(CursorSizePreferences, {readFx: Effect.succeed(48), writeFx: () => Effect.void}),
+					Effect.provideService(BackendConnection, {
+						baseUrl: "/api",
+						fetchFn: fetch,
+						readyFx: Effect.void,
+						localEvents: IdleBackendEvents,
+						subscribeSessionReplacedFn: () => () => {},
+					}),
+				),
+			),
+		).rejects.toBeInstanceOf(RendererGraphicsUnavailableError);
+		expect(probes.catalogFx).not.toHaveBeenCalled();
+	} finally {
+		router.history.destroy();
 	}
 });

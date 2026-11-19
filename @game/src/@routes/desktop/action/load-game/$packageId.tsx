@@ -6,7 +6,6 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { Cause, Effect, Exit, Option } from "effect";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
-import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -16,7 +15,7 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string, newGame
 	Effect.scoped(
 		Effect.gen(function* () {
 			const resourceService = yield* GameEngineResourceFx;
-			yield* releaseCurrentStudioBoardGameFx;
+
 			yield* waitForActiveViewTransitionFx();
 			const lease = yield* resourceService.acquireLeaseFx({
 				packageId,

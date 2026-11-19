@@ -15,7 +15,7 @@ or semantic engine projections.
 | `production-job` | Portable already-paid Job value | [JobSchema](../production-job/schema/JobSchema.ts) |
 | `item-schedule` | Portable per-Interval phase receipt | [ScheduleStateSchema](../item-schedule/schema/ScheduleStateSchema.ts) |
 | `item-detail` | Value-only presentation contracts and bound UI | [ItemLineReference](../item-detail/type/ItemLineReference.ts), [ItemLineInput](../item-detail/type/ItemLineInput.ts) |
-| `production-authoring` | Shared controlled authoring fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
+| `production-authoring` | Shared controlled authoring fields | [LineFields](../../../@studio/src/production-authoring/ui/LineFields.tsx), [ProductionFields](../../../@studio/src/production-authoring/ui/ProductionFields.tsx) |
 
 A recipe UID belongs to its exact Item definition. Jobs have independent runtime
 IDs and preserve captured duration/remaining work. Start atomically destroys the

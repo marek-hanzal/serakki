@@ -37,6 +37,12 @@
 			],
 			"~test/*": [
 				"./test/*"
+			],
+			"~studio/*": [
+				"../@studio/src/*"
+			],
+			"~studio-electron/*": [
+				"../@studio/*"
 			]
 		},
 		"resolveJsonModule": true,

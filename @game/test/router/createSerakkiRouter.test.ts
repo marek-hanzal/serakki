@@ -5,10 +5,7 @@ import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-import {
-	createTestRendererRuntime,
-	UnavailableStudioProjectRepository,
-} from "~test/support/createTestRendererRuntime";
+import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
 const originalUrl = window.location.href;
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
@@ -16,10 +13,6 @@ const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRunt
 const createRouter = () => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		createResourceFx: () => Effect.never,
-		studioProjectRepository: {
-			...UnavailableStudioProjectRepository,
-			readProjectFx: () => Effect.succeed(null),
-		},
 	});
 	runtimes.push(rendererRuntime);
 	return Effect.runSync(
@@ -51,7 +44,6 @@ describe("createSerakkiRouterFx", () => {
 		});
 		const target = Promise.withResolvers<void>();
 		const route = router.routesById["/desktop/_launcher/games"];
-		if (typeof route.options.loader !== "function") throw new Error("Games loader is missing.");
 		const originalLoader = route.options.loader;
 		let loads = 0;
 		route.options.loader = async () => {

@@ -110,7 +110,7 @@ export const mountMainMenuNavigationFn = async ({
 		awaitIdleFx: Effect.void,
 		refreshFx: Effect.void,
 		importFileFx: () => Effect.die("unused"),
-		installFx: () => Effect.die("unused"),
+
 		removeFx: () => Effect.die("unused"),
 	};
 	const closeFn = vi.fn();

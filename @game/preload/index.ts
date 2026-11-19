@@ -122,25 +122,6 @@ const api: SerakkiElectronApi.Api = {
 		writeTextFn: (text) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.clipboardWriteText, text),
 	},
-	cli: {
-		statusFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliStatus),
-		installFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliInstall),
-		replaceFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliReplace),
-		uninstallFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliUninstall),
-		completion: {
-			statusFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliCompletionStatus),
-			installFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliCompletionInstall),
-			replaceFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.cliCompletionReplace),
-			uninstallFn: () =>
-				ipcRenderer.invoke(SerakkiElectronApi.channels.cliCompletionUninstall),
-		},
-	},
-	studio: {
-		importJsonDirectoryFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectImportJsonDirectory),
-		openProjectDirectoryFn: (root) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.studioProjectOpenDirectory, root),
-	},
 	directory: {
 		selectImportFileFn: () =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.directorySelectImportFile),

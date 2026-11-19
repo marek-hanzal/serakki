@@ -1,0 +1,116 @@
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { formatForDisplay } from "@tanstack/react-hotkeys";
+
+import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import type { SectionDescriptor } from "~studio/item-authoring/type/SectionDescriptor";
+import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
+import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+
+const activeProps = {
+	"data-ui-selected": true,
+} as const;
+const inactiveProps = {
+	"data-ui-selected": false,
+} as const;
+
+export namespace SectionLink {
+	export interface Props {
+		readonly defaultTitle?: string;
+		readonly destination?: "detail" | "form";
+		readonly create?: boolean;
+		readonly itemUid: number;
+		readonly projectId: string;
+		readonly resourceUid?: number;
+		readonly section: SectionDescriptor;
+		readonly enabled: boolean;
+		readonly canNavigateFn: () => boolean;
+		readonly onSelectFn: () => void;
+		readonly variant?: "menu" | "bar";
+	}
+}
+
+export const SectionLink = ({
+	defaultTitle,
+	destination = "form",
+	create,
+	itemUid,
+	projectId,
+	resourceUid,
+	section,
+	enabled,
+	canNavigateFn,
+	onSelectFn,
+	variant = "menu",
+}: SectionLink.Props) => {
+	const studioEntry = useStudioEntry();
+
+	const label = section.label;
+	const Icon = ItemSectionIcons[section.id];
+	return (
+		<LinkButtonLink
+			data-action={`${destination === "form" ? "edit" : "open"} item ${itemUid} ${section.id}`}
+			from={studioEntry}
+			to={
+				destination === "detail"
+					? "./items/$itemUid/detail/$sectionId"
+					: "./items/$itemUid/form/$sectionId"
+			}
+			params={{
+				projectId,
+				itemUid,
+				sectionId: section.id,
+			}}
+			search={{
+				...(defaultTitle === undefined
+					? {}
+					: {
+							defaultTitle,
+						}),
+				...(create === undefined
+					? {}
+					: {
+							create,
+						}),
+				...(resourceUid === undefined
+					? {}
+					: {
+							resourceUid,
+						}),
+			}}
+			activeProps={activeProps}
+			inactiveProps={inactiveProps}
+			disabled={!enabled}
+			onClick={(event) => {
+				if (!canNavigateFn()) {
+					event.preventDefault();
+					return;
+				}
+				onSelectFn();
+			}}
+			className={`${sectionLinkClassName} group/section gap-2.5 data-[ui-variant=menu]:flex data-[ui-variant=menu]:w-full data-[ui-variant=menu]:rounded-lg data-[ui-variant=menu]:px-3 data-[ui-variant=menu]:py-2.5`}
+			{...readDataUiFn({
+				dataUi: "StudioItemSectionLink",
+				state: {
+					variant,
+				},
+			})}
+		>
+			<Icon className="size-4 shrink-0 text-accent" />
+			<span className="min-w-0 flex-1 text-left">
+				<ShortcutLabel
+					label={label}
+					shortcut={section.shortcut}
+				/>
+			</span>
+			{section.shortcut === undefined ? null : (
+				<kbd className="ml-3 shrink-0 font-sans text-xs text-muted group-data-[ui-variant=bar]/section:hidden">
+					{formatForDisplay({
+						key: section.shortcut,
+					})}
+				</kbd>
+			)}
+		</LinkButtonLink>
+	);
+};

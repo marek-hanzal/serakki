@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 describe("GameDirectorySelector pending actions", () => {
-	it("blocks removal, card navigation, and panel shortcuts while an exact removal is pending", async () => {
+	it("blocks removal, card navigation, and import while an exact removal is pending", async () => {
 		let finishRemove!: () => void;
 		const removal = new Promise<void>((resolve) => {
 			finishRemove = resolve;
@@ -44,7 +44,7 @@ describe("GameDirectorySelector pending actions", () => {
 			state: Effect.runSync(SubscriptionRef.make<GameDirectoryCatalog.State>(catalogState)),
 			refreshFx: Effect.void,
 			importFileFx,
-			installFx: () => Effect.die("unused"),
+
 			removeFx,
 		};
 		const { container, router } = await renderGameDirectorySelector({
@@ -83,11 +83,6 @@ describe("GameDirectorySelector pending actions", () => {
 		expect(removeButton.disabled).toBe(true);
 		expect(playLink.getAttribute("data-ui-disabled")).toBe("true");
 		expect(importButton.disabled).toBe(true);
-		expect(
-			container
-				.querySelector('[data-ui="YourGamesPanel"][data-ui-active="true"]')
-				?.getAttribute("data-ui-collection"),
-		).toBe("games");
 
 		await act(async () => {
 			removeButton.click();

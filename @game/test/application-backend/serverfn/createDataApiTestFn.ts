@@ -1,28 +1,10 @@
 import { Effect } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import type { GameBackend } from "~/game-catalog/service/GameBackend";
-import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
-import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
-import type { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
-import type { StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
-import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
-
-const unusedFx = Effect.die("Unexpected test host capability.");
-const ownership: createStudioMcpOwnershipFx.Output = {
-	handleRequestFn: () => false,
-	readOverviewFx: unusedFx,
-	startLocalFx: unusedFx,
-	stopLocalFx: unusedFx,
-	captureBuildFx: (_projectId, buildFx) => buildFx,
-	readProjectContextFn: () => undefined,
-	setProjectContextFn: () => {},
-	clearProjectContextFn: () => {},
-	resetProjectContextFn: () => {},
-	closeFx: Effect.void,
-	closeSyncFn: () => {},
-};
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
@@ -30,30 +12,83 @@ export const createDataApiTestFn = (
 		Partial<LocalBackend["diagnosticDelivery"]> & {
 			readonly games?: GameBackend;
 			readonly saves?: LocalBackend["saves"];
-			readonly studioProjects?: StudioProjectServiceOwnership;
-			readonly projectBackend?: ProjectBackend;
 			readonly clients?: BackendClients;
-			readonly mcpBackend?: StudioMcpBackend;
 			readonly clientId?: string;
+			readonly releaseClientFn?: (id: string) => Promise<void>;
 			readonly isClientActiveFn?: (id: string) => boolean;
 		} = {},
 ) => {
-	const initial = Effect.runSync(
-		createApplicationApiTestHarnessFx(
-			ownership,
-			input.projectBackend?.ownership ??
-				input.studioProjects ?? {
-					type: "unavailable",
-					message: "Unused native Studio.",
-				},
-			{
-				clients: input.clients,
-				saves: input.saves,
-				projectBackend: input.projectBackend,
+	const unusedFx = Effect.die("Unexpected test host capability.");
+	const preferences = {
+		graphicsPreferences: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		simpleModePreferences: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		gameOnboardingPreferences: {
+			readWriteRevisionFn: () => 0,
+			acknowledgeIfUnchangedFx: () => Effect.void,
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		cursorSizePreferences: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		gameLanguagePreferences: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		appearancePreferences: {
+			readAccentFx: unusedFx,
+		},
+		cheatPreferences: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
+		},
+		soundPreferences: {
+			readFx: unusedFx,
+			writeVolumeFx: () => unusedFx,
+		},
+		launcherPreferences: {
+			readLastPackageIdFx: unusedFx,
+			writeLastPackageIdFx: () => unusedFx,
+		},
+	};
+	const base: LocalBackend = {
+		clients: input.clients ?? Effect.runSync(createBackendClientsFx()),
+		runPromiseFn: (fx, options) =>
+			Effect.runPromise(fx.pipe(Effect.provide(NodeServices.layer)), options),
+		releaseClientFn: input.releaseClientFn ?? (async () => {}),
+		games: {
+			listFx: unusedFx,
+			readFx: () => unusedFx,
+			importFx: () => unusedFx,
+			removeFx: () => unusedFx,
+			releaseResourcesFx: () => unusedFx,
+			releaseConsumerFx: () => unusedFx,
+			closeFx: unusedFx,
+			readResourceFn: () => undefined,
+		},
+		saves: input.saves ?? {
+			readFx: () => unusedFx,
+			writeFx: () => unusedFx,
+			clearFx: () => unusedFx,
+			listFx: () => unusedFx,
+			restoreFx: () => unusedFx,
+		},
+		diagnosticDelivery: {
+			diagnostics: {
+				writeFx: () => unusedFx,
+				writeApplicationFx: () => unusedFx,
 			},
-		),
-	);
-	const base = initial.backend;
+			writeIncidentFx: () => unusedFx,
+		},
+		preferences,
+	};
 	const clientId = input.clientId ?? "client";
 	Effect.runSync(base.clients.openFx(clientId, () => Effect.void));
 	const client = base.clients.readFn(clientId) ?? base.clients.connectFn(clientId);
@@ -63,8 +98,6 @@ export const createDataApiTestFn = (
 			...base.games,
 			...input.games,
 		},
-		projectBackend: input.projectBackend ?? base.projectBackend,
-		mcpBackend: input.mcpBackend ?? base.mcpBackend,
 		preferences: {
 			...base.preferences,
 			...input,

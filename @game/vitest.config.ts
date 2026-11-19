@@ -7,16 +7,8 @@ const platformTests = [
 	"test/filesystem-write/FilesystemWriteCause.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.cause.test.ts",
-	"test/project-authoring/filesystem/ProjectFiles.test.ts",
-	"test/project-authoring/filesystem/Deletion.test.ts",
 	"test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts",
-	"test/electron/CliInstallation.test.ts",
-	"test/electron/CliRemovalClaim.test.ts",
-	"test/game-config-source/fx/collectSourceFilesFx.test.ts",
 	"test/game-directory/fx/hashGameDirectoryFx.lifecycle.test.ts",
-	"test/game-build/fx/buildGameDirectoryFx.lifecycle.test.ts",
-	"test/resource-authoring/fx/withStudioResourceUploadsFx.test.ts",
-	"test/game-config-resource/fx/prepareVisualResourceFileFx.lifecycle.test.ts",
 ];
 const engineDesktopTests = [
 	"test/engine-worker/fx/createEngineWorkerExecutionFx.test.ts",

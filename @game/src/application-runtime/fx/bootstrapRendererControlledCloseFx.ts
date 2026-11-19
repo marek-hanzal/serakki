@@ -2,8 +2,6 @@ import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -32,10 +30,7 @@ interface Props {
 		"onBeforeCloseFn" | "onBeforeCloseReadyFn"
 	>;
 	readonly rendererRuntime: Pick<
-		ManagedRuntime.ManagedRuntime<
-			ProjectRepository | GameDirectoryCatalog | StudioUnsavedChanges | GameEngineResourceFx,
-			never
-		>,
+		ManagedRuntime.ManagedRuntime<GameDirectoryCatalog | GameEngineResourceFx, never>,
 		"runPromise" | "runPromiseExit"
 	>;
 	readonly router: ExitRouter;
@@ -78,25 +73,10 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 							"Native close did not reach its exact terminal Game route.",
 						);
 				};
-				const awaitStudioOperationsFn = async () => {
-					await rendererRuntime.runPromise(
-						Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
-					);
+				const awaitCatalogOperationsFn = async () => {
 					await rendererRuntime.runPromise(
 						GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 					);
-				};
-				const requestStudioLeaveFn = async () => {
-					const canLeave = await rendererRuntime.runPromise(
-						Effect.flatMap(StudioUnsavedChanges, (owner) =>
-							Effect.promise(() => owner.requestLeaveFn()),
-						),
-					);
-					if (!canLeave) {
-						throw new Error(
-							"Native close was canceled because the Studio has unsaved changes.",
-						);
-					}
 				};
 
 				yield* Effect.acquireRelease(
@@ -119,21 +99,10 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 								}
 								const resource = exit.value;
 								if (resource === null) {
-									await requestStudioLeaveFn();
-									while (true) {
-										await awaitStudioOperationsFn();
-										const hasDrafts = await rendererRuntime.runPromise(
-											Effect.map(StudioUnsavedChanges, (owner) => {
-												owner.refreshFn();
-												return owner.getSnapshotFn().hasDirtySession;
-											}),
-										);
-										if (!hasDrafts) return;
-										// A late Save or another import requires a new idle pass before the final draft check.
-										await requestStudioLeaveFn();
-									}
+									await awaitCatalogOperationsFn();
+									return;
 								}
-								await awaitStudioOperationsFn();
+								await awaitCatalogOperationsFn();
 								// Route ownership keeps finalization identical for UI-requested and native close.
 								await router.navigate({
 									to: "/desktop/game/$packageId/action/exit",

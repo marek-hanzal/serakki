@@ -32,11 +32,6 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 				];
 				return file;
 			}),
-		installStudioBuildFx: (record) =>
-			Effect.sync(() => {
-				calls.push(`install:${record.expectedRevision}`);
-				return file;
-			}),
 		removeFx: () =>
 			Effect.sync(() => {
 				calls.push("remove");
@@ -51,22 +46,9 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 		);
 	await run(catalog.refreshFx);
 	await run(catalog.importFileFx("/selected/game"));
-	await run(
-		catalog.installFx({
-			packageId: file.packageId,
-			expectedRevision: 2,
-			contentHash: file.contentHash,
-			expectedCurrent: {
-				packageId: file.packageId,
-				contentHash: file.contentHash,
-				version: "1.0",
-			},
-		}),
-	);
 	await expect(run(catalog.removeFx(file.packageId))).rejects.toBe(failure);
 	expect(calls).toEqual([
 		"import",
-		"install:2",
 		"remove",
 	]);
 	expect(await Effect.runPromise(SubscriptionRef.get(catalog.state))).toMatchObject({

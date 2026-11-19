@@ -8,9 +8,9 @@ import { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtw
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
-	StudioTestUids,
-	studioTestConfig,
-} from "~test/project-authoring/support/studioTestPayload";
+	SyntheticConfigUids,
+	syntheticGameConfig,
+} from "~test/game-config/support/syntheticConfig";
 
 const U = {
 	plain: 601,
@@ -94,11 +94,11 @@ const material: MaterialSchema.Type = {
 	},
 };
 const createGameFn = () => {
-	const item = studioTestConfig.items[StudioTestUids.water];
+	const item = syntheticGameConfig.items[SyntheticConfigUids.water];
 	if (item === undefined) throw new Error("Missing synthetic Item.");
 	const prepareFn = (lit: MaterialSchema.Type) =>
 		prepareGameConfigFn({
-			...studioTestConfig,
+			...syntheticGameConfig,
 			materials: [
 				createTestMaterial(U.plainMaterial, U.plainArtwork),
 				lit,

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { syntheticGamePayload } from "~test/game-config/support/syntheticConfig";
 import {
 	completeEnter,
 	completeExit,
@@ -19,7 +19,7 @@ afterAll(() => RendererRuntime.dispose());
 
 it("retains Detail across a Game wrapper change without replaying a historical Space reset", async () => {
 	const { game, readControl, render, playSfxEventFn, publishViewFn } = await renderProvider({
-		config: prepareGameConfigFn(studioTestPayload.config),
+		config: prepareGameConfigFn(syntheticGamePayload.config),
 	});
 	const board = {
 		boardEpoch: 1,

@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
+import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { DetailFact } from "./DetailFact";
+import { DetailFacts } from "./DetailFacts";
+import { SelectorDetail } from "./SelectorDetail";
+import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
+import { Markdown } from "~studio/ui/ui/Markdown";
+import { OutcomeDetail } from "./OutcomeDetail";
+import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
+
+export const InteractionDetail = ({
+	direction,
+	index,
+	position,
+	item,
+	interaction,
+}: {
+	readonly direction: InteractionSchema.Type["on"];
+	readonly index: number;
+	readonly position: number;
+	readonly item: ItemSchema.Type;
+	readonly interaction: InteractionSchema.Type;
+}) => {
+	const studioEntry = useStudioEntry();
+	const project = useStudioProject();
+	const [branch, setBranchFn] = useState<InteractionSchema.Participant>("dragged");
+	const action = interaction[branch];
+	const subjects = readInteractionSubjectsFn({
+		item,
+		items: [
+			...project.config.itemById.values(),
+		],
+		interaction,
+		branch,
+	});
+	return (
+		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
+			<ButtonLink
+				data-action={`edit ${direction} rule`}
+				from={studioEntry}
+				to="./items/$itemUid/form/$sectionId"
+				params={{
+					projectId: project.projectId,
+					itemUid: item.uid,
+					sectionId: direction,
+				}}
+				search={{
+					interaction: index,
+				}}
+			>
+				{direction === "apply" ? "Apply" : "Receive"} {position + 1}
+				<ArrowUpRight className="size-4" />
+			</ButtonLink>
+			<DetailFacts>
+				<DetailFact
+					label="Interaction"
+					value={
+						<SelectorDetail
+							selector={interaction.selector}
+							eyebrow={direction === "apply" ? "Apply to" : "Receive from"}
+						/>
+					}
+				/>
+			</DetailFacts>
+			<StudioChoiceControl
+				label="Participant"
+				value={branch}
+				options={[
+					{
+						value: "dragged",
+						label: "Dragged Item",
+					},
+					{
+						value: "receiver",
+						label: "Target Item",
+					},
+				]}
+				onChangeFn={setBranchFn}
+			/>
+			{action === undefined ? (
+				<Markdown>No action configured.</Markdown>
+			) : (
+				<OutcomeDetail
+					item={item}
+					outcome={action}
+					selfItemUid={subjects.length === 1 ? subjects[0].uid : null}
+				/>
+			)}
+		</StudioRootCard>
+	);
+};

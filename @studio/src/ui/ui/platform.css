@@ -1,0 +1,95 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	user-select: none;
+}
+
+@media (forced-colors: none) {
+	* {
+		scrollbar-color: var(--ak-scrollbar-thumb) var(--ak-scrollbar-track);
+		scrollbar-width: thin;
+	}
+
+	*::-webkit-scrollbar {
+		width: var(--ak-scrollbar-size);
+		height: var(--ak-scrollbar-size);
+	}
+
+	*::-webkit-scrollbar-track {
+		background: var(--ak-scrollbar-track);
+		box-shadow: inset 0 0 0 1px var(--ak-scrollbar-track-border);
+	}
+
+	*::-webkit-scrollbar-thumb {
+		min-width: 2rem;
+		min-height: 2rem;
+		border: 2px solid transparent;
+		border-radius: 999px;
+		background-color: var(--ak-scrollbar-thumb);
+		background-clip: padding-box;
+	}
+
+	*::-webkit-scrollbar-thumb:hover {
+		background-color: var(--ak-scrollbar-thumb-hover);
+	}
+
+	*::-webkit-scrollbar-thumb:active {
+		background-color: var(--ak-scrollbar-thumb-active);
+	}
+
+	*::-webkit-scrollbar-corner {
+		background: var(--ak-scrollbar-corner);
+	}
+}
+
+/* Keep this native scrollbar exception beside the unlayered Game and Studio rules. */
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"],
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"] * {
+	scrollbar-width: none;
+}
+
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"]::-webkit-scrollbar,
+body [data-ui="ItemDetailPanel"][data-ui-interface="default"] *::-webkit-scrollbar {
+	display: none;
+}
+
+body [data-ui="ItemInfo"][data-ui-interface="simple"] [data-ui="ItemInfoDescription"] {
+	scrollbar-width: thin;
+}
+
+body
+	[data-ui="ItemInfo"][data-ui-interface="simple"]
+	[data-ui="ItemInfoDescription"]::-webkit-scrollbar {
+	display: block;
+}
+
+html,
+body,
+#root {
+	width: 100%;
+	height: 100%;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+
+body {
+	margin: 0;
+	overscroll-behavior: none;
+	background: var(--ak-canvas);
+}
+
+[data-ui="Canvas"] {
+	--ak-compact-hero-width: min(55.5cqw, 30rem, 38.25cqh);
+	--ak-full-hero-width: min(88cqw, 56rem, 87cqh);
+}
+
+/* Keep the native font reset below component typography utilities. */
+@layer base {
+	button,
+	input,
+	select {
+		font: inherit;
+	}
+}

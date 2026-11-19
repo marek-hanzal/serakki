@@ -18,12 +18,6 @@ export namespace GameDirectoryCatalog {
 				readonly type: "fatal";
 				readonly cause: Cause.Cause<unknown>;
 		  };
-
-	export interface PackageSnapshot {
-		readonly packageId: string;
-		readonly contentHash: string;
-		readonly version: GameDirectoryDescriptor["version"];
-	}
 }
 
 /** Stable renderer owner of one shared GameDirectory catalog request state. */
@@ -35,12 +29,6 @@ export interface GameDirectoryCatalog {
 	readonly importFileFx: (
 		sourcePath: string,
 	) => Effect.Effect<GameDirectoryDescriptor, unknown, never>;
-	readonly installFx: (props: {
-		readonly expectedRevision: number;
-		readonly contentHash: string;
-		readonly expectedCurrent: GameDirectoryCatalog.PackageSnapshot | null;
-		readonly packageId: string;
-	}) => Effect.Effect<GameDirectoryDescriptor, unknown, never>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown, never>;
 }
 

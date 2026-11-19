@@ -2,7 +2,7 @@ import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useCallback, useRef, useState } from "react";
 import { Effect } from "effect";
-import { StudioBoardTimeControl } from "~/studio-board/ui/StudioBoardTimeControl";
+import { StudioBoardTimeControl } from "~studio/studio-board/ui/StudioBoardTimeControl";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";

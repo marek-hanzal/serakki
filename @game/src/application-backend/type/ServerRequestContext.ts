@@ -10,11 +10,3 @@ declare module "srvx" {
 		readonly serverHost?: ServerHost;
 	}
 }
-
-declare module "@tanstack/router-core" {
-	interface Register {
-		server: {
-			requestContext: ServerRequestContext | undefined;
-		};
-	}
-}

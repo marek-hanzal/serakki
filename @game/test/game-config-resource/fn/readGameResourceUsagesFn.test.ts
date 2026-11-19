@@ -4,9 +4,9 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import {
-	StudioTestUids,
-	studioTestConfig,
-} from "~test/project-authoring/support/studioTestPayload";
+	SyntheticConfigUids,
+	syntheticGameConfig,
+} from "~test/game-config/support/syntheticConfig";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 it("tracks only rendered letter images and live translations for resource deletion", () => {
@@ -24,9 +24,9 @@ it("tracks only rendered letter images and live translations for resource deleti
 	].join("\n\n");
 	const usages = readGameResourceUsagesFn(
 		prepareGameConfigFn({
-			...studioTestConfig,
+			...syntheticGameConfig,
 			meta: {
-				...studioTestConfig.meta,
+				...syntheticGameConfig.meta,
 				introduction,
 			},
 			translations: {
@@ -88,10 +88,10 @@ it("tracks Item description images and only current translated descriptions unde
 	const description = "![Map](image:6111) ![Art](artwork:6112)";
 	const usages = readGameResourceUsagesFn(
 		prepareGameConfigFn({
-			...studioTestConfig,
+			...syntheticGameConfig,
 			items: {
-				[StudioTestUids.water]: {
-					...studioTestConfig.items[StudioTestUids.water],
+				[SyntheticConfigUids.water]: {
+					...syntheticGameConfig.items[SyntheticConfigUids.water],
 					description,
 				},
 			},
@@ -100,7 +100,7 @@ it("tracks Item description images and only current translated descriptions unde
 					{
 						target: {
 							type: "item",
-							itemUid: StudioTestUids.water,
+							itemUid: SyntheticConfigUids.water,
 							field: "description",
 						},
 						value: description,
@@ -109,7 +109,7 @@ it("tracks Item description images and only current translated descriptions unde
 					{
 						target: {
 							type: "item",
-							itemUid: StudioTestUids.water,
+							itemUid: SyntheticConfigUids.water,
 							field: "description",
 						},
 						value: "Old description",
@@ -127,10 +127,10 @@ it("tracks Item description images and only current translated descriptions unde
 					{
 						target: {
 							type: "item",
-							itemUid: StudioTestUids.water,
+							itemUid: SyntheticConfigUids.water,
 							field: "title",
 						},
-						value: studioTestConfig.items[StudioTestUids.water].title,
+						value: syntheticGameConfig.items[SyntheticConfigUids.water].title,
 						translation: "![Plain title](image:6115)",
 					},
 				],
@@ -145,13 +145,13 @@ it("tracks Item description images and only current translated descriptions unde
 	for (const usage of usages)
 		expect(usage).toMatchObject({
 			owner: "item",
-			ownerId: StudioTestUids.water,
-			ownerUid: StudioTestUids.water,
+			ownerId: SyntheticConfigUids.water,
+			ownerUid: SyntheticConfigUids.water,
 			ownerLabel: "Water",
 		});
 	expect(usages[0]?.path).toEqual([
 		"items",
-		String(StudioTestUids.water),
+		String(SyntheticConfigUids.water),
 		"description",
 		"image",
 		6111,
@@ -168,7 +168,7 @@ it("tracks Item description images and only current translated descriptions unde
 
 it("retains every authored resource identity and field path without inventing optional references", () => {
 	const config = GameConfigSchema.parse({
-		...studioTestConfig,
+		...syntheticGameConfig,
 		materials: [
 			{
 				...createTestMaterial(8001, 9001),
@@ -214,7 +214,7 @@ it("retains every authored resource identity and field path without inventing op
 			},
 		},
 		resources: {
-			hero: StudioTestUids.hero,
+			hero: SyntheticConfigUids.hero,
 			icon: 16001,
 		},
 		music: {
@@ -244,10 +244,10 @@ it("retains every authored resource identity and field path without inventing op
 			},
 		},
 		items: {
-			[StudioTestUids.water]: {
-				...studioTestConfig.items[StudioTestUids.water],
+			[SyntheticConfigUids.water]: {
+				...syntheticGameConfig.items[SyntheticConfigUids.water],
 				artwork: {
-					...studioTestConfig.items[StudioTestUids.water].artwork,
+					...syntheticGameConfig.items[SyntheticConfigUids.water].artwork,
 					materialUid: 8001,
 				},
 
@@ -301,7 +301,7 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				StudioTestUids.hero,
+				SyntheticConfigUids.hero,
 				"image",
 				"project",
 				[
@@ -388,7 +388,7 @@ it("retains every authored resource identity and field path without inventing op
 				"item",
 				[
 					"items",
-					String(StudioTestUids.water),
+					String(SyntheticConfigUids.water),
 					"production",
 					"lines",
 					0,
@@ -423,8 +423,8 @@ it("retains every authored resource identity and field path without inventing op
 	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				ownerId: StudioTestUids.water,
-				ownerUid: StudioTestUids.water,
+				ownerId: SyntheticConfigUids.water,
+				ownerUid: SyntheticConfigUids.water,
 			}),
 		]),
 	);

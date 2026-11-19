@@ -1,0 +1,211 @@
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { StudioPersistenceStatus } from "~studio/authoring-shell/ui/StudioPersistenceStatus";
+import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
+import { formatForDisplay } from "@tanstack/react-hotkeys";
+import { useCallback, useLayoutEffect, useState } from "react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { DoorOpen, RefreshCw } from "lucide-react";
+import { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWorkspaceGroups";
+import { StudioWorkspaceGroup } from "~studio/authoring-shell/ui/StudioWorkspaceGroup";
+import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
+import type { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
+import { Button } from "~studio/ui/ui/Button";
+import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { WorkspaceNavigation } from "~studio/ui/ui/WorkspaceNavigation";
+import { workspaceTabClassName } from "~studio/ui/constant/workspaceTabClassName";
+
+interface StudioWorkspaceNavigationProps {
+	readonly activeWorkspace: StudioWorkspaceRoutes.Id | undefined;
+	readonly exitDisabled: boolean;
+	readonly exitPending: boolean;
+	readonly onExitFn: () => void;
+	readonly onRefreshFn?: () => void;
+	readonly projectId: string;
+	readonly refreshDisabled: boolean;
+	readonly refreshPending: boolean;
+	readonly refreshTooltip: string;
+	readonly transitioningWorkspace: StudioWorkspaceRoutes.Id | undefined;
+}
+
+/** Renders the stable workspace navigation and its two process commands. */
+export const StudioWorkspaceNavigation = ({
+	activeWorkspace,
+	exitDisabled,
+	exitPending,
+	onExitFn,
+	onRefreshFn,
+	projectId,
+	refreshDisabled,
+	refreshPending,
+	refreshTooltip,
+	transitioningWorkspace,
+}: StudioWorkspaceNavigationProps) => {
+	const studioEntry = useStudioEntry();
+	const workspaces = useStudioAvailableWorkspaces();
+	const navigation = useStudioShellNavigation();
+	const router = useRouter();
+	const ownsProjectTargetFn = useCallback(
+		() =>
+			router
+				.matchRoutes(router.state.location)
+				.some(
+					(match) =>
+						match.routeId === studioEntry &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId,
+				),
+		[
+			router,
+			studioEntry,
+			projectId,
+		],
+	);
+	const currentProject = useRouterState({
+		select: () => ownsProjectTargetFn(),
+	});
+	const enabled = navigation.enabled && currentProject;
+	const canNavigateFn = useCallback(
+		() => navigation.canNavigateFn() && ownsProjectTargetFn(),
+		[
+			navigation.canNavigateFn,
+			ownsProjectTargetFn,
+		],
+	);
+	const visitKey = useRouterState({
+		select: (state) => state.location.state.__TSR_key,
+	});
+	const [openGroup, setOpenGroupFn] = useState<StudioWorkspaceGroups.Id>();
+	useLayoutEffect(
+		() => setOpenGroupFn(undefined),
+		[
+			projectId,
+			visitKey,
+			enabled,
+		],
+	);
+	const changeOpenGroupFn = useCallback(
+		(groupId: StudioWorkspaceGroups.Id, open: boolean) => {
+			if (
+				// biome-ignore lint/plugin/review-long-condition: Opening a group needs enabled navigation in the captured visit. Closing the current group still works when navigation retires.
+				open &&
+				(!enabled || !canNavigateFn() || router.state.location.state.__TSR_key !== visitKey)
+			)
+				return;
+			setOpenGroupFn((current) => {
+				if (open) return groupId;
+				return current === groupId ? undefined : current;
+			});
+		},
+		[
+			enabled,
+			canNavigateFn,
+			router,
+			visitKey,
+		],
+	);
+	return (
+		<WorkspaceNavigation
+			dataUi="StudioNavigation"
+			style={{
+				viewTransitionName: "serakki-studio-navigation",
+			}}
+			commands={
+				<>
+					<StudioPersistenceStatus projectId={projectId} />
+					{onRefreshFn === undefined ? null : (
+						<Tooltip
+							content={refreshTooltip}
+							placement="right"
+						>
+							<Button
+								data-action="refresh project"
+								className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
+								data-ui="StudioProjectRefresh"
+								disabled={refreshDisabled}
+								cursorIntent={refreshPending ? "progress" : undefined}
+								onClick={onRefreshFn}
+							>
+								<RefreshCw className="size-5" />
+							</Button>
+						</Tooltip>
+					)}
+					<Tooltip
+						content="Exit"
+						placement="right"
+					>
+						<Button
+							data-action="exit studio"
+							className={`${workspaceTabClassName} h-16 w-full flex-col gap-1 text-[0.625rem] font-medium`}
+							data-ui="StudioExit"
+							disabled={exitDisabled}
+							cursorIntent={exitPending ? "progress" : undefined}
+							onClick={onExitFn}
+						>
+							<DoorOpen className="size-5" />
+						</Button>
+					</Tooltip>
+				</>
+			}
+		>
+			{workspaces
+				.filter(({ id }) => id === "dashboard" || id === "board")
+				.map((workspace) => {
+					const { icon: Icon, id, label, shortcut, to } = workspace;
+					return (
+						<Tooltip
+							key={id}
+							content={`${label} · ${formatForDisplay(shortcut)}`}
+							placement="right"
+						>
+							<ButtonLink
+								data-action={`open workspace ${id}`}
+								from={studioEntry}
+								to={to}
+								params={{
+									projectId,
+								}}
+								disabled={!enabled}
+								onClick={(event) => {
+									if (!canNavigateFn()) event.preventDefault();
+								}}
+								className={`${workspaceTabClassName} h-16 w-full flex-col gap-1 text-[0.625rem] font-medium`}
+								data-workspace-id={id}
+								{...readDataUiFn({
+									dataUi: "StudioWorkspaceTab",
+									state: {
+										current: activeWorkspace === id,
+										transitioning: transitioningWorkspace === id,
+									},
+								})}
+							>
+								<Icon className="size-5" />
+								<span>{label}</span>
+							</ButtonLink>
+						</Tooltip>
+					);
+				})}
+			<div className="my-1 w-8 shrink-0 border-t border-line" />
+			{/* Keep triggers mounted across same-project routes so a stationary pointer does not reopen a retired menu. */}
+			{StudioWorkspaceGroups.map((group) =>
+				group.links.some(({ id }) =>
+					workspaces.some((workspace) => workspace.id === id),
+				) ? (
+					<StudioWorkspaceGroup
+						key={`${projectId}:${group.id}`}
+						group={group}
+						enabled={enabled}
+						open={enabled && openGroup === group.id}
+						canNavigateFn={canNavigateFn}
+						onOpenChangeFn={changeOpenGroupFn}
+						activeWorkspace={activeWorkspace}
+						transitioningWorkspace={transitioningWorkspace}
+						projectId={projectId}
+						workspaces={workspaces}
+					/>
+				) : null,
+			)}
+		</WorkspaceNavigation>
+	);
+};

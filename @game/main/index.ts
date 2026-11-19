@@ -40,16 +40,9 @@ let userDataPaths: SerakkiUserDataPaths | undefined;
 void ElectronMainRuntime.runPromise(
 	Effect.gen(function* () {
 		const scope = yield* Scope.make();
-		yield* electronMainFx(
-			scope,
-			(paths) => {
-				userDataPaths = paths;
-			},
-			{
-				...launchArguments,
-				controlPort,
-			},
-		).pipe(Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))));
+		yield* electronMainFx(scope, (paths) => {
+			userDataPaths = paths;
+		}).pipe(Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))));
 	}),
 ).catch(async (error) => {
 	try {

@@ -1,0 +1,303 @@
+import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
+import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Markdown } from "~studio/ui/ui/Markdown";
+import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
+import { match, P } from "ts-pattern";
+import type { ReactNode } from "react";
+import { AudioLines, LoaderCircle, Music2, Plus } from "lucide-react";
+
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
+import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
+import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
+import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
+import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
+import type { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
+import type { useStudioAudioResourceListController } from "~studio/audio-authoring/ui/useStudioAudioResourceListController";
+import { StudioAudioResourceList } from "~studio/audio-authoring/ui/StudioAudioResourceList";
+
+import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
+import { SearchInput } from "~studio/ui/ui/SearchInput";
+import { Status } from "~studio/ui/ui/Status";
+
+interface StudioAudioResourceManagerProps extends useStudioAudioResourceListController.Props {
+	readonly children?: ReactNode;
+	readonly contentMode?: "scroll" | "viewport";
+	readonly formLayout?: boolean;
+	readonly heading?: ReactNode;
+	readonly controller: useStudioAudioResourceManagerController.Output;
+	readonly extraError?: unknown;
+	readonly sidePanel?: ReactNode;
+	readonly renderResourceActionFn?: (resource: ResourceProjectionSchema.Type) => ReactNode;
+	readonly secondaryNavigation: ReactNode;
+	readonly headerActions?: ReactNode;
+	readonly headerTitle?: ReactNode;
+	readonly importEnabled?: boolean;
+	readonly emptyDescription?: ReactNode;
+	readonly notice?: ReactNode;
+	readonly help?: ReactNode;
+	readonly backTo?: "./items/list" | "./playlists";
+	readonly selection?: StudioAudioResourceList.Selection;
+}
+
+/** Renders the shared Music/SFX library, import controls and lazy preview rows. */
+export const StudioAudioResourceManager = ({
+	children,
+	contentMode = "scroll",
+	formLayout = false,
+	heading,
+	controller,
+	extraError,
+	sidePanel,
+	revealedResource,
+	onResourceDragStartFn,
+	onResourceDragEndFn,
+	renderResourceActionFn,
+	resources,
+	secondaryNavigation,
+	headerActions,
+	headerTitle,
+	importEnabled = true,
+	emptyDescription,
+	notice,
+	help,
+	backTo = "./items/list",
+	selection,
+}: StudioAudioResourceManagerProps) => {
+	const studioEntry = useStudioEntry();
+
+	const project = useStudioProject();
+	const music = controller.type === "music";
+	const Icon = music ? Music2 : AudioLines;
+	const title = music ? "Tracks" : "SFX";
+	const libraryEmptyDescription = music
+		? "Import audio files to create the project track library."
+		: "Import audio files to create the project sound effects library.";
+	const emptyTitle = music ? "No tracks yet" : "No sound effects yet";
+	const noMatchTitle = music ? "No matching tracks" : "No matching sound effects";
+	const dataUiPrefix = music ? "StudioMusic" : "StudioSfx";
+	const importCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
+	);
+	const error = controller.importError ?? extraError ?? controller.playbackError;
+	const errorMessage = match(error)
+		.with(undefined, () => undefined)
+		.with(P.instanceOf(Error), (error) => error.message)
+		.otherwise((error) => String(error));
+	const importButton =
+		!importEnabled || importCapability === undefined ? null : (
+			<PrimaryButton
+				data-action={`import ${controller.type}`}
+				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
+				cursorIntent={controller.importPending ? "progress" : undefined}
+				disabled={controller.importDisabled}
+				data-ui={`${dataUiPrefix}Import`}
+				onClick={controller.openFilesImportFn}
+			>
+				{controller.importPending ? (
+					<LoaderCircle className="size-4 animate-spin" />
+				) : (
+					<Plus className="size-4" />
+				)}
+				{match({
+					pending: controller.importPending,
+					type: controller.type,
+				})
+					.with(
+						{
+							pending: true,
+							type: "music",
+						},
+						() => "Importing tracks…",
+					)
+					.with(
+						{
+							pending: true,
+							type: "sfx",
+						},
+						() => "Importing SFX…",
+					)
+					.with(
+						{
+							pending: false,
+							type: "music",
+						},
+						() => "Import tracks",
+					)
+					.with(
+						{
+							pending: false,
+							type: "sfx",
+						},
+						() => "Import SFX",
+					)
+					.exhaustive()}
+			</PrimaryButton>
+		);
+
+	const content = (
+		<div
+			className="flex h-full min-h-0 min-w-0"
+			data-ui={`${dataUiPrefix}Manager`}
+		>
+			{!importEnabled ? null : (
+				<input
+					ref={controller.filesInputRef}
+					className="hidden"
+					type="file"
+					accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
+					multiple
+					data-ui={`${dataUiPrefix}ImportInput`}
+					disabled={controller.importDisabled}
+					onChange={controller.onFilesChangeFn}
+				/>
+			)}
+			<Scrollable
+				axis={contentMode === "scroll" ? "vertical" : "none"}
+				className="h-full min-h-0 min-w-0 flex-1 p-3 data-[ui-content-mode=scroll]:pb-[50dvh] data-[ui-content-mode=viewport]:flex data-[ui-content-mode=viewport]:flex-col data-[ui-content-mode=viewport]:overflow-hidden data-[ui-form-layout=true]:p-0"
+				{...readDataUiFn({
+					dataUi: `${dataUiPrefix}Scroll`,
+					state: {
+						contentMode,
+						formLayout,
+					},
+				})}
+			>
+				{heading === null ? null : (
+					<div className="mb-4">
+						{heading ?? <StudioFormSectionDivider title={title} />}
+					</div>
+				)}
+				{notice}
+				{errorMessage === undefined ? null : (
+					<p
+						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
+						data-ui={`${dataUiPrefix}Error`}
+					>
+						{errorMessage}
+					</p>
+				)}
+				{children ??
+					(resources.length === 0 ? (
+						<Status
+							action={importButton}
+							dataUi={`${dataUiPrefix}Empty`}
+							description={
+								controller.totalResourceCount === 0
+									? (emptyDescription ?? libraryEmptyDescription)
+									: "No audio matches the current filters."
+							}
+							icon={Icon}
+							size="large"
+							title={controller.totalResourceCount === 0 ? emptyTitle : noMatchTitle}
+							variant="flat"
+						/>
+					) : (
+						<StudioAudioResourceList
+							controller={controller}
+							type={controller.type}
+							resources={resources}
+							revealedResource={revealedResource}
+							onResourceDragStartFn={onResourceDragStartFn}
+							onResourceDragEndFn={onResourceDragEndFn}
+							renderResourceActionFn={renderResourceActionFn}
+							selection={selection}
+						/>
+					))}
+			</Scrollable>
+			{sidePanel === undefined ? null : (
+				<Scrollable
+					className="h-full min-h-0 min-w-0 flex-1 border-l border-control-border p-3 pb-[50dvh]"
+					data-ui={`${dataUiPrefix}SidePanel`}
+				>
+					{sidePanel}
+				</Scrollable>
+			)}
+		</div>
+	);
+
+	return (
+		<StudioSectionPage
+			contentMode="viewport"
+			header={
+				<header className="flex min-w-0 items-center gap-2">
+					<StudioHistoryBackButton
+						from={studioEntry}
+						params={{
+							projectId: project.projectId,
+						}}
+						to={backTo}
+					/>
+					{headerTitle === undefined ? null : (
+						<div className="min-w-0 max-w-[25%]">{headerTitle}</div>
+					)}
+					<SearchInput
+						value={controller.query}
+						containerClassName="min-w-64 flex-1"
+						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
+						data-ui={`${dataUiPrefix}Search`}
+						placeholder={`${music ? "Search tracks…" : "Search SFX…"} (${controller.totalResourceCount})`}
+						onValueChangeFn={controller.setQueryFn}
+					/>
+					<label className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-3 text-sm text-muted">
+						Volume
+						<input
+							type="number"
+							className="w-16 bg-transparent text-right text-foreground outline-none"
+							data-ui={`${dataUiPrefix}Volume`}
+							min={0}
+							max={100}
+							value={controller.volume}
+							onChange={(event) =>
+								controller.setVolumeFn(event.currentTarget.valueAsNumber || 0)
+							}
+						/>
+					</label>
+					{importButton}
+					{headerActions}
+				</header>
+			}
+			secondaryNavigation={
+				<StudioSectionBar
+					help={
+						help ?? (
+							<StudioPageHelp
+								content={
+									music ? (
+										<Markdown>
+											{
+												"Build the track library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- Create and edit song selections in **Playlists**, then **Save** or **Discard** the draft.\n- A playlist can be the **Default on start**. Without one, the game starts in silence; **Playlist** outcomes can start music later.\n- **Unused** shows songs that are not assigned to any playlist.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
+											}
+										</Markdown>
+									) : (
+										<Markdown>
+											{
+												"Build the sound effects library for your game. Import sounds, find them quickly, and preview how they sound before assigning them to gameplay events.\n\n- Sound effect names come from the imported filenames.\n- Drag a sound from the left library onto an event slot on the right to assign it or replace its current sound.\n- Assigned sounds carry a check badge. Empty slots remain visible while filtering the library.\n- Click an assigned sound in a slot to reveal and highlight it in the library. This clears the library filters.\n- **Play** previews one sound effect at a time, from either the library or an assigned slot.\n- Use the slot's remove button to clear its assignment.\n- **Volume** changes only the preview volume on this page.\n- Imported sounds automatically trim silence from the beginning and end.\n"
+											}
+										</Markdown>
+									)
+								}
+								title={title}
+							/>
+						)
+					}
+				>
+					{secondaryNavigation}
+				</StudioSectionBar>
+			}
+		>
+			{formLayout ? (
+				<div className="h-full min-h-0 min-w-0 overflow-hidden px-6 [scrollbar-gutter:stable]">
+					<StudioFormLayout fill>{content}</StudioFormLayout>
+				</div>
+			) : (
+				content
+			)}
+		</StudioSectionPage>
+	);
+};

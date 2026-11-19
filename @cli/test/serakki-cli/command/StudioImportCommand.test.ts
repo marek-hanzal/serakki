@@ -7,24 +7,18 @@ import { TestClock } from "effect/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { StudioImportCommand } from "~cli/serakki-cli/command/StudioImportCommand";
-import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
+import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createTestPngBytes } from "./fixture";
-import {
-	createProjectTestHarness,
-	type ProjectTestHarness,
-} from "./fixture";
+import { createProjectTestHarness, type ProjectTestHarness } from "./fixture";
 
 const paths = vi.hoisted(() => ({
 	catalog: "",
 	projects: "",
 	runtime: "",
 }));
-vi.mock("~/application-data/fx/resolveSerakkiUserDataPathsFx", () => ({
-	resolveSerakkiUserDataPathsFx: () =>
-		Effect.sync(() => ({
-			studio: paths,
-		})),
+vi.mock("~studio/application-data/fx/resolveStudioUserDataPathsFx", () => ({
+	resolveStudioUserDataPathsFx: () => Effect.succeed(paths),
 }));
 
 let harness: ProjectTestHarness;

@@ -1,0 +1,27 @@
+diff --git a/src/index.ts b/src/index.ts
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -6,0 +7,1 @@
++  onBlocked?: () => void
+@@ -176,0 +178,1 @@
++          args.navigateOpts?.onBlocked?.()
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -46,0 +47,1 @@
++				args.navigateOpts?.onBlocked?.();
+diff --git a/dist/cjs/index.cjs b/dist/cjs/index.cjs
+--- a/dist/cjs/index.cjs
++++ b/dist/cjs/index.cjs
+@@ -47,0 +48,1 @@
++				args.navigateOpts?.onBlocked?.();
+diff --git a/dist/esm/index.d.ts b/dist/esm/index.d.ts
+--- a/dist/esm/index.d.ts
++++ b/dist/esm/index.d.ts
+@@ -2,0 +3,1 @@
++    onBlocked?: () => void;
+diff --git a/dist/cjs/index.d.cts b/dist/cjs/index.d.cts
+--- a/dist/cjs/index.d.cts
++++ b/dist/cjs/index.d.cts
+@@ -2,0 +3,1 @@
++    onBlocked?: () => void;

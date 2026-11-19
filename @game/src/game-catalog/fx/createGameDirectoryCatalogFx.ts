@@ -14,7 +14,7 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 		});
 
 		const listFx = listGamesFx().pipe(Effect.provideService(GameDirectoryStorage, storage));
-		const { importFx, installStudioBuildFx } = storage;
+		const { importFx } = storage;
 		const removeDependencyFx = Effect.fn("GameDirectoryCatalog.removeDependencyFx")(
 			(packageId: string) => storage.removeFx(packageId),
 		);
@@ -98,39 +98,6 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 					}).pipe(Effect.uninterruptible);
 				}),
 			);
-		const admitInstallFx = Effect.fn("GameDirectoryCatalog.admitInstallFx")(
-			({
-				expectedCurrent,
-				packageId,
-			}: {
-				readonly expectedCurrent: GameDirectoryCatalog.PackageSnapshot | null;
-				readonly packageId: string;
-			}) =>
-				SubscriptionRef.get(state).pipe(
-					Effect.flatMap((current) => {
-						if (current.type !== "ready") {
-							return Effect.fail(new Error("Game catalog is not ready."));
-						}
-						const installed = current.games.find(
-							(directory) => directory.packageId === packageId,
-						);
-						const unchanged =
-							expectedCurrent === null
-								? installed === undefined
-								: installed !== undefined &&
-									installed.packageId === expectedCurrent.packageId &&
-									installed.contentHash === expectedCurrent.contentHash &&
-									installed.version === expectedCurrent.version;
-						return unchanged
-							? Effect.void
-							: Effect.fail(
-									new Error(
-										"The registered game changed before this action could start. Try again.",
-									),
-								);
-					}),
-				),
-		);
 
 		return {
 			awaitIdleFx: lock.withPermits(1)(Effect.void),
@@ -141,21 +108,6 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 					Effect.suspend(() => importFx(sourcePath)),
 					Effect.void,
 					false,
-				),
-			),
-			installFx: Effect.fn("GameDirectoryCatalog.installFx")((install) =>
-				runCatalogOperationFx(
-					Effect.suspend(() =>
-						installStudioBuildFx({
-							packageId: install.packageId,
-							expectedRevision: install.expectedRevision,
-							contentHash: install.contentHash,
-						}),
-					),
-					admitInstallFx({
-						expectedCurrent: install.expectedCurrent,
-						packageId: install.packageId,
-					}),
 				),
 			),
 			removeFx: Effect.fn("GameDirectoryCatalog.removeFx")((packageId: string) =>

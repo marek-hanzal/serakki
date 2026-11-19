@@ -5,9 +5,7 @@ import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboard
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
-import { StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
@@ -16,10 +14,8 @@ import { DiagnosticDelivery } from "~/application-diagnostics/service/Diagnostic
 
 export type LocalServices =
 	| LocalBackend
-	| StudioMcpBackend
 	| GameBackend
 	| GameSaveStorage
-	| ProjectBackend
 	| AppearancePreferences
 	| CheatAvailabilityPreferences
 	| SimpleModePreferences

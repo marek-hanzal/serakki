@@ -8,5 +8,4 @@ export const UnusedGameDirectoryStorage: GameDirectoryStorage = {
 	removeFx: () => Effect.die("Unexpected GameDirectory removal."),
 	releaseResourcesFx: () => Effect.void,
 	importFx: () => Effect.die("Unexpected GameDirectory import."),
-	installStudioBuildFx: () => Effect.die("Unexpected Studio Build installation."),
 };

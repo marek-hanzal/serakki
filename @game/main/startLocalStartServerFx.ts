@@ -1,23 +1,19 @@
+import { join } from "node:path";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import type { ServerRequest } from "srvx";
 import type {} from "~/application-backend/type/ServerRequestContext";
-import { installLocalServerAdmissionFx } from "~/application-backend/fx/installLocalServerAdmissionFx";
 import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
-import { unlinkSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, session } from "electron";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { ElectronMainError } from "./ElectronMainError";
-import type { LocalServerAdmission } from "~/application-backend/service/LocalServerAdmission";
 
-const defaultPort = 32310;
+const defaultPort = 32311;
 const uiCookieName = "serakki_local_ui";
 
 export interface LocalStartServer {
@@ -30,9 +26,7 @@ export namespace startLocalStartServerFx {
 	export interface Props {
 		readonly argv: readonly string[];
 		readonly root: string;
-		readonly runtimeMetadataPath: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
-		readonly cliImport?: Omit<LocalServerAdmission, "token">;
 	}
 }
 
@@ -40,8 +34,6 @@ export namespace startLocalStartServerFx {
 export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(function* ({
 	argv,
 	root,
-	runtimeMetadataPath,
-	cliImport,
 	pathRoots,
 }: startLocalStartServerFx.Props) {
 	const portFlag = argv.indexOf("--port");
@@ -57,8 +49,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 	}
 	const origin = `http://127.0.0.1:${port}`;
 	const uiToken = randomBytes(32).toString("hex");
-	const apiToken = randomBytes(32).toString("hex");
-	let runtimeMetadataPublished = false;
 
 	const result = yield* Effect.tryPromise({
 		try: async (): Promise<LocalStartServer> => {
@@ -93,13 +83,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			// srvx returns an HTTP1/HTTP2 handler union; this listener is an HTTP1 createServer.
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: concrete Node HTTP1 adapter boundary, never an HTTP2 listener
 			const middleware = nodeHandlerFn as RequestListener;
-			const uninstallAdmissionFn = Effect.runSync(
-				installLocalServerAdmissionFx({
-					token: apiToken,
-					importFn: cliImport?.importFn,
-					replaceArtworkFn: cliImport?.replaceArtworkFn,
-				}),
-			);
 			const server = createServer((request, response) => {
 				let pathname: string;
 				try {
@@ -109,14 +92,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					return;
 				}
 
-				const publicApi =
-					pathname === "/api/health" ||
-					pathname === "/api/studio/cli-import" ||
-					pathname === "/api/mcp" ||
-					pathname === "/api/mcp/status" ||
-					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
-					pathname === "/api/artworks/atlas" ||
-					/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u.test(pathname);
+				const publicApi = pathname === "/api/health";
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
@@ -156,7 +132,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					});
 				});
 			} catch (cause) {
-				uninstallAdmissionFn();
 				server.close();
 				throw cause;
 			}
@@ -169,63 +144,15 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					sameSite: "strict",
 				});
 			} catch (cause) {
-				uninstallAdmissionFn();
 				server.close();
 				throw cause;
-			}
-			try {
-				await mkdir(dirname(runtimeMetadataPath), {
-					recursive: true,
-				});
-				await writeFile(
-					runtimeMetadataPath,
-					JSON.stringify({
-						port,
-						pid: process.pid,
-						token: apiToken,
-					}),
-					{
-						mode: 0o600,
-					},
-				);
-				runtimeMetadataPublished = true;
-			} catch (cause) {
-				// Studio discovery cannot make gameplay depend on writable Studio storage.
-				console.error(
-					"Serakki Studio runtime metadata could not be published.",
-					formatApplicationDiagnosticTextFn({
-						value: cause,
-						pathRoots,
-					}),
-				);
 			}
 			return {
 				origin,
 				port,
 				closeFn: () => {
-					uninstallAdmissionFn();
 					server.closeAllConnections();
 					server.close();
-					if (!runtimeMetadataPublished) return;
-					try {
-						unlinkSync(runtimeMetadataPath);
-					} catch (cause) {
-						if (
-							!isMatching(
-								{
-									code: "ENOENT",
-								},
-								cause,
-							)
-						)
-							console.error(
-								"Serakki Studio runtime metadata cleanup failed.",
-								formatApplicationDiagnosticTextFn({
-									value: cause,
-									pathRoots,
-								}),
-							);
-					}
 				},
 			};
 		},

@@ -42,7 +42,7 @@ describe("GameDirectorySelector action recovery", () => {
 			),
 			refreshFx: Effect.void,
 			importFileFx,
-			installFx: () => Effect.die("unused"),
+
 			removeFx: () => Effect.die("Unexpected removal."),
 		};
 		const { container, router } = await renderGameDirectorySelector({
@@ -96,7 +96,7 @@ describe("GameDirectorySelector action recovery", () => {
 			),
 			refreshFx: Effect.void,
 			importFileFx,
-			installFx: () => Effect.die("unused"),
+
 			removeFx: () => Effect.die("unused"),
 		};
 		const { container, router } = await renderGameDirectorySelector({

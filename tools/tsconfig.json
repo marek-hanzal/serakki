@@ -34,6 +34,12 @@
 			],
 			"~benchmark/*": [
 				"../tool/benchmark/src/*"
+			],
+			"~studio/*": [
+				"../@studio/src/*"
+			],
+			"~studio-electron/*": [
+				"../@studio/*"
 			]
 		},
 		"resolveJsonModule": true,

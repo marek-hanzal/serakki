@@ -1,15 +1,11 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Deferred, Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
+import { expect, it, vi } from "vitest";
 import {
 	createSessionHarnessFn,
 	createDelayedBodyFn,
 	unusedSaves,
 } from "./createApplicationApiFx.test/createSessionHarnessFn";
-
-afterEach(cleanupMcpHarnesses);
 
 it("settles an admitted write before a new app session opens and prevents old SSE reconnect from reclaiming ownership", async () => {
 	const started = Effect.runSync(Deferred.make<void>());
@@ -167,22 +163,12 @@ it("settles an admitted write before a new app session opens and prevents old SS
 	}
 });
 
-it("rejects old JSON project and binary save bodies that finish after app session replacement", async () => {
-	const write = vi.fn();
-	const { api, clients, repository } = await createSessionHarnessFn({
+it("rejects an old binary save body after app session replacement", async () => {
+	const written = vi.fn();
+	const { api, clients } = await createSessionHarnessFn({
 		...unusedSaves,
-		writeFx: () => Effect.sync(write),
+		writeFx: () => Effect.sync(written),
 	});
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestConfig,
-			resources: [],
-		}),
-	);
 	const idA = crypto.randomUUID();
 	const idB = crypto.randomUUID();
 	await api.request("/api/client/open", {
@@ -191,38 +177,21 @@ it("rejects old JSON project and binary save bodies that finish after app sessio
 			"x-serakki-client": idA,
 		},
 	});
-	const headers = {
-		"x-serakki-client": idA,
-	};
-	const json = createDelayedBodyFn(
-		JSON.stringify({
-			projectId: project.projectId,
-		}),
-	);
 	const binary = createDelayedBodyFn("save data");
-	const requestFn = (path: string, body: ReadableStream<Uint8Array>, contentType: string) => {
-		const init = {
-			method: "POST",
-			headers: {
-				...headers,
-				"content-type": contentType,
-			},
-			body,
-			duplex: "half",
-		};
-		return api.fetch(new Request(`http://localhost${path}`, init));
+	const init = {
+		method: "POST",
+		headers: {
+			"x-serakki-client": idA,
+			"content-type": "application/octet-stream",
+		},
+		body: binary.body,
+		duplex: "half",
 	};
 	try {
-		const projectRequest = requestFn("/api/projects/delete", json.body, "application/json");
-		const saveRequest = requestFn(
-			`/api/saves/write?packageId=${encodeURIComponent(JSON.stringify("game"))}`,
-			binary.body,
-			"application/octet-stream",
+		const pending = api.fetch(
+			new Request("http://localhost/api/saves/write?packageId=%22game%22", init),
 		);
-		await Promise.all([
-			json.reading,
-			binary.reading,
-		]);
+		await binary.reading;
 		expect(
 			(
 				await api.request("/api/client/open", {
@@ -233,16 +202,9 @@ it("rejects old JSON project and binary save bodies that finish after app sessio
 				})
 			).status,
 		).toBe(200);
-		json.releaseFn();
 		binary.releaseFn();
-		for (const response of await Promise.all([
-			projectRequest,
-			saveRequest,
-		])) {
-			expect(response.status).toBe(410);
-		}
-		expect(write).not.toHaveBeenCalled();
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).not.toBeNull();
+		expect((await pending).status).toBe(410);
+		expect(written).not.toHaveBeenCalled();
 	} finally {
 		clients.closeFn();
 	}

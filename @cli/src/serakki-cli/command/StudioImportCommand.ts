@@ -2,14 +2,14 @@ import { basename, resolve } from "node:path";
 import { Console, Effect } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 
-import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
+import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
-import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
-import { importStudioSelectedResourceFilesFx } from "~/resource-authoring/fx/importStudioSelectedResourceFilesFx";
-import { requestStudioCliResourceFx } from "~/resource-authoring/fx/requestStudioCliResourceFx";
-import { StudioCliImportResultSchema } from "~/resource-authoring/schema/StudioCliImportResultSchema";
-import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
-import type { StudioCliImportSchema } from "~/resource-authoring/schema/StudioCliImportSchema";
+import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
+import { requestStudioCliResourceFx } from "~studio/resource-authoring/fx/requestStudioCliResourceFx";
+import { StudioCliImportResultSchema } from "~studio/resource-authoring/schema/StudioCliImportResultSchema";
+import { ResourceImportLimit } from "~studio/resource-authoring/constant/ResourceImportLimit";
+import type { StudioCliImportSchema } from "~studio/resource-authoring/schema/StudioCliImportSchema";
 
 const toUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -34,7 +34,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		try: () => OpaqueIdSchema.parse(candidate),
 		catch: (cause) => cause,
 	});
-	const paths = yield* resolveSerakkiUserDataPathsFx();
+	const paths = yield* resolveStudioUserDataPathsFx();
 	const request = {
 		files: files.map((file) => ({
 			name: basename(file),
@@ -44,7 +44,7 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		type,
 	};
 	const live = yield* requestStudioCliResourceFx({
-		runtimeMetadataPath: paths.studio.runtime,
+		runtimeMetadataPath: paths.runtime,
 		request,
 		resultSchema: StudioCliImportResultSchema,
 	});
@@ -56,8 +56,8 @@ const importFilesFx = Effect.fn("importStudioFilesCliFx")(function* ({
 		Effect.gen(function* () {
 			const repository = yield* Effect.acquireRelease(
 				createFilesystemStudioProjectRepositoryFx({
-					catalogPath: paths.studio.catalog,
-					projectsRoot: paths.studio.projects,
+					catalogPath: paths.catalog,
+					projectsRoot: paths.projects,
 				}),
 				(repository) => repository.closeFx,
 			);

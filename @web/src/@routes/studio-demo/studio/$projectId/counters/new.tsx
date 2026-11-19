@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
-import { createStudioUidFx } from "~/authoring-session/fx/createStudioUidFx";
+import { createStudioUidFx } from "~studio/authoring-session/fx/createStudioUidFx";
 export const Route = createFileRoute("/studio-demo/studio/$projectId/counters/new")({
 	loader: ({ context, params, abortController }) =>
 		createClientOnlyFn(() =>
@@ -9,7 +9,7 @@ export const Route = createFileRoute("/studio-demo/studio/$projectId/counters/ne
 			}),
 		)(),
 }).lazy(async () => {
-	const { StudioCounterForm } = await import("~/counter-authoring/ui/StudioCounterForm");
+	const { StudioCounterForm } = await import("~studio/counter-authoring/ui/StudioCounterForm");
 	return createLazyRoute("/studio-demo/studio/$projectId/counters/new")({
 		component: () => {
 			const seed = Route.useLoaderData();

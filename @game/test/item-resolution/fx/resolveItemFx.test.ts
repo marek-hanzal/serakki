@@ -6,9 +6,9 @@ import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineF
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import {
-	StudioTestUids as U,
-	studioTestConfig,
-} from "~test/project-authoring/support/studioTestPayload";
+	SyntheticConfigUids as U,
+	syntheticGameConfig,
+} from "~test/game-config/support/syntheticConfig";
 
 describe("canonical catalog ownership", () => {
 	it.each([
@@ -19,7 +19,7 @@ describe("canonical catalog ownership", () => {
 			Effect.scoped(
 				Effect.gen(function* () {
 					const fixture = yield* createEngineFixtureFx({
-						config: prepareGameConfigFn(studioTestConfig),
+						config: prepareGameConfigFn(syntheticGameConfig),
 					});
 					expect(
 						fixture.commandFn({
@@ -52,7 +52,7 @@ describe("canonical catalog ownership", () => {
 	});
 
 	it("isolates catalogs with the same UID and detaches them from later authoring changes", async () => {
-		const source = structuredClone(studioTestConfig);
+		const source = structuredClone(syntheticGameConfig);
 		const first = prepareGameConfigFn(source);
 		source.items[U.water].title = "Another loaded game";
 		const second = prepareGameConfigFn(source);

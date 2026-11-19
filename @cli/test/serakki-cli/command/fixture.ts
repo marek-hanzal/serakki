@@ -7,8 +7,8 @@ import { vi } from "vitest";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { createNativeEngineImageLayer } from "~/engine-worker/layer/createNativeEngineImageLayer";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
-import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
+import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
 vi.mock("~/image-processing/worker/NodeImageWorkerUrl", () => ({
 	NodeImageWorkerUrl: new URL("../../../.out/imageProcessing.worker.mjs", import.meta.url),

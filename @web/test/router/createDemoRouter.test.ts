@@ -3,7 +3,7 @@ import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getRouter } from "~web/router";
-import { createMemoryStudioLayerFx } from "~/studio-entry/fx/createMemoryStudioLayerFx";
+import { createMemoryStudioLayerFx } from "~studio/studio-entry/fx/createMemoryStudioLayerFx";
 import { WebsiteRendererLayer } from "~web/website-runtime/layer/WebsiteRendererLayer";
 
 const originalUrl = window.location.href;

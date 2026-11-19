@@ -18,7 +18,7 @@ export const SettingsHardReset = () => {
 				</span>
 				<span className="text-sm leading-5 text-muted">
 					{translate(
-						"Permanently delete all Serakki data: saves, Studio projects, Games, settings, and logs. The app will restart clean.",
+						"Permanently delete Game data: saves, registered games, settings, and logs. The app will restart clean.",
 					)}
 				</span>
 				{error === undefined ? null : (

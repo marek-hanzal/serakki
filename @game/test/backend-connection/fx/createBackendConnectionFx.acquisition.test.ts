@@ -3,16 +3,13 @@ import { setClientTestBaseUrlFn } from "./createBackendConnectionFx.test/mockCli
 import { createServer, type RequestListener } from "node:http";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { toNodeHandler } from "srvx/node";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
 import {
 	createSessionHarnessFn,
 	unusedSaves,
 } from "~test/application-backend/fx/createApplicationApiFx.test/createSessionHarnessFn";
-
-afterEach(cleanupMcpHarnesses);
 
 const startServerFn = async (fetchFn: (request: Request) => Response | Promise<Response>) => {
 	const listener = toNodeHandler(fetchFn);

@@ -1,9 +1,5 @@
 import type { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
 import type { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
-import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import type { InstallationStatus } from "./cli/InstallationStatus";
-import type { CompletionStatus } from "./cli/CompletionStatus";
-import type { StudioProjectTransport } from "~/project-authoring/type/StudioProjectTransport";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
 
@@ -20,16 +16,7 @@ export namespace SerakkiElectronApi {
 		engineClose: "serakki:engine:close",
 		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
-		cliStatus: "serakki:cli:status",
-		cliInstall: "serakki:cli:install",
-		cliReplace: "serakki:cli:replace",
-		cliUninstall: "serakki:cli:uninstall",
-		cliCompletionStatus: "serakki:cli:completion:status",
-		cliCompletionInstall: "serakki:cli:completion:install",
-		cliCompletionReplace: "serakki:cli:completion:replace",
-		cliCompletionUninstall: "serakki:cli:completion:uninstall",
-		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
-		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
+
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
 		diagnosticsExport: "serakki:diagnostics:export",
 		userDataOpenDirectory: "serakki:user-data:open-directory",
@@ -80,17 +67,6 @@ export namespace SerakkiElectronApi {
 		};
 		readonly clipboard: {
 			readonly writeTextFn: (text: string) => Promise<void>;
-		};
-		readonly cli: InstallationCommands<InstallationStatus> & {
-			readonly completion: InstallationCommands<CompletionStatus>;
-		};
-		readonly studio: {
-			readonly importJsonDirectoryFn: () => Promise<
-				StudioProjectTransport.Result<ProjectDescriptorSchema.Type | null>
-			>;
-			readonly openProjectDirectoryFn: (
-				root: string,
-			) => Promise<StudioProjectTransport.Result<void>>;
 		};
 		readonly directory: {
 			readonly selectImportFileFn: () => Promise<string | null>;

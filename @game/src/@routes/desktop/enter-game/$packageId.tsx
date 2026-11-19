@@ -13,7 +13,6 @@ import { useNativeGameEntryNavigation } from "~/game-onboarding/ui/useNativeGame
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { releaseCurrentStudioBoardGameFx } from "~/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
 const EntryError = (props: useGameEntryErrorController.Props) => {
@@ -83,7 +82,6 @@ export const Route = createFileRoute("/desktop/enter-game/$packageId")({
 	loader: async ({ context, abortController, params, deps }) => {
 		const exit = await context.rendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				yield* releaseCurrentStudioBoardGameFx;
 				return yield* createRouteLeaseFx(
 					prepareGameEntryFx(params.packageId, deps.newGame),
 					abortController.signal,

@@ -23,8 +23,8 @@ The densest islands have local maps:
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](../../../@game/src/game-scene/README.md) |
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](../../../@game/src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](../../../@game/src/game-config/README.md) |
-| Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](../../../@game/src/graph/README.md) |
-| Studio persistence | Project Authoring portable filesystem repositories, renderer projection, MCP and local HTTP/SSE | [`electron/main/studio-project/README.md`](../../../@game/main/studio-project/README.md) |
+| Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](../../../@studio/src/graph/README.md) |
+| Studio persistence | Project Authoring portable filesystem repositories, renderer projection, MCP and local HTTP/SSE | [`electron/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md) |
 
 ## Change impact
 
@@ -59,8 +59,8 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-start` | Authored startup value; C++ construction owns atomic world initialization | [`StartSchema`](../../../@game/src/game-start/schema/StartSchema.ts), [`core map`](../../../@engine/README.md) |
 | `runtime-identity` | Runtime numeric value contracts and opaque host tokens; C++ issues gameplay identities outside rollback | [`RuntimeIdSchema`](../../../@game/src/runtime-identity/schema/RuntimeIdSchema.ts), [`RuntimeIdentityFx`](../../../@game/src/runtime-identity/context/RuntimeIdentityFx.ts) |
 | `item-revision` | Opaque Item revision value; C++ admits stale writes | [`RevisionSchema`](../../../@game/src/item-revision/schema/RevisionSchema.ts) |
-| `group` / `group-authoring` | Project Group UID/name catalogue and atomic membership authoring; Items alone store memberships | [`GroupSchema`](../../../@game/src/group/schema/GroupSchema.ts), [`StudioGroups`](../../../@game/src/group-authoring/ui/StudioGroups.tsx) |
-| `artwork-material` / `material-authoring` | Portable Material maps, surface response, translucency, visual emission and bloom; Studio catalogue and channel tabs | [`MaterialSchema`](../../../@game/src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](../../../@game/src/material-authoring/ui/StudioMaterialForm.tsx) |
+| `group` / `group-authoring` | Project Group UID/name catalogue and atomic membership authoring; Items alone store memberships | [`GroupSchema`](../../../@game/src/group/schema/GroupSchema.ts), [`StudioGroups`](../../../@studio/src/group-authoring/ui/StudioGroups.tsx) |
+| `artwork-material` / `material-authoring` | Portable Material maps, surface response, translucency, visual emission and bloom; Studio catalogue and channel tabs | [`MaterialSchema`](../../../@game/src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](../../../@studio/src/material-authoring/ui/StudioMaterialForm.tsx) |
 | `item-definition` | Immutable authored Item vocabulary, definition group memberships and Item/Group/Any selectors; Counter actions bind to the actual Self participant | [`src/item-definition/schema/ItemSchema.ts`](../../../@game/src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../../@game/src/item-definition/schema/SelectorSchema.ts), [CONFIG.md](../engine/config.md#item-groups) |
 | `rule` / `condition` | Item-owned boolean facts, fixed Board patterns, Condition trees with ordered AND/OR groups; explicit local evaluation | [`RuleSchema`](../../../@game/src/rule/schema/RuleSchema.ts), [`PatternRuleSchema`](../../../@game/src/rule/schema/PatternRuleSchema.ts), [`ConditionSchema`](../../../@game/src/condition/schema/ConditionSchema.ts), [CONFIG.md](../engine/config.md#reusable-logic) |
 | `counter` | Project UID/name catalogue, Item Initial Counters and instance-owned values/bounds; Self reads and mutations, explicit Replace transfer | [`CounterSchema`](../../../@game/src/counter/schema/CounterSchema.ts), [`InitialCounterSchema`](../../../@game/src/counter/schema/InitialCounterSchema.ts), [`CounterStateSchema`](../../../@game/src/counter/schema/CounterStateSchema.ts), [CONFIG.md](../engine/config.md#item-counters) |
@@ -83,7 +83,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `production-input` | Authored material requirements; C++ owns complete disjoint allocation and payment | [`InputSchema`](../../../@game/src/production-input/schema/InputSchema.ts), [`allocator`](../../../@engine/src/production/service/material_allocator.hpp) |
 | `production` | Complete Production recipes and Condition/input evaluation | [`src/production/README.md`](../../../@game/src/production/README.md) |
 | `production-job` | Portable paid Job values; C++ owns start, continuation and completion | [`JobSchema`](../../../@game/src/production-job/schema/JobSchema.ts), [`Production`](../../../@engine/src/production/service/production.hpp) |
-| `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../@game/src/production-authoring/ui/LineFields.tsx) |
+| `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../@studio/src/production-authoring/ui/LineFields.tsx) |
 
 ## Gameplay presentation
 
@@ -109,15 +109,15 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | --- | --- | --- |
 | `game-value` | Foundational immutable identity, text, quantity and time schemas | [`src/game-value/schema/IdSchema.ts`](../../../@game/src/game-value/schema/IdSchema.ts) |
 | `game-config` | Completed authored aggregate and loaded-config capability | [`src/game-config/README.md`](../../../@game/src/game-config/README.md) |
-| `game-config-source` | Portable project layout, source schemas and discovery | [`src/game-config-source/schema/ProjectSchema.ts`](../../../@game/src/game-config-source/schema/ProjectSchema.ts) |
-| `game-config-resource` | Typed visual/Music/SFX source descriptors, discovery, bounded admission and usage | [`src/game-config-resource/schema/ResourceSchema.ts`](../../../@game/src/game-config-resource/schema/ResourceSchema.ts) |
+| `game-config-source` | Portable project layout, source schemas and discovery | [`src/game-config-source/schema/ProjectSchema.ts`](../../../@studio/src/game-config-source/schema/ProjectSchema.ts) |
+| `game-config-resource` | Typed visual/Music/SFX source descriptors, discovery, bounded admission and usage | [`src/game-config-resource/schema/ResourceSchema.ts`](../../../@studio/src/game-config-resource/schema/ResourceSchema.ts) |
 | `game-config-diagnostic` | Provenance-aware validation diagnostics | [`GameDiagnosticsSchema`](../../../@game/src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
 | `game-config-validation` | Completed-config semantic validation | [`src/game-config-validation/fx/validateGameConfigFx.ts`](../../../@game/src/game-config-validation/fx/validateGameConfigFx.ts) |
-| `game-config-compiler` | Complete-project admission and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](../../../@game/src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
+| `game-config-compiler` | Complete-project admission and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](../../../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
 | `application-version` | Serakki application version, writer provenance and major-only admission | [`SerakkiAppVersion`](../../../@game/src/application-version/constant/SerakkiAppVersion.ts), [`readSerakkiVersionIncompatibilityFn`](../../../@game/src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](../../../@game/src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](../../../@game/src/filesystem-write/fx/createFilesystemWriteFx.ts) |
-| `game-build` | Compiled pack, flat media output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](../../../@game/src/game-build/fx/buildGameDirectoryFx.ts) |
+| `game-build` | Compiled pack, flat media output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](../../../@studio/src/game-build/fx/buildGameDirectoryFx.ts) |
 | `pack-translation` | English-source content exchange, full-language replacement and prepared UID/field presentation indexes | [`src/pack-translation/fn/exportPackTranslationsFn.ts`](../../../@game/src/pack-translation/fn/exportPackTranslationsFn.ts), [`src/pack-translation/fn/importPackTranslationsFn.ts`](../../../@game/src/pack-translation/fn/importPackTranslationsFn.ts), [`src/pack-translation/fn/createPackTranslationIndexFn.ts`](../../../@game/src/pack-translation/fn/createPackTranslationIndexFn.ts) |
 | `game-pack` | Shared compiled configuration schema and semantic admission without delivery locations | [`src/game-pack/schema/GamePackSchema.ts`](../../../@game/src/game-pack/schema/GamePackSchema.ts) |
 | `game-directory` | Compiled pack admission, lazy flat media inventory and artifact verification | [`src/game-directory/fx/readGameDirectoryFx.ts`](../../../@game/src/game-directory/fx/readGameDirectoryFx.ts) |
@@ -131,46 +131,46 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, Node workers and SQL discovery | [`src/project-sql/README.md`](../../../@game/src/project-sql/README.md) |
+| `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, Node workers and SQL discovery | [`src/project-sql/README.md`](../../../@studio/src/project-sql/README.md) |
 | `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../@game/src/space/schema/SpaceSchema.ts), [`resolveSpaceInstanceFx`](../../../src/space/fx/resolveSpaceInstanceFx.ts) |
-| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@game/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](../engine/config.md#authoring-semantics) |
-| `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@game/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@game/src/counter-authoring/ui/useStudioCounterFormController.ts), [CONFIG.md](../engine/config.md#item-counters) |
-| `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](../../../@game/src/board-authoring/ui/BoardGrid.tsx) |
-| `space-authoring` | Studio Spaces catalogue, UID routes and revision-pinned Space drafts | [`src/space-authoring/ui/Spaces.tsx`](../../../@game/src/space-authoring/ui/Spaces.tsx) |
+| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@studio/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](../engine/config.md#authoring-semantics) |
+| `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@studio/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@studio/src/counter-authoring/ui/useStudioCounterFormController.ts), [CONFIG.md](../engine/config.md#item-counters) |
+| `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](../../../@studio/src/board-authoring/ui/BoardGrid.tsx) |
+| `space-authoring` | Studio Spaces catalogue, UID routes and revision-pinned Space drafts | [`src/space-authoring/ui/Spaces.tsx`](../../../@studio/src/space-authoring/ui/Spaces.tsx) |
 | `browser` | Browser directory-picker availability and user-selected writable directory | [`useDirectoryPicker`](../../../@game/src/browser/ui/useDirectoryPicker.ts) |
-| `project-authoring` | Canonical in-memory project repository, snapshot autosave, catalog workflows and shared source Export | [`src/project-authoring/service/ProjectRepository.ts`](../../../@game/src/project-authoring/service/ProjectRepository.ts) |
+| `project-authoring` | Canonical in-memory project repository, snapshot autosave, catalog workflows and shared source Export | [`src/project-authoring/service/ProjectRepository.ts`](../../../@studio/src/project-authoring/service/ProjectRepository.ts) |
 | `snapshot-persistence` | JSON serialization and confirmed write to one explicit target | [`src/snapshot-persistence/fx/persistSnapshotFx.ts`](../../../@game/src/snapshot-persistence/fx/persistSnapshotFx.ts) |
-| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Studio lifetime composition | [`src/authoring-session/ui/useStudioProject.ts`](../../../@game/src/authoring-session/ui/useStudioProject.ts) |
-| `studio-entry` | Shared native Studio route options, lazy views and memory host assembly | [`src/studio-entry/route/createStudioProjectRoute.ts`](../../../@game/src/studio-entry/route/createStudioProjectRoute.ts) |
-| `authoring-shell` | Host-directed guarded Studio shell and navigation | [`src/authoring-shell/ui/StudioShell.tsx`](../../../@game/src/authoring-shell/ui/StudioShell.tsx) |
-| `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/StudioForm.tsx`](../../../@game/src/authoring-form/ui/StudioForm.tsx) |
-| `studio-control` | Reusable Studio fields, sections, selection and search | [`src/studio-control/ui/StudioFormSection.tsx`](../../../@game/src/studio-control/ui/StudioFormSection.tsx) |
-| `artwork-authoring` | Artwork catalog, square-AVIF validation, edit/import/delete and UI | [`src/artwork-authoring/ui/StudioArtworkManager.tsx`](../../../@game/src/artwork-authoring/ui/StudioArtworkManager.tsx) |
-| `cursor-authoring` | Pointer, hover, pan, drop-feedback and edge-navigation cursor tile catalog, routed Artwork/hotspot Edit form and Delete unbinding; shared project save and navigation | [`src/cursor-authoring/ui/StudioCursors.tsx`](../../../@game/src/cursor-authoring/ui/StudioCursors.tsx) |
-| `image-authoring` | Native-aspect AVIF gallery, import, Overview/Usage/Notes/Delete detail, one title-and-AVIF Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/StudioImageManager.tsx`](../../../@game/src/image-authoring/ui/StudioImageManager.tsx) |
-| `audio-authoring` | Studio-only Music/SFX names and details, library import, lazy preview and native decoding admission | [`src/audio-authoring/ui/StudioAudioResourceManager.tsx`](../../../@game/src/audio-authoring/ui/StudioAudioResourceManager.tsx) |
-| `audio-processing` | Scoped browser Effect RPC worker, default silent-edge trim and libopus Ogg encoding | [`src/audio-processing/README.md`](../../../@game/src/audio-processing/README.md) |
-| `music-authoring` | Music media library and saved playlist/default-selection drafts over shared audio rows | [`StudioMusicManager`](../../../@game/src/music-authoring/ui/StudioMusicManager.tsx), [`StudioPlaylists`](../../../@game/src/music-authoring/ui/StudioPlaylists.tsx), [`StudioPlaylistForm`](../../../@game/src/music-authoring/ui/StudioPlaylistForm.tsx) |
-| `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/StudioSfxManager.tsx`](../../../@game/src/sfx-authoring/ui/StudioSfxManager.tsx) |
+| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Studio lifetime composition | [`src/authoring-session/ui/useStudioProject.ts`](../../../@studio/src/authoring-session/ui/useStudioProject.ts) |
+| `studio-entry` | Shared native Studio route options, lazy views and memory host assembly | [`src/studio-entry/route/createStudioProjectRoute.ts`](../../../@studio/src/studio-entry/route/createStudioProjectRoute.ts) |
+| `authoring-shell` | Host-directed guarded Studio shell and navigation | [`src/authoring-shell/ui/StudioShell.tsx`](../../../@studio/src/authoring-shell/ui/StudioShell.tsx) |
+| `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/StudioForm.tsx`](../../../@studio/src/authoring-form/ui/StudioForm.tsx) |
+| `studio-control` | Reusable Studio fields, sections, selection and search | [`src/studio-control/ui/StudioFormSection.tsx`](../../../@studio/src/studio-control/ui/StudioFormSection.tsx) |
+| `artwork-authoring` | Artwork catalog, square-AVIF validation, edit/import/delete and UI | [`src/artwork-authoring/ui/StudioArtworkManager.tsx`](../../../@studio/src/artwork-authoring/ui/StudioArtworkManager.tsx) |
+| `cursor-authoring` | Pointer, hover, pan, drop-feedback and edge-navigation cursor tile catalog, routed Artwork/hotspot Edit form and Delete unbinding; shared project save and navigation | [`src/cursor-authoring/ui/StudioCursors.tsx`](../../../@studio/src/cursor-authoring/ui/StudioCursors.tsx) |
+| `image-authoring` | Native-aspect AVIF gallery, import, Overview/Usage/Notes/Delete detail, one title-and-AVIF Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/StudioImageManager.tsx`](../../../@studio/src/image-authoring/ui/StudioImageManager.tsx) |
+| `audio-authoring` | Studio-only Music/SFX names and details, library import, lazy preview and native decoding admission | [`src/audio-authoring/ui/StudioAudioResourceManager.tsx`](../../../@studio/src/audio-authoring/ui/StudioAudioResourceManager.tsx) |
+| `audio-processing` | Scoped browser Effect RPC worker, default silent-edge trim and libopus Ogg encoding | [`src/audio-processing/README.md`](../../../@studio/src/audio-processing/README.md) |
+| `music-authoring` | Music media library and saved playlist/default-selection drafts over shared audio rows | [`StudioMusicManager`](../../../@studio/src/music-authoring/ui/StudioMusicManager.tsx), [`StudioPlaylists`](../../../@studio/src/music-authoring/ui/StudioPlaylists.tsx), [`StudioPlaylistForm`](../../../@studio/src/music-authoring/ui/StudioPlaylistForm.tsx) |
+| `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/StudioSfxManager.tsx`](../../../@studio/src/sfx-authoring/ui/StudioSfxManager.tsx) |
 | `worker-rpc` | Scoped lazy RPC preparation batches and browser worker/Blob lifetime for image and audio processing | [`src/worker-rpc/fx/withWorkerRpcFx.ts`](../../../@game/src/worker-rpc/fx/withWorkerRpcFx.ts), [`src/worker-rpc/fx/createBrowserWorkerHostFx.ts`](../../../@game/src/worker-rpc/fx/createBrowserWorkerHostFx.ts) |
 | `image-processing` | Shared jSquash byte codecs, two-worker Effect RPC scopes and central hard cancellation for Node and browser | [`ImageProcessing`](../../../@game/src/image-processing/service/ImageProcessing.ts), [`worker lifecycle`](../../../@game/src/image-processing/fx/withImageProcessingFx.ts) |
-| `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importStudioResourcesFx.ts`](../../../@game/src/resource-authoring/fx/importStudioResourcesFx.ts) |
-| `project-resource` | Host-selected versioned resource URL sessions and consumer leases | [`src/project-resource/service/ProjectResourceUrls.ts`](../../../@game/src/project-resource/service/ProjectResourceUrls.ts) |
-| `item-authoring` | Item forms, delete/rename policy and UI | [`src/item-authoring/ui/Detail.tsx`](../../../@game/src/item-authoring/ui/Detail.tsx) |
-| `studio-board` | Live Studio Board Game and its routed lifecycle | [`src/studio-board/fx/createStudioBoardGameResourceFx.ts`](../../../@game/src/studio-board/fx/createStudioBoardGameResourceFx.ts) |
-| `studio-build` | Build descriptor, command identity, publication and UI | [`src/studio-build/service/StudioBuildRepository.ts`](../../../@game/src/studio-build/service/StudioBuildRepository.ts) |
-| `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](../../../@game/src/project-note/schema/NoteFileSchema.ts) |
-| `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Studio presentation | [`src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts`](../../../@game/src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts) |
-| `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](../../../@game/src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](../../../@game/src/graph/fn/readItemChainQueryFn.ts) |
-| `graph` | Authored relationships, snapshot-local adjacency indexes and shared bounded queries | [`src/graph/README.md`](../../../@game/src/graph/README.md) |
+| `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importStudioResourcesFx.ts`](../../../@studio/src/resource-authoring/fx/importStudioResourcesFx.ts) |
+| `project-resource` | Host-selected versioned resource URL sessions and consumer leases | [`src/project-resource/service/ProjectResourceUrls.ts`](../../../@studio/src/project-resource/service/ProjectResourceUrls.ts) |
+| `item-authoring` | Item forms, delete/rename policy and UI | [`src/item-authoring/ui/Detail.tsx`](../../../@studio/src/item-authoring/ui/Detail.tsx) |
+| `studio-board` | Live Studio Board Game and its routed lifecycle | [`src/studio-board/fx/createStudioBoardGameResourceFx.ts`](../../../@studio/src/studio-board/fx/createStudioBoardGameResourceFx.ts) |
+| `studio-build` | Build descriptor, command identity, publication and UI | [`src/studio-build/service/StudioBuildRepository.ts`](../../../@studio/src/studio-build/service/StudioBuildRepository.ts) |
+| `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](../../../@studio/src/project-note/schema/NoteFileSchema.ts) |
+| `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Studio presentation | [`src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts`](../../../@studio/src/authoring-mcp/fx/createScopedStudioMcpOwnershipFx.ts) |
+| `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](../../../@studio/src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](../../../@studio/src/graph/fn/readItemChainQueryFn.ts) |
+| `graph` | Authored relationships, snapshot-local adjacency indexes and shared bounded queries | [`src/graph/README.md`](../../../@studio/src/graph/README.md) |
 
-The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/studio-project/README.md`](../../../@game/main/studio-project/README.md).
+The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md).
 
 ## Application and platform
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `application-data` | Canonical system-user Serakki data root and complete path tree | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](../../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
+| `application-data` | App-owned independent data roots: Game ~/.serakki, Studio ~/.serakki-studio | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](../../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | `serakki-utils` | Repository-only Effect CLI for version stamping and advisory source analysis | [`local map`](../../../tools/src/serakki-utils/README.md), [`CLI entrypoint`](../../../tools/src/serakki-utils/serakki-utils.ts) |
 | `benchmark` | Repository-only native engine measurements and synthetic workloads | [`tool/benchmark`](../../../tool/benchmark/README.md) |
 | `application-build` | Immutable application edition and window title | [`SerakkiBuild`](../../../@game/src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](../../../@game/src/application-build/schema/SerakkiBuildSchema.ts), [`SerakkiWindowTitle`](../../../@game/src/application-build/constant/SerakkiWindowTitle.ts) |
@@ -189,10 +189,10 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](../../../@game/src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](../../../@game/src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](../../../@game/src/fuzzy-search/fn/createFuzzySearchFn.ts) |
-| `ui` | Cross-product presentation primitives only | [`src/ui/ui`](../../../@game/src/ui/ui) |
+| `ui` | Each app owns its basic presentation and styles; exact gameplay reuse remains with Game | [`src/ui/ui`](../../../@game/src/ui/ui) |
 | `application-backend` | Native Start admission and connected-client generations | [`localApplicationMiddleware`](../../../@game/src/application-backend/middleware/localApplicationMiddleware.ts), [`LocalLayer`](../../../@game/src/application-backend/layer/LocalLayer.ts) |
 | `backend-connection` | Native HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](../../../@game/src/backend-connection/fx/createBackendConnectionFx.ts) |
-| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Studio media | [`serveResourceFx`](../../../@game/src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](../../../@game/src/resource-delivery/handler/handleGameMediaFn.ts), [`handleStudioMediaFn`](../../../@game/src/resource-delivery/handler/handleStudioMediaFn.ts) |
+| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Studio media | [`serveResourceFx`](../../../@game/src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](../../../@game/src/resource-delivery/handler/handleGameMediaFn.ts), [`handleStudioMediaFn`](../../../@studio/src/resource-delivery/handler/handleStudioMediaFn.ts) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](../../../@game/src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](../../../@web/src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](../../../@game/contract/SerakkiElectronApi.ts) |
@@ -201,3 +201,5 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `electron/main/security` | Trusted URL, frame and renderer admission | [`electron/main/security`](../../../@game/main/security) |
 | `project/serakki` | Bundled portable game project | [`project/serakki`](../../../project/serakki) |
 | `test` | Focused regression proofs mirroring production owners | [`test`](../../../@game/test) |
+
+Game and Studio each own their shell, Electron bridge, launcher, settings UI and tests. Studio may import Game production owners; Game source never imports Studio. Web and CLI may consume both. Build-only CLI invocation does not invert the production dependency.

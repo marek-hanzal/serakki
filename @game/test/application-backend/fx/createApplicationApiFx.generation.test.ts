@@ -1,14 +1,11 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
-import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
+import { expect, it, vi } from "vitest";
 import {
 	createSessionHarnessFn,
 	createDelayedBodyFn,
 	unusedSaves,
 } from "./createApplicationApiFx.test/createSessionHarnessFn";
-
-afterEach(cleanupMcpHarnesses);
 
 it("accepts a finite save across local SSE reconnect and without any event channel", async () => {
 	const written = vi.fn();

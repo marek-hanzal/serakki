@@ -1,8 +1,8 @@
 import { Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Path } from "effect";
 
-import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
-import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
+import { compileGameDirectoryFx } from "~studio/game-config-compiler/fx/compileGameDirectoryFx";
+import { assertGameConfigValidFx } from "~studio/game-config-compiler/fx/assertGameConfigValidFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { printGameDiagnosticsForCliFx } from "~cli/serakki-cli/fx/printGameDiagnosticsForCliFx";
 

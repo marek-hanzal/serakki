@@ -5,44 +5,23 @@ import { GraphicsPreferences } from "~/application-settings/service/GraphicsPref
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
-import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTestStudioResourceReplacementFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
-import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
-import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Fiber, Layer, type Scope } from "effect";
 import { vi } from "vitest";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { StudioLayer } from "~/authoring-session/layer/StudioLayer";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
-import { createTestStudioBuildRepositoryFx } from "~test/support/fx/createTestStudioBuildRepositoryFx";
-import { createTestProjectRepositoryFx } from "~test/support/fx/createTestProjectRepositoryFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
-
-import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
-import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
-import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
-import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
-import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
-import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
-import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
-import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
-import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
-import { createTestStudioResourceFilesFx } from "~test/support/fx/createTestStudioResourceFilesFx";
 
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -66,10 +45,6 @@ import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorag
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
-import { CliInstallation } from "~/cli-installation/service/CliInstallation";
-import { createElectronCliInstallationFx } from "~/cli-installation/fx/createElectronCliInstallationFx";
-import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
-import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -115,50 +90,6 @@ const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, Rende
 
 // Native groups are resolved at invocation: command Atom construction must not
 // require a mounted preload bridge during SSR or renderer-module admission.
-const StudioCapabilitiesLayer = Layer.mergeAll(
-	NoPlatformOverlayLayer,
-	Layer.effect(
-		StudioBuildRepository,
-		createTestStudioBuildRepositoryFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
-		ProjectRepository,
-		createTestProjectRepositoryFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
-		StudioProjectHost,
-		createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
-		StudioProjectTransfer,
-		createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
-		StudioProjectDirectories,
-		createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
-		StudioMcp,
-		createTestStudioMcpFx(() => readTestRendererApiFn().studioMcp),
-	),
-	Layer.effect(
-		StudioResourceFiles,
-		Effect.gen(function* () {
-			const repository = yield* createTestProjectRepositoryFx(
-				() => readTestRendererApiFn().studio,
-			);
-			const replacements = yield* createTestStudioResourceReplacementFx(
-				(file) => readTestRendererApiFn().file.readPathFn(file),
-				repository.replaceResourceFx,
-			);
-			return yield* createTestStudioResourceFilesFx(
-				() => readTestRendererApiFn(),
-				replacements.replaceResourceFx,
-			);
-		}),
-	),
-);
-
 const InstalledStorageLayer = Layer.mergeAll(
 	Layer.effect(
 		GameDirectoryStorage,
@@ -182,10 +113,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
 	),
 	Layer.effect(
-		StudioProjectDirectoryHost,
-		createElectronStudioProjectDirectoryHostFx(() => readTestRendererApiFn().studio),
-	),
-	Layer.effect(
 		ApplicationDiagnostics,
 		createTestApplicationDiagnosticsFx(() =>
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,
@@ -204,14 +131,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(
 		Clipboard,
 		createElectronClipboardFx(() => readTestRendererApiFn().clipboard),
-	),
-	Layer.effect(
-		CliInstallation,
-		createElectronCliInstallationFx(() => readTestRendererApiFn().cli),
-	),
-	Layer.effect(
-		ShellCompletionInstallation,
-		createElectronShellCompletionInstallationFx(() => readTestRendererApiFn().cli.completion),
 	),
 	Layer.effect(
 		ApplicationUserData,
@@ -276,27 +195,12 @@ const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
 	),
 );
 
-const StudioDesktopLayer = StudioCapabilitiesLayer.pipe(
-	Layer.provideMerge(StudioLayer),
-	Layer.provideMerge(RendererProcessCapabilitiesLayer),
-	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
-	Layer.provideMerge(
-		Layer.effect(
-			ProjectResourceUrls,
-			createHttpProjectResourceUrlsFx({
-				baseUrl: "http://localhost/api",
-			}),
-		),
-	),
-	Layer.provide(RendererAtomRegistryLayer),
-);
-
 /** Callback service composition for higher-level tests; HTTP and Electron host admission have separate owning suites. */
 export const TestRendererLayer = Layer.mergeAll(
 	RendererAtomRegistryLayer,
 	RendererProcessCapabilitiesLayer,
 	RendererPlatformCapabilitiesLayer,
-	StudioDesktopLayer,
+	NoPlatformOverlayLayer,
 	PreferencesLayer,
 	InstalledRendererGameLayer,
 ).pipe(Layer.provideMerge(TestEngineImageLayer));

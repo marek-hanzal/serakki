@@ -27,7 +27,6 @@ export default defineConfig(({ mode }) => ({
 				external: [
 					"fflate",
 					/^@jsquash\//,
-					"@sqlite.org/sqlite-wasm",
 				],
 				input: {
 					index: resolve("main/index.ts"),
@@ -35,9 +34,6 @@ export default defineConfig(({ mode }) => ({
 					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
 					"imageProcessing.worker": resolve(
 						"src/image-processing/worker/imageProcessing.node.worker.ts",
-					),
-					"projectSql.worker": resolve(
-						"src/project-sql/worker/projectSql.node.worker.ts",
 					),
 				},
 				output: {

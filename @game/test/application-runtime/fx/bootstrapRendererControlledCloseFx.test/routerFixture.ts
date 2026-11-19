@@ -1,6 +1,7 @@
+import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { Deferred, Effect, Exit, Scope } from "effect";
+import { Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { routeTree } from "~/routeTree.gen";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
@@ -13,7 +14,6 @@ import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectorySto
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
-	UnavailableStudioProjectRepository,
 } from "~test/support/createTestRendererRuntime";
 
 export const createCloseRouterFn = async (
@@ -31,11 +31,19 @@ export const createCloseRouterFn = async (
 	const discarded: string[] = [];
 	const restored: string[] = [];
 	const { rendererRuntime } = createTestRendererRuntime({
-		studioProjectRepository: {
-			...UnavailableStudioProjectRepository,
+		directoryCatalog: {
 			awaitIdleFx: Deferred.succeed(idleStarted, undefined).pipe(
 				Effect.andThen(Deferred.await(idleGate)),
 			),
+			state: Effect.runSync(
+				SubscriptionRef.make<GameDirectoryCatalog.State>({
+					type: "ready",
+					games: [],
+				}),
+			),
+			refreshFx: Effect.void,
+			importFileFx: () => Effect.die("Unexpected import"),
+			removeFx: () => Effect.die("Unexpected removal"),
 		},
 		gameOnboardingPreferences: {
 			readWriteRevisionFn: () => 0,

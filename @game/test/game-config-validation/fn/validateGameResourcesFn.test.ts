@@ -4,9 +4,9 @@ import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepa
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import {
-	studioTestConfig,
-	StudioTestUids,
-} from "~test/project-authoring/support/studioTestPayload";
+	syntheticGameConfig,
+	SyntheticConfigUids,
+} from "~test/game-config/support/syntheticConfig";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const Uids = {
@@ -25,7 +25,7 @@ const Uids = {
 } as const;
 
 const config = prepareGameConfigFn({
-	...studioTestConfig,
+	...syntheticGameConfig,
 	music: {
 		defaultPlaylistUid: Uids.startPlaylist,
 
@@ -58,28 +58,28 @@ const provenance = prepareGameSourceProvenanceFn({
 	music: "playlist.json",
 	sfx: "effects.json",
 	items: {
-		[StudioTestUids.water]: "items/water.json",
+		[SyntheticConfigUids.water]: "items/water.json",
 	},
 });
 
 describe("resource reference admission", () => {
 	it("allows unresolved Markdown decorations without reporting valid text-only resources as unused", () => {
 		const base = validateGameResourcesFn({
-			config: prepareGameConfigFn(studioTestConfig),
+			config: prepareGameConfigFn(syntheticGameConfig),
 			provenance,
 			resources: [],
 		});
 		const diagnostics = validateGameResourcesFn({
 			config: prepareGameConfigFn({
-				...studioTestConfig,
+				...syntheticGameConfig,
 				counters: [],
 				meta: {
-					...studioTestConfig.meta,
+					...syntheticGameConfig.meta,
 					introduction: `![Missing](artwork:${Uids.missingDecoration}) ![Wrong type](image:${Uids.wrongDecoration}) ![Portrait](artwork:${Uids.portrait})`,
 				},
 				items: {
-					[StudioTestUids.water]: {
-						...studioTestConfig.items[StudioTestUids.water],
+					[SyntheticConfigUids.water]: {
+						...syntheticGameConfig.items[SyntheticConfigUids.water],
 						description: `![Map](image:${Uids.itemMap}) ![Missing](artwork:${Uids.missingItemDecoration}) ![Wrong type](image:${Uids.wrongDecoration})`,
 					},
 				},
@@ -109,12 +109,12 @@ describe("resource reference admission", () => {
 
 	it("allows an absent baked mask but rejects Artwork at the Material mask UID", () => {
 		const config = prepareGameConfigFn({
-			...studioTestConfig,
+			...syntheticGameConfig,
 			materials: [
 				{
 					...createTestMaterial(
-						StudioTestUids.waterMaterial,
-						StudioTestUids.waterArtwork,
+						SyntheticConfigUids.waterMaterial,
+						SyntheticConfigUids.waterArtwork,
 					),
 					baked: {
 						resources: {
@@ -137,12 +137,12 @@ describe("resource reference admission", () => {
 		});
 		const resources = [
 			{
-				uid: StudioTestUids.hero,
+				uid: SyntheticConfigUids.hero,
 				type: "image",
 				path: "image/hero.avif",
 			},
 			{
-				uid: StudioTestUids.waterArtwork,
+				uid: SyntheticConfigUids.waterArtwork,
 				type: "artwork",
 				path: "artwork/item-water.avif",
 			},
@@ -184,7 +184,7 @@ describe("resource reference admission", () => {
 			provenance,
 			resources: [
 				{
-					uid: StudioTestUids.waterArtwork,
+					uid: SyntheticConfigUids.waterArtwork,
 					type: "image",
 					path: "image/water.avif",
 				},
@@ -204,7 +204,7 @@ describe("resource reference admission", () => {
 			expect.arrayContaining([
 				expect.objectContaining({
 					code: "resource:missing",
-					resourceUid: StudioTestUids.hero,
+					resourceUid: SyntheticConfigUids.hero,
 					source: "project.json",
 					path: [
 						"resources",
@@ -239,7 +239,7 @@ describe("resource reference admission", () => {
 				}),
 				expect.objectContaining({
 					code: "resource:type-mismatch",
-					resourceUid: StudioTestUids.waterArtwork,
+					resourceUid: SyntheticConfigUids.waterArtwork,
 					expectedType: "artwork",
 					actualType: "image",
 					source: "materials.json",
@@ -284,12 +284,12 @@ describe("resource reference admission", () => {
 			provenance,
 			resources: [
 				{
-					uid: StudioTestUids.hero,
+					uid: SyntheticConfigUids.hero,
 					path: "a/hero.avif",
 					type: "image",
 				},
 				{
-					uid: StudioTestUids.hero,
+					uid: SyntheticConfigUids.hero,
 					path: "b/hero.avif",
 					type: "image",
 				},
@@ -297,7 +297,7 @@ describe("resource reference admission", () => {
 		});
 		expect(diagnostics[0]).toMatchObject({
 			code: "resource:duplicate",
-			resourceUid: StudioTestUids.hero,
+			resourceUid: SyntheticConfigUids.hero,
 			sources: [
 				"a/hero.avif",
 				"b/hero.avif",
@@ -306,7 +306,7 @@ describe("resource reference admission", () => {
 		expect(diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: "resource:missing",
-				resourceUid: StudioTestUids.waterArtwork,
+				resourceUid: SyntheticConfigUids.waterArtwork,
 			}),
 		);
 	});

@@ -1,6 +1,6 @@
 import { Command, Flag } from "effect/cli";
 import { Console, Effect } from "effect";
-import { writeGameProjectJsonSchemaFx } from "~/game-config-source/fx/writeGameProjectJsonSchemaFx";
+import { writeGameProjectJsonSchemaFx } from "~studio/game-config-source/fx/writeGameProjectJsonSchemaFx";
 
 export namespace SchemaCommand {
 	export interface Props {

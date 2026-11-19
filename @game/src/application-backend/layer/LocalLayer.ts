@@ -5,8 +5,6 @@ import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboard
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { Context, Layer } from "effect";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
-import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
-import { StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
@@ -20,8 +18,6 @@ export const LocalLayer = (backend: LocalBackend) =>
 		Context.make(LocalBackend, backend).pipe(
 			Context.add(GameBackend, backend.games),
 			Context.add(GameSaveStorage, backend.saves),
-			Context.add(ProjectBackend, backend.projectBackend),
-			Context.add(StudioMcpBackend, backend.mcpBackend),
 			Context.add(AppearancePreferences, backend.preferences.appearancePreferences),
 			Context.add(CheatAvailabilityPreferences, backend.preferences.cheatPreferences),
 			Context.add(SimpleModePreferences, backend.preferences.simpleModePreferences),

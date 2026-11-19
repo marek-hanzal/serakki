@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TestNodeServicesLayer } from "./fixture";
 import { Effect } from "effect";
-import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { cliTestPayload } from "./fixture";
 
@@ -56,8 +56,8 @@ describe("game incident CLI", () => {
 		const data = join(root, "selected profile");
 		const repository = await Effect.runPromise(
 			createFilesystemStudioProjectRepositoryFx({
-				catalogPath: join(data, "studio", "projects.json"),
-				projectsRoot: join(data, "studio", "projects"),
+				catalogPath: join(data, "projects.json"),
+				projectsRoot: join(data, "projects"),
 			}).pipe(Effect.provide(TestNodeServicesLayer)),
 		);
 		try {

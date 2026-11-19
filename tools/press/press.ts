@@ -3,13 +3,13 @@ import { access } from "node:fs/promises";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { createHash, randomUUID } from "node:crypto";
-import { StudioPlaybackEvent } from "~/studio-board/constant/StudioPlaybackEvent";
+import { StudioPlaybackEvent } from "~studio/studio-board/constant/StudioPlaybackEvent";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { setTimeout as delayFn } from "node:timers/promises";
 import { z } from "zod";
-import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
@@ -171,9 +171,9 @@ const targetsFn = async () =>
 	);
 const projectRoot = projectDirectory;
 const appPath = resolve(
-	values.app ?? resolve(repository, "@game/.out/preview/macos/game/mac-arm64/Serakki Preview.app"),
+	values.app ?? resolve(repository, "@studio/.out/desktop/release/mac-arm64/Serakki Studio.app"),
 );
-const executable = appPath.endsWith(".app") ? join(appPath, "Contents/MacOS/Serakki") : appPath;
+const executable = appPath.endsWith(".app") ? join(appPath, "Contents/MacOS/Serakki Studio") : appPath;
 await access(executable);
 const launchId = randomUUID();
 const launchArguments = [

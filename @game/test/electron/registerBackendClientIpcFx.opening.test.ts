@@ -4,7 +4,6 @@ import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
-import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
 import {
 	createSessionHarnessFn,
 	unusedSaves,
@@ -20,7 +19,6 @@ vi.mock("electron", () => ({
 
 afterEach(async () => {
 	handlers.clear();
-	await cleanupMcpHarnesses();
 });
 
 it("cancels a dead native renderer's queued opening before it can replace the live owner, even while its HTTP signal remains live", async () => {

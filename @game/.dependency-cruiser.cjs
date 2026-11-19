@@ -200,15 +200,15 @@ module.exports = {
 			},
 		},
 		{
-			name: "game-is-independent-of-web-and-wasm",
+			name: "game-is-independent-of-studio-web-and-wasm",
 			comment:
-				"Web may reuse Game. Desktop code, types, and tests compile independently of Web and the WASM engine.",
+				"Web may reuse Game. Game source, types, and tests compile independently of Studio, Web and the WASM engine.",
 			severity: "error",
 			from: {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^[.][.]/(?:@web|@wasm)(?:/|$)",
+				path: "^[.][.]/(?:@studio|@web|@wasm)(?:/|$)",
 			},
 		},
 		{

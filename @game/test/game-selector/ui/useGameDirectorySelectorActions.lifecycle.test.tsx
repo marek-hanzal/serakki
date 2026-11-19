@@ -68,7 +68,7 @@ const createCatalogFn = (overrides: Partial<GameDirectoryCatalog> = {}): GameDir
 	awaitIdleFx: Effect.void,
 	refreshFx: Effect.void,
 	importFileFx: () => Effect.die("Unexpected import"),
-	installFx: () => Effect.die("Unexpected install"),
+
 	removeFx: () => Effect.die("Unexpected remove"),
 	...overrides,
 });

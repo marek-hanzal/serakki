@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createStudioUidFx } from "~/authoring-session/fx/createStudioUidFx";
-import { readItemCreationSearchFn } from "~/item-authoring/fn/readItemCreationSearchFn";
+import { createStudioUidFx } from "~studio/authoring-session/fx/createStudioUidFx";
+import { readItemCreationSearchFn } from "~studio/item-authoring/fn/readItemCreationSearchFn";
 export const Route = createFileRoute("/studio-demo/studio/$projectId/items/new")({
 	validateSearch: readItemCreationSearchFn,
 	beforeLoad: async ({ context, params, search, abortController }) => {

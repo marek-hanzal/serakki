@@ -58,16 +58,6 @@ export namespace GameEngineResourceFx {
 			never
 		>;
 		/**
-		 * Joins every in-flight ownership transition before handing the renderer to
-		 * a Studio game. An active resource is returned so its save route can own
-		 * the final handoff; provisional ownership is cancelled here.
-		 */
-		readonly prepareStudioHandoffFx: Effect.Effect<
-			InstalledGameEngineResource | null,
-			CriticalGameLifecycleError,
-			never
-		>;
-		/**
 		 * Acquires one scoped lease. Its Scope owns provisional cleanup until the
 		 * exact lease is adopted by the route.
 		 */

@@ -1,0 +1,34 @@
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
+
+import { createItemAuthoringValidatorFn } from "~studio/item-authoring/fn/createItemAuthoringValidatorFn";
+import { FormSchema } from "./FormSchema";
+import { z } from "zod";
+import type { FormValues } from "~studio/item-authoring/type/FormValues";
+
+/** Gives the Studio field-level feedback from the same decision used for saving. */
+export const createFormSchema = (project: Pick<ProjectPayloadSchema.Type, "config">) => {
+	const validateItemFn = createItemAuthoringValidatorFn(project.config);
+	return z.custom<FormValues>().transform((values, context) => {
+		const parsed = FormSchema.safeParse(values);
+		if (!parsed.success) {
+			for (const issue of parsed.error.issues)
+				context.addIssue({
+					...issue,
+					path: [
+						...issue.path,
+					],
+				});
+			return z.NEVER;
+		}
+		const item = parsed.data;
+		for (const issue of validateItemFn(item))
+			context.addIssue({
+				code: "custom",
+				message: issue.message,
+				path: [
+					...issue.path,
+				],
+			});
+		return item;
+	});
+};

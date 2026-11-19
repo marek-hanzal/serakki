@@ -23,7 +23,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
-import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 
 export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 	staleTime: 0,
@@ -42,12 +41,6 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								: storage.listFx({
 										packageId,
 									}),
-						projects:
-							SerakkiBuild.mode === "game"
-								? loadProjectCatalogFx({
-										refresh: false,
-									})
-								: Effect.void,
 					},
 					{
 						concurrency: "unbounded",

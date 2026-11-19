@@ -1,8 +1,10 @@
 # Serakki development
 
+Module-owned mise tasks below are current. Sections still mentioning Argc, Koffi, Docker hooks or release orchestration describe retired workflows and are not runnable during the module-by-module tooling reset.
+
 Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
-the module. The [Game setup](../../../@game/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Web and
+the module. The [Game setup](../../../@game/README.md), [Studio setup](../../../@studio/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Studio, Web and
 Tools own their own npm manifests, lockfiles and TypeScript configurations. npm
 applies Game's pinned History and Router patches during installation. Web uses
 unmodified upstream packages. Game's package postinstall prepares Electron.
@@ -137,9 +139,7 @@ runtime checks on their actual target separately.
 
 ## Application builds and infrastructure
 
-Game and Web have separate Start entries, route trees and builds. Web may import
-Game components, types and domain behavior. Game code and tests are independent
-of Web and the WASM engine. `wiki/` holds public and internal Markdown source. Web
+Game, Studio and Web own separate Start entries, route trees and builds. Studio may import Game production domains. Web may import both. Game production source and tests are independent of Studio, Web and WASM; its build may invoke the Studio CLI to compile portable packs. `wiki/` holds public and internal Markdown source. Web
 compiles the public corpus and its search index. Desktop MCP embeds its internal
 Studio guides directly from the same source.
 
@@ -174,8 +174,7 @@ mise -C @game run preview
 then stages the engine and Steam binding/library through cpy-cli. Main, utility
 and Node worker inputs emit adjacent `.mjs` entries/chunks under
 `@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
-under `preload/`. Node codecs and SQLite retain their existing package-owned
-WASM runtime dependencies.
+under `preload/`. Node codecs retain their package-owned runtime dependencies; SQLite belongs only to Studio.
 
 For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
 edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
@@ -212,7 +211,7 @@ mise's separator. For example, an isolated smoke run from the repository root:
 mise -C @game run preview -- -- --data /absolute/path/to/.out/electron-smoke --control 9341 --port 4248 --dev
 ```
 
-`--data` isolates preferences, games, saves and Chromium state. The optional
+`--data` isolates the invoked app's preferences, catalogs and Chromium state. The optional
 loopback control port permits inspecting that exact native renderer. Closing
 the application retires its local server and native processes.
 
@@ -222,6 +221,29 @@ task builds Node-API and points `SERAKKI_ENGINE` at its current macOS arm64 outp
 the default Vitest run includes both unit and filesystem/platform suites. Native
 Electron worker tests retain their separate runtime requirement. Windows
 Node-API build support is pending.
+
+Studio follows the same three explicit preparation/launch steps, without an edition or Steam:
+
+```bash
+mise -C @studio run install
+mise -C @studio run build
+mise -C @studio run electron
+mise -C @studio run preview
+```
+
+`mise -C @studio run package` consumes its prepared Start/native outputs and writes
+`@studio/.out/desktop/release/mac-arm64/Serakki Studio.app`. It stages the native
+engine plus its own image and SQL workers. `check`, `test`, `typecheck`, `lint`
+and `deps` belong to Studio. Game owns the same named checks for its player.
+Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki`
+and port 32311. Both can run together. For controlled previews pass different
+explicit `--control` ports and isolated `--data` directories.
+
+Studio owns My Projects and all authoring/MCP. Game owns My Games and playback.
+Build / Save as exports a portable pack for Import in Game; there is no direct
+Install across apps. Studio's splash, menu, Settings and UI/styles are its own.
+CLI source imports Studio and Game domains; Game's pack task invokes its mise
+entrypoints as a build tool and never imports Studio production source.
 
 `mise -C @web run build` prepares the authored examples and writes the static site
 to `@web/.out/build/client/`. `mise -C @web run preview` serves it at
@@ -320,12 +342,12 @@ and shell completion controls.
 `studio import` works standalone. A running desktop application takes
 over the import through its local API so an open Studio sees the new resources
 automatically. No MCP connection or manual Refresh is needed. The private
-`~/.serakki/studio/runtime.json` advertises the process, port and authentication
+`~/.serakki-studio/runtime.json` advertises the process, port and authentication
 token; it is removed on normal shutdown. A failed dispatched import is reported
 without retrying, since it may already have committed.
 
 Use `--data <directory>` on desktop or CLI to select the exact user-data root,
-including Game data, Studio catalog and runtime metadata, preferences, and diagnostics:
+including the invoked app's data, preferences and diagnostics:
 
 ```bash
 argc game build-macos --project project/serakki --project project/serakki-mini
@@ -363,7 +385,7 @@ requested by the backend is distinct from a later renderer response confirming
 settlement. A retained draft dialog alone does not prove that execution is still
 admitted; resolve it afterward and verify that the cancelled command never runs.
 
-`argc game test @game/test/electron/startLocalStartServerFx.mcpCancellation.test.ts` covers
+`mise -C @studio run test -- test/electron/startLocalStartServerFx.mcpCancellation.test.ts` covers
 the native listener, packaged Fetch capability and scoped MCP callbacks. Its
 small test entry delegates directly to the public MCP handler; verify compiled
 Start/Nitro separately in the current macOS Preview when changing that boundary.
@@ -381,7 +403,7 @@ There is no Steam login button or Serakki-account binding. Shift+Tab opens Steam
 Without `--data`, both Steam editions select the same `.serakki-steam-<SteamID>`
 root below the system user's home on macOS/Linux and roaming AppData on Windows.
 Steam accounts remain isolated. Mini and full Serakki share this complete tree,
-including settings, Studio and diagnostics. Saves remain keyed by `packageId`:
+including Game settings and diagnostics; Studio remains separate. Saves remain keyed by `packageId`:
 the `serakki-mini` serapack continues the same slots in either edition, while
 `serakki` has its own slots. AppID still selects the actual SDK application.
 The desktop host gets the account from the initialized SDK before opening data.
@@ -520,7 +542,7 @@ discovery, timelines and playback; see its
 Native launch parameters also work independently of Press:
 
 ```sh
-Serakki --studio project/serakki-press --mcp --space 3184766948 --paused --control 9222
+mise -C @studio run preview -- -- --studio ../project/serakki-press --mcp --space 3184766948 --paused --control 9222
 ```
 
 `--studio` opens a portable project directory on its Board; `--space` takes a positive-u32 definition UID and selects a

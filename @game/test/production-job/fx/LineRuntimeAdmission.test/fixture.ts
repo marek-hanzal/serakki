@@ -6,8 +6,6 @@ import {
 	createLine,
 	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
-import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
-import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 export const LineRuntimeAdmissionTestUids = {
@@ -23,7 +21,7 @@ export const LineRuntimeAdmissionTestUids = {
 } as const;
 const U = LineRuntimeAdmissionTestUids;
 
-/** Compile the real start boundary before proving blocked work preserves accepted material. */
+/** The native engine fixture admits this completed config before proving Available preserves accepted material. */
 export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAdmissionConfigFx")(
 	function* () {
 		const owner = ItemSchema.parse({
@@ -183,7 +181,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				},
 			],
 		});
-		const compiled = yield* compileGameSourceFx(source);
-		return yield* assertGameConfigValidFx(compiled);
+		return source.value;
 	},
 );

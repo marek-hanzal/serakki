@@ -1,33 +1,24 @@
+import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { Effect } from "effect";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { createMcpHarness } from "~test/authoring-mcp/http/support/createMcpHarness";
-import { createApplicationApiTestHarnessFx } from "./createApplicationApiTestHarnessFx";
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 
 export const createSessionHarnessFn = async (
 	saves: GameSaveStorage,
 	releaseClientFn = async (_id: string) => {},
 ) => {
-	const { ownership, repository } = await createMcpHarness();
 	const clients = Effect.runSync(createBackendClientsFx());
-	const api = Effect.runSync(
-		createApplicationApiTestHarnessFx(
-			ownership,
-			{
-				type: "ready",
-				repository,
-			},
-			{
-				clients,
-				saves,
-				releaseClientFn,
-			},
-		),
-	);
+	const { backend } = createDataApiTestFn({
+		saves,
+		clients,
+		releaseClientFn,
+	});
+	await Effect.runPromise(clients.retireFx("client", () => Effect.void));
+	const api = createLocalTestApiFn(backend);
 	return {
 		api,
 		clients,
-		repository,
 	};
 };
 

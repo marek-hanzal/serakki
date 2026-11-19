@@ -1,14 +1,8 @@
 import type { AnyRouter } from "@tanstack/react-router";
-import { Effect, Exit, Cause, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { Effect, Exit, Cause } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 
 export namespace createDocumentRouteSessionFx {
 	export interface Props {
@@ -24,7 +18,7 @@ export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessio
 	router,
 	retireCommandsFx = Effect.void,
 }: createDocumentRouteSessionFx.Props) {
-	const owner = yield* Effect.promise(() =>
+	yield* Effect.promise(() =>
 		context.rendererRuntime.runPromise(
 			Effect.gen(function* () {
 				const registry = yield* AtomRegistry.AtomRegistry;
@@ -34,11 +28,6 @@ export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessio
 							"Document routes must use the document's renderer Atom registry.",
 						),
 					);
-				yield* ProjectRepository;
-				yield* ProjectWriteAdmission;
-				yield* StudioUnsavedChanges;
-				yield* ProjectResourceUrls;
-				return yield* StudioBoardGameResource;
 			}),
 		),
 	);
@@ -117,17 +106,7 @@ export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessio
 					...pending,
 				]),
 			);
-			yield* retireCommandsFx.pipe(
-				Effect.ensuring(
-					owner.releaseCurrentFx.pipe(
-						Effect.catchCause((cause) => {
-							const failure = readExactCauseFailureFn(cause);
-							// This Scope edge promotes an isolated rejection; every other Cause remains intact as the defect payload.
-							return Effect.die(Option.isSome(failure) ? failure.value : cause);
-						}),
-					),
-				),
-			);
+			yield* retireCommandsFx;
 		}),
 	);
 	return execution;

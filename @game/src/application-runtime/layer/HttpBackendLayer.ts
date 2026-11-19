@@ -11,21 +11,6 @@ import { createHttpGameLanguagePreferencesFx } from "~/game-language/fx/createHt
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { StudioSessionLayer } from "~/authoring-session/layer/StudioSessionLayer";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { createHttpProjectRepositoryFx } from "~/project-authoring/fx/createHttpProjectRepositoryFx";
-import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
-import { createHttpStudioProjectHostFx } from "~/project-authoring/fx/createHttpStudioProjectHostFx";
-import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
-import { createHttpStudioProjectDirectoriesFx } from "~/project-authoring/fx/createHttpStudioProjectDirectoriesFx";
-import { StudioBuildRepository } from "~/studio-build/service/StudioBuildRepository";
-import { createHttpStudioBuildRepositoryFx } from "~/studio-build/fx/createHttpStudioBuildRepositoryFx";
-import { StudioResourceFiles } from "~/resource-authoring/service/StudioResourceFiles";
-import { createHttpStudioResourceFilesFx } from "~/resource-authoring/fx/createHttpStudioResourceFilesFx";
-import { StudioMcp } from "~/authoring-mcp/service/StudioMcp";
-import { createHttpStudioMcpFx } from "~/authoring-mcp/fx/createHttpStudioMcpFx";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGameDirectoryStorageFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -40,22 +25,12 @@ import { CheatAvailabilityPreferences } from "~/application-settings/service/Che
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 /** Native renderer data uses the admitted local HTTP connection. */
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
-		const events = connection.localEvents;
-		const projectLayer = Layer.mergeAll(
-			Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
-			Layer.effect(StudioProjectHost, createHttpStudioProjectHostFx),
-			Layer.effect(ProjectResourceUrls, createHttpProjectResourceUrlsFx(connection)),
-		).pipe(
-			Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)),
-		);
 		const dataLayer = Layer.mergeAll(
 			Layer.effect(GraphicsPreferences, createHttpGraphicsPreferencesFx(connection)),
 			Layer.effect(SimpleModePreferences, createHttpSimpleModePreferencesFx(connection)),
@@ -77,14 +52,7 @@ export const HttpBackendLayer = Layer.unwrap(
 				AppearanceAccentPreferences,
 				createHttpAppearanceAccentPreferencesFx(connection),
 			),
-			projectLayer,
 		);
-		const studioLayer = Layer.mergeAll(
-			Layer.effect(StudioProjectDirectories, createHttpStudioProjectDirectoriesFx),
-			Layer.effect(StudioBuildRepository, createHttpStudioBuildRepositoryFx),
-			Layer.effect(StudioResourceFiles, createHttpStudioResourceFilesFx),
-			Layer.effect(StudioMcp, createHttpStudioMcpFx(events)),
-		).pipe(Layer.provideMerge(StudioSessionLayer), Layer.provideMerge(dataLayer));
 		const installedLayer = InstalledGameLayer((effect) => RendererRuntime.runSync(effect)).pipe(
 			Layer.provideMerge(dataLayer),
 		);
@@ -92,6 +60,6 @@ export const HttpBackendLayer = Layer.unwrap(
 			GameDirectoryCatalog,
 			createGameDirectoryCatalogFx(),
 		).pipe(Layer.provideMerge(dataLayer));
-		return Layer.mergeAll(dataLayer, studioLayer, installedLayer, catalogLayer);
+		return Layer.mergeAll(dataLayer, installedLayer, catalogLayer);
 	}),
 );

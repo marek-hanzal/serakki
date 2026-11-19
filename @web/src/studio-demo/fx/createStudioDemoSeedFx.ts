@@ -3,9 +3,9 @@ import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
+import type { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
+import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { siteContent } from "~web/site-home/constant/siteContent";

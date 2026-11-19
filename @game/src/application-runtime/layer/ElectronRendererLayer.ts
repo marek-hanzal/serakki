@@ -16,18 +16,10 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
-import { CliInstallation } from "~/cli-installation/service/CliInstallation";
-import { createElectronCliInstallationFx } from "~/cli-installation/fx/createElectronCliInstallationFx";
-import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
-import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
-import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
-import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
-import { StudioProjectDirectoryHost } from "~/project-authoring/service/StudioProjectDirectoryHost";
-import { createElectronStudioProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
@@ -53,7 +45,10 @@ const DesktopDiagnosticsLayer = Layer.unwrap(
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
-	Layer.succeed(GameWorkerTransportFx, createElectronGameWorkerTransportFx),
+	Layer.succeed(
+		GameWorkerTransportFx,
+		createElectronGameWorkerTransportFx((id) => window.serakki.engine.closeFn(id)),
+	),
 	Layer.succeed(GameWorkerPerformancePort, (worker) =>
 		Effect.sync(() => {
 			let channel: MessageChannel | undefined;
@@ -97,28 +92,12 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronClipboardFx(() => window.serakki.clipboard),
 	),
 	Layer.effect(
-		CliInstallation,
-		createElectronCliInstallationFx(() => window.serakki.cli),
-	),
-	Layer.effect(
-		ShellCompletionInstallation,
-		createElectronShellCompletionInstallationFx(() => window.serakki.cli.completion),
-	),
-	Layer.effect(
 		ApplicationUserData,
 		createElectronApplicationUserDataFx(() => window.serakki.userData),
 	),
 	Layer.effect(
 		WindowModePreferences,
 		createElectronWindowModePreferencesFx(() => window.serakki.window),
-	),
-	Layer.effect(
-		StudioProjectTransfer,
-		createElectronStudioProjectTransferFx(() => window.serakki.studio),
-	),
-	Layer.effect(
-		StudioProjectDirectoryHost,
-		createElectronStudioProjectDirectoryHostFx(() => window.serakki.studio),
 	),
 	Layer.effect(
 		GameDirectorySelection,

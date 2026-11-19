@@ -2,18 +2,19 @@
 
 The standalone Node application owns game build/validation, schema generation,
 diagnostic replay and Studio resource commands. Its commands and tests live here;
-Game owns the domain operations they consume. CLI owns its test fixtures. CLI and Game
+Studio owns authoring/compiler operations; Game owns player/runtime contracts. CLI owns its test fixtures. CLI, Studio and Game
 run in separate processes with their own engine instances and workers.
 
 ## Setup and use
 
-On macOS arm64, prepare the [Node-API build tools](../@napi/README.md) and Game's
-npm dependencies. Game's desktop build is not required.
+On macOS arm64, prepare the [Node-API build tools](../@napi/README.md) and both Studio's and Game's
+npm dependencies. Their desktop builds are not required.
 
 ```bash
 mise trust
 mise install node npm
 mise exec -- npm --prefix ../@game ci
+mise exec -- npm --prefix ../@studio ci
 mise run install
 mise run build
 mise run run -- --help

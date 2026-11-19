@@ -1721,90 +1721,6 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					).pipe(Effect.flatten),
 			);
 
-			const prepareStudioHandoffFx: GameEngineResourceFx.Service["prepareStudioHandoffFx"] =
-				Effect.fn("GameEngineResourceFx.prepareStudioHandoffFx")(() =>
-					Effect.suspend(() => {
-						const retryAfterFx = (operationFx: Effect.Effect<void, unknown, never>) =>
-							Effect.exit(operationFx).pipe(Effect.andThen(prepareStudioHandoffFx));
-						return withLifecycleLockFx(
-							Ref.get(stateRef).pipe(
-								Effect.map(
-									(
-										state,
-									): GameEngineResourceFx.Service["prepareStudioHandoffFx"] => {
-										return match(state)
-											.with(
-												{
-													_tag: "Idle",
-												},
-												{
-													_tag: "BootstrapFailed",
-												},
-												() => Effect.succeed(null),
-											)
-											.with(
-												{
-													_tag: "OwnershipFailed",
-												},
-												(state) => Effect.fail(state.error),
-											)
-											.with(
-												{
-													_tag: "Active",
-												},
-												(state) => Effect.succeed(state.resource),
-											)
-											.with(
-												{
-													_tag: "Acquiring",
-												},
-												{
-													_tag: "Provisional",
-												},
-												(state) =>
-													beginCancellationFx(state.owner, true).pipe(
-														Effect.andThen(prepareStudioHandoffFx),
-													),
-											)
-											.with(
-												{
-													_tag: "Cancelling",
-												},
-												(state) =>
-													retryAfterFx(
-														Deferred.await(
-															state.cancellation.completion,
-														),
-													),
-											)
-											.with(
-												{
-													_tag: "Finalizing",
-												},
-												(state) =>
-													retryAfterFx(
-														Deferred.await(
-															state.finalization.completion,
-														),
-													),
-											)
-											.with(
-												{
-													_tag: "RecoveringFailedSave",
-												},
-												(state) =>
-													retryAfterFx(
-														Deferred.await(state.recovery.completion),
-													),
-											)
-											.exhaustive();
-									},
-								),
-							),
-						).pipe(Effect.flatten);
-					}),
-				)();
-
 			const closeFx: GameEngineResourceFx.Service["closeFx"] = Effect.fn(
 				"GameEngineResourceFx.closeFx",
 			)((resource) =>
@@ -1853,7 +1769,6 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				failedBootstrapFx,
 				currentFx: readCurrentFx(),
 				admitCurrentFx: admitCurrentFx(),
-				prepareStudioHandoffFx,
 				acquireLeaseFx,
 				adoptLeaseFx,
 				claimForCloseFx,

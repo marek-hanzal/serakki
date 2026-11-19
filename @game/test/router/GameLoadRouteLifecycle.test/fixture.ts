@@ -7,14 +7,13 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { Effect, Exit, Scope, SubscriptionRef } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { routeTree } from "~/routeTree.gen";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import type { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -115,11 +114,10 @@ export const createLiveGameFn = async (): Promise<Game> => {
 
 export const createHarness = (
 	initialPath: string,
-	studioBoardGameResource?: StudioBoardGameResource,
+	_unusedStudioBoardGameResource?: undefined,
 	settleResourceFx: Effect.Effect<void> = Effect.void,
 ) => {
 	const { rendererRuntime } = createTestRendererRuntime({
-		studioBoardGameResource,
 		directoryStorage: {
 			...UnusedGameDirectoryStorage,
 			listFx: Effect.succeed([]),
@@ -179,35 +177,6 @@ export const createHarness = (
 		rendererRuntime,
 		router,
 	};
-};
-
-export const createStudioBoardGameOwner = (
-	releaseCurrentFx: StudioBoardGameResource["releaseCurrentFx"],
-) => {
-	const state = Effect.runSync(
-		SubscriptionRef.make<StudioBoardGameResource.State>({
-			type: "idle",
-		}),
-	);
-	const owner = {
-		state,
-		manualMode: Effect.runSync(SubscriptionRef.make(false)),
-		setModeFx: () => Effect.void,
-		runCommandsFx: () =>
-			Effect.succeed({
-				status: "success" as const,
-				steps: [],
-				text: "",
-				screenshots: [],
-			}),
-		registerSceneCaptureFn: () => () => undefined,
-		resetFx: () => Effect.void,
-		syncFx: () => Effect.void,
-		publishFx: () => Effect.void,
-		releaseCurrentFx,
-		shutdownFx: Effect.void,
-	} satisfies StudioBoardGameResource;
-	return owner;
 };
 
 export const loadRoute = async (router: ReturnType<typeof createHarness>["router"]) => {

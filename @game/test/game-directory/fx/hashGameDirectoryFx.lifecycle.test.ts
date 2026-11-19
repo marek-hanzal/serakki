@@ -7,7 +7,7 @@ import { Cause, Effect, Exit, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
 import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
+import { syntheticGameConfig } from "~test/game-config/support/syntheticConfig";
 
 const reading = vi.hoisted(() => ({
 	startedFn: () => {},
@@ -75,7 +75,7 @@ vi.mock("node:fs", async (importOriginalFn) => {
 it("cancels an open asset stream without draining it or replacing the interruption Cause", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-hash-cancel-"));
 	await Effect.runPromise(
-		writeTestGameDirectoryFx(root, studioTestConfig).pipe(
+		writeTestGameDirectoryFx(root, syntheticGameConfig).pipe(
 			Effect.provide(TestNodeServicesLayer),
 		),
 	);

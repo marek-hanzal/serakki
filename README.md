@@ -12,10 +12,10 @@ The public website includes interactive examples and a temporary Studio preview.
 
 Each software module owns its tools and mise tasks. Follow the local setup for
 [Engine](@engine/README.md), [Node-API](@napi/README.md), [WASM](@wasm/README.md),
-[CLI](@cli/README.md), [Game](@game/README.md) or [Web](@web/README.md).
+[CLI](@cli/README.md), [Game](@game/README.md), [Studio](@studio/README.md) or [Web](@web/README.md).
 
-The standalone product CLI lives in [@cli/](@cli/README.md), the desktop application
-in [@game/](@game/), the website in [@web/](@web/README.md), repository commands in
+The standalone product CLI lives in [@cli/](@cli/README.md), the player
+in [@game/](@game/), the authoring application in [@studio/](@studio/README.md), the website in [@web/](@web/README.md), repository commands in
 [tools/](tools/) and [tool/benchmark/](tool/benchmark/), and authored content in [project/](project/).
 
 ## Find your way
@@ -34,7 +34,7 @@ in [@game/](@game/), the website in [@web/](@web/README.md), repository commands
 | Versions, saves, and playable game directories | [`VERSION.md`](wiki/_internal/engineering/version.md) |
 | Application license and privacy information | [`EULA.md`](EULA.md), [`PRIVACY.md`](PRIVACY.md) |
 | An owning domain or its local map | [`DOMAIN_ATLAS.md`](wiki/_internal/engineering/domain-atlas.md) |
-| Studio MCP tools and graph queries | [`src/authoring-mcp/README.md`](@game/src/authoring-mcp/README.md), [`src/graph/README.md`](@game/src/graph/README.md) |
+| Studio MCP tools and graph queries | [`src/authoring-mcp/README.md`](@studio/src/authoring-mcp/README.md), [`src/graph/README.md`](@studio/src/graph/README.md) |
 | Agent workflow and implementation rules | [`AGENTS.md`](AGENTS.md), [`CODE_GRAMMAR.md`](wiki/_internal/engineering/code-grammar.md) |
 
 [`LICENSE`](LICENSE) explains repository terms; [`CREDITS.md`](CREDITS.md) credits the people, tools, and resources behind Serakki.

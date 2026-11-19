@@ -21,7 +21,7 @@ const catalog: GameDirectoryCatalog = {
 	),
 	refreshFx: Effect.void,
 	importFileFx: () => Effect.die("unused"),
-	installFx: () => Effect.die("unused"),
+
 	removeFx: () => Effect.die("unused"),
 };
 const readyResult = {

@@ -15,7 +15,6 @@ vi.mock("electron", () => ({
 }));
 import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 
-import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
 import {
 	createSessionHarnessFn,
 	createDelayedBodyFn,
@@ -24,7 +23,6 @@ import {
 
 afterEach(async () => {
 	handlers.clear();
-	await cleanupMcpHarnesses();
 });
 
 const trustedRenderer: TrustedRenderer = {

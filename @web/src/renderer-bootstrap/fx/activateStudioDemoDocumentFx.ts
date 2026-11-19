@@ -3,7 +3,7 @@ import { Effect, Scope } from "effect";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { createBrowserStudioHostFx } from "~web/studio-demo/fx/createBrowserStudioHostFx";
-import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
 /** The isolated memory-router document acquires its Studio host and producer scope exactly once. */
 export const activateStudioDemoDocumentFx = Effect.fn("activateStudioDemoDocumentFx")(function* ({
 	context,

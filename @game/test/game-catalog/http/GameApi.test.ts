@@ -108,10 +108,6 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const app = createDataApiTestFn({
 		games: games,
 		isClientActiveFn: () => true,
-		studioProjects: {
-			type: "unavailable",
-			message: "No studio",
-		},
 		clientId: "owner",
 	});
 	const connectionFn = (clientId: string): BackendConnection => ({
@@ -196,10 +192,6 @@ it("retires a stale acquisition without releasing a successor from the same HTTP
 					),
 					Effect.tap(() => Effect.promise(() => gate)),
 				),
-		},
-		studioProjects: {
-			type: "unavailable",
-			message: "No studio",
 		},
 		clientId: "owner",
 		isClientActiveFn: () => active,

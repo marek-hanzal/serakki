@@ -1,5 +1,5 @@
 import { U } from "./fixture";
-import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { execFile } from "node:child_process";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,10 +7,7 @@ import { promisify } from "node:util";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import {
-	createProjectTestHarness,
-	type ProjectTestHarness,
-} from "./fixture";
+import { createProjectTestHarness, type ProjectTestHarness } from "./fixture";
 
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { TestNodeServicesLayer } from "./fixture";

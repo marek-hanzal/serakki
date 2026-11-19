@@ -4,14 +4,7 @@ import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursor
 import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
-import { createHttpStudioMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpStudioMcpRequestTransportFx";
 import { Deferred, Effect, Exit, Option, Scope } from "effect";
-
-import { createClientStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientStudioMcpRequestBridgeFx";
-import { refreshStudioProjectFx } from "~/authoring-session/fx/refreshStudioProjectFx";
-import { StudioUnsavedChanges } from "~/authoring-session/service/StudioUnsavedChanges";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { StudioBoardGameResource } from "~/studio-board/service/StudioBoardGameResource";
 
 import { bootstrapGameDirectoryCatalogFx } from "~/game-catalog/fx/bootstrapGameDirectoryCatalogFx";
 import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
@@ -94,46 +87,6 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 				yield* bootstrapSimpleModeFx();
 				yield* bootstrapLauncherFx();
 
-				const boardOwner = yield* StudioBoardGameResource;
-				// Register after router creation in the host Scope: backend producers stop before Board disposal.
-				yield* Effect.acquireRelease(
-					createClientStudioMcpRequestBridgeFx({
-						api: yield* createHttpStudioMcpRequestTransportFx(connection.localEvents),
-						owner: boardOwner,
-						router,
-						unsavedChanges: yield* StudioUnsavedChanges,
-						writeAdmission: yield* ProjectWriteAdmission,
-						refreshProjectFn: (projectId, options) =>
-							RendererRuntime.runPromise(
-								refreshStudioProjectFx({
-									projectId,
-									allowProjectIdChange: false,
-									isNavigationPendingFn: () => router.state.status === "pending",
-								}).pipe(
-									Effect.flatMap(({ project, token }) =>
-										token === undefined
-											? Effect.fail(
-													new Error(
-														"Local Refresh did not return its publication token.",
-													),
-												)
-											: Effect.succeed({
-													status: "refreshed" as const,
-													projectId: project.projectId,
-													revision: project.revision,
-													itemCount: project.config.itemById.size,
-													resourceCount: project.resources.length,
-													token,
-												}),
-									),
-								),
-								options,
-							),
-						runEffectFn: (effect, options) =>
-							RendererRuntime.runPromise(effect, options),
-					}),
-					(bridge) => bridge.shutdownFx,
-				);
 				yield* bootstrapRendererControlledCloseFx({
 					lifecycle,
 					rendererRuntime: RendererRuntime,

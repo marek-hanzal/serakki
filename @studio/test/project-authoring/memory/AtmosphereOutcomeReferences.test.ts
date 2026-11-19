@@ -1,0 +1,125 @@
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
+import {
+	studioTestPayload,
+	StudioTestUids as U,
+} from "~test/project-authoring/support/studioTestPayload";
+
+// An Item Interval must not smuggle a dangling saved assignment past core admission.
+it("guards Atmosphere Outcome references in Item Intervals without clearing the explicit choice", async () => {
+	const source = structuredClone(studioTestPayload.config);
+	source.atmospheres.push({
+		...source.atmospheres[0]!,
+		uid: 2001,
+		title: "Choice",
+	});
+	const plan = OutcomePlanSchema.parse({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								type: "atmosphere",
+								duration: 1,
+								atmosphereUid: 2001,
+							},
+						],
+					},
+				],
+			},
+		],
+	});
+	source.items[U.water].interval = [
+		{
+			uid: 2002,
+			intervalMs: 1000,
+			...plan,
+		},
+	];
+	const config = GameConfigSchema.parse(source);
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const saved = await Effect.runPromise(
+		repository.createProjectFx({
+			...studioTestPayload,
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config,
+		}),
+	);
+	const candidate = {
+		...serializeGameConfigFn(saved.config),
+		atmospheres: config.atmospheres.filter(({ uid }) => uid !== 2001),
+	};
+	const path = [
+		"items",
+		String(U.water),
+		"interval",
+		0,
+		"sets",
+		0,
+		"roll",
+		0,
+		"outcome",
+		0,
+		"atmosphereUid",
+	];
+	const diagnostics = validateConfigReferencesFn({
+		config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
+		provenance: {
+			itemSourceById: new Map([
+				[
+					U.water,
+					"project.json",
+				],
+			]),
+			spaces: "project.json",
+		},
+	});
+	expect(diagnostics).toContainEqual(
+		expect.objectContaining({
+			reference: "atmosphere",
+			referenceId: 2001,
+			path,
+			source: "project.json",
+		}),
+	);
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: saved.projectId,
+				expectedRevision: saved.revision,
+				config: candidate,
+			}),
+		),
+	).rejects.toThrow("atmosphereUid");
+	expect(await Effect.runPromise(repository.readProjectFx(saved.projectId))).toEqual(saved);
+	await expect(
+		Effect.runPromise(
+			repository.createProjectFx({
+				...studioTestPayload,
+				config: GameConfigSchema.parse(candidate),
+				version: {
+					major: 1,
+					minor: 0,
+				},
+			}),
+		),
+	).rejects.toThrow("atmosphereUid");
+});

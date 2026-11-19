@@ -1,6 +1,6 @@
 # Serakki testing and validation
 
-This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Commands live in the root and module Argcfiles; [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
+This is the canonical contract for test necessity, permanent scenarios, task validation, development validation authority and validation evidence. Read it before planning or performing validation, or adding or changing tests. [AGENTS.md](../../../AGENTS.md) owns general work and review; [CODE_GRAMMAR.md](code-grammar.md) owns implementation grammar and [ARCHITECTURE.md](architecture.md) owns runtime boundaries. Commands live in module-owned mise tasks; [DEVELOPMENT.md](development.md) owns their operation and delivery flow.
 
 Tests are fast risk feedback, not a coverage project. The existing local suite remains in use. A small test kernel, E2E-only validation or a few selected scenarios do not replace that suite or its current closing gates. This contract does not authorize a broad audit, deletion, disabling or bypass of existing tests and gates.
 
@@ -18,7 +18,7 @@ The independent reviewer checks necessity, the named failure, the proof gap and 
 
 ## Permanent test ownership
 
-- C++ owning scenarios and their fixtures live in [`@engine/test/`](../../../@engine/test). TypeScript product and host tests belong to their modules under `@game/test/`, `@web/test/` and `@cli/test/`. Run the restored module-owned mise tasks. CLI and Web own their fixtures and consume only Game production domains. Web's engine-backed tests run its WASM image; native addon fixtures stay with Game. Keep test support alongside its owning tests and mirror the production domain/type path where it improves navigation.
+- C++ owning scenarios and their fixtures live in [`@engine/test/`](../../../@engine/test). TypeScript product and host tests belong to their modules under `@game/test/`, `@studio/test/`, `@web/test/` and `@cli/test/`. Run the restored module-owned mise tasks. Each app owns its fixtures. Studio consumes Game production owners; CLI and Web may consume Game and Studio production domains. Game tests never consume Studio source or fixtures. Web's engine-backed tests run its WASM image; native addon fixtures stay with Game. Keep test support alongside its owning tests and mirror the production domain/type path where it improves navigation.
 - Every test protects one named Serakki regression: a high-risk behavior, invariant, failure boundary, or lifecycle contract. If that regression cannot be stated, do not add the test.
 - Repository-only tooling has no permanent test suites: build/bundler configuration, packaging, release/deployment/infra orchestration, offline publication and artifact generation, repository utilities. Validate a changed tool through its actual operation when needed. Shipped Game, Studio and CLI behavior, runtime boundaries and player/project data operations retain their product tests.
 - Test the authoritative lower layer. A higher-layer test must prove a distinct boundary risk such as admission, exact identity wiring, cancellation, stale-result suppression, destructive navigation, or settlement—not repeat engine/schema/selector facts through React DOM.
@@ -33,7 +33,7 @@ The independent reviewer checks necessity, the named failure, the proof gap and 
 
 ## Validate the task at the actual boundary
 
-- Run the narrowest useful focused suite while implementing. `argc check`, build, hosted/platform delivery, and packaging are deliberate closing gates, not substitutes for focused feedback.
+- Run the narrowest useful focused suite while implementing. Module `check` tasks, build, hosted/platform delivery, and packaging are deliberate closing gates, not substitutes for focused feedback.
 
 Reuse existing focused tests first, then select affected checks and broader closing gates according to the changed risk. Choose actual product, integration, hosted E2E or native validation when it proves a boundary that the local deterministic or mocked proof cannot establish. Hosted success does not establish offline, Electron or native-filesystem behavior; when that boundary changes, select the matching native execution or artifact proof. Neither automatic E2E for every task nor permanent test creation is required. Do not demand a new run solely to repeat traceable evidence for unchanged relevant inputs; recheck where the source, dependency, build input or concrete doubt changes what the evidence establishes.
 

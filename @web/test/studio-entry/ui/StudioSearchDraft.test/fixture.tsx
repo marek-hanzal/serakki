@@ -9,9 +9,9 @@ import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { SearchInput } from "~/ui/ui/SearchInput";
-import { createStudioProjectIdItemsListViewFn } from "~/studio-entry/ui/createStudioProjectIdItemsListViewFn";
+import { createStudioProjectIdItemsListViewFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListViewFn";
 
-vi.mock("~/item-authoring/ui/List", () => ({
+vi.mock("~studio/item-authoring/ui/List", () => ({
 	List: (props: {
 		readonly query: string;
 		readonly inputQuery?: string;
@@ -34,7 +34,7 @@ vi.mock("~/item-authoring/ui/List", () => ({
 		</>
 	),
 }));
-vi.mock("~/authoring-shell/ui/useStudioShellNavigation", () => ({
+vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
 	useStudioShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

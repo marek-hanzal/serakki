@@ -1,0 +1,81 @@
+appId: dev.serakki.studio
+productName: Serakki Studio
+asar: true
+npmRebuild: false
+electronLanguages:
+  - cs-CZ
+  - zh-CN
+  - en-US
+  - en-GB
+  - en_GB
+artifactName: serakki-studio-${arch}.${ext}
+extraMetadata:
+  main: app/main/index.mjs
+directories:
+  output: .out/desktop/release
+  buildResources: resources
+files:
+  - '!node_modules/**/*'
+  - package.json
+  - from: node_modules/fflate
+    to: node_modules/fflate
+    filter:
+      - '**/*'
+  - from: node_modules/@jsquash
+    to: node_modules/@jsquash
+    filter:
+      - '**/*'
+  - from: node_modules/wasm-feature-detect
+    to: node_modules/wasm-feature-detect
+    filter:
+      - '**/*'
+  - from: node_modules/@sqlite.org/sqlite-wasm
+    to: node_modules/@sqlite.org/sqlite-wasm
+    filter:
+      - package.json
+      - dist/node.mjs
+      - dist/sqlite3.wasm
+  - from: .out/desktop/build
+    to: app
+    filter:
+      - '**/*'
+extraResources:
+  - from: .out/desktop/start/public/licenses
+    to: licenses
+    filter:
+      - '**/*'
+  - from: ../EULA.md
+    to: licenses/EULA.md
+  - from: ../PRIVACY.md
+    to: licenses/PRIVACY.md
+  - from: .out/desktop/start
+    to: start
+    filter:
+      - '**/*'
+
+mac:
+  minimumSystemVersion: '14.0'
+  category: public.app-category.developer-tools
+  icon: icon.png
+  notarize: false
+  identity: null
+  hardenedRuntime: false
+  signIgnore:
+    - Contents/Resources/(game|start|licenses)/
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  extraResources:
+    - from: resources/serakki-cli
+      to: serakki-cli
+    - from: .out/desktop/engine/darwin_arm64/serakki-engine.node
+      to: engine/serakki-engine.node
+
+dmg:
+  title: ${productName} ${version}
+  writeUpdateInfo: false
+nsis:
+  differentialPackage: false
+  packElevateHelper: false
+  include: resources/installer.nsh

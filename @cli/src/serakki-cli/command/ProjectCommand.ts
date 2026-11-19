@@ -1,16 +1,16 @@
 import { Console, Effect } from "effect";
 import { CliError, Command } from "effect/cli";
 
-import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import { resolveStudioUserDataPathsFx } from "~studio/application-data/fx/resolveStudioUserDataPathsFx";
+import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 
 const listProjectsFx = Effect.scoped(
 	Effect.gen(function* () {
-		const paths = yield* resolveSerakkiUserDataPathsFx();
+		const paths = yield* resolveStudioUserDataPathsFx();
 		const repository = yield* Effect.acquireRelease(
 			createFilesystemStudioProjectRepositoryFx({
-				catalogPath: paths.studio.catalog,
-				projectsRoot: paths.studio.projects,
+				catalogPath: paths.catalog,
+				projectsRoot: paths.projects,
 			}),
 			(repository) => repository.closeFx,
 		);

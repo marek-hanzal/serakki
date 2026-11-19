@@ -29,12 +29,6 @@ files:
     to: node_modules/wasm-feature-detect
     filter:
       - '**/*'
-  - from: node_modules/@sqlite.org/sqlite-wasm
-    to: node_modules/@sqlite.org/sqlite-wasm
-    filter:
-      - package.json
-      - dist/node.mjs
-      - dist/sqlite3.wasm
   - from: .out/desktop/build
     to: app
     filter:
@@ -70,8 +64,6 @@ mac:
       arch:
         - arm64
   extraResources:
-    - from: resources/serakki-cli
-      to: serakki-cli
     - from: .out/desktop/engine/darwin_arm64/serakki-engine.node
       to: engine/serakki-engine.node
     - from: .out/desktop/steam/osx

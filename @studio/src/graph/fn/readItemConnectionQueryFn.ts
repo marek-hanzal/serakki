@@ -1,0 +1,59 @@
+import { match } from "ts-pattern";
+import type { GraphQuerySchema } from "~studio/graph/schema/GraphQuerySchema";
+import type { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
+
+/** UI presets select typed roles; rule mentions never become consumed inputs. */
+export const readItemConnectionQueryFn = (
+	itemUid: number,
+	filter: ItemConnectionFilterSchema.Type,
+	to?: string,
+): GraphQuerySchema.Type => ({
+	kind: "connections",
+	from: `item:${itemUid}`,
+	to,
+	direction: match(filter)
+		.returnType<GraphQuerySchema.Type["direction"]>()
+		.with("all", () => "both")
+		.with("receives-from", "inputs", "produced-by", "referenced-by", () => "in")
+		.with("applies-to", "required-by", "produces", "references", () => "out")
+		.exhaustive(),
+	kinds: match(filter)
+		.returnType<GraphQuerySchema.Type["kinds"]>()
+		.with("all", () => undefined)
+		.with("applies-to", "receives-from", () => [
+			"interaction-selector",
+		])
+		.with("references", "referenced-by", () => [
+			"item-material",
+			"artwork-condition",
+			"rule-reference",
+			"order-outcome",
+			"move-target",
+			"rule-counter",
+			"item-counter",
+			"line-condition",
+			"outcome-set-condition",
+			"outcome-condition",
+		])
+		.with("inputs", "required-by", () => [
+			"line-material",
+		])
+		.with("produces", "produced-by", () => [
+			"line-item-outcome",
+			"interval-item-outcome",
+			"interaction-item-outcome",
+			"replace-outcome",
+			"space-outcome",
+			"space-reset-outcome",
+			"space-reset-target",
+			"item-space",
+			"playlist-outcome",
+			"atmosphere-outcome",
+		])
+		.exhaustive(),
+	maxDepth: 1,
+	detail: "full",
+	limit: 100,
+	maxExpansions: 10000,
+	timeoutMs: 1000,
+});

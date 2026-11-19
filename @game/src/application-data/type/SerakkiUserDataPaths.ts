@@ -9,9 +9,4 @@ export interface SerakkiUserDataPaths {
 		readonly preferences: string;
 		readonly saves: string;
 	};
-	readonly studio: {
-		readonly catalog: string;
-		readonly projects: string;
-		readonly runtime: string;
-	};
 }

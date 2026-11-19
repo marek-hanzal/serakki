@@ -2,7 +2,11 @@
 	"compilerOptions": {
 		"target": "ES2022",
 		"module": "ESNext",
-		"lib": ["DOM", "DOM.Iterable", "ES2024"],
+		"lib": [
+			"DOM",
+			"DOM.Iterable",
+			"ES2024"
+		],
 		"jsx": "react-jsx",
 		"moduleResolution": "Bundler",
 		"allowImportingTsExtensions": true,
@@ -10,11 +14,28 @@
 		"strict": true,
 		"skipLibCheck": true,
 		"paths": {
-			"~cli/*": ["./src/*"],
-			"~/*": ["../@game/src/*"]
+			"~cli/*": [
+				"./src/*"
+			],
+			"~/*": [
+				"../@game/src/*"
+			],
+			"~studio/*": [
+				"../@studio/src/*"
+			],
+			"~studio-electron/*": [
+				"../@studio/*"
+			]
 		},
 		"resolveJsonModule": true,
-		"types": ["vite/client", "node"]
+		"types": [
+			"vite/client",
+			"node"
+		]
 	},
-	"include": ["src", "test", "*.config.ts"]
+	"include": [
+		"src",
+		"test",
+		"*.config.ts"
+	]
 }

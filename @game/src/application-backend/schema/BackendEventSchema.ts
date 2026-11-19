@@ -1,7 +1,4 @@
-import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { StudioMcpOverviewSchema } from "~/authoring-mcp/schema/StudioMcpOverviewSchema";
-import { StudioMcpRequestSchema } from "~/authoring-mcp/schema/StudioMcpRequestSchema";
 
 /** Notifications and commands target one connected client; none are replayed mutations. */
 export const BackendEventSchema = z.discriminatedUnion("type", [
@@ -14,30 +11,6 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 		.object({
 			type: z.literal("connected"),
 			generation: z.uuid(),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("project-changed"),
-			projectId: OpaqueIdSchema,
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("mcp-overview-changed"),
-			overview: StudioMcpOverviewSchema,
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("mcp-request"),
-			request: StudioMcpRequestSchema,
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("mcp-cancel"),
-			id: OpaqueIdSchema,
 		})
 		.strict(),
 	z

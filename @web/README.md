@@ -1,7 +1,7 @@
 # Serakki Web
 
 The public website owns its Vite/TanStack Start app, static publication, wiki
-presentation and browser demos. It imports Game components and domain code and
+presentation and browser demos. It imports Game and Studio components and domain code and
 runs the standalone WASM engine.
 
 ## Setup
@@ -17,13 +17,13 @@ mise install node npm npm:srvx npm:sharp-cli npm:cpy-cli npm:rimraf npm:pagefind
 mise run install
 ```
 
-Imported Game source uses Game's own npm dependencies. Prepare them once with
-`mise exec -- npm --prefix ../@game ci` when setting up a fresh checkout. Web's lockfile,
+Imported Game and Studio source use their owning npm dependencies. Prepare both with
+`mise -C ../@game run install` and `mise -C ../@studio run install` on a fresh checkout. Web's lockfile,
 Biome/Grit, Dependency Cruiser and TypeScript configuration
 stay in this module.
 
 Vite and Vitest declare Web's source aliases directly: `~` imports Game production
-source, `~web` imports Web source, and Vitest's `~test` imports Web tests. They do
+source, `~studio` imports Studio production source, `~web` imports Web source, and Vitest's `~test` imports Web tests. They do
 not import Game's bundler configuration. TypeScript registers only Web's generated
 route tree in `src/router-register.d.ts`. Shared Studio routes narrow their IDs
 to the consuming application's registered paths; each host supplies its own Studio
@@ -42,10 +42,10 @@ the engine through the browser Worker. Node platform services are test dependenc
 
 The browser Studio exposes only its supported workspaces. Desktop MCP and Build
 have no Web routes or view bundles; SQL analytics and SQLite WASM remain with
-Game's native MCP host. Nitro is a development dependency for Vite, local serving
+Studio's native MCP host. Nitro is a development dependency for Vite, local serving
 and prerendering; publication ships only the generated client tree.
 
-Canonical inputs remain in their owners: `@cli/`, `@game/`, `@napi/`, `@wasm/` and `@engine/`, public
+Canonical inputs remain in their owners: `@cli/`, `@game/`, `@studio/`, `@napi/`, `@wasm/` and `@engine/`, public
 Markdown under `wiki/`, the authored `project/serakki-web` demo and the repository
 legal/changelog documents. Repository `tools/` and a root npm project are not
 required.

@@ -27,11 +27,6 @@ export interface GameDirectoryStorage {
 	readonly importFx: (
 		sourcePath: string,
 	) => Effect.Effect<GameDirectoryFileSchema.Type, unknown, never>;
-	readonly installStudioBuildFx: (props: {
-		readonly packageId: string;
-		readonly expectedRevision: number;
-		readonly contentHash: string;
-	}) => Effect.Effect<GameDirectoryFileSchema.Type, unknown, never>;
 }
 
 /** Required storage authority selected once by the host composition. */

@@ -1,49 +1,10 @@
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Effect, Stream, SubscriptionRef } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
-import { builtIn, imported } from "~test/game-catalog/fx/createGameDirectoryCatalogFx.test/fixture";
 
 describe("createGameDirectoryCatalogFx state", () => {
-	it("rejects a stale package snapshot before mutation without replacing ready truth", async () => {
-		const install = vi.fn(() => Effect.succeed(imported));
-		const catalog = Effect.runSync(
-			createGameDirectoryCatalogFx().pipe(
-				Effect.provideService(GameDirectoryStorage, {
-					...UnusedGameDirectoryStorage,
-					listFx: Effect.succeed([
-						builtIn,
-					]),
-					installStudioBuildFx: install,
-				}),
-			),
-		);
-		await Effect.runPromise(catalog.refreshFx);
-
-		await expect(
-			Effect.runPromise(
-				catalog.installFx({
-					contentHash: builtIn.contentHash,
-					expectedCurrent: {
-						packageId: builtIn.packageId,
-						contentHash: "f".repeat(64),
-						version: builtIn.version,
-					},
-					expectedRevision: 1,
-					packageId: builtIn.packageId,
-				}),
-			),
-		).rejects.toThrow("changed before this action");
-		expect(install).not.toHaveBeenCalled();
-		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual({
-			type: "ready",
-			games: [
-				builtIn,
-			],
-		});
-	});
-
 	it("publishes the same failed request that rejects its caller", async () => {
 		const failure = new Error("catalog unavailable");
 		const catalog = Effect.runSync(

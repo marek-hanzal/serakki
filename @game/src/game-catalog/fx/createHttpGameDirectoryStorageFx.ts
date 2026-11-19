@@ -1,4 +1,3 @@
-import { gamesInstallBuildFn } from "~/game-catalog/serverfn/gamesInstallBuildFn";
 import { gamesRegisterFn } from "~/game-catalog/serverfn/gamesRegisterFn";
 import { gamesReleaseFn } from "~/game-catalog/serverfn/gamesReleaseFn";
 import { gamesRemoveFn } from "~/game-catalog/serverfn/gamesRemoveFn";
@@ -76,15 +75,6 @@ export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirecto
 								data: {
 									root,
 								},
-							}),
-					),
-				installStudioBuildFx: (record) =>
-					requestFx(
-						"install",
-						async () =>
-							await gamesInstallBuildFn({
-								fetch: connection.fetchFn,
-								data: record,
 							}),
 					),
 			} satisfies GameDirectoryStorage;
