@@ -60,7 +60,6 @@ export default defineConfig({
 				quoteStyle: "double",
 			},
 			spa: {
-				enabled: true,
 				maskPath: "/app-shell",
 			},
 		}),

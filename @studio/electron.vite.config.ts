@@ -45,15 +45,6 @@ export default defineConfig({
 		},
 	},
 	preload: {
-		resolve: {
-			alias: sourceAliases,
-			dedupe: [
-				"effect",
-				"@effect/platform-node",
-				"ts-pattern",
-				"zod",
-			],
-		},
 		build: {
 			license: {
 				fileName: "licenses/THIRD-PARTY-NOTICES.txt",
