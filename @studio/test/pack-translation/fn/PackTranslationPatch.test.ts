@@ -3,9 +3,9 @@ import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTranslationIndexFn";
-import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
-import { importPackTranslationsFn } from "~/pack-translation/fn/importPackTranslationsFn";
-import type { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
+import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
+import { importPackTranslationsFn } from "~studio/pack-translation/fn/importPackTranslationsFn";
+import type { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
 import { createConfigFn, TranslationTestUids } from "./PackTranslationExchange.test/createConfigFn";
 
 it("patches exact slots without discarding peer hints, old source records or another language", () => {

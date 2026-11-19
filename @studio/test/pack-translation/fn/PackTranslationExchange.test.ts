@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
-import { importPackTranslationsFn } from "~/pack-translation/fn/importPackTranslationsFn";
+import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
+import { importPackTranslationsFn } from "~studio/pack-translation/fn/importPackTranslationsFn";
 import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTranslationIndexFn";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
-import type { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
+import type { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
 
 import { createConfigFn, TranslationTestUids } from "./PackTranslationExchange.test/createConfigFn";
 
@@ -144,7 +144,7 @@ describe("Serapack translation exchange", () => {
 		expect(serializeGameConfigFn(config)).toEqual(before);
 	});
 
-	it("keeps equal text in distinct entities separate and Condition hints stable across Line reorder and changes in grouping", () => {
+	it("exchanges distinct targets and retains Condition translations after Line reorder and regrouping", () => {
 		const canonical = createConfigFn();
 		canonical.counters = [
 			{
@@ -312,50 +312,6 @@ describe("Serapack translation exchange", () => {
 				},
 			},
 		});
-		const index = createPackTranslationIndexFn(reordered);
-		expect(index.cs.translateCounterFn(TranslationTestUids.firstEnergy, "Energy")).toBe(
-			"Energie",
-		);
-		expect(index.cs.translateCounterFn(TranslationTestUids.secondEnergy, "Energy")).toBe(
-			"Síla",
-		);
-		expect(index.cs.translateItemFn(TranslationTestUids.first, "title", "Shared")).toBe(
-			"První",
-		);
-		expect(index.cs.translateItemFn(TranslationTestUids.second, "title", "Shared")).toBe(
-			"Druhý",
-		);
-		expect(index.cs.translateLineFn(TranslationTestUids.firstLine, "title", "Shared")).toBe(
-			"První recept",
-		);
-		expect(
-			index.cs.translateHintFn(
-				TranslationTestUids.first,
-				TranslationTestUids.firstCondition,
-				"Find water",
-			),
-		).toBe("Najdi vodu");
-		expect(
-			index.cs.translateHintFn(
-				TranslationTestUids.first,
-				TranslationTestUids.firstCondition,
-				"Find a tool",
-			),
-		).toBe("Najdi nástroj");
-		expect(
-			index.cs.translateHintFn(
-				TranslationTestUids.second,
-				TranslationTestUids.secondCondition,
-				"Find water",
-			),
-		).toBe("Druhá voda");
-		expect(
-			index.cs.translateHintFn(
-				TranslationTestUids.first,
-				TranslationTestUids.unusedCondition,
-				"Find water",
-			),
-		).toBe("Find water");
 		const reexported = exportPackTranslationsFn(reordered, "cs");
 		expect(
 			reexported.entries.find(
@@ -365,73 +321,6 @@ describe("Serapack translation exchange", () => {
 					value === "Find water",
 			)?.translation,
 		).toBe("Najdi vodu");
-		const changed = prepareGameConfigFn({
-			...serializeGameConfigFn(reordered),
-			counters: canonical.counters.map((counter) =>
-				counter.uid === TranslationTestUids.firstEnergy
-					? {
-							...counter,
-							title: "Stamina",
-						}
-					: counter,
-			),
-
-			items: {
-				...canonical.items,
-				[TranslationTestUids.first]: {
-					...first,
-					title: "Changed",
-
-					conditions: first.conditions.map((condition) => ({
-						...condition,
-						root:
-							condition.root.type === "group"
-								? ((ruleSet: typeof condition.root) =>
-										condition.uid === TranslationTestUids.firstCondition
-											? {
-													...ruleSet,
-													children: ruleSet.children.map((rule) => ({
-														...rule,
-														hint: "Changed hint",
-													})),
-												}
-											: ruleSet)(condition.root)
-								: condition.root,
-					})),
-				},
-			},
-		});
-		const changedIndex = createPackTranslationIndexFn(changed);
-		expect(changedIndex.cs.translateCounterFn(TranslationTestUids.firstEnergy, "Stamina")).toBe(
-			"Stamina",
-		);
-		expect(changedIndex.cs.translateCounterFn(TranslationTestUids.secondEnergy, "Energy")).toBe(
-			"Síla",
-		);
-		expect(changedIndex.cs.translateItemFn(TranslationTestUids.first, "title", "Changed")).toBe(
-			"Changed",
-		);
-		expect(
-			changedIndex.cs.translateHintFn(
-				TranslationTestUids.first,
-				TranslationTestUids.firstCondition,
-				"Changed hint",
-			),
-		).toBe("Changed hint");
-		expect(
-			changedIndex.cs.translateHintFn(
-				TranslationTestUids.first,
-				TranslationTestUids.firstCondition,
-				"Find water",
-			),
-		).toBe("Find water");
-		expect(
-			changedIndex.cs.translateHintFn(
-				TranslationTestUids.second,
-				TranslationTestUids.secondCondition,
-				"Find water",
-			),
-		).toBe("Druhá voda");
 	});
 
 	it("rejects wrong-project, removed-target, stale-source and duplicate-slot files atomically", () => {

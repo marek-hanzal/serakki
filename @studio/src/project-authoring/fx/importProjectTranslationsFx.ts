@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { importPackTranslationsFn } from "~/pack-translation/fn/importPackTranslationsFn";
-import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
+import { importPackTranslationsFn } from "~studio/pack-translation/fn/importPackTranslationsFn";
+import { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";

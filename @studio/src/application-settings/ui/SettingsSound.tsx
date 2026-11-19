@@ -1,10 +1,8 @@
 import { RangeControl } from "~studio/ui/ui/RangeControl";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 /** Shared sound preferences rendered from the canonical settings model. */
 export const SettingsSound = () => {
 	const model = useModelContext();
-	const { translate } = useGameTranslation();
 	return (
 		<fieldset
 			className="grid gap-3"
@@ -17,7 +15,7 @@ export const SettingsSound = () => {
 				dataUiLabel="Master"
 				min={0}
 				max={100}
-				label={translate("Master")}
+				label="Master"
 				value={model.sound.master}
 				onChangeFn={(volume) => model.setSoundVolumeFn("master", volume)}
 			/>
@@ -27,7 +25,7 @@ export const SettingsSound = () => {
 				dataUiLabel="Music"
 				min={0}
 				max={100}
-				label={translate("Music")}
+				label="Music"
 				value={model.sound.music}
 				onChangeFn={(volume) => model.setSoundVolumeFn("music", volume)}
 			/>
@@ -37,7 +35,7 @@ export const SettingsSound = () => {
 				dataUiLabel="Sound effects"
 				min={0}
 				max={100}
-				label={translate("Sound effects")}
+				label="Sound effects"
 				value={model.sound.sfx}
 				onChangeFn={(volume) => model.setSoundVolumeFn("sfx", volume)}
 			/>

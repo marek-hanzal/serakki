@@ -1,6 +1,6 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { PackTranslationPatchSchema } from "~/pack-translation/schema/PackTranslationPatchSchema";
+import { PackTranslationPatchSchema } from "~studio/pack-translation/schema/PackTranslationPatchSchema";
 
 export const PatchTranslationsInputSchema = z
 	.strictObject({

@@ -1,5 +1,4 @@
 import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
@@ -27,7 +26,6 @@ export const Route = createFileRoute("/desktop/")({
 });
 
 const StartupSplash = () => {
-	const { translate } = useGameTranslation();
 	const lifecycle = useStartupSplashLifecycle();
 	const failureFn = (message: string) => (
 		<main
@@ -40,13 +38,11 @@ const StartupSplash = () => {
 					icon={TriangleAlert}
 					iconTone="warning"
 					size="large"
-					title={translate("Serakki couldn't start")}
+					title="Serakki couldn't start"
 					description={
 						<div className="grid gap-4">
 							<p>
-								{translate(
-									"Something interrupted startup. Try again to finish opening Serakki.",
-								)}
+								Something interrupted startup. Try again to finish opening Serakki.
 							</p>
 							{message.trim() === "" ? null : (
 								<Scrollable
@@ -66,7 +62,7 @@ const StartupSplash = () => {
 								onClick={lifecycle.retryFn}
 							>
 								<RotateCcw className="size-4" />
-								{translate("Try again")}
+								Try again
 							</PrimaryButton>
 						</div>
 					}
@@ -102,11 +98,9 @@ const StartupSplash = () => {
 						data-ui="StartupSplashContent"
 					>
 						<p>
-							{translate(
-								content.kind === "loading"
-									? "Preparing Serakki…"
-									: "Press any key to continue",
-							)}
+							{content.kind === "loading"
+								? "Preparing Serakki…"
+								: "Press any key to continue"}
 						</p>
 					</div>
 				</LauncherScene>

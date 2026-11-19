@@ -1,4 +1,3 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { X } from "lucide-react";
 import { forwardRef, type InputHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
@@ -17,7 +16,6 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 		{ className, clearable = true, containerClassName, onValueChangeFn, value, ...props },
 		ref,
 	) => {
-		const { translate } = useGameTranslation();
 		return (
 			<span className={twMerge("relative block min-w-0", containerClassName)}>
 				<input
@@ -35,7 +33,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 						tabIndex={-1}
 						disabled={props.disabled}
 						className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-lg border-y border-r border-transparent text-muted enabled:hover:border-line-strong enabled:hover:bg-surface-raised enabled:hover:text-foreground disabled:cursor-not-allowed"
-						title={translate("Clear search")}
+						title="Clear search"
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => onValueChangeFn("")}
 					>

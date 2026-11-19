@@ -7,7 +7,7 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
+import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
 import type { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { importProjectTranslationsFx } from "~studio/project-authoring/fx/importProjectTranslationsFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

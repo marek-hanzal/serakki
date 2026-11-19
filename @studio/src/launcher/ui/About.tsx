@@ -1,12 +1,9 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ArrowLeft } from "lucide-react";
 import { LinkButton } from "~studio/ui/ui/LinkButton";
 import { useAboutController } from "~studio/launcher/ui/useAboutController";
 
 /** Renders credits above a soft scrim; portrait motion keeps its viewport-owned layers. */
 export const About = () => {
-	const { translate } = useGameTranslation();
-
 	const controller = useAboutController();
 
 	return (
@@ -15,32 +12,26 @@ export const About = () => {
 			data-ui="About"
 		>
 			<div className="relative z-10 grid gap-6 text-left">
-				<h1 className="text-3xl font-semibold tracking-tight">
-					{translate("About Serakki")}
-				</h1>
+				<h1 className="text-3xl font-semibold tracking-tight">About Serakki</h1>
 				<p className="leading-7 text-muted">
-					{translate(
-						"Serakki is about how things interact, what they can produce and what you discover along the way. A world where “what if?” tends to get out of hand.",
-					)}
+					Serakki is about how things interact, what they can produce and what you
+					discover along the way. A world where “what if?” tends to get out of hand.
 				</p>
 				<section className="grid gap-3 border-t border-line/70 pt-5">
 					<p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-						{translate("Project credits")}
+						Project credits
 					</p>
 					<p className="text-sm leading-6 text-muted">
-						{translate(
-							"I’m Marek Hanzal. I make Serakki with plenty of AI in the code, artwork and music. The ideas, direction and “just one more thing” are mine.",
-						)}
+						I’m Marek Hanzal. I make Serakki with plenty of AI in the code, artwork and
+						music. The ideas, direction and “just one more thing” are mine.
 					</p>
 					<p className="text-sm leading-6 text-muted">
-						{translate(
-							"The digital crew: GPT-5.4, GPT-5.5, GPT-5.6, GPT-6 Sol, GPT-6.1 Sol and Astra.",
-						)}
+						The digital crew: GPT-5.4, GPT-5.5, GPT-5.6, GPT-6 Sol, GPT-6.1 Sol and
+						Astra.
 					</p>
 					<p className="border-t border-line/70 pt-4 text-sm leading-6 text-muted">
-						{translate(
-							"With love and thanks to my wife, Šárka Hanušová, for the inspiration. And to you, for giving this world a bit of your time.",
-						)}
+						With love and thanks to my wife, Šárka Hanušová, for the inspiration. And to
+						you, for giving this world a bit of your time.
 					</p>
 				</section>
 				{controller.error === undefined ? null : (
@@ -48,7 +39,7 @@ export const About = () => {
 						className="text-sm text-danger"
 						data-ui="AboutNavigationError"
 					>
-						{translate("Navigation failed:")} {translate(controller.error)}
+						Navigation failed: {controller.error}
 					</p>
 				)}
 				<LinkButton
@@ -59,7 +50,7 @@ export const About = () => {
 					onClick={controller.backFn}
 				>
 					<ArrowLeft className="size-4" />
-					{translate("Back")}
+					Back
 				</LinkButton>
 			</div>
 		</div>

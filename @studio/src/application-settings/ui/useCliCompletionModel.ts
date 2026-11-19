@@ -1,7 +1,6 @@
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useContext, useEffect } from "react";
 import { match, P } from "ts-pattern";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type {
 	CompletionShell,
 	CompletionStatus,
@@ -29,10 +28,9 @@ export namespace useCliCompletionModel {
 }
 
 export const useCliCompletionModel = (): useCliCompletionModel.Output => {
-	const { translate } = useGameTranslation();
 	const describeCompletionFn = (status: CompletionStatus | undefined) =>
 		match(status)
-			.with(undefined, () => translate("Checking shell completion support…"))
+			.with(undefined, () => "Checking shell completion support…")
 			.with(
 				{
 					type: P.union("unavailable", "repairable", "conflict"),
@@ -44,9 +42,9 @@ export const useCliCompletionModel = (): useCliCompletionModel.Output => {
 					type: P.union("installed", "not-installed"),
 				},
 				(status) => {
-					const location = `${shellLabelFn(status.shell)}: ${translate(status.type === "installed" ? "Shell completion is installed." : "Shell completion can be installed.")} ${status.completionPath}`;
+					const location = `${shellLabelFn(status.shell)}: ${status.type === "installed" ? "Shell completion is installed." : "Shell completion can be installed."} ${status.completionPath}`;
 					return status.shell === "zsh"
-						? `${location} ${translate("Add ~/.zsh/completions to fpath and run compinit once if that directory is not already loaded.")}`
+						? `${location} Add ~/.zsh/completions to fpath and run compinit once if that directory is not already loaded.`
 						: location;
 				},
 			)

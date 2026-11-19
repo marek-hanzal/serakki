@@ -1,6 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { ArrowLeft, Settings2 } from "lucide-react";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 import { SettingsStatus } from "~studio/application-settings/ui/SettingsStatus";
 import { Scrollable } from "~studio/ui/ui/Scrollable";
@@ -15,7 +14,6 @@ export const SettingsPanel = ({
 	readonly tabs: ReactNode;
 	readonly contentTransitionName?: string;
 }>) => {
-	const { translate } = useGameTranslation();
 	const model = useModelContext();
 	return (
 		<section
@@ -25,7 +23,7 @@ export const SettingsPanel = ({
 			<header className="flex min-w-0 items-center gap-6 border-b border-line px-[var(--ak-panel-padding)] py-3">
 				<h1 className="inline-flex shrink-0 items-center gap-2 text-lg font-semibold">
 					<Settings2 className="size-5 text-accent" />
-					{translate("Settings")}
+					Settings
 				</h1>
 				<Scrollable
 					as="nav"
@@ -57,7 +55,7 @@ export const SettingsPanel = ({
 					onClick={model.goBackFn}
 				>
 					<ArrowLeft className="size-4" />
-					{translate("Back")}
+					Back
 				</LinkButton>
 				<div className="min-w-0 flex-1">
 					<SettingsStatus />

@@ -1,6 +1,6 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
-import { PackTranslationPatchSchema } from "~/pack-translation/schema/PackTranslationPatchSchema";
+import { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
+import { PackTranslationPatchSchema } from "~studio/pack-translation/schema/PackTranslationPatchSchema";
 import type { PackTranslationsSchema } from "~/pack-translation/schema/PackTranslationsSchema";
 import type { PackTranslationEntrySchema } from "~/pack-translation/schema/PackTranslationEntrySchema";
 import { readPackTranslationSlotKeyFn } from "~/pack-translation/fn/readPackTranslationSlotKeyFn";

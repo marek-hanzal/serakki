@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { isMatching, match, P } from "ts-pattern";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
-
-import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
@@ -41,7 +38,6 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly eyebrow?: ReactNode;
 }) => {
-	const { translate } = useGameTranslation();
 	return (
 		<div
 			className="grid gap-1.5"
@@ -54,9 +50,7 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 				</span>
 			</div>
 			{item.destinationLabel === undefined ? null : (
-				<p className="text-xs text-muted">
-					{translate("Target space:")} {item.destinationLabel}
-				</p>
+				<p className="text-xs text-muted">Target space: {item.destinationLabel}</p>
 			)}
 			{item.targetLabel === undefined ? null : (
 				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
@@ -81,9 +75,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
 }) => {
-	const { translate } = useGameTranslation();
-	const { translateCounterFn, translateItemFn, translateLineFn } = useGamePackTranslation();
-
 	const renderSpaceFn = (spaceUid: number, label: ReactNode) =>
 		renderSpaceReferenceFn?.(spaceUid, label) ?? label;
 	const renderNonItemFn = (item: NonItemOutcome): ReactNode =>
@@ -94,14 +85,14 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				},
 				(order) => (
 					<span className="grid gap-1">
-						<span>{translate("Order")}</span>
+						<span>Order</span>
 						<span className="text-xs text-muted">
 							{match(order.target)
 								.with(
 									{
 										type: "self",
 									},
-									() => translate("Self"),
+									() => "Self",
 								)
 								.with(
 									{
@@ -109,13 +100,9 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 									},
 									({ itemUid, distance }) => (
 										<>
-											{translateItemFn(
-												itemUid,
-												"title",
-												order.targetItemTitle ?? String(itemUid),
-											)}
+											{order.targetItemTitle ?? String(itemUid)}
 											{" · "}
-											{translate(BoardDistancePresentation[distance].label)}
+											{BoardDistancePresentation[distance].label}
 										</>
 									),
 								)
@@ -127,8 +114,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 										lineUid: P.number,
 										title: P.string,
 									},
-									({ lineUid, title }) =>
-										translateLineFn(lineUid, "title", title),
+									({ title }) => title,
 								)
 								.otherwise(({ title, productionUid }) => title ?? productionUid)}
 						</span>
@@ -142,11 +128,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "time",
 				},
-				({ time }) => (
-					<>
-						{translate("Time")} · {formatGameTimeFn(time)}
-					</>
-				),
+				({ time }) => <>Time · {formatGameTimeFn(time)}</>,
 			)
 			.with(
 				{
@@ -175,9 +157,9 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 							{
 								title: P.string,
 							},
-							({ title }) => translateCounterFn(counter.counterUid, title),
+							({ title }) => title,
 						)
-						.otherwise(() => counter.counterUid || translate("Counter not found."));
+						.otherwise(() => counter.counterUid || "Counter not found.");
 					return (
 						<>
 							{title}
@@ -194,10 +176,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 					type: "counter-transfer",
 				},
 				({ counterUid, title }) => (
-					<span>
-						Transfer Counter ·{" "}
-						{translateCounterFn(counterUid, title ?? String(counterUid))}
-					</span>
+					<span>Transfer Counter · {title ?? String(counterUid)}</span>
 				),
 			)
 
@@ -205,7 +184,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "remove",
 				},
-				() => <>{translate("Remove")}</>,
+				() => <>Remove</>,
 			)
 			.with(
 				{
@@ -222,21 +201,13 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "playlist",
 				},
-				({ title }) => (
-					<>
-						{translate("Playlist ·")} {title ?? translate("Playlist not found.")}
-					</>
-				),
+				({ title }) => <>Playlist · {title ?? "Playlist not found."}</>,
 			)
 			.with(
 				{
 					type: "move",
 				},
-				({ title }) => (
-					<>
-						{translate("Move")} · {title ?? translate("Wander")}
-					</>
-				),
+				({ title }) => <>Move · {title ?? "Wander"}</>,
 			)
 			.with(
 				{
@@ -249,25 +220,15 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 								type: "inventory",
 							},
 							({ spaceUid }) =>
-								renderSpaceFn(
-									spaceUid,
-									<>
-										{translate("Inventory ·")} {spaceTitle ?? spaceUid}
-									</>,
-								),
+								renderSpaceFn(spaceUid, <>Inventory · {spaceTitle ?? spaceUid}</>),
 						)
-						.with("previous", () => translate("Previous Space"))
+						.with("previous", () => "Previous Space")
 						.with(
 							{
 								type: "space",
 							},
 							({ spaceUid }) =>
-								renderSpaceFn(
-									spaceUid,
-									<>
-										{translate("Space")} {spaceTitle ?? spaceUid}
-									</>,
-								),
+								renderSpaceFn(spaceUid, <>Space {spaceTitle ?? spaceUid}</>),
 						)
 						.exhaustive(),
 			)
@@ -277,16 +238,11 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				},
 				({ spaceUid, title, targetSpaceUid }) => (
 					<>
-						{renderSpaceFn(
-							spaceUid,
-							<>
-								{translate("Reset Space")} {title ?? spaceUid}
-							</>,
-						)}
+						{renderSpaceFn(spaceUid, <>Reset Space {title ?? spaceUid}</>)}
 						{targetSpaceUid === undefined ? null : (
 							<>
 								{" · "}
-								{translate("Space")} {targetSpaceUid}
+								Space {targetSpaceUid}
 							</>
 						)}
 					</>
@@ -296,8 +252,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	const eyebrow =
 		chance === undefined ? undefined : (
 			<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-				{Math.round(chance * 100)}
-				{translate("% chance")}
+				{Math.round(chance * 100)}% chance
 			</span>
 		);
 	return (
@@ -350,8 +305,6 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: number, label: ReactNode) => ReactNode;
 }) => {
-	const { translate } = useGameTranslation();
-
 	const totalWeight = outcome.reduce((total, set) => total + (set.weight ?? 0), 0);
 	return (
 		<section
@@ -360,7 +313,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 			data-variant="studio-tree"
 		>
 			{outcome.length === 0 ? (
-				<p className="py-3 text-sm text-muted">{emptyLabel ?? translate("No outcome")}</p>
+				<p className="py-3 text-sm text-muted">{emptyLabel ?? "No outcome"}</p>
 			) : (
 				<div className="flex flex-col gap-6">
 					{outcome.map((set, setIndex) => (
@@ -374,11 +327,11 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 									data-ui="OutcomeSetHeading"
 								>
 									<h5 className="shrink-0 text-lg font-semibold text-foreground">
-										{translate("Outcome set")} {setIndex + 1}
+										Outcome set {setIndex + 1}
 									</h5>
 									<span className="min-w-0 flex-1 border-t border-line-strong" />
 									<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
-										{translate("Weight")} {set.weight} ·{" "}
+										Weight {set.weight} ·{" "}
 										{Number(
 											(((set.weight ?? 0) / totalWeight) * 100).toFixed(1),
 										)}{" "}

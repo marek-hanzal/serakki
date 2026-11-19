@@ -1,6 +1,5 @@
 import { SettingsPanel } from "~studio/application-settings/ui/SettingsPanel";
 import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
@@ -36,7 +35,6 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 	}),
 	/** Composes standalone Settings with history-aware route navigation. */
 	component: createClientOnlyFn(() => {
-		const { translate } = useGameTranslation();
 		const onBackFx = useLauncherSettingsBack();
 		const { developerMode } = Route.useRouteContext();
 		const model = useSettingsModel({
@@ -68,7 +66,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 									}}
 									className={sectionLinkClassName}
 								>
-									{translate(section.label)}
+									{section.label}
 								</LinkButtonLink>
 							))}
 						contentTransitionName="serakki-settings-content"

@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { PackTranslationExchangeSchema } from "~/pack-translation/schema/PackTranslationExchangeSchema";
+import { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
 import {
 	StudioTestUids as U,
 	studioTestPayload,

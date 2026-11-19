@@ -13,7 +13,7 @@ import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
 import { ImportTranslationsInputSchema } from "~studio/authoring-mcp/schema/ImportTranslationsInputSchema";
 import { PatchTranslationsInputSchema } from "~studio/authoring-mcp/schema/PatchTranslationsInputSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
-import { exportPackTranslationsFn } from "~/pack-translation/fn/exportPackTranslationsFn";
+import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";

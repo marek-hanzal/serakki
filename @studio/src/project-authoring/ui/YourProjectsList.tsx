@@ -7,9 +7,8 @@ import {
 	Play,
 	Trash2,
 } from "lucide-react";
-import { useMemo, type MouseEvent, type ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { match } from "ts-pattern";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 
@@ -22,19 +21,12 @@ import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
 import { Status } from "~studio/ui/ui/Status";
 
 const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
+const projectUpdatedAtFormatter = new Intl.DateTimeFormat("en", {
+	dateStyle: "medium",
+	timeStyle: "short",
+});
 
 const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => {
-	const { language } = useGameTranslation();
-	const formatter = useMemo(
-		() =>
-			new Intl.DateTimeFormat(language, {
-				dateStyle: "medium",
-				timeStyle: "short",
-			}),
-		[
-			language,
-		],
-	);
 	const date = new Date(updatedAtMs);
 	// Accepted project revisions may outlive Date's range; display limits cannot block the project.
 	return Number.isFinite(date.getTime()) ? (
@@ -42,7 +34,7 @@ const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => 
 			className="text-xs text-subtle"
 			dateTime={date.toISOString()}
 		>
-			{formatter.format(date)}
+			{projectUpdatedAtFormatter.format(date)}
 		</time>
 	) : (
 		<span className="text-xs text-subtle">—</span>
@@ -173,7 +165,6 @@ export const YourProjectsList = ({
 	onDismissInvalidProjectFn,
 	onOpenProjectFolderFn,
 }: YourProjectsListProps) => {
-	const { translate } = useGameTranslation();
 	return (
 		<div
 			className="grid min-h-full grid-cols-3 content-start gap-4"
@@ -185,8 +176,8 @@ export const YourProjectsList = ({
 						icon={FolderKanban}
 						size="large"
 						variant="flat"
-						title={translate("Make a new game")}
-						description={translate("Start from scratch and make it yours")}
+						title="Make a new game"
+						description="Start from scratch and make it yours"
 					/>
 				</div>
 			) : null}
@@ -219,14 +210,14 @@ export const YourProjectsList = ({
 									onClick={() => onOpenProjectFolderFn(candidate.root)}
 								>
 									<FolderOpen className="size-4" />
-									{translate("Open folder")}
+									Open folder
 								</LinkButton>
 							)}
 							{onDismissInvalidProjectFn === undefined ? null : (
 								<LinkButton
 									data-action="remove project from recent"
 									disabled={blocked}
-									title={translate("Remove from Recent")}
+									title="Remove from Recent"
 									onClick={() => onDismissInvalidProjectFn(candidate.root)}
 								>
 									<Trash2 className="size-4" />
@@ -268,9 +259,7 @@ export const YourProjectsList = ({
 								</div>
 								<ProjectUpdatedAt updatedAtMs={candidate.project.updatedAtMs} />
 								<p className="pl-4 pr-8 text-xs text-muted">
-									{candidate.ownership === "managed"
-										? translate("Managed")
-										: translate("Custom")}
+									{candidate.ownership === "managed" ? "Managed" : "Custom"}
 								</p>
 							</div>
 						</CatalogOpenLink>
@@ -280,7 +269,7 @@ export const YourProjectsList = ({
 								disabled={blocked}
 								className="absolute bottom-3 right-3 z-2 grid size-8 place-items-center rounded-lg text-muted hover:bg-danger/10 hover:text-danger"
 								data-ui="YourProjectsProjectDelete"
-								title={translate("Remove project")}
+								title="Remove project"
 								onClick={() => onDeleteProjectFn(candidate)}
 							>
 								<Trash2 className="size-4" />

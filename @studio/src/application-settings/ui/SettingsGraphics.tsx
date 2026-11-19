@@ -1,4 +1,3 @@
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~studio/ui/fn/readControlCursorSemanticFn";
@@ -16,7 +15,6 @@ const controls = [
 
 /** Both Settings hosts bind the same accepted global rendering choices. */
 export const SettingsGraphics = () => {
-	const { translate } = useGameTranslation();
 	const model = useModelContext();
 	return (
 		<section
@@ -37,9 +35,7 @@ export const SettingsGraphics = () => {
 						},
 					})}
 				>
-					<span className="text-sm font-semibold text-foreground">
-						{translate(title)}
-					</span>
+					<span className="text-sm font-semibold text-foreground">{title}</span>
 					<input
 						type="checkbox"
 						data-action={`toggle ${title.toLowerCase()}`}

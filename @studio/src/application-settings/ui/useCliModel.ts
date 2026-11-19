@@ -1,7 +1,6 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useContext, useEffect } from "react";
 import { match, P } from "ts-pattern";
-import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { type InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
 import { CliCommandAtom } from "~studio/application-settings/atom/CliCommandAtom";
 import { type CliState } from "~studio/application-settings/type/CliState";
@@ -18,22 +17,21 @@ export namespace useCliModel {
 }
 
 export const useCliModel = (): useCliModel.Output => {
-	const { translate } = useGameTranslation();
 	const describeInstallationFn = (status: InstallationStatus | undefined) =>
 		match(status)
-			.with(undefined, () => translate("Checking whether serakki-cli can be installed…"))
+			.with(undefined, () => "Checking whether serakki-cli can be installed…")
 			.with(
 				{
 					type: "installed",
 				},
-				({ commandPath }) => `${translate("serakki-cli is installed.")} ${commandPath}`,
+				({ commandPath }) => `serakki-cli is installed. ${commandPath}`,
 			)
 			.with(
 				{
 					type: "not-installed",
 				},
 				({ commandPath }) =>
-					`${translate("Install serakki-cli. Its directory must be on your shell PATH.")} ${commandPath}`,
+					`Install serakki-cli. Its directory must be on your shell PATH. ${commandPath}`,
 			)
 			.with(
 				{
