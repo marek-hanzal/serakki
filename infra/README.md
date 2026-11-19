@@ -1,8 +1,10 @@
 # Infrastructure operations
 
 Terraform publishes the public Serakki website and manages its site domain and
-inbound support mail. Steam delivery and native application builds have separate
-[release commands](../wiki/_internal/engineering/development.md#release).
+inbound support mail. Native application builds have their own
+[module tasks](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure);
+[Steam release orchestration](../wiki/_internal/engineering/development.md#release-preparation)
+is not restored.
 
 ## Ownership
 

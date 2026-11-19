@@ -1,6 +1,6 @@
 # Serakki development
 
-Module-owned mise tasks below are current. Sections still mentioning Argc, Koffi, Docker hooks or release orchestration describe retired workflows and are not runnable during the module-by-module tooling reset.
+Module-owned mise tasks are the executable workflow. Release signing, notarization and Steam delivery are not restored; this document does not prescribe commands for them.
 
 Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
@@ -24,13 +24,7 @@ are not installed. These repairs stay local to the packager's dependency tree.
 `global-agent` 4.1.7 preserves native Node HTTPS TLS options upstream, so it needs
 no local patch.
 
-Koffi 3 ships native binaries in platform packages. Before packaging, the existing
-`beforeBuild` hook downloads the exact target archive pinned in `package-lock.json`,
-verifies its SHA-512 integrity and extracts only its native binary. This supports
-macOS arm64 and Windows x64 independently of the builder host. Packaging therefore
-requires access to that locked archive; game execution remains offline. The
-package includes Koffi’s JS/CJS loader and the selected binary at its documented
-fallback path. Post-pack verification compares those bytes before signing.
+
 
 The Board renderer uses pinned Three.js WebGPU through its public node-material and render-pipeline
 APIs. It requires a WebGPU adapter and verifies the selected backend. On upgrade, exercise real
@@ -38,33 +32,29 @@ Electron Board close/reopen, sibling canvases, cold map retirement, drag capture
 blending and output composition. Cache leases own shared textures; each scene owns its private
 materials, geometries and targets. There is no renderer-internals patch or backend fallback.
 
-`mise install` runs `argc install` through its postinstall hook. That command
-installs the exact JavaScript dependencies and the pinned Terraform provider
-binaries on macOS arm64/amd64 and Linux amd64. Other hosts install JavaScript
-dependencies and report the unavailable provider distribution. No cloud
-credentials or infrastructure operations are involved. To repeat project
-installation directly, run `argc install`; mise reports failed hooks as warnings,
-while the direct command returns a failure.
+Install each module's pinned tools with `mise -C <module> install`, then its
+JavaScript dependencies with `mise -C <module> run install` where provided.
+There is no repository install hook or automatic Terraform operation.
 
 ## Local validation
 
-Validation, release and deployment run locally. GitHub Actions are retired; no
-repository workflow, Actions cache or uploaded artifact supplies product inputs.
-Run focused tests during implementation and the complete repository gate as an
-explicit local workflow step before release or deployment:
+Validation runs locally. GitHub Actions are retired; no Actions cache or artifact
+supplies product inputs. Use the affected module's `test`, `typecheck`, `lint`,
+`deps` and aggregate `check` tasks. Engine owns `test` and `test-sanitize`.
 
 ```bash
-argc check --project project/serakki --project project/serakki-mini
+mise -C @game run test -- test/engine-worker
+mise -C @game run test -- --project platform
+mise -C @game run check
+mise -C @studio run check
+mise -C @web run check
 ```
 
-The `release` and `deploy` commands do not invoke this complete gate automatically.
-
-For authored configuration and resource-reference validation without a Build, use
-`argc game validate --project <path>`. `argc game test --project platform` runs the
-selected native filesystem, subprocess and portable-I/O regressions on the current
-host. Run that subset on other supported operating systems when available and
-record unavailable platforms; a local Mac result does not establish Windows or
-Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
+Select affected modules according to the change. Authored project validation
+belongs to the [CLI](../../../@cli/README.md); no repository-wide check or release
+command is currently restored. A Mac result establishes Mac behavior; Windows and
+Proton execution require their own evidence. [Testing](testing.md) owns scope and
+closing gates.
 
 ## Native C++ engine
 
@@ -123,127 +113,111 @@ Game, Studio and Web own separate Start entries, route trees and builds. Studio 
 compiles the public corpus and its search index. Desktop MCP embeds its internal
 Studio guides directly from the same source.
 
-`mise -C @game run build` stages the two canonical `.pr/brand/` hero PNGs,
-`assets/icon-512.png` and authored `resources/licenses/` through pinned cpy-cli,
-then runs `vite build --app`. Pinned rimraf clears only the generated public
-staging directory first. Vite emits bundle license notices. TanStack Start owns
-`@game/src/routeTree.gen.ts`; the router imports that output directly.
-
-Use `mise -C @game run build -- --mode mini` for Mini; the ordinary build selects
-Game. Vite validates the edition through the existing mode schema and bakes it
-into the renderer and server. The resulting self-contained Fetch entry lives at
-`@game/.out/desktop/start/server/index.mjs`, with its static files and SPA shell
-under `public/`. Nitro serves the indexed client assets through the same Fetch
-entry. Start writes the physical SPA shell after that asset index is built.
-No authored game, CLI, native engine, Web or WASM build is needed to compile
-these sources.
-
-`mise -C @game run dev` stages the same assets and starts native Vite with HMR.
-The product document still needs its Electron host; a browser cannot supply the
-native desktop API.
-
-Build the desktop processes and launch the prepared application on macOS arm64:
+Use a complete desktop build when preparing an application or distribution:
 
 ```bash
-mise -C @game run build
-mise -C @game run electron-macos
+mise -C @game run build-macos -- --project ../project/serakki --project ../project/serakki-mini
 mise -C @game run preview-macos
+mise -C @game run build-win -- --project ../project/serakki --project ../project/serakki-mini
 ```
 
-`electron-macos` builds Node-API and Steam, runs electron-vite for main and preload,
-then stages the engine and Steam binding/library through cpy-cli. Main, utility
-and Node worker inputs emit adjacent `.mjs` entries/chunks under
-`@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
-under `preload/`. Node codecs retain their package-owned runtime dependencies; SQLite belongs only to Studio.
+`build-macos` runs `renderer → pack → electron-macos → package-macos` in order.
+`build-win` uses the same flow with `electron-win → package-win`. Both accept
+`--mode game|mini` (default Game) and repeated `--project`; the first project is the
+default. Project paths resolve from `@game/`, including when invoked from the root.
 
-For Mini, pass `-- --mode mini` to both `build` and `electron-macos`. Select the same
-edition for both outputs. `preview-macos` runs `electron-vite preview --skipBuild`;
-it neither recompiles Game nor stages authored games. After `build`, `electron-macos`
-and `pack`, run `mise -C @game run package-macos` to assemble an unsigned macOS arm64
-`.app` under `@game/.out/desktop/release/mac-arm64/`. It consumes the prepared
-edition and game bundle without rebuilding them. Engine and Steam native files
-are outside ASAR in `Contents/Resources/engine/` and `steam/osx/`. CLI distribution,
-DMG and signed release remain separate steps.
+For Mini, select the same edition and its one project in a single command:
 
-For Windows x64, use `mise -C @game run electron-win` after the same renderer
-and Serapack preparation, then `mise -C @game run package-win`. Pass the same
-`--mode game|mini` to the renderer, Electron and pack preparation. `napi-win` and
-`steam-win` build their own modules; cpy stages the engine under
-`.out/desktop/engine/win32_x64/` and the Steam addon/library under
-`.out/desktop/steam/win64/`. Builder copies those native files to `resources/engine/`
-and `resources/steam/win64/`, outside ASAR, and produces
-`.out/desktop/release/serakki-x64.exe` or `serakki-mini-x64.exe` plus `win-unpacked/`.
-The standard one-click, per-user NSIS installer uses each edition's package name
-for its separate installation directory. `extraMetadata.name` selects `serakki`
-or `serakki-mini`; app IDs remain `dev.serakki.game` and `dev.serakki.mini`.
-No custom NSIS include or packaging hook is used.
+```bash
+mise -C @game run build-win -- --mode mini --project ../project/serakki-mini
+```
 
-These Windows recipes run on macOS arm64, with the native bindings compiled by
-LLVM and Windows SDK/CRT. Electron Builder owns Electron/NSIS downloads and
-installer creation. macOS arm64 is the only supported build host; Windows is a
-runtime target.
-The `package-*` tasks consume prepared output without rebuilding or publishing.
-Installation and Windows/Proton execution remain separate smoke steps.
+`mise -C @game run build -- --project ../project/serakki --project ../project/serakki-mini`
+finishes the complete macOS build and package before starting Windows. Each
+platform prepares current source and the selected packs; it never relies on the
+previous platform's remaining output.
 
-`mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini`
-builds the CLI and compiles each selected project in argument order into its own
-`build/`. It then clears only `.out/desktop/game/` with rimraf and uses
-`game bundle` to stage the first project at `default/` and the others at
-`pack/<encoded packageId>/`. No project is selected implicitly. Paths are relative
-to `@game/`, including when invoked from the repository root with `-C @game`.
-Game converts project and output paths to absolute paths, then delegates through
-CLI's own mise `build` and `run` tasks. CLI owns its executable path and engine
-environment; Game does not reach into CLI output. The native mise lock serializes
-the complete preparation flow sharing that disposable output.
+The lower-level tasks remain available for deliberate incremental work:
 
-For Mini, use `pack -- --mode mini --project ../project/serakki-mini`; its bundle
-accepts one project. `--mode` selects application capabilities independently of
-the authored package ID. Pass the same mode to `build`, `electron-macos` and `pack`.
-Both editions use the same prepared output directories; the latest build replaces
-the previous one. Pack compilation failure stops before the old bundle is cleared;
-a staging failure leaves no partially prepared bundle. Preparation always builds
-current sources, with no reuse based on existing output files.
+- `renderer` stages brand PNGs, `assets/icon-512.png` and authored licenses, then
+  runs `vite build --app`. It accepts Vite's `--mode game|mini`. TanStack Start
+  owns `src/routeTree.gen.ts`; Nitro emits the self-contained standard Fetch entry
+  at `.out/desktop/start/server/index.mjs` and client assets under `public/`.
+- `pack` builds the CLI and selected projects, then replaces `.out/desktop/game/`.
+  It stages the first project's build at `default/` and further games at
+  `pack/<encoded packageId>/`. Mini accepts one project. All project and output
+  paths passed to the CLI are absolute. Game uses CLI's own mise entrypoints.
+- `electron-macos` / `electron-win` build the matching native modules, compile
+  main/preload through electron-vite and stage the engine and Steam binaries.
+  Main and utility entries are adjacent `.mjs` files under
+  `.out/desktop/build/main/`; preload is `build/preload/index.cjs`.
+- `package-macos` / `package-win` only consume prepared outputs. The former
+  assembles an unsigned `.app`; the latter emits an unsigned NSIS installer and
+  `win-unpacked/`. Outputs live under `.out/desktop/release/`. They neither
+  recompile nor establish that separately prepared renderer, main and packs match.
+- `preview-macos` opens prepared output with `electron-vite preview --skipBuild`.
+  `dev` stages public assets and runs Vite HMR; a browser cannot supply Electron's
+  native host API.
 
-To forward application arguments, preserve electron-vite's own separator after
-mise's separator. For example, an isolated smoke run from the repository root:
+The renderer, main/preload and bundled packs are shared working slots across
+platforms and editions. Main/preload JavaScript is platform-neutral for identical
+source and edition. Native binaries are separate: `engine/darwin_arm64` versus
+`engine/win32_x64`, and Steam `osx` versus `win64`. Builder selects the matching
+native files and keeps them outside ASAR. Game's package config reads the edition
+from the prepared main build.
+
+All desktop-output writers and complete builds use mise's native
+`serakki-desktop` lock. A complete build holds it through compilation, pack
+preparation and packaging; nested tasks inherit the lock. Other Game or Studio
+builds and standalone writer tasks wait. Low-level commands still operate on the
+latest prepared selection: when using them separately, finish all matching steps
+and packaging before switching source, platform or edition. Prefer a complete
+`build-*` for deliverable output. Keep source unchanged while it runs, and close a
+preview before replacing its files.
+
+Both platform recipes run on macOS arm64 only. macOS uses Xcode; Windows native
+modules use LLVM with Windows SDK/CRT, and Electron Builder creates the installer.
+No custom NSIS include or packaging hook is used. Package success, installation,
+application launch, Steam overlay and Proton execution are separate evidence.
+CLI distribution, DMG and signed release automation remain separate work.
+
+To forward application arguments, preserve electron-vite's separator after
+mise's separator. For an isolated smoke run:
 
 ```bash
 mise -C @game run preview-macos -- -- --data /absolute/path/to/.out/electron-smoke --control 9341 --port 4248 --dev
 ```
 
-`--data` isolates the invoked app's preferences, catalogs and Chromium state. The optional
-loopback control port permits inspecting that exact native renderer. Closing
-the application retires its local server and native processes.
+`--data` isolates preferences, catalogs and Chromium state. The optional loopback
+control port permits inspecting that renderer. Closing the application retires
+its local server and native processes.
 
-`mise -C @game run check` runs tests, TypeScript, Biome/Grit and Dependency Cruiser.
-Individual `test`, `typecheck`, `lint` and `deps` tasks remain available. The test
-task builds Node-API and points `SERAKKI_ENGINE` at its current macOS arm64 output;
-the default Vitest run includes both unit and filesystem/platform suites. Native
-Electron worker tests retain their separate runtime requirement. The binding's
-cross-build belongs to `mise -C @napi run build-win`.
+Game's `check` runs tests, TypeScript, Biome/Grit and Dependency Cruiser. The test
+task builds the Mac Node-API binding and supplies its exact `SERAKKI_ENGINE` path;
+Vitest includes unit and platform suites. Native Electron worker tests retain
+their runtime requirement. Tests and renderer compilation do not package an app.
 
-Studio follows the same three explicit preparation/launch steps, without an edition or Steam:
+Studio has the same complete platform tasks, without an edition, Steam or bundled
+Game projects:
 
 ```bash
 mise -C @studio run install
-mise -C @studio run build
-mise -C @studio run electron-macos
+mise -C @studio run build-macos
 mise -C @studio run preview-macos
+mise -C @studio run build-win
 ```
 
-`mise -C @studio run package-macos` consumes its prepared Start/native outputs and writes
-`@studio/.out/desktop/release/mac-arm64/Serakki Studio.app`. It stages the native
-engine plus its own image and SQL workers. `check`, `test`, `typecheck`, `lint`
-and `deps` belong to Studio. Game owns the same named checks for its player.
-Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki`
-and port 32311. Both can run together. For controlled previews pass different
-explicit `--control` ports and isolated `--data` directories.
+Its sequence is `renderer → electron-<platform> → package-<platform>`;
+`mise -C @studio run build` completes macOS then Windows sequentially. The shared
+lock also covers these flows. Studio emits `Serakki Studio.app` under
+`.out/desktop/release/mac-arm64/`, or `serakki-studio-x64.exe` and `win-unpacked/`.
+It stages the engine and its own image/SQL workers. Its low-level `renderer`,
+`electron-*`, `package-*`, `preview-macos` and checks retain the same phase
+boundaries as Game.
 
-Studio's Windows steps are `mise -C @studio run electron-win` and
-`mise -C @studio run package-win`, following its renderer build. They stage only
-the Windows engine binding and Studio's existing workers, then produce
-`@studio/.out/desktop/release/serakki-studio-x64.exe` and `win-unpacked/`.
-Studio has no Steam, edition or bundled Game project preparation.
+Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki` and
+port 32311. Both apps may run together. Controlled parallel previews need distinct
+`--control` ports and isolated `--data` directories.
 
 Studio owns My Projects and all authoring/MCP. Game owns My Games and playback.
 Build / Save as exports a portable pack for Import in Game; there is no direct
@@ -268,28 +242,26 @@ installer and preview outputs under `@game/.out/`.
 
 ## Local development and CLI
 
-Start with the setup in [`README.md`](../../../README.md). `argc game dev --control --project project/serakki --project project/serakki-mini` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
+Start with [`README.md`](../../../README.md) and the complete platform build above. `preview-macos -- -- --control 9222` enables loopback Chromium control for that prepared application. Use current source builds for UI verification; HMR is not required.
 
 Native **Dev / Development** Settings are opt-in through `--dev`, including in
-ordinary packaged Full and Mini builds. A normal launch hides the entire tab and
-redirects direct `/desktop/settings/dev` entry to Common Settings. Its inventory
-is CLI installation, shell completion, opening diagnostic logs, opening the data
-folder and resetting all application data. These controls stay in that section;
-Studio authoring and its MCP, ordinary Settings, player Cheat tools and existing
-incident/recovery screens retain their current behavior. The standalone CLI also
-remains usable independently of its Settings installation shortcut.
+packaged apps. A normal launch hides the tab and redirects direct
+`/desktop/settings/dev` entry to Common Settings. Both apps can open diagnostic
+logs and their own data folder. Game additionally owns hard reset; Studio owns
+CLI installation and shell completion controls and has no hard reset. These
+controls do not change ordinary Settings, authoring/MCP or player Cheat tools.
+The standalone CLI remains usable independently of its installation shortcut.
 
 `--dev` is read once in Electron main and carried through the trusted bridge into
 the renderer host. It is never saved, does not enable save-scoped cheats, and is
 independent of application edition, deployment environment and `--steam`.
 Restart without it to hide the section again. It does not open a debugging port:
-the unpackaged `--control` flow remains separate. The public website does not expose
-this native Settings section and have no new mode or launch option.
+the separate `--control` option works in development and packaged applications.
+The public website does not expose this native Settings section.
 
 ```bash
-argc game dev --dev --control --project project/serakki --project project/serakki-mini
-argc game preview-macos --dev
-argc game preview-macos --app "@game/.out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app" --steam --dev
+mise -C @game run preview-macos -- -- --dev --control 9222
+mise -C @game run preview-macos -- -- --steam --dev
 ```
 
 Preview still requires a fresh explicit build first. Close the running copy
@@ -297,42 +269,19 @@ before switching launch mode; bringing an existing process to the foreground
 does not change its mode. Steam launch options may likewise combine `--steam
 --dev`; leave `--dev` out of default player launch options.
 
-Game, Web and Tools each install their own Biome and Dependency Cruiser. Each
-owns its `biome.json`, `.dependency-cruiser.cjs` and TypeScript config. Game and
-Web each own their Grit rules under `grit/`. Tools uses the built-in Biome rules.
-Run `argc format`, `argc lint` or `argc dc` inside a module, or prefix the module
-name at the root, for example `argc game dc`. The corresponding root commands
-dispatch to all three modules. Root `format` also handles Terraform. File filters
-select paths in the owning module. Game configures its native switch allowances
-for engine hot paths locally. [Game Biome config](../../../@game/biome.json)
+Game, Studio, Web and CLI each own their Biome, Dependency Cruiser and TypeScript
+configuration. Run `mise -C <module> run lint`, `typecheck` or `deps`, or their
+aggregate `check`. There is no root dispatcher. Module-owned Grit rules stay with
+their Biome configuration.
 
-`argc game test --project platform` selects native-boundary TS tests owned by
-`@game/vitest.config.ts`. The default test run includes all projects once.
-`argc tools jscpd` checks duplicate code across Game and Web with the same rules
-used by `argc check`.
-Static `import … from` declarations are excluded from clone detection: repeated dependency
-syntax is not shared behavior, and does not justify forwarding modules or import reshuffling.
-
-`argc tools dead-code` writes the review overview to `.out/dead-code/report.md`.
-Pass a repository-relative file or directory, for example
-`argc tools dead-code @game/src/game-worker`, to write all matching candidates to
-`.out/dead-code/scoped.md`. `argc tools dead-code .` writes the full detail. All runs
-inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
-entrypoints. Tests appear as separate evidence and do not make a production
-symbol live. TypeScript benchmark entrypoints participate in the analysis.
-
-`argc check` generates the repository-wide overview before its existing checks. Findings
-are advisory. If analysis fails, the report records the failure, `argc check`
-continues with a warning, and the standalone command returns an error.
-Confirm dynamic and data-driven uses at the owning boundary before deleting a
-candidate. The scan covers top-level declarations, local callables and explicitly
-typed members. A reference inside a reachable module can still come from a
-function that never runs.
+Repository utilities and Press scripts remain unshipped source under `tools/`;
+their retired root commands have no restored mise entrypoints. See the
+[repository utility owners](../../../tools/src/serakki-utils/README.md).
+The native benchmark has its own restored [module](../../../tool/benchmark/README.md).
 
 ```bash
 mise -C @cli run build
 mise -C @cli run run -- --help
-argc tools utils -- --help
 ```
 
 The standalone [CLI module](../../../@cli/README.md) compiles into `@cli/.out/serakki.mjs`,
@@ -342,8 +291,7 @@ build, drill into its commands with `mise -C @cli run run -- <command> --help`. 
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
-Mini retains the functional bundled CLI. Its Settings hide command installation
-and shell completion controls.
+CLI distribution belongs to Studio, not either Game edition.
 
 `studio import` works standalone. A running desktop application takes
 over the import through its local API so an open Studio sees the new resources
@@ -356,8 +304,8 @@ Use `--data <directory>` on desktop or CLI to select the exact user-data root,
 including the invoked app's data, preferences and diagnostics:
 
 ```bash
-argc game build-macos --project project/serakki --project project/serakki-mini
-argc game preview-macos --data "$HOME/serakki-sandbox" --port 32342
+mise -C @game run build-macos -- --project ../project/serakki --project ../project/serakki-mini
+mise -C @game run preview-macos -- -- --data /absolute/path/to/serakki-sandbox --port 32342
 mise -C @cli run run -- --data "$HOME/serakki-sandbox" project list
 ```
 
@@ -395,8 +343,6 @@ admitted; resolve it afterward and verify that the cancelled command never runs.
 the native listener, packaged Fetch capability and scoped MCP callbacks. Its
 small test entry delegates directly to the public MCP handler; verify compiled
 Start/Nitro separately in the current macOS Preview when changing that boundary.
-
-## Project selection and previews
 
 ## Steam identity and overlay
 
@@ -473,7 +419,7 @@ provider selected; `unavailable` records unsupported platform, initialization,
 disconnection or closure. Operation failures reject the read as
 `PlatformIdentityError` in the renderer. Offline Steam may still supply a local
 identity; availability is not online authentication or proof of ownership.
-Initialization failure does not block Game/Studio. Callback processing belongs
+Initialization failure does not block Game; Studio has no Steam integration. Callback processing belongs
 to one scoped manual-dispatch fiber, stopped before `SteamAPI_Shutdown` and library unload;
 normal Electron persistence settlement closes that same process Scope.
 
@@ -512,7 +458,7 @@ sync runs. Ordinary Studio Build prepares the playable `project/serakki-press/bu
 The existing command offers the same flow without preparing the application:
 
 ```sh
-argc game build-project --project project/serakki-press
+mise -C @cli run run -- game build --project ../project/serakki-press
 ```
 
 Keep raw recordings in a durable archive outside Git. Generated exports and
@@ -520,30 +466,10 @@ diagnostics belong under `.out/`; neither replaces the authored Studio source.
 Editorial logo PNGs remain in [`.pr/brand`](../../../.pr/brand/README.md); portable AVIF
 Images are derivatives. Trailer production is paused pending the revised workflow.
 
-Static channel composition lives with the Press project, outside the root command
-file. The root `tool` entrypoint only forwards a tool path and arguments:
-
-```sh
-argc tools tool tools/press/graphics.ts
-```
-
-Scene playback has a dedicated `press` entrypoint. It lists authored timelines
-and selects them by name:
-
-```sh
-argc tools press start
-argc tools press list
-argc tools press play garden
-```
-
-`play` opens the prepared native application's Studio Board directly, prepares a
-fresh paused scene, expands the retained Board, counts down, plays and pauses at
-the end. It requires no per-take Build or menu setup. `start` remains an optional
-development launch. `--app` selects another prepared application; `--port` selects
-the Chromium control port. Use `--data <directory> --app-port <port>` with a separate
-control port for an isolated parallel instance. The Press project owns scene
-discovery, timelines and playback; see its
-[playback contract](../../../project/serakki-press/README.md#external-scene-playback).
+The source-only Press tools own static composition and timeline playback, but
+have no restored mise tasks. Their old root commands are unavailable. See the
+[Press project](../../../project/serakki-press/README.md) for source owners and
+scene definitions. Native Studio launch remains available independently.
 
 Native launch parameters also work independently of Press:
 
@@ -571,48 +497,21 @@ not an executable legacy workflow.
 
 ## Application modes
 
-Vite `build`/`dev` and `electron-macos` select the immutable edition with
-`--mode game|mini`; their default is Game. Native content is selected separately
-by `pack --project`, first default and then the other bundled games. Mini accepts
-one default package, independently of its identity. There are no implicit
-bundled projects. The product CLI retains its current-directory build default.
-
-Prepare full Serakki from the repository root:
+Game's complete `build`, `build-macos` and `build-win` tasks select the edition
+with `--mode game|mini` and the content with explicit repeated `--project`.
+The selection is forwarded to renderer, main and pack preparation in one locked
+flow. Mini takes one default project. There are no implicit bundled projects.
+The product CLI retains its current-directory build default.
 
 ```bash
-mise -C @game run build
-mise -C @game run electron-macos
-mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini
+mise -C @game run build-macos -- --mode mini --project ../project/serakki-mini
 mise -C @game run preview-macos
 ```
 
-For standalone Mini:
-
-```bash
-mise -C @game run build -- --mode mini
-mise -C @game run electron-macos -- --mode mini
-mise -C @game run pack -- --mode mini --project ../project/serakki-mini
-mise -C @game run preview-macos
-```
-
-These builds replace the same prepared directories. Preview opens that prepared
-edition without compiling or changing its bundle. Signed release and Steam export
-workflows remain pending their tooling rebuild; old Argc/release examples below
-are not restored commands.
-
-Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct `--data` directories and ports. Packaged applications retain launch-time `--port` selection.
-
-`build-macos --install [DIR]` copies the verified complete application to
-`/Applications` by default, replacing only that mode's preview. The regular
-`Serakki.app`, `Serakki Mini.app` and the other preview mode remain intact.
-Relative installation directories resolve from the current checkout. Installation inside `.out` is
-rejected. The command does not launch the installed copy; select it explicitly
-with `preview-macos --app <path>`. Installed previews retain their server modules,
-client assets and bundled games when later builds replace disposable output.
-
-Close the selected installed preview before replacing it. The build does not
-check running processes or ports. Preview names and output directories are
-separate; application identity and data-directory ownership are unchanged.
+Preview opens the latest prepared edition without rebuilding or changing it.
+For lower-level work, pass the same mode to `renderer`, `electron-*` and `pack`.
+These tasks replace shared working output. No preview-install or `--app` task flag
+is provided; installation and launching a packaged application are separate.
 
 ## Checks and packaging
 
@@ -646,261 +545,49 @@ same workload. Stop other CPU work before measuring.
 A failed workload check, timeout or interruption preserves the previous
 tracked report and joins the owned child process before returning.
 
-### Local validation
+### Local validation and packaging
 
-Run `argc game test <paths...>` or `mise -C @web run test -- <paths...>` for focused regression feedback, `argc typecheck`
-for source, test, Electron and repository-entrypoint types, and
-`argc check --project project/serakki --project project/serakki-mini` for
-the complete repository gate. `check --skip-game --skip-tests` retains both public site
-and native application builds while explicitly skipping native game preparation
-and tests.
+[Local validation](#local-validation) names the module-owned checks.
+Complete `build-macos` / `build-win` sequences and their low-level phases are
+specified [above](#application-builds-and-infrastructure). Run focused checks
+while implementing, then affected module checks and actual build/package or
+runtime validation where the changed boundary requires them.
 
-The public build commands name their output:
-
-| Command | Output and responsibility |
-| --- | --- |
-| `mise -C @game run build` | Renderer and local Start server; application-only compilation. |
-| `mise -C @game run electron-macos` | Native main, preload, utility and workers, plus current engine and Steam staging. |
-| `mise -C @game run package-macos` | Unsigned macOS arm64 `.app` from prepared Start, Electron and game bundle outputs. |
-| `mise -C @game run electron-win` | Main, preload and utility build plus Windows x64 engine and Steam staging. |
-| `mise -C @game run package-win` | Unsigned Windows x64 NSIS installer and unpacked app from prepared outputs. |
-| `mise -C @game run pack -- --project PATH [--project PATH ...]` | Compile selected projects and replace the disposable default/pack bundle. |
-| `mise -C @game run preview-macos` | Open the prepared application without compilation or staging. |
-| `mise -C @cli run build` | Standalone `@cli/.out/serakki.mjs`, independent of desktop and bundled games. |
-| `mise -C @cli run run -- game build --project PATH [--project PATH ...]` | Only each selected `<PATH>/build/`; no desktop compilation or installers. |
-| `mise -C @web run build` | Static public site, including its declared preparation steps. |
-
-Signed release and Steam export orchestration remain pending their tooling rebuild.
-After `mise -C @cli run build`, `mise -C @cli run run -- game build --project <directory>` builds a
-playable pack.json plus flat media at `<directory>/build/`; the authoring
-project.json remains unchanged. Build copies required visual `.pack.avif` siblings
-and audio without conversion. Import/replacement initializes pack siblings from
-originals and attempts optimization; Studio **Optimize** can overwrite a pack from
-its original independently. Both visual files must exist before Build; there is
-no compatibility fallback. Fresh config, snapshot metadata and references are
+After an explicit CLI build, `mise -C @cli run run -- game build --project <directory>`
+writes `pack.json` and flat media to `<directory>/build/`. The authoring
+`project.json` is unchanged. Build copies required visual `.pack.avif` siblings
+and audio without conversion. Both visual files must exist; no compatibility
+fallback is provided. Fresh config, snapshot metadata and references are
 validated on every build. Desktop Studio Save as streams each selected body once,
-computes SHA-256 during that stream and writes pack.json last. The website demo
-provides temporary authoring and Board testing.
+computes SHA-256 during that stream and writes `pack.json` last.
 
-The `pack` task stages the first explicit project at
-`@game/.out/desktop/game/default/`; further projects use
-`pack/<encoded-package-id>/`. Only `default/` designates the default. The other
-bundled packs appear in My Games. Preparation stops on compilation or admission
-failure. Preview never builds or stages content.
+Windows packaging produces both NSIS and an unpacked app by default;
+`package-win -- --dir` selects only the unpacked app from already prepared
+output. Linux uses the Windows artifact through Proton. A package build does not
+establish installation, Windows/Proton runtime, overlay or Cloud behavior.
 
-Windows packaging uses the module-owned `electron-win` and `package-win` steps
-[above](#application-builds-and-infrastructure). Both editions target Windows x64;
-Linux uses that artifact through Proton. The renderer and authored pack selection
-are independent of the target platform. `package-win -- --dir` emits only the
-unpacked application when an installer is unnecessary.
+## Release preparation
 
-### macOS signing and notarization
+Signed release, notarization, version/tag preparation and Steam upload/branch
+activation have no restored orchestration. Ordinary `build-*` outputs are
+unsigned; they do not contact Apple, upload to Steam or create release tags.
+Do not use removed release commands or infer delivery from packaging success.
 
-`argc game release` and deployments with binaries require a valid `Developer ID Application:
-Marek Hanzal (4PC33M37YA)` identity in the user's keychain and Xcode's `codesign`,
-`notarytool` and `stapler` tools. The same identity signs Serakki and Mini; their
-application IDs remain `dev.serakki.game` and `dev.serakki.mini`. Local
-`build-desktop` installers and `build-macos` Preview applications retain the
-unsigned path and do not require a signing identity or notarization credentials.
+A published macOS release needs Developer ID signing, hardened runtime and
+notarization. The Game signing identity is `Marek Hanzal (4PC33M37YA)`;
+[main entitlements](../../../@game/resources/entitlements.mac.plist) allow JIT and
+Valve's differently signed Steam client, and
+[inherited entitlements](../../../@game/resources/entitlements.mac.inherit.plist)
+allow JIT in nested processes. Credentials remain outside application inputs.
+Signing/notarization and Steam export must be restored and validated before
+claiming release readiness.
 
-Create the Developer ID Application certificate through Apple Developer using a
-CSR generated on the signing Mac, and import its `.cer` into the same login
-keychain as the private key. Keep private keys, certificate backups and passwords
-outside the repository. To prepare notarization credentials, create an
-app-specific password for the Apple account and store it interactively:
-
-```bash
-xcrun notarytool store-credentials serakki-notary \
-  --apple-id <apple-account-email> --team-id 4PC33M37YA
-```
-
-Enter the password only at the tool's hidden prompt. Packaging defaults to the
-`serakki-notary` keychain profile; `APPLE_KEYCHAIN_PROFILE` selects another stored
-profile. It verifies the signing identity and notarization authentication before
-starting the macOS packager. No signing or notarization secret is read from the
-application configuration or copied into the package.
-
-The release-specific packager options require Developer ID signing and
-hardened runtime. The explicit [main-process entitlements](../../../@game/resources/entitlements.mac.plist)
-grant V8 JIT execution and allow the installed Valve-signed `steamclient.dylib`
-to load despite its different Team ID. [Nested-process entitlements](../../../@game/resources/entitlements.mac.inherit.plist)
-grant only V8 JIT execution. The signed app's nested Electron code, Koffi native
-module and bundled macOS Steam libraries are verified with the expected Team ID
-and secure timestamps. The packaged shell CLI is protected by the application's
-signature and its version is executed during package verification. This script
-lives at `Contents/Resources/serakki-cli`, outside macOS's native-code directories;
-Settings installs a user command shim targeting that resource.
-Game, Start and legal resource trees contain JS/WASM/media or documents; they are
-sealed by the app signature rather than individually code-signed as native code.
-
-The packager's app-only notarization is disabled. The completed DMG is signed
-with the same Developer ID identity and a secure timestamp, then submitted once
-as the outer container. Apple acceptance, notarization log retrieval, DMG stapling,
-staple validation and Gatekeeper assessments of the DMG and app must all succeed
-before the atomic export to `@game/.out/release/`. Results and Apple's diagnostic log
-remain under `@game/.out/notarization/game/` and `@game/.out/notarization/mini/`, together with
-the final stapled DMG's SHA-256. They survive packaging the next edition and are
-not distribution files.
-Any failure rejects the new artifact instead of exporting an unsigned fallback.
-
-The same accepted DMG submission also supplies a ticket for its nested application.
-Release packaging copies the complete signed `.app` into its separate Steam payload,
-then staples and validates the ticket on that copy and repeats code-signature and
-Gatekeeper verification. The DMG and its source application stay unchanged;
-Steam does not require another build, signature or notarization submission.
-See [Apple's custom notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
-
-Use `argc game build --platform macos --project project/serakki --project
-project/serakki-mini` and `argc game build --platform macos --mode mini --project
-project/serakki-mini` for unsigned local macOS installers. `argc game release <version>`
-selects mandatory signing and notarization for both
-editions. Prepared artifact verification does not replace downloading the final
-published DMG through a browser and testing a normal Finder installation and
-Game/Studio/CLI launch on a clean macOS account, including offline Gatekeeper
-behavior. Record that final download's checksum, version, publisher and results.
-
-## Release
-
-Run from clean, committed `main` on an Apple Silicon Mac with Docker running:
-
-```bash
-argc game release 0.6.1          # Steam test
-argc game release 0.6.1 --live   # Steam default
-```
-
-Pass the version without `v`. The command prepares `changelog/v<version>.md`,
-updates package/lock versions and every tracked project's Serakki writer stamp,
-then creates the local release commit and immutable tag. A missing changelog opens
-its template in `$EDITOR` and asks `Y/n`; cancellation keeps that draft. Version
-preparation failure restores the original tracked checkout. An unchanged retry
-reuses its commit/tag. Release never fetches, pushes or dispatches Actions. It
-builds both editions' installers, then uploads **Mini only** to its Steam **test**
-branch by default. `--live` selects `default` instead, delivering an update to
-its owners; it leaves `test` unchanged. Both modes use the same packaging matrix
-and exact Mini payloads. Full Serakki Steam delivery is not configured by this
-flow. The Steam account name is remembered in `.steam/user.local`, which Git ignores. If absent,
-release asks for it and saves it only after successful login. This file contains
-only the username; no password or Steam Guard code is accepted as a flag.
-
-Prepare the official SDK once before releasing:
-
-```bash
-argc game steam-sdk "$HOME/Downloads/steamworks_sdk_165.zip"
-```
-
-Release lets SteamCMD request the password and Steam Guard challenge directly
-in the terminal before changing versions or starting packaging. SteamCMD owns
-its cached tokens under the ignored SDK/client directories; our local account
-file never stores them. Failed authentication stops the release before metadata
-mutations. Later Preview/upload calls require that cached login and disable
-password prompts. Edit or remove `.steam/user.local` to select another account.
-
-For `--live` only, prepare Git-ignored `.steam/publisher.local` with this shape
-and restrict its file permissions to the owner (`chmod 600 .steam/publisher.local`):
-
-```json
-{ "key": "YOUR_PUBLISHER_WEB_API_KEY", "steamId": "YOUR_17_DIGIT_STEAM_ID64" }
-```
-
-Create a [Publisher Web API key](https://partner.steamgames.com/doc/webapi_overview/auth#publisher-keys)
-with General permission in a Steamworks group limited to Mini (5475010). The
-SteamID identifies the account with Edit App and Publish permissions that will
-confirm default updates. This credential stays local and is never bundled,
-passed in a process argument, or copied into receipts. The key reaches Valve
-only through an HTTPS request header. Missing/invalid configuration or failed
-branch access stops `--live` before version writes or packaging. Ordinary
-`release` does not read or require this file.
-
-SteamCMD cannot activate `default` through `SetLive`. Live release therefore
-previews/uploads a derived input under `.out/` with `SetLive` empty, checks the
-source again, then calls [SetAppBuildLive](https://partner.steamgames.com/doc/webapi/ISteamApps#SetAppBuildLive)
-for exactly the newly uploaded BuildID and API branch `public` (Steam `default`).
-For a released game Valve may require Steam Mobile confirmation: HTTP 201 means
-pending, not active. Release sends the activation request once and polls the
-branch up to 24 times, with five-second intervals and ten-second request limits.
-It succeeds only after observing the exact BuildID on `public`; rejection, read
-failure or timeout fails release and reports the uploaded BuildID. A sanitized
-activation receipt remains at `@game/.out/steam/steampipe/mini/default-activation.json`.
-An unchanged retry retains its source commit/tag but performs a fresh packaging
-and upload. Neither mode starts Coming Soon, Store review or the initial game
-release.
-
-Release clears `@game/.out/release/` and prepares desktop assets once. It
-compiles full Serakki, builds both selected games once and packages that edition;
-then it compiles Mini and stages its existing current Build without rebuilding
-the game. Each application mode compiles once and packages its prepared bytes
-natively for macOS arm64 and through one Docker run for Windows x64. The successful command leaves exactly four
-distribution files:
-
-```text
-@game/.out/release/
-  serakki-arm64.dmg
-  serakki-x64.exe
-  serakki-mini-arm64.dmg
-  serakki-mini-x64.exe
-```
-
-These fixed filenames identify edition/architecture; the extension identifies the
-platform and embedded metadata owns the release version. The command waits for all
-packages, verifies bundled game/legal bytes and
-rejects a changed checkout before reporting success. A failed run may leave a
-partial directory; retry the same version from its clean release commit. Distribute
-only a successful complete run. Keep source and prepared outputs unchanged while
-release runs. Individual `build-desktop` runs replace only their selected edition and
-platform files.
-
-The same release and deploy-with-binaries run also exports complete verified Steam
-payloads, before the disposable Windows packaging container exits:
-
-```text
-@game/.out/steam/
-  mini/
-    windows/Serakki Mini.exe
-    macos/Serakki Mini.app/
-  @game/
-    windows/Serakki.exe
-    macos/Serakki.app/
-```
-
-These are launch targets inside complete application trees, not a list of files to
-copy alone. Windows roots contain all unpacked dependencies and resources;
-macOS roots contain the entire signed, notarized and stapled bundle. All Steam
-launch options pass `--steam`. The compiled application mode selects the export
-edition and App ID; installed environment values do not select them.
-
-Release clears only `@game/.out/steam/game/` and `@game/.out/steam/mini/`, preserving unrelated
-diagnostics beside them. Each payload is copied into a pending directory before
-publication. Windows compares the complete tree; macOS preserves the exact
-signed resource seal and verifies the complete bundle after ticket attachment.
-Failure removes that pending
-copy and stops release. As with installers, a failed matrix may leave partial output:
-use only a fully successful run. Ordinary unsigned builds and previews do not export
-Steam payloads. Export alone does not upload or activate a build. After the
-complete release matrix succeeds and the source checkout still matches the
-release commit, `release` uses those exact Mini trees for SteamPipe Preview, then
-upload and automatic activation on **test** by default. Explicit `--live` uses the
-same trees and a derived upload input with SetLive empty, then activates and
-verifies the new BuildID on **default** through Publisher API. The tracked
-[Mini AppBuild](../../../.steam/serakki-mini/steampipe/app_build_5475010.vdf) fixes App ID
-**5475010**, the two platform depots and `SetLive test`. Its description is
-overridden with the release version and source SHA. This creates no second build
-or notarization run. A failed preview/upload or a missing fresh success receipt
-fails the release; the local commit/tag and artifacts remain available for
-inspection. Logs, depot manifest IDs and the new Steam Build ID are under
-`@game/.out/steam/steampipe/mini/`.
-
-An already tested Steam Build ID can still be promoted to `default` separately
-after owner approval without rebuilding. `release --live` instead packages and
-uploads a fresh BuildID. Release does not publish the Store page, enable
-Coming Soon, submit a Valve review, perform the initial game release or publish web
-installers through Bunny. Website publication is a separate static-site operation.
-
-Actual installation, application launch and gameplay smoke are separate validation
-of the produced bytes; packaging success does not claim runtime proof. macOS
-release packaging requires signing and notarization. Steam delivery uses the artifacts prepared by the release command.
-
-[`changelog/README.md`](../../../changelog/README.md) owns release notes;
-[`VERSION.md`](version.md) owns compatibility and immutable tags.
+Version tags remain immutable and identify a concrete `main` commit. Keep source
+and prepared bytes unchanged throughout a delivery. Steam upload, branch
+activation/readback, installation, launch, gameplay, overlay and Cloud are
+separate evidence. The website has its independent Terraform publication flow.
+[Changelog](../../../changelog/README.md) owns release notes;
+[Version](version.md) owns compatibility and immutable tags.
 
 ## Landing inputs and demos
 

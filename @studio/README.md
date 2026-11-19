@@ -8,7 +8,7 @@ Studio has no Steam integration, Game/Mini editions, player cheats, Simple mode,
 
 Each document uses the exact Game RendererRuntime and Atom registry with Studio-owned host layers and route/close lifecycle. They are separate process instances, never synchronized application state.
 
-Use the module-owned mise tasks. Build, Electron compilation, preview and packaging remain separate steps; preview consumes prepared output.
+Use the module-owned mise tasks. Renderer/Electron compilation, packaging and preview have separate tasks; complete builds compose preparation and packaging. Preview consumes prepared output.
 
 Prepare Game's source dependencies and the native [Node-API tools](../@napi/README.md); no Game desktop build is needed. From this module:
 
@@ -16,16 +16,21 @@ Prepare Game's source dependencies and the native [Node-API tools](../@napi/READ
 mise install
 mise -C ../@game run install
 mise run install
-mise run build
-mise run electron-macos
+mise run build-macos
 mise run preview-macos
 ```
 
-For a Windows x64 cross-build on the same Apple Silicon Mac, use
-`mise run electron-win` after `build`, then `mise run package-win`.
-The latter consumes the prepared outputs and emits an unsigned NSIS installer
-under `.out/desktop/release/`. Studio stages its engine binding and authoring
-workers; Steam belongs only to Game. Installation and Windows execution are
-separate from packaging.
+For Windows x64 on the same Apple Silicon Mac, use `mise run build-win`.
+Each platform build prepares renderer, Electron/native output and package in
+order; `mise run build` completes macOS then Windows sequentially. Outputs are an
+unsigned macOS `.app`, or NSIS installer plus unpacked app under
+`.out/desktop/release/`. Studio stages its engine and authoring workers;
+Steam belongs only to Game.
+
+Complete builds and standalone output writers share a native mise lock with
+Game. The lower-level `renderer`, `electron-*` and `package-*` phases remain
+available, but consume the latest shared prepared selection. Finish their
+matching sequence before changing source or platform. Installation and Windows
+execution remain separate from packaging.
 
 `mise run check` runs Studio's tests, types, lint and dependency graph. Native data defaults to `~/.serakki-studio`; `--data` selects an isolated complete root. Use [Development](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure) for project launch and packaging.

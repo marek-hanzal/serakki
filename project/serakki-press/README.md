@@ -53,7 +53,7 @@ The production-desk Note
 links the whole workflow. The 26 original Mini Spaces remain available because
 authored rules and supporting Spaces refer to them.
 
-`argc tools press play <name>` opens Studio directly on a fresh, paused session of that
+The source-only Press player opens Studio directly on a fresh, paused session of that
 scene's named Space. Supporting startup rooms stay available. Project Start is
 never rewritten, and no per-take game Build is needed. Repeating the command
 creates a new session even for the same scene.
@@ -134,11 +134,8 @@ remain channel exports. Both imports preserve decoded RGBA pixels exactly.
 ## Static channel exports
 
 [`tools/press/graphics.ts`](../../tools/press/graphics.ts) and its manifest own static
-composition and format conversion. Run from the repository root:
-
-```sh
-argc tools tool tools/press/graphics.ts
-```
+composition and format conversion. Its mise entrypoint has not been restored;
+there is no current repository command for these exports.
 
 The script owns composition and format conversion. Working files stay under
 `.out/press/graphics/`.
@@ -149,17 +146,19 @@ The script owns composition and format conversion. Working files stay under
 input in the actual Studio Board window. Each play prepares a fresh ephemeral
 session. It does not record, capture screenshots, request saves or write evidence.
 Record the application externally.
-All 18 PR sets and three About chapters have named timelines.
+All 18 PR sets and three About chapters have named timelines. The player remains
+source-only; its former root commands are unavailable and its mise task has not
+been restored.
 [`garden`](production/scenes/garden.json) plays the full water → magpie → dirty
 sprout → shower gag. [`about-apple`](production/scenes/about-apple.json) follows
 the returning roasted magpie wherever its ordinary movement takes it.
 
-Build the current native application once after engine/application changes:
+Build current Studio after engine/application changes. To open a scene manually
+without the pending player task:
 
 ```sh
-argc game build-macos --project project/serakki-press
-argc tools press list
-argc tools press play garden
+mise -C @studio run build-macos
+mise -C @studio run preview-macos -- -- --studio ../project/serakki-press --space 3184766948 --paused --control 9222
 ```
 
 `play` launches the prepared application with `--studio <project directory>`,
@@ -178,14 +177,14 @@ editing forms first. A running instance's control port cannot change.
 For a separate instance alongside your normal Studio:
 
 ```sh
-argc tools press play garden --port 9223 --app-port 32426 --data .out/press-player/native
+mise -C @studio run preview-macos -- -- --studio ../project/serakki-press --space 3184766948 --paused --control 9223 --port 32426 --data /absolute/path/to/.out/press-player/native
 ```
 
-Explicit `--data` isolates application and Chromium data; `--app-port` selects
+Explicit `--data` isolates application and Chromium data; native `--port` selects
 its HTTP listener. Repeat the same command to prepare another clean take in that
 instance. The normal application's project and live Board remain independent.
-`argc tools press start` remains an optional development launch; `play` needs no prior
-manual launch. Scene discovery, timelines and short names belong to this project.
+The source-only player owns its launch and needs no prior manual launch.
+Scene discovery, timelines and short names belong to this project.
 
 The player supplies an invocation UUID through `--launch` and accepts only the
 matching acquired Studio session. Failed launches cannot replay an old matching
@@ -229,10 +228,6 @@ hidden window or open menu stops animation. Interruption cancels a held drag
 through ordinary pointer cancellation before release; camera and focus ownership
 are released on exit.
 
-```sh
-argc tools typecheck
-```
-
 **Trailer work remains paused.** Future recording must use the newly created
 game cursors and the owner’s revised workflow. Capture the actual Game/Board
 window. A Board canvas screenshot omits the DOM cursor. This project does not
@@ -249,5 +244,6 @@ Studio Build writes the existing ignored `build/` output. See
 [development commands](../../wiki/_internal/engineering/development.md) for validation, Build and Preview.
 
 ```sh
-argc game build-project --project project/serakki-press
+mise -C @cli run build
+mise -C @cli run run -- game build --project ../project/serakki-press
 ```

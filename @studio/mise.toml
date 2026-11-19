@@ -10,6 +10,7 @@ run = "npm ci"
 
 [tasks.assets]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 run = [
  "rimraf .out/desktop/public",
  "cpy '**/*' '{{ config_root }}/.out/desktop/public/licenses' --cwd=resources/licenses --base=cwd",
@@ -18,12 +19,26 @@ run = [
 ]
 
 [tasks.build]
+lock = "serakki-desktop"
+run = [{ task = "build-macos" }, { task = "build-win" }]
+
+[tasks.build-macos]
+lock = "serakki-desktop"
+run = [{ task = "renderer" }, { task = "electron-macos" }, { task = "package-macos" }]
+
+[tasks.build-win]
+lock = "serakki-desktop"
+run = [{ task = "renderer" }, { task = "electron-win" }, { task = "package-win" }]
+
+[tasks.renderer]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["assets"]
 run = "./node_modules/.bin/vite build --app"
 
 [tasks.dev]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["assets"]
 run = "./node_modules/.bin/vite"
 
@@ -37,6 +52,7 @@ run = "mise -C ../@napi run build-win"
 
 [tasks.electron-macos]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["napi-macos"]
 run = [
  "./node_modules/.bin/electron-vite build",
@@ -49,6 +65,7 @@ run = "./node_modules/.bin/electron-vite preview --skipBuild"
 
 [tasks.electron-win]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["napi-win"]
 run = [
  "./node_modules/.bin/electron-vite build",
@@ -57,10 +74,12 @@ run = [
 
 [tasks.package-win]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 run = "./node_modules/.bin/electron-builder --win --x64 --config electron-builder.yml --publish never"
 
 [tasks.package-macos]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 run = "./node_modules/.bin/electron-builder --mac --arm64 --dir --config electron-builder.yml --publish never"
 
 [tasks.test]

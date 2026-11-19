@@ -10,10 +10,12 @@ run = "npm ci"
 
 [tasks.clean]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 run = "rimraf .out/desktop/public"
 
 [tasks.assets]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["clean"]
 run = [
   "cpy '**/*' '{{ config_root }}/.out/desktop/public/licenses' --cwd=resources/licenses --base=cwd",
@@ -24,11 +26,53 @@ run = [
 
 [tasks.build]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
+usage = '''
+flag "--mode <mode>" default="game" { choices "game" "mini" }
+flag "--project <project>" required=#true var=#true help="First project is default; repeat for other bundled games."
+'''
+run = [
+  "mise run build-macos -- --mode {{ usage.mode }} {% for project in usage.project %}--project {{ project | quote }} {% endfor %}",
+  "mise run build-win -- --mode {{ usage.mode }} {% for project in usage.project %}--project {{ project | quote }} {% endfor %}",
+]
+
+[tasks.build-macos]
+dir = "{{ config_root }}"
+lock = "serakki-desktop"
+usage = '''
+flag "--mode <mode>" default="game" { choices "game" "mini" }
+flag "--project <project>" required=#true var=#true help="First project is default; repeat for other bundled games."
+'''
+run = [
+  "mise run renderer -- --mode {{ usage.mode }}",
+  "mise run pack -- --mode {{ usage.mode }} {% for project in usage.project %}--project {{ project | quote }} {% endfor %}",
+  { task = "electron-macos", args = ["--mode", "{{ usage.mode }}"] },
+  { task = "package-macos" },
+]
+
+[tasks.build-win]
+dir = "{{ config_root }}"
+lock = "serakki-desktop"
+usage = '''
+flag "--mode <mode>" default="game" { choices "game" "mini" }
+flag "--project <project>" required=#true var=#true help="First project is default; repeat for other bundled games."
+'''
+run = [
+  "mise run renderer -- --mode {{ usage.mode }}",
+  "mise run pack -- --mode {{ usage.mode }} {% for project in usage.project %}--project {{ project | quote }} {% endfor %}",
+  { task = "electron-win", args = ["--mode", "{{ usage.mode }}"] },
+  { task = "package-win" },
+]
+
+[tasks.renderer]
+dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["assets"]
 run = "./node_modules/.bin/vite build --app"
 
 [tasks.dev]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["assets"]
 run = "./node_modules/.bin/vite"
 
@@ -50,7 +94,7 @@ run = "mise -C ../@steam run build-win"
 
 [tasks.pack]
 dir = "{{ config_root }}"
-lock = "serakki-pack"
+lock = "serakki-desktop"
 usage = '''
 flag "--mode <mode>" default="game" { choices "game" "mini" }
 flag "--project <project>" required=#true var=#true help="First project is default; repeat for additional games."
@@ -64,6 +108,7 @@ run = [
 
 [tasks.electron-macos]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["napi-macos", "steam-macos"]
 usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
 run = [
@@ -75,11 +120,13 @@ run = [
 
 [tasks.package-macos]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 env.SERAKKI_RELEASE = "false"
 run = "./node_modules/.bin/electron-builder --mac --arm64 --dir --config electron-builder.mjs --publish never"
 
 [tasks.electron-win]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 depends = ["napi-win", "steam-win"]
 usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
 run = [
@@ -91,6 +138,7 @@ run = [
 
 [tasks.package-win]
 dir = "{{ config_root }}"
+lock = "serakki-desktop"
 run = "./node_modules/.bin/electron-builder --win --x64 --config electron-builder.mjs --publish never"
 
 [tasks.preview-macos]
