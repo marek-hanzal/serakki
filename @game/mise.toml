@@ -56,8 +56,6 @@ depends = ["napi"]
 usage = 'flag "--mode <mode>" default="game" { choices "game" "mini" }'
 run = [
   "./node_modules/.bin/electron-vite build --mode {{ usage.mode }}",
-  "cpy src/authoring-mcp/assets/NotoSansMono.ttf .out/desktop/build/assets/ --flat",
-  "cpy src/authoring-mcp/assets/NotoSansMono.OFL.txt .out/desktop/build/main/licenses/ --flat",
   "cpy ../@napi/.out/release/macosx/arm64/release/serakki-engine.node .out/desktop/engine/darwin_arm64/ --flat",
 ]
 

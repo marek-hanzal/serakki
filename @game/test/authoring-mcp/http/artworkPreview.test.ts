@@ -201,12 +201,22 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		throw new Error("Expected MCP atlas bytes and a download URL.");
 	const atlasBytes = Buffer.from(atlasImage.data, "base64");
 	const atlas = await readTestImage(atlasBytes, "png");
+	expect([
+		atlas.width,
+		atlas.height,
+	]).toEqual([
+		520,
+		256,
+	]);
+	expect(atlas.bytes[(128 * atlas.width + 260) * 4 + 3]).toBe(0);
+	expect(atlas.bytes[128 * atlas.width * 4 + 3]).toBeGreaterThan(0);
 	const cellCenter = 128;
 	const cellStride = 264;
 	for (const [index, artworkId] of pageIds.entries()) {
 		const offset = (cellCenter * atlas.width + index * cellStride + cellCenter) * 4;
 		const [red, green] = atlas.bytes.subarray(offset, offset + 2);
 		expect(Math.sign(red - green)).toBe(artworkId === largeArtworkId ? 1 : -1);
+		expect(atlas.bytes[offset + 3]).toBe(artworkId === largeArtworkId ? 128 : 255);
 	}
 	const filters = {
 		query: "AVIF",

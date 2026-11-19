@@ -14,6 +14,7 @@ export namespace readArtworkPreviewFx {
 		readonly artworkId: number;
 		/** Atlas cells can use 256 px without changing the Artwork read boundary. */
 		readonly maxDimension?: number;
+		readonly output?: "png" | "rgba";
 	}
 
 	export interface Result {
@@ -23,12 +24,13 @@ export namespace readArtworkPreviewFx {
 	}
 }
 
-/** Reads one registered Artwork source and renders a bounded transparent PNG. */
+/** Reads one registered Artwork source as a bounded PNG or straight RGBA pixels. */
 export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* ({
 	repository,
 	projectId,
 	artworkId,
 	maxDimension = ArtworkLimits.maxDimension,
+	output = "png",
 }: readArtworkPreviewFx.Props) {
 	if (
 		!Number.isSafeInteger(maxDimension) ||
@@ -61,7 +63,7 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 		.processFx({
 			bytes: source,
 			format: "avif",
-			output: "png",
+			output,
 			width: maxDimension,
 			height: maxDimension,
 			fit: "inside",

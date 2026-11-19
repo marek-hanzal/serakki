@@ -170,11 +170,11 @@ mise -C @game run preview
 ```
 
 `electron` builds Node-API, runs electron-vite for main and preload, then copies
-the canonical MCP font/license and native engine through cpy-cli. Main, utility
+the native engine through cpy-cli. Main, utility
 and Node worker inputs emit adjacent `.mjs` entries/chunks under
 `@game/.out/desktop/build/main/`; preload emits sandbox-compatible `index.cjs`
-under `preload/`. The font stays under `build/assets/`. Node codecs, Resvg and
-SQLite retain their existing package-owned WASM runtime dependencies.
+under `preload/`. Node codecs and SQLite retain their existing package-owned
+WASM runtime dependencies.
 
 For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
 edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
@@ -619,7 +619,7 @@ The public build commands name their output:
 | Command | Output and responsibility |
 | --- | --- |
 | `mise -C @game run build` | Renderer and local Start server; application-only compilation. |
-| `mise -C @game run electron` | Native main, preload, utility and workers, plus the engine/font staging. |
+| `mise -C @game run electron` | Native main, preload, utility and workers, plus native engine staging. |
 | `mise -C @game run pack -- --project PATH [--project PATH ...]` | Compile selected projects and replace the disposable default/pack bundle. |
 | `mise -C @game run preview` | Open the prepared application without compilation or staging. |
 | `mise -C @cli run build` | Standalone `@cli/.out/serakki.mjs`, independent of desktop and bundled games. |

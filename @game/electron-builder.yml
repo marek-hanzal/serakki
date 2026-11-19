@@ -29,10 +29,6 @@ files:
     to: node_modules/wasm-feature-detect
     filter:
       - '**/*'
-  - from: node_modules/@resvg/resvg-wasm
-    to: node_modules/@resvg/resvg-wasm
-    filter:
-      - '**/*'
   - from: node_modules/@sqlite.org/sqlite-wasm
     to: node_modules/@sqlite.org/sqlite-wasm
     filter:

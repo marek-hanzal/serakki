@@ -2128,7 +2128,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"View 1–9 Artwork images in input order as a PNG grid and public URL. showArtworkId burns the ID into its cell. On STALE_PROJECT_SNAPSHOT, pass structuredContent.restart to callTool.",
+										"View 1–9 Artwork images in input order as a PNG grid and public URL. On STALE_PROJECT_SNAPSHOT, pass structuredContent.restart to callTool.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(ArtworkAtlasInputSchema),
 								},
@@ -2171,7 +2171,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											content: [
 												{
 													type: "text" as const,
-													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
+													text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${readSingleLineValueFn(artwork.artworkId)}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
 												},
 												{
 													type: "image" as const,

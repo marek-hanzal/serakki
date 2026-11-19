@@ -27,7 +27,6 @@ export default defineConfig(({ mode }) => ({
 				external: [
 					"fflate",
 					/^@jsquash\//,
-					"@resvg/resvg-wasm",
 					"@sqlite.org/sqlite-wasm",
 				],
 				input: {

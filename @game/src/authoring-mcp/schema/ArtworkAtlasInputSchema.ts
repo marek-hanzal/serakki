@@ -22,10 +22,6 @@ export const ArtworkAtlasInputSchema = z
 						artworkId: IdSchema.describe(
 							"An exact Artwork UID from artwork_collection.",
 						),
-						showArtworkId: z
-							.boolean()
-							.optional()
-							.describe("Burn this cell's exact Artwork UID into the image."),
 					})
 					.strict(),
 			)
