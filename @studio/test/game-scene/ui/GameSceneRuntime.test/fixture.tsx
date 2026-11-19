@@ -1,3 +1,4 @@
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import type { Texture } from "three/webgpu";
 import { StrictMode, act } from "react";
@@ -7,7 +8,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
@@ -64,7 +64,7 @@ beforeAll(async () => {
 			studio.pipe(
 				Layer.provideMerge(
 					Layer.mergeAll(
-						Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
+						Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,
 							writeDiagnosticRecordFx: () => Effect.void,

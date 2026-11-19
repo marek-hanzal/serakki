@@ -1,7 +1,7 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
+import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";
 import { readDemoResourceUrlFn } from "~web/demo-game/fn/readDemoResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";

@@ -119,7 +119,7 @@ const observeRegistryFn = async () => {
 it("hydrates a public document with the canonical registry, retains bfcache and discards without selecting a product host", async () => {
 	const { registry, disposeFn } = await observeRegistryFn();
 	await act(async () => {
-		await import("~/client");
+		await import("~web/client");
 		await vi.waitFor(() => expect(state.events).toContain("root"));
 	});
 	expect(state.registries.length).toBeGreaterThan(0);
@@ -171,7 +171,7 @@ it.each([
 		const logFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		try {
 			await act(async () => {
-				await import("~/client");
+				await import("~web/client");
 				await vi.waitFor(() => expect(state.events).toContain("root"));
 			});
 			await act(async () => {
@@ -214,7 +214,7 @@ it("releases document owners after hydration fails without mounting a second Rea
 	state.hydrationDefect = new Error("Start hydration failed");
 	const { disposeFn } = await observeRegistryFn();
 	const logFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	await import("~/client");
+	await import("~web/client");
 	await vi.waitFor(() =>
 		expect(logFn).toHaveBeenCalledWith("Serakki document failed.", expect.anything()),
 	);

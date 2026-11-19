@@ -2,7 +2,7 @@
 
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
+import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
 
 afterEach(() => vi.restoreAllMocks());
 it("releases visibility waiters on both cancellation and visibility", async () => {

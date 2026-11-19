@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 
-/** Browser visibility drives presentation and pause; closing the browser remains an OS action. */
+/** Web document visibility drives demo presentation and pause; browser closure stays browser-owned. */
 export const createBrowserRendererLifecycleFx = () =>
 	Effect.succeed({
 		subscribeSimulationPauseFx: (listenerFn) =>

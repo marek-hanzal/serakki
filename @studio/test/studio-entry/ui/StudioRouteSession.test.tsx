@@ -1,3 +1,4 @@
+import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import {
@@ -16,7 +17,6 @@ import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHo
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { encodeRouteIdFn } from "~studio/application-shell/fn/encodeRouteIdFn";
@@ -131,7 +131,7 @@ beforeAll(async () => {
 			StudioLayer.pipe(
 				Layer.provideMerge(
 					Layer.mergeAll(
-						Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
+						Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,
 							writeDiagnosticRecordFx: () => Effect.void,

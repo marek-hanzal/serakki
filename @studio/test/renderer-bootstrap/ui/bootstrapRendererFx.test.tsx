@@ -23,7 +23,6 @@ import { defaultGraphicsSettings } from "~/application-settings/constant/default
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { createSerakkiRouterFx } from "~studio/application-shell/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
@@ -105,10 +104,7 @@ const runBootstrapFn = (
 				readFx: Effect.succeed(defaultGraphicsSettings),
 				writeFx: () => Effect.void,
 			}),
-			Effect.provideService(
-				RendererLifecycle,
-				Effect.runSync(createBrowserRendererLifecycleFx()),
-			),
+			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(WindowModePreferences, {
 				readFx: Effect.succeed("default" as const),
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
