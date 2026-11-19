@@ -20,7 +20,6 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.6",
 		"@effect/vitest": "4.1.2",
 		"@types/node": "26.6.6",
 		"dependency-cruiser": "18.7.2",

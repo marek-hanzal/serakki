@@ -1,6 +1,7 @@
 [tools]
 node = "26.13.0"
 npm = "12.2.2"
+"npm:@biomejs/biome" = "2.6.6"
 "npm:jscpd" = "5.4.2"
 "npm:tsx" = "4.23.15"
 
@@ -34,7 +35,7 @@ run = "./node_modules/.bin/tsc --noEmit --noUnusedLocals --noUnusedParameters"
 
 [tasks.lint]
 dir = "{{ config_root }}"
-run = "./node_modules/.bin/biome lint ."
+run = "biome lint ."
 
 [tasks.deps]
 dir = "{{ config_root }}"

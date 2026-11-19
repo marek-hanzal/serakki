@@ -1,0 +1,8 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+"npm:@biomejs/biome" = "2.6.6"
+
+[tasks.lint]
+dir = "{{ config_root }}"
+run = "biome lint ."

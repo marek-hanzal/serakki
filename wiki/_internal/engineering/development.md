@@ -279,6 +279,10 @@ configuration. Run `mise -C <module> run lint`, `typecheck` or `deps`, or their
 aggregate `check`. There is no root dispatcher. Module-owned Grit rules stay with
 their Biome configuration.
 
+Game, Studio, Web, CLI, `tool/benchmark` and `tools` each pin `npm:@biomejs/biome`
+in their own mise tools. `lint` invokes that executable with the module's local
+configuration and Grit rules. Dependency Cruiser remains a local npm dependency.
+
 Game, Studio, Web, CLI and `tool/benchmark` each own `jscpd.json` and pin
 `npm:jscpd` in their mise tools. Run `mise -C <module> run jscpd` to inspect
 duplication within that module's production sources; `check` includes this task.
