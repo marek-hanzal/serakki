@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
@@ -28,7 +29,7 @@ const checkpointFn = (state: unknown) => ({
 const invalidCases: readonly {
 	name: string;
 	expected: EngineErrorSchema.Type;
-	changeFn: (state: StateSchema.Type) => void;
+	changeFn: (state: z.infer<typeof StateSchema>) => void;
 }[] = [
 	{
 		name: "Counter above captured maximum",

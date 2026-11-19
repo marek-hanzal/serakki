@@ -11,8 +11,3 @@ export const RuntimeIdKeySchema = z
 		id: "RuntimeIdKeySchema",
 		description: "The canonical decimal JSON key of a session runtime identity.",
 	});
-
-export type RuntimeIdKeySchema = typeof RuntimeIdKeySchema;
-export namespace RuntimeIdKeySchema {
-	export type Type = z.infer<RuntimeIdKeySchema>;
-}

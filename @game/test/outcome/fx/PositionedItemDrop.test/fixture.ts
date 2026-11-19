@@ -1,32 +1,13 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import type { z } from "zod";
 import {
 	createInteractionTestConfig,
 	InteractionTestUids as U,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 
 export { tableFn };
-export const locationFn = (
-	runtime: Pick<StateSchema.Type, "spaces">,
-	x: number,
-	spaceUid: number = U.remote,
-): BoardLocationSchema.Type => {
-	const space = readSpaceInstanceIdFn({
-		spaces: runtime.spaces,
-		spaceUid,
-	});
-	if (space === undefined) throw new Error("Expected the initialized positioned-output room");
-	return {
-		space,
-		position: {
-			x,
-			y: 0,
-		},
-	};
-};
+
 export const dropFn = (quantity = 1) =>
 	({
 		subject: "item" as const,
@@ -43,7 +24,7 @@ export const dropFn = (quantity = 1) =>
 			x: 1,
 			y: 0,
 		},
-	}) satisfies ItemOutcomeSchema.Type;
+	}) satisfies z.infer<typeof ItemOutcomeSchema>;
 export const untargetedDropFn = (quantity = 1, spaceUid: number = U.remote) => {
 	const { target: _, ...spawn } = dropFn(quantity);
 	return {
@@ -52,7 +33,7 @@ export const untargetedDropFn = (quantity = 1, spaceUid: number = U.remote) => {
 			type: "space",
 			spaceUid,
 		},
-	} satisfies ItemOutcomeSchema.Type;
+	} satisfies z.infer<typeof ItemOutcomeSchema>;
 };
 export const configFn = (width = 4) =>
 	createInteractionTestConfig({

@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
@@ -19,8 +18,3 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 	description:
 		"A named Space definition owns its Board geometry, initial contents and Atmosphere. Gameplay logic belongs to Items.",
 });
-
-export type SpaceSchema = typeof SpaceSchema;
-export namespace SpaceSchema {
-	export type Type = z.infer<SpaceSchema>;
-}

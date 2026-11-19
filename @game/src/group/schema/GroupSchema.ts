@@ -11,7 +11,3 @@ export const GroupSchema = z
 	.meta({
 		id: "GroupSchema",
 	});
-export type GroupSchema = typeof GroupSchema;
-export namespace GroupSchema {
-	export type Type = z.infer<GroupSchema>;
-}

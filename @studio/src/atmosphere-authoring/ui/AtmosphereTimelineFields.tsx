@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { Clock } from "lucide-react";
 import { useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { AtmospherePhaseDetail } from "~studio/atmosphere-authoring/ui/Atmospher
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollectionOption";
@@ -22,7 +23,10 @@ import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollec
 const readIncomingGapFn = (time: number, previousTime: number) =>
 	Math.round(((time - previousTime + 1440) % 1440) * 10000) / 10000;
 
-const readBlendErrorFn = (phases: readonly AtmospherePhaseSchema.Type[], index: number) => {
+const readBlendErrorFn = (
+	phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
+	index: number,
+) => {
 	const phase = phases[index];
 	const previous = phases.at(index - 1);
 	if (phases.length < 2 || phase === undefined || previous === undefined) return undefined;
@@ -34,14 +38,17 @@ const readBlendErrorFn = (phases: readonly AtmospherePhaseSchema.Type[], index: 
 		: undefined;
 };
 
-const canInsertPhaseFn = (phases: readonly AtmospherePhaseSchema.Type[], time: number) => {
+const canInsertPhaseFn = (
+	phases: readonly z.infer<typeof AtmospherePhaseSchema>[],
+	time: number,
+) => {
 	if (phases.some((phase) => phase.time === time)) return false;
 	if (phases.length < 2) return true;
 	const next = phases.find((phase) => phase.time > time) ?? phases[0];
 	return next.blend.duration <= readIncomingGapFn(next.time, time);
 };
 
-const clearIncomingBlendFn = (phase: AtmospherePhaseSchema.Type) => ({
+const clearIncomingBlendFn = (phase: z.infer<typeof AtmospherePhaseSchema>) => ({
 	...phase,
 	blend: {
 		...phase.blend,
@@ -49,7 +56,7 @@ const clearIncomingBlendFn = (phase: AtmospherePhaseSchema.Type) => ({
 	},
 });
 
-const readAddTimeFn = (phases: readonly AtmospherePhaseSchema.Type[], start: number) => {
+const readAddTimeFn = (phases: readonly z.infer<typeof AtmospherePhaseSchema>[], start: number) => {
 	for (let offset = 0; offset < 1440; offset += 1) {
 		const time = (Math.ceil(start) + offset) % 1440;
 		if (canInsertPhaseFn(phases, time)) return time;
@@ -84,7 +91,7 @@ export const AtmosphereTimelineFields = ({
 	const index = Math.max(0, Math.min(selectedIndex, phases.length - 1));
 	const addTime =
 		onChangeFn === undefined ? undefined : readAddTimeFn(phases, phases[index]?.time ?? 720);
-	const changePhasesFn = (next: AtmospherePhaseSchema.Type[]) =>
+	const changePhasesFn = (next: z.infer<typeof AtmospherePhaseSchema>[]) =>
 		onChangeFn?.({
 			...value,
 			phases: next,
@@ -94,7 +101,10 @@ export const AtmosphereTimelineFields = ({
 		setDurationErrorFn(undefined);
 		setSelectedIndexFn(nextIndex);
 	};
-	const placePhaseFn = (replacement: AtmospherePhaseSchema.Type, replacedIndex: number) => {
+	const placePhaseFn = (
+		replacement: z.infer<typeof AtmospherePhaseSchema>,
+		replacedIndex: number,
+	) => {
 		const remaining = phases.filter((_, phaseIndex) => phaseIndex !== replacedIndex);
 		const [only] = remaining;
 		// An all-day appearance had no incoming blend to carry into a new cycle.
@@ -145,7 +155,7 @@ export const AtmosphereTimelineFields = ({
 		if (removedIndex === index) onPhaseSelectFn?.(undefined);
 		changePhasesFn(next);
 	};
-	const changePhaseFn = (replacement: AtmospherePhaseSchema.Type) =>
+	const changePhaseFn = (replacement: z.infer<typeof AtmospherePhaseSchema>) =>
 		changePhasesFn(
 			phases.map((phase) => (phase.uid === replacement.uid ? replacement : phase)),
 		);

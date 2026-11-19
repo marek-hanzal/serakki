@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -17,7 +18,7 @@ import {
 	reservedStateFn,
 } from "./Inventory.hydration.test/referenceStateFn";
 
-const admitFn = (state: StateSchema.Type, config: GameConfigSchema.Type) =>
+const admitFn = (state: z.infer<typeof StateSchema>, config: GameConfigSchema.Type) =>
 	Effect.runPromise(
 		readEngineAdmissionFx({
 			config: prepareGameConfigFn(config),
@@ -52,7 +53,7 @@ it.each([
 		state = inventoryStateFn();
 	const owner = state.items[0];
 	if (owner === undefined) throw new Error("Missing owner.");
-	const room: StateSchema.Type["spaces"][number] = {
+	const room: z.infer<typeof StateSchema>["spaces"][number] = {
 		id: 8,
 		ownerId: owner.id,
 		creatingDef: U.room,

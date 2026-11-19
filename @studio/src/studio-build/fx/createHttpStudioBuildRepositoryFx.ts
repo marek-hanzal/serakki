@@ -1,6 +1,6 @@
 import { projectBuildFn } from "~studio/project-authoring/serverfn/projectBuildFn";
 import { projectBuildVersionFn } from "~studio/project-authoring/serverfn/projectBuildVersionFn";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
 import type { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";

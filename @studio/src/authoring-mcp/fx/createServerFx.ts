@@ -9,7 +9,7 @@ import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthorin
 import { readArtworkDownloadPinFn } from "~studio/authoring-mcp/fn/readArtworkDownloadPinFn";
 import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
 import { isMatching, match, P } from "ts-pattern";
@@ -29,7 +29,7 @@ import { registerGraphToolsFx } from "~studio/authoring-mcp/fx/registerGraphTool
 import { registerSqlToolsFx } from "~studio/authoring-mcp/fx/registerSqlToolsFx";
 import { createNodeProjectSqlFx } from "~studio/project-sql/fx/createNodeProjectSqlFx";
 import type { ProjectSql } from "~studio/project-sql/type/ProjectSql";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
 // Register the output-only receipt for schema discovery; no tool input imports it.
 import "~studio/authoring-mcp/schema/ItemMutationReceiptSchema";

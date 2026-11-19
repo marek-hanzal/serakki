@@ -1,5 +1,5 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";

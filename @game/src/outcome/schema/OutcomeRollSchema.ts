@@ -29,9 +29,3 @@ export const OutcomeRollSchema = z
 		id: "OutcomeRollSchema",
 		description: "An ordered group of outcomes sharing one probability check.",
 	});
-
-export type OutcomeRollSchema = typeof OutcomeRollSchema;
-
-export namespace OutcomeRollSchema {
-	export type Type = z.infer<OutcomeRollSchema>;
-}

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -11,7 +12,7 @@ import {
 	StudioTestUids as U,
 } from "~test/project-authoring/support/studioTestPayload";
 
-const transport: OutcomeSequenceSchema.Type = {
+const transport: z.infer<typeof OutcomeSequenceSchema> = {
 	type: "sequence",
 	outcome: [
 		{

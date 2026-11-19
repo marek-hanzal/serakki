@@ -1,4 +1,4 @@
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";

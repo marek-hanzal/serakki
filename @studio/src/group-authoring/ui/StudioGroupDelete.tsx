@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Pencil } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
@@ -16,7 +17,7 @@ import { readGroupDeleteBlockersFn } from "~studio/group-authoring/fn/readGroupD
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
-export const StudioGroupDelete = ({ group }: { readonly group: GroupSchema.Type }) => {
+export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();

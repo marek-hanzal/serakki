@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -28,7 +29,7 @@ import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
 
 interface VisualDraft {
 	readonly identity: string;
-	readonly source: ResourceProjectionSchema.Type | undefined;
+	readonly source: z.infer<typeof ResourceProjectionSchema> | undefined;
 	readonly title: string;
 	readonly file?: File;
 }
@@ -37,7 +38,7 @@ interface VisualDraft {
 const readVisualDraftFn = (
 	draft: VisualDraft | undefined,
 	identity: string,
-	resource: ResourceProjectionSchema.Type | undefined,
+	resource: z.infer<typeof ResourceProjectionSchema> | undefined,
 	pending: boolean,
 ) => {
 	if (draft?.identity !== identity) return;

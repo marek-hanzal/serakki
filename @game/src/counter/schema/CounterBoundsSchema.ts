@@ -45,7 +45,3 @@ export const CounterBoundsSchema = z
 			"counter-bound-ordering",
 		],
 	});
-export type CounterBoundsSchema = typeof CounterBoundsSchema;
-export namespace CounterBoundsSchema {
-	export type Type = z.infer<CounterBoundsSchema>;
-}

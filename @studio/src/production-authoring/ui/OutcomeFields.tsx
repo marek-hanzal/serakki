@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useContext, type ReactNode } from "react";
 import { readFormValuePathFn } from "~studio/item-authoring/fn/readFormValuePathFn";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
@@ -54,7 +55,7 @@ const OutcomeTargetSpaceControl = ({
 	onChangeFn,
 	value,
 	description,
-}: OutcomeFieldProps<SpaceResetOutcomeSchema.Type> & {
+}: OutcomeFieldProps<z.infer<typeof SpaceResetOutcomeSchema>> & {
 	readonly description: ReactNode;
 }) => {
 	const project = useStudioProject();
@@ -102,11 +103,13 @@ const OutcomeTargetSpaceControl = ({
 	);
 };
 
-const coerceSelfDropDestinationFn = (destination: ItemOutcomeSchema.Type["destination"]) =>
+const coerceSelfDropDestinationFn = (
+	destination: z.infer<typeof ItemOutcomeSchema>["destination"],
+) =>
 	match(destination)
 		.returnType<
 			Extract<
-				ItemOutcomeSchema.Type,
+				z.infer<typeof ItemOutcomeSchema>,
 				{
 					subject: "self";
 				}
@@ -128,9 +131,9 @@ const DropTargetFields = ({
 	issues,
 	onChangeFn,
 }: {
-	readonly target: DropTargetSchema.Type;
+	readonly target: z.infer<typeof DropTargetSchema>;
 	readonly issues: readonly StudioFormValidationIssue[];
-	readonly onChangeFn: (target: DropTargetSchema.Type) => void;
+	readonly onChangeFn: (target: z.infer<typeof DropTargetSchema>) => void;
 }) => {
 	const project = useStudioProject();
 	const panels = useContext(StudioFormPanelsContext);
@@ -203,7 +206,10 @@ const DropTargetFields = ({
 	);
 };
 
-const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
+const ItemOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<z.infer<typeof ItemOutcomeSchema>>) => {
 	const project = useStudioProject();
 	const { selfItem, ownerIsSelf, interaction } = useLineAuthoring();
 	const selfCanUseInventory = !ownerIsSelf && interaction?.branch !== "receiver";
@@ -214,7 +220,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	};
 	const destination = value.destination;
 	const untargetedDestination = match(value.target)
-		.returnType<ItemOutcomeSchema.Type["destination"]>()
+		.returnType<z.infer<typeof ItemOutcomeSchema>["destination"]>()
 		.with(
 			{
 				type: "position",
@@ -229,10 +235,10 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 		.with(undefined, () => "origin" as const)
 		.with("previous", () => "previous" as const)
 		.otherwise(({ type }) => type);
-	const changeDestinationFn = (destination: ItemOutcomeSchema.Type["destination"]) => {
+	const changeDestinationFn = (destination: z.infer<typeof ItemOutcomeSchema>["destination"]) => {
 		onChangeFn(
 			match(value)
-				.returnType<ItemOutcomeSchema.Type>()
+				.returnType<z.infer<typeof ItemOutcomeSchema>>()
 				.with(
 					{
 						subject: "self",
@@ -281,7 +287,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 				onChangeFn={(subject) =>
 					onChangeFn(
 						match(subject)
-							.returnType<ItemOutcomeSchema.Type>()
+							.returnType<z.infer<typeof ItemOutcomeSchema>>()
 							.with("self", (subject) => ({
 								...common,
 								subject,
@@ -379,7 +385,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 								onChangeFn={(type) =>
 									onChangeFn(
 										match(type)
-											.returnType<ItemOutcomeSchema.Type>()
+											.returnType<z.infer<typeof ItemOutcomeSchema>>()
 											.with("none", () => ({
 												...spawn,
 												destination: untargetedDestination,
@@ -455,7 +461,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 						onChangeFn={(selected) =>
 							changeDestinationFn(
 								match(selected)
-									.returnType<ItemOutcomeSchema.Type["destination"]>()
+									.returnType<z.infer<typeof ItemOutcomeSchema>["destination"]>()
 									.with("origin", () => undefined)
 									.with("previous", () => "previous")
 									.with("parent", () => ({
@@ -561,7 +567,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 const ReplaceOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<ReplaceOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<z.infer<typeof ReplaceOutcomeSchema>>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<StudioItemReferenceControl
@@ -582,7 +588,7 @@ const ReplaceOutcomeFields = ({
 const CounterOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<CounterOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<z.infer<typeof CounterOutcomeSchema>>) => {
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<>
@@ -617,7 +623,10 @@ const CounterOutcomeFields = ({
 	);
 };
 
-const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcomeSchema.Type>) => {
+const SpaceOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<z.infer<typeof SpaceOutcomeSchema>>) => {
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
 
@@ -639,7 +648,7 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 const SpaceResetOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<SpaceResetOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<z.infer<typeof SpaceResetOutcomeSchema>>) => {
 	const project = useStudioProject();
 	const validationIssues = useFormValidationIssues(value);
 	return (
@@ -673,7 +682,7 @@ const SpaceResetOutcomeFields = ({
 const AtmosphereOutcomeFields = ({
 	value,
 	onChangeFn,
-}: OutcomeFieldProps<AtmosphereOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<z.infer<typeof AtmosphereOutcomeSchema>>) => {
 	const project = useStudioProject();
 	const issues = useFormValidationIssues(value);
 	const durationError = readStudioFormValidationErrorFn(issues, "duration");
@@ -727,7 +736,7 @@ const AtmosphereOutcomeFields = ({
 const PlaylistOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<PlaylistOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<z.infer<typeof PlaylistOutcomeSchema>>) => {
 	const project = useStudioProject();
 
 	const validationIssues = useFormValidationIssues(value);

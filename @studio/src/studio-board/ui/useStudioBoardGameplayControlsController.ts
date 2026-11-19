@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -30,7 +31,7 @@ export namespace useStudioBoardGameplayControlsController {
 		readonly tickDisabled: boolean;
 		readonly selectedMode: StudioBoardModeSchema.Type;
 		readonly spaceUid: number;
-		readonly spaces: readonly SpaceSchema.Type[];
+		readonly spaces: readonly z.infer<typeof SpaceSchema>[];
 		readonly time: GameTimeSchema.Type;
 		readonly changeTimeFn: (time: GameTimeSchema.Type) => void;
 		readonly resetFn: () => void;

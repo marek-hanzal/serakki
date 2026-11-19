@@ -26,7 +26,7 @@ vi.mock("~web/site-home/constant/siteContent", () => ({
 		projectId: "game:start",
 	},
 }));
-vi.mock("~/game-pack/fx/readGamePackFx", async () => {
+vi.mock("~web/game-pack/fx/readGamePackFx", async () => {
 	const { startTestConfig } = await import("~test/game-start/support/startTestConfig");
 	const { Effect } = await import("effect");
 	const { compileGameConfigFn } = await import("~/game-config/fn/compileGameConfigFn");

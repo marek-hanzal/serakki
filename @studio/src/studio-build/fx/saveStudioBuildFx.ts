@@ -7,7 +7,7 @@ import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import { optimizeGameConfigFn } from "~studio/game-config/fn/optimizeGameConfigFn";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

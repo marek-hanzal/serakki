@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
@@ -14,7 +15,7 @@ export namespace useStudioCounterFormController {
 	export interface Props {
 		readonly newUid?: number;
 		readonly counterUid?: number;
-		readonly counter?: CounterSchema.Type;
+		readonly counter?: z.infer<typeof CounterSchema>;
 		readonly deleting?: boolean;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
@@ -55,9 +56,12 @@ export const useStudioCounterFormController = ({
 		],
 	);
 	const replaceConfigFn = useCallback(
-		(current: ProjectPayloadSchema.Type, replacement: CounterSchema.Type | undefined) => {
+		(
+			current: ProjectPayloadSchema.Type,
+			replacement: z.infer<typeof CounterSchema> | undefined,
+		) => {
 			const counters = current.config.counters;
-			let next: CounterSchema.Type[];
+			let next: z.infer<typeof CounterSchema>[];
 			if (replacement === undefined)
 				next = counters.filter(({ uid }) => uid !== identity.uid);
 			else if (identity.isNew)

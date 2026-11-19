@@ -22,7 +22,3 @@ export const SpaceDestinationSchema = z
 		id: "SpaceDestinationSchema",
 		description: "A named shared Space, exact Item-owned Inventory, or previous live instance.",
 	});
-export type SpaceDestinationSchema = typeof SpaceDestinationSchema;
-export namespace SpaceDestinationSchema {
-	export type Type = z.infer<SpaceDestinationSchema>;
-}

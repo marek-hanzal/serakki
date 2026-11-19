@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { Fact } from "~studio/ui/ui/Fact";
 import { FactList } from "~studio/ui/ui/FactList";
 
@@ -11,7 +12,7 @@ export const AtmospherePhaseDetail = ({
 	phase,
 	lighting,
 }: {
-	readonly phase: AtmospherePhaseSchema.Type;
+	readonly phase: z.infer<typeof AtmospherePhaseSchema>;
 	readonly lighting: AtmosphereLightingSchema.Type;
 }) => {
 	const { config } = useStudioProject();

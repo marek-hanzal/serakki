@@ -37,7 +37,3 @@ export const DropDestinationSchema = z
 		description:
 			"Explicit Item placement destination; omission keeps the captured placement anchor. This never navigates the player.",
 	});
-export type DropDestinationSchema = typeof DropDestinationSchema;
-export namespace DropDestinationSchema {
-	export type Type = z.infer<DropDestinationSchema>;
-}

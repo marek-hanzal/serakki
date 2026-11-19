@@ -58,8 +58,3 @@ export const PatternRuleSchema = z
 		description:
 			"All configured neighbors in a fixed 3×3 Board pattern must match. The center is the supplied origin. Only direct Board occupants count; empty also matches outside the Board or its usable mask. Evaluation reads the pinned world, without rotation, mirroring or per-cell negation.",
 	});
-
-export type PatternRuleSchema = typeof PatternRuleSchema;
-export namespace PatternRuleSchema {
-	export type Type = z.infer<PatternRuleSchema>;
-}

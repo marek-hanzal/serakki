@@ -1,7 +1,6 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 
 /** Numeric identities belong to this one synthetic project, never to runtime instances. */
 export const JobTestUids = {
@@ -25,22 +24,7 @@ export const JobTestUids = {
 	toolCondition: 1005,
 } as const;
 const U = JobTestUids;
-export const jobTestResources = [
-	{
-		uid: U.hero,
-		type: "image" as const,
-		bytes: createTestAvifBytes(),
-	},
-	...[
-		U.forgeArtwork,
-		U.waterArtwork,
-		U.toolArtwork,
-	].map((uid) => ({
-		uid,
-		type: "artwork" as const,
-		bytes: createTestAvifBytes(),
-	})),
-];
+
 const baseItemFn = (uid: number, title: string, materialUid: number) => ({
 	uid,
 	title,

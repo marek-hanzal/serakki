@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { prepareProjectItemUpsertFx } from "~studio/project-authoring/fx/prepareProjectItemUpsertFx";
@@ -11,7 +12,7 @@ import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProj
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -134,7 +135,7 @@ const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(
 });
 
 const assertResourceIdentitiesFx = (
-	resources: readonly ResourceProjectionSchema.Type[],
+	resources: readonly z.infer<typeof ResourceProjectionSchema>[],
 	operation: ProjectRepositoryOperation = "upsert-resource",
 ) =>
 	Effect.gen(function* () {
@@ -191,7 +192,7 @@ export namespace createMemoryProjectRepositoryFx {
 			readonly expectedRevision?: number;
 			readonly admitPublicationFn?: () => ProjectRepositoryError | undefined;
 			readonly resources: readonly {
-				readonly resource: ResourceProjectionSchema.Type;
+				readonly resource: z.infer<typeof ResourceProjectionSchema>;
 				readonly source: MemoryProjectResource["source"];
 			}[];
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;

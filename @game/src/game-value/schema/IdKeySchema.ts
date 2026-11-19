@@ -11,9 +11,3 @@ export const IdKeySchema = z
 		id: "IdKeySchema",
 		description: "The canonical decimal JSON key of a project-owned numeric UID.",
 	});
-
-export type IdKeySchema = typeof IdKeySchema;
-
-export namespace IdKeySchema {
-	export type Type = z.infer<IdKeySchema>;
-}

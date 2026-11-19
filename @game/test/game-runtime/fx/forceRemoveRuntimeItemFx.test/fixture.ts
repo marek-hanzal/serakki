@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 
-export const boardFn = (x: number) => ({
+const boardFn = (x: number) => ({
 	space: 100,
 	position: {
 		x,
@@ -34,7 +35,7 @@ export const fixtureFn = () => {
 			},
 		},
 	});
-	const itemFn = (id: number, x: number): StateItemSchema.Type => ({
+	const itemFn = (id: number, x: number): z.infer<typeof StateItemSchema> => ({
 		id,
 		itemUid: JobTestUids.forge,
 		location: boardFn(x),
@@ -43,7 +44,7 @@ export const fixtureFn = () => {
 	const owner = itemFn(201, 0);
 	const survivor = itemFn(202, 1);
 	const peer = itemFn(203, 2);
-	const state: StateSchema.Type = {
+	const state: z.infer<typeof StateSchema> = {
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -31,7 +31,7 @@ const base = (uid: number, title: string) => ({
 		materialUid: uid + 40,
 	},
 });
-const line = (uid: number, space: SpaceDestinationSchema.Type) => ({
+const line = (uid: number, space: z.infer<typeof SpaceDestinationSchema>) => ({
 	uid,
 	title: String(uid),
 	input: [],
@@ -55,7 +55,7 @@ const line = (uid: number, space: SpaceDestinationSchema.Type) => ({
 		],
 	},
 });
-const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
+const createConfigFn = (destination: z.infer<typeof SpaceDestinationSchema>) =>
 	GameConfigSchema.parse({
 		groups: [],
 		counters: [],
@@ -164,7 +164,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			},
 		},
 	});
-const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "previous") =>
+const runFn = (steps: number[], destination: z.infer<typeof SpaceDestinationSchema> = "previous") =>
 	Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {

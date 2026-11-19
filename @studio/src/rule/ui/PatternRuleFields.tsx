@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Asterisk, Box, Eraser, MapPin, Plus, SquareDashed } from "lucide-react";
 import { useState } from "react";
 import { match, P } from "ts-pattern";
@@ -6,7 +7,7 @@ import { StudioSelectorThumbnail } from "~studio/authoring-form/ui/StudioSelecto
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { BoardGridSlotClassName } from "~studio/board-authoring/constant/BoardGridSlotClassName";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
 import { PatternCellPositions } from "~studio/rule/constant/PatternCellPositions";
@@ -48,10 +49,10 @@ export const PatternRuleFields = ({
 	validationIssues,
 	onChangeFn,
 }: {
-	readonly value: PatternRuleSchema.Type;
+	readonly value: z.infer<typeof PatternRuleSchema>;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid">;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
-	readonly onChangeFn: (value: PatternRuleSchema.Type) => void;
+	readonly onChangeFn: (value: z.infer<typeof PatternRuleSchema>) => void;
 }) => {
 	const project = useStudioProject();
 	const { selfItem } = useLineAuthoring();
@@ -90,7 +91,9 @@ export const PatternRuleFields = ({
 	const cellsError = validationIssues.find(
 		({ path }) => path.length === 1 && path[0] === "cells",
 	)?.message;
-	const setExpectationFn = (expect: PatternRuleSchema.Type["cells"][number]["expect"]) =>
+	const setExpectationFn = (
+		expect: z.infer<typeof PatternRuleSchema>["cells"][number]["expect"],
+	) =>
 		onChangeFn({
 			...value,
 			cells:

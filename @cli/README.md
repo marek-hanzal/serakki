@@ -35,11 +35,11 @@ directory. `game bundle --project <path> [--project <path> ...] --output <new-di
 copies those prepared builds into `default/` and `pack/<encoded packageId>/`,
 without recompilation. The destination must be new. `--mode mini` accepts only
 one default project; the default `game` mode permits other bundled packs.
-The Game catalog owns the distribution layout and copy lifetime. CLI owns only
-argument admission; no `application-build` helper or standalone bootstrap runs.
+The CLI owns bundle publication, copy lifetime and artifact verification; the Game
+catalog owns slot admission. No `application-build` helper or standalone bootstrap runs.
 
 `mise run check` runs the existing CLI scenarios, TypeScript, local Biome/Grit
-and Dependency Cruiser plus jscpd. npm, the lockfile and tooling configs belong to this module.
+and Dependency Cruiser, jscpd and Knip. npm, the lockfile and tooling configs belong to this module.
 
 [`vite.config.ts`](vite.config.ts) declares the CLI and image worker as ordinary
 Vite Node entries, with a flat `.mjs` output layout. Both process entries belong

@@ -15,7 +15,3 @@ export const SpaceOutcomeSchema = z
 		id: "SpaceOutcomeSchema",
 		description: "Selects the player's Board space when this outcome settles.",
 	});
-export type SpaceOutcomeSchema = typeof SpaceOutcomeSchema;
-export namespace SpaceOutcomeSchema {
-	export type Type = z.infer<SpaceOutcomeSchema>;
-}

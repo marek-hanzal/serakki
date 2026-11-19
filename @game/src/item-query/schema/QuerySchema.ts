@@ -15,7 +15,3 @@ export const QuerySchema = z
 		description:
 			"An Item selector and spatial reach within the origin Board. Conditions inspect canonical Board occupants. Production material selection excludes its exact owner; consuming another Item aborts its paid work without refund or output.",
 	});
-export type QuerySchema = typeof QuerySchema;
-export namespace QuerySchema {
-	export type Type = z.infer<QuerySchema>;
-}

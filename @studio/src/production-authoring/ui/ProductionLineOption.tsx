@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
+import { readSpaceDestinationLabelFn } from "~studio/space/fn/readSpaceDestinationLabelFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -61,7 +62,7 @@ const readItemSidesFn = (
 ) => {
 	const inputs: SelectorSchema.Type[] = [];
 	const outputs: SelectorSchema.Type[] = [];
-	const spaces = new Map<string, SpaceDestinationSchema.Type>();
+	const spaces = new Map<string, z.infer<typeof SpaceDestinationSchema>>();
 	const resetDefinitions = new Set<number>();
 	const playlists = new Set<number>();
 	const actions: string[] = [];

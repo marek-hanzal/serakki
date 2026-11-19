@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useCallback, useState } from "react";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
@@ -10,7 +11,7 @@ export namespace useProjectBoardDetailController {
 	export interface Output {
 		readonly selectedSpace: number;
 		readonly options: readonly StudioSearchOption<number>[];
-		readonly space: SpaceSchema.Type | undefined;
+		readonly space: z.infer<typeof SpaceSchema> | undefined;
 		readonly selectSpaceFn: (spaceUid: number) => void;
 	}
 }

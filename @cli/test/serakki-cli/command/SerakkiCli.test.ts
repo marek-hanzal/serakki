@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TestNodeServicesLayer } from "./fixture";
 import { Effect } from "effect";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { cliTestPayload } from "./fixture";
 
 const readRejectedOutputFn = (
@@ -63,7 +62,10 @@ describe("game incident CLI", () => {
 		try {
 			const project = await Effect.runPromise(
 				repository.createProjectFx({
-					version: parseVersionFn(cliTestPayload.version),
+					version: {
+						major: 1,
+						minor: 0,
+					},
 					config: cliTestPayload.config,
 					resources: cliTestPayload.resources,
 				}),

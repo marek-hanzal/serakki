@@ -21,9 +21,3 @@ export const MusicSchema = z
 		id: "music.MusicSchema",
 		description: "One Music playlist collection and an optional default playlist reference.",
 	});
-
-export type MusicSchema = typeof MusicSchema;
-
-export namespace MusicSchema {
-	export type Type = z.infer<MusicSchema>;
-}

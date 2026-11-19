@@ -1,3 +1,4 @@
+import type { z } from "zod";
 // @vitest-environment jsdom
 
 import { act } from "react";
@@ -44,7 +45,7 @@ const projectFn = () => {
 	if (project === undefined) throw new Error("Missing project.");
 	return project;
 };
-const publishMusicFn = (music: MusicSchema.Type, revision: number) => {
+const publishMusicFn = (music: z.infer<typeof MusicSchema>, revision: number) => {
 	const project = projectFn();
 	RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
 		replacement: {

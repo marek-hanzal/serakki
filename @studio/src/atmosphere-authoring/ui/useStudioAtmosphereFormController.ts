@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
@@ -18,7 +19,7 @@ export namespace useStudioAtmosphereFormController {
 		readonly newUid?: number;
 		readonly initialLighting?: AtmosphereLightingSchema.Type;
 		readonly atmosphereUid?: number;
-		readonly atmosphere?: AtmosphereSchema.Type;
+		readonly atmosphere?: z.infer<typeof AtmosphereSchema>;
 		readonly section?: "general" | "timeline" | "delete";
 		readonly phaseUid?: number;
 	}
@@ -71,7 +72,9 @@ const normalizeAtmosphereFrameFn = (frame: AtmosphereLightingFrameSchema.Type) =
 			};
 };
 
-const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): AtmosphereSchema.Type => ({
+const normalizeAtmosphereDraftFn = (
+	atmosphere: z.infer<typeof AtmosphereSchema>,
+): z.infer<typeof AtmosphereSchema> => ({
 	...atmosphere,
 	lighting: {
 		...omitUndefinedFieldsFn(atmosphere.lighting, [
@@ -120,9 +123,12 @@ export const useStudioAtmosphereFormController = ({
 		],
 	);
 	const replaceConfigFn = useCallback(
-		(current: ProjectPayloadSchema.Type, replacement: AtmosphereSchema.Type | undefined) => {
+		(
+			current: ProjectPayloadSchema.Type,
+			replacement: z.infer<typeof AtmosphereSchema> | undefined,
+		) => {
 			const atmospheres = current.config.atmospheres;
-			let next: AtmosphereSchema.Type[];
+			let next: z.infer<typeof AtmosphereSchema>[];
 			if (replacement === undefined)
 				next = atmospheres.filter(({ uid }) => uid !== identity.uid);
 			else if (identity.isNew)

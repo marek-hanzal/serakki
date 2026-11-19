@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~studio/ui/ui/Markdown";
@@ -60,7 +61,7 @@ const imageFilters = [
 	},
 ] as const;
 
-const readImageKeyFn = (resource: ResourceProjectionSchema.Type) => resource.uid;
+const readImageKeyFn = (resource: z.infer<typeof ResourceProjectionSchema>) => resource.uid;
 
 const StudioImageGrid = memo(
 	({
@@ -71,11 +72,11 @@ const StudioImageGrid = memo(
 	}: {
 		readonly filter: ImageCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}) => {
 		const renderImageFn = useCallback(
-			(resource: ResourceProjectionSchema.Type) => (
+			(resource: z.infer<typeof ResourceProjectionSchema>) => (
 				<StudioVisualCard
 					type="image"
 					filter={filter}

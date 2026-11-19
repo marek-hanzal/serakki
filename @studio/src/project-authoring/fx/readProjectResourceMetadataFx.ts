@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect, FileSystem, Option } from "effect";
 
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -28,5 +29,5 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 			dev: stat.dev,
 			ino: Option.getOrUndefined(stat.ino) ?? 0n,
 		}),
-	} satisfies ResourceProjectionSchema.Type;
+	} satisfies z.infer<typeof ResourceProjectionSchema>;
 });

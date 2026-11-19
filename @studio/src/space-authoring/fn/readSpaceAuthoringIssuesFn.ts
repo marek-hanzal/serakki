@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -7,7 +8,7 @@ import { isMatching, P } from "ts-pattern";
 
 /** One Space Save validates its own references and identities while unfinished peers remain editable. */
 export const readSpaceAuthoringIssuesFn = (
-	space: SpaceSchema.Type,
+	space: z.infer<typeof SpaceSchema>,
 	config: GameConfig,
 ): StudioFormValidationIssue[] => {
 	const existingIndex = config.spaces.findIndex(({ uid }) => uid === space.uid);

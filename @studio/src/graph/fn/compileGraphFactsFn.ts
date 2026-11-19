@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
@@ -416,7 +417,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 
 	const destinationNodeFn = (
-		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
+		destination: z.infer<typeof SpaceDestinationSchema> | z.infer<typeof DropDestinationSchema>,
 	) =>
 		match(destination)
 			.with(
@@ -433,7 +434,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				key: readGraphSpaceDestinationIdFn(destination).slice("destination:".length),
 			}));
 	const destinationFn = (
-		destination: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
+		destination: z.infer<typeof SpaceDestinationSchema> | z.infer<typeof DropDestinationSchema>,
 		source: Source,
 	): string =>
 		match(destinationNodeFn(destination))
@@ -496,7 +497,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const dropTargetFn = (
 		owner: string,
 		operationId: string,
-		target: DropTargetSchema.Type,
+		target: z.infer<typeof DropTargetSchema>,
 		outcomePath: Source,
 		annotations: GraphEdge["annotations"],
 	) => {

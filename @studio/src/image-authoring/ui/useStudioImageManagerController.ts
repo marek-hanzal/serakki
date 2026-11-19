@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { type ChangeEventHandler, type RefObject, useMemo } from "react";
@@ -27,7 +28,7 @@ export namespace useStudioImageManagerController {
 		readonly notesLoading: boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openImportFn: () => void;
-		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly usedResourceUids: ReadonlySet<IdSchema.Type>;
 	}
 }

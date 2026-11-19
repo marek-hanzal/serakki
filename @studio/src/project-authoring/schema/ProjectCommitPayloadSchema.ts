@@ -14,7 +14,7 @@ const commitTransportSchema = ProjectTransportSchema.safeExtend({
 });
 
 const materializeCommitFn = (transport: z.infer<typeof commitTransportSchema>) => {
-	const resources: ReadonlyArray<ResourceProjectionSchema.Type> = transport.resources;
+	const resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>> = transport.resources;
 	return {
 		...materializeProjectRecordFn(transport),
 		resources,

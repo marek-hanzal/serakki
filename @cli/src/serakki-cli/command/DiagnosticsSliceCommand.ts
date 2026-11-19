@@ -3,10 +3,10 @@ import { Console, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 
 import { GameIncidentFiles } from "~/game-incident/constant/GameIncidentFiles";
-import { formatGameDiagnosticSessionTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
-import { readGameDiagnosticTextSectionFn } from "~/game-incident/fn/readGameDiagnosticTextSectionFn";
-import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
-import { readGameIncidentTextFx } from "~/game-incident/fx/readGameIncidentTextFx";
+import { formatGameDiagnosticSessionTextFn } from "~cli/game-incident/fn/formatGameDiagnosticSessionTextFn";
+import { readGameDiagnosticTextSectionFn } from "~cli/game-incident/fn/readGameDiagnosticTextSectionFn";
+import { readGameDiagnosticLogSessionFx } from "~cli/game-incident/fx/readGameDiagnosticLogSessionFx";
+import { readGameIncidentTextFx } from "~cli/game-incident/fx/readGameIncidentTextFx";
 
 const toDiagnosticsUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({

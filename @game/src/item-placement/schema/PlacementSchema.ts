@@ -14,9 +14,3 @@ export const PlacementSchema = z
 		description:
 			"How a resolved item drop chooses its board origin before canonical nearest-first placement.",
 	});
-
-export type PlacementSchema = typeof PlacementSchema;
-
-export namespace PlacementSchema {
-	export type Type = z.infer<PlacementSchema>;
-}

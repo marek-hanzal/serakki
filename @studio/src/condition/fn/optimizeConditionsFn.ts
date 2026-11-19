@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
@@ -30,8 +31,8 @@ const optimizeRootFn = (root: ConditionSchema.Node): ConditionSchema.Node => {
 
 /** A singleton group only contributes its NOT. Keep the Condition UID and Rule hint. */
 export const optimizeConditionsFn = (
-	conditions: ConditionSchema.Type[],
-): ConditionSchema.Type[] => {
+	conditions: z.infer<typeof ConditionSchema>[],
+): z.infer<typeof ConditionSchema>[] => {
 	const optimized = conditions.map((condition) => {
 		const root = optimizeRootFn(condition.root);
 		return root === condition.root

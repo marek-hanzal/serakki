@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { ReactNode } from "react";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
@@ -10,8 +11,8 @@ interface QuantityControlProps {
 	readonly minimumDescription?: ReactNode;
 	readonly minimumLabel?: string;
 	readonly minimumValue?: number;
-	readonly onChangeFn: (quantity: QuantitySchema.Type) => void;
-	readonly value: QuantitySchema.Type;
+	readonly onChangeFn: (quantity: z.infer<typeof QuantitySchema>) => void;
+	readonly value: z.infer<typeof QuantitySchema>;
 }
 
 /** Renders the reusable minimum and maximum quantity fields without imposing layout. */

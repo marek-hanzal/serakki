@@ -7,7 +7,7 @@ import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import * as ReplayText from "~/game-incident/fn/formatGameReplayTextFn";
+import * as ReplayText from "~cli/game-incident/fn/formatGameReplayTextFn";
 import * as ExecutionFactory from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";

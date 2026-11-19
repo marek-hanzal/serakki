@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useNavigate } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
@@ -34,7 +35,7 @@ export const StudioAtmosphereDetail = ({
 	section,
 	phaseUid,
 }: {
-	readonly atmosphere: AtmosphereSchema.Type;
+	readonly atmosphere: z.infer<typeof AtmosphereSchema>;
 	readonly section: (typeof AtmosphereSectionOptions)[number]["value"];
 	readonly phaseUid?: number;
 }) => {

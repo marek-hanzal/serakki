@@ -36,7 +36,3 @@ export const StateSchema = z
 		id: "StateSchema",
 		description: "Serializable gameplay state.",
 	});
-export type StateSchema = typeof StateSchema;
-export namespace StateSchema {
-	export type Type = z.infer<StateSchema>;
-}

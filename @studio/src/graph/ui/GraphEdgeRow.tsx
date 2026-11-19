@@ -1,5 +1,5 @@
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
+import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~studio/graph/fn/readGraphOperationOutcomeFn";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
@@ -16,7 +16,7 @@ import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
 import { QueryDetail } from "~studio/item-authoring/ui/QueryDetail";
 import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
-import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { QuantityValue } from "~studio/item-definition/ui/QuantityValue";
 
 const ConditionFact = ({
 	field,

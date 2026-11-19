@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { type ChangeEventHandler, type RefObject, useMemo, useState } from "react";
 
@@ -24,7 +25,7 @@ export namespace useStudioAudioResourceManagerController {
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
 		readonly query: string;
-		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly setQueryFn: (query: string) => void;
 		readonly totalResourceCount: number;
 		readonly type: ResourceType;

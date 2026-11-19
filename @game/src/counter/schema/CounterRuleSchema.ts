@@ -13,7 +13,3 @@ export const CounterRuleSchema = CounterBoundsSchema.safeExtend({
 	description:
 		"Compare a Counter on the exact Self Item against a numeric range. Group/Any interactions retain their exact participant. Bounds are inclusive by default. Any missing numeric Counter read makes the entire Condition false before AND/OR/NOT.",
 });
-export type CounterRuleSchema = typeof CounterRuleSchema;
-export namespace CounterRuleSchema {
-	export type Type = z.infer<CounterRuleSchema>;
-}

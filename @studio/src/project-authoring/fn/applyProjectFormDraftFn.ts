@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -6,8 +7,8 @@ import { readProjectFormValuesFn } from "~studio/project-authoring/fn/readProjec
 import { type ProjectFormSchema } from "~studio/project-authoring/schema/ProjectFormSchema";
 
 const equalSpaceBoardFn = (
-	left: SpaceSchema.Type["board"],
-	right: SpaceSchema.Type["board"],
+	left: z.infer<typeof SpaceSchema>["board"],
+	right: z.infer<typeof SpaceSchema>["board"],
 ): boolean =>
 	left.length === right.length &&
 	left.every((cell, index) => {
@@ -20,7 +21,10 @@ const equalSpaceBoardFn = (
 		);
 	});
 
-const equalSpaceFn = (left: SpaceSchema.Type, right: SpaceSchema.Type): boolean =>
+const equalSpaceFn = (
+	left: z.infer<typeof SpaceSchema>,
+	right: z.infer<typeof SpaceSchema>,
+): boolean =>
 	left.title === right.title &&
 	left.atmosphereUid === right.atmosphereUid &&
 	left.width === right.width &&
@@ -29,8 +33,8 @@ const equalSpaceFn = (left: SpaceSchema.Type, right: SpaceSchema.Type): boolean 
 	equalSpaceBoardFn(left.board, right.board);
 
 const equalSpaceMaskFn = (
-	left: SpaceSchema.Type["mask"],
-	right: SpaceSchema.Type["mask"],
+	left: z.infer<typeof SpaceSchema>["mask"],
+	right: z.infer<typeof SpaceSchema>["mask"],
 ): boolean =>
 	left.length === right.length &&
 	left.every((cell, index) => {

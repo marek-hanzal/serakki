@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -35,7 +36,7 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
-export const space: SpaceSchema.Type = {
+export const space: z.infer<typeof SpaceSchema> = {
 	atmosphereUid: 301,
 	mask: [],
 	uid: 12001,

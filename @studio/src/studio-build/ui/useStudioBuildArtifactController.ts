@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { use, useLayoutEffect, useMemo } from "react";
 import * as Atom from "effect/reactivity/Atom";
@@ -15,7 +15,7 @@ import { GameValidationError } from "~/game-config-diagnostic/error/GameValidati
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 
 type StudioBuildStatus = "building" | "not-built" | "stale" | "valid";
 

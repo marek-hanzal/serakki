@@ -39,7 +39,7 @@ const timeConditionsFn = (uid: number) =>
 
 type OutputInput = {
 	readonly type: "roll-set";
-	readonly sets: readonly (z.input<OutcomeRollsSchema> & {
+	readonly sets: readonly (z.input<typeof OutcomeRollsSchema> & {
 		readonly weight?: number;
 	})[];
 };

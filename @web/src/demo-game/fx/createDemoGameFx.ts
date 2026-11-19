@@ -10,7 +10,7 @@ import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClien
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
+import { readGamePackFx } from "~web/game-pack/fx/readGamePackFx";
 import { siteContent } from "~web/site-home/constant/siteContent";
 import { readDemoConfigFn } from "~web/demo-game/fn/readDemoConfigFn";
 

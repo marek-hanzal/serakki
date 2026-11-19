@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
 import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
@@ -97,7 +98,7 @@ export const AtmospherePreview = ({
 		],
 	);
 	const { phase, blend } = readAtmosphereTimelineSegmentFn(validation.data, time);
-	const renderPhaseLinkFn = (phase: AtmospherePhaseSchema.Type) => {
+	const renderPhaseLinkFn = (phase: z.infer<typeof AtmospherePhaseSchema>) => {
 		const title = phase.title.trim() || "Untitled phase";
 		return (
 			<LinkButton

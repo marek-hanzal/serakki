@@ -5,7 +5,6 @@ import { expect, it, vi } from "vitest";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 
 it("retains the construction host for later Project reads and writes under another host", async () => {
@@ -55,7 +54,10 @@ it("retains the construction host for later Project reads and writes under anoth
 				joinA.mockClear();
 				yield* Effect.gen(function* () {
 					const created = yield* repository.createProjectFx({
-						version: parseVersionFn(studioTestPayload.version),
+						version: {
+							major: 1,
+							minor: 0,
+						},
 						config: studioTestPayload.config,
 						resources: studioTestPayload.resources,
 					});

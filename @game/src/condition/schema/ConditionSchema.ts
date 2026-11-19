@@ -45,10 +45,7 @@ export const ConditionSchema = z
 		description: "An owner-local named Rule or nested boolean group.",
 	});
 
-export type ConditionSchema = typeof ConditionSchema;
-
 export namespace ConditionSchema {
-	export type Type = z.infer<ConditionSchema>;
 	export type Group = {
 		type: "group";
 		uid: IdSchema.Type;

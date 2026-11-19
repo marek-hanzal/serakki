@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
@@ -13,7 +14,7 @@ const itemOutcome = {
 		max: 1,
 	},
 	placement: "drop",
-} satisfies ItemOutcomeSchema.Type;
+} satisfies z.infer<typeof ItemOutcomeSchema>;
 
 const drops: OutcomeSchema.Type[] = [];
 
@@ -28,7 +29,7 @@ const query = {
 		type: "item",
 		itemUid: 0,
 	},
-} satisfies QuerySchema.Type;
+} satisfies z.infer<typeof QuerySchema>;
 
 /** Defaults cloned by production-line controls when adding nested contracts. */
 export const DraftDefaults = {
@@ -38,7 +39,7 @@ export const DraftDefaults = {
 			query,
 			quantity: 1,
 		},
-	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
+	} satisfies Record<z.infer<typeof LineInputSchema>["type"], z.infer<typeof LineInputSchema>>,
 	itemOutcome,
 	roll,
 	outcomeSet: {

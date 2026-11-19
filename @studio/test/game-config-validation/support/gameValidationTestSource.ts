@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -54,7 +55,7 @@ export const createLine = ({
 	title = "Test line",
 }: {
 	readonly uid: IdSchema.Type;
-	readonly input?: ReadonlyArray<InputSchema.Type>;
+	readonly input?: ReadonlyArray<z.infer<typeof InputSchema>>;
 	readonly outcome?: OutcomePlanSchema.Type;
 	readonly title?: string;
 }) =>
@@ -153,7 +154,7 @@ export const createRootSource = ({
 	items?: Record<number, unknown>;
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
-	spaces?: SpaceSchema.Type[];
+	spaces?: z.infer<typeof SpaceSchema>[];
 } = {}) => ({
 	path,
 	value: GameConfigSchema.parse({

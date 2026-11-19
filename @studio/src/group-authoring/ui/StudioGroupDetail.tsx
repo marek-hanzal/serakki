@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Pencil } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -12,7 +13,7 @@ import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
 
-export const StudioGroupDetail = ({ group }: { readonly group: GroupSchema.Type }) => {
+export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();

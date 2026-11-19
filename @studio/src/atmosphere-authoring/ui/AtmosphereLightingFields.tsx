@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { CloudFog, PowerOff, Sun, SunMoon } from "lucide-react";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
@@ -32,8 +33,8 @@ const FogFields = ({
 	onChangeFn,
 	preview,
 }: {
-	readonly value?: AtmosphereFogSchema.Type;
-	readonly onChangeFn: (fog: AtmosphereFogSchema.Type | undefined) => void;
+	readonly value?: z.infer<typeof AtmosphereFogSchema>;
+	readonly onChangeFn: (fog: z.infer<typeof AtmosphereFogSchema> | undefined) => void;
 	readonly preview: ReactNode;
 }) => (
 	<StudioFormDetailPanel

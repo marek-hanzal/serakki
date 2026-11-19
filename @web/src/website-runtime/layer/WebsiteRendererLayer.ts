@@ -1,11 +1,12 @@
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
-import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
+import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
+import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { Effect, Layer } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { NoPlatformIdentityLayer } from "~/platform-identity/layer/NoPlatformIdentityLayer";
+import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 import { BrowserWasmEngineLayer } from "~web/engine-worker/layer/BrowserWasmEngineLayer";
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { createBrowserGameWorkerTransportFx } from "~web/game-worker/fx/createBrowserGameWorkerTransportFx";
@@ -23,8 +24,22 @@ export const WebsiteRendererLayer = Layer.mergeAll(
 	BrowserWasmEngineLayer,
 	Layer.succeed(GameWorkerTransportFx, createBrowserGameWorkerTransportFx),
 	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx()),
-	NoPlatformIdentityLayer,
-	NoPlatformOverlayLayer,
+	Layer.succeed(PlatformIdentity, {
+		readFx: Effect.succeed({
+			type: "absent",
+		} as const),
+	}),
+	Layer.succeed(PlatformOverlay, {
+		readFx: Effect.succeed({
+			type: "absent",
+		} as const),
+		openFx: () =>
+			Effect.fail(
+				new PlatformOverlayError({
+					message: "No platform overlay is selected.",
+				}),
+			),
+	}),
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: writeBrowserDiagnosticFx,
 		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,

@@ -30,7 +30,3 @@ export const RuntimeSnapshotSchema = z
 		description:
 			"Complete canonical state or exact live ownership closure, with identity revisions and no hydrated definitions.",
 	});
-export type RuntimeSnapshotSchema = typeof RuntimeSnapshotSchema;
-export namespace RuntimeSnapshotSchema {
-	export type Type = z.infer<RuntimeSnapshotSchema>;
-}

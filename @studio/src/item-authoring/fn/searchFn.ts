@@ -1,4 +1,4 @@
-import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
+import { readItemSearchTermsFn } from "~studio/item-definition/fn/readItemSearchTermsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 

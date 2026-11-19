@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -24,9 +25,7 @@ const validateGameplayPopulationFn = ({
 		)
 			diagnostics.push(`Gameplay owner budget exceeded on ${board.spaceUid}`);
 		if (board.courierOwners !== Number(board.productionOwners > 0))
-			diagnostics.push(
-				`Gameplay factory Board needs one real fuel courier: ${board.spaceUid}`,
-			);
+			diagnostics.push(`Gameplay factory Board needs one real fuel courier: ${board.spaceUid}`);
 	}
 	if (
 		actual.productionOwners !== requested.productionOwners ||
@@ -60,7 +59,7 @@ export const readEngineBenchmarkGameplayFn = ({
 	itemById,
 	requested,
 }: {
-	readonly state: StateSchema.Type;
+	readonly state: z.infer<typeof StateSchema>;
 	readonly spaces: GameConfigSchema.Type["spaces"];
 	readonly itemById: GameConfig["itemById"];
 	readonly requested: NonNullable<EngineBenchmarkInputSchema.Type["gameplay"]>;
@@ -119,9 +118,7 @@ export const readEngineBenchmarkGameplayFn = ({
 		board.activeOwners += Number(item.interval !== undefined || item.production !== undefined);
 		board.movers += Number(item.groups?.includes(moverGroup) ?? false);
 		board.courierOwners += Number(item.groups?.includes(courierGroup) ?? false);
-		board.fastOwners += Number(
-			item.interval?.some(({ intervalMs }) => intervalMs <= 200) ?? false,
-		);
+		board.fastOwners += Number(item.interval?.some(({ intervalMs }) => intervalMs <= 200) ?? false);
 		board.productionOwners += Number((item.production?.lines.length ?? 0) > 0);
 		for (const period of new Set(item.interval?.map(({ intervalMs }) => intervalMs)))
 			intervalOwnersByMs[period] = (intervalOwnersByMs[period] ?? 0) + 1;

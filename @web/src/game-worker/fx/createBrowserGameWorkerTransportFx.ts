@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { bindMessageWorkerTransportFn } from "~/game-worker/fn/bindMessageWorkerTransportFn";
 import type { GameWorkerTransport } from "~/game-worker/type/GameWorkerTransport";
 
 /** Browser hosts run the C++ WebAssembly image in one dedicated Worker. */
@@ -13,5 +12,26 @@ export const createBrowserGameWorkerTransportFx: GameWorkerTransport.FactoryFx =
 				name: "Serakki Engine " + sessionId,
 			}),
 	);
-	return bindMessageWorkerTransportFn(worker);
+	return {
+		postMessageFn: (message, transfer) => worker.postMessage(message, transfer ?? []),
+		subscribeFn: (onMessageFn, onErrorFn) => {
+			const messageFn = (event: MessageEvent<unknown>) => onMessageFn(event.data);
+			const errorFn = (event: ErrorEvent) =>
+				onErrorFn(new Error(event.message || "Engine Worker failed."));
+			const messageErrorFn = () =>
+				onErrorFn({
+					code: "invalid-message",
+					message: "Engine message could not be cloned.",
+				});
+			worker.addEventListener("message", messageFn);
+			worker.addEventListener("error", errorFn);
+			worker.addEventListener("messageerror", messageErrorFn);
+			return () => {
+				worker.removeEventListener("message", messageFn);
+				worker.removeEventListener("error", errorFn);
+				worker.removeEventListener("messageerror", messageErrorFn);
+			};
+		},
+		terminateFn: () => worker.terminate(),
+	};
 });

@@ -25,7 +25,7 @@ import {
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
+import { installTestImageBitmap } from "~test/game-directory-support/fn/installTestImageBitmap";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
@@ -36,7 +36,7 @@ beforeEach(async () => {
 		createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
 	);
 	vi.stubGlobal("Worker", transport.Worker);
-	installTestPngDecoder();
+	installTestImageBitmap();
 	vi.stubGlobal("window", {
 		serakki: {
 			diagnostics: {

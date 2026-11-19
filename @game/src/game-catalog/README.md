@@ -5,7 +5,7 @@ Game reads only compiled pack.json and its flat UID-named media; Studio projects
 | Owner | Responsibility |
 | --- | --- |
 | [createFilesystemGameDirectoryCatalogFx](fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
-| [stageBundledGamesFx](fx/stageBundledGamesFx.ts) | Publishes exact prepared packs into one newly acquired default/pack tree for the standalone CLI. |
+| [stageBundledGamesFx](../../../@cli/src/game-catalog/fx/stageBundledGamesFx.ts) | Publishes exact prepared packs into one newly acquired default/pack tree for the standalone CLI. |
 | [gamesReadFn](serverfn/gamesReadFn.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
 | [createHttpGameDirectoryStorageFx](fx/createHttpGameDirectoryStorageFx.ts) | Provides the same Effect capability to the native renderer. |
 | [createGameDirectoryCatalogFx](fx/createGameDirectoryCatalogFx.ts) | Owns the client catalog projection and mutation settlement. |
@@ -17,8 +17,8 @@ These are behavior and lifecycle edges. Catalog descriptors are projections, not
 
 ## Admission and registration
 
-The standalone CLI owns `game bundle` argument admission and calls
-`stageBundledGamesFx` directly. This behavior edge claims a new output directory,
+The standalone CLI owns `game bundle` argument admission and publication through
+its own `stageBundledGamesFx`. Game owns consumption of the published slots. This behavior edge claims a new output directory,
 copies only declared pack bodies and publishes their exact encoded identities.
 Existing destinations reject without cleanup. Failure or interruption removes
 only the output acquired by that call. Game's mise task clears its fixed generated

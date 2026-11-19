@@ -1,3 +1,4 @@
+import type { z } from "zod";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -44,7 +45,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-const resource: ResourceProjectionSchema.Type = {
+const resource: z.infer<typeof ResourceProjectionSchema> = {
 	uid: Uids.first,
 	type: "image",
 	title: "First image",
@@ -65,7 +66,7 @@ const mountFn = () => {
 		enabled: true,
 		canNavigateFn: () => true,
 	};
-	const renderFn = (current: ResourceProjectionSchema.Type, url?: MediaUrl) => {
+	const renderFn = (current: z.infer<typeof ResourceProjectionSchema>, url?: MediaUrl) => {
 		const project = {
 			projectId: "visual-overview",
 			title: "Visual overview",

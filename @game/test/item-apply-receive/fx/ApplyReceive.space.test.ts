@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -155,7 +156,7 @@ const boardItem = (
 	},
 });
 
-const makeState = (): StateSchema.Type => ({
+const makeState = (): z.infer<typeof StateSchema> => ({
 	cheats: {
 		everEnabled: false,
 		speedUpGameplay: false,

@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
+import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
 
 const boardDistanceOptions = [
 	{
@@ -42,8 +43,10 @@ type Props = {
 	  }
 	| {
 			readonly allowSpaces: true;
-			readonly onChangeFn: (distance: ConditionQuerySchema.Type["distance"]) => void;
-			readonly value: ConditionQuerySchema.Type["distance"];
+			readonly onChangeFn: (
+				distance: z.infer<typeof ConditionQuerySchema>["distance"],
+			) => void;
+			readonly value: z.infer<typeof ConditionQuerySchema>["distance"];
 	  }
 );
 

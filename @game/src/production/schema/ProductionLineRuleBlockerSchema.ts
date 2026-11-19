@@ -14,7 +14,3 @@ export const ProductionLineRuleBlockerSchema = z
 	.meta({
 		id: "ProductionLineRuleBlockerSchema",
 	});
-export type ProductionLineRuleBlockerSchema = typeof ProductionLineRuleBlockerSchema;
-export namespace ProductionLineRuleBlockerSchema {
-	export type Type = z.infer<ProductionLineRuleBlockerSchema>;
-}

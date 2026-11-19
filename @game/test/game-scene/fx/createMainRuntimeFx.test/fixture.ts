@@ -101,7 +101,7 @@ const ownerFx = (name: string) =>
 				return owner;
 			});
 
-export const frames = {
+const frames = {
 	closeFx: Effect.void,
 	prepareFx: Effect.void,
 	flushFx: Effect.sync(state.flush),

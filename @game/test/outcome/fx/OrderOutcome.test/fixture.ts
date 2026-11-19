@@ -1,8 +1,7 @@
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { z } from "zod";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 export const OrderTestUids = {
@@ -14,7 +13,7 @@ export const OrderTestUids = {
 } as const;
 const U = JobTestUids;
 const O = OrderTestUids;
-export const order: OrderOutcomeSchema.Type = {
+export const order: z.infer<typeof OrderOutcomeSchema> = {
 	type: "order",
 	target: {
 		type: "query",
@@ -24,21 +23,8 @@ export const order: OrderOutcomeSchema.Type = {
 	productionUid: O.slow,
 };
 export const productionUid = order.productionUid;
-export const locationFn = (runtime: Pick<StateSchema.Type, "spaces">, x: number, y = 0) => {
-	const space = readSpaceInstanceIdFn({
-		spaces: runtime.spaces,
-		spaceUid: U.home,
-	});
-	if (space === undefined) throw new Error("Missing initialized Order home");
-	return {
-		space,
-		position: {
-			x,
-			y,
-		},
-	};
-};
-export const tableFn = (
+
+const tableFn = (
 	outcome: [
 		OutcomeSchema.Type,
 		...OutcomeSchema.Type[],

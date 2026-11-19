@@ -1,4 +1,4 @@
-import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
+import { readItemSearchTermsFn } from "~studio/item-definition/fn/readItemSearchTermsFn";
 import { useCallback, useMemo } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";

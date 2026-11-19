@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useStore } from "@tanstack/react-form";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import type { BoardGridCell } from "~studio/board-authoring/type/BoardGridCell";
@@ -13,8 +14,8 @@ export namespace useProjectBoardController {
 	}
 	export interface Output {
 		readonly selectedSpace: number;
-		readonly space: SpaceSchema.Type | undefined;
-		readonly spaces: readonly SpaceSchema.Type[];
+		readonly space: z.infer<typeof SpaceSchema> | undefined;
+		readonly spaces: readonly z.infer<typeof SpaceSchema>[];
 		readonly initialized: boolean;
 		readonly currentSpaceUid: number;
 		readonly error: string | undefined;

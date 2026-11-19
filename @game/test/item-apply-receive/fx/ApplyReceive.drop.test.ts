@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -35,8 +36,8 @@ const makeState = ({
 		},
 	},
 }: {
-	sourceLocation?: StateSchema.Type["items"][number]["location"];
-	targetLocation?: StateSchema.Type["items"][number]["location"];
+	sourceLocation?: z.infer<typeof StateSchema>["items"][number]["location"];
+	targetLocation?: z.infer<typeof StateSchema>["items"][number]["location"];
 } = {}) =>
 	({
 		cheats: {
@@ -68,7 +69,7 @@ const makeState = ({
 			},
 		],
 		jobs: [],
-	}) satisfies StateSchema.Type;
+	}) satisfies z.infer<typeof StateSchema>;
 
 const selfDrop: InteractionBranchSchema.Type = {
 	type: "roll-set",
@@ -99,7 +100,7 @@ const createFixtureFx = (config: GameConfigSchema.Type) =>
 			checkpoint: interactionCheckpointFn(makeState()),
 		},
 	});
-const participantsFn = (state: StateSchema.Type, reverse = false) => {
+const participantsFn = (state: z.infer<typeof StateSchema>, reverse = false) => {
 	const source = state.items.find((item) => item.id === (reverse ? 1002 : 1001)),
 		target = state.items.find((item) => item.id === (reverse ? 1001 : 1002));
 	if (!source || !target) throw new Error("Missing participants.");

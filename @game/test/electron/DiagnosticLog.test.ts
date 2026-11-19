@@ -2,13 +2,12 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Fiber } from "effect";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const electron = vi.hoisted(() => ({
@@ -102,26 +101,36 @@ describe("Diagnostic log", () => {
 				expect(support).toContain("session:custom");
 				expect(support).not.toContain("private failure");
 				expect(support).not.toContain("private-studio-project");
-				const session = await Effect.runPromise(
-					readGameDiagnosticLogSessionFx({
-						input: directory,
-						requestedSessionId: "session:custom",
-					}).pipe(Effect.provide(NodeServices.layer)),
-				);
-				expect(session.failure).toMatchObject({
-					source: "presentation",
-					sequence: 7,
-					error: "<redacted>",
-				});
-				expect(session.identity).toMatchObject(
-					"packageId" in identity
-						? {
-								packageId: "custom-game",
-							}
-						: {
-								projectId: "<redacted>",
-								projectRevision: 17,
-							},
+				const emitted = readFileSync(join(directory, DiagnosticLogFiles.session), "utf8")
+					.trim()
+					.split("\n")
+					.map((line) => JSON.parse(line));
+				expect(emitted).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({
+							message: "session-failed",
+							properties: expect.objectContaining({
+								event: "session-failed",
+								sessionId: "session:custom",
+								source: "presentation",
+								sequence: 7,
+								error: "<redacted>",
+							}),
+						}),
+						expect.objectContaining({
+							message: "session-started",
+							properties: expect.objectContaining(
+								"packageId" in identity
+									? {
+											packageId: "custom-game",
+										}
+									: {
+											projectId: "<redacted>",
+											projectRevision: 17,
+										},
+							),
+						}),
+					]),
 				);
 			} finally {
 				await Effect.runPromise(diagnostics.closeFx);

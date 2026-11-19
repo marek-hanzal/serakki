@@ -17,9 +17,3 @@ export const PlaylistOutcomeSchema = z
 		id: "PlaylistOutcomeSchema",
 		description: "Changes the Game's persistent background playlist when this outcome settles.",
 	});
-
-export type PlaylistOutcomeSchema = typeof PlaylistOutcomeSchema;
-
-export namespace PlaylistOutcomeSchema {
-	export type Type = z.infer<PlaylistOutcomeSchema>;
-}

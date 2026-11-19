@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 
 /** Canonical project value without duplicated display metadata. */
 export const ProjectRecordSchema = z

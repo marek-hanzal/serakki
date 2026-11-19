@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import { match } from "ts-pattern";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 /** Authored destination recipes retain meaning without claiming a shared Inventory instance. */
 export const readGraphSpaceDestinationIdFn = (
-	space: SpaceDestinationSchema.Type | DropDestinationSchema.Type,
+	space: z.infer<typeof SpaceDestinationSchema> | z.infer<typeof DropDestinationSchema>,
 ): string =>
 	match(space)
 		.with(

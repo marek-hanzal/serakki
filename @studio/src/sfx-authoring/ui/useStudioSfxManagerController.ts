@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -22,14 +23,14 @@ export namespace useStudioSfxManagerController {
 	export type View = "all" | "assigned" | "unused";
 
 	export interface Output extends useStudioAudioResourceManagerController.Output {
-		readonly resourceUidByEvent: SfxSchema.Type["events"];
+		readonly resourceUidByEvent: z.infer<typeof SfxSchema>["events"];
 		readonly assigningEvent?: SfxEventEnumSchema.Type;
 		readonly assignmentError?: unknown;
 		readonly assignmentPending: boolean;
 		readonly mutationDisabled: boolean;
 		readonly dropResourceFn: (event: SfxEventEnumSchema.Type) => void;
 		readonly setViewFn: (view: View) => void;
-		readonly sfx: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly sfx: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly assignResourceFn: (
 			event: SfxEventEnumSchema.Type,
 			resourceUid: number | undefined,
@@ -42,7 +43,7 @@ export namespace useStudioSfxManagerController {
 		readonly setDraggedResourceUidFn: (resourceUid: number | undefined) => void;
 		readonly hoveredEvent?: SfxEventEnumSchema.Type;
 		readonly setHoveredEventFn: (event: SfxEventEnumSchema.Type | undefined) => void;
-		readonly allSfx: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly allSfx: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly view: View;
 	}
 }

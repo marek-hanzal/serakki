@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { MenuStyle } from "~studio/ui/constant/MenuStyle";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";

@@ -1,6 +1,7 @@
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import type { z } from "zod";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -9,9 +10,9 @@ import { match, P } from "ts-pattern";
 
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
-import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
-import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
-import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
+import { readSpaceDestinationLabelFn } from "~studio/space/fn/readSpaceDestinationLabelFn";
+import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
+import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 const queryDistanceLabels = {
@@ -34,10 +35,10 @@ export namespace readOutcomePresentationFn {
 		};
 		readonly items?: GameConfig["itemById"];
 		readonly groups: GameConfig["groups"];
-		readonly conditions: readonly ConditionSchema.Type[];
-		readonly spaces: readonly SpaceSchema.Type[] | undefined;
+		readonly conditions: readonly z.infer<typeof ConditionSchema>[];
+		readonly spaces: readonly z.infer<typeof SpaceSchema>[] | undefined;
 		readonly atmospheres?: GameConfig["atmospheres"];
-		readonly playlists?: MusicSchema.Type["playlists"];
+		readonly playlists?: z.infer<typeof MusicSchema>["playlists"];
 		readonly counters: GameConfig["counters"];
 		readonly readItemLabelFn: (itemUid: number, fallback: string) => string;
 	}

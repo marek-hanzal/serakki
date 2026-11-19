@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
@@ -15,7 +16,7 @@ export namespace OutcomeProjection {
 
 	export interface Order
 		extends Availability,
-			Pick<OrderOutcomeSchema.Type, "type" | "target" | "productionUid"> {
+			Pick<z.infer<typeof OrderOutcomeSchema>, "type" | "target" | "productionUid"> {
 		readonly lineUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
@@ -31,13 +32,13 @@ export namespace OutcomeProjection {
 	}
 	export interface SelfDrop extends Availability {
 		readonly type: "self-drop";
-		readonly placement: PlacementSchema.Type;
+		readonly placement: z.infer<typeof PlacementSchema>;
 		readonly destinationLabel?: string;
 	}
 
 	export interface Counter
 		extends Availability,
-			Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "delta"> {
+			Pick<z.infer<typeof CounterOutcomeSchema>, "type" | "counterUid" | "delta"> {
 		readonly title?: string;
 	}
 	export interface CounterTransfer extends Availability {
@@ -59,16 +60,16 @@ export namespace OutcomeProjection {
 		readonly itemUid: IdSchema.Type;
 		readonly destinationLabel?: string;
 		readonly targetLabel?: string;
-		readonly quantity: Readonly<QuantitySchema.Type>;
+		readonly quantity: Readonly<z.infer<typeof QuantitySchema>>;
 	}
 
 	export interface AuthoredItem extends Item, Availability {
-		readonly placement: PlacementSchema.Type;
+		readonly placement: z.infer<typeof PlacementSchema>;
 	}
 
 	export interface Space extends Availability {
 		readonly type: "space";
-		readonly space: SpaceDestinationSchema.Type;
+		readonly space: z.infer<typeof SpaceDestinationSchema>;
 		readonly spaceTitle?: string;
 	}
 

@@ -15,7 +15,3 @@ export const BodyShadowSchema = z
 	.meta({
 		id: "BodyShadowSchema",
 	});
-export type BodyShadowSchema = typeof BodyShadowSchema;
-export namespace BodyShadowSchema {
-	export type Type = z.infer<BodyShadowSchema>;
-}

@@ -17,8 +17,3 @@ export const WeightedOutcomesSchema = z
 		id: "WeightedOutcomesSchema",
 		description: "Weighted alternative sets of direct outcomes or ordered rolls.",
 	});
-
-export type WeightedOutcomesSchema = typeof WeightedOutcomesSchema;
-export namespace WeightedOutcomesSchema {
-	export type Type = z.infer<WeightedOutcomesSchema>;
-}

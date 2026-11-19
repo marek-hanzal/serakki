@@ -29,7 +29,3 @@ export const RuntimeInstancesSchema = z
 		id: "RuntimeInstancesSchema",
 		description: "Compact point-in-time live instances without hydrated Item definitions.",
 	});
-export type RuntimeInstancesSchema = typeof RuntimeInstancesSchema;
-export namespace RuntimeInstancesSchema {
-	export type Type = z.infer<RuntimeInstancesSchema>;
-}

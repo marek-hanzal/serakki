@@ -4,15 +4,15 @@ import { CliError, Command, Flag } from "effect/cli";
 import { Clock, Console, Effect, FileSystem, Option } from "effect";
 
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { readGameIncidentFx } from "~/game-incident/fx/readGameIncidentFx";
+import { readGameIncidentFx } from "~cli/game-incident/fx/readGameIncidentFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import { formatGameReplayTextFn } from "~/game-incident/fn/formatGameReplayTextFn";
+import { formatGameReplayTextFn } from "~cli/game-incident/fn/formatGameReplayTextFn";
 import { readEngineDiagnosticRuntimeFn } from "~/game-incident/fn/readEngineDiagnosticRuntimeFn";
 import { readEngineDiagnosticFailureFn } from "~/game-incident/fn/readEngineDiagnosticFailureFn";
-import type { GameReplayReport } from "~/game-incident/type/GameReplayReport";
+import type { GameReplayReport } from "~cli/game-incident/type/GameReplayReport";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";

@@ -70,9 +70,3 @@ export const RangeSchema = z
 			"count-range-bound-ordering",
 		],
 	});
-
-export type RangeSchema = typeof RangeSchema;
-
-export namespace RangeSchema {
-	export type Type = z.infer<RangeSchema>;
-}

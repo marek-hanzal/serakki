@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -29,8 +30,8 @@ export namespace useStudioAudioResourceDetailController {
 	}
 	export interface Output {
 		readonly projectId: string;
-		readonly resource: ResourceProjectionSchema.Type | undefined;
-		readonly retainedResource: ResourceProjectionSchema.Type | undefined;
+		readonly resource: z.infer<typeof ResourceProjectionSchema> | undefined;
+		readonly retainedResource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly to: "./music/$resourceUid/$sectionId" | "./sfx/$resourceUid/$sectionId";
 		readonly sections: typeof AudioDetailSections;

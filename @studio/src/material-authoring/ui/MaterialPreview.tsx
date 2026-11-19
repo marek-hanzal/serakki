@@ -9,7 +9,7 @@ import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMate
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
+import { ArtworkPreview } from "~studio/tile-rendering/ui/ArtworkPreview";
 import { Scrollable } from "~studio/ui/ui/Scrollable";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";

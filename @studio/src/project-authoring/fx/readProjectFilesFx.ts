@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect, FileSystem } from "effect";
 
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
@@ -55,7 +56,7 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 				`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
 			),
 		);
-	const resources: ResourceProjectionSchema.Type[] = yield* Effect.forEach(
+	const resources: z.infer<typeof ResourceProjectionSchema>[] = yield* Effect.forEach(
 		snapshot.resources,
 		(resource) =>
 			Effect.gen(function* () {

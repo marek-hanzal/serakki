@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDetail } from "~studio/item-authoring/ui/QueryDetail";
@@ -33,7 +34,7 @@ const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 export const ProductionLineInputs = ({
 	input,
 }: {
-	readonly input: readonly LineInputSchema.Type[];
+	readonly input: readonly z.infer<typeof LineInputSchema>[];
 }) => {
 	return (
 		<section

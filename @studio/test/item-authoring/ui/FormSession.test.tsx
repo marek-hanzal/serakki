@@ -221,7 +221,7 @@ vi.mock("~studio/item-authoring/ui/useItemByUid", () => ({
 	useItemByUid: () => state.persisted,
 }));
 
-vi.mock("~/tile-rendering/ui/ArtworkPreview", () => ({
+vi.mock("~studio/tile-rendering/ui/ArtworkPreview", () => ({
 	ArtworkPreview: () => null,
 }));
 

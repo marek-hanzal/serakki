@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useMemo } from "react";
 import { Tags, Trash2 } from "lucide-react";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
@@ -15,7 +16,7 @@ export const GroupMembershipControl = ({
 	error,
 }: {
 	readonly groups: readonly number[];
-	readonly knownGroups: readonly GroupSchema.Type[];
+	readonly knownGroups: readonly z.infer<typeof GroupSchema>[];
 	readonly onChangeFn: (groups: number[]) => void;
 	readonly error?: string;
 }) => {

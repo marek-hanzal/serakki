@@ -28,7 +28,7 @@ const T = TimeOutcomeUids;
 
 export type TimeOutcomePath = "job" | "interval";
 
-export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
+const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
@@ -45,7 +45,7 @@ export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 		],
 	});
 
-export const timeFn = (time: number): OutcomeSchema.Type => ({
+const timeFn = (time: number): OutcomeSchema.Type => ({
 	type: "time",
 	time,
 });

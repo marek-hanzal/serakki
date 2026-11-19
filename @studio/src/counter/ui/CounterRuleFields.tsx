@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
@@ -12,9 +13,9 @@ export const CounterRuleFields = ({
 	validationIssues,
 	onChangeFn,
 }: {
-	readonly value: CounterRuleSchema.Type;
+	readonly value: z.infer<typeof CounterRuleSchema>;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
-	readonly onChangeFn: (value: CounterRuleSchema.Type) => void;
+	readonly onChangeFn: (value: z.infer<typeof CounterRuleSchema>) => void;
 }) => (
 	<div
 		className="grid min-w-0 gap-4"

@@ -55,7 +55,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-view` | Semantic Board/Detail values and bounded cosmetic hints projected inside the Worker | [`src/game-view/schema/GameViewSchema.ts`](../../../@game/src/game-view/schema/GameViewSchema.ts) |
 | `playable-game` | Package-independent Worker client, host pause binding and static resource URLs | [`src/playable-game/type/PlayableGame.ts`](../../../@game/src/playable-game/type/PlayableGame.ts) |
 | `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](../../../@game/src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
-| `game-incident` | Incident file layout, session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../@game/src/game-incident/fx/installGameDiagnosticsFx.ts) |
+| `game-incident` | Game capture and session evidence; CLI owns offline reconstruction and text presentation | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](../../../@game/src/game-incident/fx/installGameDiagnosticsFx.ts) |
 | `game-start` | Authored startup value; C++ construction owns atomic world initialization | [`StartSchema`](../../../@game/src/game-start/schema/StartSchema.ts), [`core map`](../../../@engine/README.md) |
 | `runtime-identity` | Runtime numeric value contracts and opaque host tokens; C++ issues gameplay identities outside rollback | [`RuntimeIdSchema`](../../../@game/src/runtime-identity/schema/RuntimeIdSchema.ts), [`RuntimeIdentityFx`](../../../@game/src/runtime-identity/context/RuntimeIdentityFx.ts) |
 | `item-revision` | Opaque Item revision value; C++ admits stale writes | [`RevisionSchema`](../../../@game/src/item-revision/schema/RevisionSchema.ts) |
@@ -69,7 +69,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-query` | Authored query values; C++ reads pinned World populations | [`QuerySchema`](../../../@game/src/item-query/schema/QuerySchema.ts), [`World`](../../../@engine/src/world/service/world.hpp) |
 | `item-placement` | Authored placement values; C++ owns spawn, geometry and exact identities | [`PlacementSchema`](../../../@game/src/item-placement/schema/PlacementSchema.ts), [`World`](../../../@engine/src/world/service/world.hpp) |
 | `item-apply-receive` | Authored interaction branches; C++ owns ordered atomic contact | [`InteractionSchema`](../../../@game/src/item-apply-receive/schema/InteractionSchema.ts), [`Movement`](../../../@engine/src/movement/service/movement.hpp) |
-| `item-interaction` | Finite source/drop value contracts; C++ owns holds, preview and decisions | [`DropItemCommand`](../../../@game/src/item-interaction/type/DropItemCommand.ts), [`presentation`](../../../@engine/src/session/service/presentation.hpp) |
+| `item-interaction` | Finite source/drop value contracts; C++ owns holds, preview and decisions | [`BoardItemReference`](../../../@game/src/item-interaction/type/BoardItemReference.ts), [`DropItemResultSchema`](../../../@game/src/item-interaction/schema/DropItemResultSchema.ts), [`presentation`](../../../@engine/src/session/service/presentation.hpp) |
 
 [`GAME.MD`](../engine/game.md) owns gameplay meaning. The Runtime map owns state and lifecycle navigation.
 
@@ -77,7 +77,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../@game/src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../@game/src/production-condition/fn/formatConditionRangeFn.ts) |
+| `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../@game/src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../@studio/src/production-condition/fn/formatConditionRangeFn.ts) |
 | C++ Movement | Pinned adjacent routing, contact and expected movement refusal | [`Movement`](../../../@engine/src/movement/service/movement.hpp) |
 | `outcome` | Authored Outcome plans and variants; C++ owns selection and application | [`OutcomePlanSchema`](../../../@game/src/outcome/schema/OutcomePlanSchema.ts), [`executor`](../../../@engine/src/outcome/service/outcome_executor.hpp) |
 | `production-input` | Authored material requirements; C++ owns complete disjoint allocation and payment | [`InputSchema`](../../../@game/src/production-input/schema/InputSchema.ts), [`allocator`](../../../@engine/src/production/service/material_allocator.hpp) |
@@ -93,7 +93,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `tile-rendering` | Three.js WebGPU application, native actors, visuals and animation channels | [`src/tile-rendering/fx/createApplicationOwnerFx.ts`](../../../@game/src/tile-rendering/fx/createApplicationOwnerFx.ts) |
 | `tile-interaction` | Pointer gestures, drop execution and command admission | [`src/tile-interaction/fx/createMainDragControllerFx.ts`](../../../@game/src/tile-interaction/fx/createMainDragControllerFx.ts) |
 | `game-scene` | Concrete Board scene, transition sequencing and feedback requests | [`src/game-scene/README.md`](../../../@game/src/game-scene/README.md) |
-| `item-detail-read` | Framework-neutral Detail input and hint projections | [`projectItemLineInputsFn`](../../../src/item-detail-read/fn/projectItemLineInputsFn.ts), [`readLineBlockingHintFn`](../../../src/item-detail-read/fn/readLineBlockingHintFn.ts) |
+| C++ Detail projection | Fenced Detail inputs, activity and blocking hints | [`GameView`](../../../@engine/src/game_view/service/game_view.hpp) |
 | `item-detail-frame` | Visible detail target and modal lifecycle | [`src/item-detail-frame/fx/createItemDetailControllerFx.ts`](../../../@game/src/item-detail-frame/fx/createItemDetailControllerFx.ts) |
 | `item-detail` | Item Detail shell, independent Detail/Production/Action compositions and live Line controls | [`ItemDetailModal`](../../../@game/src/item-detail/ui/ItemDetailModal.tsx), [`ItemDetailProduction`](../../../@game/src/item-detail/ui/ItemDetailProduction.tsx), [`ItemDetailAction`](../../../@game/src/item-detail/ui/ItemDetailAction.tsx), [`ItemLines`](../../../@game/src/item-detail/ui/ItemLines.tsx) |
 | `game-presentation` | Mounted-Game React capability, authored Markdown/media and command settlement | [`GameEngineProvider`](../../../@game/src/game-presentation/ui/GameEngineProvider.tsx), [`GameMarkdown`](../../../@game/src/game-presentation/ui/GameMarkdown.tsx) |
@@ -112,7 +112,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-config-source` | Portable project layout, source schemas and discovery | [`src/game-config-source/schema/ProjectSchema.ts`](../../../@studio/src/game-config-source/schema/ProjectSchema.ts) |
 | `game-config-resource` | Typed visual/Music/SFX source descriptors, discovery, bounded admission and usage | [`src/game-config-resource/schema/ResourceSchema.ts`](../../../@studio/src/game-config-resource/schema/ResourceSchema.ts) |
 | `game-config-diagnostic` | Provenance-aware validation diagnostics | [`GameDiagnosticsSchema`](../../../@game/src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
-| `game-config-validation` | Completed-config semantic validation | [`src/game-config-validation/fx/validateGameConfigFx.ts`](../../../@game/src/game-config-validation/fx/validateGameConfigFx.ts) |
+| `game-config-validation` | Completed-config semantic validation | [`validatePreparedGameConfigFx`](../../../@game/src/game-config-validation/fx/validatePreparedGameConfigFx.ts) |
 | `game-config-compiler` | Complete-project admission and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](../../../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
 | `application-version` | Serakki application version, writer provenance and major-only admission | [`SerakkiAppVersion`](../../../@game/src/application-version/constant/SerakkiAppVersion.ts), [`readSerakkiVersionIncompatibilityFn`](../../../@game/src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](../../../@game/src/game-version/schema/VersionSchema.ts) |
@@ -133,7 +133,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, Node workers and SQL discovery | [`src/project-sql/README.md`](../../../@studio/src/project-sql/README.md) |
-| `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../@game/src/space/schema/SpaceSchema.ts), [`resolveSpaceInstanceFx`](../../../src/space/fx/resolveSpaceInstanceFx.ts) |
+| `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../@game/src/space/schema/SpaceSchema.ts), [`WorldRead::find_address`](../../../@engine/src/world/service/world.hpp) |
 | `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@studio/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](../engine/config.md#authoring-semantics) |
 | `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@studio/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@studio/src/counter-authoring/ui/useStudioCounterFormController.ts), [CONFIG.md](../engine/config.md#item-counters) |
 | `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](../../../@studio/src/board-authoring/ui/BoardGrid.tsx) |

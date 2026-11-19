@@ -3,7 +3,8 @@ import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
-import { NoPlatformOverlayLayer } from "~/platform-overlay/layer/NoPlatformOverlayLayer";
+import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
+import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
@@ -188,7 +189,17 @@ export const TestRendererLayer = Layer.mergeAll(
 	RendererAtomRegistryLayer,
 	RendererProcessCapabilitiesLayer,
 	RendererPlatformCapabilitiesLayer,
-	NoPlatformOverlayLayer,
+	Layer.succeed(PlatformOverlay, {
+		readFx: Effect.succeed({
+			type: "absent",
+		} as const),
+		openFx: () =>
+			Effect.fail(
+				new PlatformOverlayError({
+					message: "No platform overlay is selected.",
+				}),
+			),
+	}),
 	PreferencesLayer,
 	InstalledRendererGameLayer,
 ).pipe(Layer.provideMerge(TestEngineImageLayer));

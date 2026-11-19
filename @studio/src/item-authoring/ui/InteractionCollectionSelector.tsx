@@ -6,7 +6,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import { readCapabilityRelatedTermsFn } from "~studio/item-authoring/fn/readCapabilityRelatedTermsFn";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import { InteractionOption } from "~studio/item-authoring/ui/InteractionOption";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
 

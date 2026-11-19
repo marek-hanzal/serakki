@@ -15,7 +15,7 @@ import type { BoardCommandBatchResultSchema } from "~studio/studio-board/schema/
 import { formatBoardLineStatusFn } from "~studio/studio-board/fn/formatBoardLineStatusFn";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 
 export namespace runBoardCommandBatchFx {
 	export type Session = Pick<GameWorkerClient, "sessionId" | "getStatusFn" | "requestFn">;

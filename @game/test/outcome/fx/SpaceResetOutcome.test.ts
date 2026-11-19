@@ -3,14 +3,17 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
 import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 const nextSpaceUid = 26;
-const spaceIdFn = (runtime: Pick<StateSchema.Type, "spaces">, spaceUid: IdSchema.Type) => {
+const spaceIdFn = (
+	runtime: Pick<z.infer<typeof StateSchema>, "spaces">,
+	spaceUid: IdSchema.Type,
+) => {
 	const space = readSpaceInstanceIdFn({
 		spaces: runtime.spaces,
 		spaceUid,

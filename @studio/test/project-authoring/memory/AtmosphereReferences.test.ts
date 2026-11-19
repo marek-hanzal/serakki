@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -75,7 +76,7 @@ it("protects the exact phase, Atmosphere and named Space referenced by Item Rule
 					},
 				],
 			},
-		} satisfies ConditionSchema.Type;
+		} satisfies z.infer<typeof ConditionSchema>;
 		const conditions = config.items[U.water].conditions;
 		const conditionIndex = conditions.length;
 		conditions.push(condition);

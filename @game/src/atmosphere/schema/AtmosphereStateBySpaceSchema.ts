@@ -23,7 +23,3 @@ export const AtmosphereStateBySpaceSchema = z.record(
 		})
 		.strict(),
 );
-export type AtmosphereStateBySpaceSchema = typeof AtmosphereStateBySpaceSchema;
-export namespace AtmosphereStateBySpaceSchema {
-	export type Type = z.infer<AtmosphereStateBySpaceSchema>;
-}

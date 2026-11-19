@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
@@ -21,7 +22,7 @@ interface ImageDimensions {
 
 export namespace useStudioVisualOverviewController {
 	export interface Props {
-		readonly resource: ResourceProjectionSchema.Type;
+		readonly resource: z.infer<typeof ResourceProjectionSchema>;
 		readonly url?: MediaUrl;
 		readonly packUrl?: MediaUrl;
 	}

@@ -1,5 +1,3 @@
-import { vi } from "vitest";
-
 /** One opaque black pixel in a current static lossless AVIF resource. */
 export const createTestAvifBytes = (): Uint8Array<ArrayBuffer> =>
 	Uint8Array.from(
@@ -16,15 +14,3 @@ export const createAlternateTestAvifBytes = (): Uint8Array<ArrayBuffer> =>
 			"base64",
 		),
 	);
-
-export const installTestAvifDecoder = () => {
-	const close = vi.fn();
-	vi.stubGlobal(
-		"createImageBitmap",
-		vi.fn(async () => ({
-			width: 1,
-			height: 1,
-			close,
-		})),
-	);
-};

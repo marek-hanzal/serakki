@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
 import type { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
 
 /** Human and machine status share one projection; text adds no admission decisions. */
-export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): string => {
+export const formatBoardLineStatusFn = (status: z.infer<typeof BoardLineStatusSchema>): string => {
 	const output = [
 		`Item: ${readSingleLineValueFn(status.title)} [definition:${readSingleLineValueFn(status.itemUid)}; instance:${readSingleLineValueFn(status.ownerItemId)}]`,
 		`Board: Space ${readSingleLineValueFn(status.location.space)} (${status.location.position.x}, ${status.location.position.y})`,

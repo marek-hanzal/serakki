@@ -1,4 +1,4 @@
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { z } from "zod";
 
 /** Bounded, exact user-facing paths and reasons from canonical Zod issues. */

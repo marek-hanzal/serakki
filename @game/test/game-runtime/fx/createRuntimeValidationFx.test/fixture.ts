@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { startTestConfig, StartTestUids } from "~test/game-start/support/startTestConfig";
@@ -14,7 +15,7 @@ export const ValidationIds = {
 	third: 1003,
 	missing: 9999,
 } as const;
-export const space = ValidationIds.space;
+const space = ValidationIds.space;
 const interval = {
 	intervalMs: 100,
 	type: "sequence" as const,
@@ -58,7 +59,7 @@ export const loaded = prepareGameConfigFn({
 	),
 });
 
-export const createStateFn = (): StateSchema.Type => ({
+export const createStateFn = (): z.infer<typeof StateSchema> => ({
 	cheats: {
 		everEnabled: false,
 		speedUpGameplay: false,

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Box, ListOrdered, Search } from "lucide-react";
 import { match } from "ts-pattern";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
@@ -16,8 +17,8 @@ export const OrderOutcomeFields = ({
 	value,
 	onChangeFn,
 }: {
-	readonly value: OrderOutcomeSchema.Type;
-	readonly onChangeFn: (outcome: OrderOutcomeSchema.Type) => void;
+	readonly value: z.infer<typeof OrderOutcomeSchema>;
+	readonly onChangeFn: (outcome: z.infer<typeof OrderOutcomeSchema>) => void;
 }) => {
 	const { items, selfItem, selfSubjects } = useLineAuthoringItems();
 	const issues = useFormValidationIssues(value);

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -36,7 +37,7 @@ export const StudioSfxManager = createClientOnlyFn(() => {
 	] as const satisfies ReadonlyArray<
 		Omit<StudioSectionShortcutNavigation.Option<useStudioSfxManagerController.View>, "icon">
 	>;
-	const renderResourceActionFn = (resource: ResourceProjectionSchema.Type) => {
+	const renderResourceActionFn = (resource: z.infer<typeof ResourceProjectionSchema>) => {
 		const assignedEvents = SfxEventPresentation.filter(
 			({ event }) => controller.resourceUidByEvent[event] === resource.uid,
 		);

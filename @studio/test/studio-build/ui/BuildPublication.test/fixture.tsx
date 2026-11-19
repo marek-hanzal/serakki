@@ -22,9 +22,9 @@ import { StudioProjectReplacementBoundary } from "~studio/authoring-session/ui/S
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";

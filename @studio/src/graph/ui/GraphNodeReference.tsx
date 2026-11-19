@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { MaterialDetailReference } from "~studio/material-authoring/ui/MaterialDetailReference";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
@@ -16,7 +17,7 @@ const readUidFn = (id: string, prefix: string): number | undefined => {
 	return parsed.success ? parsed.data : undefined;
 };
 
-const groupsFn = ({ root }: ConditionSchema.Type) =>
+const groupsFn = ({ root }: z.infer<typeof ConditionSchema>) =>
 	readConditionNodesFn(root).flatMap(({ node }) =>
 		node.type === "group"
 			? [

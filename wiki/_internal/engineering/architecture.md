@@ -62,7 +62,7 @@ process Scope. The [Steam Node-API addon](../../../@steam/README.md) owns SDK
 pointers and exposes copied values; it has no engine dependency.
 Renderer documents borrow only validated identity reads through
 the trusted preload bridge. The public/demo renderer Layers explicitly
-provide [`NoPlatformIdentityLayer`](../../../@game/src/platform-identity/layer/NoPlatformIdentityLayer.ts).
+provide the absent platform capabilities in their own [`WebsiteRendererLayer`](../../../@web/src/website-runtime/layer/WebsiteRendererLayer.ts).
 No provider means `absent`; unsupported, initialization, disconnected and closed
 states mean `unavailable`; a read or callback failure is `PlatformIdentityError`.
 Identity is read from the SDK on demand, never persisted or cached as an account.

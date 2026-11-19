@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { twMerge } from "tailwind-merge";
@@ -6,7 +7,7 @@ import { ImageOff } from "lucide-react";
 import type { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import type { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
-import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
+import { ArtworkPreview } from "~studio/tile-rendering/ui/ArtworkPreview";
 
 /** Compares the authored Material with its full tile bounds. */
 export const ArtworkTilePreview = ({
@@ -18,7 +19,7 @@ export const ArtworkTilePreview = ({
 	readonly className?: string;
 	readonly scale: number;
 	readonly lighting?: ItemLightingSchema.Type;
-	readonly materialUid: ArtworkSchema.Type["materialUid"];
+	readonly materialUid: z.infer<typeof ArtworkSchema>["materialUid"];
 }) => {
 	const { config } = useStudioProject();
 	const { material } = usePreviewMaterial(

@@ -7,8 +7,8 @@ import { useStudioBuildArtifactController } from "./useStudioBuildArtifactContro
 import { useStudioBuildSaveController } from "./useStudioBuildSaveController";
 import { use, useLayoutEffect, useMemo, useState } from "react";
 import { RegistryContext } from "@effect/atom-react";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 
 type StudioBuildStatus = "building" | "not-built" | "stale" | "valid";
 

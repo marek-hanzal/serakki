@@ -53,8 +53,6 @@ const createdVisualState = vi.hoisted(
 	}),
 );
 
-export const __fixture_createdVisualState = createdVisualState;
-
 vi.mock("~/tile-presentation/fx/createBoardActorHydratorFx", () => ({
 	createBoardActorHydratorFx: () =>
 		Effect.succeed({
@@ -149,10 +147,7 @@ export const createItem = (
 	...overrides,
 });
 
-export const createVisual = (
-	item: TileActorItem,
-	textureState: ActorVisual["textureState"] = "ready",
-) => {
+const createVisual = (item: TileActorItem, textureState: ActorVisual["textureState"] = "ready") => {
 	const visual = createDragActor(item).currentVisual;
 	visual.container.name = `CurrentVisual:${item.itemUid}`;
 	visual.textureGeneration = 1;
@@ -171,7 +166,7 @@ export const createActor = (item: TileActorItem): TileActor => {
 	return actor;
 };
 
-export const createActorStore = (actor: TileActor) => {
+const createActorStore = (actor: TileActor) => {
 	const actors = new Map([
 		[
 			actor.item.id,
@@ -228,7 +223,7 @@ export const createActorStore = (actor: TileActor) => {
 	};
 };
 
-export const createAnimator = () => {
+const createAnimator = () => {
 	const animations: ActorAnimator.Animation[] = [];
 	const activeChannels = new WeakMap<TileActor, Map<ActorAnimator.Channel, symbol>>();
 	const canceledActors: TileActor[] = [];
@@ -312,7 +307,7 @@ export const createAnimator = () => {
 	};
 };
 
-export const createDrag = () => {
+const createDrag = () => {
 	const detached: TileActor[] = [];
 	const hoverClears: TileActor[] = [];
 	const requestRefresh = vi.fn();

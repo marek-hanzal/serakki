@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -24,7 +25,7 @@ interface ItemProps {
 	readonly conditions?: ItemSchema.Type["conditions"];
 }
 
-export const createItemBase = ({
+const createItemBase = ({
 	uid,
 	title = "Test Item",
 	materialUid = ValidationTestUids.sharedMaterial,
@@ -54,7 +55,7 @@ export const createLine = ({
 	title = "Test line",
 }: {
 	readonly uid: IdSchema.Type;
-	readonly input?: ReadonlyArray<InputSchema.Type>;
+	readonly input?: ReadonlyArray<z.infer<typeof InputSchema>>;
 	readonly outcome?: OutcomePlanSchema.Type;
 	readonly title?: string;
 }) =>
@@ -65,29 +66,6 @@ export const createLine = ({
 		description: title,
 		input,
 		outcome,
-	});
-
-export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid: IdSchema.Type) =>
-	createLine({
-		uid,
-		outcome,
-	});
-
-export const createProducerItem = ({
-	lines,
-	interval,
-	...item
-}: ItemProps & {
-	readonly lines: ReadonlyArray<ProductionLineSchema.Type>;
-	readonly interval?: ItemSchema.Type["interval"];
-}) =>
-	ItemSchema.parse({
-		...createItemBase(item),
-		ui: "production",
-		interval,
-		production: {
-			lines,
-		},
 	});
 
 export const createOutput = (
@@ -153,7 +131,7 @@ export const createRootSource = ({
 	items?: Record<number, unknown>;
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
-	spaces?: SpaceSchema.Type[];
+	spaces?: z.infer<typeof SpaceSchema>[];
 } = {}) => ({
 	path,
 	value: GameConfigSchema.parse({

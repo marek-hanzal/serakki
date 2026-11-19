@@ -1,19 +1,20 @@
+import type { z } from "zod";
 import { Fragment, type ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
-import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
+import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
+import { formatConditionRangeFn } from "~studio/production-condition/fn/formatConditionRangeFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { PatternCellPositions } from "~studio/rule/constant/PatternCellPositions";
 
 interface Props {
-	readonly condition: ConditionSchema.Type;
+	readonly condition: z.infer<typeof ConditionSchema>;
 	readonly wrap?: boolean;
 }
 

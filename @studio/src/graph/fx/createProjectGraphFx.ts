@@ -11,7 +11,7 @@ import { Clock, Effect, Random } from "effect";
 import type { z } from "zod";
 import { formatZodIssuesFn } from "~studio/graph/fn/formatZodIssuesFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
+import { readItemSearchTermsFn } from "~studio/item-definition/fn/readItemSearchTermsFn";
 import { readGraphOperationSummaryFn } from "~studio/graph/fn/readGraphOperationSummaryFn";
 import { readGraphOperationOutcomeFn } from "~studio/graph/fn/readGraphOperationOutcomeFn";
 import type { GraphDiscoveryOperation } from "~studio/graph/type/GraphDiscoveryOperation";

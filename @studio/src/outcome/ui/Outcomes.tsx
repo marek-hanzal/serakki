@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { isMatching, match, P } from "ts-pattern";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
-import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
+import { QuantityValue } from "~studio/item-definition/ui/QuantityValue";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
 

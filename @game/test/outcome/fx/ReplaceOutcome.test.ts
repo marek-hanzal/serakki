@@ -13,7 +13,7 @@ const setupFx = Effect.fn(function* (
 	current: typeof config,
 	rolls: readonly (readonly OutcomeSchema.Type[])[],
 	full = false,
-	counter?: CounterStateSchema.Type,
+	counter?: z.infer<typeof CounterStateSchema>,
 ) {
 	const home = current.spaces.find(({ uid }) => uid === U.home);
 	if (home === undefined) throw new Error("Replacement fixture lost its home.");

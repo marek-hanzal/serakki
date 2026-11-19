@@ -45,7 +45,3 @@ export const ItemOutcomeSchema = z
 		description:
 			"Drop or Drop Random explicitly spawns Item identities or relocates exactly one existing Self, preserving its state. Self has no itemUid or quantity.",
 	});
-export type ItemOutcomeSchema = typeof ItemOutcomeSchema;
-export namespace ItemOutcomeSchema {
-	export type Type = z.infer<ItemOutcomeSchema>;
-}

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Pencil } from "lucide-react";
 import { match } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -18,7 +19,11 @@ import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
-export const StudioCounterDelete = ({ counter }: { readonly counter: CounterSchema.Type }) => {
+export const StudioCounterDelete = ({
+	counter,
+}: {
+	readonly counter: z.infer<typeof CounterSchema>;
+}) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();

@@ -1,4 +1,4 @@
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 

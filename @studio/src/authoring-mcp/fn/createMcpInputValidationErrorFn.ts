@@ -1,4 +1,4 @@
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { match } from "ts-pattern";
 import type { z } from "zod";
 import { McpJsonInputError } from "~studio/authoring-mcp/error/McpJsonInputError";

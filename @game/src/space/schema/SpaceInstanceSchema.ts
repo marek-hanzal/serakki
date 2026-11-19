@@ -15,9 +15,3 @@ export const SpaceInstanceSchema = z
 		description:
 			"One initialized global or Item-owned Space; zero owner denotes a global instance.",
 	});
-
-export type SpaceInstanceSchema = typeof SpaceInstanceSchema;
-
-export namespace SpaceInstanceSchema {
-	export type Type = z.infer<SpaceInstanceSchema>;
-}

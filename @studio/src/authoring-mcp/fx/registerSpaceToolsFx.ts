@@ -5,7 +5,7 @@ import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStale
 import { ProjectDetailTokenSchema } from "~studio/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~studio/authoring-mcp/fn/readStaleCollectionPageResultFn";
 import { CollectionPageTokenSchema } from "~studio/authoring-mcp/schema/CollectionPageTokenSchema";
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -187,7 +187,7 @@ const readPlacementSymbolFn = (index: number): string => {
 };
 
 const readBoardTextFn = (
-	space: SpaceSchema.Type,
+	space: z.infer<typeof SpaceSchema>,
 	project: ProjectPayloadSchema.Type,
 	region: z.infer<typeof SpaceReadRegionSchema> | undefined,
 ): string[] => {

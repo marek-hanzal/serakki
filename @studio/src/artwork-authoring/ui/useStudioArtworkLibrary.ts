@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
 import { useMemo } from "react";
@@ -17,7 +18,7 @@ interface UseStudioArtworkLibraryOutput {
 	readonly notesLoading: boolean;
 	readonly notesError?: unknown;
 	readonly projectId: string;
-	readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+	readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 }
 
 /** Projects the canonical resource catalog through its usage and fuzzy-search filters. */

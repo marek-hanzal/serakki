@@ -5,7 +5,6 @@ import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, expect, it } from "vitest";
 
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
 import {
 	studioTestPayload,
@@ -18,7 +17,10 @@ afterEach(async () => {
 	for (const harness of harnesses.splice(0)) await harness.close();
 });
 const initial = {
-	version: parseVersionFn(studioTestPayload.version),
+	version: {
+		major: 1,
+		minor: 0,
+	},
 	revision: 1,
 	config: studioTestPayload.config,
 	resources: studioTestPayload.resources,

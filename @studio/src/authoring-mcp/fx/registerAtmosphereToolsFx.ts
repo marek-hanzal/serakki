@@ -6,7 +6,7 @@ import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createAtmosphereDraftFx } from "~studio/atmosphere-authoring/fx/createAtmosphereDraftFx";
@@ -119,7 +119,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 	const writeFx = Effect.fnUntraced(function* (
 		project: ProjectPayloadSchema.Type,
 		repository: ProjectRepository.Service,
-		atmospheres: AtmosphereSchema.Type[],
+		atmospheres: z.infer<typeof AtmosphereSchema>[],
 		uid: number,
 	) {
 		yield* commitProjectConfigFx({

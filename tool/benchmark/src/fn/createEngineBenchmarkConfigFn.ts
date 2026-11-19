@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { isMatching, match, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -72,7 +73,7 @@ const createBoardFn = ({
 	readonly width: number;
 	readonly height: number;
 	readonly fill: number;
-	readonly initial: SpaceSchema.Type["board"];
+	readonly initial: z.infer<typeof SpaceSchema>["board"];
 	readonly lanes: readonly {
 		readonly left: number;
 		readonly mover: number;
@@ -86,7 +87,7 @@ const createBoardFn = ({
 	readonly passiveUid: number;
 	readonly validatePopulation: boolean;
 }) => {
-	const board: SpaceSchema.Type["board"] = initial.map((entry) => ({
+	const board: z.infer<typeof SpaceSchema>["board"] = initial.map((entry) => ({
 		...entry,
 	}));
 	const occupied = new Set(board.map(({ x, y }) => y * width + x)),
@@ -131,10 +132,7 @@ const createBoardFn = ({
 	}
 	if (
 		validatePopulation &&
-		(board.length !== count ||
-			factoryIndex !== factoryUids.length ||
-			fast !== 0 ||
-			active !== 0)
+		(board.length !== count || factoryIndex !== factoryUids.length || fast !== 0 || active !== 0)
 	)
 		return invalidFn("Gameplay Board layout did not realize its requested population");
 	return {
@@ -189,14 +187,16 @@ export const createEngineBenchmarkConfigFn = (
 		roles.set(name, uid);
 		return uid;
 	};
-	const spaces: SpaceSchema.Type[] = scenario.rooms.map(({ uid, width, height }, index) => ({
-		...blueprint,
-		uid: uid ?? roleFn(`space:${index}`),
-		title: `${budget ? "Gameplay area" : "Area"} ${index}`,
-		width,
-		height,
-		board: [],
-	}));
+	const spaces: z.infer<typeof SpaceSchema>[] = scenario.rooms.map(
+		({ uid, width, height }, index) => ({
+			...blueprint,
+			uid: uid ?? roleFn(`space:${index}`),
+			title: `${budget ? "Gameplay area" : "Area"} ${index}`,
+			width,
+			height,
+			board: [],
+		}),
+	);
 	const items: Record<number, ItemSchema.Type> = budget
 		? {}
 		: {
@@ -477,7 +477,7 @@ export const createEngineBenchmarkConfigFn = (
 			);
 			if (budget) durationFn(`courier:${index}`, 30_000);
 		}
-		const initial: SpaceSchema.Type["board"] = [];
+		const initial: z.infer<typeof SpaceSchema>["board"] = [];
 		const placeFn = (itemUid: number, x: number, y: number) => {
 			initial.push({
 				itemUid,

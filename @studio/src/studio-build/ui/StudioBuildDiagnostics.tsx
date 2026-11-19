@@ -1,10 +1,11 @@
+import type { z } from "zod";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match, P } from "ts-pattern";
-import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
+import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
@@ -23,7 +24,7 @@ type StudioDiagnosticTarget =
 	| {
 			readonly kind: "resource";
 			readonly resourceUid: number;
-			readonly resourceType: ResourceProjectionSchema.Type["type"];
+			readonly resourceType: z.infer<typeof ResourceProjectionSchema>["type"];
 			readonly label: string;
 	  }
 	| {

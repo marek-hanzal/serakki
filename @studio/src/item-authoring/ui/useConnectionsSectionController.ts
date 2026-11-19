@@ -7,7 +7,7 @@ import { readItemConnectionQueryFn } from "~studio/graph/fn/readItemConnectionQu
 import type { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
 import { useStudioGraphQuery } from "~studio/graph/ui/useStudioGraphQuery";
 import { type StudioGraphQueryState } from "~studio/graph/type/StudioGraphQueryState";
-import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
+import { readItemSearchTermsFn } from "~studio/item-definition/fn/readItemSearchTermsFn";
 
 export namespace useConnectionsSectionController {
 	export interface Props {

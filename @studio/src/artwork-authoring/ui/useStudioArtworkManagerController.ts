@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match } from "ts-pattern";
 import type { ChangeEventHandler, RefObject } from "react";
@@ -26,7 +27,7 @@ export namespace useStudioArtworkManagerController {
 		readonly importedCount?: number;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
-		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 	}
 }
 

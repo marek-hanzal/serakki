@@ -6,8 +6,8 @@ import type { useStudioBuildArtifactController } from "~studio/studio-build/ui/u
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
+import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
 import { Status } from "~studio/ui/ui/Status";
 

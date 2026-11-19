@@ -1,6 +1,6 @@
 import { useState, type FocusEvent } from "react";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
-import { readGameTimeInputFn } from "~/game-time/fn/readGameTimeInputFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
+import { readGameTimeInputFn } from "~studio/game-time/fn/readGameTimeInputFn";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";

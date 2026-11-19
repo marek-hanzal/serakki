@@ -3,7 +3,6 @@ import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVers
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 
 /** Opaque media placeholders exercise source compilation without invoking native codecs. */
@@ -37,7 +36,15 @@ export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(functi
 		JSON.stringify({
 			serakki,
 			revision: 0,
-			version: parseVersionFn(version),
+			version: {
+				major: Number(version.slice(0, version.indexOf("."))),
+				minor: Number(version.slice(version.indexOf(".") + 1).split("-")[0]),
+				...(version.includes("-")
+					? {
+							suffix: version.slice(version.indexOf("-") + 1),
+						}
+					: {}),
+			},
 			config: {
 				...config,
 				meta: {

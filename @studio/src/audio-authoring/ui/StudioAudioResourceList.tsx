@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AudioLines, Music2, Pause, Play, Trash2 } from "lucide-react";
@@ -21,7 +22,9 @@ export namespace StudioAudioResourceList {
 interface StudioAudioResourceListProps extends useStudioAudioResourceListController.Props {
 	readonly controller: useStudioAudioPreview.Output;
 	readonly type: "music" | "sfx";
-	readonly renderResourceActionFn?: (resource: ResourceProjectionSchema.Type) => ReactNode;
+	readonly renderResourceActionFn?: (
+		resource: z.infer<typeof ResourceProjectionSchema>,
+	) => ReactNode;
 	readonly selection?: StudioAudioResourceList.Selection;
 }
 

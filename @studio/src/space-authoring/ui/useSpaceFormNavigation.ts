@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
@@ -9,7 +10,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 export namespace useSpaceFormNavigation {
 	export interface Props {
-		readonly space?: SpaceSchema.Type;
+		readonly space?: z.infer<typeof SpaceSchema>;
 		readonly section: SpaceSection;
 	}
 

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import { Markdown } from "~studio/ui/ui/Markdown";
 import { Flame } from "lucide-react";
@@ -12,7 +13,7 @@ import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
@@ -20,8 +21,8 @@ import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/read
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 
 interface InputsControlProps {
-	readonly onChangeFn: (inputs: LineInputSchema.Type[]) => void;
-	readonly value: ReadonlyArray<LineInputSchema.Type>;
+	readonly onChangeFn: (inputs: z.infer<typeof LineInputSchema>[]) => void;
+	readonly value: ReadonlyArray<z.infer<typeof LineInputSchema>>;
 }
 
 /** Authors the material cohort consumed atomically at Production start. */
@@ -38,12 +39,12 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		]),
 	);
 	const invalidInputFocus = useFormValidationFocus(value);
-	const replaceAtFn = (index: number, input: LineInputSchema.Type) => {
+	const replaceAtFn = (index: number, input: z.infer<typeof LineInputSchema>) => {
 		onChangeFn(
 			value.map((current, currentIndex) => (currentIndex === index ? input : current)),
 		);
 	};
-	const addInputFn = (input: LineInputSchema.Type) =>
+	const addInputFn = (input: z.infer<typeof LineInputSchema>) =>
 		onChangeFn([
 			...value,
 			structuredClone(input),

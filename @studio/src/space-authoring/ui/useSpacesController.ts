@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useMemo, useState } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -11,7 +12,7 @@ export namespace useSpacesController {
 		readonly projectId: string;
 		readonly query: string;
 		readonly filter: "all" | "unused";
-		readonly spaces: readonly SpaceSchema.Type[];
+		readonly spaces: readonly z.infer<typeof SpaceSchema>[];
 		readonly spaceCount: number;
 		readonly copyPendingUid: number | undefined;
 		readonly copyError: string | undefined;

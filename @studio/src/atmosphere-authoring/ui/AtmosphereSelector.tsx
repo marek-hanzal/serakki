@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { CloudSun } from "lucide-react";
 import type { ReactNode } from "react";
 import { match, P } from "ts-pattern";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 
 /** Selects one reusable Atmosphere without copying its definition into the consumer. */
 export const AtmosphereSelector = ({
@@ -13,7 +14,7 @@ export const AtmosphereSelector = ({
 	onChangeFn,
 	error,
 }: {
-	readonly atmospheres: readonly AtmosphereSchema.Type[];
+	readonly atmospheres: readonly z.infer<typeof AtmosphereSchema>[];
 	readonly description?: ReactNode;
 	readonly value: number;
 	readonly onChangeFn: (uid: number) => void;

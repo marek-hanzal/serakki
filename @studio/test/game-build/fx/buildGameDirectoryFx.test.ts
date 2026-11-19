@@ -1,10 +1,15 @@
+import {
+	studioTestConfig,
+	StudioTestUids,
+} from "~test/project-authoring/support/studioTestPayload";
+import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~studio/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
+import { hashGameDirectoryFx } from "~studio/game-directory/fx/hashGameDirectoryFx";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import {
 	BuildTestUids,
@@ -298,3 +303,28 @@ describe("directory game build", () => {
 			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 });
+
+// Artifact verification stays separate from Game's pack-only admission.
+it.effect(
+	"verifies declared media while ignoring unrelated files and preserving pack identity",
+	() =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const root = yield* fs.makeTempDirectoryScoped();
+			yield* writeTestGameDirectoryFx(root, studioTestConfig);
+			const before = yield* hashGameDirectoryFx(root);
+			yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
+			expect(yield* hashGameDirectoryFx(root)).toBe(before);
+			const hero = path.join(root, `${StudioTestUids.hero}.avif`);
+			yield* fs.writeFileString(hero, "edited media");
+			expect(
+				(yield* readGameDirectoryFx({
+					input: root,
+				})).contentHash,
+			).toBe(before);
+			expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
+			yield* fs.remove(hero);
+			expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
+);

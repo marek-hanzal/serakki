@@ -1,12 +1,12 @@
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { Effect, Option } from "effect";
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 
 import * as Atom from "effect/reactivity/Atom";
 

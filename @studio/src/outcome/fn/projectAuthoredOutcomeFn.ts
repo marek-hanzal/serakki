@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { match, P } from "ts-pattern";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
-import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
-import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
+import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
+import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
+import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -15,17 +16,17 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
 
 type ItemTitles = ReadonlyMap<number, Pick<ItemSchema.Type, "title" | "production">>;
-type AtmosphereTitles = readonly Pick<AtmosphereSchema.Type, "uid" | "title">[];
+type AtmosphereTitles = readonly Pick<z.infer<typeof AtmosphereSchema>, "uid" | "title">[];
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
-	groups: readonly GroupSchema.Type[],
-	spaces: readonly SpaceSchema.Type[] = [],
-	playlists?: MusicSchema.Type["playlists"],
+	groups: readonly z.infer<typeof GroupSchema>[],
+	spaces: readonly z.infer<typeof SpaceSchema>[] = [],
+	playlists?: z.infer<typeof MusicSchema>["playlists"],
 	ownerItemUid?: number,
 	atmospheres?: AtmosphereTitles,
-	counters: readonly CounterSchema.Type[] = [],
+	counters: readonly z.infer<typeof CounterSchema>[] = [],
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
@@ -254,12 +255,12 @@ const projectOutcomeFn = (
 export const projectAuthoredOutcomeFn = (
 	table: OutcomePlanSchema.Type | undefined,
 	items: ItemTitles,
-	groups: readonly GroupSchema.Type[],
-	spaces: readonly SpaceSchema.Type[] = [],
-	playlists?: MusicSchema.Type["playlists"],
+	groups: readonly z.infer<typeof GroupSchema>[],
+	spaces: readonly z.infer<typeof SpaceSchema>[] = [],
+	playlists?: z.infer<typeof MusicSchema>["playlists"],
 	ownerItemUid?: number,
 	atmospheres?: AtmosphereTitles,
-	counters: readonly CounterSchema.Type[] = [],
+	counters: readonly z.infer<typeof CounterSchema>[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	readOutcomeSetsFn(table).map((set) => ({
 		...match(set)

@@ -1,26 +1,45 @@
+import type { GameWorkerTransport } from "~/game-worker/type/GameWorkerTransport";
 import { vi } from "vitest";
 
-// Product fixtures simulate the host with Worker stubs. Composition selects the fixture transport.
+// Product fixtures select their own Worker transport, independent of browser composition.
 vi.mock("~/game-worker/context/GameWorkerTransportFx", async () => {
-	const [{ Context, Effect }, { bindMessageWorkerTransportFn }] = await Promise.all([
-		import("effect"),
-		import("~/game-worker/fn/bindMessageWorkerTransportFn"),
-	]);
+	const { Context, Effect } = await import("effect");
 	return {
 		GameWorkerTransportFx: Context.Reference("GameWorkerTransportFx", {
 			defaultValue: () => (sessionId: string) =>
-				Effect.try(() =>
-					bindMessageWorkerTransportFn(
-						new Worker("serakki-engine-fixture", {
-							type: "module",
-							name: "Serakki Engine " + sessionId,
-						}),
-					),
-				),
+				Effect.try(() => {
+					const worker = new Worker("serakki-engine-fixture", {
+						type: "module",
+						name: "Serakki Engine " + sessionId,
+					});
+					return {
+						postMessageFn: (message, transfer) =>
+							worker.postMessage(message, transfer ?? []),
+						subscribeFn: (onMessageFn, onErrorFn) => {
+							const messageFn = (event: MessageEvent<unknown>) =>
+								onMessageFn(event.data);
+							const errorFn = (event: ErrorEvent) =>
+								onErrorFn(new Error(event.message || "Engine Worker failed."));
+							const messageErrorFn = () =>
+								onErrorFn({
+									code: "invalid-message",
+									message: "Engine message could not be cloned.",
+								});
+							worker.addEventListener("message", messageFn);
+							worker.addEventListener("error", errorFn);
+							worker.addEventListener("messageerror", messageErrorFn);
+							return () => {
+								worker.removeEventListener("message", messageFn);
+								worker.removeEventListener("error", errorFn);
+								worker.removeEventListener("messageerror", messageErrorFn);
+							};
+						},
+						terminateFn: () => worker.terminate(),
+					} satisfies GameWorkerTransport;
+				}),
 		}),
 	};
 });
-
 if (typeof window !== "undefined") {
 	Object.defineProperty(window, "scrollTo", {
 		configurable: true,

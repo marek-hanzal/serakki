@@ -4,7 +4,7 @@ import { Download, RotateCcw } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";

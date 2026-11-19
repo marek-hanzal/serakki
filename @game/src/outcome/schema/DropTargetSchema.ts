@@ -14,7 +14,3 @@ export const DropTargetSchema = z
 		description:
 			"Addresses the placement anchor in a global Space. The complete quantity uses ordinary nearest-empty placement; spawning never invokes Apply/Receive.",
 	});
-export type DropTargetSchema = typeof DropTargetSchema;
-export namespace DropTargetSchema {
-	export type Type = z.infer<DropTargetSchema>;
-}

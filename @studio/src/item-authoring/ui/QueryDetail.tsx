@@ -1,10 +1,11 @@
+import type { z } from "zod";
 import { Markdown } from "~studio/ui/ui/Markdown";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
+import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
 
 /** Presents one authored item query with its linked item and reach. */
@@ -14,7 +15,7 @@ export const QueryDetail = ({
 	description,
 	eyebrow,
 }: {
-	readonly query: ConditionQuerySchema.Type;
+	readonly query: z.infer<typeof ConditionQuerySchema>;
 	readonly heading?: ReactNode;
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;

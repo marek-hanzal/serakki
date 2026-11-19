@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
@@ -20,7 +21,7 @@ export const createArtworkSearchFn = ({
 	resources,
 }: createArtworkSearchFn.Props): ((
 	query: string,
-) => ReadonlyArray<ResourceProjectionSchema.Type>) => {
+) => ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>) => {
 	const matchesUsageFn = createArtworkUsageFilterFn(config, filter);
 	const filteredResources = resources.filter((resource) => resource.type === "artwork");
 	const searchFn = createFuzzySearchFn({

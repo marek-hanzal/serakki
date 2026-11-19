@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -19,14 +20,14 @@ import { ProjectWriteAdmission } from "~studio/project-authoring/service/Project
 import { readStudioFormValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 
 interface TitleDraft {
-	readonly source: ResourceProjectionSchema.Type;
+	readonly source: z.infer<typeof ResourceProjectionSchema>;
 	readonly title: string;
 }
 
 /** Raw whitespace is editing intent only while its exact canonical source remains current. */
 const readTitleDraftFn = (
 	draft: TitleDraft | undefined,
-	canonical: ResourceProjectionSchema.Type | undefined,
+	canonical: z.infer<typeof ResourceProjectionSchema> | undefined,
 	pending: boolean,
 ) => {
 	if (draft === undefined) return;
@@ -36,7 +37,7 @@ const readTitleDraftFn = (
 
 export namespace useStudioResourceMetadataEditController {
 	export interface Props {
-		readonly resource: ResourceProjectionSchema.Type;
+		readonly resource: z.infer<typeof ResourceProjectionSchema>;
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {

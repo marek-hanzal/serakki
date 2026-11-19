@@ -15,9 +15,3 @@ export const SfxSchema = z
 		id: "sfx.SfxSchema",
 		description: "The event SFX assignments authored for one game.",
 	});
-
-export type SfxSchema = typeof SfxSchema;
-
-export namespace SfxSchema {
-	export type Type = z.infer<SfxSchema>;
-}

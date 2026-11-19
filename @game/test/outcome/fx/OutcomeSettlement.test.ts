@@ -16,7 +16,7 @@ import {
 } from "./OutcomeSettlement.test/fixture";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
+const counterChangeFn = (delta: number): z.infer<typeof CounterOutcomeSchema> => ({
 	type: "counter",
 	counterUid: U.charge,
 	delta,

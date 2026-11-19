@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
@@ -43,7 +44,7 @@ const StudioAudioPreview = ({
 	resource,
 	type,
 }: {
-	readonly resource: ResourceProjectionSchema.Type;
+	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly type: "music" | "sfx";
 }) => {
 	const resourceUids = useMemo(
@@ -103,7 +104,7 @@ const StudioAudioResourceEdit = ({
 	resource,
 	type,
 }: {
-	readonly resource: ResourceProjectionSchema.Type;
+	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly type: "music" | "sfx";
 }) => {
 	const studioEntry = useStudioEntry();
@@ -195,7 +196,7 @@ const StudioAudioResourceDelete = ({
 	resource,
 	type,
 }: {
-	readonly resource: ResourceProjectionSchema.Type;
+	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useStudioProject();

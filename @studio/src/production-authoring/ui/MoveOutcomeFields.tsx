@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Shuffle, Target } from "lucide-react";
 import { match } from "ts-pattern";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
@@ -11,8 +12,8 @@ export const MoveOutcomeFields = ({
 	value,
 	onChangeFn,
 }: {
-	readonly value: MoveOutcomeSchema.Type;
-	readonly onChangeFn: (value: MoveOutcomeSchema.Type) => void;
+	readonly value: z.infer<typeof MoveOutcomeSchema>;
+	readonly onChangeFn: (value: z.infer<typeof MoveOutcomeSchema>) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
 	return (

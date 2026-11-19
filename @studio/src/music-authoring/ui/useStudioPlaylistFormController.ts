@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
@@ -18,13 +19,13 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
 
 export namespace useStudioPlaylistFormController {
-	export interface Draft extends MusicPlaylistSchema.Type {
+	export interface Draft extends z.infer<typeof MusicPlaylistSchema> {
 		readonly isDefault: boolean;
 	}
 	export interface Props {
 		readonly newUid?: number;
 		readonly playlistUid?: number;
-		readonly playlist?: MusicPlaylistSchema.Type;
+		readonly playlist?: z.infer<typeof MusicPlaylistSchema>;
 	}
 	export interface Output {
 		readonly value: Draft;

@@ -29,7 +29,3 @@ export const RuntimeInstancesInputSchema = z
 		description:
 			"Intersect optional identity, definition and Board Space filters; omitted filters read all live instances.",
 	});
-export type RuntimeInstancesInputSchema = typeof RuntimeInstancesInputSchema;
-export namespace RuntimeInstancesInputSchema {
-	export type Type = z.infer<RuntimeInstancesInputSchema>;
-}

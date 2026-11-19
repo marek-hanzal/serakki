@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
@@ -73,7 +74,7 @@ export const outputFn = (itemUid: number) =>
 				],
 			},
 		],
-	}) satisfies WeightedOutcomesSchema.Type;
+	}) satisfies z.infer<typeof WeightedOutcomesSchema>;
 export const configFn = (items: Record<number, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
 		materials: [

@@ -10,11 +10,11 @@ export const nestedRoom = 5;
 export const forgeId = 6;
 export const toolId = 8;
 export const firstBagId = 16;
-export const secondBagId = 18;
+const secondBagId = 18;
 export const nestedBagId = 20;
 export const cargoId = 22;
 export const travelerId = 24;
-export const RelocationTestUids = {
+const RelocationTestUids = {
 	charge: 1101,
 	pulse: 1102,
 	mergeWater: 1103,

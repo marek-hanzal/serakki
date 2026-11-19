@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { useLayoutEffect, useRef, type DragEvent, type RefObject } from "react";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 
 export namespace useStudioAudioResourceListController {
 	export interface Props {
-		readonly resources: ReadonlyArray<ResourceProjectionSchema.Type>;
+		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
 		readonly revealedResource?: {
 			readonly id: number;
 		};

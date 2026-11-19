@@ -21,8 +21,3 @@ export const ResourceProjectionSchema = z
 			.optional(),
 	})
 	.strict();
-
-export type ResourceProjectionSchema = typeof ResourceProjectionSchema;
-export namespace ResourceProjectionSchema {
-	export type Type = z.infer<ResourceProjectionSchema>;
-}

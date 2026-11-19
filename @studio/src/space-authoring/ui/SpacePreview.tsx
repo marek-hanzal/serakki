@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useMemo } from "react";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
@@ -7,11 +8,11 @@ import { useMaterialResourceUrls } from "~studio/material-authoring/ui/useMateri
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useAtmospherePreviewController } from "~studio/atmosphere-authoring/ui/useAtmospherePreviewController";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { match, P } from "ts-pattern";
 
 type SpacePreviewValue = Pick<
-	SpaceSchema.Type,
+	z.infer<typeof SpaceSchema>,
 	"width" | "height" | "mask" | "board" | "atmosphereUid"
 >;
 

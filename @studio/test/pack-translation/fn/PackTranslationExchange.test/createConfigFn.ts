@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -25,7 +26,7 @@ export const TranslationTestUids = {
 	deleted: 61999,
 } as const;
 
-const createQueryFn = (itemUid: IdSchema.Type): ConditionQuerySchema.Type => ({
+const createQueryFn = (itemUid: IdSchema.Type): z.infer<typeof ConditionQuerySchema> => ({
 	distance: "far",
 	selector: {
 		type: "item",

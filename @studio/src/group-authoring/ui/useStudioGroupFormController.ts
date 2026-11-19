@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
 import { isMatching } from "ts-pattern";
@@ -18,7 +19,7 @@ export namespace useStudioGroupFormController {
 	export interface Props {
 		readonly newUid?: number;
 		readonly groupUid?: number;
-		readonly group?: GroupSchema.Type;
+		readonly group?: z.infer<typeof GroupSchema>;
 		readonly deleting?: boolean;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {

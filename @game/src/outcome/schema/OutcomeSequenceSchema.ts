@@ -15,7 +15,3 @@ export const OutcomeSequenceSchema = z
 		id: "OutcomeSequenceSchema",
 		description: "Direct ordered outcomes without rolls or weighted alternatives.",
 	});
-export type OutcomeSequenceSchema = typeof OutcomeSequenceSchema;
-export namespace OutcomeSequenceSchema {
-	export type Type = z.infer<OutcomeSequenceSchema>;
-}

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 export const TransportTestUids = {
 	portal: 3,
 	blocker: 4,
@@ -11,7 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 
 export const createConfigFn = (
-	space: SpaceDestinationSchema.Type = {
+	space: z.infer<typeof SpaceDestinationSchema> = {
 		type: "space",
 		spaceUid: S.remote,
 	},

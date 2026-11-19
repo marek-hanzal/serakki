@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import type { GameSourceFile } from "~studio/game-config-source/type/GameSourceFile";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";

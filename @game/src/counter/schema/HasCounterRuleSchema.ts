@@ -11,7 +11,3 @@ export const HasCounterRuleSchema = z
 		description:
 			"Whether exact Self has this catalog Counter. Always evaluable; ordinary NOT tests absence.",
 	});
-export type HasCounterRuleSchema = typeof HasCounterRuleSchema;
-export namespace HasCounterRuleSchema {
-	export type Type = z.infer<HasCounterRuleSchema>;
-}

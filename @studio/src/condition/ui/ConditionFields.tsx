@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { GitBranch } from "lucide-react";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
@@ -55,14 +56,14 @@ export const ConditionFields = ({
 	openAction = "open condition rules",
 	onChangeFn,
 }: {
-	readonly value?: ConditionSchema.Type;
+	readonly value?: z.infer<typeof ConditionSchema>;
 	readonly initialOpen?: boolean;
 	readonly openLabel?: string;
 	readonly openAction?: string;
 	readonly ownerItem?: ConditionTree.OwnerItem;
 	readonly ruleSetUid?: number;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
-	readonly onChangeFn: (value: ConditionSchema.Type) => void;
+	readonly onChangeFn: (value: z.infer<typeof ConditionSchema>) => void;
 }) => {
 	const creation = useStudioUidCreation();
 	const currentValue = useRef(value);

@@ -20,7 +20,3 @@ export const AtmosphereOutcomeSchema = z
 		description:
 			"Persistently selects an Atmosphere for one exact origin instance with a fixed left-to-right front over the authored game minutes; zero switches immediately. A different target starts from the previous target, completing any interrupted change. Reapplying the selected target is a no-op.",
 	});
-export type AtmosphereOutcomeSchema = typeof AtmosphereOutcomeSchema;
-export namespace AtmosphereOutcomeSchema {
-	export type Type = z.infer<AtmosphereOutcomeSchema>;
-}

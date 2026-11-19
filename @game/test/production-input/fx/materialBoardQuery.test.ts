@@ -15,7 +15,7 @@ const selector = {
 	type: "item",
 	itemUid: U.water,
 } as const;
-const configFn = (queries: readonly QuerySchema.Type[], quantity = 1) =>
+const configFn = (queries: readonly z.infer<typeof QuerySchema>[], quantity = 1) =>
 	GameConfigSchema.parse({
 		...inputRuntimeTestConfig,
 		items: {
@@ -274,7 +274,7 @@ it.each([
 		3,
 	],
 ] satisfies [
-	QuerySchema.Type,
+	z.infer<typeof QuerySchema>,
 	number,
 ][])("uses authored reach %j in Board availability", async (query, expected) => {
 	await Effect.runPromise(

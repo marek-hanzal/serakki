@@ -211,10 +211,3 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	itemConsumedEventSchema,
 	itemDisappearedEventSchema,
 ]);
-
-export type GameEventSchema = typeof GameEventSchema;
-
-export namespace GameEventSchema {
-	export type Type = z.infer<GameEventSchema>;
-	export type CurrentSpaceChanged = z.infer<typeof currentSpaceChangedEventSchema>;
-}

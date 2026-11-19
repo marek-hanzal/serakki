@@ -20,9 +20,3 @@ export const DiagnosticCodeEnumSchema = z
 		id: "DiagnosticCodeEnumSchema",
 		description: "The finite vocabulary of completed-game compiler and validator diagnostics.",
 	});
-
-export type DiagnosticCodeEnumSchema = typeof DiagnosticCodeEnumSchema;
-
-export namespace DiagnosticCodeEnumSchema {
-	export type Type = z.infer<DiagnosticCodeEnumSchema>;
-}

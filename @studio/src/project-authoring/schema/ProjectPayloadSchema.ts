@@ -6,7 +6,7 @@ import { materializeProjectRecordFn } from "~studio/project-authoring/fn/materia
 export const ProjectPayloadSchema = ProjectTransportSchema.safeExtend({
 	resources: ResourceProjectionSchema.array(),
 }).transform((project) => {
-	const resources: ReadonlyArray<ResourceProjectionSchema.Type> = project.resources
+	const resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>> = project.resources
 		.map((resource) => ({
 			...resource,
 		}))

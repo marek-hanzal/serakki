@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -341,7 +342,7 @@ export const inventoryStateFn = (
 	});
 
 /** Only initial synthetic restore receipts; real continuation captures the complete C++ checkpoint. */
-export const inventoryCheckpointFn = (state: StateSchema.Type = inventoryStateFn()) =>
+export const inventoryCheckpointFn = (state: z.infer<typeof StateSchema> = inventoryStateFn()) =>
 	CheckpointSchema.parse({
 		sequence: 0,
 		identityCursor: Math.max(

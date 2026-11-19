@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useCallback, useMemo } from "react";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -9,7 +10,9 @@ export namespace useResourceReferenceController {
 	export interface Props {
 		readonly value: number;
 		readonly resourceType?: ResourceTypeSchema.Type;
-		readonly includeResourceFn?: (resource: ResourceProjectionSchema.Type) => boolean;
+		readonly includeResourceFn?: (
+			resource: z.infer<typeof ResourceProjectionSchema>,
+		) => boolean;
 	}
 	export interface Output {
 		readonly options: ReadonlyArray<StudioSearchOption<number>>;

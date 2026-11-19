@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 
@@ -8,8 +9,8 @@ export const ConditionRangeControl = ({
 	minimumError,
 	maximumError,
 }: {
-	readonly value: RangeSchema.Type;
-	readonly onChangeFn: (value: RangeSchema.Type) => void;
+	readonly value: z.infer<typeof RangeSchema>;
+	readonly onChangeFn: (value: z.infer<typeof RangeSchema>) => void;
 	readonly minimumError?: string;
 	readonly maximumError?: string;
 }) => {

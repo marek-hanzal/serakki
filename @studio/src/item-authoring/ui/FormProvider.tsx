@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useCallback, useMemo, useRef, type PropsWithChildren } from "react";
 import { isConditionReferencedFn } from "~studio/condition/fn/isConditionReferencedFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
@@ -17,7 +18,7 @@ export const FormProvider = ({
 	const values = useStore(value.form.store, (state) => state.values);
 	const submissionAttempts = useStore(value.form.store, (state) => state.submissionAttempts);
 	const onConditionChangeFn = useCallback(
-		(condition: ConditionSchema.Type) => {
+		(condition: z.infer<typeof ConditionSchema>) => {
 			value.form.setFieldValue("conditions", (current) =>
 				current.some(({ uid }) => uid === condition.uid)
 					? current.map((entry) => (entry.uid === condition.uid ? condition : entry))

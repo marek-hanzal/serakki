@@ -42,8 +42,3 @@ export const NativeDropItemResultSchema = z.preprocess(
 			: undefined,
 	namedResult,
 ) satisfies z.ZodType<DropItemResult>;
-
-export type NativeDropItemResultSchema = typeof NativeDropItemResultSchema;
-export namespace NativeDropItemResultSchema {
-	export type Type = z.infer<NativeDropItemResultSchema>;
-}

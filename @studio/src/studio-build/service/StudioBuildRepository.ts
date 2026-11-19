@@ -1,4 +1,4 @@
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { Context, type Effect } from "effect";
 
 import type { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";

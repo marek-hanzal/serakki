@@ -1,8 +1,8 @@
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
+import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
-import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
+import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
 import { readGraphLogicIdFn } from "~studio/graph/fn/readGraphLogicIdFn";
 import { ArrowRight } from "lucide-react";
 import { useMemo } from "react";
@@ -14,7 +14,7 @@ import { GraphEdgeKindLabels } from "~studio/graph/constant/GraphEdgeKindLabels"
 import { GraphNodeReference } from "~studio/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~studio/graph/ui/GraphOriginLink";
 import { ProductionLineInputs } from "~studio/item-authoring/ui/ProductionLineInputs";
-import { QuantityValue } from "~/item-definition/ui/QuantityValue";
+import { QuantityValue } from "~studio/item-definition/ui/QuantityValue";
 import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 // @vitest-environment jsdom
 import { act, useState, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
@@ -115,7 +116,7 @@ it("keeps exact Rule settings through duplication and successive nested indents 
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	let current: ConditionSchema.Type = {
+	let current: z.infer<typeof ConditionSchema> = {
 		uid: 1001,
 		title: "Apple requirement",
 		root: {

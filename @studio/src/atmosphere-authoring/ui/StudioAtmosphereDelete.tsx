@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Map as MapIcon } from "lucide-react";
 import { match, P } from "ts-pattern";
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -16,7 +17,7 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const StudioAtmosphereDelete = ({
 	atmosphere,
 }: {
-	readonly atmosphere: AtmosphereSchema.Type;
+	readonly atmosphere: z.infer<typeof AtmosphereSchema>;
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();

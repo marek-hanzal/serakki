@@ -1,4 +1,3 @@
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -46,7 +45,10 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 		createProject: (repository: OwnedStudioProjectRepository, projectId = "project-one") =>
 			Effect.runPromise(
 				repository.createProjectFx({
-					version: parseVersionFn(studioTestPayload.version),
+					version: {
+						major: 1,
+						minor: 0,
+					},
 					config: {
 						...studioTestPayload.config,
 						meta: {
@@ -64,7 +66,10 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 				persistProjectFixtureFx({
 					root,
 					next: {
-						version: parseVersionFn(studioTestPayload.version),
+						version: {
+							major: 1,
+							minor: 0,
+						},
 						revision: 1,
 						config: {
 							...studioTestPayload.config,

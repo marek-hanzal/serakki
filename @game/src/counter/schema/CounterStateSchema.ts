@@ -1,4 +1,3 @@
-import type { z } from "zod";
 import { CounterNumberSchema } from "./CounterNumberSchema";
 import { CounterBoundsSchema } from "./CounterBoundsSchema";
 
@@ -25,7 +24,3 @@ export const CounterStateSchema = CounterBoundsSchema.safeExtend({
 		description:
 			"One instance-owned Counter value and fixed bounds, preserved together through save/load and explicit transfer.",
 	});
-export type CounterStateSchema = typeof CounterStateSchema;
-export namespace CounterStateSchema {
-	export type Type = z.infer<CounterStateSchema>;
-}

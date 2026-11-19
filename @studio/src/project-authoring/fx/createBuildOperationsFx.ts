@@ -12,14 +12,14 @@ import type { ReadStudioBuildProps } from "~studio/studio-build/type/ReadStudioB
 import { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { buildGameDirectoryFx } from "~studio/game-build/fx/buildGameDirectoryFx";
-import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
+import { hashGameDirectoryFx } from "~studio/game-directory/fx/hashGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
 import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { EngineImage } from "~/engine-worker/service/EngineImage";

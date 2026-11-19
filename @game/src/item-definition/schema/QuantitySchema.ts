@@ -22,9 +22,3 @@ export const QuantitySchema = z
 			"quantity-bound-ordering",
 		],
 	});
-
-export type QuantitySchema = typeof QuantitySchema;
-
-export namespace QuantitySchema {
-	export type Type = z.infer<QuantitySchema>;
-}

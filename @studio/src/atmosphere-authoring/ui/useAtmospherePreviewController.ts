@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -5,7 +6,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
-import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
+import { readTileActorVisualFx } from "~studio/tile-presentation/fx/readTileActorVisualFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
@@ -16,7 +17,7 @@ export namespace useAtmospherePreviewController {
 		readonly lighting: AtmosphereLightingSchema.Type;
 		readonly time: number;
 		readonly items?: readonly ItemSchema.Type[];
-		readonly space?: Pick<SpaceSchema.Type, "width" | "height" | "mask" | "board">;
+		readonly space?: Pick<z.infer<typeof SpaceSchema>, "width" | "height" | "mask" | "board">;
 		readonly config: GameConfig;
 		readonly resources: ReadonlyMap<number, MediaUrl>;
 		readonly zoom?: number;

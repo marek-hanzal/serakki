@@ -10,7 +10,7 @@ export const NavigationTestUids = {
 	returnHome: 202,
 } as const;
 
-export const drop = tableFn([
+const drop = tableFn([
 	{
 		type: "item",
 		subject: "self",

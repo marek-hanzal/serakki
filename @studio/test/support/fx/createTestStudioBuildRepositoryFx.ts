@@ -1,4 +1,4 @@
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 

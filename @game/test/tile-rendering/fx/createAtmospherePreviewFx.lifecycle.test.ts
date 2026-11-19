@@ -10,7 +10,6 @@ import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphe
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
-import { createArtworkPreviewFx } from "~/tile-rendering/fx/createArtworkPreviewFx";
 const Uids = {
 	old: 1001,
 	newest: 1002,
@@ -692,44 +691,38 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 		const scope = Effect.runSync(Scope.make());
 		let updateFx: Effect.Effect<void, unknown>;
 		let closeFx: Effect.Effect<void>;
-		if (composition !== "item") {
-			const runtime = await Effect.runPromise(createAtmospherePreviewFx(props));
-			const frame = {
-				lighting: DefaultAtmosphereLighting,
-				time: 720,
-				items: [
-					{
-						artworkScale: 1,
-						material,
-					},
-				],
-			};
-			updateFx =
-				composition === "thumbnail"
-					? Effect.all(
-							[
-								0,
-								1,
-							].map(() =>
-								runtime.renderToCanvasFx(frame, document.createElement("canvas")),
-							),
-							{
-								concurrency: "unbounded",
-								discard: true,
-							},
-						)
-					: runtime.updateFx(frame);
-			closeFx = runtime.closeFx;
-		} else {
-			const runtime = await Effect.runPromise(
-				createArtworkPreviewFx(props).pipe(Scope.provide(scope)),
-			);
-			updateFx = runtime.updateFx({
-				material,
-				scale: 1,
-			});
-			closeFx = Scope.close(scope, Exit.void);
-		}
+		const runtime = await Effect.runPromise(
+			createAtmospherePreviewFx({
+				...props,
+				layout: composition === "item" ? "item" : "board",
+			}),
+		);
+		const frame = {
+			lighting: DefaultAtmosphereLighting,
+			time: 720,
+			items: [
+				{
+					artworkScale: 1,
+					material,
+				},
+			],
+		};
+		updateFx =
+			composition === "thumbnail"
+				? Effect.all(
+						[
+							0,
+							1,
+						].map(() =>
+							runtime.renderToCanvasFx(frame, document.createElement("canvas")),
+						),
+						{
+							concurrency: "unbounded",
+							discard: true,
+						},
+					)
+				: runtime.updateFx(frame);
+		closeFx = runtime.closeFx;
 		const pending = Effect.runFork(updateFx);
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
 		await Effect.runPromise(Deferred.succeed(surface, whiteTexture));

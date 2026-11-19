@@ -10,8 +10,3 @@ export const JobStatusEnumSchema = z
 		id: "JobStatusEnumSchema",
 		description: "The canonical running, paused, or outcome-awaiting state of one active job.",
 	});
-
-export type JobStatusEnumSchema = typeof JobStatusEnumSchema;
-export namespace JobStatusEnumSchema {
-	export type Type = z.infer<JobStatusEnumSchema>;
-}

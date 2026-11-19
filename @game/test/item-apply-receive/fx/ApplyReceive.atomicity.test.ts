@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import {
 	InteractionTestUids as U,
 	interactionCheckpointFn,
@@ -49,7 +50,7 @@ const boardItem = (
 	},
 });
 
-const interactionAttemptFx = (config: GameConfigSchema.Type, state: StateSchema.Type) =>
+const interactionAttemptFx = (config: GameConfigSchema.Type, state: z.infer<typeof StateSchema>) =>
 	Effect.gen(function* () {
 		const fixture = yield* createEngineFixtureFx({
 			config: prepareGameConfigFn(config),
@@ -109,7 +110,7 @@ const blockedOutputState = () =>
 			},
 		],
 		jobs: [],
-	}) satisfies StateSchema.Type;
+	}) satisfies z.infer<typeof StateSchema>;
 
 describe("Apply/Receive atomicity", () => {
 	it.each([
@@ -251,7 +252,7 @@ describe("Apply/Receive atomicity", () => {
 		const state = blockedOutputState();
 		const target = state.items.find(({ id }) => id === 1002);
 		if (target === undefined) throw new Error("Missing target");
-		const withLife: StateSchema.Type = {
+		const withLife: z.infer<typeof StateSchema> = {
 			...state,
 			jobs: [
 				{

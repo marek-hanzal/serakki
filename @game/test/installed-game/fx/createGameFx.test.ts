@@ -40,7 +40,7 @@ import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
+import { installTestImageBitmap } from "~test/game-directory-support/fn/installTestImageBitmap";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
@@ -443,7 +443,7 @@ describe("createGameFx", () => {
 
 	let transportScope: Scope.Closeable;
 	beforeEach(async () => {
-		installTestPngDecoder();
+		installTestImageBitmap();
 		transportScope = Effect.runSync(Scope.make());
 		const transport = await Effect.runPromise(
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),

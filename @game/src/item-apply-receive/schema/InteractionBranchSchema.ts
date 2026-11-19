@@ -10,7 +10,7 @@ import { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 const InteractionOutcomeSchema = z
 	.union(
 		OutcomeSchema.options.filter(
-			(option): option is Exclude<typeof option, MoveOutcomeSchema> =>
+			(option): option is Exclude<typeof option, typeof MoveOutcomeSchema> =>
 				option !== MoveOutcomeSchema,
 		),
 	)

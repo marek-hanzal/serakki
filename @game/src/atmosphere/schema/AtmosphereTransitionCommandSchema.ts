@@ -18,7 +18,3 @@ export const AtmosphereTransitionCommandSchema = z
 	.meta({
 		id: "AtmosphereTransitionCommandSchema",
 	});
-export type AtmosphereTransitionCommandSchema = typeof AtmosphereTransitionCommandSchema;
-export namespace AtmosphereTransitionCommandSchema {
-	export type Type = z.infer<AtmosphereTransitionCommandSchema>;
-}

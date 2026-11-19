@@ -1,3 +1,4 @@
+import type { z } from "zod";
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,7 +13,7 @@ it("removes bounds instead of turning cleared inputs into zero and can recover f
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	const onChangeFn = vi.fn<(value: RangeSchema.Type) => void>();
+	const onChangeFn = vi.fn<(value: z.infer<typeof RangeSchema>) => void>();
 	const initial = RangeSchema.parse({
 		type: "range",
 		min: 2,
@@ -25,7 +26,7 @@ it("removes bounds instead of turning cleared inputs into zero and can recover f
 			},
 		},
 	});
-	const renderFn = async (value: RangeSchema.Type) =>
+	const renderFn = async (value: z.infer<typeof RangeSchema>) =>
 		act(async () =>
 			root.render(
 				<ConditionRangeControl

@@ -3,7 +3,6 @@ import { createStudioProjectRoute } from "~studio/studio-entry/route/createStudi
 import { createStudioProjectIdItemsItemUidRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsItemUidRouteFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -50,7 +49,10 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const project = {
 		projectId: "project-one",
 		title: studioTestPayload.config.meta.title,
-		version: parseVersionFn(studioTestPayload.version),
+		version: {
+			major: 1,
+			minor: 0,
+		},
 		createdAtMs: 1,
 		updatedAtMs: 2,
 		revision: 2,

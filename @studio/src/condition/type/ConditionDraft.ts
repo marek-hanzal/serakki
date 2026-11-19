@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 
@@ -9,6 +10,6 @@ type DraftGroup = Omit<ConditionSchema.Group, "children"> & {
 };
 type DraftNode = RuleSchema.Type | DraftGroup;
 
-export type ConditionDraft = Omit<ConditionSchema.Type, "root"> & {
+export type ConditionDraft = Omit<z.infer<typeof ConditionSchema>, "root"> & {
 	root: DraftNode;
 };

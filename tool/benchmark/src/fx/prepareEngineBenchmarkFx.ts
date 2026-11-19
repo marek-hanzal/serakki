@@ -8,7 +8,8 @@ import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandRe
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { EngineBenchmarkInputSchema } from "~benchmark/schema/EngineBenchmarkInputSchema";
 import { PreparedEngineBenchmarkSchema } from "~benchmark/schema/PreparedEngineBenchmarkSchema";
 import { EngineBenchmarkUids } from "~benchmark/constant/EngineBenchmarkUids";
@@ -23,11 +24,11 @@ export const prepareEngineBenchmarkFx = (
 	Effect.scoped(
 		Effect.gen(function* () {
 			const config = prepareGameConfigFn(input.config);
-			const diagnostics = yield* validateGameConfigFx({
-				config: input.config,
-				provenance: {
+			const diagnostics = yield* validatePreparedGameConfigFx({
+				config,
+				provenance: prepareGameSourceProvenanceFn({
 					items: {},
-				},
+				}),
 			}).pipe(
 				Effect.provideService(EngineImage, {
 					loadFx: Effect.succeed(binding),
@@ -81,8 +82,7 @@ export const prepareEngineBenchmarkFx = (
 			if (!input.ultra) {
 				const started = yield* checkpointFx;
 				for (const item of started.state.items) {
-					const productionUid = config.itemById.get(item.itemUid)?.production?.lines[0]
-						?.uid;
+					const productionUid = config.itemById.get(item.itemUid)?.production?.lines[0]?.uid;
 					if (productionUid !== undefined)
 						yield* executeFx({
 							op: Skb2.Command["production.start"],
@@ -101,11 +101,7 @@ export const prepareEngineBenchmarkFx = (
 			const integrity = binding.decodeFn(engine.inspectWorld());
 			assert.ok(typeof integrity === "object" && integrity !== null);
 			assert.equal(Object.getOwnPropertyDescriptor(integrity, "worldIntegrity")?.value, true);
-			assert.deepEqual(
-				yield* checkpointFx,
-				checkpoint,
-				"Setup inspector changed the checkpoint",
-			);
+			assert.deepEqual(yield* checkpointFx, checkpoint, "Setup inspector changed the checkpoint");
 			const hubs = new Set(
 				state.spaces
 					.filter(
@@ -118,8 +114,7 @@ export const prepareEngineBenchmarkFx = (
 			);
 			if (input.gameplay === undefined && !input.ultra)
 				assert.equal(
-					input.config.items[EngineBenchmarkUids.items.lifetime_0].interval?.[0]
-						.intervalMs,
+					input.config.items[EngineBenchmarkUids.items.lifetime_0].interval?.[0].intervalMs,
 					7 * SimulationStepMs,
 				);
 			const population =
@@ -154,9 +149,8 @@ export const prepareEngineBenchmarkFx = (
 						const item = config.itemById.get(row.itemUid);
 						return item?.interval !== undefined || item?.production !== undefined;
 					}).length,
-					currentItems: state.items.filter(
-						(row) => row.location.space === state.currentSpace,
-					).length,
+					currentItems: state.items.filter((row) => row.location.space === state.currentSpace)
+						.length,
 					currentGeometry: current.width + "×" + current.height,
 					backgroundHubs: hubs.size,
 					hubSlots: [

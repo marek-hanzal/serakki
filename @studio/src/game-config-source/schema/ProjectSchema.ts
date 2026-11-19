@@ -7,7 +7,7 @@ import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSc
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { NoteFileSchema } from "~studio/project-note/schema/NoteFileSchema";
 
 /** The complete portable authoring snapshot; media bodies remain separate files. */

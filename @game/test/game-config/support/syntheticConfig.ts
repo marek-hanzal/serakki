@@ -29,7 +29,11 @@ export const syntheticGameConfig = GameConfigSchema.parse({
 	groups: [],
 	counters: [],
 	materials: [
-		createTestMaterial(SyntheticConfigUids.waterMaterial, SyntheticConfigUids.waterArtwork, "item-water"),
+		createTestMaterial(
+			SyntheticConfigUids.waterMaterial,
+			SyntheticConfigUids.waterArtwork,
+			"item-water",
+		),
 	],
 	atmospheres: [
 		{
@@ -163,14 +167,3 @@ export const syntheticGamePayload = {
 };
 
 /** Renderer/repository projection of the same fixture's prepared resource bodies. */
-export const syntheticGameResources = syntheticGamePayload.resources.map(({ uid, type, bytes }) => ({
-	uid,
-	title: uid === SyntheticConfigUids.hero ? "hero" : "item-water",
-	type,
-	size: bytes.byteLength,
-	version: "1",
-	pack: {
-		size: bytes.byteLength,
-		version: "1-pack",
-	},
-}));

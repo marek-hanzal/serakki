@@ -22,9 +22,3 @@ export const GameEventEnumSchema = z
 		id: "GameEventEnumSchema",
 		description: "The finite vocabulary of committed gameplay events published by one Game.",
 	});
-
-export type GameEventEnumSchema = typeof GameEventEnumSchema;
-
-export namespace GameEventEnumSchema {
-	export type Type = z.infer<GameEventEnumSchema>;
-}

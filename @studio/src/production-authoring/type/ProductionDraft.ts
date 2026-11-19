@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
@@ -11,25 +12,25 @@ import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
-	export type Roll = Omit<OutcomeRollSchema.Type, "outcome"> & {
+	export type Roll = Omit<z.infer<typeof OutcomeRollSchema>, "outcome"> & {
 		readonly outcome: OutcomeSchema.Type[];
 	};
 
-	export type OutcomeSequence = Omit<OutcomeSequenceSchema.Type, "outcome"> & {
+	export type OutcomeSequence = Omit<z.infer<typeof OutcomeSequenceSchema>, "outcome"> & {
 		readonly outcome: OutcomeSchema.Type[];
 	};
 
-	export type OutcomeRoll = Omit<OutcomeRollsSchema.Type, "roll"> & {
+	export type OutcomeRoll = Omit<z.infer<typeof OutcomeRollsSchema>, "roll"> & {
 		readonly roll: Roll[];
 	};
 
 	export type OutcomeSet = (OutcomeSequence | OutcomeRoll) &
-		Pick<WeightedOutcomeSchema.Type, "weight" | "available">;
+		Pick<z.infer<typeof WeightedOutcomeSchema>, "weight" | "available">;
 
 	export type OutcomeTable =
 		| OutcomeSequence
 		| OutcomeRoll
-		| (Omit<WeightedOutcomesSchema.Type, "sets"> & {
+		| (Omit<z.infer<typeof WeightedOutcomesSchema>, "sets"> & {
 				readonly sets: OutcomeSet[];
 		  });
 

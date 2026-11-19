@@ -10,7 +10,3 @@ export const AtmosphereBackgroundModeEnumSchema = z
 		description:
 			"One centered Material image or a repeating pattern; both retain camera parallax.",
 	});
-export type AtmosphereBackgroundModeEnumSchema = typeof AtmosphereBackgroundModeEnumSchema;
-export namespace AtmosphereBackgroundModeEnumSchema {
-	export type Type = z.infer<AtmosphereBackgroundModeEnumSchema>;
-}

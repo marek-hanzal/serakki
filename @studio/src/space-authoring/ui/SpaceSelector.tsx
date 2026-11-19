@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { Map as MapIcon } from "lucide-react";
@@ -13,7 +14,7 @@ export const SpaceSelector = ({
 	disabled = false,
 	label = "Space",
 }: {
-	readonly spaces: readonly SpaceSchema.Type[];
+	readonly spaces: readonly z.infer<typeof SpaceSchema>[];
 	readonly value: number;
 	readonly onChangeFn: (uid: number) => void;
 	readonly error?: string;

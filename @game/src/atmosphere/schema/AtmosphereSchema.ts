@@ -16,9 +16,3 @@ export const AtmosphereSchema = z
 		description:
 			"A standalone named environment referenced by Board Spaces and Atmosphere Outcomes.",
 	});
-
-export type AtmosphereSchema = typeof AtmosphereSchema;
-
-export namespace AtmosphereSchema {
-	export type Type = z.infer<AtmosphereSchema>;
-}

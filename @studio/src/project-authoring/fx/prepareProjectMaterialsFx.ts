@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect, FileSystem, Option } from "effect";
 import { match, P } from "ts-pattern";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
@@ -15,14 +16,14 @@ export namespace prepareProjectMaterialsFx {
 	export interface Props {
 		readonly previous?: Pick<ProjectPayloadSchema.Type, "config" | "resources">;
 		readonly materials: readonly MaterialSchema.Type[];
-		readonly resources: readonly ResourceProjectionSchema.Type[];
+		readonly resources: readonly z.infer<typeof ResourceProjectionSchema>[];
 		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 		readonly versionFx: Effect.Effect<string>;
 		readonly uidFx: Effect.Effect<number>;
 	}
 	export interface Output {
 		readonly materials: readonly MaterialSchema.Type[];
-		readonly resources: readonly ResourceProjectionSchema.Type[];
+		readonly resources: readonly z.infer<typeof ResourceProjectionSchema>[];
 		readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 	}
 }

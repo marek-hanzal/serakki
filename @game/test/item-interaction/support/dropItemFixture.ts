@@ -8,7 +8,7 @@ import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { DropItemCommand } from "~test/item-interaction/type/DropItemCommand";
 import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import type { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
@@ -173,13 +173,6 @@ export const interactionConfig = GameConfigSchema.parse({
 	groups: [],
 });
 
-export const sourceLocation = (space: RuntimeIdSchema.Type) => ({
-	space,
-	position: {
-		x: 0,
-		y: 0,
-	},
-});
 export const emptyLocation = (space: RuntimeIdSchema.Type) => ({
 	space,
 	position: {
@@ -195,12 +188,12 @@ export const occupiedLocation = (space: RuntimeIdSchema.Type) => ({
 	},
 });
 
-export const exactReferenceFn = (item: StateItemSchema.Type) => ({
+export const exactReferenceFn = (item: z.infer<typeof StateItemSchema>) => ({
 	itemId: item.id,
 	revision: item.revision,
 	location: item.location,
 });
-export const semanticReferenceFn = (item: StateItemSchema.Type) => ({
+export const semanticReferenceFn = (item: z.infer<typeof StateItemSchema>) => ({
 	itemId: item.id,
 	itemUid: item.itemUid,
 	location: item.location,
@@ -307,7 +300,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 				result: NativeDropItemResultSchema.parse(resultFn(reply)),
 			};
 		},
-		holdFn: (item: StateItemSchema.Type) =>
+		holdFn: (item: z.infer<typeof StateItemSchema>) =>
 			z
 				.strictObject({
 					itemId: z.number(),
@@ -385,7 +378,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 		},
 		/** Acquiring/releasing the lease are real commands; only the target query is read-only. */
 		previewWithLeaseFn: (
-			source: StateItemSchema.Type,
+			source: z.infer<typeof StateItemSchema>,
 			target: DropItemCommand.SemanticTarget,
 		) => {
 			const interactionId = nextInteractionId++;

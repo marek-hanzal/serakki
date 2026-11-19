@@ -25,8 +25,3 @@ export const AtmosphereFogSchema = z
 	.meta({
 		id: "AtmosphereFogSchema",
 	});
-
-export type AtmosphereFogSchema = typeof AtmosphereFogSchema;
-export namespace AtmosphereFogSchema {
-	export type Type = z.infer<AtmosphereFogSchema>;
-}

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Pencil } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -13,7 +14,11 @@ import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
 
-export const StudioCounterDetail = ({ counter }: { readonly counter: CounterSchema.Type }) => {
+export const StudioCounterDetail = ({
+	counter,
+}: {
+	readonly counter: z.infer<typeof CounterSchema>;
+}) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();

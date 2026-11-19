@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { resolvePath, useRouter, useRouterState } from "@tanstack/react-router";
@@ -23,7 +24,7 @@ export namespace useStudioVisualDetailController {
 
 	export interface Output {
 		readonly projectId: string;
-		readonly resource: ResourceProjectionSchema.Type | undefined;
+		readonly resource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly canEdit: boolean;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly sections: ReadonlyArray<

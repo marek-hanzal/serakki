@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -20,7 +21,7 @@ const Uids = {
 } as const;
 
 it("compiles recipes accepting distinct instances of the same or reciprocal definitions", async () => {
-	const materialsFn = (itemUid: number): InputSchema.Type[] => [
+	const materialsFn = (itemUid: number): z.infer<typeof InputSchema>[] => [
 		{
 			type: "materials",
 			query: {

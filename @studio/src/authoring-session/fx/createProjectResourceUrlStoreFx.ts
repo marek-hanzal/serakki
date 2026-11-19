@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { type Context, Effect, Exit, type Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
@@ -42,8 +43,11 @@ export const createProjectResourceUrlStoreFx = ({
 		const projectAtom = StudioProjectAtom(initialProject.projectId);
 		const urls = new Map<string, createProjectResourceUrlStoreFx.Receipt>();
 		let snapshot: Exit.Exit<void> = Exit.void;
-		let indexedResources: readonly ResourceProjectionSchema.Type[] | undefined;
-		let resourcesById: ReadonlyMap<number, ResourceProjectionSchema.Type> = new Map();
+		let indexedResources: readonly z.infer<typeof ResourceProjectionSchema>[] | undefined;
+		let resourcesById: ReadonlyMap<
+			number,
+			z.infer<typeof ResourceProjectionSchema>
+		> = new Map();
 		const listenersById = new Map<
 			string,
 			{

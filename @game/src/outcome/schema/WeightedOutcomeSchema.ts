@@ -34,7 +34,3 @@ export const WeightedOutcomeSchema = z
 		description:
 			"One optionally conditional weighted alternative containing direct outcomes or ordered rolls.",
 	});
-export type WeightedOutcomeSchema = typeof WeightedOutcomeSchema;
-export namespace WeightedOutcomeSchema {
-	export type Type = z.infer<WeightedOutcomeSchema>;
-}

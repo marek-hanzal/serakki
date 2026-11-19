@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { createContext } from "react";
 import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
@@ -17,7 +18,7 @@ export namespace LineAuthoringContext {
 		};
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
-		readonly onConditionChangeFn?: (condition: ConditionSchema.Type) => void;
+		readonly onConditionChangeFn?: (condition: z.infer<typeof ConditionSchema>) => void;
 		readonly onConditionClearFn?: (uid: number) => void;
 		/** A Rule can be edited in more than one panel over the same Item draft. */
 		readonly conditionRuleKeys?: WeakMap<RuleSchema.Type, object>;

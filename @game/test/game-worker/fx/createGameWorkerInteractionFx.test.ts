@@ -67,7 +67,12 @@ const fixtureFx = Effect.fn(function* (
 	);
 	const beginFx = Effect.fn(function* (
 		interactionId: number,
-		supplied?: GameWorkerProtocolSchema.InteractionStart["source"],
+		supplied?: Extract<
+			GameWorkerProtocolSchema.Operation,
+			{
+				op: "interaction.start";
+			}
+		>["payload"]["source"],
 	) {
 		const reply = yield* commandFx({
 			op: "interaction.start",
@@ -83,7 +88,14 @@ const fixtureFx = Effect.fn(function* (
 			throw new Error("Worker interaction returned a different operation.");
 		return reply.value.accepted;
 	});
-	const executeFx = Effect.fn(function* (payload: GameWorkerProtocolSchema.InteractionExecution) {
+	const executeFx = Effect.fn(function* (
+		payload: Extract<
+			GameWorkerProtocolSchema.Operation,
+			{
+				op: "interaction.execute";
+			}
+		>["payload"],
+	) {
 		const reply = yield* commandFx({
 			op: "interaction.execute",
 			payload,

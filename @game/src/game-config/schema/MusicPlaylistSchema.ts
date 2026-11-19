@@ -13,9 +13,3 @@ export const MusicPlaylistSchema = z
 		id: "music.MusicPlaylistSchema",
 		description: "A named Music playlist. An empty track list plays silence.",
 	});
-
-export type MusicPlaylistSchema = typeof MusicPlaylistSchema;
-
-export namespace MusicPlaylistSchema {
-	export type Type = z.infer<MusicPlaylistSchema>;
-}

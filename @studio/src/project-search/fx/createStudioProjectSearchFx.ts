@@ -1,10 +1,11 @@
+import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect } from "effect";
 
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
+import { readItemSearchTermsFn } from "~studio/item-definition/fn/readItemSearchTermsFn";
 
 import type { StudioProjectSearch } from "~studio/project-search/type/StudioProjectSearch";
 
@@ -46,7 +47,7 @@ export const createStudioProjectSearchFx = Effect.fn("createStudioProjectSearchF
 		music: project.resources.filter(({ type }) => type === "music"),
 		sfx: project.resources.filter(({ type }) => type === "sfx"),
 	};
-	const readReferenceCandidateFn = (resource: ResourceProjectionSchema.Type) => ({
+	const readReferenceCandidateFn = (resource: z.infer<typeof ResourceProjectionSchema>) => ({
 		terms: [
 			resource.uid,
 			resource.title,

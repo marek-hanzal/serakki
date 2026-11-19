@@ -40,9 +40,3 @@ export const ArtworkSchema = z
 		id: "ArtworkSchema",
 		description: "The visual artwork definition for a game item.",
 	});
-
-export type ArtworkSchema = typeof ArtworkSchema;
-
-export namespace ArtworkSchema {
-	export type Type = z.infer<ArtworkSchema>;
-}

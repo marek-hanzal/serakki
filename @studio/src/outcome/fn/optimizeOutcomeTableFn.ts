@@ -1,10 +1,11 @@
+import type { z } from "zod";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 
-type Block = OutcomeSequenceSchema.Type | OutcomeRollsSchema.Type;
+type Block = z.infer<typeof OutcomeSequenceSchema> | z.infer<typeof OutcomeRollsSchema>;
 
 const optimizeBlockFn = (block: Block): Block => {
 	if (block.type === "sequence" || block.roll.some(({ chance }) => chance !== 1)) return block;
@@ -34,7 +35,9 @@ export function optimizeOutcomeTableFn(outcome: OutcomePlanSchema.Type): Outcome
 		return optimizeBlockFn(block);
 	}
 
-	const optimizeWeightedFn = (entry: WeightedOutcomeSchema.Type): WeightedOutcomeSchema.Type => {
+	const optimizeWeightedFn = (
+		entry: z.infer<typeof WeightedOutcomeSchema>,
+	): z.infer<typeof WeightedOutcomeSchema> => {
 		const block = optimizeBlockFn(entry);
 		return block === entry
 			? entry
@@ -52,8 +55,8 @@ export function optimizeOutcomeTableFn(outcome: OutcomePlanSchema.Type): Outcome
 		optimizeWeightedFn(first),
 		...rest.map(optimizeWeightedFn),
 	] satisfies [
-		WeightedOutcomeSchema.Type,
-		...WeightedOutcomeSchema.Type[],
+		z.infer<typeof WeightedOutcomeSchema>,
+		...z.infer<typeof WeightedOutcomeSchema>[],
 	];
 	return sets.every((entry, index) => entry === outcome.sets[index])
 		? outcome

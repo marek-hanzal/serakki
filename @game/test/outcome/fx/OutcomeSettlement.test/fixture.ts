@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -62,7 +63,7 @@ export const tableFn = <Outcome extends OutcomeSchema.Type>(outcome: readonly Ou
 		...outcome,
 	],
 });
-export const spaceFn = (space: SpaceDestinationSchema.Type) =>
+export const spaceFn = (space: z.infer<typeof SpaceDestinationSchema>) =>
 	({
 		type: "space",
 		space,

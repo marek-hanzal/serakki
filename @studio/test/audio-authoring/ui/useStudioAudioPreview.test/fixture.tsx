@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
@@ -45,10 +46,10 @@ export const setMediaUrlFn = (resourceUid: number, url: MediaUrl, version = "1")
 	mediaUrls.set(mediaKeyFn(resourceUid, version), url);
 };
 export const resourceFn = (
-	entry: Pick<ResourceProjectionSchema.Type, "uid" | "title">,
+	entry: Pick<z.infer<typeof ResourceProjectionSchema>, "uid" | "title">,
 	version = "1",
 	type: "music" | "sfx" = "music",
-): ResourceProjectionSchema.Type => ({
+): z.infer<typeof ResourceProjectionSchema> => ({
 	uid: entry.uid,
 	version,
 	type,

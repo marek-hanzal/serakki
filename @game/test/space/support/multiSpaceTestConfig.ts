@@ -251,11 +251,3 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 		},
 	],
 });
-
-export const boardLocation = (space: number, x: number) => ({
-	space,
-	position: {
-		x,
-		y: 0,
-	},
-});

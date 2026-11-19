@@ -1174,15 +1174,12 @@ export namespace GameWorkerProtocolSchema {
 	export type Origin = z.infer<typeof originSchema>;
 	export type InteractionDestination = z.infer<typeof targetSchema>;
 	export type BoardItem = z.infer<typeof boardItemSchema>;
-	export type InteractionStart = z.infer<typeof interactionStartSchema>;
 	export type InteractionTarget = z.infer<typeof interactionTargetSchema>;
-	export type InteractionExecution = z.infer<typeof interactionExecutionSchema>;
 	export type Frame = z.infer<typeof frameSchema>;
 	export type BoardPatch = z.infer<typeof boardPatchSchema>;
 
 	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;
 	export type HostSave = z.infer<typeof hostSaveSchema>;
 	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;
-	export type Diagnostic = z.infer<typeof diagnosticSchema>;
 	export type DiagnosticCapture = z.infer<typeof diagnosticCaptureSchema>;
 }

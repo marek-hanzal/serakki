@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GraphEdge } from "~studio/graph/type/GraphEdge";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 
@@ -25,7 +26,7 @@ export interface GraphDiscoveryEdge {
 		readonly selectorType?: "item" | "group" | "any";
 		readonly groupUid?: number;
 		readonly inputType?: "materials";
-		readonly distance?: ConditionQuerySchema.Type["distance"];
+		readonly distance?: z.infer<typeof ConditionQuerySchema>["distance"];
 		readonly quantity?: number;
 		readonly quantityMin?: number;
 		readonly quantityMax?: number;

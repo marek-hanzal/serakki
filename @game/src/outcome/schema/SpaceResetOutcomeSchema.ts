@@ -19,7 +19,3 @@ export const SpaceResetOutcomeSchema = z
 		description:
 			"Replaces an explicit Board space, or the outcome origin space when omitted, and its entire owned runtime state with a definition.",
 	});
-export type SpaceResetOutcomeSchema = typeof SpaceResetOutcomeSchema;
-export namespace SpaceResetOutcomeSchema {
-	export type Type = z.infer<SpaceResetOutcomeSchema>;
-}

@@ -1,7 +1,7 @@
 import { createDiagnosticExecutionFx } from "~test/game-incident/fx/createGameWorkerDiagnosticsFx.test/fixture";
 import { fromJSON } from "seroval";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Exit, Scope } from "effect";
@@ -14,10 +14,9 @@ import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/Diagnost
 import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
+import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 
 vi.mock("electron", () => ({
 	app: {
@@ -181,16 +180,28 @@ it.effect(
 				);
 				// Request admission precedes completion of the asynchronous backend log writes.
 				yield* Effect.promise(() => Promise.all(responses));
-				const parsed = yield* readGameDiagnosticLogSessionFx({
-					input: directory,
-					requestedSessionId: installed.sessionId,
-				}).pipe(Effect.provide(NodeServices.layer));
-				expect(parsed.identity.sessionId).toBe(installed.sessionId);
-				expect(parsed.identity).toMatchObject({
-					projectRevision: 17,
-				});
-				expect(parsed.failure?.source).toBe("ui");
-				expect(parsed.source.issues).toEqual([]);
+				const emitted = readFileSync(join(directory, DiagnosticLogFiles.session), "utf8")
+					.trim()
+					.split("\n")
+					.map((line) => JSON.parse(line));
+				expect(emitted).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({
+							message: "session-started",
+							properties: expect.objectContaining({
+								sessionId: installed.sessionId,
+								projectRevision: 17,
+							}),
+						}),
+						expect.objectContaining({
+							message: "session-failed",
+							properties: expect.objectContaining({
+								sessionId: installed.sessionId,
+								source: "ui",
+							}),
+						}),
+					]),
+				);
 			}),
 		),
 );

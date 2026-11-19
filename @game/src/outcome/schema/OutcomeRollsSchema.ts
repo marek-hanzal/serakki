@@ -18,7 +18,3 @@ export const OutcomeRollsSchema = z
 		id: "OutcomeRollsSchema",
 		description: "Ordered rolls without alternative sets.",
 	});
-export type OutcomeRollsSchema = typeof OutcomeRollsSchema;
-export namespace OutcomeRollsSchema {
-	export type Type = z.infer<OutcomeRollsSchema>;
-}

@@ -2,7 +2,6 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -54,7 +53,10 @@ vi.mock("~studio/authoring-session/ui/useStudioProjectSearch", () => ({
 const project: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
 	title: studioTestPayload.config.meta.title,
-	version: parseVersionFn(studioTestPayload.version),
+	version: {
+		major: 1,
+		minor: 0,
+	},
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 2,

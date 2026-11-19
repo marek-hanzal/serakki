@@ -1,3 +1,4 @@
+import type { z } from "zod";
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -74,7 +75,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	},
 }));
 
-const space: SpaceSchema.Type = {
+const space: z.infer<typeof SpaceSchema> = {
 	atmosphereUid: 301,
 	mask: [],
 	uid: 12001,
@@ -106,7 +107,7 @@ let root: Root;
 let container: HTMLDivElement;
 let controller: ReturnType<typeof useSpaceFormController>;
 const savedFn = vi.fn();
-const Form = ({ value }: { value?: SpaceSchema.Type }) => {
+const Form = ({ value }: { value?: z.infer<typeof SpaceSchema> }) => {
 	controller = useSpaceFormController({
 		space: value,
 		newUid: 12009,

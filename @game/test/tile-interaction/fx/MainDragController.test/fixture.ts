@@ -49,8 +49,6 @@ const previewState = vi.hoisted(
 	}),
 );
 
-export const previewTestState = previewState;
-
 const gestureState = vi.hoisted(() => ({
 	acquire: vi.fn(),
 	release: vi.fn(),
@@ -118,7 +116,7 @@ export interface FakePointerEvent {
 	stopPropagation: () => void;
 }
 
-export class FakeEmitter {
+class FakeEmitter {
 	constructor(
 		readonly container: Group,
 		readonly dispatchFn: (name: string, event: FakePointerEvent) => void,

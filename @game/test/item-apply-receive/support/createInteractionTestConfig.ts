@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
-import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { DropItemCommand } from "~test/item-interaction/type/DropItemCommand";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { isMatching, P } from "ts-pattern";
@@ -41,7 +42,9 @@ export const InteractionTestUids = {
 } as const;
 
 /** These restore fixtures explicitly own roles below this issued prefix. */
-export const interactionCheckpointFn = (state: StateSchema.Type): CheckpointSchema.Type => ({
+export const interactionCheckpointFn = (
+	state: z.infer<typeof StateSchema>,
+): CheckpointSchema.Type => ({
 	sequence: 0,
 	identityCursor: 10000,
 	random: [
@@ -59,8 +62,8 @@ export namespace createInteractionTestConfig {
 	}
 }
 export const exactDropCommandFn = (
-	source: Pick<StateItemSchema.Type, "id" | "revision" | "location">,
-	target: Pick<StateItemSchema.Type, "id" | "revision" | "location">,
+	source: Pick<z.infer<typeof StateItemSchema>, "id" | "revision" | "location">,
+	target: Pick<z.infer<typeof StateItemSchema>, "id" | "revision" | "location">,
 ) =>
 	({
 		kind: "exact",

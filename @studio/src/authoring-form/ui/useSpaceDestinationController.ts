@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useCallback } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -5,12 +6,12 @@ import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSche
 
 export namespace useSpaceDestinationController {
 	export interface Props {
-		readonly value: SpaceDestinationSchema.Type;
-		readonly onChangeFn: (space: SpaceDestinationSchema.Type) => void;
+		readonly value: z.infer<typeof SpaceDestinationSchema>;
+		readonly onChangeFn: (space: z.infer<typeof SpaceDestinationSchema>) => void;
 	}
 	export interface Output {
 		readonly kind: "space" | "previous" | "inventory";
-		readonly spaces: readonly SpaceSchema.Type[];
+		readonly spaces: readonly z.infer<typeof SpaceSchema>[];
 		readonly changeKindFn: (kind: string) => void;
 		readonly changeSpaceFn: (spaceUid: number) => void;
 	}

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -213,7 +214,7 @@ const dropFn = (available: number | undefined, quantity = 1) =>
 		},
 		placement: "drop",
 		available,
-	}) satisfies ItemOutcomeSchema.Type;
+	}) satisfies z.infer<typeof ItemOutcomeSchema>;
 const authoredFn = (outcomes: OutcomeSchema.Type[]) => {
 	const current = structuredClone(config);
 	current.spaces[0].board = [

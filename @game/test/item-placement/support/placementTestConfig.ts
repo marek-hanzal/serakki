@@ -1,7 +1,7 @@
+import type { z } from "zod";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const PlacementTestUids = {
@@ -160,7 +160,7 @@ export const configuredDrop = ({
 	quantity,
 }: {
 	itemUid: number;
-	placement: ItemOutcomeSchema.Type["placement"];
+	placement: z.infer<typeof ItemOutcomeSchema>["placement"];
 	quantity: number;
 }) =>
 	({
@@ -172,25 +172,4 @@ export const configuredDrop = ({
 			min: quantity,
 			max: quantity,
 		},
-	}) satisfies ItemOutcomeSchema.Type;
-export const configuredOutput = (
-	outcome: [
-		ItemOutcomeSchema.Type,
-		...ItemOutcomeSchema.Type[],
-	],
-) =>
-	({
-		type: "roll-set",
-		sets: [
-			{
-				type: "roll",
-				weight: 1,
-				roll: [
-					{
-						outcome,
-						chance: 1,
-					},
-				],
-			},
-		],
-	}) satisfies OutcomePlanSchema.Type;
+	}) satisfies z.infer<typeof ItemOutcomeSchema>;

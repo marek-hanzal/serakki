@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { PackTranslationExchangeSchema } from "~studio/pack-translation/schema/PackTranslationExchangeSchema";
 import { PackTranslationPatchSchema } from "~studio/pack-translation/schema/PackTranslationPatchSchema";
@@ -10,7 +11,7 @@ export namespace importPackTranslationsFn {
 	export type Result =
 		| {
 				readonly success: true;
-				readonly translations: PackTranslationsSchema.Type;
+				readonly translations: z.infer<typeof PackTranslationsSchema>;
 		  }
 		| {
 				readonly success: false;
@@ -49,7 +50,7 @@ export const importPackTranslationsFn = (
 	);
 	const seen = new Set<string>();
 	const issues: string[] = [];
-	const entries: PackTranslationEntrySchema.Type[] = [];
+	const entries: z.infer<typeof PackTranslationEntrySchema>[] = [];
 	for (const entry of exchange.entries) {
 		const key = readPackTranslationSlotKeyFn(entry.target, entry.value);
 		if (seen.has(key)) issues.push(`Duplicate translation slot at ${entry.ref}.`);

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -15,7 +16,7 @@ import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
 import { SearchInput } from "~studio/ui/ui/SearchInput";
 import { Status } from "~studio/ui/ui/Status";
 
-const readGroupUidFn = (group: GroupSchema.Type) => group.uid;
+const readGroupUidFn = (group: z.infer<typeof GroupSchema>) => group.uid;
 
 /** Global Group identities own member editing; Items only choose their own membership. */
 export const StudioGroups = createClientOnlyFn(() => {

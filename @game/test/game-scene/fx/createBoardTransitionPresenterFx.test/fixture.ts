@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect } from "effect";
 import type { SpaceInstanceSchema } from "~/space/schema/SpaceInstanceSchema";
 import { expect, vi } from "vitest";
@@ -27,7 +28,7 @@ let currentSpace: number | undefined;
 let boardEpoch = 0;
 export const transition = (
 	sequence: number,
-	room: Pick<SpaceInstanceSchema.Type, "id" | "activeDef">,
+	room: Pick<z.infer<typeof SpaceInstanceSchema>, "id" | "activeDef">,
 	reset = false,
 ): GameSceneFrame => {
 	const space = room.id;

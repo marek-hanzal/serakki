@@ -15,7 +15,3 @@ export const PackTranslationEntrySchema = z
 		description:
 			"A source-pinned translation. Stale or removed source slots never override current English.",
 	});
-export type PackTranslationEntrySchema = typeof PackTranslationEntrySchema;
-export namespace PackTranslationEntrySchema {
-	export type Type = z.infer<PackTranslationEntrySchema>;
-}

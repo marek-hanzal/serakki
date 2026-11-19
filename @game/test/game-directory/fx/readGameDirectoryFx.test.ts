@@ -1,5 +1,3 @@
-import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
-import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { vi } from "vitest";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 import { Effect, FileSystem, Path } from "effect";
@@ -119,7 +117,7 @@ describe("compiled game admission", () => {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				yield* writeTestGameProjectFx(root, config);
+				yield* fs.writeFileString(path.join(root, "project.json"), "{}");
 				expect(
 					(yield* Effect.result(
 						readGameDirectoryFx({
@@ -146,7 +144,6 @@ describe("compiled game admission", () => {
 					"pack.json",
 				]);
 				expect(discoverFn).not.toHaveBeenCalled();
-				expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
 			}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
@@ -284,32 +281,35 @@ describe("compiled game admission", () => {
 		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 
-	it.effect(
-		"pins pack metadata and verifies media bytes only at the explicit artifact boundary",
-		() =>
-			Effect.gen(function* () {
-				const fs = yield* FileSystem.FileSystem;
-				const path = yield* Path.Path;
-				const root = yield* fs.makeTempDirectoryScoped();
-				yield* writeTestGameDirectoryFx(root, config);
-				const before = yield* hashGameDirectoryFx(root);
-				yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
-				expect(yield* hashGameDirectoryFx(root)).toBe(before);
-				yield* fs.writeFileString(path.join(root, `${U.hero}.avif`), "edited media");
-				expect(
-					(yield* readGameDirectoryFx({
-						input: root,
-					})).contentHash,
-				).toBe(before);
-				expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
-				const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
-				pack.resources[0].title = "Changed";
-				yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
-				expect(
-					(yield* readGameDirectoryFx({
-						input: root,
-					})).contentHash,
-				).not.toBe(before);
-			}).pipe(Effect.provide(TestNodeServicesLayer)),
+	it.effect("pins content identity to pack metadata independently of media bytes", () =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const root = yield* fs.makeTempDirectoryScoped();
+			yield* writeTestGameDirectoryFx(root, config);
+			const before = (yield* readGameDirectoryFx({
+				input: root,
+			})).contentHash;
+			yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
+			expect(
+				(yield* readGameDirectoryFx({
+					input: root,
+				})).contentHash,
+			).toBe(before);
+			yield* fs.writeFileString(path.join(root, `${U.hero}.avif`), "edited media");
+			expect(
+				(yield* readGameDirectoryFx({
+					input: root,
+				})).contentHash,
+			).toBe(before);
+			const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
+			pack.resources[0].title = "Changed";
+			yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
+			expect(
+				(yield* readGameDirectoryFx({
+					input: root,
+				})).contentHash,
+			).not.toBe(before);
+		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 });

@@ -39,9 +39,3 @@ export const StateItemSchema = z
 		id: "StateItemSchema",
 		description: "A persisted live item that owns its current location.",
 	});
-
-export type StateItemSchema = typeof StateItemSchema;
-
-export namespace StateItemSchema {
-	export type Type = z.infer<StateItemSchema>;
-}

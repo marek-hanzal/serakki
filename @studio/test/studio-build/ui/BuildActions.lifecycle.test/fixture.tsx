@@ -12,7 +12,6 @@ import { saveStudioBuildFx } from "~studio/studio-build/fx/saveStudioBuildFx";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import {
 	studioTestConfig,
 	studioTestResources,
@@ -97,7 +96,17 @@ export const mountActionsFn = async (initial = artifact) => {
 						projectId: value.projectId,
 						title: value.pack.config.meta.title,
 						revision: value.revision,
-						version: parseVersionFn(value.version),
+						version: {
+							major: Number(value.version.slice(0, value.version.indexOf("."))),
+							minor: Number(
+								value.version.slice(value.version.indexOf(".") + 1).split("-")[0],
+							),
+							...(value.version.includes("-")
+								? {
+										suffix: value.version.slice(value.version.indexOf("-") + 1),
+									}
+								: {}),
+						},
 						createdAtMs: 1,
 						updatedAtMs: 1,
 						config: prepareGameConfigFn(value.pack.config, "compiled"),

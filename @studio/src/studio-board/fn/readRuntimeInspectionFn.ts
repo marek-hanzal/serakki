@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import type { RuntimeInspectionInputSchema } from "~studio/studio-board/schema/RuntimeInspectionInputSchema";
 import type { RuntimeInspectionSchema } from "~studio/studio-board/schema/RuntimeInspectionSchema";
@@ -5,7 +6,7 @@ import type { RuntimeInspectionSchema } from "~studio/studio-board/schema/Runtim
 /** Select from the settled canonical snapshot; descendants never become the selected item's jobs. */
 export const readRuntimeInspectionFn = (
 	snapshot: Extract<
-		RuntimeSnapshotSchema.Type,
+		z.infer<typeof RuntimeSnapshotSchema>,
 		{
 			selectedItem: unknown;
 		}

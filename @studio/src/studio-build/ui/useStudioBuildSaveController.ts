@@ -2,7 +2,7 @@ import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use } from "react";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useDirectorySaveController } from "~studio/browser/ui/useDirectorySaveController";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";

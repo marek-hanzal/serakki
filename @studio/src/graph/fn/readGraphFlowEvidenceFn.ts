@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~studio/graph/fn/readGraphOperationOutcomeFn";
 import { readGraphLogicIdFn } from "~studio/graph/fn/readGraphLogicIdFn";
@@ -10,7 +11,7 @@ import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySch
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
+const quantityFn = ({ min, max }: z.infer<typeof QuantitySchema>): string =>
 	min === max ? `×${min}` : `×${min}–${max}`;
 const textFn = (value: string | number): string =>
 	typeof value === "number" ? String(value) : JSON.stringify(value).slice(1, -1);
@@ -40,8 +41,10 @@ const selectorFn = (selector: SelectorSchema.Type, nodes: ReadonlyMap<string, Gr
 			({ groupUid }) => `Group ${JSON.stringify(groupUid)}`,
 		)
 		.exhaustive();
-const queryFn = (query: ConditionQuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
-	`${selectorFn(query.selector, nodes)}; distance=${query.distance}`;
+const queryFn = (
+	query: z.infer<typeof ConditionQuerySchema>,
+	nodes: ReadonlyMap<string, GraphNode>,
+): string => `${selectorFn(query.selector, nodes)}; distance=${query.distance}`;
 /** Projects authored facts for one selected output occurrence, without evaluating availability. */
 export const readGraphFlowEvidenceFn = (
 	operation: GraphOperation,

@@ -68,7 +68,3 @@ export const BoardLineStatusSchema = z
 		description:
 			"Compact live Line admission and Job continuation from one pinned Runtime; zero remaining time does not confirm completion.",
 	});
-export type BoardLineStatusSchema = typeof BoardLineStatusSchema;
-export namespace BoardLineStatusSchema {
-	export type Type = z.infer<BoardLineStatusSchema>;
-}

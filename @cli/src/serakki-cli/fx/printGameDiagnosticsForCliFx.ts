@@ -2,7 +2,7 @@ import { Console, Effect } from "effect";
 
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
+import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 
 const printGameDiagnosticForCliFn = (diagnostic: GameDiagnosticSchema.Type) => {
 	const presentation = readGameDiagnosticPresentationFn(diagnostic);

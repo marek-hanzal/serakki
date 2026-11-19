@@ -1,7 +1,8 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~studio/graph/fn/compileGraphFactsFn";
 import { adversarialConfigFn } from "./compileGraphFactsFn.test/fixtures";
@@ -9,11 +10,11 @@ import { adversarialConfigFn } from "./compileGraphFactsFn.test/fixtures";
 it("preserves independent item roles in a compiler-valid cyclic authored world", async () => {
 	const config = adversarialConfigFn();
 	const diagnostics = await Effect.runPromise(
-		validateGameConfigFx({
-			config,
-			provenance: {
+		validatePreparedGameConfigFx({
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn({
 				items: {},
-			},
+			}),
 		}).pipe(Effect.provide(TestEngineImageLayer)),
 	);
 	expect(diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);

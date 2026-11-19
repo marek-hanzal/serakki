@@ -1,8 +1,6 @@
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
@@ -16,17 +14,7 @@ export const AtmosphereTestUids = {
 	proof: 507,
 } as const;
 const A = AtmosphereTestUids;
-export const spaceIdFn = (
-	runtime: Pick<StateSchema.Type, "spaces">,
-	spaceUid: IdSchema.Type = A.room,
-) => {
-	const space = readSpaceInstanceIdFn({
-		spaces: runtime.spaces,
-		spaceUid,
-	});
-	if (space === undefined) throw new Error("Expected an initialized global Board");
-	return space;
-};
+
 export const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,

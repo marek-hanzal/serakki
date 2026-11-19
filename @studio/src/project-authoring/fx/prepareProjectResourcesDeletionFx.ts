@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -8,9 +9,9 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 
 const removeMusicResourceFn = (
-	music: MusicSchema.Type,
+	music: z.infer<typeof MusicSchema>,
 	resourceUids: ReadonlySet<number>,
-): MusicSchema.Type => ({
+): z.infer<typeof MusicSchema> => ({
 	...music,
 	playlists: Object.fromEntries(
 		Object.entries(music.playlists).map(([uid, playlist]) => [

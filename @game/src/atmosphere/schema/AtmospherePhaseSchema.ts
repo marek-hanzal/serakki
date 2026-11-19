@@ -28,8 +28,3 @@ export const AtmospherePhaseSchema = z
 		description:
 			"A named Atmosphere phase, its start time, visual appearance and incoming blend that finishes at that start.",
 	});
-
-export type AtmospherePhaseSchema = typeof AtmospherePhaseSchema;
-export namespace AtmospherePhaseSchema {
-	export type Type = z.infer<AtmospherePhaseSchema>;
-}

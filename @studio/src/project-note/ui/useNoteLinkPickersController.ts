@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useCallback } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -13,7 +14,7 @@ export namespace useNoteLinkPickersController {
 	}
 	export interface Output {
 		readonly includeItemFn: (item: ItemSchema.Type) => boolean;
-		readonly includeResourceFn: (resource: ResourceProjectionSchema.Type) => boolean;
+		readonly includeResourceFn: (resource: z.infer<typeof ResourceProjectionSchema>) => boolean;
 		readonly addItemFn: (itemUid: number) => void;
 		readonly addResourceFn: (resourceUid: number) => void;
 	}
@@ -35,7 +36,8 @@ export const useNoteLinkPickersController = ({
 		],
 	);
 	const includeResourceFn = useCallback(
-		(resource: ResourceProjectionSchema.Type) => !resourceUids.includes(resource.uid),
+		(resource: z.infer<typeof ResourceProjectionSchema>) =>
+			!resourceUids.includes(resource.uid),
 		[
 			resourceUids,
 		],

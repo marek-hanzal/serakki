@@ -1,7 +1,7 @@
 import { Console, Effect } from "effect";
 import { Command, Flag } from "effect/cli";
 import { join } from "node:path";
-import { stageBundledGamesFx } from "~/game-catalog/fx/stageBundledGamesFx";
+import { stageBundledGamesFx } from "~cli/game-catalog/fx/stageBundledGamesFx";
 
 export const BundleCommand = Command.make(
 	"bundle",

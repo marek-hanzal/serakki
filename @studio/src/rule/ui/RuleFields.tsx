@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { match } from "ts-pattern";
 import {
 	CircleCheck,
@@ -14,7 +15,7 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
-import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { CounterPicker } from "~studio/counter/ui/CounterPicker";
 import { CounterRuleFields } from "~studio/counter/ui/CounterRuleFields";
@@ -98,7 +99,7 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 	const common = {
 		not: false,
 	};
-	const query: ConditionQuerySchema.Type = {
+	const query: z.infer<typeof ConditionQuerySchema> = {
 		distance: "far",
 		selector: {
 			type: "item",

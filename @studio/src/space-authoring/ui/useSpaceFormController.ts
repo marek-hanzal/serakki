@@ -29,9 +29,9 @@ export namespace useSpaceFormController {
 	export interface Output {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly value: SpaceSchema.Type;
+		readonly value: z.infer<typeof SpaceSchema>;
 		readonly dimensions?: SizeSchema.Type;
-		readonly setValueFn: Dispatch<SetStateAction<SpaceSchema.Type>>;
+		readonly setValueFn: Dispatch<SetStateAction<z.infer<typeof SpaceSchema>>>;
 		readonly touchFieldFn: (field: string) => void;
 		readonly dirty: boolean;
 		readonly missing: boolean;
@@ -44,12 +44,12 @@ export namespace useSpaceFormController {
 	}
 	export interface Props {
 		readonly newUid?: number;
-		readonly space?: SpaceSchema.Type;
+		readonly space?: z.infer<typeof SpaceSchema>;
 		readonly onSavedFn: (uid: number) => void | Promise<void>;
 	}
 }
 
-const readSpaceSaveValueFn = (value: SpaceSchema.Type): SpaceSchema.Type => ({
+const readSpaceSaveValueFn = (value: z.infer<typeof SpaceSchema>): z.infer<typeof SpaceSchema> => ({
 	uid: value.uid,
 	title: value.title,
 	atmosphereUid: value.atmosphereUid,
@@ -95,21 +95,21 @@ export const useSpaceFormController = ({
 		space ??
 		initial.value;
 	const [draft, setDraftFn] = useState<{
-		readonly source: SpaceSchema.Type;
-		readonly value: SpaceSchema.Type;
+		readonly source: z.infer<typeof SpaceSchema>;
+		readonly value: z.infer<typeof SpaceSchema>;
 	}>();
 	const [error, setErrorFn] = useState<string>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly value: SpaceSchema.Type;
+		readonly value: z.infer<typeof SpaceSchema>;
 	}>();
 	const saving = active !== null;
 	// Only a draft or admitted write retains fields; pristine forms project canonical source directly.
 	const value = draft?.value ?? active?.value ?? canonical;
 	const dirty = draft !== undefined;
-	const setValueFn = useCallback<Dispatch<SetStateAction<SpaceSchema.Type>>>(
+	const setValueFn = useCallback<Dispatch<SetStateAction<z.infer<typeof SpaceSchema>>>>(
 		(next) => {
 			if (!canActFn() || readActiveFn() !== null) return;
 			setDraftFn((current) => {

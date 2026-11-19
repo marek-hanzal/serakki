@@ -1,6 +1,7 @@
+import type { z } from "zod";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
-import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~studio/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -43,7 +44,7 @@ export namespace mutateSpaceFx {
 }
 
 const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
-	space: SpaceSchema.Type,
+	space: z.infer<typeof SpaceSchema>,
 	changes: EditSpaceCellsInputSchema.Type["changes"],
 	items: ProjectPayloadSchema.Type["config"]["itemById"],
 ) {
@@ -239,7 +240,7 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		)
 		.otherwise(({ input }) => Effect.succeed(input.spaceUid));
 	const previous = spaces.find((space) => space.uid === uid);
-	let next: SpaceSchema.Type | undefined = yield* match({
+	let next: z.infer<typeof SpaceSchema> | undefined = yield* match({
 		change,
 		previous,
 	})

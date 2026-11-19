@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { GraphEdgeKindSchema } from "~studio/graph/schema/GraphEdgeKindSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
@@ -21,15 +22,15 @@ export interface GraphEdge {
 		readonly conditionField?: "available" | "runWhile" | "visible";
 		readonly outcomeConditionField?: "available";
 		readonly not?: boolean;
-		readonly input?: InputSchema.Type;
+		readonly input?: z.infer<typeof InputSchema>;
 		readonly condition?: Extract<
 			RuleSchema.Type,
 			{
 				readonly type: "range";
 			}
 		>;
-		readonly patternCell?: PatternRuleSchema.Type["cells"][number];
-		readonly counterRule?: CounterRuleSchema.Type;
+		readonly patternCell?: z.infer<typeof PatternRuleSchema>["cells"][number];
+		readonly counterRule?: z.infer<typeof CounterRuleSchema>;
 		readonly counterPresence?: boolean;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;

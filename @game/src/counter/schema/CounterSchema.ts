@@ -11,7 +11,3 @@ export const CounterSchema = z
 	.meta({
 		id: "CounterSchema",
 	});
-export type CounterSchema = typeof CounterSchema;
-export namespace CounterSchema {
-	export type Type = z.infer<CounterSchema>;
-}

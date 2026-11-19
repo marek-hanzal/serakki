@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
 import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
@@ -33,7 +34,9 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly controller: useStudioAudioResourceManagerController.Output;
 	readonly extraError?: unknown;
 	readonly sidePanel?: ReactNode;
-	readonly renderResourceActionFn?: (resource: ResourceProjectionSchema.Type) => ReactNode;
+	readonly renderResourceActionFn?: (
+		resource: z.infer<typeof ResourceProjectionSchema>,
+	) => ReactNode;
 	readonly secondaryNavigation: ReactNode;
 	readonly headerActions?: ReactNode;
 	readonly headerTitle?: ReactNode;
