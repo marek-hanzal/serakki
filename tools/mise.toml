@@ -1,6 +1,7 @@
 [tools]
 node = "26.13.0"
 npm = "12.2.2"
+"npm:tsx" = "4.23.15"
 "npm:@biomejs/biome" = "2.6.6"
 "npm:knip" = "6.46.1"
 "npm:typescript" = "7.1.0-beta"

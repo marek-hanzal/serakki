@@ -308,8 +308,7 @@ The same six owners pin `npm:typescript` 7.1.0-beta and `npm:dependency-cruiser`
 through `npm_args`; neither package belongs to application npm dependencies.
 `typecheck` explicitly selects mise's native TS7 tool, because Cruiser's private
 installation also exposes a TS6 `tsc`. `deps` keeps the module's existing rules.
-Repository utilities retain `@typescript/native` as a local SDK dependency for
-their source-analysis API; `tools` owns `typecheck`, `lint`, `deps` and `check`.
+`tools` owns `typecheck`, `lint`, `deps`, `knip` and `check`.
 
 Game, Studio, Web, CLI and `tool/benchmark` each own `jscpd.json` and pin
 `npm:jscpd` in their mise tools. Run `mise -C <module> run jscpd` to inspect

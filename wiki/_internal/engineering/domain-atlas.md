@@ -172,7 +172,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | Domain | Role | First read |
 | --- | --- | --- |
 | `application-data` | App-owned independent data roots: Game ~/.serakki, Studio ~/.serakki-studio | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](../../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
-| `serakki-utils` | Repository-only Effect CLI for version stamping and advisory source analysis | [`local map`](../../../tools/src/serakki-utils/README.md), [`CLI entrypoint`](../../../tools/src/serakki-utils/serakki-utils.ts) |
+| `serakki-utils` | Repository-only Effect CLI for version stamping | [`local map`](../../../tools/src/serakki-utils/README.md), [`CLI entrypoint`](../../../tools/src/serakki-utils/serakki-utils.ts) |
 | `benchmark` | Repository-only native engine measurements and synthetic workloads | [`tool/benchmark`](../../../tool/benchmark/README.md) |
 | `application-build` | Immutable application edition and window title | [`SerakkiBuild`](../../../@game/src/application-build/constant/SerakkiBuild.ts), [`SerakkiBuildSchema`](../../../@game/src/application-build/schema/SerakkiBuildSchema.ts), [`SerakkiWindowTitle`](../../../@game/src/application-build/constant/SerakkiWindowTitle.ts) |
 | `serakki-brand` | Immutable Serakki identity and palette; Web owns public document typography and responsive roles | [`serakkiIdentity`](../../../@game/src/serakki-brand/constant/serakkiIdentity.ts), [`palette.css`](../../../@game/src/serakki-brand/style/palette.css) |

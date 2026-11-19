@@ -44,7 +44,6 @@
 		},
 		"resolveJsonModule": true,
 		"types": [
-			"vite/client",
 			"node"
 		],
 		"allowJs": true,
@@ -55,7 +54,6 @@
 		"press",
 		"src",
 		"../infra/**/*.mjs",
-		"../@game/contract/SerakkiElectronApi.ts",
-		"../@game/src/**/*.d.ts"
+		"../@game/contract/SerakkiElectronApi.ts"
 	]
 }
