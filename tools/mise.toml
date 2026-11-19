@@ -2,7 +2,23 @@
 node = "26.13.0"
 npm = "12.2.2"
 "npm:@biomejs/biome" = "2.6.6"
+"npm:typescript" = "7.1.0-beta"
+"npm:dependency-cruiser" = { version = "18.7.2", npm_args = "typescript@6.0.3" }
+
+[settings]
+npm.package_manager = "npm"
 
 [tasks.lint]
 dir = "{{ config_root }}"
 run = "biome lint ."
+
+[tasks.typecheck]
+dir = "{{ config_root }}"
+run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.deps]
+dir = "{{ config_root }}"
+run = "depcruise src press --output-type err-long"
+
+[tasks.check]
+depends = ["typecheck", "lint", "deps"]

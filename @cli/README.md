@@ -12,7 +12,7 @@ npm dependencies. Their desktop builds are not required.
 
 ```bash
 mise trust
-mise install node npm
+mise install
 mise exec -- npm --prefix ../@game ci
 mise exec -- npm --prefix ../@studio ci
 mise run install

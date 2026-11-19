@@ -2,9 +2,14 @@
 node = "26.13.0"
 npm = "12.2.2"
 "npm:@biomejs/biome" = "2.6.6"
+"npm:typescript" = "7.1.0-beta"
+"npm:dependency-cruiser" = { version = "18.7.2", npm_args = "typescript@6.0.3" }
 "npm:jscpd" = "5.4.2"
 "npm:cpy-cli" = "7.0.0"
 "npm:rimraf" = "6.1.4"
+
+[settings]
+npm.package_manager = "npm"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -93,7 +98,7 @@ run = "./node_modules/.bin/vitest run"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"
-run = "./node_modules/.bin/tsc --noEmit --noUnusedLocals --noUnusedParameters"
+run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"
 
 [tasks.lint]
 dir = "{{ config_root }}"
@@ -101,7 +106,7 @@ run = "biome lint ."
 
 [tasks.deps]
 dir = "{{ config_root }}"
-run = "./node_modules/.bin/depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
+run = "depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
 
 [tasks.check]
 depends = ["test", "typecheck", "lint", "deps", "jscpd"]
