@@ -53,12 +53,12 @@ The production-desk Note
 links the whole workflow. The 26 original Mini Spaces remain available because
 authored rules and supporting Spaces refer to them.
 
-The source-only Press player opens Studio directly on a fresh, paused session of that
-scene's named Space. Supporting startup rooms stay available. Project Start is
-never rewritten, and no per-take game Build is needed. Repeating the command
-creates a new session even for the same scene.
+Open this project in Studio and run a JSONL timeline through `serakki-cli studio play`.
+Each recipe explicitly resets the ephemeral Board into its named Space. Supporting
+startup rooms stay available. Project Start is never rewritten, and no per-take
+game Build is needed.
 
-Spaces store dimensions and placements. The timeline JSONs separately own
+Spaces store dimensions and placements. The JSONL timelines separately own
 camera paths, gestures and timing. Original clocks, random movement, job duration
 and Lifetime
 bars remain; the old recorder’s per-take overrides were not imported. Observe
@@ -111,8 +111,8 @@ used without a copied pointer implementation. Wordmark PNG masters remain under
 The library includes both official wordmarks as portable AVIF derivatives and the
 canonical **Silverwood Sugar Circuit B** Music source already used by Mini. Full
 Serakki’s logo is unassigned; the copied Mini global playlist remains unchanged.
-The three illustration plates are Images owned here and used directly by Steam
-composition recipes:
+The three illustration plates are Images owned here and available for Steam
+composition:
 
 | Image | Resource UID |
 | --- | --- |
@@ -122,9 +122,8 @@ composition recipes:
 
 These generated illustrations are not gameplay screenshots. Their original PNGs
 were imported once through the supported CLI; decoded RGBA pixels match exactly.
-Author future plate changes here. Steam uses this project's knight and magpie
-Artwork too;
-[`production/steam-mini.json`](production/steam-mini.json) owns their composition.
+Author future plate changes here. Knight and magpie Artwork are available from
+the same project.
 
 The two complete About illustration sources are also portable Images:
 `1930882653` (Magpie What If) and
@@ -133,12 +132,8 @@ remain channel exports. Both imports preserve decoded RGBA pixels exactly.
 
 ## Static channel exports
 
-[`tools/press/graphics.ts`](../../tools/press/graphics.ts) and its manifest own static
-composition and format conversion. Its mise entrypoint has not been restored;
-there is no current repository command for these exports.
-
-The script owns composition and format conversion. Working files stay under
-`.out/press/graphics/`.
+Prepare one-off compositions and format conversions under `.out/press/`.
+Finished channel exports belong under `.steam/<product>/assets/`.
 
 ## Studio scene playback
 

@@ -299,16 +299,15 @@ configuration. Run `mise -C <module> run lint`, `typecheck` or `deps`, or their
 aggregate `check`. There is no root dispatcher. Module-owned Grit rules stay with
 their Biome configuration.
 
-Game, Studio, Web, CLI, `tool/benchmark` and `tools` each pin `npm:@biomejs/biome`
+Game, Studio, Web, CLI and `tool/benchmark` each pin `npm:@biomejs/biome`
 in their own mise tools. `lint` invokes that executable with the module's local
 configuration and Grit rules.
 
-The same six owners pin `npm:typescript` 7.1.0-beta and `npm:dependency-cruiser`
+The same five owners pin `npm:typescript` 7.1.0-beta and `npm:dependency-cruiser`
 18.7.2 in mise. Their npm backend installs Cruiser with its own TypeScript 6.0.3
 through `npm_args`; neither package belongs to application npm dependencies.
 `typecheck` explicitly selects mise's native TS7 tool, because Cruiser's private
 installation also exposes a TS6 `tsc`. `deps` keeps the module's existing rules.
-`tools` owns `typecheck`, `lint`, `deps`, `knip` and `check`.
 
 Game, Studio, Web, CLI and `tool/benchmark` each own `jscpd.json` and pin
 `npm:jscpd` in their mise tools. Run `mise -C <module> run jscpd` to inspect
@@ -317,8 +316,6 @@ It fails on any clone of at least eight lines and 80 tokens, excluding imports,
 `.d.ts`, test files and TanStack's generated route tree. Independent applications
 are not compared.
 
-The remaining [Press graphics export](../../../tools/press/graphics.ts) is
-unshipped source under `tools/`; its retired command has no restored mise entrypoint.
 The native benchmark has its own restored [module](../../../tool/benchmark/README.md).
 
 ```bash
@@ -530,10 +527,10 @@ diagnostics belong under `.out/`; neither replaces the authored Studio source.
 Editorial logo PNGs remain in [`.pr/brand`](../../../.pr/brand/README.md); portable AVIF
 Images are derivatives. Trailer production is paused pending the revised workflow.
 
-The source-only Press tools own static composition and timeline playback, but
-have no restored mise tasks. Their old root commands are unavailable. See the
-[Press project](../../../project/serakki-press/README.md) for source owners and
-scene definitions. Native Studio launch remains available independently.
+Prepare static channel graphics as one-off work under `.out/`. The
+[Press project](../../../project/serakki-press/README.md) owns source resources
+and JSONL scenes; `serakki-cli studio play --file <scene.jsonl>` directs the
+currently open Studio project.
 
 Native launch parameters also work independently of Press:
 

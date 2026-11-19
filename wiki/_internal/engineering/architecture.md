@@ -48,7 +48,7 @@ The stable graph-wide constraints are:
 - The package-independent C++ execution owner hosts one private World through Node-API in desktop Game, Studio, and CLI, or through WASM in the website. Installed/Playable Game consume the finite `game-worker` client; the common server receives the explicitly selected binding. Renderer code receives value projections.
 - Exact schemas stay upstream from operations inside a concrete module path even when the domain-level graph has a return edge.
 
-Game, Studio, Web and Tools each own their import rules and local checks. Each checks its own source and follows its imports. Web owns viewport detection and responsive document tokens; Game and Studio keep fixed desktop layouts without size breakpoints. [Game rules](../../../@game/.dependency-cruiser.cjs) · [Studio rules](../../../@studio/.dependency-cruiser.cjs) · [Web rules](../../../@web/.dependency-cruiser.cjs) · [Tools rules](../../../tools/.dependency-cruiser.cjs)
+Each software module owns its import rules and local checks. Each checks its own source and follows its imports. Web owns viewport detection and responsive document tokens; Game and Studio keep fixed desktop layouts without size breakpoints. [Game rules](../../../@game/.dependency-cruiser.cjs) · [Studio rules](../../../@studio/.dependency-cruiser.cjs) · [Web rules](../../../@web/.dependency-cruiser.cjs) · [CLI rules](../../../@cli/.dependency-cruiser.cjs) · [Benchmark rules](../../../tool/benchmark/.dependency-cruiser.cjs)
 
 ## Process and runtime roots
 

@@ -50,7 +50,7 @@ module.exports = {
 			to: {
 				circular: true,
 				viaOnly: {
-					pathNot: "^(?:(?:[.][.]/(?:@game|tools)/)?src)/router[.]tsx$",
+					pathNot: "^(?:(?:[.][.]/@game/)?src)/router[.]tsx$",
 				},
 			},
 		},
@@ -127,7 +127,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^build(?:/|$)|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tools/",
+				path: "^build(?:/|$)|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tool/",
 			},
 		},
 		{
@@ -162,7 +162,7 @@ module.exports = {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@game|tools)/)?src)/_archive(?:/|$)",
+				path: "^(?:(?:[.][.]/@game/)?src)/_archive(?:/|$)",
 			},
 		},
 		{
@@ -174,7 +174,7 @@ module.exports = {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@game|tools)/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
+				path: "^(?:(?:[.][.]/@game/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -196,7 +196,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@game|tools)/)?src)/[^\\n]*/ui(?:/|$)",
+				path: "^(?:(?:[.][.]/@game/)?src)/[^\\n]*/ui(?:/|$)",
 			},
 		},
 		{
@@ -211,7 +211,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@game|tools)/)?src)/@routes(?:/|$)",
+				path: "^(?:(?:[.][.]/@game/)?src)/@routes(?:/|$)",
 			},
 		},
 		{

@@ -47,8 +47,7 @@ and prerendering; publication ships only the generated client tree.
 
 Canonical inputs remain in their owners: `@cli/`, `@game/`, `@studio/`, `@napi/`, `@wasm/` and `@engine/`, public
 Markdown under `wiki/`, the authored `project/serakki-web` demo and the repository
-legal/changelog documents. Repository `tools/` and a root npm project are not
-required.
+legal/changelog documents.
 
 ## Local workflow
 

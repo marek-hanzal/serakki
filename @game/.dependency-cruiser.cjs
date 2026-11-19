@@ -108,7 +108,7 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 			},
 			to: {
-				path: "^[.][.]/(?:tool|tools)(?:/|$)",
+				path: "^[.][.]/tool(?:/|$)",
 			},
 		},
 		{

@@ -15,8 +15,8 @@ Each software module owns its tools and mise tasks. Follow the local setup for
 [CLI](@cli/README.md), [Game](@game/README.md), [Studio](@studio/README.md) or [Web](@web/README.md).
 
 The standalone product CLI lives in [@cli/](@cli/README.md), the player
-in [@game/](@game/), the authoring application in [@studio/](@studio/README.md), the website in [@web/](@web/README.md), repository commands in
-[tools/](tools/) and [tool/benchmark/](tool/benchmark/), and authored content in [project/](project/).
+in [@game/](@game/), the authoring application in [@studio/](@studio/README.md), the website in [@web/](@web/README.md), native measurements in
+[tool/benchmark/](tool/benchmark/), and authored content in [project/](project/).
 
 ## Find your way
 
