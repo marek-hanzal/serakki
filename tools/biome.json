@@ -18,8 +18,7 @@
 			"!**/.venv",
 			"!**/coverage",
 			"!**/results",
-			"!**/node_modules",
-			"!**/_route.ts"
+			"!**/node_modules"
 		]
 	},
 	"formatter": {

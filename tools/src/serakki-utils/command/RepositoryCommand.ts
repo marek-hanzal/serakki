@@ -1,7 +1,6 @@
 import { Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
-import { generateRepositoryRoutesFx } from "~tools/serakki-utils/fx/generateRepositoryRoutesFx";
 import { stampRepositoryProjectsFx } from "~tools/serakki-utils/fx/stampRepositoryProjectsFx";
 import { writeRepositoryUsageReportFx } from "~tools/serakki-utils/fx/writeRepositoryUsageReportFx";
 
@@ -18,17 +17,6 @@ const DeadCodeCommand = Command.make(
 		}),
 ).pipe(Command.withDescription("Write the advisory TypeScript dead code report."));
 
-const RoutesCommand = Command.make(
-	"routes",
-	{
-		repository: Flag.Directory("repository"),
-	},
-	({ repository }) =>
-		generateRepositoryRoutesFx({
-			repository,
-		}),
-).pipe(Command.withDescription("Generate the repository renderer route tree."));
-
 const StampProjectsCommand = Command.make(
 	"stamp-projects",
 	{
@@ -44,7 +32,6 @@ const StampProjectsCommand = Command.make(
 
 export const RepositoryCommand = Command.make("repository").pipe(
 	Command.withSubcommands([
-		RoutesCommand,
 		StampProjectsCommand,
 		DeadCodeCommand,
 	]),

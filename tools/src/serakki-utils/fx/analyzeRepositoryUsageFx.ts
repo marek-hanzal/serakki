@@ -1989,7 +1989,6 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			throw new Error(
 				`No scanned source matches --scope ${scope}. Use a TypeScript or JavaScript application path.`,
 			);
-		const isCandidateFileFn = (path: string) => path !== "src/_route.ts" && inScopeFn(path);
 		const usages = new Map<Symbol, SymbolUsage>();
 		const declarationNames = new Set<ts.Node>();
 		const declarationOwners = new Map<ts.Node, SymbolUsage>();
@@ -1997,7 +1996,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		for (const file of graph.sourceFiles) {
 			const path = graph.relativePathFn(file.fileName);
 			if (
-				!isCandidateFileFn(path) ||
+				!inScopeFn(path) ||
 				!graph.productionFiles.has(path) ||
 				file.isDeclarationFile
 			)
@@ -2163,7 +2162,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				const source = graph.relativePathFn(declarationFile.fileName);
 				if (
 					source === path ||
-					!isCandidateFileFn(source) ||
+					!inScopeFn(source) ||
 					graph.productionFiles.has(source)
 				)
 					continue;
@@ -2232,7 +2231,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		for (const file of graph.sourceFiles) {
 			const path = graph.relativePathFn(file.fileName);
 			if (
-				!isCandidateFileFn(path) ||
+				!inScopeFn(path) ||
 				graph.productionFiles.has(path) ||
 				graph.testFiles.has(path) ||
 				file.isDeclarationFile
@@ -2272,7 +2271,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			candidates,
 			testOnlyInputs: readTestOnlyParameterInputsFn({
 				...graph,
-				inScopeFn: isCandidateFileFn,
+				inScopeFn,
 			}),
 		};
 	});

@@ -6,7 +6,7 @@ existing domain operations; application code never imports these utilities.
 [architecture](../../../wiki/_internal/engineering/architecture.md#validation-and-delivery)
 owns the unshipped boundary.
 
-- `command/RepositoryCommand.ts`: route generation, version stamping and advisory dead code analysis.
+- `command/RepositoryCommand.ts`: version stamping and advisory dead code analysis.
 - `fx/readRepositoryUsageProgramFx.ts`: TypeScript source admission and production entrypoint reachability.
 - `fx/analyzeRepositoryUsageFx.ts`: symbol and property usage from production and test code.
 - `fx/writeRepositoryUsageReportFx.ts`: agent-readable Markdown publication under `.out/dead-code/`.

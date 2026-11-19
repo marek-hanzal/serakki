@@ -116,7 +116,7 @@ const isImportMetaUrlFn = (node: ts.Node | undefined) =>
 	node.name.text === "url";
 
 const isRepoSpecifierFn = (name: string) =>
-	/^(?:[.]\.?\/|\/|~(?:cli|electron|test|web|tools)?\/|~(?:game|web)-route-tree$)/u.test(name);
+	/^(?:[.]\.?\/|\/|~(?:cli|electron|test|web|tools)?\/)/u.test(name);
 
 const isCodeSpecifierFn = (name: string) =>
 	!/[.][^/.]+$/u.test(name) || sourceExtensions.some((extension) => name.endsWith(extension));

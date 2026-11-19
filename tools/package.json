@@ -20,7 +20,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.6",
-		"@tanstack/router-generator": "1.167.46",
 		"@types/node": "26.6.6",
 		"@typescript/native": "npm:typescript@7.1.0-beta",
 		"dependency-cruiser": "18.7.2",

@@ -133,7 +133,7 @@ module.exports = {
 				pathNot: [
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
-					"^src/(?:client|router|server|start|_route)[.]tsx?$",
+					"^src/(?:client|router|server|start)[.]tsx?$",
 					"^src/application-shell/(?:fx/createSerakkiRouterFx|route/createDocumentRootRouteFn)[.]tsx$",
 				],
 			},
@@ -149,7 +149,7 @@ module.exports = {
 			from: {
 				path: "^src(?:/|$)",
 				pathNot: [
-					"^src/(?:@routes(?:/|$)|_route[.]ts$)",
+					"^src/@routes(?:/|$)",
 				],
 			},
 			to: {

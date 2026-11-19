@@ -31,12 +31,6 @@
 			],
 			"~web/*": [
 				"../@web/src/*"
-			],
-			"~game-route-tree": [
-				"../@game/src/_route.ts"
-			],
-			"~web-route-tree": [
-				"../@web/src/_route.ts"
 			]
 		},
 		"resolveJsonModule": true,
