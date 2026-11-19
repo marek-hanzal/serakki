@@ -69,11 +69,6 @@
 		"node": "26.13.0",
 		"npm": "12.2.2"
 	},
-	"patchedDependencies": {
-		"@tanstack/history@1.162.5": "patches/@tanstack/history@1.162.5.patch",
-		"@tanstack/router-core@1.171.39": "patches/@tanstack/router-core@1.171.39.patch",
-		"app-builder-lib@26.18.0": "patches/app-builder-lib@26.18.0.patch"
-	},
 	"overrides": {
 		"app-builder-lib@26": {
 			".": "$electron-builder",

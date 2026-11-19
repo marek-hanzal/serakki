@@ -114,7 +114,6 @@ export const createLiveGameFn = async (): Promise<Game> => {
 
 export const createHarness = (
 	initialPath: string,
-	_unusedStudioBoardGameResource?: undefined,
 	settleResourceFx: Effect.Effect<void> = Effect.void,
 ) => {
 	const { rendererRuntime } = createTestRendererRuntime({

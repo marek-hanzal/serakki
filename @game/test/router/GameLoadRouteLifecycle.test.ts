@@ -245,7 +245,6 @@ describe("game load action lifecycle", () => {
 		);
 		const { rendererRuntime, router } = createHarness(
 			`/desktop/action/load-game/${packageId}`,
-			undefined,
 			Deferred.await(creationGate),
 		);
 		const loading = router.load();

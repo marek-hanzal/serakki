@@ -32,7 +32,7 @@ module.exports = {
 			to: {
 				circular: true,
 				viaOnly: {
-					pathNot: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/router[.]tsx$",
+					pathNot: "^src/router[.]tsx$",
 				},
 			},
 		},
@@ -133,7 +133,7 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 			},
 			to: {
-				path: "(?:^(?:[.][.]/(?:@game|@web)/)?test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$)",
+				path: "^test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
 			},
 		},
 		{
@@ -144,7 +144,7 @@ module.exports = {
 				path: "^(?![.][.]/)",
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/_archive(?:/|$)",
+				path: "^src/_archive(?:/|$)",
 			},
 		},
 		{
@@ -162,7 +162,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/[^\\n]*/ui(?:/|$)",
+				path: "^src/[^\\n]*/ui(?:/|$)",
 			},
 		},
 		{
@@ -177,7 +177,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/@routes(?:/|$)",
+				path: "^src/@routes(?:/|$)",
 			},
 		},
 		{
@@ -189,7 +189,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^(?:(?:main|preload|utility)|(?:[.][.]/(?:@game|@web)/)?node_modules/electron)(?:/|$)",
+				path: "^(?:main|preload|utility|node_modules/electron)(?:/|$)",
 			},
 		},
 		{
@@ -364,7 +364,7 @@ module.exports = {
 				],
 			},
 			to: {
-				path: "^(?:(?:[.][.]/(?:@web|tools)/)?src)/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
+				path: "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)",
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -379,7 +379,7 @@ module.exports = {
 				path: "^contract(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)|^(?:[.][.]/@web/)?node_modules/electron(?:/|$)",
+				path: "^(?:src|main|preload|utility|contract|node_modules/electron)(?:/|$)",
 				pathNot: [
 					"^contract(?:/|$)",
 				],

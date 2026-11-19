@@ -392,11 +392,11 @@ Desktop MCP bundles its topic indexes and focused guides from `wiki/_internal/st
 
 ## Public website and isolated demos
 
-Web consumes unpatched TanStack packages. Build timestamps remain upstream-owned,
+Game and Web consume unpatched TanStack packages. Build timestamps remain upstream-owned,
 so repeated prerenders need not have identical bytes. The pinned Router's unresolved
 rejected-navigation promise is an accepted limitation of the browser Studio demo;
-Web carries no local Router or History fix. Desktop keeps its independently owned
-dependency patches.
+Game and Web carry no local Router or History fix. Studio keeps its independently
+owned dependency patches.
 
 Each product owns its router assembly and RootContext. Native contexts expose only desktop activation; Web owns demo activation, public-page transitions and artwork readiness. Studio alone owns authoring transition rules and My Projects routing.
 

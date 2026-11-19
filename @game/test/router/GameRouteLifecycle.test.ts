@@ -264,24 +264,6 @@ describe("game route lifecycle", () => {
 
 	it("releases the active Game before opening Your games", async () => {
 		vi.useFakeTimers();
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				studio: {
-					statusFn: () =>
-						Promise.resolve({
-							type: "ready" as const,
-						}),
-				},
-				studioMcp: {
-					activateFn: () =>
-						Promise.resolve({
-							type: "ready" as const,
-							port: 32_310,
-						}),
-				},
-			},
-		});
 		const dispose = vi.fn();
 		const game = createGame(Effect.sync(dispose));
 		const { rendererRuntime, router } = await createHarness(

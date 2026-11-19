@@ -94,7 +94,7 @@ it("retains provisional A across a competing B navigation and closes it once", a
 	}
 });
 
-it("refuses a Game acquisition arriving while a sessionless native close waits for Studio idle", async () => {
+it("refuses a Game acquisition arriving while a sessionless native close waits for catalog operations", async () => {
 	const f = await createCloseRouterFn("empty");
 	const close = f.requestFn();
 	try {
