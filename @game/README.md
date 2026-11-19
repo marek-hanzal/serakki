@@ -10,5 +10,5 @@ tooling; it does not import Web or WASM. Canonical brand assets remain in `.pr/`
 and internal MCP guides in `wiki/`.
 
 [Development](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure)
-owns build, launch and validation commands. Bundled-game staging and installer
-packaging are the next step of the tooling rebuild.
+owns build, pack selection, launch and validation commands. Installer packaging
+is the next step of the tooling rebuild.

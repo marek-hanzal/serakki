@@ -120,7 +120,7 @@ it("plays bundled directories in place and resolves the exact external override"
 
 it("Mini admits only its bundled default and preserves external registrations without reading them", async () => {
 	await writeGame(join(root, "bundled", "default"), "arbitrary-default");
-	await writeGame(join(root, "bundled", "additional", "extra"), "extra");
+	await writeGame(join(root, "bundled", "pack", "extra"), "extra");
 	const override = await writeGame(join(root, "override"), "arbitrary-default", "1.1");
 	const external = await writeGame(join(root, "external"), "external");
 	const full = await createCatalog();
@@ -153,8 +153,8 @@ it("Mini admits only its bundled default and preserves external registrations wi
 
 it("rejects duplicate admitted identities outside the requested package", async () => {
 	await writeGame(join(root, "bundled", "default"), "main");
-	await writeGame(join(root, "bundled", "additional", "first"), "duplicate");
-	await writeGame(join(root, "bundled", "additional", "second"), "duplicate");
+	await writeGame(join(root, "bundled", "pack", "first"), "duplicate");
+	await writeGame(join(root, "bundled", "pack", "second"), "duplicate");
 	const catalog = await createCatalog();
 
 	await expect(run(catalog.readFx("main", "renderer"))).rejects.toThrow(

@@ -104,11 +104,11 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 				isDefault: true,
 			});
 		if (mode === "game") {
-			const additional = join(bundledRoot, "additional");
-			if (yield* fileSystem.exists(additional)) {
-				for (const entry of (yield* fileSystem.readDirectory(additional)).sort())
+			const packRoot = join(bundledRoot, "pack");
+			if (yield* fileSystem.exists(packRoot)) {
+				for (const entry of (yield* fileSystem.readDirectory(packRoot)).sort())
 					roots.push({
-						root: join(additional, entry),
+						root: join(packRoot, entry),
 						source: "bundled",
 						isDefault: false,
 					});

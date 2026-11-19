@@ -39,7 +39,6 @@ const repositoryEntrypoints = [
 	"@game/builder/gameBundleReceipt.mjs",
 	"@game/src/application-build/constant/SerakkiBuild.ts",
 	"@cli/vite.config.ts",
-	"@game/src/application-build/script/gameDirectory.ts",
 	"@cli/src/serakki.ts",
 	"tools/src/serakki-utils/serakki-utils.ts",
 	"@web/src/application-build/script/build.ts",

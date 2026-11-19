@@ -42,15 +42,17 @@ const runBuildCommandFx = Effect.fn("runBuildCommandFx")(function* ({
 });
 
 /**
- * CLI command that builds one optimized portable game directory.
+ * Builds selected portable projects in argument order.
  */
 export const BuildCommand = ({ input }: { readonly input: string }) =>
 	Command.make(
 		"build",
 		{
-			input: Flag.Directory("project").pipe(
-				Flag.withDefault(input),
-				Flag.withDescription("Portable project directory to build."),
+			projects: Flag.Directory("project").pipe(
+				Flag.atLeast(0),
+				Flag.withDescription(
+					"Portable project directory to build; repeat for multiple projects.",
+				),
 			),
 			silent: Flag.Boolean("silent").pipe(
 				Flag.withDefault(false),
@@ -65,10 +67,18 @@ export const BuildCommand = ({ input }: { readonly input: string }) =>
 				),
 			),
 		},
-		({ input, silent, skipValidation }) =>
-			runBuildCommandFx({
-				input,
-				silent,
-				skipValidation,
-			}),
-	).pipe(Command.withDescription("Build one optimized portable game directory."));
+		({ projects, silent, skipValidation }) =>
+			Effect.forEach(
+				projects.length === 0
+					? [
+							input,
+						]
+					: projects,
+				(input) =>
+					runBuildCommandFx({
+						input,
+						silent,
+						skipValidation,
+					}),
+			),
+	).pipe(Command.withDescription("Build optimized portable game directories."));

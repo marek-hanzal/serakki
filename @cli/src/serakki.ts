@@ -7,6 +7,7 @@ import { DiagnosticsCommand } from "~cli/serakki-cli/command/DiagnosticsCommand"
 import { StudioImportCommand } from "~cli/serakki-cli/command/StudioImportCommand";
 import { StudioReplaceCommand } from "~cli/serakki-cli/command/StudioReplaceCommand";
 import { BuildCommand } from "~cli/serakki-cli/command/BuildCommand";
+import { BundleCommand } from "~cli/serakki-cli/command/BundleCommand";
 import { ProjectCommand } from "~cli/serakki-cli/command/ProjectCommand";
 import { ReplayCommand } from "~cli/serakki-cli/command/ReplayCommand";
 import { SchemaCommand } from "~cli/serakki-cli/command/SchemaCommand";
@@ -29,6 +30,7 @@ const GameCommand = Command.make("game")
 			BuildCommand({
 				input: ".",
 			}),
+			BundleCommand,
 			SchemaCommand({
 				output: "schema.json",
 			}),

@@ -13,7 +13,8 @@ module.exports = {
 					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
 					"^(?:main|preload)/index[.]ts$|^utility/game-engine[.]ts$",
 					"^builder/(?:beforeBuild|afterPack|gameBundleReceipt)[.]mjs$",
-					"^src/application-build/script/gameDirectory[.]ts$",
+					// The standalone CLI prepares catalog bundles.
+					"^src/game-catalog/fx/stageBundledGamesFx[.]ts$",
 					"^test/setup[.]ts$",
 					// The public home page consumes this breakpoint from Game.
 					"^src/ui/constant/mobileMediaQuery[.]ts$",

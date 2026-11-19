@@ -178,8 +178,27 @@ SQLite retain their existing package-owned WASM runtime dependencies.
 
 For Mini, pass `-- --mode mini` to both `build` and `electron`. Select the same
 edition for both outputs. `preview` runs `electron-vite preview --skipBuild`;
-it neither recompiles Game nor stages authored games. Bundled-game staging and
-installer packaging remain the next tooling step.
+it neither recompiles Game nor stages authored games. Installer packaging remains
+the next tooling step.
+
+`mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini`
+builds the CLI and compiles each selected project in argument order into its own
+`build/`. It then clears only `.out/desktop/game/` with rimraf and uses
+`game bundle` to stage the first project at `default/` and the others at
+`pack/<encoded packageId>/`. No project is selected implicitly. Paths are relative
+to `@game/`, including when invoked from the repository root with `-C @game`.
+Game converts project and output paths to absolute paths, then delegates through
+CLI's own mise `build` and `run` tasks. CLI owns its executable path and engine
+environment; Game does not reach into CLI output. The native mise lock serializes
+the complete preparation flow sharing that disposable output.
+
+For Mini, use `pack -- --mode mini --project ../project/serakki-mini`; its bundle
+accepts one project. `--mode` selects application capabilities independently of
+the authored package ID. Pass the same mode to `build`, `electron` and `pack`.
+Both editions use the same prepared output directories; the latest build replaces
+the previous one. Pack compilation failure stops before the old bundle is cleared;
+a staging failure leaves no partially prepared bundle. Preparation always builds
+current sources, with no reuse based on existing output files.
 
 To forward application arguments, preserve electron-vite's own separator after
 mise's separator. For example, an isolated smoke run from the repository root:
@@ -516,46 +535,34 @@ not an executable legacy workflow.
 
 ## Application modes
 
-Application builds, `dev` and `check` select their immutable mode with
-`--mode game|mini` (default `game`). Mode never selects a project. Native content
-must be selected explicitly: repeat `--project <path>` in order, with the default
-game first and additional games after it. Full builds accept compatible additional
-games; Mini accepts exactly one Mini-compatible default. There are no implicit
-bundled projects. `--skip-game` permits an application-only build/check without
-`--project` and clears previous native staging.
+Vite `build`/`dev` and `electron` select the immutable edition with
+`--mode game|mini`; their default is Game. Native content is selected separately
+by `pack --project`, first default and then the other bundled games. Mini accepts
+one default package, independently of its identity. There are no implicit
+bundled projects. The product CLI retains its current-directory build default.
 
-`build-game`, `game-validate` and `game-schema` require one explicit `--project`.
-The product CLI retains its current-directory default. Build and preview are separate operations:
+Prepare full Serakki from the repository root:
 
 ```bash
-argc game build-macos --project project/serakki --project project/serakki-mini
-argc game preview-macos
-
-argc game build-macos --mode mini --project project/serakki-mini
-argc game preview-macos --app "@game/.out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app"
-
-argc game build-macos --project project/serakki --project project/serakki-mini --install
-argc game preview-macos --app "/Applications/Serakki Preview.app"
-
-argc game build-macos --mode mini --project project/serakki-mini --install "$HOME/Applications"
-argc game preview-macos --app "$HOME/Applications/Serakki Mini Preview.app"
+mise -C @game run build
+mise -C @game run electron
+mise -C @game run pack -- --project ../project/serakki --project ../project/serakki-mini
+mise -C @game run preview
 ```
 
-`build-macos` always compiles the current source, prepares each bundled game once,
-admits the prepared bundle and creates an unpacked macOS arm64 application.
-Full and Mini output remain separate under `@game/.out/preview/macos/game/` and
-`@game/.out/preview/macos/mini/`, named `Serakki Preview.app` and
-`Serakki Mini Preview.app`. Building one mode preserves the other application's
-complete bundle. Both retain the existing application identity and user data paths.
+For standalone Mini:
 
-`preview-macos` only opens its selected application. Its default is
-`@game/.out/preview/macos/game/mac-arm64/Serakki Preview.app`; `--app` selects another
-built or installed copy. Missing output fails with a build instruction.
-`--port` passes a distinct local server port and launches a fresh process for a
-parallel preview. To verify current source, explicitly build before previewing.
+```bash
+mise -C @game run build -- --mode mini
+mise -C @game run electron -- --mode mini
+mise -C @game run pack -- --mode mini --project ../project/serakki-mini
+mise -C @game run preview
+```
 
-`build-macos --skip-game` creates an application without bundled games, while
-retaining application, legal and packaged-byte checks.
+These builds replace the same prepared directories. Preview opens that prepared
+edition without compiling or changing its bundle. Installer/export workflows are
+pending their own tooling rebuild; old installer command examples below are not
+restored commands.
 
 Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct `--data` directories and ports. Packaged applications retain launch-time `--port` selection.
 
@@ -611,14 +618,15 @@ The public build commands name their output:
 
 | Command | Output and responsibility |
 | --- | --- |
-| `game build --project PATH [--project PATH ...]` | Compile Start/Electron and selected games, then verify and export unsigned local installers to `@game/.out/release/`; optional `--platform`, with a fixed architecture for each platform. |
-| `game build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
+| `mise -C @game run build` | Renderer and local Start server; application-only compilation. |
+| `mise -C @game run electron` | Native main, preload, utility and workers, plus the engine/font staging. |
+| `mise -C @game run pack -- --project PATH [--project PATH ...]` | Compile selected projects and replace the disposable default/pack bundle. |
+| `mise -C @game run preview` | Open the prepared application without compilation or staging. |
 | `mise -C @cli run build` | Standalone `@cli/.out/serakki.mjs`, independent of desktop and bundled games. |
-| `game build-project --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
-| `web build` | Replace the shared web output with a local static site build. |
+| `mise -C @cli run run -- game build --project PATH [--project PATH ...]` | Only each selected `<PATH>/build/`; no desktop compilation or installers. |
+| `mise -C @web run build` | Static public site, including its declared preparation steps. |
 
-`argc game build --skip-game` compiles only the application, without games or installers.
-It does not reuse previous staged games. `argc game build-project` writes only the selected portable build.
+Installer/export orchestration remains pending its tooling rebuild.
 After `mise -C @cli run build`, `mise -C @cli run run -- game build --project <directory>` builds a
 playable pack.json plus flat media at `<directory>/build/`; the authoring
 project.json remains unchanged. Build copies required visual `.pack.avif` siblings
@@ -630,12 +638,11 @@ validated on every build. Desktop Studio Save as streams each selected body once
 computes SHA-256 during that stream and writes pack.json last. The website demo
 provides temporary authoring and Board testing.
 
-Build stages the default at `@game/.out/desktop/game/default/`; packaging embeds the
-complete tree in the application's `@game/` resources. Every further explicit
-`--project` is staged under `additional/<encoded-package-id>/`; omit additional
-projects to include only the selected default. Only `default/`
-designates the default; additional directories are available through Your games.
-Build stops when preparation or admission fails. Preview never builds or stages content.
+The `pack` task stages the first explicit project at
+`@game/.out/desktop/game/default/`; further projects use
+`pack/<encoded-package-id>/`. Only `default/` designates the default. The other
+bundled packs appear in My Games. Preparation stops on compilation or admission
+failure. Preview never builds or stages content.
 
 `argc game build --project project/serakki --project project/serakki-mini` produces
 macOS arm64 DMG and Windows x64 EXE. These are the only
