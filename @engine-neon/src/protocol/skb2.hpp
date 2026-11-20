@@ -105,6 +105,7 @@ enum class EventTag : std::uint8_t {
     item_spawned = 11,
     item_consumed = 12,
     current_space_changed = 13,
+    space_init = 14,
 };
 
 } // namespace neon::skb2

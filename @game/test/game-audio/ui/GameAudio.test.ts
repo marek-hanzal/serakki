@@ -1,3 +1,4 @@
+// long-file: 587 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -8,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
@@ -29,6 +31,9 @@ const eventState = (() => {
 	let view = fixture.client.getViewFn();
 	let status = fixture.client.getStatusFn();
 	let boardObservationRevision: number | null = 0;
+	const config: Pick<GameConfig, "itemById" | "sfx"> = {
+		itemById: new Map(),
+	};
 	const state = {
 		get listener() {
 			const captured = [
@@ -85,9 +90,7 @@ const eventState = (() => {
 			...fixture.client,
 			sessionId: "game:first",
 			presentation: Effect.runSync(createGamePresentationFx()),
-			config: {
-				itemById: new Map(),
-			},
+			config,
 			getViewFn: () => view,
 			getBoardObservationRevisionFn: () => boardObservationRevision,
 			getStatusFn: () => status,
@@ -320,8 +323,33 @@ describe("GameAudio", () => {
 		expect(harness.close).not.toHaveBeenCalled();
 	});
 
-	it("selects live playlists and plays live navigation once across visual resets without replaying history", async () => {
+	it.each([
+		{
+			initializedSound: true,
+			firstCue: GameEventEnumSchema.enum.SpaceInit,
+		},
+		{
+			initializedSound: false,
+			firstCue: GameEventEnumSchema.enum.CurrentSpaceChanged,
+		},
+	])("plays $firstCue on first live entry", async ({ initializedSound, firstCue }) => {
 		eventState.publishFn(AudioPlaylistUids.forest);
+		eventState.game = {
+			...eventState.game,
+			config: {
+				...eventState.game.config,
+				sfx: {
+					events: {
+						"current-space:changed": 104,
+						...(initializedSound
+							? {
+									"space:init": 103,
+								}
+							: {}),
+					},
+				},
+			},
+		};
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
 		await renderAudio();
@@ -351,12 +379,13 @@ describe("GameAudio", () => {
 		listener(jobStartedBatch, "reset", {
 			liveCurrentSpaceChanged: {
 				sequence: 3,
+				initialized: true,
 			},
 		});
 		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(2));
 		expect(harness.play).toHaveBeenLastCalledWith([
 			{
-				event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+				event: firstCue,
 				strength: 1,
 			},
 		]);
@@ -367,6 +396,7 @@ describe("GameAudio", () => {
 			viewRevision: 2,
 			liveCurrentSpaceChanged: {
 				sequence: 4,
+				initialized: true,
 			},
 		});
 		expect(harness.play).toHaveBeenCalledTimes(2);
@@ -376,6 +406,12 @@ describe("GameAudio", () => {
 			},
 		});
 		await vi.waitFor(() => expect(harness.play).toHaveBeenCalledTimes(3));
+		expect(harness.play).toHaveBeenLastCalledWith([
+			{
+				event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+				strength: 1,
+			},
+		]);
 		listener([], "reset");
 		expect(harness.play).toHaveBeenCalledTimes(3);
 	});

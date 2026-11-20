@@ -76,11 +76,16 @@ class Presentation {
         FactPayload payload;
     };
 
+    struct LiveNavigation {
+        std::uint64_t sequence;
+        bool initialized;
+    };
+
     struct Delta {
         std::uint64_t steps = 0;
         std::optional<DetailSubject> subject;
         std::optional<InteractionInvalidation> invalidation;
-        std::optional<std::uint64_t> navigation;
+        std::optional<LiveNavigation> navigation;
         std::optional<BoardNotice> notice;
         bool board_retired = false;
         bool reset = false;
@@ -94,7 +99,7 @@ class Presentation {
     [[nodiscard]] std::uint64_t steps() const noexcept { return steps_; }
     [[nodiscard]] std::uint64_t reset_revision() const noexcept { return reset_revision_; }
     [[nodiscard]] bool reset_pending() const noexcept { return reset_; }
-    [[nodiscard]] std::optional<std::uint64_t> navigation() const noexcept {
+    [[nodiscard]] std::optional<LiveNavigation> navigation() const noexcept {
         return navigation_baseline_ ? std::nullopt : navigation_;
     }
     [[nodiscard]] const std::optional<ActiveInteractionView> &interaction() const noexcept {
@@ -166,7 +171,7 @@ class Presentation {
     std::uint64_t reset_revision_ = 0;
     bool reset_ = false;
     bool navigation_baseline_ = false;
-    std::optional<std::uint64_t> navigation_;
+    std::optional<LiveNavigation> navigation_;
     std::optional<BoardNotice> notice_;
     std::vector<Fact> facts_;
 };

@@ -1,4 +1,4 @@
-// long-file: 449 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 453 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
@@ -138,6 +138,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     std::uint16_t &remaining_moves
 ) {
     if (plan.empty()) return {};
+    const Slot origin_slot = world.find_space(plan.origin.space);
+    if (origin_slot == kNoSlot) return {};
     const DefUid home_uid = cfg_.start().current_space.uid;
     std::optional<ReplaceReceipt> last_replace;
 
@@ -156,6 +158,8 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     };
 
     for (const auto &effect : plan.effects) {
+        // Retired Space slots stay reserved until the enclosing transaction settles.
+        if (!world.space(origin_slot).alive) break;
         OutcomeStatus step_status = std::visit(
             [&](const auto &e) -> OutcomeStatus {
                 using T = std::decay_t<decltype(e)>;

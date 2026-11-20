@@ -1,3 +1,4 @@
+// long-file: 1193 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -14,6 +15,7 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
+import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameWorkerErrorSchema } from "./GameWorkerErrorSchema";
@@ -967,12 +969,7 @@ const frameFields = {
 		"continue",
 		"reset",
 	]),
-	liveCurrentSpaceChanged: z
-		.object({
-			sequence: counterSchema,
-		})
-		.strict()
-		.nullable(),
+	liveCurrentSpaceChanged: EnginePublicationSchema.shape.liveCurrentSpaceChanged,
 	hints: GameViewSchema.shape.hints,
 };
 const frameSchema = z.discriminatedUnion("mode", [

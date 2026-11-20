@@ -1154,6 +1154,7 @@
 		"SfxEventEnumSchema": {
 			"type": "string",
 			"enum": [
+				"space:init",
 				"current-space:changed",
 				"job:started",
 				"job:completed",

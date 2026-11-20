@@ -35,6 +35,12 @@ export const SfxEventPresentation = [
 		description: "When the player switches to another Board space.",
 	},
 	{
+		event: GameEventEnumSchema.enum.SpaceInit,
+		group: "Other",
+		label: "Space initialized",
+		description: "When live navigation first opens a newly created Space.",
+	},
+	{
 		event: GameEventEnumSchema.enum.JobStarted,
 		group: "Job",
 		label: "Job started",

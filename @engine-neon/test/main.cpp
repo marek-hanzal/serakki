@@ -1,12 +1,12 @@
-// long-file: 361 lines; self-contained kernel, undo/rewind involution, and end-to-end Session replay unit test suite.
+// long-file: 290 lines; transaction and Session scenarios share the same synthetic World fixture.
+#include "check.hpp"
+
 #include "admission/admission.hpp"
 #include "config/config.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
-#include "kernel/flat_map.hpp"
 #include "kernel/random.hpp"
-#include "kernel/small_vec.hpp"
-#include "kernel/timing_wheel.hpp"
+#include "outcome/executor.hpp"
 #include "protocol/skb2.hpp"
 #include "protocol/skb2_reader.hpp"
 #include "protocol/skb2_writer.hpp"
@@ -14,125 +14,13 @@
 #include "world/world.hpp"
 
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
 #include <string_view>
 #include <vector>
 
 using namespace neon;
 
-#define NEON_CHECK(cond)                                                                                     \
-    do {                                                                                                     \
-        if (!(cond)) {                                                                                       \
-            std::fprintf(stderr, "NEON_CHECK failed at %s:%d: %s\n", __FILE__, __LINE__, #cond);             \
-            std::abort();                                                                                    \
-        }                                                                                                    \
-    } while (false)
-
-static void test_flat_map() {
-    FlatMap<std::uint64_t, std::uint32_t> m;
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        NEON_CHECK(m.insert_or_assign(i * 17, static_cast<std::uint32_t>(i)));
-    }
-    NEON_CHECK(m.size() == 2000);
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        auto *p = m.find(i * 17);
-        NEON_CHECK(p && *p == i);
-    }
-    for (std::uint64_t i = 1; i <= 2000; i += 2) {
-        NEON_CHECK(m.erase(i * 17));
-    }
-    NEON_CHECK(m.size() == 1000);
-    for (std::uint64_t i = 1; i <= 2000; ++i) {
-        auto *p = m.find(i * 17);
-        if (i % 2 == 1)
-            NEON_CHECK(p == nullptr);
-        else
-            NEON_CHECK(p && *p == i);
-    }
-}
-
-static void test_small_vec() {
-    SmallVec<std::uint64_t, 2> v;
-    NEON_CHECK(v.empty());
-    v.push_back(10);
-    v.push_back(20);
-    NEON_CHECK(v.size() == 2 && v[0] == 10 && v[1] == 20);
-    v.push_back(30); // spills to heap
-    NEON_CHECK(v.size() == 3 && v[0] == 10 && v[1] == 20 && v[2] == 30);
-    v.insert_at(1, 15);
-    NEON_CHECK(v.size() == 4 && v[0] == 10 && v[1] == 15 && v[2] == 20 && v[3] == 30);
-    v.erase_at(2);
-    NEON_CHECK(v.size() == 3 && v[0] == 10 && v[1] == 15 && v[2] == 30);
-    auto copy = v;
-    NEON_CHECK(copy.size() == 3 && copy[2] == 30);
-    auto moved = std::move(copy);
-    NEON_CHECK(moved.size() == 3 && moved[1] == 15 && copy.empty());
-}
-
-static void test_timing_wheel() {
-    TimingWheel w;
-    w.insert(0, 100);
-    w.insert(1, 250);
-    w.insert(2, 60000);
-    w.insert(3, 0);
-
-    std::vector<Slot> due;
-    w.collect_due(100, due);
-    NEON_CHECK(due.size() == 2); // slots 0 and 3
-    w.rekey(0, 300);
-    w.erase(3);
-
-    w.collect_due(200, due);
-    NEON_CHECK(due.empty());
-
-    w.collect_due(300, due);
-    NEON_CHECK(due.size() == 2); // slots 1 (250) and 0 (300)
-    w.rekey(1, 500);
-    w.erase(0);
-
-    w.collect_due(60000, due);
-    NEON_CHECK(due.size() == 2); // slots 1 (500) and 2 (60000)
-    w.reset_horizon(0);
-    w.collect_due(500, due);
-    NEON_CHECK(due.size() == 1 && due[0] == 1);
-}
-
-static void test_skb2_roundtrip() {
-    Skb2Writer w;
-    w.begin_value();
-    w.object(3);
-    w.field("num", 42.5);
-    w.field("flag", true);
-    w.key("arr");
-    w.array(2);
-    w.str_val("hello");
-    w.null_val();
-
-    const std::string_view sv(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size());
-    Skb2Doc doc(sv);
-    const auto r = doc.root();
-    NEON_CHECK(r.is_object() && r.size() == 3);
-    NEON_CHECK(r.at("num").as_number() == 42.5);
-    NEON_CHECK(r.at("flag").as_bool() == true);
-    const auto a = r.at("arr");
-    NEON_CHECK(a.is_array() && a.size() == 2);
-    NEON_CHECK(a.elem(0).as_string() == "hello");
-    NEON_CHECK(a.elem(1).is_null());
-}
-
-static void test_clock_and_counter() {
-    auto c = Clock::admit(0.0);
-    NEON_CHECK(c && c->units == 0);
-    for (int i = 0; i < 38400; ++i) c = c->next_step();
-    NEON_CHECK(c->units == 0);
-
-    CounterBounds b{0, 1000, CounterBounds::kHasMin | CounterBounds::kHasMax};
-    auto v = CounterVal::admit(5.0);
-    auto d = CounterVal::admit(10.0);
-    NEON_CHECK(v && d);
-    NEON_CHECK(b.apply(*v, *d).units == 1000);
-}
+void test_kernel();
 
 static void write_test_config(Skb2Writer &w) {
     w.object(6);
@@ -218,13 +106,16 @@ static void write_test_config(Skb2Writer &w) {
     w.array(0);
 }
 
-static void test_world_undo_and_rewind_involution() {
+static Config compile_test_config() {
     Skb2Writer cw;
     cw.begin_value();
     write_test_config(cw);
     Skb2Doc cdoc(std::string_view(reinterpret_cast<const char *>(cw.bytes().data()), cw.bytes().size()));
-    const Config cfg = Config::compile(cdoc.root());
+    return Config::compile(cdoc.root());
+}
 
+static void test_world_undo_and_rewind_involution() {
+    const Config cfg = compile_test_config();
     World w(cfg);
     w.set_time(cfg.start().time);
     const Slot sp10 = w.ensure_global_space(cfg.find_space(10), nullptr);
@@ -276,6 +167,47 @@ static void test_world_undo_and_rewind_involution() {
     NEON_CHECK(w.counter_value(it0, 0)->units == 500);
     NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
     inspect_world_invariants(w);
+}
+
+static void test_outcome_stops_when_inventory_origin_is_destroyed() {
+    const Config cfg = compile_test_config();
+    World world(cfg);
+    world.set_time(cfg.start().time);
+
+    const DefRef home_def = cfg.start().current_space;
+    const Slot home = world.ensure_global_space(home_def.idx, nullptr);
+    const Slot owner = world.occupant_at(home, 0, 0);
+    NEON_CHECK(owner != kNoSlot);
+    const Identity owner_id = world.item_id(owner);
+    const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
+    const Identity inventory_id = world.space(inventory).id;
+    world.set_current_space(world.space(home).id);
+    const Slot trigger = world.spawn_item(world.item_def(owner), inventory, 0, 0);
+
+    ConditionEvaluator conditions(cfg);
+    MaterialAllocator allocation(cfg);
+    OutcomePlanner planner(cfg, conditions);
+    ProductionService production(cfg, conditions, allocation);
+    PlacementPlanner placement(cfg);
+    MovementService movement(cfg, conditions, planner);
+    OutcomeExecutor executor(cfg, planner, production, movement, placement);
+
+    SelectedPlan plan;
+    plan.origin = world.item_loc(trigger);
+    plan.effects.emplace_back(SelectedSpaceReset{home_def, 0, home_def});
+    plan.effects.emplace_back(SelectedClock{*Clock::admit(360.0)});
+
+    ReceiptArena receipts;
+    Random random({1, 2, 3, 4});
+    World::Savepoint transaction(world);
+    NEON_CHECK(executor.apply(world, receipts, plan, random));
+    transaction.commit();
+
+    NEON_CHECK(world.find_space(inventory_id) == kNoSlot);
+    NEON_CHECK(world.find_item(owner_id) == kNoSlot);
+    NEON_CHECK(world.occupant_at(home, 0, 0) != kNoSlot);
+    NEON_CHECK(world.current_space() == world.space(home).id);
+    NEON_CHECK(world.time() == cfg.start().time);
 }
 
 static void test_session_replay_determinism() {
@@ -349,13 +281,10 @@ static void test_session_replay_determinism() {
 }
 
 int main() {
-    test_flat_map();
-    test_small_vec();
-    test_timing_wheel();
-    test_skb2_roundtrip();
-    test_clock_and_counter();
+    test_kernel();
     test_world_undo_and_rewind_involution();
+    test_outcome_stops_when_inventory_origin_is_destroyed();
     test_session_replay_determinism();
-    std::printf("All engine-neon kernel, undo/rewind, and session replay tests passed.\n");
+    std::printf("All engine-neon native tests passed.\n");
     return 0;
 }

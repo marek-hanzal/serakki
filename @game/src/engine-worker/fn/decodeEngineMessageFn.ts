@@ -1,3 +1,4 @@
+// long-file: 399 lines; SKB2 decoding shares one bounded cursor across value and command reply frames.
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 
 interface Reader {
@@ -140,8 +141,9 @@ const eventFn = (reader: Reader): unknown => {
 			return value;
 		}
 		case Skb2.EventTag.SpaceReset:
+		case Skb2.EventTag.SpaceInit:
 			return {
-				type: "space:reset",
+				type: tag === Skb2.EventTag.SpaceReset ? "space:reset" : "space:init",
 				space: identityFn(reader),
 				spaceUid: wordFn(reader),
 			};

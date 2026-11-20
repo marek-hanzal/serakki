@@ -1,3 +1,4 @@
+// long-file: 356 lines; the Game audio subscription, controls, and mixer leases share one session lifetime.
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -305,15 +306,22 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 								.otherwise(() => []),
 						);
 			const observationRevision = game.getBoardObservationRevisionFn();
+			const navigation = frame.liveCurrentSpaceChanged;
 			if (
-				frame.liveCurrentSpaceChanged !== null &&
+				navigation !== null &&
 				observationRevision !== null &&
 				frame.viewRevision >= observationRevision
-			)
+			) {
+				const spaceInit = GameEventEnumSchema.enum.SpaceInit;
+				const event =
+					navigation.initialized && game.config.sfx?.events[spaceInit] !== undefined
+						? spaceInit
+						: GameEventEnumSchema.enum.CurrentSpaceChanged;
 				cues.push({
-					event: GameEventEnumSchema.enum.CurrentSpaceChanged,
+					event,
 					strength: 1,
 				});
+			}
 			if (cues.length > 0) playBatchFn(cues);
 		});
 	}, [

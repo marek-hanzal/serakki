@@ -8,6 +8,16 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 
 import { GameEventEnumSchema } from "./GameEventEnumSchema";
 
+const spaceInitEventSchema = z
+	.object({
+		type: GameEventEnumSchema.extract([
+			"SpaceInit",
+		]),
+		space: RuntimeIdSchema,
+		spaceUid: IdSchema,
+	})
+	.strict();
+
 const spaceResetEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
@@ -197,6 +207,7 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 			state: CounterStateSchema,
 		})
 		.strict(),
+	spaceInitEventSchema,
 	spaceResetEventSchema,
 	itemRemovedEventSchema,
 	currentSpaceChangedEventSchema,

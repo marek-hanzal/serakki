@@ -1,3 +1,4 @@
+// long-file: 370 lines; byte-level SKB2 codec proofs share wire fixtures for admission and exact decoded values.
 import { describe, expect, it } from "@effect/vitest";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
 import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
@@ -199,7 +200,13 @@ describe("C++ binary message bytes", () => {
 
 	it("preserves exact numeric/owned values at a sliced byte boundary", () => {
 		const source = bytesFn(
-			headerFn(1, 1),
+			headerFn(3, 1),
+			14,
+			numberFn(2 ** 40),
+			wordFn(0xfffffffe),
+			3,
+			numberFn(2 ** 40),
+			wordFn(0xffffffff),
 			9,
 			numberFn(Number.MAX_SAFE_INTEGER),
 			wordFn(0xffffffff),
@@ -243,6 +250,16 @@ describe("C++ binary message bytes", () => {
 			sequence: Number.MAX_SAFE_INTEGER,
 			identityCursor: Number.MAX_SAFE_INTEGER,
 			events: [
+				{
+					type: "space:init",
+					space: 2 ** 40,
+					spaceUid: 0xfffffffe,
+				},
+				{
+					type: "space:reset",
+					space: 2 ** 40,
+					spaceUid: 0xffffffff,
+				},
 				{
 					type: "counter:changed",
 					itemId: Number.MAX_SAFE_INTEGER,

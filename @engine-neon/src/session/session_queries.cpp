@@ -1,4 +1,4 @@
-// long-file: 355 lines; cohesive SKB2 query, control, and world integrity inspection router.
+// long-file: 356 lines; cohesive SKB2 query, control, and world integrity inspection router.
 #include "session/session.hpp"
 
 #include "error/failure.hpp"
@@ -168,8 +168,9 @@ void Session::handle_query(Skb2Val request, Skb2Writer &w) try {
         w.field("resetRevision", pres_.reset_revision());
         w.key("liveCurrentSpaceChanged");
         if (const auto nav = pres_.navigation()) {
-            w.object(1);
-            w.field("sequence", *nav);
+            w.object(nav->initialized ? 2 : 1);
+            w.field("sequence", nav->sequence);
+            if (nav->initialized) w.field("initialized", true);
         } else {
             w.null_val();
         }

@@ -1,4 +1,4 @@
-// long-file: 276 lines; cohesive SKB2 serialization of World state, items, jobs, and binary receipt events.
+// long-file: 277 lines; cohesive SKB2 serialization of World state, items, jobs, and binary receipt events.
 #include "protocol/world_writer.hpp"
 
 #include <stdexcept>
@@ -195,7 +195,8 @@ void write_receipt_event(Skb2Writer &w, const Receipt &r, const ReceiptArena &ar
                 if (e.kind == WorkEventKind::owner_removed || e.kind == WorkEventKind::cancelled)
                     w.u8(e.kind == WorkEventKind::cancelled ? 1U : 0U);
             } else if constexpr (std::is_same_v<T, ResetReceipt>) {
-                w.u8(static_cast<std::uint8_t>(skb2::EventTag::space_reset));
+                const auto tag = e.initialization ? skb2::EventTag::space_init : skb2::EventTag::space_reset;
+                w.u8(static_cast<std::uint8_t>(tag));
                 w.safe_int(e.space);
                 w.u32(e.space_uid);
             } else if constexpr (std::is_same_v<T, MoveReceipt>) {

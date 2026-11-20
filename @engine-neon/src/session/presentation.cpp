@@ -98,7 +98,7 @@ Presentation::Delta Presentation::prepare_delta(
     const Identity after_cur = world.current_space();
     const DefUid after_def = cur_space_def_uid(world);
 
-    bool board_reset = false;
+    bool initialized = false;
     bool rebuilt = false;
     const NavReceipt *nav = nullptr;
 
@@ -113,7 +113,7 @@ Presentation::Delta Presentation::prepare_delta(
         if (std::holds_alternative<CounterReceiptEv>(r)) continue;
         if (const auto *rs = std::get_if<ResetReceipt>(&r)) {
             if (rs->space == after_cur) {
-                board_reset = true;
+                initialized = initialized || rs->initialization;
                 rebuilt = rebuilt || !rs->initialization;
             }
         } else if (const auto *nv = std::get_if<NavReceipt>(&r)) {
@@ -136,12 +136,12 @@ Presentation::Delta Presentation::prepare_delta(
         }
     }
 
-    delta.board_retired = (before_cur != after_cur || before_def != after_def || board_reset);
+    delta.board_retired = (before_cur != after_cur || before_def != after_def || initialized || rebuilt);
     delta.reset = delta.board_retired;
 
     if (observation_ && next_seq > observed_after_ && (nav || rebuilt)) {
         if (nav) {
-            delta.navigation = next_seq;
+            delta.navigation = LiveNavigation{next_seq, initialized};
             if (nav->destroyed_def != 0) {
                 const Slot home_sp = world.find_space_addr(0, home_uid);
                 delta.notice = BoardNotice{
@@ -388,7 +388,7 @@ void Presentation::consume(
         reset_ = false;
         navigation_baseline_ = false;
     }
-    if (nav_seq && nav_seq == navigation_) navigation_.reset();
+    if (navigation_ && nav_seq == navigation_->sequence) navigation_.reset();
 }
 
 void Presentation::reset() {

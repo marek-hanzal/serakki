@@ -106,5 +106,6 @@ export const Skb2 = {
 		ItemSpawned: 11,
 		ItemConsumed: 12,
 		CurrentSpaceChanged: 13,
+		SpaceInit: 14,
 	},
 } as const;

@@ -12,6 +12,7 @@ export const EnginePublicationSchema = z.strictObject({
 	liveCurrentSpaceChanged: z
 		.strictObject({
 			sequence: NonNegativeIntegerSchema,
+			initialized: z.literal(true).optional(),
 		})
 		.nullable(),
 	view: EngineWorkerPublishedViewSchema,

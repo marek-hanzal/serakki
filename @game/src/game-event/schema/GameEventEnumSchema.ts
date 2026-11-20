@@ -3,6 +3,7 @@ import { z } from "zod";
 /** The finite vocabulary of committed gameplay events published by one Game. */
 export const GameEventEnumSchema = z
 	.enum({
+		SpaceInit: "space:init",
 		SpaceReset: "space:reset",
 		CounterChanged: "counter:changed",
 		CurrentSpaceChanged: "current-space:changed",
