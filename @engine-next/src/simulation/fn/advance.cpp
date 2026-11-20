@@ -166,6 +166,8 @@ namespace serakki::inline next {
                 const auto read = world_.read();
                 const auto timeline = read.clock().timeline;
                 std::vector<std::pair<Identity, std::uint32_t>> turns;
+                // Placement order is nearly identity order, and most scheduled Items are due
+                // on most steps: one ordered pass beats any agenda here.
                 for (const auto row : read.items()) {
                     const auto core = read.item_core(row);
                     if (core.id > cutoff_ || !read.item_cell(row).has_schedule)
@@ -178,14 +180,14 @@ namespace serakki::inline next {
                 }
                 std::ranges::sort(turns);
                 for (const auto &[id, row] : turns)
-                    if (auto failure = turn(id))
+                    if (auto failure = turn(id, row))
                         return failure;
                 return std::nullopt;
             }
 
-            std::optional<Failure> turn(Identity id) {
-                auto row = world_.read().item_row(id);
-                if (row == no_row)
+            // An earlier turn of this step may have retired the Item: then its row names another or none.
+            std::optional<Failure> turn(Identity id, std::uint32_t row) {
+                if (world_.read().item_core(row).id != id)
                     return std::nullopt;
                 const auto &definition = config_.items()[world_.read().item_core(row).definition];
                 if (definition.timer_faulty)
@@ -204,8 +206,7 @@ namespace serakki::inline next {
                     return std::nullopt;
                 const auto &source = *definition.source->interval;
                 for (const auto index : due) {
-                    row = world_.read().item_row(id);
-                    if (row == no_row)
+                    if (world_.read().item_core(row).id != id)
                         break;
                     const auto &interval = source[definition.intervals[index].authored];
                     if (auto failure = attempt(
