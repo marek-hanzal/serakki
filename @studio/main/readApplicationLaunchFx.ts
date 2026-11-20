@@ -79,6 +79,7 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 			}
 			const { studio: root, space, control: rawControl, launch, data } = singles;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Space, pause, MCP and launch arguments modify one explicit project launch and require its root path.
 				root === undefined &&
 				(space !== undefined || values.paused || values.mcp || launch !== undefined)
 			)
@@ -89,6 +90,7 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 				throw new Error("--launch must be a UUID.");
 			const controlPort = rawControl === undefined ? undefined : Number(rawControl);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: An optional control port must pass decimal spelling, integer and range checks together.
 				controlPort !== undefined &&
 				(!/^\d+$/u.test(rawControl ?? "") ||
 					!Number.isInteger(controlPort) ||

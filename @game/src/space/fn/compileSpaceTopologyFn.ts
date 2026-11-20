@@ -3,6 +3,7 @@ import type { SpaceTopologySchema } from "~/space/schema/SpaceTopologySchema";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
 /** All bounds, mask and static diagonal decisions belong to immutable geometry preparation. */
+// biome-ignore-start lint/complexity/noExcessiveCognitiveComplexity: One geometry compiler preserves row-major cells and offsets plus exact neighbor ordering and diagonal corner guards for deterministic path ties.
 export const compileSpaceTopologyFn = ({
 	width,
 	height,
@@ -84,3 +85,4 @@ export const compileSpaceTopologyFn = ({
 		edges,
 	};
 };
+// biome-ignore-end lint/complexity/noExcessiveCognitiveComplexity: This exception covers only the geometry compiler.

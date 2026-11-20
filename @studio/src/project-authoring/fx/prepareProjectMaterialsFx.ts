@@ -106,6 +106,7 @@ export const prepareProjectMaterialsFx = Effect.fn("prepareProjectMaterialsFx")(
 	const materials = yield* Effect.forEach(
 		props.materials,
 		(material) =>
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reuse, invalidation, missing inputs and all baked channels of one Material form one prepared publication that preserves retained resource UIDs.
 			Effect.gen(function* () {
 				const old = previous.get(material.uid);
 				const retained = old?.baked ?? (old === undefined ? material.baked : undefined);

@@ -105,6 +105,7 @@ const membersFn = (source: object) => {
 };
 
 /** Encode a plain numeric DTO as SKB2 kind 0 without a JSON text conversion. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One iterative SKB2 traversal keeps the writer, frame stack and ancestry checks together so nested values and cycle rejection share the same wire cursor.
 export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Result => {
 	const failure = {
 		ok: false,

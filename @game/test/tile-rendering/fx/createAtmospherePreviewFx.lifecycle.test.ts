@@ -689,8 +689,6 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 			reportFailureFn: () => {},
 		};
 		const scope = Effect.runSync(Scope.make());
-		let updateFx: Effect.Effect<void, unknown>;
-		let closeFx: Effect.Effect<void>;
 		const runtime = await Effect.runPromise(
 			createAtmospherePreviewFx({
 				...props,
@@ -707,7 +705,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 				},
 			],
 		};
-		updateFx =
+		const updateFx =
 			composition === "thumbnail"
 				? Effect.all(
 						[
@@ -722,7 +720,7 @@ it("retires Board, Item and queued thumbnail previews before pending material ma
 						},
 					)
 				: runtime.updateFx(frame);
-		closeFx = runtime.closeFx;
+		const closeFx = runtime.closeFx;
 		const pending = Effect.runFork(updateFx);
 		await vi.waitFor(() => expect(state.acquired).toBe(1));
 		await Effect.runPromise(Deferred.succeed(surface, whiteTexture));

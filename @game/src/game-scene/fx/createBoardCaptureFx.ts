@@ -113,6 +113,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 					),
 				);
 			pendingCaptures.add(unavailableFn);
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One after-render request revalidates independent artwork, pose and frame readiness before copying pixels, with shared one-shot settlement and retirement.
 			const captureAfterRenderFn = () => {
 				if (settled) return;
 				if (closed || document.hidden) {

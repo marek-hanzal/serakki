@@ -543,6 +543,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							// Runtime identity can change without changing the picture (for example,
 							// an autonomous intent). Blending identical faces still loses opacity.
 							if (
+								// biome-ignore lint/plugin/review-long-condition: Skipping a crossfade requires identical ready artwork, unit opacity and matching geometry; otherwise the normal blend retains both actors.
 								incoming.visuals.size === 1 &&
 								outgoing.visuals.size === 1 &&
 								outgoing.opacity === 1 &&

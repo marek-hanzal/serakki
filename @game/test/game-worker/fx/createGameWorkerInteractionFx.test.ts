@@ -269,6 +269,7 @@ it("resolves candidates and direct intent in the source Space independently of t
 						({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === U.initial,
 					);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Every independently selected Item and Space is required for this gesture; one guard keeps all candidate narrowing before the assertions.
 					tool === undefined ||
 					target === undefined ||
 					unmatched === undefined ||

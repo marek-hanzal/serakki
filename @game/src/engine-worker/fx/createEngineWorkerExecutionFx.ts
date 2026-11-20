@@ -291,6 +291,7 @@ export const createEngineWorkerExecutionFx = (
 		);
 		const scheduleSaveFn = () => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Autosave combines terminal state, host persistence, dirty checkpoint identity and the single outstanding save or timer before scheduling.
 				released ||
 				closing ||
 				fatal !== null ||
@@ -335,6 +336,7 @@ export const createEngineWorkerExecutionFx = (
 			before: EngineWorkerContextSchema.Type | undefined,
 		) => {
 			if (
+				// biome-ignore lint/plugin/review-long-condition: Enabled diagnostics record the initial entry, event-producing replies and failures; these are independent reasons to retain this reply.
 				open.diagnostics !== undefined &&
 				(totalEntries === 0 || reply.events.length > 0 || reply.outcome.kind === "error")
 			) {
@@ -573,6 +575,7 @@ export const createEngineWorkerExecutionFx = (
 				Effect.try({
 					try: () => {
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Released or closing sessions reject all commands; a fatal session still admits cancellation to release the held interaction.
 							released ||
 							closing ||
 							(fatal !== null && operation.op !== "interaction.cancel")
@@ -582,6 +585,7 @@ export const createEngineWorkerExecutionFx = (
 								message: "The native session cannot accept gameplay.",
 							} satisfies GameWorkerErrorSchema.Type;
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Manual advance and ephemeral relocation have distinct admission requirements but retain one control-unavailable rejection before execution.
 							(operation.op === "simulation.advance" && !admission.manual) ||
 							(operation.op === "studio.relocateItem" &&
 								(!admission.manual || !admission.ephemeral))

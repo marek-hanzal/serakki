@@ -1017,6 +1017,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				{
 					kind: "request",
 				},
+				// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Request IDs, session lifecycle, quota and origin admission have deliberate rejection precedence before queue accounting or dispatch.
 				(message) => {
 					if (message.requestId <= lastRequestId) {
 						rejectFn(message, {

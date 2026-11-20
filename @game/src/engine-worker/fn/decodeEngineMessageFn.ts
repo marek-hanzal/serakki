@@ -373,6 +373,7 @@ export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.
 			if (coreMs < 0) reader.invalid = true;
 			reply.coreMs = coreMs;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: Message-kind exits, bounded parsing and final byte consumption are independent admission stages; each failure rejects this same reply.
 		if (reader.invalid || reader.offset !== bytes.byteLength) return failure;
 		return {
 			ok: true,

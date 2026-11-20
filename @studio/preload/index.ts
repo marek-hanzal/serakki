@@ -72,6 +72,7 @@ window.addEventListener("message", (event: MessageEvent<unknown>) => {
 			...event.ports,
 		]);
 	if (
+		// biome-ignore lint/plugin/review-long-condition: The renderer handshake admits one engine channel, a string connection ID and exactly one port after checking the incoming shape.
 		typeof event.data === "object" &&
 		event.data !== null &&
 		"channel" in event.data &&

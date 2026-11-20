@@ -83,6 +83,7 @@ it("keeps paid work until both placement and availability permit completion", as
 					).toBe("ok");
 				for (let y = 0; y < 2; y++)
 					for (let x = 0; x < 5; x++) {
+						// biome-ignore lint/plugin/review-long-condition: These three exempt coordinates define the fixture free cells; every remaining cell receives a blocker.
 						if ((y === 0 && (x === 0 || x === 1)) || (y === 1 && x === 3)) continue;
 						expect(
 							initial.commandFn({

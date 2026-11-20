@@ -243,6 +243,7 @@ export const useItemDetailController = ({
 				});
 				return;
 			}
+			// biome-ignore lint/plugin/review-if-heavy-block: Owner retirement, Board replacement, watch identity and view phase are separate gates before publishing this Detail projection.
 			if (current.phase === "exiting" || detail?.watchId !== current.target.watchId) return;
 			match(detail.target)
 				.with(
@@ -323,6 +324,7 @@ export const useItemDetailController = ({
 					Effect.catchCause((cause) =>
 						Effect.sync(() => {
 							if (
+								// biome-ignore lint/plugin/review-long-condition: Only the current watch, request generation and Board epoch may fail the active presentation; cancellation and retired opens stay silent.
 								!Cause.hasInterruptsOnly(cause) &&
 								canOpenFn() &&
 								boardEpoch === game.getViewFn().view.board?.boardEpoch &&

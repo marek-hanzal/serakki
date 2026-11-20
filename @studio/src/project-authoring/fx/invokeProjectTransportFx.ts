@@ -26,8 +26,8 @@ const parseEnvelopeFn = <Value>(
 				type: "failure",
 			},
 			(candidate) => {
-				// Check presence before values so malformed accessors retain their rejection boundary.
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Presence is checked before failure values so inherited fields and throwing accessors retain the existing transport rejection boundary.
 					!("error" in candidate) ||
 					typeof candidate.error !== "object" ||
 					candidate.error === null ||

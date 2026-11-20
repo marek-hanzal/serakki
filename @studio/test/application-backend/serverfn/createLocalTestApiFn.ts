@@ -101,12 +101,12 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 				url.pathname.startsWith("/api/board/screenshots/")
 			)
 				return await handleMcpRequestFn(request);
-			// biome-ignore lint/plugin/review-if-heavy-block: The fixture admits explicit routes before falling back to the declared server-function map.
 			if (url.pathname === "/api/studio/resources/import")
 				return handleResourceImportFn({
 					local,
 					request,
 				});
+			// biome-ignore lint/plugin/review-if-heavy-block: Explicit stream, media, MCP and upload routes retain their handler priority before the declared server-function fallback.
 			if (url.pathname === "/api/studio/resources/replace")
 				return handleResourceReplaceFn({
 					local,

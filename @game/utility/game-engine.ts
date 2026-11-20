@@ -19,6 +19,7 @@ Effect.runFork(
 			const data: unknown = bootstrap.data;
 			const [port] = bootstrap.ports;
 			if (
+				// biome-ignore lint/plugin/review-long-condition: One port and a string addon path are admitted together before the utility can create any engine execution.
 				bootstrap.ports.length !== 1 ||
 				typeof data !== "object" ||
 				data === null ||

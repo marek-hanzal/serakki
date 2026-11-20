@@ -938,6 +938,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				owner !== undefined && owner.location.space === actor.item.location.space
 					? yield* surface.readActorPoseFx(owner)
 					: null;
+			// biome-ignore lint/plugin/review-if-heavy-block: Contact ownership, actor release and an optional material slide are separate stages of one ordered departure, not variants of one tag.
 			if (slideTo !== null) surface.transientActorLayer.add(actor.container);
 			yield* presentation.disappearFx({
 				actor,

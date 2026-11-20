@@ -189,6 +189,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		});
 	for (const [index, command] of commands.entries()) {
 		yield* recordStepFx(command, index, "started");
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One timed step uses the current session and direction owner through reset or mutation and returns the receipt of exactly that completed command.
 		const step = Effect.gen(function* () {
 			yield* waitForCommandFx(command);
 			// biome-ignore lint/plugin/no-switch: Commands execute distinct Effect programs with yield and session mutation; a switch keeps their ordering and narrowed payloads local.

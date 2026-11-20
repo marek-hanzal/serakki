@@ -44,6 +44,7 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 			const { data, control: rawControl } = singles;
 			const controlPort = rawControl === undefined ? undefined : Number(rawControl);
 			if (
+				// biome-ignore lint/plugin/review-long-condition: An optional port is admitted only when present; integer and bounds checks form one CLI value validation.
 				controlPort !== undefined &&
 				(!Number.isInteger(controlPort) || controlPort < 1 || controlPort > 65535)
 			)

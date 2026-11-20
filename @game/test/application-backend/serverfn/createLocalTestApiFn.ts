@@ -103,7 +103,6 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 			const url = new URL(request.url);
 			if (url.pathname === "/api/events") return handleBackendEventsFn(request);
 			if (url.pathname === "/api/media/game") return handleGameMediaFn(request);
-			// biome-ignore lint/plugin/review-if-heavy-block: The fixture admits explicit routes before falling back to the declared server-function map.
 			if (url.pathname.startsWith("/api/saves/")) return handleSaveRequestFn(request, url);
 			const operation = operations[url.pathname];
 			if (operation === undefined)
