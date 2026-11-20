@@ -1,7 +1,6 @@
-// long-file: 557 lines; one real Studio router and runtime harness for the StudioVisualCatalog shortcuts tests.
+// long-file: 540 lines; one real Studio router and runtime harness for the StudioVisualCatalog shortcuts tests.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
-import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -32,11 +31,9 @@ import { createStudioProjectIdImagesRouteFn } from "~studio/studio-entry/ui/crea
 import { createStudioProjectIdArtworkIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdArtworkIndexViewFn";
 import { createStudioProjectIdImagesIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdImagesIndexViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import {
 	studioTestPayload,
@@ -145,30 +142,18 @@ export const createFixtureFn = async ({
 		type: "success" as const,
 		value: undefined,
 	}));
-	const refreshProjectFn = vi.fn(
-		async (): Promise<{
-			readonly type: "success";
-			readonly value: TestStudioProjectTransport.Project;
-		}> => ({
-			type: "success" as const,
-			value: serializeProjectFn({
-				...project,
-				revision: 2,
-			}),
+	const refreshProjectFn = vi.fn<TestRendererApi.Api["studio"]["refreshProjectFn"]>(async () => ({
+		type: "success",
+		value: serializeProjectFn({
+			...project,
+			revision: 2,
 		}),
-	);
-	const importResourcesFn = vi.fn(
-		async (props: {
-			readonly projectId: string;
-			readonly type: ResourceTypeSchema.Type;
-			readonly files: ReadonlyArray<{
-				readonly name: string;
-				readonly path: string;
-			}>;
-		}) => {
+	}));
+	const importResourcesFn = vi.fn<TestRendererApi.Api["studio"]["importResourcesFn"]>(
+		async (props) => {
 			await importGateFn?.();
 			return {
-				type: "success" as const,
+				type: "success",
 				value: {
 					project: serializeProjectFn({
 						...project,
@@ -207,14 +192,12 @@ export const createFixtureFn = async ({
 						}),
 		};
 	});
-	const replaceConfigFn = vi.fn(
-		async (
-			request: saveProjectConfigFx.Props,
-		): Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>> => {
+	const replaceConfigFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(
+		async (request) => {
 			const current = RendererAtomRegistry.get(StudioProjectAtom(request.projectId));
 			if (current === undefined) throw new Error("Missing native commit project.");
 			return {
-				type: "success" as const,
+				type: "success",
 				value: serializeProjectFn({
 					...readProjectDescriptorFn(current),
 					config: prepareGameConfigFn(request.config),

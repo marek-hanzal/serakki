@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// long-file: 334 lines; one Build publication suite over the shared routed fixture and its hoisted artifact-save mock.
 import { Cause, Deferred, Effect, Exit } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -203,7 +204,7 @@ it("resets settled output and failure across remount, allowing identical builds 
 	const f = fixture;
 	const buildFn = f.buildProjectFn.getMockImplementation();
 	if (buildFn === undefined) throw new Error("Missing Build transport");
-	const diagnostics: ReadonlyArray<GameDiagnosticSchema.Type> = [
+	const diagnostics: GameDiagnosticSchema.Type[] = [
 		{
 			code: "resource:unused",
 			severity: "warning",
@@ -217,6 +218,7 @@ it("resets settled output and failure across remount, allowing identical builds 
 	];
 	f.buildProjectFn.mockImplementation(async (request) => {
 		const response = await buildFn(request);
+		if (response.type === "failure") return response;
 		return {
 			...response,
 			value: {

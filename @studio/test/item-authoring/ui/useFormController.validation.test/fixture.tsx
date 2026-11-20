@@ -5,7 +5,7 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
@@ -69,7 +69,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	RendererAtomRegistry.set(projectAtom, {
 		replacement: project,
 	});
-	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn<TestRendererApi.Api["studio"]["upsertItemFn"]>(async (request) => {
 		if (request.expectedRevision !== project.revision)
 			return {
 				type: "failure",

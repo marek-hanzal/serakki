@@ -26,7 +26,7 @@ import { createStudioProjectIdItemsListRouteFn } from "~studio/studio-entry/ui/c
 import { createStudioProjectIdItemsListViewFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import {
@@ -105,18 +105,13 @@ export const createFixtureFn = async ({
 		type: "success" as const,
 		value: undefined,
 	}));
-	const refreshProjectFn = vi.fn(
-		async (): Promise<{
-			readonly type: "success";
-			readonly value: TestStudioProjectTransport.Project;
-		}> => ({
-			type: "success" as const,
-			value: serializeProjectFn({
-				...project,
-				revision: 2,
-			}),
+	const refreshProjectFn = vi.fn<TestRendererApi.Api["studio"]["refreshProjectFn"]>(async () => ({
+		type: "success",
+		value: serializeProjectFn({
+			...project,
+			revision: 2,
 		}),
-	);
+	}));
 	vi.stubGlobal("serakkiStudio", {
 		lifecycle: {
 			readSimulationPauseFn: async () => ({

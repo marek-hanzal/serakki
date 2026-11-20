@@ -14,9 +14,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
 let current: useDeleteController.Output | undefined;
 export const readFn = () => {
@@ -127,29 +125,25 @@ export const mountFn = async ({
 			}),
 		};
 	});
-	const deleteItemFn = vi.fn(
-		async (
-			request: ProjectRepository.DeleteItemProps,
-		): Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>> => {
-			const p = projectFn(request.projectId);
-			const { config } = RendererRuntime.runSync(
-				forceDeleteFx({
-					config: p.config,
-					itemUid: request.itemUid,
-				}),
-			);
-			return {
-				type: "success",
-				value: serializeProjectFn({
-					...readProjectDescriptorFn(p),
-					config,
-					resources: p.resources,
-					revision: request.expectedRevision + 1,
-					previousRevision: request.expectedRevision,
-				}),
-			};
-		},
-	);
+	const deleteItemFn = vi.fn<TestRendererApi.Api["studio"]["deleteItemFn"]>(async (request) => {
+		const p = projectFn(request.projectId);
+		const { config } = RendererRuntime.runSync(
+			forceDeleteFx({
+				config: p.config,
+				itemUid: request.itemUid,
+			}),
+		);
+		return {
+			type: "success",
+			value: serializeProjectFn({
+				...readProjectDescriptorFn(p),
+				config,
+				resources: p.resources,
+				revision: request.expectedRevision + 1,
+				previousRevision: request.expectedRevision,
+			}),
+		};
+	});
 	const bridge: unknown = Reflect.get(globalThis, "serakkiStudio");
 	if (typeof bridge !== "object" || bridge === null) throw Error("Missing bridge.");
 	const studio: unknown = Reflect.get(bridge, "studio");

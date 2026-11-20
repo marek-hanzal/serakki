@@ -1,4 +1,4 @@
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -54,8 +54,8 @@ export const createFixture = async (projectId: string) => {
 			value,
 		} as const;
 	});
-	const saveBuildVersionFn = vi.fn(
-		async (request: TestStudioProjectTransport.SaveBuildVersionRequest) => ({
+	const saveBuildVersionFn = vi.fn<TestRendererApi.Api["studio"]["saveBuildVersionFn"]>(
+		async (request) => ({
 			type: "success" as const,
 			value: await Effect.runPromise(repository.saveBuildVersionFx(request)),
 		}),

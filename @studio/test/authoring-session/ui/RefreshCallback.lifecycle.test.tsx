@@ -121,6 +121,7 @@ it("does not let a retired Refresh completion navigate a later visit to the same
 	f.refreshProjectFn.mockImplementation(async (request) => {
 		await Effect.runPromise(Deferred.await(release));
 		const result = await response(request);
+		if (result.type === "failure") return result;
 		return {
 			...result,
 			value: {

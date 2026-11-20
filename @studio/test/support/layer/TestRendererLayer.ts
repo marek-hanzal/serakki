@@ -1,4 +1,4 @@
-// long-file: 318 lines; one renderer service composition behind both the process-global test Layer and isolated test runtimes, with their bridge-backed and fail-fast defaults.
+// long-file: 312 lines; one renderer service composition behind both the process-global test Layer and isolated test runtimes, with the Worker transport hook it needs and its bridge-backed and fail-fast defaults.
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Fiber, Layer, ManagedRuntime, type Scope } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -48,7 +48,6 @@ import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoar
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createTestProjectRepositoryFx } from "~test/support/fx/createTestProjectRepositoryFx";
-import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 import { createTestStudioBuildRepositoryFx } from "~test/support/fx/createTestStudioBuildRepositoryFx";
 import { createTestStudioMcpFx } from "~test/support/fx/createTestStudioMcpFx";
 import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
@@ -155,9 +154,7 @@ const rendererServicesLayerFn = (
 		),
 		Layer.effect(
 			ApplicationDiagnostics,
-			createTestApplicationDiagnosticsFx(() =>
-				typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,
-			),
+			createTestApplicationDiagnosticsFx(() => readTestRendererApiFn()?.diagnostics),
 		),
 		Layer.effect(
 			Clipboard,
@@ -166,10 +163,6 @@ const rendererServicesLayerFn = (
 		Layer.effect(
 			ApplicationUserData,
 			createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
-		),
-		Layer.effect(
-			SoundPreferences,
-			createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 		),
 		props.graphicsPreferences === undefined
 			? Layer.unwrap(
@@ -180,6 +173,7 @@ const rendererServicesLayerFn = (
 						Effect.map((preferences) =>
 							Layer.mergeAll(
 								Layer.succeed(GraphicsPreferences, preferences.graphicsPreferences),
+								Layer.succeed(SoundPreferences, preferences.soundPreferences),
 								Layer.succeed(
 									CursorSizePreferences,
 									preferences.cursorSizePreferences,

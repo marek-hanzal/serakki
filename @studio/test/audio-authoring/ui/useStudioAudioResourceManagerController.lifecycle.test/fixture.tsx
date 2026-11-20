@@ -1,5 +1,6 @@
+// long-file: 286 lines; one mount harness for the audio resource manager lifecycle scenario, with its project payloads and gated synthetic imports.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -36,6 +37,7 @@ import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider
 const Uids = {
 	bell: 6014,
 };
+type ImportResult = Awaited<ReturnType<TestRendererApi.Api["studio"]["importResourcesFn"]>>;
 
 export const failure = {
 	type: "failure",
@@ -102,9 +104,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 	});
 	const imports: Array<{
 		readonly request: StudioProjectTransport.ImportResourcesRequest;
-		readonly resolveFn: (
-			result: StudioProjectTransport.Result<TestStudioProjectTransport.ImportResourcesResult>,
-		) => void;
+		readonly resolveFn: (result: ImportResult) => void;
 	}> = [];
 	vi.stubGlobal("serakkiStudio", {
 		file: {
@@ -112,9 +112,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 		},
 		studio: {
 			importResourcesFn: (request: StudioProjectTransport.ImportResourcesRequest) =>
-				new Promise<
-					StudioProjectTransport.Result<TestStudioProjectTransport.ImportResourcesResult>
-				>((resolveFn) =>
+				new Promise<ImportResult>((resolveFn) =>
 					imports.push({
 						request,
 						resolveFn,
@@ -267,10 +265,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 				await vi.waitFor(() => expect(readFn().importPending).toBe(true));
 				await vi.waitFor(() => expect(imports).toHaveLength(expectedCallCount));
 			}),
-		finishFn: (
-			index: number,
-			result: StudioProjectTransport.Result<TestStudioProjectTransport.ImportResourcesResult>,
-		) =>
+		finishFn: (index: number, result: ImportResult) =>
 			act(async () => {
 				const call = imports[index];
 				if (call === undefined) throw new Error("Missing admitted native import.");

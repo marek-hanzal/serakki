@@ -1,4 +1,4 @@
-// long-file: 289 lines; one real Studio router and runtime harness for the BuildPublication tests.
+// long-file: 291 lines; one real Studio router and runtime harness for the BuildPublication tests.
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -28,7 +28,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
@@ -52,40 +52,42 @@ export const createFixtureFn = async (projectId: string) => {
 			value: serializeProjectFn(source),
 		};
 	});
-	const saveVersionFn = async (request: TestStudioProjectTransport.SaveBuildVersionRequest) => ({
+	const saveVersionFn: TestRendererApi.Api["studio"]["saveBuildVersionFn"] = async (request) => ({
 		type: "success" as const,
 		value: await Effect.runPromise(repository.saveBuildVersionFx(request)),
 	});
 	const saveBuildVersionFn = vi.fn(saveVersionFn);
-	const diagnostics: ReadonlyArray<GameDiagnosticSchema.Type> = [];
-	const buildProjectFn = vi.fn(async (request: TestStudioProjectTransport.BuildRequest) => {
-		const source = await Effect.runPromise(repository.readProjectFx(request.projectId));
-		if (source === null) throw new Error("Missing Build source");
-		return {
-			type: "success" as const,
-			value: {
-				projectId: source.projectId,
-				revision: source.revision,
-				version: formatVersionFn(source.version),
-				contentHash: "a".repeat(64),
-				size: 1,
-				diagnostics,
-				pack: {
+	const diagnostics: GameDiagnosticSchema.Type[] = [];
+	const buildProjectFn = vi.fn<TestRendererApi.Api["studio"]["buildProjectFn"]>(
+		async (request) => {
+			const source = await Effect.runPromise(repository.readProjectFx(request.projectId));
+			if (source === null) throw new Error("Missing Build source");
+			return {
+				type: "success" as const,
+				value: {
 					projectId: source.projectId,
+					revision: source.revision,
 					version: formatVersionFn(source.version),
-					projectRevision: source.revision,
-					serakki: SerakkiAppVersion,
-					config: serializeCompiledGameConfigFn(source.config),
+					contentHash: "a".repeat(64),
+					size: 1,
+					diagnostics,
+					pack: {
+						projectId: source.projectId,
+						version: formatVersionFn(source.version),
+						projectRevision: source.revision,
+						serakki: SerakkiAppVersion,
+						config: serializeCompiledGameConfigFn(source.config),
+					},
+					resources: source.resources.map(({ pack, ...resource }) => ({
+						...resource,
+						size: pack?.size ?? resource.size,
+						version: pack?.version ?? resource.version,
+						hash: "a".repeat(64),
+					})),
 				},
-				resources: source.resources.map(({ pack, ...resource }) => ({
-					...resource,
-					size: pack?.size ?? resource.size,
-					version: pack?.version ?? resource.version,
-					hash: "a".repeat(64),
-				})),
-			},
-		};
-	});
+			};
+		},
+	);
 	const refreshProjectFn = vi.fn(async () => ({
 		type: "success" as const,
 		value: serializeProjectFn(

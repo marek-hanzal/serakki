@@ -12,7 +12,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
@@ -101,7 +101,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 	);
 	expect(f.host.querySelector('[data-item-uid="6101"]')).toBeNull();
 	const gate = Promise.withResolvers<void>();
-	const writeFn = vi.fn(async (request: TestStudioProjectTransport.ReplaceConfigRequest) => {
+	const writeFn = vi.fn<TestRendererApi.Api["studio"]["replaceConfigFn"]>(async (request) => {
 		await gate.promise;
 		return {
 			type: "success" as const,

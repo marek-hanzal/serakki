@@ -15,7 +15,7 @@ import { useFormController } from "~studio/item-authoring/ui/useFormController";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 let current: useFormController.Output | undefined;
@@ -89,7 +89,7 @@ const mountFn = async () => {
 			},
 		});
 	});
-	const writeFn = vi.fn(async (request: TestStudioProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn<TestRendererApi.Api["studio"]["upsertItemFn"]>(async (request) => {
 		const p = readProjectFn();
 		if (request.expectedRevision === undefined) throw Error("Missing expected revision");
 		const item = ItemSchema.parse(request.item);

@@ -1,23 +1,11 @@
 import { Effect } from "effect";
 import type { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
 /** Provides callback diagnostics to higher-level ownership scenarios. */
 export const createTestApplicationDiagnosticsFx = Effect.fn("createTestApplicationDiagnosticsFx")(
-	(
-		readApiFn: () =>
-			| {
-					writeFn: (
-						record: import("~/application-diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type,
-					) => Promise<void>;
-					writeApplicationFn: (
-						record: import("~/application-diagnostics/schema/ApplicationLogRecordSchema").ApplicationLogRecordSchema.Type,
-					) => Promise<void>;
-					openDirectoryFn: () => Promise<void>;
-					exportFn: () => Promise<boolean>;
-			  }
-			| undefined,
-	) => {
+	(readApiFn: () => TestRendererApi.Api["diagnostics"] | undefined) => {
 		let warnedAboutApplicationLogFailure = false;
 		let warnedAboutDiagnosticFailure = false;
 		const reportApplicationLogFailureFn = (cause: unknown) => {

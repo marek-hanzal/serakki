@@ -20,7 +20,7 @@ import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/release
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import {
 	studioTestPayload,
 	studioTestResources,
@@ -60,8 +60,8 @@ export const createFixtureFn = async () => {
 		});
 		return releaseFn;
 	});
-	const refreshProjectFn = vi.fn(
-		async (request: TestStudioProjectTransport.RefreshProjectRequest) => ({
+	const refreshProjectFn = vi.fn<TestRendererApi.Api["studio"]["refreshProjectFn"]>(
+		async (request) => ({
 			type: "success" as const,
 			value: serializeProjectFn({
 				...project,
