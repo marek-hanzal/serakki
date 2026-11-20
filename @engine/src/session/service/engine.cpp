@@ -1,3 +1,4 @@
+// long-file: 1340 lines; retiring owner: the old @engine is not split while @engine-next replaces it.
 #include "session/service/engine.hpp"
 #include "receipt/service/retirement.hpp"
 #include "wire/service/read_interaction.hpp"
