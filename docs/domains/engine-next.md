@@ -1,0 +1,19 @@
+# C++ engine (next)
+
+[`@engine-next`](../../@engine-next/README.md) is a green-field rewrite of the [C++ engine](engine.md) and lives beside it. [`tool/parity`](../../tool/parity/README.md) runs both engines in lockstep and compares gameplay results only. Concrete identity values, sequences, publication mechanics and the wire format are engine internals. The new engine speaks SKB3; its C++ protocol structures are the single source of the generated TypeScript codec.
+
+## Kernel model
+
+- Untrusted input is validated only at the boundary: SKB3 decoding, catalog compilation, checkpoint admission and request admission. Everything past it is trusted kernel code.
+- Gameplay refusals are contract values with exact reasons. They are never exceptions or safety checks.
+- Internal invariants use `SK_ASSERT` ([`fatal.hpp`](../../@engine-next/src/invariant/fn/fatal.hpp)). The `checked` build verifies them. Release lets the optimizer assume them, so parity, sanitizer and fuzz runs also exercise release.
+- Every owner that trades checks for speed carries a reference-model property test in [`@engine-next/test/`](../../@engine-next/test); the closing gate is `test`, `test-checked` and `test-sanitize`.
+- The engine builds without exceptions or RTTI and never contracts floating point. Boost precondition hooks and exhausted resources end the process through `fatal`.
+- Code lives in `namespace serakki::inline next` so both engines can share one process during the rewrite.
+
+## Owners
+
+| Owner | Responsibility |
+| --- | --- |
+| [`invariant`](../../@engine-next/src/invariant/fn/fatal.hpp) | `fatal`, `SK_ASSERT` and the Boost no-exception hooks. |
+| [`wire`](../../@engine-next/src/wire/fn/codec.hpp) | Canonical SKB3 primitives ([`Writer`](../../@engine-next/src/wire/service/writer.hpp), [`Reader`](../../@engine-next/src/wire/service/reader.hpp)) and the layout of every Boost.Describe type. Knows no gameplay. |
