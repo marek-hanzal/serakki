@@ -66,7 +66,8 @@ namespace serakki::inline next {
                 return nullptr;
             }
             return std::unique_ptr<Engine>(
-                new Engine(std::make_unique<Session>(std::move(*compiled), restored->checkpoint, preferences))
+                new Engine(std::make_unique<Session>(std::move(*compiled), restored->checkpoint, preferences),
+                           construct.facts.value_or(true))
             );
         }
         const auto &created = std::get<request::NewWorld>(construct.initial);
@@ -79,7 +80,8 @@ namespace serakki::inline next {
             return nullptr;
         }
         return std::unique_ptr<Engine>(
-            new Engine(std::make_unique<Session>(std::move(*compiled), created.random, preferences))
+            new Engine(std::make_unique<Session>(std::move(*compiled), created.random, preferences),
+                           construct.facts.value_or(true))
         );
     }
 
@@ -95,7 +97,9 @@ namespace serakki::inline next {
     }
 
     template <class Result> EngineReply Engine::settle(std::uint32_t op, Settlement<Result> settlement) {
-        reply::CommandReply<Result> value{session_->sequence(), session_->identity_cursor(), std::move(settlement.events), {}};
+        reply::CommandReply<Result> value{session_->sequence(), session_->identity_cursor(), {}, {}};
+        if (facts_)
+            value.events = std::move(settlement.events);
         if (settlement.outcome)
             value.outcome = reply::Accepted<Result>{std::move(*settlement.outcome)};
         else

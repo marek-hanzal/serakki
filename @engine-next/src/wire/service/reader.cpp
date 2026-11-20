@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstring>
 
+#include "wire/fn/hundredths.hpp"
+
 namespace serakki::inline next {
     std::uint8_t Reader::byte() noexcept {
         if (cursor_ == end_) [[unlikely]] {
@@ -40,7 +42,17 @@ namespace serakki::inline next {
     }
 
     double Reader::f64() noexcept {
-        if (remaining() < 8) [[unlikely]] {
+        const auto tag = varint();
+        if (tag % 2 == 0) {
+            const auto zigzagged = tag >> 1;
+            const auto units = static_cast<std::int64_t>(zigzagged >> 1) ^ -static_cast<std::int64_t>(zigzagged & 1);
+            if (std::abs(static_cast<double>(units)) > hundredths_limit) [[unlikely]] {
+                fail();
+                return 0;
+            }
+            return static_cast<double>(units) / 100.0;
+        }
+        if (tag != 1 || remaining() < 8) [[unlikely]] {
             fail();
             return 0;
         }
@@ -48,7 +60,8 @@ namespace serakki::inline next {
         std::memcpy(&bits, cursor_, 8);
         cursor_ += 8;
         const auto value = std::bit_cast<double>(bits);
-        if (!std::isfinite(value) || bits == 0x8000000000000000ULL) [[unlikely]] {
+        // Canonical: a value of whole hundredths has only its short form.
+        if (!std::isfinite(value) || bits == 0x8000000000000000ULL || hundredths(value)) [[unlikely]] {
             fail();
             return 0;
         }

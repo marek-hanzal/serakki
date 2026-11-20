@@ -54,8 +54,6 @@ namespace serakki::inline next {
         using namespace codec_detail;
         if constexpr (std::is_same_v<T, std::monostate>)
             return 0;
-        else if constexpr (std::is_same_v<T, double>)
-            return 8;
         else if constexpr (array<T>)
             return std::tuple_size_v<T> * minimum_size<typename T::value_type>();
         else if constexpr (described<T>) {

@@ -37,7 +37,7 @@ namespace serakki::inline next {
         [[nodiscard]] static std::string_view wire_format();
 
       private:
-        explicit Engine(std::unique_ptr<Session> session) : session_(std::move(session)) {
+        Engine(std::unique_ptr<Session> session, bool facts) : session_(std::move(session)), facts_(facts) {
         }
 
         // A whole reply message: the magic, its kind, the answered operation and the value.
@@ -46,6 +46,8 @@ namespace serakki::inline next {
         [[nodiscard]] reply::Context context() const;
 
         std::unique_ptr<Session> session_;
+        // Whether command replies carry their committed facts.
+        bool facts_ = true;
         Writer output_;
     };
 } // namespace serakki::inline next

@@ -5,7 +5,8 @@
 
 // The TypeScript primitives the generated SKB3 encoders and decoders call. They
 // mirror Writer and Reader: minimal varints within safe integers, zigzag signed
-// integers, little-endian f64 without negative zero and length-prefixed UTF-8.
+// integers, f64 without negative zero as hundredths or tagged little-endian bits,
+// and length-prefixed UTF-8.
 // Helpers are emitted in this order and only when the generated code calls them.
 namespace serakki::inline next {
     struct TypeScriptHelper {
@@ -73,8 +74,15 @@ namespace serakki::inline next {
 )ts"},
         {"realFn", R"ts(const realFn = (w: WriterState, value: unknown, path: string) => {
 	if (typeof value !== "number" || !Number.isFinite(value)) return failFn(w, path);
+	const real = value + 0;
+	const units = Math.round(real * 100);
+	if (Math.abs(units) <= 2 ** 50 && units / 100 === real) {
+		varintFn(w, units >= 0 ? units * 4 : -units * 4 - 2);
+		return true;
+	}
+	byteFn(w, 1);
 	reserveFn(w, 8);
-	w.view.setFloat64(w.size, value + 0, true);
+	w.view.setFloat64(w.size, real, true);
 	w.size += 8;
 	return true;
 };
@@ -173,12 +181,22 @@ namespace serakki::inline next {
 };
 )ts"},
         {"realFn", R"ts(const realFn = (r: ReaderState) => {
-	if (r.bytes.length - r.offset < 8) {
+	const tag = unsignedFn(r);
+	if (tag % 2 === 0) {
+		const zigzag = tag / 2;
+		const units = zigzag % 2 === 0 ? zigzag / 2 : -(zigzag + 1) / 2;
+		if (Math.abs(units) > 2 ** 50) r.failed = true;
+		return units / 100;
+	}
+	if (tag !== 1 || r.bytes.length - r.offset < 8) {
 		r.failed = true;
 		return 0;
 	}
 	const value = r.view.getFloat64(r.offset, true);
 	r.offset += 8;
+	const units = Math.round(value * 100);
+	if (!Number.isFinite(value) || Object.is(value, -0) || (Math.abs(units) <= 2 ** 50 && units / 100 === value))
+		r.failed = true;
 	return value;
 };
 )ts"},

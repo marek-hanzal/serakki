@@ -1,6 +1,7 @@
 #include "support/check.hpp"
 #include "wire/fn/codec.hpp"
 
+#include <bit>
 #include <cmath>
 #include <limits>
 
@@ -131,6 +132,22 @@ namespace {
         require(decodes(output.bytes(), zero) && !std::signbit(zero), "Negative zero reached the wire");
     }
 
+    // Whole hundredths take a short varint and read back exactly; any other finite
+    // value keeps its bits behind the tag.
+    void decimal_reals() {
+        Writer output;
+        for (const double value : {0.0, 0.1, 0.29, -2.5, 1234.56, -0.01, 1e12, 1.0 / 3.0, 1e17, 1e-300, -7.123}) {
+            output.clear();
+            encode(output, value);
+            const bool whole = std::round(value * 100.0) / 100.0 == value && std::abs(value) < 1e12 + 1;
+            require(whole ? output.bytes().size() < 9 : output.bytes().size() == 9, "An f64 took the wrong form");
+            double decoded = 0;
+            require(decodes(output.bytes(), decoded) &&
+                        std::bit_cast<std::uint64_t>(decoded) == std::bit_cast<std::uint64_t>(value),
+                    "An f64 changed on the wire");
+        }
+    }
+
     // Every non-canonical or malformed input fails at the boundary.
     void malformed_inputs() {
         std::uint64_t number = 0;
@@ -148,8 +165,12 @@ namespace {
         Shape shape = Shape::square;
         require(!decodes(bytes({0x02}), shape), "Undescribed enumerator was admitted");
         double real = 0;
-        require(!decodes(bytes({0, 0, 0, 0, 0, 0, 0xf0, 0x7f}), real), "Infinity was admitted");
-        require(!decodes(bytes({0, 0, 0, 0, 0, 0, 0, 0x80}), real), "Negative zero was admitted");
+        require(!decodes(bytes({1, 0, 0, 0, 0, 0, 0, 0xf0, 0x7f}), real), "Infinity was admitted");
+        require(!decodes(bytes({1, 0, 0, 0, 0, 0, 0, 0, 0x80}), real), "Negative zero was admitted");
+        require(!decodes(bytes({1, 0, 0, 0, 0, 0, 0, 0xe0, 0x3f}), real), "The long form of 0.5 was admitted");
+        require(!decodes(bytes({3, 0, 0, 0, 0, 0, 0, 0xe0, 0x3f}), real), "An unknown f64 tag was admitted");
+        require(!decodes(bytes({0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x20}), real),
+                "Hundredths beyond their bound were admitted");
         std::string text;
         require(!decodes(bytes({0x02, 0xc0, 0x80}), text), "Overlong UTF-8 was admitted");
         require(!decodes(bytes({0x03, 0xed, 0xa0, 0x80}), text), "UTF-16 surrogate was admitted");
@@ -164,5 +185,6 @@ namespace {
 void run_wire_tests() {
     round_trip();
     integer_extremes();
+    decimal_reals();
     malformed_inputs();
 }

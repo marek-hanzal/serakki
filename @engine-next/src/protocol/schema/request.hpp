@@ -37,8 +37,11 @@ namespace serakki::inline next::request {
         config::CoreConfig config;
         Preferences preferences;
         std::variant<NewWorld, RestoredWorld> initial;
+        // `false` leaves committed facts out of command replies, for hosts that only
+        // read the publication; absent replies with every fact.
+        std::optional<bool> facts;
     };
-    BOOST_DESCRIBE_STRUCT(Construct, (), (config, preferences, initial))
+    BOOST_DESCRIBE_STRUCT(Construct, (), (config, preferences, initial, facts))
 
     // Origins: the tool, or a Board/Detail view the server admitted.
     struct ToolOrigin {

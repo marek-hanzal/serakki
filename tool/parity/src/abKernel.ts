@@ -74,6 +74,12 @@ const measureFx = Effect.gen(function* () {
 				kind: "restore",
 				checkpoint: input.checkpoint,
 			},
+			// The candidate runs as the Game does without diagnostics: commands reply with no facts.
+			...(engine.startsWith("skb3:")
+				? {
+						facts: false,
+					}
+				: {}),
 		}),
 	);
 	const createMs = performance.now() - createAt;

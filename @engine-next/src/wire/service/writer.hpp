@@ -8,11 +8,15 @@
 #include <span>
 #include <string_view>
 
+#include "wire/fn/hundredths.hpp"
+
 namespace serakki::inline next {
     static_assert(std::endian::native == std::endian::little, "SKB3 is little endian on every host.");
 
-    // Canonical SKB3 output: minimal LEB128 varints, zigzag signed integers,
-    // little-endian f64 without negative zero and length-prefixed UTF-8. One
+    // Canonical SKB3 output: minimal LEB128 varints, zigzag signed integers, f64
+    // without negative zero (a varint of zigzag hundredths shifted left once when
+    // the value is a whole number of hundredths, else the varint 1 and the
+    // little-endian bits) and length-prefixed UTF-8. One
     // synchronous producer owns the capacity; `bytes()` is borrowed until the
     // next write or clear.
     class Writer {
@@ -46,7 +50,13 @@ namespace serakki::inline next {
 
         void f64(double value) {
             // Adding zero turns negative zero into positive zero and keeps every other value.
-            const auto bits = std::bit_cast<std::uint64_t>(value + 0.0);
+            value += 0.0;
+            if (const auto units = hundredths(value)) {
+                varint((static_cast<std::uint64_t>(*units) << 1 ^ static_cast<std::uint64_t>(*units >> 63)) << 1);
+                return;
+            }
+            byte(1);
+            const auto bits = std::bit_cast<std::uint64_t>(value);
             std::memcpy(reserve(8), &bits, 8);
         }
 
