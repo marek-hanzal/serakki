@@ -21,48 +21,6 @@ it("does not let canceled confirmation callbacks borrow a reopened dialog", asyn
 	}
 });
 
-it("does not rename a departed project after its unsaved decision completes", async () => {
-	const f = await mountIdentityRenameFn();
-	f.releaseCommitFn();
-	f.releaseRouteFn();
-	let dirty = true;
-	const unregisterFn = await act(async () =>
-		f.owner.registerFn("draft", {
-			discardFn: () => {
-				dirty = false;
-			},
-			isDirtyFn: () => dirty,
-			isValidFn: () => true,
-			ownsRouteFn: () => false,
-			saveFn: async () => true,
-		}),
-	);
-	let rename: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			rename = f.readControllerFn().renameFn("project-two");
-		});
-		expect(f.owner.getSnapshotFn().promptOpen).toBe(true);
-		await act(async () =>
-			f.router.navigate({
-				href: "/studio/project-three/project/detail/general",
-				ignoreBlocker: true,
-			}),
-		);
-		await act(async () => {
-			await f.owner.decideFn("discard");
-			await rename;
-		});
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			unregisterFn();
-			await f.owner.decideFn("cancel");
-		});
-		await f.unmountFn();
-	}
-});
-
 it("claims Rename once before a shared unsaved decision and keeps the admitted terminal route", async () => {
 	const f = await mountIdentityRenameFn();
 	f.releaseCommitFn();

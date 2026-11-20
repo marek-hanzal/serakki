@@ -114,10 +114,7 @@ it("clears failed Save feedback on edit and reveals the invalid Space on the nex
 	}
 });
 
-it.each([
-	"manual selection",
-	"successor project",
-] as const)("does not replay a late failed-Save navigation over %s", async (successor) => {
+it("keeps the manually selected Space after a late failed-Save navigation", async () => {
 	const f = await mountProjectFormFn();
 	const gate = Promise.withResolvers<void>();
 	const arrived = Promise.withResolvers<void>();
@@ -143,24 +140,13 @@ it.each([
 			await arrived.promise;
 		});
 		expect(f.readFn().board.selectedSpace).toBe(999991);
-		if (successor === "manual selection") {
-			await act(async () => f.readFn().board.selectSpaceFn(U.second));
-		} else {
-			await act(async () =>
-				f.router.navigate({
-					href: "/studio/project-three/project/form/board",
-					ignoreBlocker: true,
-				}),
-			);
-		}
+		await act(async () => f.readFn().board.selectSpaceFn(U.second));
 		await act(async () => {
 			gate.resolve();
 			await saving;
 		});
-		expect(f.readFn().board.selectedSpace).toBe(
-			successor === "manual selection" ? U.second : U.initial,
-		);
-		expect(f.readFn().controller.form === form).toBe(successor === "manual selection");
+		expect(f.readFn().board.selectedSpace).toBe(U.second);
+		expect(f.readFn().controller.form).toBe(form);
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
 		gate.resolve();

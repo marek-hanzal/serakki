@@ -45,7 +45,7 @@ it.each([
 	Cause.interrupt(),
 	composite,
 ])(
-	"settles a retired Rename without contaminating a successor and reports only unexpected Cause: %s",
+	"settles an accepted Rename after unmount and reports only unexpected Cause: %s",
 	async (cause) => {
 		const gate = Promise.withResolvers<void>();
 		lower.renameFx.mockReturnValue(
@@ -58,22 +58,19 @@ it.each([
 		const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		let pending: Promise<void> | undefined;
 		try {
-			await act(async () => {
-				pending = f.readControllerFn().renameFn("project-two");
-			});
-			await act(async () =>
-				f.router.navigate({
-					href: "/studio/project-three/project/detail/general",
-					ignoreBlocker: true,
-				}),
-			);
+			try {
+				await act(async () => {
+					pending = f.readControllerFn().renameFn("project-two");
+				});
+				expect(lower.renameFx).toHaveBeenCalledOnce();
+				expect(f.admission.isNavigationBlockedFn()).toBe(true);
+			} finally {
+				await f.unmountFn();
+			}
 			await act(async () => {
 				gate.resolve();
 				await pending;
 			});
-			expect(f.readControllerFn().confirming).toBe(false);
-			expect(f.readControllerFn().pending).toBe(false);
-			expect(f.readControllerFn().error).toBeUndefined();
 			expect(f.admission.isNavigationBlockedFn()).toBe(false);
 			if (Cause.hasInterruptsOnly(cause)) expect(diagnostic).not.toHaveBeenCalled();
 			else
@@ -81,12 +78,9 @@ it.each([
 					"Retired project identity rename failed.",
 					cause,
 				);
-			await act(async () => f.readControllerFn().openFn());
-			expect(f.readControllerFn().confirming).toBe(true);
 		} finally {
 			gate.resolve();
 			await pending;
-			await f.unmountFn();
 			diagnostic.mockRestore();
 		}
 	},

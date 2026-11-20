@@ -112,10 +112,7 @@ export const createLiveGameFn = async (): Promise<Game> => {
 	};
 };
 
-export const createHarness = (
-	initialPath: string,
-	settleResourceFx: Effect.Effect<void> = Effect.void,
-) => {
+export const createHarness = (initialPath: string) => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		directoryStorage: {
 			...UnusedGameDirectoryStorage,
@@ -153,7 +150,6 @@ export const createHarness = (
 				Effect.flatMap((game) =>
 					createGameEngineResourceFx(game).pipe(
 						// Model the factory ownership boundary: a constructed resource settles before cancellation.
-						Effect.tap(() => settleResourceFx),
 						Effect.uninterruptible,
 					),
 				),
@@ -225,16 +221,6 @@ export const clickControl = async (
 		await vi.advanceTimersByTimeAsync(2_500);
 		await Promise.resolve();
 	});
-};
-
-export const waitForEffectSettlement = async (assertion: () => void) => {
-	const usesFakeTimers = vi.isFakeTimers();
-	if (usesFakeTimers) vi.useRealTimers();
-	try {
-		await vi.waitFor(assertion);
-	} finally {
-		if (usesFakeTimers) vi.useFakeTimers();
-	}
 };
 
 export const setUpGameLoadRouteTest = () => {

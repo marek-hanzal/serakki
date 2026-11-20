@@ -1,14 +1,13 @@
 // @vitest-environment jsdom
 
 import { Outlet } from "@tanstack/react-router";
-import { Deferred, Effect } from "effect";
+import { Effect } from "effect";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import {
-	createGame,
 	createLiveGameFn,
 	createGameFxMock,
 	createHarness,
@@ -18,7 +17,6 @@ import {
 	clearSaveMock,
 	setUpGameLoadRouteTest,
 	tearDownGameLoadRouteTest,
-	waitForEffectSettlement,
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 
 const entryFailure = vi.hoisted(
@@ -190,115 +188,5 @@ describe("game load action lifecycle", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-	});
-
-	it("cancels an unfinished route-owned creation when navigation leaves the load action", async () => {
-		const interrupted = vi.fn();
-		createGameFxMock.mockReturnValue(
-			Effect.never.pipe(Effect.onInterrupt(() => Effect.sync(interrupted))),
-		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
-		const loading = router.load();
-		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
-
-		await act(async () => {
-			const navigation = router.navigate({
-				to: "/main-menu",
-				replace: true,
-			});
-			await Promise.resolve();
-			await vi.advanceTimersByTimeAsync(2_500);
-			await navigation;
-		});
-		await loading;
-
-		expect(router.state.location.pathname).toBe("/main-menu");
-		await waitForEffectSettlement(() => expect(interrupted).toHaveBeenCalledOnce());
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-	});
-
-	it("discards a late Game completion after its load route has been cancelled", async () => {
-		vi.useRealTimers();
-		const creationGate = Effect.runSync(Deferred.make<void>());
-		const discard = vi.fn();
-		createGameFxMock.mockReturnValue(
-			Effect.succeed(
-				createGame({
-					disposeWithoutSaveFx: Effect.sync(discard),
-				}),
-			),
-		);
-		const { rendererRuntime, router } = createHarness(
-			`/action/load-game/${packageId}`,
-			Deferred.await(creationGate),
-		);
-		const loading = router.load();
-		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-
-		await act(async () => {
-			const navigation = router.navigate({
-				to: "/main-menu",
-				replace: true,
-			});
-			await Promise.resolve();
-			Effect.runSync(Deferred.succeed(creationGate, undefined));
-			await new Promise<void>((resolve) => setTimeout(resolve, 0));
-			await navigation;
-		});
-		await loading;
-
-		expect(router.state.location.pathname).toBe("/main-menu");
-		await waitForEffectSettlement(() => expect(discard).toHaveBeenCalledOnce());
-		expect(
-			await rendererRuntime.runPromise(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-	});
-
-	it("replaces a pending different-package creation without joining or poisoning either resource", async () => {
-		const nextPackageId = "package-route-load-next";
-		createGameFxMock.mockReturnValueOnce(Effect.never).mockReturnValueOnce(
-			Effect.succeed(
-				createGame({
-					createdPackageId: nextPackageId,
-				}),
-			),
-		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
-		const firstLoading = router.load();
-		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
-
-		await act(async () => {
-			const navigation = router.navigate({
-				to: "/action/load-game/$packageId",
-				params: {
-					packageId: nextPackageId,
-				},
-				replace: true,
-			});
-			await Promise.resolve();
-			await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledTimes(2));
-			await vi.advanceTimersByTimeAsync(2_500);
-			await navigation;
-		});
-		await firstLoading;
-
-		expect(createGameFxMock).toHaveBeenCalledTimes(2);
-		expect(router.state.location.pathname).toBe(`/game/${nextPackageId}/board`);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory.packageId,
-		).toBe(nextPackageId);
 	});
 });

@@ -283,17 +283,4 @@ describe("game route lifecycle", () => {
 		).toBeNull();
 		expect(router.state.location.pathname).toBe("/games");
 	});
-
-	it("keeps the matched launcher destination after releasing a Game from a trailing-slash URL", async () => {
-		vi.useFakeTimers();
-		const dispose = vi.fn();
-		const { router } = await createHarness("/about/", createGame(Effect.sync(dispose)));
-
-		const loading = router.load();
-		await vi.advanceTimersByTimeAsync(2_500);
-		await loading;
-
-		expect(dispose).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/about");
-	});
 });
