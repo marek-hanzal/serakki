@@ -126,7 +126,6 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 		const ancestors = new WeakSet<object>();
 		let value = input;
 		while (!writer.invalid) {
-			// biome-ignore lint/plugin/no-switch: This wire hot path emits primitive value opcodes directly and rejects every unsupported JavaScript kind.
 			switch (typeof value) {
 				case "boolean":
 					byteFn(writer, value ? Skb2.ValueTag.True : Skb2.ValueTag.False);

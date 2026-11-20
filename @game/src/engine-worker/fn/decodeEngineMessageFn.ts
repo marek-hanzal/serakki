@@ -123,7 +123,6 @@ const jobEventTypes = {
 } as const;
 const eventFn = (reader: Reader): unknown => {
 	const tag = byteFn(reader);
-	// biome-ignore lint/plugin/no-switch: This bounded command hot-path reader dispatches primitive wire opcodes directly; unknown tags reject the entire reply.
 	switch (tag) {
 		case Skb2.EventTag.JobStarted:
 		case Skb2.EventTag.JobCompleted:
@@ -249,7 +248,6 @@ const valueFn = (reader: Reader): unknown => {
 		const tag = byteFn(reader);
 		let value: unknown;
 		let next: ValueFrame | undefined;
-		// biome-ignore lint/plugin/no-switch: The nonrecursive command codec advances one bounded wire opcode per iteration without a pattern-dispatch allocation.
 		switch (tag) {
 			case Skb2.ValueTag.Null:
 				value = null;
