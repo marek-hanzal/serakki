@@ -1,4 +1,4 @@
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import type { ParityScript } from "~parity/fn/runParityLockstepFn";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
 import type { ParityIntent } from "~parity/type/ParityIntent";
@@ -9,12 +9,12 @@ import type { ParityIntent } from "~parity/type/ParityIntent";
  * before its consumption, as the Game Worker presents it.
  */
 export const createBenchmarkParityScriptFn = ({
-	config,
+	catalog,
 	startProduction,
 	ticks,
 	stateEvery,
 }: {
-	readonly config: GameConfig;
+	readonly catalog: ParityCatalogSchema.Type;
 	readonly startProduction: boolean;
 	readonly ticks: number;
 	readonly stateEvery: number;
@@ -38,7 +38,7 @@ export const createBenchmarkParityScriptFn = ({
 			phase = "run";
 			if (startProduction)
 				for (const item of ParityStateSchema.parse(latest?.state).state.items) {
-					const productionUid = config.itemById.get(item.itemUid)?.production?.lines[0]?.uid;
+					const productionUid = catalog.items[item.itemUid]?.production?.lines[0]?.uid;
 					if (productionUid !== undefined)
 						queue.push({
 							op: "production.start",

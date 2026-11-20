@@ -70,6 +70,16 @@ run = [
   "tail -1 .out/coverage/report.txt",
 ]
 
+# Harvests every world the Game engine tests construct (configuration, preferences,
+# initial state) as parity scenarios; the tests run unchanged on the reference addon.
+[tasks.harvest]
+dir = "{{ config_root }}/../../@game"
+depends = ["napi-macos"]
+env.SERAKKI_ENGINE = "{{ config_root }}/src/recordingAddon.cjs"
+env.SERAKKI_PARITY_TARGET = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+env.SERAKKI_PARITY_HARVEST = "{{ config_root }}/.out/harvest"
+run = "./node_modules/.bin/vitest run"
+
 [tasks.typecheck]
 dir = "{{ config_root }}"
 run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"

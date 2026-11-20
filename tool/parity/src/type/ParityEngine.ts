@@ -1,10 +1,11 @@
-import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ParityIntent } from "~parity/type/ParityIntent";
 
-/** One world every adapter constructs from the same prepared configuration. */
+/**
+ * One world every adapter constructs: the numeric core configuration
+ * (`readCoreGameConfigFn` output) and its initial state, in each adapter's format.
+ */
 export interface ParityWorld {
-	readonly config: GameConfig;
+	readonly config: unknown;
 	readonly preferences: {
 		readonly simpleMode: boolean;
 		readonly cheats: boolean;
@@ -21,7 +22,7 @@ export interface ParityWorld {
 		  }
 		| {
 				readonly kind: "restore";
-				readonly checkpoint: CheckpointSchema.Type;
+				readonly checkpoint: unknown;
 		  };
 }
 

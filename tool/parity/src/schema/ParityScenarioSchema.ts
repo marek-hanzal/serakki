@@ -8,14 +8,29 @@ const preferences = z.strictObject({
 /** One serialized scenario the runner hands to an isolated kernel process. */
 export const ParityScenarioSchema = z.strictObject({
 	name: z.string(),
-	config: z.unknown(),
-	compiled: z.boolean(),
+	config: z.strictObject({
+		kind: z.enum([
+			"authored",
+			"compiled",
+			"core",
+		]),
+		value: z.unknown(),
+	}),
 	preferences,
-	random: z.tuple([
-		z.number(),
-		z.number(),
-		z.number(),
-		z.number(),
+	initial: z.discriminatedUnion("kind", [
+		z.strictObject({
+			kind: z.literal("new"),
+			random: z.tuple([
+				z.number(),
+				z.number(),
+				z.number(),
+				z.number(),
+			]),
+		}),
+		z.strictObject({
+			kind: z.literal("restore"),
+			checkpoint: z.unknown(),
+		}),
 	]),
 	script: z.discriminatedUnion("kind", [
 		z.strictObject({

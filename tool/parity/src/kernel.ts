@@ -2,12 +2,14 @@ import { readFile, writeFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createBenchmarkParityScriptFn } from "~parity/fn/createBenchmarkParityScriptFn";
 import { createPlayerParityScriptFn } from "~parity/fn/createPlayerParityScriptFn";
 import { createSkb2ParityEngineFn } from "~parity/fn/createSkb2ParityEngineFn";
 import { runParityLockstepFn } from "~parity/fn/runParityLockstepFn";
+import { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 import type { ParityEngineFactory } from "~parity/type/ParityEngine";
 
@@ -29,9 +31,16 @@ const loadEngineFx = (spec: string) =>
 	});
 
 const scenario = ParityScenarioSchema.parse(JSON.parse(await readFile(scenarioPath, "utf8")));
-const config = scenario.compiled
-	? prepareGameConfigFn(CompiledGameConfigSchema.parse(scenario.config), "compiled")
-	: prepareGameConfigFn(GameConfigSchema.parse(scenario.config));
+const { kind, value } = scenario.config;
+const config =
+	kind === "core"
+		? value
+		: readCoreGameConfigFn(
+				kind === "compiled"
+					? prepareGameConfigFn(CompiledGameConfigSchema.parse(value), "compiled")
+					: prepareGameConfigFn(GameConfigSchema.parse(value)),
+			);
+const catalog = ParityCatalogSchema.parse(config);
 const startedAt = performance.now();
 const result = await Effect.runPromise(
 	Effect.gen(function* () {
@@ -42,24 +51,22 @@ const result = await Effect.runPromise(
 			world: {
 				config,
 				preferences: scenario.preferences,
-				initial: {
-					kind: "new",
-					random: scenario.random,
-				},
+				initial: scenario.initial,
 			},
 			reference,
 			candidate,
 			script:
 				script.kind === "benchmark"
 					? createBenchmarkParityScriptFn({
-							config,
+							catalog,
 							startProduction: script.startProduction,
 							ticks: script.ticks,
 							stateEvery: script.stateEvery,
 						})
 					: createPlayerParityScriptFn({
-							config,
+							catalog,
 							preferences: scenario.preferences,
+							restored: scenario.initial.kind === "restore",
 							seed: script.seed,
 							steps: script.steps,
 						}),

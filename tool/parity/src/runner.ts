@@ -52,6 +52,7 @@ await mkdir(resolve(output, "scenarios"), {
 
 const scenarios = await createParityScenariosFn({
 	root,
+	harvest: resolve(directory, ".out/harvest"),
 	ticks,
 	seeds,
 	playerSteps,

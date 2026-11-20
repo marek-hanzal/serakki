@@ -1,12 +1,10 @@
 // long-file: 432 lines; one adapter: the reference protocol state (epochs, watch, interaction and view revisions) and the intent dispatch that stamps it share one lifetime.
 import { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
-import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
 import { EngineWorkerPublishedViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
-import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type {
 	ParityEngine,
 	ParityEngineFactory,
@@ -18,6 +16,17 @@ import type { ParityIntent, ParityItem, ParityTarget } from "~parity/type/Parity
 const hostErrorSchema = z.object({
 	code: z.number(),
 	nativeError: z.instanceof(Uint8Array).optional(),
+});
+// Read as data: the product schema also enforces session invariants (a started
+// world), and parity must observe worlds whose start was refused.
+const contextSchema = z.object({
+	boardEpoch: z.number(),
+	session: z.unknown(),
+	detail: z.object({
+		watchId: z.number().nullable(),
+		ownerItemId: z.number().nullable(),
+	}),
+	population: z.unknown(),
 });
 const envelopeSchema = z.strictObject({
 	readSequence: z.number(),
@@ -57,7 +66,7 @@ export const createSkb2ParityEngineFn =
 		const constructFn = (initial: unknown, preferences: ParityWorld["preferences"]) =>
 			binding.createFn(
 				binding.encodeFn({
-					config: readCoreGameConfigFn(world.config),
+					config: world.config,
 					preferences,
 					initial,
 				}),
@@ -122,7 +131,7 @@ export const createSkb2ParityEngineFn =
 			}
 		};
 		const contextFn = () =>
-			EngineWorkerContextSchema.parse(
+			contextSchema.parse(
 				binding.decodeFn(
 					engine.query(
 						binding.encodeFn({
@@ -300,6 +309,16 @@ export const createSkb2ParityEngineFn =
 						origin: originFn(intent.origin),
 						source: boardItemFn(intent.source),
 						target: targetFn(intent.target),
+					});
+				case "interaction.exact":
+					return commandFn("ui.interaction.execute", {
+						kind: "exact",
+						source: intent.source,
+						target: {
+							kind: "slot",
+							location: intent.target.location,
+							occupant: intent.target.occupant,
+						},
 					});
 				case "interaction.cancel": {
 					const outcome = commandFn("ui.interaction.cancel", {

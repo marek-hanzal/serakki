@@ -120,6 +120,16 @@ export type ParityIntent =
 			readonly target: ParityTarget;
 	  }
 	| {
+			readonly op: "interaction.exact";
+			readonly source: ParityExactItem & {
+				readonly location: Location;
+			};
+			readonly target: {
+				readonly location: Location;
+				readonly occupant: ParityExactItem | null;
+			};
+	  }
+	| {
 			readonly op: "interaction.cancel";
 	  }
 	| {

@@ -1,5 +1,5 @@
 // long-file: 321 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
-import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import type { ParityScript } from "~parity/fn/runParityLockstepFn";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
 import type { ParityIntent, ParityItem, ParityTarget } from "~parity/type/ParityIntent";
@@ -24,12 +24,14 @@ const createRandomFn = (seed: number) => {
  * intents, so every refusal is compared as well as every success.
  */
 export const createPlayerParityScriptFn = ({
-	config,
+	catalog,
 	preferences,
+	restored,
 	seed,
 	steps,
 }: {
-	readonly config: GameConfig;
+	readonly catalog: ParityCatalogSchema.Type;
+	readonly restored: boolean;
 	readonly preferences: {
 		readonly simpleMode: boolean;
 		readonly cheats: boolean;
@@ -41,11 +43,9 @@ export const createPlayerParityScriptFn = ({
 	const pickFn = <T>(values: readonly T[]): T | undefined =>
 		values.length === 0 ? undefined : values[Math.floor(randomFn() * values.length)];
 	const chanceFn = (probability: number) => randomFn() < probability;
-	const definitions = [
-		...config.itemById.keys(),
-	];
+	const definitions = Object.values(catalog.items).map(({ uid }) => uid);
 	const spaceSizes = new Map(
-		config.spaces.map(({ uid, width, height }) => [
+		catalog.spaces.map(({ uid, width, height }) => [
 			uid,
 			{
 				width,
@@ -124,7 +124,7 @@ export const createPlayerParityScriptFn = ({
 				op: "publication.consume",
 			};
 		if (roll < 48) {
-			const lines = config.itemById.get(item.itemUid)?.production?.lines ?? [];
+			const lines = catalog.items[item.itemUid]?.production?.lines ?? [];
 			return {
 				op: "production.start",
 				origin:
@@ -188,13 +188,35 @@ export const createPlayerParityScriptFn = ({
 				source: owner,
 			};
 		}
-		if (roll < 71)
+		if (roll < 71) {
+			const target = targetFn();
+			if (chanceFn(0.5))
+				return {
+					op: "interaction.drop",
+					origin: originFn(),
+					source: owner,
+					target,
+				};
+			const occupant = state.items.find(({ id }) => id === target.occupant?.itemId);
 			return {
-				op: "interaction.drop",
-				origin: originFn(),
-				source: owner,
-				target: targetFn(),
+				op: "interaction.exact",
+				source: {
+					itemId: item.itemId,
+					revision: chanceFn(0.1) ? item.revision + 1 : item.revision,
+					location: item.location,
+				},
+				target: {
+					location: target.location,
+					occupant:
+						occupant === undefined
+							? null
+							: {
+									itemId: occupant.id,
+									revision: occupant.revision,
+								},
+				},
 			};
+		}
 		if (roll < 75)
 			return {
 				op: "cheat.spawnItem",
@@ -302,11 +324,15 @@ export const createPlayerParityScriptFn = ({
 	return (latest) => {
 		if (latest === null)
 			return {
-				intent: {
-					op: "game.start",
-				},
+				intent: restored
+					? {
+							op: "publication.consume",
+						}
+					: {
+							op: "game.start",
+						},
 				state: true,
-				view: false,
+				view: true,
 			};
 		if (taken === steps) return null;
 		taken++;
