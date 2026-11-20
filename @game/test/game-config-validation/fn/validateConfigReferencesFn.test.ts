@@ -1,4 +1,4 @@
-// long-file: 1033 lines; validateConfigReferencesFn diagnostics: each scenario pins one reference family at its authored paths; the bulk is literal config fixtures.
+// long-file: 1146 lines; validateConfigReferencesFn diagnostics: each scenario pins related reference families at their exact authored paths; the bulk is literal config fixtures.
 import { describe, expect, it } from "vitest";
 
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -31,10 +31,13 @@ const Uids = {
 	missingInteractionItem: 114,
 	missingCellItem: 115,
 	missingOrderTarget: 116,
+	missingBoardItem: 117,
+	missingMoveTarget: 118,
 	declaredGroup: 701,
 	missingMemberGroup: 702,
 	missingSelectorGroup: 703,
 	missingCellGroup: 704,
+	missingInteractionGroup: 705,
 	missingAtmosphere: 302,
 	otherAtmosphere: 303,
 	otherPhase: 1401,
@@ -55,6 +58,7 @@ const Uids = {
 	atmosphereRule: 1117,
 	phaseRule: 1118,
 	atmosphereOnlyRule: 1119,
+	counterRule: 1120,
 	daytime: 1111,
 	daytimeRuleSet: 1112,
 	nighttime: 1113,
@@ -71,6 +75,7 @@ const Uids = {
 	remoteSpace: 202,
 	missingSpace: 203,
 	missingPlaylist: 1301,
+	missingCounter: 1501,
 } as const;
 
 const source = "/game/project.json";
@@ -154,6 +159,20 @@ describe("validateConfigReferencesFn", () => {
 									},
 								},
 							],
+							interactions: [
+								{
+									uid: Uids.interaction,
+									on: "receive",
+									selector: {
+										type: "group",
+										groupUid: Uids.missingInteractionGroup,
+									},
+									dragged: {
+										type: "sequence",
+										outcome: [],
+									},
+								},
+							],
 						},
 					},
 				}),
@@ -161,6 +180,16 @@ describe("validateConfigReferencesFn", () => {
 		);
 		expect(diagnostics).toEqual(
 			expect.arrayContaining([
+				missingFn(
+					Entity.Group,
+					Uids.missingInteractionGroup,
+					"items",
+					String(Uids.water),
+					"interactions",
+					0,
+					"selector",
+					"groupUid",
+				),
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					reference: DiagnosticRecordEntityEnumSchema.enum.Group,
@@ -260,7 +289,7 @@ describe("validateConfigReferencesFn", () => {
 		);
 	});
 
-	it("reports missing start, selector, and output item references together", () => {
+	it("reports missing Music, start, Space, Counter, selector and output references together", () => {
 		const producer = createProducerItem({
 			uid: Uids.producer,
 			lines: [
@@ -304,6 +333,18 @@ describe("validateConfigReferencesFn", () => {
 			},
 			{
 				type: "remove",
+			},
+			{
+				type: "move",
+				target: {
+					type: "item",
+					itemUid: Uids.missingMoveTarget,
+				},
+			},
+			{
+				type: "counter",
+				counterUid: Uids.missingCounter,
+				delta: 1,
 			},
 		);
 		producer.interactions = [
@@ -355,22 +396,97 @@ describe("validateConfigReferencesFn", () => {
 				},
 			},
 		];
-		const missing = validateItems(
-			{
-				[producer.uid]: producer,
+		const root = createRootSource({
+			items: {
+				[producer.uid]: {
+					...producer,
+					counters: [
+						{
+							uid: Uids.missingCounter,
+							initial: 1,
+							min: 0,
+						},
+					],
+					conditions: [
+						{
+							uid: Uids.counterRule,
+							title: "Counted",
+							root: {
+								type: "counter",
+								counterUid: Uids.missingCounter,
+								min: 1,
+							},
+						},
+					],
+				},
 			},
-			{
+			start: {
 				time: 720,
-				currentSpaceUid: ValidationTestUids.initialSpace,
+				currentSpaceUid: Uids.missingSpace,
 				initialSpaceUids: [
 					ValidationTestUids.initialSpace,
 					Uids.missingSpace,
 				],
 			},
-		).filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference);
-		expect(missing).toHaveLength(6);
+		});
+		root.value.spaces = root.value.spaces.map((space) => ({
+			...space,
+			atmosphereUid: Uids.missingAtmosphere,
+			board: [
+				{
+					x: 0,
+					y: 0,
+					itemUid: Uids.missingBoardItem,
+				},
+			],
+		}));
+		root.value.music = {
+			defaultPlaylistUid: Uids.missingPlaylist,
+			playlists: {},
+		};
+		const missing = readMissingFn(validateConfigReferencesFn(prepareRootSource(root)));
+		const itemPath = [
+			"items",
+			String(producer.uid),
+		] as const;
+		const lineOutcome = [
+			...itemPath,
+			"production",
+			"lines",
+			0,
+			"outcome",
+			"sets",
+			0,
+			"roll",
+			0,
+			"outcome",
+		] as const;
+		expect(missing).toHaveLength(14);
 		expect(missing).toEqual(
 			expect.arrayContaining([
+				missingFn(Entity.Space, Uids.missingSpace, "start", "currentSpaceUid"),
+				missingFn(Entity.Playlist, Uids.missingPlaylist, "music", "defaultPlaylistUid"),
+				missingFn(Entity.Atmosphere, Uids.missingAtmosphere, "spaces", 0, "atmosphereUid"),
+				missingFn(Entity.Item, Uids.missingBoardItem, "spaces", 0, "board", 0, "itemUid"),
+				missingFn(Entity.Counter, Uids.missingCounter, ...itemPath, "counters", 0, "uid"),
+				missingFn(
+					Entity.Counter,
+					Uids.missingCounter,
+					...itemPath,
+					"conditions",
+					0,
+					"root",
+					"counterUid",
+				),
+				missingFn(Entity.Counter, Uids.missingCounter, ...lineOutcome, 6, "counterUid"),
+				missingFn(
+					Entity.Item,
+					Uids.missingMoveTarget,
+					...lineOutcome,
+					5,
+					"target",
+					"itemUid",
+				),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
 					referenceId: Uids.missingPlaylist,
@@ -391,10 +507,7 @@ describe("validateConfigReferencesFn", () => {
 						"playlistUid",
 					],
 				}),
-				expect.objectContaining({
-					reference: DiagnosticRecordEntityEnumSchema.enum.Space,
-					referenceId: Uids.missingSpace,
-				}),
+				missingFn(Entity.Space, Uids.missingSpace, "start", "initialSpaceUids", 1),
 				expect.objectContaining({
 					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
 					referenceId: Uids.missingReplacement,
