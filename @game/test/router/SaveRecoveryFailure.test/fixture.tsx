@@ -36,7 +36,7 @@ export const mountFailureFn = async () => {
 		),
 	);
 	clearSaveMock.mockRejectedValue(new Error("Cleanup refused"));
-	const f = createHarness(`/desktop/action/load-game/${packageId}`);
+	const f = createHarness(`/action/load-game/${packageId}`);
 	await loadRoute(f.router);
 	const container = await renderRouter(f.router);
 	await clickControl(container, {

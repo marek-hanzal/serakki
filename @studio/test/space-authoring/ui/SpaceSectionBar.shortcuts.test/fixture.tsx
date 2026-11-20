@@ -161,9 +161,13 @@ export const createFixtureFn = async ({
 			return null;
 		},
 	});
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -171,10 +175,10 @@ export const createFixtureFn = async ({
 		),
 	});
 	const detailParams = createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn(
-		"/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
+		"/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 	).options.params;
 	const formParams = createStudioProjectIdSpacesSpaceUidFormRouteFn(
-		"/desktop/studio/$projectId/spaces/$spaceUid/form",
+		"/_app/studio/$projectId/spaces/$spaceUid/form",
 	).options.params;
 	const parseDetailFn = detailParams?.parse;
 	const stringifyDetailFn = detailParams?.stringify;
@@ -221,26 +225,28 @@ export const createFixtureFn = async ({
 
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				detail,
-				form.addChildren([
-					sectionRoute(form),
-				]),
-				creation.addChildren([
-					sectionRoute(creation),
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					detail,
+					form.addChildren([
+						sectionRoute(form),
+					]),
+					creation.addChildren([
+						sectionRoute(creation),
+					]),
+					createRoute({
+						getParentRoute: () => studio,
+						path: "spaces",
+						component: () => viewFn?.("list"),
+					}),
 				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "spaces",
-					component: () => viewFn?.("list"),
+					getParentRoute: () => rootRoute,
+					path: "/outside",
+					component: () => null,
+					loader: outsideLoaderFn,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-				loader: outsideLoaderFn,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -261,7 +267,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

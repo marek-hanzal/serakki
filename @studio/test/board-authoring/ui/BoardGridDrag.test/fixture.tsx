@@ -68,7 +68,7 @@ export const mountBoardFn = async () => {
 	const renderFn = () =>
 		act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<BoardGrid
 						cells={cells}
 						height={height}

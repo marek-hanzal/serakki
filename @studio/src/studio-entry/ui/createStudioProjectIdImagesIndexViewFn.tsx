@@ -7,7 +7,7 @@ import { StudioImageManager } from "~studio/image-authoring/ui/StudioImageManage
 export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			"/desktop/studio/$projectId/images/" | "/studio-demo/studio/$projectId/images/"
+			"/_app/studio/$projectId/images/" | "/studio-demo/studio/$projectId/images/"
 		>,
 	) => ({
 		component: () => {

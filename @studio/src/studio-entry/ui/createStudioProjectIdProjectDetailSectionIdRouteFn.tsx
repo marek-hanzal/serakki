@@ -1,14 +1,14 @@
 import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRouteId";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { ProjectSectionIds } from "~studio/project-authoring/constant/ProjectSectionIds";
 
 export const createStudioProjectIdProjectDetailSectionIdRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/project/detail/$sectionId"
+		| "/_app/studio/$projectId/project/detail/$sectionId"
 		| "/studio-demo/studio/$projectId/project/detail/$sectionId"
 	>,
 ) => {
-	return createFileRoute(routeId)({
+	const Route = createFileRoute(routeId)({
 		validateSearch: (
 			search,
 		): {
@@ -21,8 +21,7 @@ export const createStudioProjectIdProjectDetailSectionIdRouteFn = (
 		}),
 		beforeLoad: ({ params }) => {
 			if (ProjectSectionIds.some((section) => section === params.sectionId)) return;
-			throw redirect({
-				to: routeId,
+			throw Route.redirect({
 				params: {
 					...params,
 					sectionId: "general",
@@ -31,4 +30,5 @@ export const createStudioProjectIdProjectDetailSectionIdRouteFn = (
 			});
 		},
 	});
+	return Route;
 };

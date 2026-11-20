@@ -7,7 +7,7 @@ import { createFixtureFn } from "./StudioSearchDraft.test/fixture";
 it("retires typed input on external queries, Back/Forward and a reused project route", async () => {
 	const f = await createFixtureFn();
 	await act(async () => {
-		f.history.push("/desktop/studio/one/images?query=next&filter=unused");
+		f.history.push("/studio/one/images?query=next&filter=unused");
 	});
 	await f.typeFn("abandoned");
 	await act(async () => f.history.back());
@@ -21,11 +21,11 @@ it("retires typed input on external queries, Back/Forward and a reused project r
 	expect(f.queryFn()).toBe("next");
 	await f.typeFn("old project draft");
 	await act(async () => {
-		f.history.replace("/desktop/studio/two/images?query=other&filter=all");
+		f.history.replace("/studio/two/images?query=other&filter=all");
 	});
 	expect(f.inputFn().value).toBe("other");
 	await f.advanceFn(500);
-	expect(f.history.location.pathname).toBe("/desktop/studio/two/images");
+	expect(f.history.location.pathname).toBe("/studio/two/images");
 	expect(f.queryFn()).toBe("other");
 });
 
@@ -113,7 +113,7 @@ it("does not admit typing from a departing catalog into an accepted destination 
 	};
 	await act(async () => {
 		void f.router.navigate({
-			to: "/desktop/studio/$projectId/artwork",
+			to: "/studio/$projectId/artwork",
 			params: {
 				projectId: "one",
 			},
@@ -127,7 +127,7 @@ it("does not admit typing from a departing catalog into an accepted destination 
 	await f.typeFn("departing text");
 	await f.advanceFn(500);
 	expect(f.queryFn()).toBe("destination");
-	expect(f.history.location.pathname).toBe("/desktop/studio/one/artwork");
+	expect(f.history.location.pathname).toBe("/studio/one/artwork");
 	await act(async () => releaseFn());
 	await f.advanceFn(1);
 	expect(f.inputFn().value).toBe("destination");
@@ -171,7 +171,7 @@ it.each([
 		const gate = new Promise<void>((resolveFn) => {
 			releaseFn = resolveFn;
 		});
-		const f = await createFixtureFn("images", "desktop", async (href) => {
+		const f = await createFixtureFn("images", async (href) => {
 			if (
 				order === "search-first"
 					? new URLSearchParams(href.split("?")[1]).get("query") === "old"
@@ -184,7 +184,7 @@ it.each([
 		if (order === "search-first") await f.advanceFn(250);
 		await act(async () => {
 			void f.router.navigate({
-				to: "/desktop/studio/$projectId/images",
+				to: "/studio/$projectId/images",
 				params: {
 					projectId: "two",
 				},
@@ -197,7 +197,7 @@ it.each([
 		await f.advanceFn(250);
 		await act(async () => releaseFn());
 		await f.advanceFn(500);
-		expect(f.history.location.pathname).toBe("/desktop/studio/two/images");
+		expect(f.history.location.pathname).toBe("/studio/two/images");
 		expect(f.queryFn()).toBe("successor");
 		expect(f.inputFn().value).toBe("successor");
 	},

@@ -11,7 +11,7 @@ it("retires retained Skip and Retry after departure instead of navigating or ref
 	const { skipFn, retryFn } = f.readFn();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () => {
@@ -20,7 +20,7 @@ it("retires retained Skip and Retry after departure instead of navigating or ref
 	});
 	expect(f.navigation).not.toHaveBeenCalled();
 	expect(retryProbeFn()).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe("/desktop/settings");
+	expect(f.router.state.location.pathname).toBe("/settings");
 });
 
 it("retires old callbacks immediately when the registry replaces lifecycle before React renders", async () => {
@@ -72,7 +72,7 @@ it("admits explicit Retry after navigation rejects without completing the Splash
 	expect(f.completedFn()).toBe(false);
 	await act(async () => f.readFn().retryFn());
 	expect(f.navigation).toHaveBeenCalledTimes(2);
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+	expect(f.router.state.location.pathname).toBe("/main-menu");
 	expect(f.completedFn()).toBe(true);
 });
 
@@ -85,7 +85,7 @@ it("does not mark a requested Main Menu complete when its admitted loader failed
 	});
 	await act(async () => f.readFn().skipFn());
 	expect(
-		f.router.state.matches.find((route) => route.routeId === "/desktop/_launcher/main-menu")
+		f.router.state.matches.find((route) => route.routeId === "/_app/_launcher/main-menu")
 			?.status,
 	).toBe("error");
 	expect(f.completedFn()).toBe(false);
@@ -111,7 +111,7 @@ it("does not replace a competing pending navigation with stale Skip or Retry", a
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 		});
 		await act(async () => {
@@ -177,7 +177,7 @@ it("retries current visibility once and waits for its exact pending result", asy
 	expect(f.navigation).not.toHaveBeenCalled();
 	await act(async () => gate.resolve(123));
 	await act(async () => f.readFn().skipFn());
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+	expect(f.router.state.location.pathname).toBe("/main-menu");
 });
 
 it("does not auto-retry a canceled automatic Return and admits a fresh modifier key", async () => {
@@ -204,6 +204,6 @@ it("does not auto-retry a canceled automatic Return and admits a fresh modifier 
 			}),
 		),
 	);
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+	expect(f.router.state.location.pathname).toBe("/main-menu");
 	expect(f.completedFn()).toBe(true);
 });

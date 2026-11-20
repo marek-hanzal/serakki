@@ -40,7 +40,7 @@ const createActiveHarnessFn = async (
 			disposeWithoutSaveFx,
 		}),
 	);
-	const f = createHarness(`/desktop/game/${packageId}/action/load?slot=manual`);
+	const f = createHarness(`/game/${packageId}/action/load?slot=manual`);
 	const usesFakeTimers = vi.isFakeTimers();
 	vi.useRealTimers();
 	const service = f.rendererRuntime.runSync(GameEngineResourceFx);
@@ -160,7 +160,7 @@ it("settles admitted restore after departure without redirecting or replacing th
 			settled = true;
 		});
 		await f.router.navigate({
-			to: "/desktop/settings/game",
+			to: "/settings/game",
 		});
 		expect(settled).toBe(true);
 		const canceled = await execution.value;
@@ -185,7 +185,7 @@ it("settles admitted restore after departure without redirecting or replacing th
 		const exit = await execution.value;
 		await loading;
 		expect(exit).toBe(canceled);
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);
 		expect(disposedFn).toHaveBeenCalledOnce();

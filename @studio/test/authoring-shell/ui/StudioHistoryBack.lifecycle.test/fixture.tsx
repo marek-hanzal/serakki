@@ -110,7 +110,7 @@ export const createFixtureFn = async ({
 			refreshProjectFn,
 		},
 	});
-	window.history.replaceState(null, "", "/desktop/studio/back-a/build");
+	window.history.replaceState(null, "", "/studio/back-a/build");
 	const history = createBrowserHistory({
 		window,
 	});
@@ -126,16 +126,20 @@ export const createFixtureFn = async ({
 		return (
 			<StudioHistoryBackButton
 				data-ui="BackProbe"
-				to="/desktop/projects"
+				to="/projects"
 				onFallbackFn={customFallback ? fallbackFn : undefined}
 			/>
 		);
 	};
 	const leaveFn = vi.fn(async () => undefined);
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -145,18 +149,20 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					createRoute({
+						getParentRoute: () => studio,
+						path: "build",
+						component: BackProbe,
+					}),
+				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "build",
-					component: BackProbe,
+					getParentRoute: () => rootRoute,
+					path: "/projects",
+					component: () => null,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/projects",
-				component: () => null,
-			}),
 		]),
 		history,
 		defaultPendingMs: 60000,
@@ -173,7 +179,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

@@ -93,7 +93,7 @@ export const useGameDirectorySelectorActions = ({
 			Effect.tryPromise({
 				try: () =>
 					navigateFn({
-						to: "/desktop/main-menu",
+						to: "/main-menu",
 					}),
 				catch: (cause) => cause,
 			}),

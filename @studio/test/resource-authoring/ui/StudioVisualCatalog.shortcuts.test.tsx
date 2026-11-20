@@ -62,7 +62,7 @@ describe.each([
 		try {
 			await act(async () => {
 				pending = f.router.navigate({
-					href: `/desktop/studio/visual-a/${sibling}?query=destination&filter=with-note`,
+					href: `/studio/visual-a/${sibling}?query=destination&filter=with-note`,
 				});
 				await Promise.resolve();
 			});
@@ -76,7 +76,7 @@ describe.each([
 				await pending;
 			});
 		}
-		expect(f.router.state.location.pathname).toBe(`/desktop/studio/visual-a/${sibling}`);
+		expect(f.router.state.location.pathname).toBe(`/studio/visual-a/${sibling}`);
 		expect(f.router.state.location.search).toEqual({
 			query: "destination",
 			filter: "with-note",

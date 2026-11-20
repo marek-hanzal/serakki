@@ -108,7 +108,7 @@ import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
-	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+	"/_app/studio/$projectId/artwork/$resourceUid/detail/notes",
 );
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -165,7 +165,7 @@ const renderNotes = async (global = false) => {
 				createElement(
 					StudioEntryProvider,
 					{
-						value: "/desktop/studio/$projectId",
+						value: "/studio/$projectId",
 					},
 					createElement(component),
 				),

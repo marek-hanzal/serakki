@@ -490,7 +490,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			: Effect.fail(new Error("Studio storage is unavailable."));
 	const rendererUrl =
 		launchArguments.studio === undefined
-			? `${localServer.origin}/desktop`
+			? `${localServer.origin}/`
 			: yield* resolveStudioUrlFx(launchArguments.studio);
 	const trustedRenderer = yield* createTrustedRendererFx({
 		rendererUrl,
@@ -610,9 +610,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					if (window === undefined) return;
 					const pathname = new URL(window.webContents.getURL()).pathname;
 					if (
-						pathname !== "/desktop/main-menu" &&
-						pathname !== "/desktop/projects" &&
-						!/^\/desktop\/studio\/[^/]+\/board\/?$/u.test(pathname)
+						pathname !== "/main-menu" &&
+						pathname !== "/projects" &&
+						!/^\/studio\/[^/]+\/board\/?$/u.test(pathname)
 					)
 						return yield* Effect.fail(
 							new Error(

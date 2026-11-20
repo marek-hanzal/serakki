@@ -64,12 +64,12 @@ describe("ProjectCatalog catalog tools", () => {
 			expect(container.querySelector('[data-row-kind="project"]')).not.toBeNull();
 			expect(openFolder.disabled).toBe(false);
 		});
-		expect(router.state.location.pathname).toBe("/desktop/projects");
+		expect(router.state.location.pathname).toBe("/projects");
 		const projectLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/desktop/studio/project-existing"]',
+			'a[href="/studio/project-existing"]',
 		);
 		if (projectLink === null) throw new Error("Missing imported project.");
 		await act(async () => projectLink.click());
-		expect(router.state.location.pathname).toBe("/desktop/studio/project-existing");
+		expect(router.state.location.pathname).toBe("/studio/project-existing");
 	});
 });

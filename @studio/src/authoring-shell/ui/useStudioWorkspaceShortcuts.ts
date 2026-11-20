@@ -51,7 +51,7 @@ export const useStudioWorkspaceShortcuts = ({
 						.matchRoutes(router.state.location)
 						.some(
 							(match) =>
-								match.routeId === studioEntry &&
+								match.fullPath === studioEntry &&
 								"projectId" in match.params &&
 								match.params.projectId === projectId,
 						)

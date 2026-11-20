@@ -85,10 +85,10 @@ it.each([
 					),
 			}),
 		);
-		const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
+		const { rendererRuntime, router } = createHarness(`/game/${packageId}/board`);
 		const resource = await rendererRuntime.runPromise(adoptTestGameEngineResourceFx(packageId));
-		const desktop = router.routesById["/desktop"];
-		const board = router.routesById["/desktop/game/$packageId/_scene/board"];
+		const desktop = router.routesById["/_app"];
+		const board = router.routesById["/_app/game/$packageId/_scene/board"];
 		const originalDesktop = desktop.options.component;
 		const originalBoard = board.options.component;
 		desktop.options.component = Outlet;
@@ -198,9 +198,7 @@ it.each([
 			await vi.waitFor(() =>
 				expect(preflight === "animation" ? activeReadFn : preparingFn).toHaveBeenCalled(),
 			);
-			expect(router.state.location.pathname).toBe(
-				`/desktop/game/${packageId}/action/${action}`,
-			);
+			expect(router.state.location.pathname).toBe(`/game/${packageId}/action/${action}`);
 			const execution = executing.mock.results.at(-1);
 			if (!execution || execution.type !== "return")
 				throw new Error("Missing action execution.");
@@ -214,7 +212,7 @@ it.each([
 				await pending;
 				await execution.value;
 			});
-			expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+			expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 			expect(router.state.status).toBe("idle");
 			expect(container.querySelector('[data-ui="TestBoard"]')).not.toBeNull();
 			expect(currentFn()).toBe(resource);

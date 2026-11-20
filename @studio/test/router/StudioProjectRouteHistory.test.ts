@@ -17,7 +17,7 @@ it("revalidates a cached namespace before history can reacquire its Board after 
 	await h.router.load();
 	await expect.poll(() => h.events).toContain("create-project-a-r1");
 	await h.router.navigate({
-		to: "/desktop/studio/$projectId/project/detail/$sectionId",
+		to: "/studio/$projectId/project/detail/$sectionId",
 		params: {
 			projectId: h.projectA.projectId,
 			sectionId: "general",
@@ -40,7 +40,7 @@ it("revalidates a cached namespace before history can reacquire its Board after 
 	h.removeProject(h.projectA.projectId);
 	h.setProject(renamed);
 	await h.router.navigate({
-		to: "/desktop/studio/$projectId/project/detail/$sectionId",
+		to: "/studio/$projectId/project/detail/$sectionId",
 		params: {
 			projectId: renamed.projectId,
 			sectionId: "general",
@@ -50,9 +50,9 @@ it("revalidates a cached namespace before history can reacquire its Board after 
 	await expect.poll(() => h.events).toContain("create-renamed-project-r1");
 	h.router.history.back();
 	await h.router.load();
-	expect(h.router.state.location.pathname).toBe("/desktop/studio/project-a/board");
+	expect(h.router.state.location.pathname).toBe("/studio/project-a/board");
 	expect(
-		h.router.state.matches.find((m) => m.routeId === "/desktop/studio/$projectId"),
+		h.router.state.matches.find((m) => m.routeId === "/_app/studio/$projectId"),
 	).toMatchObject({
 		status: "error",
 		error: {
@@ -78,7 +78,7 @@ it("rereads a valid cached project before history acquires its current Board rev
 	await h.router.load();
 	await expect.poll(() => h.events).toContain("create-project-a-r1");
 	await h.router.navigate({
-		to: "/desktop/studio/$projectId/board",
+		to: "/studio/$projectId/board",
 		params: {
 			projectId: "project-b",
 		},

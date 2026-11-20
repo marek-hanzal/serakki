@@ -37,8 +37,8 @@ it.each([
 				visible: true,
 			});
 		else {
-			await f.navigateFn("/desktop/studio/refresh-b");
-			await f.navigateFn("/desktop/studio/refresh-a");
+			await f.navigateFn("/studio/refresh-b");
+			await f.navigateFn("/studio/refresh-a");
 		}
 		const discardFn = await f.registerDraftFn();
 		await f.invokeFn(oldRefreshFn);
@@ -91,11 +91,11 @@ it("keeps accepted Refresh settlement and navigation admission after the callbac
 		await vi.waitFor(() => expect(f.refreshProjectFn).toHaveBeenCalledOnce());
 		await act(async () => {
 			void f.router.navigate({
-				href: "/desktop/studio/refresh-b",
+				href: "/studio/refresh-b",
 			});
 			await Promise.resolve();
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/refresh-a");
+		expect(f.router.state.location.pathname).toBe("/studio/refresh-a");
 		await f.renderFn({
 			blocked: false,
 			visible: false,
@@ -141,7 +141,7 @@ it("does not let a retired Refresh completion navigate a later visit to the same
 			Effect.runSync(Deferred.succeed(release, undefined));
 		});
 		await f.settleFn();
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/refresh-a");
+		expect(f.router.state.location.pathname).toBe("/studio/refresh-a");
 	} finally {
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await f.settleFn();

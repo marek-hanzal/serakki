@@ -17,10 +17,10 @@ import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { Route as SettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings";
-import { Route as DevSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/dev";
-import { Route as GameSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/game";
-import { Route as SoundSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/sound";
+import { Route as SettingsRouteDefinition } from "~/@routes/_app/_launcher/settings";
+import { Route as DevSettingsRouteDefinition } from "~/@routes/_app/_launcher/settings/dev";
+import { Route as GameSettingsRouteDefinition } from "~/@routes/_app/_launcher/settings/game";
+import { Route as SoundSettingsRouteDefinition } from "~/@routes/_app/_launcher/settings/sound";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
@@ -201,7 +201,7 @@ export const renderSettings = async (
 	});
 	const settingsRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/settings",
+		path: "/settings",
 		component: () =>
 			createElement(
 				RegistryContext.Provider,
@@ -216,7 +216,7 @@ export const renderSettings = async (
 		path: "/",
 		beforeLoad: () => {
 			throw redirect({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 				replace: true,
 			});
 		},
@@ -244,12 +244,12 @@ export const renderSettings = async (
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/main-menu",
+		path: "/main-menu",
 		component: () => createElement("p", null, "Main menu destination"),
 	});
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/game/$packageId",
+		path: "/game/$packageId",
 		beforeLoad: beforeGameLoadFn,
 		component: () => createElement("p", null, "Game destination"),
 	});

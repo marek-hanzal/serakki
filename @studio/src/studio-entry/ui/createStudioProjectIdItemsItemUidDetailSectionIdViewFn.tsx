@@ -26,7 +26,7 @@ import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
 export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
+			| "/_app/studio/$projectId/items/$itemUid/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
 		>,
 	) => {
@@ -132,7 +132,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							onSelectedIndexChangeFn={(interaction) =>
 								navigation.replaceFn(() =>
 									router.buildLocation({
-										from: routeId,
+										from: router.routesById[routeId].fullPath,
 										search: (current) => ({
 											...current,
 											interaction,
@@ -162,7 +162,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 								onFilterChangeFn={(nextFilter) =>
 									navigation.replaceFn(() =>
 										router.buildLocation({
-											from: routeId,
+											from: router.routesById[routeId].fullPath,
 											search: (current) => ({
 												...current,
 												filter: nextFilter,

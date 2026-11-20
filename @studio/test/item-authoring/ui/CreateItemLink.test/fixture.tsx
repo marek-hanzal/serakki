@@ -1,7 +1,7 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { Route as NewItemRoute } from "~studio/@routes/desktop/studio/$projectId/items/new";
+import { Route as NewItemRoute } from "~studio/@routes/_app/studio/$projectId/items/new";
 import { createStudioUidFx } from "~studio/authoring-session/fx/createStudioUidFx";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -184,9 +184,13 @@ export const createFixtureFn = async ({
 		},
 	);
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -212,82 +216,84 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				createRoute({
-					getParentRoute: () => studio,
-					path: "items/list",
-					component: () => (
-						<List
-							query=""
-							view="name"
-							onQueryChangeFn={() => undefined}
-							onViewChangeFn={() => undefined}
-						/>
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					createRoute({
+						getParentRoute: () => studio,
+						path: "items/list",
+						component: () => (
+							<List
+								query=""
+								view="name"
+								onQueryChangeFn={() => undefined}
+								onViewChangeFn={() => undefined}
+							/>
+						),
+						loader: ({ params }) => sourceLoaderFn?.(params.projectId),
+					}),
+					artwork.addChildren(
+						[
+							"overview",
+							"usage",
+						].map((path) =>
+							createRoute({
+								getParentRoute: () => artwork,
+								path,
+								component: () => null,
+							}),
+						),
 					),
-					loader: ({ params }) => sourceLoaderFn?.(params.projectId),
-				}),
-				artwork.addChildren(
-					[
-						"overview",
-						"usage",
-					].map((path) =>
-						createRoute({
-							getParentRoute: () => artwork,
-							path,
-							component: () => null,
-						}),
-					),
-				),
+					createRoute({
+						getParentRoute: () => studio,
+						path: "items/new",
+						validateSearch: NewItemRoute.options.validateSearch,
+						// The native callback is tied to its parent tree; this client entry keeps the real issuer and redirect.
+						beforeLoad: async ({ params, search, abortController }) => {
+							const itemUid = await RendererRuntime.runPromise(
+								createStudioUidFx(params.projectId),
+								{
+									signal: abortController.signal,
+								},
+							);
+							throw redirect({
+								to: "/studio/$projectId/items/$itemUid/form/$sectionId",
+								params: {
+									...params,
+									itemUid,
+									sectionId: "identity",
+								},
+								search: {
+									...search,
+									create: true,
+								},
+								replace: true,
+							});
+						},
+					}),
+					createRoute({
+						getParentRoute: () => studio,
+						path: "items/$itemUid/form/$sectionId",
+						params: {
+							parse: ({ itemUid, sectionId }) => ({
+								itemUid: IdKeySchema.parse(itemUid),
+								sectionId,
+							}),
+							stringify: ({ itemUid, sectionId }) => ({
+								itemUid: String(itemUid),
+								sectionId,
+							}),
+						},
+						component: () => <div>Item form</div>,
+						loader: formLoaderFn,
+					}),
+				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "items/new",
-					validateSearch: NewItemRoute.options.validateSearch,
-					// The native callback is tied to its parent tree; this client entry keeps the real issuer and redirect.
-					beforeLoad: async ({ params, search, abortController }) => {
-						const itemUid = await RendererRuntime.runPromise(
-							createStudioUidFx(params.projectId),
-							{
-								signal: abortController.signal,
-							},
-						);
-						throw redirect({
-							to: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
-							params: {
-								...params,
-								itemUid,
-								sectionId: "identity",
-							},
-							search: {
-								...search,
-								create: true,
-							},
-							replace: true,
-						});
-					},
-				}),
-				createRoute({
-					getParentRoute: () => studio,
-					path: "items/$itemUid/form/$sectionId",
-					params: {
-						parse: ({ itemUid, sectionId }) => ({
-							itemUid: IdKeySchema.parse(itemUid),
-							sectionId,
-						}),
-						stringify: ({ itemUid, sectionId }) => ({
-							itemUid: String(itemUid),
-							sectionId,
-						}),
-					},
-					component: () => <div>Item form</div>,
-					loader: formLoaderFn,
+					getParentRoute: () => rootRoute,
+					path: "/outside",
+					component: () => null,
+					loader: outsideLoaderFn,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-				loader: outsideLoaderFn,
-			}),
 		]),
 		isServer: false,
 		history: createMemoryHistory({
@@ -310,7 +316,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</HotkeysProvider>

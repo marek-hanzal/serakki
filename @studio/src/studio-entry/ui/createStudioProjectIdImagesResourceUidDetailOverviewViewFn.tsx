@@ -6,7 +6,7 @@ import { StudioImageOverview } from "~studio/image-authoring/ui/StudioImageOverv
 export const createStudioProjectIdImagesResourceUidDetailOverviewViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/images/$resourceUid/detail/overview"
+			| "/_app/studio/$projectId/images/$resourceUid/detail/overview"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/overview"
 		>,
 	) => {

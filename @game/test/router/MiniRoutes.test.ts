@@ -40,7 +40,7 @@ it("redirects the Mini catalog to its main menu", async () => {
 	});
 	runtimes.push(runtime);
 	for (const path of [
-		"/desktop/games",
+		"/games",
 	]) {
 		const router = createRouter({
 			routeTree,
@@ -55,7 +55,7 @@ it("redirects the Mini catalog to its main menu", async () => {
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(router.state.location.pathname).toBe("/main-menu");
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 	}
 });

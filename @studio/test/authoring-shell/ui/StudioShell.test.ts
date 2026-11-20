@@ -121,7 +121,7 @@ const DirtyDraft = () => {
 		isDirtyFn: () => true,
 		isValidFn: () => true,
 		ownsRouteFn: (location) =>
-			location.routeId === "/desktop/studio/$projectId/items/$itemUid/form/$sectionId" &&
+			location.routeId === "/_app/studio/$projectId/items/$itemUid/form/$sectionId" &&
 			location.params.projectId === "studio-test" &&
 			location.params.itemUid === 903,
 		saveFn: async () => true,
@@ -158,9 +158,13 @@ const createTestRouter = ({
 	readonly outsideLoaderFn?: () => Promise<void>;
 }) => {
 	const rootRoute = createRootRoute();
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () =>
 			createElement(
 				StudioShell,
@@ -202,35 +206,35 @@ const createTestRouter = ({
 	});
 	return createRouter({
 		routeTree: rootRoute.addChildren([
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				loader: outsideLoaderFn,
-				component: () => createElement("p", null, "Outside"),
-			}),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/projects",
-				component: () => createElement("p", null, "Your games"),
-			}),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/main-menu",
-				component: () => createElement("p", null, "Main menu"),
-			}),
-			studioRoute.addChildren([
-				route("artwork"),
-				route("build"),
-				route("project"),
-				itemRoute,
-				itemDetailRoute,
+			rootRouteApp.addChildren([
+				createRoute({
+					getParentRoute: () => rootRoute,
+					path: "/outside",
+					loader: outsideLoaderFn,
+					component: () => createElement("p", null, "Outside"),
+				}),
+				createRoute({
+					getParentRoute: () => rootRoute,
+					path: "/projects",
+					component: () => createElement("p", null, "Your games"),
+				}),
+				createRoute({
+					getParentRoute: () => rootRoute,
+					path: "/main-menu",
+					component: () => createElement("p", null, "Main menu"),
+				}),
+				studioRoute.addChildren([
+					route("artwork"),
+					route("build"),
+					route("project"),
+					itemRoute,
+					itemDetailRoute,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				dirty
-					? "/desktop/studio/studio-test/items/903/form/identity"
-					: "/desktop/studio/studio-test/build",
+				dirty ? "/studio/studio-test/items/903/form/identity" : "/studio/studio-test/build",
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -262,17 +266,14 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 						value: {
 							leaveFn: (reason) =>
 								router.navigate({
-									to:
-										reason === "back"
-											? "/desktop/projects"
-											: "/desktop/main-menu",
+									to: reason === "back" ? "/projects" : "/main-menu",
 								}),
 						},
 					},
 					createElement(
 						StudioEntryProvider,
 						{
-							value: "/desktop/studio/$projectId",
+							value: "/studio/$projectId",
 						},
 						createElement(RouterProvider, {
 							router,
@@ -367,12 +368,10 @@ describe("StudioShell", () => {
 		try {
 			await act(async () => back.click());
 			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
-			expect(router.state.location.pathname).toBe("/desktop/studio/studio-test/build");
+			expect(router.state.location.pathname).toBe("/studio/studio-test/build");
 			expect(close.disabled).toBe(true);
 			await act(async () => writes.resolve());
-			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe("/desktop/projects"),
-			);
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/projects"));
 		} finally {
 			writes.resolve();
 		}
@@ -450,12 +449,10 @@ describe("StudioShell", () => {
 				replacement.resolve();
 				expect(Exit.isFailure(await pending)).toBe(true);
 			});
-			expect(router.state.location.pathname).toBe("/desktop/studio/studio-test/build");
+			expect(router.state.location.pathname).toBe("/studio/studio-test/build");
 			expect(close.disabled).toBe(false);
 			await act(async () => close.click());
-			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe("/desktop/main-menu"),
-			);
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 		} finally {
 			exitIdle.resolve();
 			replacement.resolve();
@@ -487,9 +484,7 @@ describe("StudioShell", () => {
 		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
 		await act(async () => owner.decideFn("cancel"));
 
-		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/studio-test/items/903/form/identity",
-		);
+		expect(router.state.location.pathname).toBe("/studio/studio-test/items/903/form/identity");
 		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
 		expect(projectGroup.getAttribute("data-ui-transitioning")).toBe("false");
 	});

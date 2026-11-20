@@ -39,7 +39,7 @@ const useStudioBoardViewportController = ({
 				.matchRoutes(router.state.location)
 				.some(
 					(match) =>
-						match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
+						match.fullPath === resolvePath(studioEntry, "./board", "preserve") &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId,
 				)

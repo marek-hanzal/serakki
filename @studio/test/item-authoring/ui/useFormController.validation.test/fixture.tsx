@@ -139,7 +139,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>
 			</RegistryContext.Provider>,

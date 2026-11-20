@@ -34,6 +34,7 @@ const catalog: GameDirectoryCatalog = {
 beforeEach(() => {
 	refreshFx = Effect.void;
 	vi.useFakeTimers();
+	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	vi.stubGlobal("serakki", {
 		cheats: {
 			readAvailableFn: async () => false,
@@ -101,20 +102,24 @@ describe("StartupSplash", () => {
 		await act(async () => harness.resolveVisible(performance.now()));
 
 		await act(async () => vi.advanceTimersByTime(10_000));
-		expect(harness.router.state.location.pathname).toBe("/desktop");
+		expect(harness.router.state.location.pathname).toBe("/");
 
 		expect(menuLoadFn).not.toHaveBeenCalled();
-		await act(async () => refresh.resolve());
-		await vi.waitFor(() => expect(menuLoadFn).toHaveBeenCalledOnce());
+		await act(async () => {
+			refresh.resolve();
+			await vi.waitFor(() => expect(menuLoadFn).toHaveBeenCalledOnce());
+		});
 		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
 		await act(async () => vi.advanceTimersByTime(10_000));
 		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
 		expect(harness.container.querySelector('[data-ui="LoadingScreen"]')).toBeNull();
 		expect(harness.container.textContent).not.toContain("Main menu route");
-		await act(async () => menu.resolve());
-		await vi.waitFor(() =>
-			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
-		);
+		await act(async () => {
+			menu.resolve();
+			await vi.waitFor(() =>
+				expect(harness.router.state.location.pathname).toBe("/main-menu"),
+			);
+		});
 	});
 });
 

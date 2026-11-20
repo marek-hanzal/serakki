@@ -18,21 +18,21 @@ type VisualRouteId =
 
 const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined =>
 	match(routeId)
-		.with("/desktop/", () => "startup" as const)
-		.with("/desktop/_launcher/main-menu", () => "main-menu" as const)
-		.with("/desktop/_launcher/settings", () => "settings" as const)
-		.with("/desktop/_launcher/about", () => "about" as const)
-		.with("/desktop/_launcher/games", () => "games" as const)
-		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
-		.with("/desktop/enter-game/$packageId", () => "entry" as const)
+		.with("/_app/", () => "startup" as const)
+		.with("/_app/_launcher/main-menu", () => "main-menu" as const)
+		.with("/_app/_launcher/settings", () => "settings" as const)
+		.with("/_app/_launcher/about", () => "about" as const)
+		.with("/_app/_launcher/games", () => "games" as const)
+		.with("/_app/game/$packageId/_scene/board", () => "board" as const)
+		.with("/_app/enter-game/$packageId", () => "entry" as const)
 		.with(
-			"/desktop/action/discard-failed-game",
-			"/desktop/action/load-game/$packageId",
-			"/desktop/action/recover-game-save",
-			"/desktop/game/$packageId/action/exit",
-			"/desktop/game/$packageId/action/leave",
-			"/desktop/game/$packageId/action/load",
-			"/desktop/game/$packageId/action/reset",
+			"/_app/action/discard-failed-game",
+			"/_app/action/load-game/$packageId",
+			"/_app/action/recover-game-save",
+			"/_app/game/$packageId/action/exit",
+			"/_app/game/$packageId/action/leave",
+			"/_app/game/$packageId/action/load",
+			"/_app/game/$packageId/action/reset",
 			() => "action" as const,
 		)
 		.otherwise(() => undefined);

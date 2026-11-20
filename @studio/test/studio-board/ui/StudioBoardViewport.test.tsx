@@ -41,9 +41,13 @@ it("keeps the live Board mounted through F toggles and retires its shortcut on r
 			</StudioShellNavigationContext>
 		),
 	});
-	const boardRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId/board",
+		id: "_app",
+	});
+	const boardRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId/board",
 		component: () => (
 			<StudioBoardViewport
 				projectId="press"
@@ -55,17 +59,19 @@ it("keeps the live Board mounted through F toggles and retires its shortcut on r
 	});
 	const outsideRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/projects",
+		path: "/projects",
 		component: () => <div>Outside</div>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			boardRoute,
-			outsideRoute,
+			rootRouteApp.addChildren([
+				boardRoute,
+				outsideRoute,
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/press/board",
+				"/studio/press/board",
 			],
 		}),
 	});
@@ -86,7 +92,7 @@ it("keeps the live Board mounted through F toggles and retires its shortcut on r
 	try {
 		await act(async () => {
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<RouterProvider router={router} />
 				</StudioEntryProvider>,
 			);
@@ -132,7 +138,7 @@ it("keeps the live Board mounted through F toggles and retires its shortcut on r
 		});
 		await act(async () => {
 			await router.navigate({
-				to: "/desktop/projects",
+				to: "/projects",
 			});
 		});
 		expect(unmounts).toBe(1);

@@ -174,7 +174,7 @@ const renderNotes = async (itemUid?: number) => {
 			createElement(
 				StudioEntryProvider,
 				{
-					value: "/desktop/studio/$projectId",
+					value: "/studio/$projectId",
 				},
 				createElement(
 					RegistryContext.Provider,

@@ -6,7 +6,7 @@ import { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/Art
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdArtworkRouteFn = (
 	routeId: StudioFileRouteId<
-		"/desktop/studio/$projectId/artwork" | "/studio-demo/studio/$projectId/artwork"
+		"/_app/studio/$projectId/artwork" | "/studio-demo/studio/$projectId/artwork"
 	>,
 ) => {
 	interface StudioArtworkSearch {

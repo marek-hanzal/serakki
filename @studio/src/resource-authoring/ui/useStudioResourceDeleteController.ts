@@ -79,7 +79,7 @@ export const useStudioResourceDeleteController = ({
 		)
 			return false;
 		const visual = type === "artwork" || type === "image";
-		const routeId = resolvePath(
+		const fullPath = resolvePath(
 			studioEntry,
 			`./${type === "image" ? "images" : type}/$resourceUid/${visual ? "detail/delete" : "$sectionId"}`,
 			"preserve",
@@ -88,7 +88,7 @@ export const useStudioResourceDeleteController = ({
 			(match) =>
 				isMatching(
 					{
-						routeId,
+						fullPath,
 						params: {
 							projectId: project.projectId,
 							resourceUid,

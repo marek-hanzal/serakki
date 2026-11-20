@@ -65,7 +65,7 @@ export const mountProjectFormFn = async () => {
 	f.releaseCommitFn();
 	await act(async () =>
 		f.router.navigate({
-			href: "/desktop/studio/project-one/project/form/images",
+			href: "/studio/project-one/project/form/images",
 		}),
 	);
 	const readFn = () => {

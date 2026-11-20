@@ -68,7 +68,7 @@ const modes = [
 	"new",
 ] as const;
 const pathFn = (mode: (typeof modes)[number], uid = 201, section = "general") =>
-	`/desktop/studio/space-a/spaces/${mode === "new" ? "new" : `${String(uid)}/${mode}`}/${section}`;
+	`/studio/space-a/spaces/${mode === "new" ? "new" : `${String(uid)}/${mode}`}/${section}`;
 const shortcutFn = (key = "b") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);

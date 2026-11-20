@@ -142,9 +142,13 @@ export const mountFn = async (type: "music" | "sfx") => {
 		);
 	};
 	const rootRoute = createRootRoute();
-	const projectRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const projectRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => {
 			const { projectId } = projectRoute.useParams();
 			const project = projects.get(projectId);
@@ -180,18 +184,20 @@ export const mountFn = async (type: "music" | "sfx") => {
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			projectRoute.addChildren([
-				music.addChildren([
-					musicIndex,
-				]),
-				sfx.addChildren([
-					sfxIndex,
+			rootRouteApp.addChildren([
+				projectRoute.addChildren([
+					music.addChildren([
+						musicIndex,
+					]),
+					sfx.addChildren([
+						sfxIndex,
+					]),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/studio/audio-import-one/${type}`,
+				`/studio/audio-import-one/${type}`,
 			],
 		}),
 	});
@@ -208,7 +214,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</HotkeysProvider>

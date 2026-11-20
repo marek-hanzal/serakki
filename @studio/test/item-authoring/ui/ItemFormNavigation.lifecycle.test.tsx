@@ -30,8 +30,7 @@ const Probe = () => {
 	});
 	return null;
 };
-const pathFn = (id = "view-a", uid: number = U.water) =>
-	`/desktop/studio/${id}/items/${uid}/form/identity`;
+const pathFn = (id = "view-a", uid: number = U.water) => `/studio/${id}/items/${uid}/form/identity`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
@@ -68,7 +67,7 @@ it("preserves an own-publication Saved return and rejects held history return af
 	);
 	await act(async () => old.onSavedFn(item));
 	expect(f.router.state.location.pathname).toBe(
-		`/desktop/studio/view-a/items/${U.water}/detail/production`,
+		`/studio/view-a/items/${U.water}/detail/production`,
 	);
 	expect(f.router.state.location.search).toMatchObject({
 		productionUid: 6001,

@@ -18,7 +18,7 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { Route as StartupRouteDefinition } from "~/@routes/desktop/index";
+import { Route as StartupRouteDefinition } from "~/@routes/_app/index";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
@@ -89,7 +89,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			});
 			const desktopRoute = createRoute({
 				getParentRoute: () => rootRoute,
-				path: "desktop",
+				id: "_app",
 			});
 			const indexRoute = createRoute({
 				getParentRoute: () => desktopRoute,
@@ -129,7 +129,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 				]),
 				history: createMemoryHistory({
 					initialEntries: [
-						"/desktop",
+						"/",
 					],
 				}),
 			});

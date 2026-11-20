@@ -15,7 +15,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { createStudioProjectIdViewFn } from "~studio/studio-entry/ui/createStudioProjectIdViewFn";
-import { Route as DesktopStudioRoute } from "~studio/@routes/desktop/studio";
+import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 
 const captured = vi.hoisted(
@@ -74,18 +74,22 @@ export const renderFn = async ({
 	const rootRoute = createRootRouteWithContext<RootContext>()({
 		component: desktopHost ? DesktopStudioRoute.options.component : Outlet,
 	});
+	const rootRouteApp = createRoute({
+		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
 	const loadError = new Error("The project could not be read.");
 	const projectRoute = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		loader: () => {
 			throw loadError;
 		},
-		errorComponent: createStudioProjectIdViewFn("/desktop/studio/$projectId").errorComponent,
+		errorComponent: createStudioProjectIdViewFn("/_app/studio/$projectId").errorComponent,
 	});
 	const gamesRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/projects",
+		path: "/projects",
 		component: () => <p>Catalog</p>,
 	});
 	const context = createTestRootContextFn({
@@ -93,14 +97,16 @@ export const renderFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			projectRoute,
-			gamesRoute,
+			rootRouteApp.addChildren([
+				projectRoute,
+				gamesRoute,
+			]),
 		]),
 		context,
 		isServer: false,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/missing-a",
+				"/studio/missing-a",
 			],
 		}),
 	});
@@ -158,7 +164,7 @@ export const renderFn = async ({
 		navigateFn: (projectId: string) =>
 			act(async () => {
 				await router.navigate({
-					to: "/desktop/studio/$projectId",
+					to: "/studio/$projectId",
 					params: {
 						projectId,
 					},

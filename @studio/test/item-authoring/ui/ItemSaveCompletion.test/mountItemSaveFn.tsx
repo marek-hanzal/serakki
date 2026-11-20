@@ -48,7 +48,7 @@ export const mountItemSaveFn = async () => {
 		);
 	};
 	const f = await createFixtureFn({
-		initialPath: `/desktop/studio/view-a/items/${itemUid}/form/artwork?create=true&defaultTitle=Created&resourceUid=${StudioTestUids.waterArtwork}`,
+		initialPath: `/studio/view-a/items/${itemUid}/form/artwork?create=true&defaultTitle=Created&resourceUid=${StudioTestUids.waterArtwork}`,
 		formViewFn: () => <FormView />,
 	});
 	const readProjectFn = (projectId = "view-a") => {

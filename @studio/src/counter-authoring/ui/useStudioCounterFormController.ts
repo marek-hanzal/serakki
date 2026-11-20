@@ -110,7 +110,7 @@ export const useStudioCounterFormController = ({
 		: "./counters/$counterUid/form";
 	const ownsRouteFn = useCallback(
 		(location: BlockerLocation) =>
-			location.routeId ===
+			location.fullPath ===
 				resolvePath(
 					studioEntry,
 					identity.isNew ? "./counters/new" : definitionRoute,

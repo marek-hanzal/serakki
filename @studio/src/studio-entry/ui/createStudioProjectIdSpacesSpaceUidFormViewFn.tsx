@@ -9,7 +9,7 @@ import { SpaceForm } from "~studio/space-authoring/ui/SpaceForm";
 export const createStudioProjectIdSpacesSpaceUidFormViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/spaces/$spaceUid/form"
+			| "/_app/studio/$projectId/spaces/$spaceUid/form"
 			| "/studio-demo/studio/$projectId/spaces/$spaceUid/form"
 		>,
 	) => {

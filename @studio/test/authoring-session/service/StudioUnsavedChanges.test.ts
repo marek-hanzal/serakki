@@ -11,7 +11,7 @@ const createSession = ({ valid = true }: { readonly valid?: boolean } = {}) => (
 	isDirtyFn: () => true,
 	isValidFn: () => valid,
 	ownsRouteFn: (location: BlockerLocation) =>
-		location.routeId === "/desktop/studio/$projectId/items/$itemUid/form/$sectionId" &&
+		location.routeId === "/_app/studio/$projectId/items/$itemUid/form/$sectionId" &&
 		location.params.projectId === "project" &&
 		location.params.itemUid === Uids.item,
 	saveFn: vi.fn(async () => true),
@@ -24,14 +24,14 @@ describe("StudioUnsavedChanges", () => {
 
 		await expect(
 			owner.requestLeaveFn({
-				routeId: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
-				fullPath: "/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
+				routeId: "/_app/studio/$projectId/items/$itemUid/form/$sectionId",
+				fullPath: "/studio/$projectId/items/$itemUid/form/$sectionId",
 				params: {
 					projectId: "project",
 					itemUid: Uids.item,
 					sectionId: "artwork",
 				},
-				pathname: "/desktop/studio/project/items/item/form/artwork",
+				pathname: "/studio/project/items/item/form/artwork",
 				search: {},
 			}),
 		).resolves.toBe(true);

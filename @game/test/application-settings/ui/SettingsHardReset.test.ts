@@ -37,7 +37,7 @@ const resetButtonFn = (container: HTMLElement) => {
 describe("Settings hard reset admission", () => {
 	it("consumes confirmation before a rejected reset and refuses its callback even after new consent", async () => {
 		const { container, hardReset, registry } = await renderSettings([
-			"/desktop/settings/dev",
+			"/settings/dev",
 		]);
 		hardReset.mockRejectedValueOnce(new Error("Relaunch failed"));
 		const button = resetButtonFn(container);
@@ -58,7 +58,7 @@ describe("Settings hard reset admission", () => {
 
 	it("retires an armed callback on unmount and requires fresh consent after remount", async () => {
 		const { container, hardReset, registry, root, router } = await renderSettings([
-			"/desktop/settings/dev",
+			"/settings/dev",
 		]);
 		await act(async () => resetButtonFn(container).click());
 		const oldConfirmFn = currentClickFn;
@@ -83,7 +83,7 @@ describe("Settings hard reset admission", () => {
 
 	it("does not let an old unarmed callback confirm current consent", async () => {
 		const { container, hardReset, registry } = await renderSettings([
-			"/desktop/settings/dev",
+			"/settings/dev",
 		]);
 		const armFn = currentClickFn;
 		await act(async () => {
@@ -102,7 +102,7 @@ describe("Settings hard reset admission", () => {
 		const loadingFn = vi.fn(() => navigation.promise);
 		const { container, hardReset, registry, router } = await renderSettings(
 			[
-				"/desktop/settings/dev",
+				"/settings/dev",
 			],
 			{
 				beforeGameLoadFn: loadingFn,
@@ -130,7 +130,7 @@ describe("Settings hard reset admission", () => {
 		try {
 			await act(async () => {
 				departure = router.navigate({
-					to: "/desktop/game/$packageId",
+					to: "/game/$packageId",
 					params: {
 						packageId: "exact.package",
 					},
@@ -151,7 +151,7 @@ describe("Settings hard reset admission", () => {
 				await departure;
 			});
 		}
-		expect(router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package");
+		expect(router.state.resolvedLocation?.pathname).toBe("/game/exact.package");
 	});
 });
 

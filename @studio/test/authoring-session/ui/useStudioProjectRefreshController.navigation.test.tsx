@@ -47,7 +47,7 @@ const Uids = {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
-	"/desktop/studio/$projectId",
+	"/studio/$projectId",
 ] as const)("retains refreshed Studio navigation in %s", async (entry) => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",
@@ -86,8 +86,12 @@ it.each([
 		},
 	});
 	const rootRoute = createRootRoute();
-	const studioRoute = createRoute({
+	const appRoute = createRoute({
 		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => appRoute,
 		path: entry,
 		component: () => {
 			const { projectId } = studioRoute.useParams();
@@ -125,8 +129,10 @@ it.each([
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute.addChildren([
-				leafRoute,
+			appRoute.addChildren([
+				studioRoute.addChildren([
+					leafRoute,
+				]),
 			]),
 		]),
 		history: createMemoryHistory(),

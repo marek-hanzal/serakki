@@ -75,7 +75,7 @@ describe("BoardGrid maximum board", () => {
 		];
 		const renderFn = () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<BoardGrid
 						cells={cells}
 						height={largeSpace.height}

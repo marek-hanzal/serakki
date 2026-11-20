@@ -129,7 +129,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 			},
 		}),
 	);
-	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/board");
+	expect(fixture.router.state.location.pathname).toBe("/studio/project-one/board");
 	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands, "save", undefined);
 });
 
@@ -175,5 +175,5 @@ it("reports cancelled dirty navigation without running any Board command", async
 		}),
 	);
 	expect(fixture.runCommandsFx).not.toHaveBeenCalled();
-	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/draft");
+	expect(fixture.router.state.location.pathname).toBe("/studio/project-one/draft");
 });

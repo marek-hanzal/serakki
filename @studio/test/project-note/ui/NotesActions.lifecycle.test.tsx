@@ -60,7 +60,7 @@ const Probe = () => {
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/items/101/detail/notes",
+		initialPath: "/studio/view-a/items/101/detail/notes",
 		detailViewFn: () => <Probe />,
 	});
 	return {

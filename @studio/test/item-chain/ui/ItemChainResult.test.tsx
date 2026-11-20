@@ -49,7 +49,7 @@ vi.mock("~studio/graph/ui/GraphNodeReference", async (importOriginal) => {
 	};
 });
 vi.mock("~studio/studio-entry/ui/useStudioEntry", () => ({
-	useStudioEntry: () => "/desktop/studio/$projectId",
+	useStudioEntry: () => "/studio/$projectId",
 }));
 vi.mock("~studio/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => <span />,

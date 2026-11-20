@@ -68,26 +68,32 @@ it.each([
 	async (retirement) => {
 		const gate = Deferred.makeUnsafe<void>();
 		const root = createRootRoute();
-		const studio = createRoute({
+		const rootApp = createRoute({
 			getParentRoute: () => root,
-			path: "/desktop/studio/$projectId",
+			id: "_app",
+		});
+		const studio = createRoute({
+			getParentRoute: () => rootApp,
+			path: "/studio/$projectId",
 		});
 		const router = createRouter({
 			routeTree: root.addChildren([
-				studio.addChildren([
-					createRoute({
-						getParentRoute: () => studio,
-						path: "board",
-					}),
-					createRoute({
-						getParentRoute: () => studio,
-						path: "notes",
-					}),
+				rootApp.addChildren([
+					studio.addChildren([
+						createRoute({
+							getParentRoute: () => studio,
+							path: "board",
+						}),
+						createRoute({
+							getParentRoute: () => studio,
+							path: "notes",
+						}),
+					]),
 				]),
 			]),
 			history: createMemoryHistory({
 				initialEntries: [
-					`/desktop/studio/${project.projectId}/board`,
+					`/studio/${project.projectId}/board`,
 				],
 			}),
 			isServer: false,
@@ -131,10 +137,10 @@ it.each([
 				);
 			} else {
 				await router.navigate({
-					href: `/desktop/studio/${project.projectId}/notes`,
+					href: `/studio/${project.projectId}/notes`,
 				});
 				await router.navigate({
-					href: `/desktop/studio/${project.projectId}/board`,
+					href: `/studio/${project.projectId}/board`,
 				});
 			}
 			Effect.runSync(Deferred.succeed(gate, undefined));

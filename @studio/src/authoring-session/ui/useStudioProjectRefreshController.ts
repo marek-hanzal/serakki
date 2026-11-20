@@ -105,7 +105,7 @@ export const useStudioProjectRefreshController = ({
 				if (
 					!router.state.matches.some(
 						(match) =>
-							match.routeId === studioEntry &&
+							match.fullPath === studioEntry &&
 							"projectId" in match.params &&
 							match.params.projectId === projectId,
 					)

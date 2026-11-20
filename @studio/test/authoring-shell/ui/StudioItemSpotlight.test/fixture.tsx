@@ -127,9 +127,13 @@ export const createFixtureFn = async ({
 		) : null;
 	};
 	const rootRoute = createRootRoute();
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: Probe,
 	});
 	const detailRoute = createRoute({
@@ -156,16 +160,18 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute.addChildren([
-				detailRoute,
-				projectRoute,
-				itemsRoute,
+			rootRouteApp.addChildren([
+				studioRoute.addChildren([
+					detailRoute,
+					projectRoute,
+					itemsRoute,
+				]),
+				outsideRoute,
 			]),
-			outsideRoute,
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/spotlight-a",
+				"/studio/spotlight-a",
 			],
 		}),
 	});
@@ -181,7 +187,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

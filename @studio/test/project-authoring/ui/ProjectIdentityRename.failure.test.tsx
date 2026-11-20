@@ -63,7 +63,7 @@ it.each([
 			});
 			await act(async () =>
 				f.router.navigate({
-					href: "/desktop/studio/project-three/project/detail/general",
+					href: "/studio/project-three/project/detail/general",
 					ignoreBlocker: true,
 				}),
 			);

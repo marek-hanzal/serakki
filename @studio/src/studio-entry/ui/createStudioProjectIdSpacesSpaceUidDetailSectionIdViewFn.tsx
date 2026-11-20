@@ -7,7 +7,7 @@ import { SpaceDetail } from "~studio/space-authoring/ui/SpaceDetail";
 export const createStudioProjectIdSpacesSpaceUidDetailSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+			| "/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 		>,
 	) => {

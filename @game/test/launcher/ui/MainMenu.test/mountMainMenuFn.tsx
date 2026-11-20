@@ -45,7 +45,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 					return (
 						<Link
 							data-action={link.newGame ? "start new game" : "continue game"}
-							to="/desktop/enter-game/$packageId"
+							to="/enter-game/$packageId"
 							params={{
 								packageId: input.packageId ?? "unavailable",
 							}}
@@ -84,7 +84,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 	});
 	const desktop = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "desktop",
+		id: "_app",
 	});
 	const launcher = createRoute({
 		getParentRoute: () => desktop,
@@ -119,7 +119,7 @@ export const mountMainMenuFn = async (beforeLoadFn = () => Promise.resolve()) =>
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/main-menu",
+				"/main-menu",
 			],
 		}),
 		defaultPendingMs: 60_000,

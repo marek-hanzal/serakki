@@ -37,7 +37,7 @@ it("prunes masked draft Items on Project Save and still rejects out-of-bounds pl
 		});
 		await act(async () =>
 			f.router.navigate({
-				href: "/desktop/studio/project-one/project/form/board",
+				href: "/studio/project-one/project/form/board",
 			}),
 		);
 		expect(f.readFn().board.space?.board).toEqual([]);
@@ -79,7 +79,7 @@ it("clears failed Save feedback on edit and reveals the invalid Space on the nex
 	try {
 		await act(async () =>
 			f.router.navigate({
-				href: "/desktop/studio/project-one/project/form/board",
+				href: "/studio/project-one/project/form/board",
 			}),
 		);
 		const form = f.readFn().controller.form;
@@ -148,7 +148,7 @@ it.each([
 		} else {
 			await act(async () =>
 				f.router.navigate({
-					href: "/desktop/studio/project-three/project/form/board",
+					href: "/studio/project-three/project/form/board",
 					ignoreBlocker: true,
 				}),
 			);

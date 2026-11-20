@@ -119,7 +119,7 @@ export const useStudioGroupFormController = ({
 	const definitionRoute = deleting ? "./groups/$groupUid/delete" : "./groups/$groupUid/form";
 	const ownsRouteFn = useCallback(
 		(location: BlockerLocation) =>
-			location.routeId ===
+			location.fullPath ===
 				resolvePath(
 					studioEntry,
 					identity.isNew ? "./groups/new" : definitionRoute,

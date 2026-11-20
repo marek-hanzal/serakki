@@ -22,9 +22,9 @@ it("revokes native exit preflight when Back re-admits its live Board and rejects
 	const f = await createCloseRouterFn();
 	const resource = f.rendererRuntime.runSync(f.owner.currentFx);
 	if (!resource) throw new Error("Missing active Game.");
-	const desktop = f.router.routesById["/desktop"];
-	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
-	const board = f.router.routesById["/desktop/game/$packageId/_scene/board"];
+	const desktop = f.router.routesById["/_app"];
+	const scene = f.router.routesById["/_app/game/$packageId/_scene"];
+	const board = f.router.routesById["/_app/game/$packageId/_scene/board"];
 	const original = {
 		desktop: desktop.options.component,
 		scene: scene.options.component,
@@ -38,8 +38,8 @@ it("revokes native exit preflight when Back re-admits its live Board and rejects
 		// Returning to this package after Load produces another visit to the same Board.
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/game/A/board",
-				"/desktop/game/A/board",
+				"/game/A/board",
+				"/game/A/board",
 			],
 		}),
 		defaultPendingMs: Infinity,
@@ -107,7 +107,7 @@ it("revokes native exit preflight when Back re-admits its live Board and rejects
 		await Effect.runPromise(Deferred.await(f.idleStarted));
 		Effect.runSync(Deferred.succeed(f.idleGate, undefined));
 		await vi.waitFor(() => expect(activeReadFn).toHaveBeenCalled());
-		expect(f.router.state.location.pathname).toBe("/desktop/game/A/action/exit");
+		expect(f.router.state.location.pathname).toBe("/game/A/action/exit");
 		const execution = executing.mock.results.at(-1);
 		if (!execution || execution.type !== "return") throw new Error("Missing exit execution.");
 		const exitOutcome = execution.value.then(
@@ -126,7 +126,7 @@ it("revokes native exit preflight when Back re-admits its live Board and rejects
 			gate.resolve();
 			await exitOutcome;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/game/A/board");
+		expect(f.router.state.location.pathname).toBe("/game/A/board");
 		expect(f.router.state.status).toBe("idle");
 		expect(container.querySelector('[data-ui="NativeCloseBoard"]')).not.toBeNull();
 		expect(f.rendererRuntime.runSync(f.owner.currentFx)).toBe(resource);

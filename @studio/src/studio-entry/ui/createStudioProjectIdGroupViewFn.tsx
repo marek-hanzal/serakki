@@ -14,11 +14,11 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const createStudioProjectIdGroupViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/groups/$groupUid/detail"
+			| "/_app/studio/$projectId/groups/$groupUid/detail"
 			| "/studio-demo/studio/$projectId/groups/$groupUid/detail"
-			| "/desktop/studio/$projectId/groups/$groupUid/form"
+			| "/_app/studio/$projectId/groups/$groupUid/form"
 			| "/studio-demo/studio/$projectId/groups/$groupUid/form"
-			| "/desktop/studio/$projectId/groups/$groupUid/delete"
+			| "/_app/studio/$projectId/groups/$groupUid/delete"
 			| "/studio-demo/studio/$projectId/groups/$groupUid/delete"
 		>,
 		mode: "detail" | "form" | "delete",

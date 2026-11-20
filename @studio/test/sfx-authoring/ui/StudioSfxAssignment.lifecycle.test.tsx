@@ -103,7 +103,7 @@ it("rejects old actions during project replacement and drops from the retiring d
 	try {
 		await act(async () => {
 			pending = f.router.navigate({
-				href: "/desktop/studio/visual-b/sfx",
+				href: "/studio/visual-b/sfx",
 			});
 		});
 		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("visual-b"));
@@ -219,7 +219,7 @@ it.each([
 		try {
 			await act(async () => readFn().assignResourceFn("job:started", Uids.unusedSfx));
 			await vi.waitFor(() => expect(f.replaceConfigFn).toHaveBeenCalledOnce());
-			await f.navigateFn("/desktop/studio/visual-b/sfx");
+			await f.navigateFn("/studio/visual-b/sfx");
 			expect(readFn().assignmentPending).toBe(false);
 			expect(readFn().assignmentError).toBeUndefined();
 			await act(async () => readFn().assignResourceFn("item:spawned", undefined));

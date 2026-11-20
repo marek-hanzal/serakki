@@ -58,7 +58,7 @@ it.each([
 	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(true);
 	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(false);
 	expect(f.router.state.location.pathname).toBe(
-		`/desktop/studio/visual-b/${type === "image" ? "images" : type}`,
+		`/studio/visual-b/${type === "image" ? "images" : type}`,
 	);
 	if (type === "image" || type === "artwork")
 		expect(f.router.state.location.search).toMatchObject({
@@ -160,7 +160,7 @@ it("does not replay a deletion's return replace after a newer navigation overtak
 	const stopFn = f.router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) =>
-			nextLocation.pathname === "/desktop/studio/visual-a/images" ? held() : false,
+			nextLocation.pathname === "/studio/visual-a/images" ? held() : false,
 	});
 	let pending: Promise<void> | undefined;
 	try {

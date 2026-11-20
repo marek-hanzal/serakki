@@ -107,9 +107,13 @@ export const createFixtureFn = async ({
 	});
 	const leaveFn = vi.fn(async () => undefined);
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -125,19 +129,21 @@ export const createFixtureFn = async ({
 
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				mcp,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					mcp,
+					createRoute({
+						getParentRoute: () => studio,
+						path: "notes",
+						component: () => null,
+					}),
+				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "notes",
+					getParentRoute: () => rootRoute,
+					path: "/outside",
 					component: () => null,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -158,7 +164,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

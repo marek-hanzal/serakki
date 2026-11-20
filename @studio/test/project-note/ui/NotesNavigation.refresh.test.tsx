@@ -47,7 +47,7 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/desktop/studio/$projectId/items/list",
+			to: "/studio/$projectId/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -61,12 +61,12 @@ it("retains a deleted note's draft and links with Save disabled through guarded 
 		canSave: false,
 	});
 	expect(fixture.owner.getSnapshotFn().error).toBeUndefined();
-	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/notes");
+	expect(fixture.router.state.location.pathname).toBe("/studio/project-one/notes");
 	await act(async () => fixture.owner.decideFn("discard"));
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/items/list");
+	expect(fixture.router.state.location.pathname).toBe("/studio/project-one/items/list");
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 	expect(state.notes).toEqual([]);
 });

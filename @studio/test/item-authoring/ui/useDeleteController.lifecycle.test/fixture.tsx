@@ -24,7 +24,7 @@ export const readFn = () => {
 	return current;
 };
 export const pathFn = (id = "view-a", uid: number = U.water, section = "delete") =>
-	`/desktop/studio/${id}/items/${uid}/detail/${section}`;
+	`/studio/${id}/items/${uid}/detail/${section}`;
 export const projectFn = (id = "view-a") => {
 	const p = RendererAtomRegistry.get(StudioProjectAtom(id));
 	if (!p) throw Error("Missing project.");

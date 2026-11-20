@@ -12,13 +12,13 @@ export const FailedGameActionErrorPage = ({ error, from }: useFailedGameActionCo
 		from,
 	});
 	const copy = match(from)
-		.with("/desktop/action/recover-game-save", () => ({
+		.with("/_app/action/recover-game-save", () => ({
 			title: "Save recovery failed",
 			description:
 				"Couldn't delete this save. Your other saves are unchanged. The game won't load automatically.",
 			retryLabel: "Retry cleanup",
 		}))
-		.with("/desktop/action/discard-failed-game", () => ({
+		.with("/_app/action/discard-failed-game", () => ({
 			title: "Game exit failed",
 			description:
 				"Couldn't clean up after the game failed to start. No saves were deleted, and any game opened since then is unchanged.",

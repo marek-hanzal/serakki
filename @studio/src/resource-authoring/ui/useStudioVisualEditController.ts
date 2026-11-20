@@ -463,7 +463,7 @@ export const useStudioVisualEditController = ({
 				),
 			),
 		ownsRouteFn: (location) =>
-			location.routeId ===
+			location.fullPath ===
 				(type === "artwork"
 					? resolvePath(studioEntry, "./artwork/$resourceUid/edit", "preserve")
 					: resolvePath(studioEntry, "./images/$resourceUid/edit", "preserve")) &&

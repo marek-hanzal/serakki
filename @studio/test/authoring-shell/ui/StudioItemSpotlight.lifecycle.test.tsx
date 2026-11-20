@@ -68,8 +68,8 @@ it.each([
 	const oldOpenFn = shortcut.openFn;
 	if (retirement === "departure") await f.navigateFn("/outside");
 	else {
-		await f.navigateFn("/desktop/studio/spotlight-b");
-		if (retirement === "A to B to A") await f.navigateFn("/desktop/studio/spotlight-a");
+		await f.navigateFn("/studio/spotlight-b");
+		if (retirement === "A to B to A") await f.navigateFn("/studio/spotlight-a");
 	}
 	const pathname = f.router.state.location.pathname;
 	const navigate = vi.spyOn(f.router, "navigate");
@@ -104,9 +104,7 @@ it("admits only one same-tick selection and rejects selection after Close", asyn
 		retained.selectItemFn(101);
 	});
 	expect(navigate).toHaveBeenCalledOnce();
-	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/spotlight-a/items/101/detail/identity",
-	);
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/items/101/detail/identity");
 });
 
 it("uses the ordinary draft decision for selection and preserves a canceled draft", async () => {
@@ -120,7 +118,7 @@ it("uses the ordinary draft decision for selection and preserves a canceled draf
 	});
 	await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
 	await act(async () => f.unsaved.decideFn("cancel"));
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a");
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a");
 	expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(discardFn).not.toHaveBeenCalled();
 });

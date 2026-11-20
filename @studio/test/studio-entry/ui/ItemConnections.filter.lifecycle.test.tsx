@@ -14,10 +14,9 @@ vi.mock("~studio/item-authoring/ui/ConnectionsSection", () => ({
 	},
 }));
 const View = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
-	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+	"/_app/studio/$projectId/items/$itemUid/detail/$sectionId",
 ).component;
-const pathFn = (id = "view-a", uid = 101) =>
-	`/desktop/studio/${id}/items/${uid}/detail/connections`;
+const pathFn = (id = "view-a", uid = 101) => `/studio/${id}/items/${uid}/detail/connections`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();

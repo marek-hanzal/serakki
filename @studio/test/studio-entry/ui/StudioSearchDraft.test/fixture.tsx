@@ -8,7 +8,6 @@ import {
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
-import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRouteId";
 import { SearchInput } from "~studio/ui/ui/SearchInput";
 
 interface CatalogProps {
@@ -71,24 +70,21 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-type FixtureHost =
-	StudioFileRouteId<
-		"/desktop/studio/$projectId" | "/studio-demo/studio/$projectId"
-	> extends `/${infer Host}/studio/$projectId`
-		? Host
-		: never;
-
 export const createFixtureFn = async (
 	family: "images" | "artwork" | "items" = "images",
-	host: FixtureHost = "desktop",
 	beforeMountBlockerFn?: (href: string) => Promise<boolean>,
 ) => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-	const base = `/${host}/studio/$projectId` as const;
+	const base = "/studio/$projectId";
+	const routeId = "/_app/studio/$projectId";
 	const path = family === "items" ? "items/list" : family;
 	const rootRoute = createRootRoute();
-	const projectRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
+	const projectRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
 		path: base,
 	});
 	const images = createRoute({
@@ -121,33 +117,35 @@ export const createFixtureFn = async (
 			query: typeof search.query === "string" ? search.query : "",
 			view: typeof search.view === "string" ? search.view : "name",
 		}),
-		...createStudioProjectIdItemsListViewFn(`${base}/items/list`),
+		...createStudioProjectIdItemsListViewFn(`${routeId}/items/list`),
 	});
 	const imageIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		...createStudioProjectIdImagesIndexViewFn(`${base}/images/`),
+		...createStudioProjectIdImagesIndexViewFn(`${routeId}/images/`),
 	});
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		...createStudioProjectIdArtworkIndexViewFn(`${base}/artwork/`),
+		...createStudioProjectIdArtworkIndexViewFn(`${routeId}/artwork/`),
 	});
 	const history = createMemoryHistory({
 		initialEntries: [
-			`/${host}/studio/one/${path}?query=initial&${family === "items" ? "view=name" : "filter=all"}`,
+			`/studio/one/${path}?query=initial&${family === "items" ? "view=name" : "filter=all"}`,
 		],
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			projectRoute.addChildren([
-				images.addChildren([
-					imageIndex,
+			rootRouteApp.addChildren([
+				projectRoute.addChildren([
+					images.addChildren([
+						imageIndex,
+					]),
+					artwork.addChildren([
+						artworkIndex,
+					]),
+					items,
 				]),
-				artwork.addChildren([
-					artworkIndex,
-				]),
-				items,
 			]),
 		]),
 		history,
@@ -233,7 +231,6 @@ export const createFixtureFn = async (
 		queryFn,
 		unmountFn,
 		path,
-		host,
 		images,
 		artwork,
 	};

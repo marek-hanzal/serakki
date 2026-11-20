@@ -10,7 +10,7 @@ afterEach(async () => {
 	fixture = undefined;
 	vi.restoreAllMocks();
 });
-const path = "/desktop/studio/back-a/build";
+const path = "/studio/back-a/build";
 const retainedFn = () => {
 	const callbackFn = fixture?.callbacks.at(-1);
 	if (callbackFn === undefined) throw new Error("Missing Back callback.");
@@ -27,8 +27,10 @@ it("uses real browser history and keeps a fresh Back usable after replacement", 
 	await act(async () => oldBackFn(fallbackFn));
 	expect(nativeBack).not.toHaveBeenCalled();
 	expect(fallbackFn).not.toHaveBeenCalled();
-	await act(async () => f.backFn());
-	await vi.waitFor(() => expect(f.router.state.location.pathname).toBe(path));
+	await act(async () => {
+		f.backFn();
+		await vi.waitFor(() => expect(f.router.state.location.pathname).toBe(path));
+	});
 	expect(nativeBack).toHaveBeenCalledOnce();
 });
 
@@ -74,29 +76,39 @@ it("preserves the dirty draft decision through native Back cancellation and acce
 	const f = fixture;
 	await f.navigateFn(path.replace("back-a", "back-b"));
 	let dirty = true;
-	const unregisterFn = f.unsaved.registerFn("back-draft", {
-		isDirtyFn: () => dirty,
-		isValidFn: () => true,
-		ownsRouteFn: () => false,
-		discardFn: () => {
-			dirty = false;
-		},
-		saveFn: async () => true,
-	});
+	const unregisterFn = await act(async () =>
+		f.unsaved.registerFn("back-draft", {
+			isDirtyFn: () => dirty,
+			isValidFn: () => true,
+			ownsRouteFn: () => false,
+			discardFn: () => {
+				dirty = false;
+			},
+			saveFn: async () => true,
+		}),
+	);
 	try {
-		await act(async () => f.backFn());
-		await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
-		await act(async () => f.unsaved.decideFn("cancel"));
-		await vi.waitFor(() =>
-			expect(window.location.pathname).toBe(path.replace("back-a", "back-b")),
-		);
+		await act(async () => {
+			f.backFn();
+			await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
+		});
+		await act(async () => {
+			await f.unsaved.decideFn("cancel");
+			await vi.waitFor(() =>
+				expect(window.location.pathname).toBe(path.replace("back-a", "back-b")),
+			);
+		});
 		expect(dirty).toBe(true);
-		await act(async () => f.backFn());
-		await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
-		await act(async () => f.unsaved.decideFn("discard"));
-		await vi.waitFor(() => expect(f.router.state.location.pathname).toBe(path));
+		await act(async () => {
+			f.backFn();
+			await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
+		});
+		await act(async () => {
+			await f.unsaved.decideFn("discard");
+			await vi.waitFor(() => expect(f.router.state.location.pathname).toBe(path));
+		});
 		expect(dirty).toBe(false);
 	} finally {
-		unregisterFn();
+		await act(async () => unregisterFn());
 	}
 });

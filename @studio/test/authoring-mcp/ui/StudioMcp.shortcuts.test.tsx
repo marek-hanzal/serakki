@@ -60,7 +60,7 @@ afterEach(async () => {
 	fixture = undefined;
 	shortcuts.sections.clear();
 });
-const path = "/desktop/studio/mcp-a/mcp/server";
+const path = "/studio/mcp-a/mcp/server";
 const shortcutFn = (key = "s") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -80,7 +80,7 @@ it("retires callbacks after project A to B to A and leaving/reopening MCP", asyn
 	const f = fixture;
 	for (const replacement of [
 		path.replace("mcp-a", "mcp-b"),
-		"/desktop/studio/mcp-a/notes",
+		"/studio/mcp-a/notes",
 	]) {
 		const retainedFn = shortcutFn();
 		await f.navigateFn(replacement);
@@ -157,8 +157,8 @@ it("keeps an accepted MCP command alive through MCP departure and owner unmount"
 		if (start === null) throw new Error("Missing Local MCP action.");
 		await act(async () => start.click());
 		await vi.waitFor(() => expect(f.commandFn).toHaveBeenCalledOnce());
-		await f.navigateFn("/desktop/studio/mcp-a/notes");
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/mcp-a/notes");
+		await f.navigateFn("/studio/mcp-a/notes");
+		expect(f.router.state.location.pathname).toBe("/studio/mcp-a/notes");
 		expect(RendererAtomRegistry.get(StudioMcpCommandAtom).kind).toBe("pending");
 		await f.navigateFn("/outside");
 		expect(f.unsubscribeFn).toHaveBeenCalledOnce();

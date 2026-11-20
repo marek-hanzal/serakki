@@ -7,7 +7,7 @@ import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/items/$itemUid/form"
+			| "/_app/studio/$projectId/items/$itemUid/form"
 			| "/studio-demo/studio/$projectId/items/$itemUid/form"
 		>,
 	) => {

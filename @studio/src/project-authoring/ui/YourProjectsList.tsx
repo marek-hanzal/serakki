@@ -62,7 +62,7 @@ const CatalogOpenLink = ({
 }) => (
 	<LinkButtonLink
 		data-action={`open project ${id}`}
-		to="/desktop/studio/$projectId"
+		to="/studio/$projectId"
 		params={{
 			projectId: id,
 		}}

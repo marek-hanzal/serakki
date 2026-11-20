@@ -86,7 +86,7 @@ describe.each([
 	"artwork",
 	"images",
 ] as const)("%s file picker lifecycle", (family) => {
-	const path = `/desktop/studio/visual-a/${family}?query=resource&filter=all`;
+	const path = `/studio/visual-a/${family}?query=resource&filter=all`;
 	const controllerFn = () => {
 		const value = controllers[family];
 		if (value === undefined) throw new Error("Missing visual controller.");

@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 /** The native route owns exact playlist identity encoding for all of its detail descendants. */
 export const createStudioProjectIdPlaylistsPlaylistUidRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/playlists/$playlistUid"
+		| "/_app/studio/$projectId/playlists/$playlistUid"
 		| "/studio-demo/studio/$projectId/playlists/$playlistUid"
 	>,
 ) =>

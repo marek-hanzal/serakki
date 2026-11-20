@@ -5,7 +5,7 @@ import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema"
 /** Every native host admits the same exact authored cursor slot before mounting its editor. */
 export const createStudioCursorRoute = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/cursors/$cursorId"
+		| "/_app/studio/$projectId/cursors/$cursorId"
 		| "/studio-demo/studio/$projectId/cursors/$cursorId"
 	>,
 ) =>

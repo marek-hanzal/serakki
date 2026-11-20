@@ -87,7 +87,7 @@ export const useMainMenuController = ({
 		router.state.status !== "pending" &&
 		router
 			.matchRoutes(router.state.location)
-			.some((route) => route.routeId === "/desktop/_launcher/main-menu");
+			.some((route) => route.routeId === "/_app/_launcher/main-menu");
 	const confirmNewGameFn = () => {
 		if (admitsFn() && hasSave && owner.confirmation.value === null)
 			owner.confirmation.set({

@@ -48,7 +48,7 @@ it("retires force confirmation on Item/project replacement", async () => {
 	});
 	expect(projectFn().config.itemById.has(U.water)).toBe(true);
 	expect(projectFn("view-b").config.itemById.has(U.water)).toBe(false);
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/items/list");
+	expect(f.router.state.location.pathname).toBe("/studio/view-b/items/list");
 });
 
 it("rejects canceled safe confirmation after reopening force and admits one same-tick delete", async () => {
@@ -152,7 +152,7 @@ it("settles publication without replaying a held return replace after newer navi
 	const stopFn = f.router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) =>
-			nextLocation.pathname === "/desktop/studio/view-a/items/list" ? heldFn() : false,
+			nextLocation.pathname === "/studio/view-a/items/list" ? heldFn() : false,
 	});
 	let pending: Promise<void> | undefined;
 	try {

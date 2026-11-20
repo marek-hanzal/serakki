@@ -51,7 +51,7 @@ afterEach(async () => {
 it("blocks retained Retry behind a pending native navigation and after leaving recovery", async () => {
 	const f = await mountFailureFn();
 	const gate = Promise.withResolvers<void>();
-	const route = f.router.routesById["/desktop/_launcher/main-menu"];
+	const route = f.router.routesById["/_app/_launcher/main-menu"];
 	const previous = route.options.beforeLoad;
 	const beforeLoadFn = vi.fn(() => gate.promise);
 	route.options.beforeLoad = beforeLoadFn;
@@ -60,7 +60,7 @@ it("blocks retained Retry behind a pending native navigation and after leaving r
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 		});
 		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
@@ -75,14 +75,14 @@ it("blocks retained Retry behind a pending native navigation and after leaving r
 	}
 	await act(async () => f.retryFn());
 	expect(invalidation).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+	expect(f.router.state.location.pathname).toBe("/main-menu");
 });
 
 it("retires the old package's Retry and targets only the current recovery match", async () => {
 	const f = await mountFailureFn();
 	await act(async () => {
 		const change = f.router.navigate({
-			to: "/desktop/action/recover-game-save",
+			to: "/action/recover-game-save",
 			search: {
 				packageId: "another-package",
 			},
@@ -93,7 +93,7 @@ it("retires the old package's Retry and targets only the current recovery match"
 	});
 	const invalidation = vi.spyOn(f.router, "invalidate");
 	const current = f.router.state.matches.find(
-		(match) => match.routeId === "/desktop/action/recover-game-save",
+		(match) => match.routeId === "/_app/action/recover-game-save",
 	);
 	if (!current) throw new Error("Missing recovery match.");
 	const matchId = current.id;
@@ -153,7 +153,7 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 		);
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 		});
 	} finally {
@@ -167,7 +167,7 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 		packageId,
 	});
 	expect(clearSaveMock).toHaveBeenCalledTimes(2);
-	expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+	expect(f.router.state.location.pathname).toBe("/settings/game");
 });
 
 it("preserves an unexpected current Router rejection as the exact fatal Cause", async () => {
@@ -186,7 +186,7 @@ it("ignores a retired retry's unexpected rejection after the package changes", a
 	try {
 		await act(async () => {
 			const change = f.router.navigate({
-				to: "/desktop/action/recover-game-save",
+				to: "/action/recover-game-save",
 				search: {
 					packageId: "replacement",
 				},

@@ -69,12 +69,12 @@ export const useDeleteController = ({
 		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
 		if (registry.get(StudioProjectAtom(project.projectId)) !== project) return false;
 		if (project.config.itemById.get(item.uid) !== item) return false;
-		const routeId = resolvePath(studioEntry, "./items/$itemUid/detail/$sectionId", "preserve");
+		const fullPath = resolvePath(studioEntry, "./items/$itemUid/detail/$sectionId", "preserve");
 		return router
 			.matchRoutes(router.state.location)
 			.some(
 				(match) =>
-					match.routeId === routeId &&
+					match.fullPath === fullPath &&
 					"projectId" in match.params &&
 					match.params.projectId === project.projectId &&
 					"itemUid" in match.params &&

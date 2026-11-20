@@ -42,10 +42,10 @@ describe("selected save route lifecycle", () => {
 				return restored;
 			}),
 		);
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
 		await loadRoute(router);
 		const navigation = router.navigate({
-			to: "/desktop/game/$packageId/action/load",
+			to: "/game/$packageId/action/load",
 			params: {
 				packageId,
 			},
@@ -62,7 +62,7 @@ describe("selected save route lifecycle", () => {
 			"promote",
 			"acquire",
 		]);
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),

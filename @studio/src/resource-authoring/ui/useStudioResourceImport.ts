@@ -108,7 +108,7 @@ export const useStudioResourceImport = ({
 			isImportPendingFn()
 		)
 			return false;
-		const routeId = resolvePath(
+		const fullPath = resolvePath(
 			studioEntry,
 			`./${type === "image" ? "images" : type}/`,
 			"preserve",
@@ -116,7 +116,7 @@ export const useStudioResourceImport = ({
 		return router.matchRoutes(router.state.location).some((route) =>
 			isMatching(
 				{
-					routeId,
+					fullPath,
 					params: {
 						projectId,
 					},

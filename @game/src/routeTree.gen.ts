@@ -9,51 +9,64 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from "./@routes/__root"
+import { Route as AppRouteImport } from "./@routes/_app"
 import { Route as AppShellRouteImport } from "./@routes/app-shell"
-import { Route as DesktopRouteImport } from "./@routes/desktop"
 import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
+import { Route as AppIndexRouteImport } from "./@routes/_app/index"
+import { Route as AppLauncherRouteImport } from "./@routes/_app/_launcher"
+import { Route as AppActionRouteImport } from "./@routes/_app/action"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
 import { Route as ApiHealthRouteImport } from "./@routes/api/health"
-import { Route as DesktopIndexRouteImport } from "./@routes/desktop/index"
-import { Route as DesktopLauncherRouteImport } from "./@routes/desktop/_launcher"
-import { Route as DesktopActionRouteImport } from "./@routes/desktop/action"
+import { Route as AppLauncherAboutRouteImport } from "./@routes/_app/_launcher/about"
+import { Route as AppLauncherGamesRouteImport } from "./@routes/_app/_launcher/games"
+import { Route as AppLauncherMainMenuRouteImport } from "./@routes/_app/_launcher/main-menu"
+import { Route as AppLauncherSettingsRouteImport } from "./@routes/_app/_launcher/settings"
+import { Route as AppActionDiscardFailedGameRouteImport } from "./@routes/_app/action/discard-failed-game"
+import { Route as AppActionRecoverGameSaveRouteImport } from "./@routes/_app/action/recover-game-save"
+import { Route as AppEnterGamePackageIdRouteImport } from "./@routes/_app/enter-game/$packageId"
+import { Route as AppGamePackageIdRouteImport } from "./@routes/_app/game/$packageId"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
-import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
-import { Route as DesktopLauncherGamesRouteImport } from "./@routes/desktop/_launcher/games"
-import { Route as DesktopLauncherMainMenuRouteImport } from "./@routes/desktop/_launcher/main-menu"
-import { Route as DesktopLauncherSettingsRouteImport } from "./@routes/desktop/_launcher/settings"
-import { Route as DesktopActionDiscardFailedGameRouteImport } from "./@routes/desktop/action/discard-failed-game"
-import { Route as DesktopActionRecoverGameSaveRouteImport } from "./@routes/desktop/action/recover-game-save"
-import { Route as DesktopEnterGamePackageIdRouteImport } from "./@routes/desktop/enter-game/$packageId"
-import { Route as DesktopGamePackageIdRouteImport } from "./@routes/desktop/game/$packageId"
-import { Route as DesktopLauncherSettingsIndexRouteImport } from "./@routes/desktop/_launcher/settings/index"
-import { Route as DesktopLauncherSettingsDevRouteImport } from "./@routes/desktop/_launcher/settings/dev"
-import { Route as DesktopLauncherSettingsGameRouteImport } from "./@routes/desktop/_launcher/settings/game"
-import { Route as DesktopLauncherSettingsGraphicsRouteImport } from "./@routes/desktop/_launcher/settings/graphics"
-import { Route as DesktopLauncherSettingsSoundRouteImport } from "./@routes/desktop/_launcher/settings/sound"
-import { Route as DesktopActionLoadGamePackageIdRouteImport } from "./@routes/desktop/action/load-game/$packageId"
-import { Route as DesktopGamePackageIdSceneRouteImport } from "./@routes/desktop/game/$packageId/_scene"
-import { Route as DesktopGamePackageIdSceneBoardRouteImport } from "./@routes/desktop/game/$packageId/_scene/board"
-import { Route as DesktopGamePackageIdActionExitRouteImport } from "./@routes/desktop/game/$packageId/action/exit"
-import { Route as DesktopGamePackageIdActionLeaveRouteImport } from "./@routes/desktop/game/$packageId/action/leave"
-import { Route as DesktopGamePackageIdActionLoadRouteImport } from "./@routes/desktop/game/$packageId/action/load"
-import { Route as DesktopGamePackageIdActionResetRouteImport } from "./@routes/desktop/game/$packageId/action/reset"
+import { Route as AppLauncherSettingsIndexRouteImport } from "./@routes/_app/_launcher/settings/index"
+import { Route as AppLauncherSettingsDevRouteImport } from "./@routes/_app/_launcher/settings/dev"
+import { Route as AppLauncherSettingsGameRouteImport } from "./@routes/_app/_launcher/settings/game"
+import { Route as AppLauncherSettingsGraphicsRouteImport } from "./@routes/_app/_launcher/settings/graphics"
+import { Route as AppLauncherSettingsSoundRouteImport } from "./@routes/_app/_launcher/settings/sound"
+import { Route as AppActionLoadGamePackageIdRouteImport } from "./@routes/_app/action/load-game/$packageId"
+import { Route as AppGamePackageIdSceneRouteImport } from "./@routes/_app/game/$packageId/_scene"
+import { Route as AppGamePackageIdSceneBoardRouteImport } from "./@routes/_app/game/$packageId/_scene/board"
+import { Route as AppGamePackageIdActionExitRouteImport } from "./@routes/_app/game/$packageId/action/exit"
+import { Route as AppGamePackageIdActionLeaveRouteImport } from "./@routes/_app/game/$packageId/action/leave"
+import { Route as AppGamePackageIdActionLoadRouteImport } from "./@routes/_app/game/$packageId/action/load"
+import { Route as AppGamePackageIdActionResetRouteImport } from "./@routes/_app/game/$packageId/action/reset"
 
+const AppRoute = AppRouteImport.update({
+  id: "/_app",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppShellRoute = AppShellRouteImport.update({
   id: "/app-shell",
   path: "/app-shell",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesktopRoute = DesktopRouteImport.update({
-  id: "/desktop",
-  path: "/desktop",
   getParentRoute: () => rootRouteImport,
 } as any)
 const SessionReplacedRoute = SessionReplacedRouteImport.update({
   id: "/session-replaced",
   path: "/session-replaced",
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLauncherRoute = AppLauncherRouteImport.update({
+  id: "/_launcher",
+  getParentRoute: () => AppRoute,
+} as any)
+const AppActionRoute = AppActionRouteImport.update({
+  id: "/action",
+  path: "/action",
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: "/api/$",
@@ -70,327 +83,307 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: "/api/health",
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesktopIndexRoute = DesktopIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => DesktopRoute,
+const AppLauncherAboutRoute = AppLauncherAboutRouteImport.update({
+  id: "/about",
+  path: "/about",
+  getParentRoute: () => AppLauncherRoute,
 } as any)
-const DesktopLauncherRoute = DesktopLauncherRouteImport.update({
-  id: "/_launcher",
-  getParentRoute: () => DesktopRoute,
+const AppLauncherGamesRoute = AppLauncherGamesRouteImport.update({
+  id: "/games",
+  path: "/games",
+  getParentRoute: () => AppLauncherRoute,
 } as any)
-const DesktopActionRoute = DesktopActionRouteImport.update({
-  id: "/action",
-  path: "/action",
-  getParentRoute: () => DesktopRoute,
+const AppLauncherMainMenuRoute = AppLauncherMainMenuRouteImport.update({
+  id: "/main-menu",
+  path: "/main-menu",
+  getParentRoute: () => AppLauncherRoute,
+} as any)
+const AppLauncherSettingsRoute = AppLauncherSettingsRouteImport.update({
+  id: "/settings",
+  path: "/settings",
+  getParentRoute: () => AppLauncherRoute,
+} as any)
+const AppActionDiscardFailedGameRoute =
+  AppActionDiscardFailedGameRouteImport.update({
+    id: "/discard-failed-game",
+    path: "/discard-failed-game",
+    getParentRoute: () => AppActionRoute,
+  } as any)
+const AppActionRecoverGameSaveRoute =
+  AppActionRecoverGameSaveRouteImport.update({
+    id: "/recover-game-save",
+    path: "/recover-game-save",
+    getParentRoute: () => AppActionRoute,
+  } as any)
+const AppEnterGamePackageIdRoute = AppEnterGamePackageIdRouteImport.update({
+  id: "/enter-game/$packageId",
+  path: "/enter-game/$packageId",
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGamePackageIdRoute = AppGamePackageIdRouteImport.update({
+  id: "/game/$packageId",
+  path: "/game/$packageId",
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiMediaGameRoute = ApiMediaGameRouteImport.update({
   id: "/api/media/game",
   path: "/api/media/game",
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesktopLauncherAboutRoute = DesktopLauncherAboutRouteImport.update({
-  id: "/about",
-  path: "/about",
-  getParentRoute: () => DesktopLauncherRoute,
-} as any)
-const DesktopLauncherGamesRoute = DesktopLauncherGamesRouteImport.update({
-  id: "/games",
-  path: "/games",
-  getParentRoute: () => DesktopLauncherRoute,
-} as any)
-const DesktopLauncherMainMenuRoute = DesktopLauncherMainMenuRouteImport.update({
-  id: "/main-menu",
-  path: "/main-menu",
-  getParentRoute: () => DesktopLauncherRoute,
-} as any)
-const DesktopLauncherSettingsRoute = DesktopLauncherSettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
-  getParentRoute: () => DesktopLauncherRoute,
-} as any)
-const DesktopActionDiscardFailedGameRoute =
-  DesktopActionDiscardFailedGameRouteImport.update({
-    id: "/discard-failed-game",
-    path: "/discard-failed-game",
-    getParentRoute: () => DesktopActionRoute,
-  } as any)
-const DesktopActionRecoverGameSaveRoute =
-  DesktopActionRecoverGameSaveRouteImport.update({
-    id: "/recover-game-save",
-    path: "/recover-game-save",
-    getParentRoute: () => DesktopActionRoute,
-  } as any)
-const DesktopEnterGamePackageIdRoute =
-  DesktopEnterGamePackageIdRouteImport.update({
-    id: "/enter-game/$packageId",
-    path: "/enter-game/$packageId",
-    getParentRoute: () => DesktopRoute,
-  } as any)
-const DesktopGamePackageIdRoute = DesktopGamePackageIdRouteImport.update({
-  id: "/game/$packageId",
-  path: "/game/$packageId",
-  getParentRoute: () => DesktopRoute,
-} as any)
-const DesktopLauncherSettingsIndexRoute =
-  DesktopLauncherSettingsIndexRouteImport.update({
+const AppLauncherSettingsIndexRoute =
+  AppLauncherSettingsIndexRouteImport.update({
     id: "/",
     path: "/",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
+    getParentRoute: () => AppLauncherSettingsRoute,
   } as any)
-const DesktopLauncherSettingsDevRoute =
-  DesktopLauncherSettingsDevRouteImport.update({
-    id: "/dev",
-    path: "/dev",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
-  } as any)
-const DesktopLauncherSettingsGameRoute =
-  DesktopLauncherSettingsGameRouteImport.update({
-    id: "/game",
-    path: "/game",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
-  } as any)
-const DesktopLauncherSettingsGraphicsRoute =
-  DesktopLauncherSettingsGraphicsRouteImport.update({
+const AppLauncherSettingsDevRoute = AppLauncherSettingsDevRouteImport.update({
+  id: "/dev",
+  path: "/dev",
+  getParentRoute: () => AppLauncherSettingsRoute,
+} as any)
+const AppLauncherSettingsGameRoute = AppLauncherSettingsGameRouteImport.update({
+  id: "/game",
+  path: "/game",
+  getParentRoute: () => AppLauncherSettingsRoute,
+} as any)
+const AppLauncherSettingsGraphicsRoute =
+  AppLauncherSettingsGraphicsRouteImport.update({
     id: "/graphics",
     path: "/graphics",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
+    getParentRoute: () => AppLauncherSettingsRoute,
   } as any)
-const DesktopLauncherSettingsSoundRoute =
-  DesktopLauncherSettingsSoundRouteImport.update({
+const AppLauncherSettingsSoundRoute =
+  AppLauncherSettingsSoundRouteImport.update({
     id: "/sound",
     path: "/sound",
-    getParentRoute: () => DesktopLauncherSettingsRoute,
+    getParentRoute: () => AppLauncherSettingsRoute,
   } as any)
-const DesktopActionLoadGamePackageIdRoute =
-  DesktopActionLoadGamePackageIdRouteImport.update({
+const AppActionLoadGamePackageIdRoute =
+  AppActionLoadGamePackageIdRouteImport.update({
     id: "/load-game/$packageId",
     path: "/load-game/$packageId",
-    getParentRoute: () => DesktopActionRoute,
+    getParentRoute: () => AppActionRoute,
   } as any)
-const DesktopGamePackageIdSceneRoute =
-  DesktopGamePackageIdSceneRouteImport.update({
-    id: "/_scene",
-    getParentRoute: () => DesktopGamePackageIdRoute,
-  } as any)
-const DesktopGamePackageIdSceneBoardRoute =
-  DesktopGamePackageIdSceneBoardRouteImport.update({
+const AppGamePackageIdSceneRoute = AppGamePackageIdSceneRouteImport.update({
+  id: "/_scene",
+  getParentRoute: () => AppGamePackageIdRoute,
+} as any)
+const AppGamePackageIdSceneBoardRoute =
+  AppGamePackageIdSceneBoardRouteImport.update({
     id: "/board",
     path: "/board",
-    getParentRoute: () => DesktopGamePackageIdSceneRoute,
+    getParentRoute: () => AppGamePackageIdSceneRoute,
   } as any)
-const DesktopGamePackageIdActionExitRoute =
-  DesktopGamePackageIdActionExitRouteImport.update({
+const AppGamePackageIdActionExitRoute =
+  AppGamePackageIdActionExitRouteImport.update({
     id: "/action/exit",
     path: "/action/exit",
-    getParentRoute: () => DesktopGamePackageIdRoute,
+    getParentRoute: () => AppGamePackageIdRoute,
   } as any)
-const DesktopGamePackageIdActionLeaveRoute =
-  DesktopGamePackageIdActionLeaveRouteImport.update({
+const AppGamePackageIdActionLeaveRoute =
+  AppGamePackageIdActionLeaveRouteImport.update({
     id: "/action/leave",
     path: "/action/leave",
-    getParentRoute: () => DesktopGamePackageIdRoute,
+    getParentRoute: () => AppGamePackageIdRoute,
   } as any)
-const DesktopGamePackageIdActionLoadRoute =
-  DesktopGamePackageIdActionLoadRouteImport.update({
+const AppGamePackageIdActionLoadRoute =
+  AppGamePackageIdActionLoadRouteImport.update({
     id: "/action/load",
     path: "/action/load",
-    getParentRoute: () => DesktopGamePackageIdRoute,
+    getParentRoute: () => AppGamePackageIdRoute,
   } as any)
-const DesktopGamePackageIdActionResetRoute =
-  DesktopGamePackageIdActionResetRouteImport.update({
+const AppGamePackageIdActionResetRoute =
+  AppGamePackageIdActionResetRouteImport.update({
     id: "/action/reset",
     path: "/action/reset",
-    getParentRoute: () => DesktopGamePackageIdRoute,
+    getParentRoute: () => AppGamePackageIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
+  "/": typeof AppIndexRoute
   "/app-shell": typeof AppShellRoute
-  "/desktop": typeof DesktopRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
+  "/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/desktop/action": typeof DesktopActionRouteWithChildren
-  "/desktop/": typeof DesktopIndexRoute
+  "/about": typeof AppLauncherAboutRoute
+  "/games": typeof AppLauncherGamesRoute
+  "/main-menu": typeof AppLauncherMainMenuRoute
+  "/settings": typeof AppLauncherSettingsRouteWithChildren
+  "/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
+  "/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
+  "/game/$packageId": typeof AppGamePackageIdRouteWithChildren
   "/api/media/game": typeof ApiMediaGameRoute
-  "/desktop/about": typeof DesktopLauncherAboutRoute
-  "/desktop/games": typeof DesktopLauncherGamesRoute
-  "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
-  "/desktop/settings": typeof DesktopLauncherSettingsRouteWithChildren
-  "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
-  "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
-  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
-  "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
-  "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
-  "/desktop/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
-  "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
-  "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
-  "/desktop/settings/": typeof DesktopLauncherSettingsIndexRoute
-  "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
-  "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
-  "/desktop/game/$packageId/action/leave": typeof DesktopGamePackageIdActionLeaveRoute
-  "/desktop/game/$packageId/action/load": typeof DesktopGamePackageIdActionLoadRoute
-  "/desktop/game/$packageId/action/reset": typeof DesktopGamePackageIdActionResetRoute
+  "/settings/dev": typeof AppLauncherSettingsDevRoute
+  "/settings/game": typeof AppLauncherSettingsGameRoute
+  "/settings/graphics": typeof AppLauncherSettingsGraphicsRoute
+  "/settings/sound": typeof AppLauncherSettingsSoundRoute
+  "/action/load-game/$packageId": typeof AppActionLoadGamePackageIdRoute
+  "/settings/": typeof AppLauncherSettingsIndexRoute
+  "/game/$packageId/board": typeof AppGamePackageIdSceneBoardRoute
+  "/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
+  "/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
+  "/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
+  "/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
 }
 export interface FileRoutesByTo {
   "/app-shell": typeof AppShellRoute
   "/session-replaced": typeof SessionReplacedRoute
+  "/": typeof AppIndexRoute
+  "/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/desktop": typeof DesktopIndexRoute
-  "/desktop/action": typeof DesktopActionRouteWithChildren
+  "/about": typeof AppLauncherAboutRoute
+  "/games": typeof AppLauncherGamesRoute
+  "/main-menu": typeof AppLauncherMainMenuRoute
+  "/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
+  "/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
+  "/game/$packageId": typeof AppGamePackageIdRouteWithChildren
   "/api/media/game": typeof ApiMediaGameRoute
-  "/desktop/about": typeof DesktopLauncherAboutRoute
-  "/desktop/games": typeof DesktopLauncherGamesRoute
-  "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
-  "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
-  "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
-  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
-  "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
-  "/desktop/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/settings/game": typeof DesktopLauncherSettingsGameRoute
-  "/desktop/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
-  "/desktop/settings/sound": typeof DesktopLauncherSettingsSoundRoute
-  "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
-  "/desktop/settings": typeof DesktopLauncherSettingsIndexRoute
-  "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
-  "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
-  "/desktop/game/$packageId/action/leave": typeof DesktopGamePackageIdActionLeaveRoute
-  "/desktop/game/$packageId/action/load": typeof DesktopGamePackageIdActionLoadRoute
-  "/desktop/game/$packageId/action/reset": typeof DesktopGamePackageIdActionResetRoute
+  "/settings/dev": typeof AppLauncherSettingsDevRoute
+  "/settings/game": typeof AppLauncherSettingsGameRoute
+  "/settings/graphics": typeof AppLauncherSettingsGraphicsRoute
+  "/settings/sound": typeof AppLauncherSettingsSoundRoute
+  "/action/load-game/$packageId": typeof AppActionLoadGamePackageIdRoute
+  "/settings": typeof AppLauncherSettingsIndexRoute
+  "/game/$packageId/board": typeof AppGamePackageIdSceneBoardRoute
+  "/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
+  "/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
+  "/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
+  "/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  "/_app": typeof AppRouteWithChildren
   "/app-shell": typeof AppShellRoute
-  "/desktop": typeof DesktopRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
+  "/_app/_launcher": typeof AppLauncherRouteWithChildren
+  "/_app/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
-  "/desktop/_launcher": typeof DesktopLauncherRouteWithChildren
-  "/desktop/action": typeof DesktopActionRouteWithChildren
-  "/desktop/": typeof DesktopIndexRoute
+  "/_app/": typeof AppIndexRoute
+  "/_app/_launcher/about": typeof AppLauncherAboutRoute
+  "/_app/_launcher/games": typeof AppLauncherGamesRoute
+  "/_app/_launcher/main-menu": typeof AppLauncherMainMenuRoute
+  "/_app/_launcher/settings": typeof AppLauncherSettingsRouteWithChildren
+  "/_app/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/_app/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
+  "/_app/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
+  "/_app/game/$packageId": typeof AppGamePackageIdRouteWithChildren
   "/api/media/game": typeof ApiMediaGameRoute
-  "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
-  "/desktop/_launcher/games": typeof DesktopLauncherGamesRoute
-  "/desktop/_launcher/main-menu": typeof DesktopLauncherMainMenuRoute
-  "/desktop/_launcher/settings": typeof DesktopLauncherSettingsRouteWithChildren
-  "/desktop/action/discard-failed-game": typeof DesktopActionDiscardFailedGameRoute
-  "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
-  "/desktop/enter-game/$packageId": typeof DesktopEnterGamePackageIdRoute
-  "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
-  "/desktop/_launcher/settings/dev": typeof DesktopLauncherSettingsDevRoute
-  "/desktop/_launcher/settings/game": typeof DesktopLauncherSettingsGameRoute
-  "/desktop/_launcher/settings/graphics": typeof DesktopLauncherSettingsGraphicsRoute
-  "/desktop/_launcher/settings/sound": typeof DesktopLauncherSettingsSoundRoute
-  "/desktop/action/load-game/$packageId": typeof DesktopActionLoadGamePackageIdRoute
-  "/desktop/game/$packageId/_scene": typeof DesktopGamePackageIdSceneRouteWithChildren
-  "/desktop/_launcher/settings/": typeof DesktopLauncherSettingsIndexRoute
-  "/desktop/game/$packageId/_scene/board": typeof DesktopGamePackageIdSceneBoardRoute
-  "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
-  "/desktop/game/$packageId/action/leave": typeof DesktopGamePackageIdActionLeaveRoute
-  "/desktop/game/$packageId/action/load": typeof DesktopGamePackageIdActionLoadRoute
-  "/desktop/game/$packageId/action/reset": typeof DesktopGamePackageIdActionResetRoute
+  "/_app/_launcher/settings/dev": typeof AppLauncherSettingsDevRoute
+  "/_app/_launcher/settings/game": typeof AppLauncherSettingsGameRoute
+  "/_app/_launcher/settings/graphics": typeof AppLauncherSettingsGraphicsRoute
+  "/_app/_launcher/settings/sound": typeof AppLauncherSettingsSoundRoute
+  "/_app/action/load-game/$packageId": typeof AppActionLoadGamePackageIdRoute
+  "/_app/game/$packageId/_scene": typeof AppGamePackageIdSceneRouteWithChildren
+  "/_app/_launcher/settings/": typeof AppLauncherSettingsIndexRoute
+  "/_app/game/$packageId/_scene/board": typeof AppGamePackageIdSceneBoardRoute
+  "/_app/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
+  "/_app/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
+  "/_app/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
+  "/_app/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | "/"
     | "/app-shell"
-    | "/desktop"
     | "/session-replaced"
+    | "/action"
     | "/api/$"
     | "/api/events"
     | "/api/health"
-    | "/desktop/action"
-    | "/desktop/"
+    | "/about"
+    | "/games"
+    | "/main-menu"
+    | "/settings"
+    | "/action/discard-failed-game"
+    | "/action/recover-game-save"
+    | "/enter-game/$packageId"
+    | "/game/$packageId"
     | "/api/media/game"
-    | "/desktop/about"
-    | "/desktop/games"
-    | "/desktop/main-menu"
-    | "/desktop/settings"
-    | "/desktop/action/discard-failed-game"
-    | "/desktop/action/recover-game-save"
-    | "/desktop/enter-game/$packageId"
-    | "/desktop/game/$packageId"
-    | "/desktop/settings/dev"
-    | "/desktop/settings/game"
-    | "/desktop/settings/graphics"
-    | "/desktop/settings/sound"
-    | "/desktop/action/load-game/$packageId"
-    | "/desktop/settings/"
-    | "/desktop/game/$packageId/board"
-    | "/desktop/game/$packageId/action/exit"
-    | "/desktop/game/$packageId/action/leave"
-    | "/desktop/game/$packageId/action/load"
-    | "/desktop/game/$packageId/action/reset"
+    | "/settings/dev"
+    | "/settings/game"
+    | "/settings/graphics"
+    | "/settings/sound"
+    | "/action/load-game/$packageId"
+    | "/settings/"
+    | "/game/$packageId/board"
+    | "/game/$packageId/action/exit"
+    | "/game/$packageId/action/leave"
+    | "/game/$packageId/action/load"
+    | "/game/$packageId/action/reset"
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/app-shell"
     | "/session-replaced"
+    | "/"
+    | "/action"
     | "/api/$"
     | "/api/events"
     | "/api/health"
-    | "/desktop"
-    | "/desktop/action"
+    | "/about"
+    | "/games"
+    | "/main-menu"
+    | "/action/discard-failed-game"
+    | "/action/recover-game-save"
+    | "/enter-game/$packageId"
+    | "/game/$packageId"
     | "/api/media/game"
-    | "/desktop/about"
-    | "/desktop/games"
-    | "/desktop/main-menu"
-    | "/desktop/action/discard-failed-game"
-    | "/desktop/action/recover-game-save"
-    | "/desktop/enter-game/$packageId"
-    | "/desktop/game/$packageId"
-    | "/desktop/settings/dev"
-    | "/desktop/settings/game"
-    | "/desktop/settings/graphics"
-    | "/desktop/settings/sound"
-    | "/desktop/action/load-game/$packageId"
-    | "/desktop/settings"
-    | "/desktop/game/$packageId/board"
-    | "/desktop/game/$packageId/action/exit"
-    | "/desktop/game/$packageId/action/leave"
-    | "/desktop/game/$packageId/action/load"
-    | "/desktop/game/$packageId/action/reset"
+    | "/settings/dev"
+    | "/settings/game"
+    | "/settings/graphics"
+    | "/settings/sound"
+    | "/action/load-game/$packageId"
+    | "/settings"
+    | "/game/$packageId/board"
+    | "/game/$packageId/action/exit"
+    | "/game/$packageId/action/leave"
+    | "/game/$packageId/action/load"
+    | "/game/$packageId/action/reset"
   id:
     | "__root__"
+    | "/_app"
     | "/app-shell"
-    | "/desktop"
     | "/session-replaced"
+    | "/_app/_launcher"
+    | "/_app/action"
     | "/api/$"
     | "/api/events"
     | "/api/health"
-    | "/desktop/_launcher"
-    | "/desktop/action"
-    | "/desktop/"
+    | "/_app/"
+    | "/_app/_launcher/about"
+    | "/_app/_launcher/games"
+    | "/_app/_launcher/main-menu"
+    | "/_app/_launcher/settings"
+    | "/_app/action/discard-failed-game"
+    | "/_app/action/recover-game-save"
+    | "/_app/enter-game/$packageId"
+    | "/_app/game/$packageId"
     | "/api/media/game"
-    | "/desktop/_launcher/about"
-    | "/desktop/_launcher/games"
-    | "/desktop/_launcher/main-menu"
-    | "/desktop/_launcher/settings"
-    | "/desktop/action/discard-failed-game"
-    | "/desktop/action/recover-game-save"
-    | "/desktop/enter-game/$packageId"
-    | "/desktop/game/$packageId"
-    | "/desktop/_launcher/settings/dev"
-    | "/desktop/_launcher/settings/game"
-    | "/desktop/_launcher/settings/graphics"
-    | "/desktop/_launcher/settings/sound"
-    | "/desktop/action/load-game/$packageId"
-    | "/desktop/game/$packageId/_scene"
-    | "/desktop/_launcher/settings/"
-    | "/desktop/game/$packageId/_scene/board"
-    | "/desktop/game/$packageId/action/exit"
-    | "/desktop/game/$packageId/action/leave"
-    | "/desktop/game/$packageId/action/load"
-    | "/desktop/game/$packageId/action/reset"
+    | "/_app/_launcher/settings/dev"
+    | "/_app/_launcher/settings/game"
+    | "/_app/_launcher/settings/graphics"
+    | "/_app/_launcher/settings/sound"
+    | "/_app/action/load-game/$packageId"
+    | "/_app/game/$packageId/_scene"
+    | "/_app/_launcher/settings/"
+    | "/_app/game/$packageId/_scene/board"
+    | "/_app/game/$packageId/action/exit"
+    | "/_app/game/$packageId/action/leave"
+    | "/_app/game/$packageId/action/load"
+    | "/_app/game/$packageId/action/reset"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AppRoute: typeof AppRouteWithChildren
   AppShellRoute: typeof AppShellRoute
-  DesktopRoute: typeof DesktopRouteWithChildren
   SessionReplacedRoute: typeof SessionReplacedRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
@@ -400,18 +393,18 @@ export interface RootRouteChildren {
 
 declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
+    "/_app": {
+      id: "/_app"
+      path: ""
+      fullPath: "/"
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/app-shell": {
       id: "/app-shell"
       path: "/app-shell"
       fullPath: "/app-shell"
       preLoaderRoute: typeof AppShellRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/desktop": {
-      id: "/desktop"
-      path: "/desktop"
-      fullPath: "/desktop"
-      preLoaderRoute: typeof DesktopRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/session-replaced": {
@@ -420,6 +413,27 @@ declare module "@tanstack/react-router" {
       fullPath: "/session-replaced"
       preLoaderRoute: typeof SessionReplacedRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/_app/": {
+      id: "/_app/"
+      path: "/"
+      fullPath: "/"
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    "/_app/_launcher": {
+      id: "/_app/_launcher"
+      path: ""
+      fullPath: "/"
+      preLoaderRoute: typeof AppLauncherRouteImport
+      parentRoute: typeof AppRoute
+    }
+    "/_app/action": {
+      id: "/_app/action"
+      path: "/action"
+      fullPath: "/action"
+      preLoaderRoute: typeof AppActionRouteImport
+      parentRoute: typeof AppRoute
     }
     "/api/$": {
       id: "/api/$"
@@ -442,26 +456,61 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/desktop/": {
-      id: "/desktop/"
-      path: "/"
-      fullPath: "/desktop/"
-      preLoaderRoute: typeof DesktopIndexRouteImport
-      parentRoute: typeof DesktopRoute
+    "/_app/_launcher/about": {
+      id: "/_app/_launcher/about"
+      path: "/about"
+      fullPath: "/about"
+      preLoaderRoute: typeof AppLauncherAboutRouteImport
+      parentRoute: typeof AppLauncherRoute
     }
-    "/desktop/_launcher": {
-      id: "/desktop/_launcher"
-      path: ""
-      fullPath: "/desktop"
-      preLoaderRoute: typeof DesktopLauncherRouteImport
-      parentRoute: typeof DesktopRoute
+    "/_app/_launcher/games": {
+      id: "/_app/_launcher/games"
+      path: "/games"
+      fullPath: "/games"
+      preLoaderRoute: typeof AppLauncherGamesRouteImport
+      parentRoute: typeof AppLauncherRoute
     }
-    "/desktop/action": {
-      id: "/desktop/action"
-      path: "/action"
-      fullPath: "/desktop/action"
-      preLoaderRoute: typeof DesktopActionRouteImport
-      parentRoute: typeof DesktopRoute
+    "/_app/_launcher/main-menu": {
+      id: "/_app/_launcher/main-menu"
+      path: "/main-menu"
+      fullPath: "/main-menu"
+      preLoaderRoute: typeof AppLauncherMainMenuRouteImport
+      parentRoute: typeof AppLauncherRoute
+    }
+    "/_app/_launcher/settings": {
+      id: "/_app/_launcher/settings"
+      path: "/settings"
+      fullPath: "/settings"
+      preLoaderRoute: typeof AppLauncherSettingsRouteImport
+      parentRoute: typeof AppLauncherRoute
+    }
+    "/_app/action/discard-failed-game": {
+      id: "/_app/action/discard-failed-game"
+      path: "/discard-failed-game"
+      fullPath: "/action/discard-failed-game"
+      preLoaderRoute: typeof AppActionDiscardFailedGameRouteImport
+      parentRoute: typeof AppActionRoute
+    }
+    "/_app/action/recover-game-save": {
+      id: "/_app/action/recover-game-save"
+      path: "/recover-game-save"
+      fullPath: "/action/recover-game-save"
+      preLoaderRoute: typeof AppActionRecoverGameSaveRouteImport
+      parentRoute: typeof AppActionRoute
+    }
+    "/_app/enter-game/$packageId": {
+      id: "/_app/enter-game/$packageId"
+      path: "/enter-game/$packageId"
+      fullPath: "/enter-game/$packageId"
+      preLoaderRoute: typeof AppEnterGamePackageIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    "/_app/game/$packageId": {
+      id: "/_app/game/$packageId"
+      path: "/game/$packageId"
+      fullPath: "/game/$packageId"
+      preLoaderRoute: typeof AppGamePackageIdRouteImport
+      parentRoute: typeof AppRoute
     }
     "/api/media/game": {
       id: "/api/media/game"
@@ -470,260 +519,199 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiMediaGameRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/desktop/_launcher/about": {
-      id: "/desktop/_launcher/about"
-      path: "/about"
-      fullPath: "/desktop/about"
-      preLoaderRoute: typeof DesktopLauncherAboutRouteImport
-      parentRoute: typeof DesktopLauncherRoute
-    }
-    "/desktop/_launcher/games": {
-      id: "/desktop/_launcher/games"
-      path: "/games"
-      fullPath: "/desktop/games"
-      preLoaderRoute: typeof DesktopLauncherGamesRouteImport
-      parentRoute: typeof DesktopLauncherRoute
-    }
-    "/desktop/_launcher/main-menu": {
-      id: "/desktop/_launcher/main-menu"
-      path: "/main-menu"
-      fullPath: "/desktop/main-menu"
-      preLoaderRoute: typeof DesktopLauncherMainMenuRouteImport
-      parentRoute: typeof DesktopLauncherRoute
-    }
-    "/desktop/_launcher/settings": {
-      id: "/desktop/_launcher/settings"
-      path: "/settings"
-      fullPath: "/desktop/settings"
-      preLoaderRoute: typeof DesktopLauncherSettingsRouteImport
-      parentRoute: typeof DesktopLauncherRoute
-    }
-    "/desktop/action/discard-failed-game": {
-      id: "/desktop/action/discard-failed-game"
-      path: "/discard-failed-game"
-      fullPath: "/desktop/action/discard-failed-game"
-      preLoaderRoute: typeof DesktopActionDiscardFailedGameRouteImport
-      parentRoute: typeof DesktopActionRoute
-    }
-    "/desktop/action/recover-game-save": {
-      id: "/desktop/action/recover-game-save"
-      path: "/recover-game-save"
-      fullPath: "/desktop/action/recover-game-save"
-      preLoaderRoute: typeof DesktopActionRecoverGameSaveRouteImport
-      parentRoute: typeof DesktopActionRoute
-    }
-    "/desktop/enter-game/$packageId": {
-      id: "/desktop/enter-game/$packageId"
-      path: "/enter-game/$packageId"
-      fullPath: "/desktop/enter-game/$packageId"
-      preLoaderRoute: typeof DesktopEnterGamePackageIdRouteImport
-      parentRoute: typeof DesktopRoute
-    }
-    "/desktop/game/$packageId": {
-      id: "/desktop/game/$packageId"
-      path: "/game/$packageId"
-      fullPath: "/desktop/game/$packageId"
-      preLoaderRoute: typeof DesktopGamePackageIdRouteImport
-      parentRoute: typeof DesktopRoute
-    }
-    "/desktop/_launcher/settings/": {
-      id: "/desktop/_launcher/settings/"
+    "/_app/_launcher/settings/": {
+      id: "/_app/_launcher/settings/"
       path: "/"
-      fullPath: "/desktop/settings/"
-      preLoaderRoute: typeof DesktopLauncherSettingsIndexRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
+      fullPath: "/settings/"
+      preLoaderRoute: typeof AppLauncherSettingsIndexRouteImport
+      parentRoute: typeof AppLauncherSettingsRoute
     }
-    "/desktop/_launcher/settings/dev": {
-      id: "/desktop/_launcher/settings/dev"
+    "/_app/_launcher/settings/dev": {
+      id: "/_app/_launcher/settings/dev"
       path: "/dev"
-      fullPath: "/desktop/settings/dev"
-      preLoaderRoute: typeof DesktopLauncherSettingsDevRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
+      fullPath: "/settings/dev"
+      preLoaderRoute: typeof AppLauncherSettingsDevRouteImport
+      parentRoute: typeof AppLauncherSettingsRoute
     }
-    "/desktop/_launcher/settings/game": {
-      id: "/desktop/_launcher/settings/game"
+    "/_app/_launcher/settings/game": {
+      id: "/_app/_launcher/settings/game"
       path: "/game"
-      fullPath: "/desktop/settings/game"
-      preLoaderRoute: typeof DesktopLauncherSettingsGameRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
+      fullPath: "/settings/game"
+      preLoaderRoute: typeof AppLauncherSettingsGameRouteImport
+      parentRoute: typeof AppLauncherSettingsRoute
     }
-    "/desktop/_launcher/settings/graphics": {
-      id: "/desktop/_launcher/settings/graphics"
+    "/_app/_launcher/settings/graphics": {
+      id: "/_app/_launcher/settings/graphics"
       path: "/graphics"
-      fullPath: "/desktop/settings/graphics"
-      preLoaderRoute: typeof DesktopLauncherSettingsGraphicsRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
+      fullPath: "/settings/graphics"
+      preLoaderRoute: typeof AppLauncherSettingsGraphicsRouteImport
+      parentRoute: typeof AppLauncherSettingsRoute
     }
-    "/desktop/_launcher/settings/sound": {
-      id: "/desktop/_launcher/settings/sound"
+    "/_app/_launcher/settings/sound": {
+      id: "/_app/_launcher/settings/sound"
       path: "/sound"
-      fullPath: "/desktop/settings/sound"
-      preLoaderRoute: typeof DesktopLauncherSettingsSoundRouteImport
-      parentRoute: typeof DesktopLauncherSettingsRoute
+      fullPath: "/settings/sound"
+      preLoaderRoute: typeof AppLauncherSettingsSoundRouteImport
+      parentRoute: typeof AppLauncherSettingsRoute
     }
-    "/desktop/action/load-game/$packageId": {
-      id: "/desktop/action/load-game/$packageId"
+    "/_app/action/load-game/$packageId": {
+      id: "/_app/action/load-game/$packageId"
       path: "/load-game/$packageId"
-      fullPath: "/desktop/action/load-game/$packageId"
-      preLoaderRoute: typeof DesktopActionLoadGamePackageIdRouteImport
-      parentRoute: typeof DesktopActionRoute
+      fullPath: "/action/load-game/$packageId"
+      preLoaderRoute: typeof AppActionLoadGamePackageIdRouteImport
+      parentRoute: typeof AppActionRoute
     }
-    "/desktop/game/$packageId/_scene": {
-      id: "/desktop/game/$packageId/_scene"
+    "/_app/game/$packageId/_scene": {
+      id: "/_app/game/$packageId/_scene"
       path: ""
-      fullPath: "/desktop/game/$packageId"
-      preLoaderRoute: typeof DesktopGamePackageIdSceneRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
+      fullPath: "/game/$packageId"
+      preLoaderRoute: typeof AppGamePackageIdSceneRouteImport
+      parentRoute: typeof AppGamePackageIdRoute
     }
-    "/desktop/game/$packageId/_scene/board": {
-      id: "/desktop/game/$packageId/_scene/board"
+    "/_app/game/$packageId/_scene/board": {
+      id: "/_app/game/$packageId/_scene/board"
       path: "/board"
-      fullPath: "/desktop/game/$packageId/board"
-      preLoaderRoute: typeof DesktopGamePackageIdSceneBoardRouteImport
-      parentRoute: typeof DesktopGamePackageIdSceneRoute
+      fullPath: "/game/$packageId/board"
+      preLoaderRoute: typeof AppGamePackageIdSceneBoardRouteImport
+      parentRoute: typeof AppGamePackageIdSceneRoute
     }
-    "/desktop/game/$packageId/action/exit": {
-      id: "/desktop/game/$packageId/action/exit"
+    "/_app/game/$packageId/action/exit": {
+      id: "/_app/game/$packageId/action/exit"
       path: "/action/exit"
-      fullPath: "/desktop/game/$packageId/action/exit"
-      preLoaderRoute: typeof DesktopGamePackageIdActionExitRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
+      fullPath: "/game/$packageId/action/exit"
+      preLoaderRoute: typeof AppGamePackageIdActionExitRouteImport
+      parentRoute: typeof AppGamePackageIdRoute
     }
-    "/desktop/game/$packageId/action/leave": {
-      id: "/desktop/game/$packageId/action/leave"
+    "/_app/game/$packageId/action/leave": {
+      id: "/_app/game/$packageId/action/leave"
       path: "/action/leave"
-      fullPath: "/desktop/game/$packageId/action/leave"
-      preLoaderRoute: typeof DesktopGamePackageIdActionLeaveRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
+      fullPath: "/game/$packageId/action/leave"
+      preLoaderRoute: typeof AppGamePackageIdActionLeaveRouteImport
+      parentRoute: typeof AppGamePackageIdRoute
     }
-    "/desktop/game/$packageId/action/load": {
-      id: "/desktop/game/$packageId/action/load"
+    "/_app/game/$packageId/action/load": {
+      id: "/_app/game/$packageId/action/load"
       path: "/action/load"
-      fullPath: "/desktop/game/$packageId/action/load"
-      preLoaderRoute: typeof DesktopGamePackageIdActionLoadRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
+      fullPath: "/game/$packageId/action/load"
+      preLoaderRoute: typeof AppGamePackageIdActionLoadRouteImport
+      parentRoute: typeof AppGamePackageIdRoute
     }
-    "/desktop/game/$packageId/action/reset": {
-      id: "/desktop/game/$packageId/action/reset"
+    "/_app/game/$packageId/action/reset": {
+      id: "/_app/game/$packageId/action/reset"
       path: "/action/reset"
-      fullPath: "/desktop/game/$packageId/action/reset"
-      preLoaderRoute: typeof DesktopGamePackageIdActionResetRouteImport
-      parentRoute: typeof DesktopGamePackageIdRoute
+      fullPath: "/game/$packageId/action/reset"
+      preLoaderRoute: typeof AppGamePackageIdActionResetRouteImport
+      parentRoute: typeof AppGamePackageIdRoute
     }
   }
 }
 
-interface DesktopLauncherSettingsRouteChildren {
-  DesktopLauncherSettingsDevRoute: typeof DesktopLauncherSettingsDevRoute
-  DesktopLauncherSettingsGameRoute: typeof DesktopLauncherSettingsGameRoute
-  DesktopLauncherSettingsGraphicsRoute: typeof DesktopLauncherSettingsGraphicsRoute
-  DesktopLauncherSettingsSoundRoute: typeof DesktopLauncherSettingsSoundRoute
-  DesktopLauncherSettingsIndexRoute: typeof DesktopLauncherSettingsIndexRoute
+interface AppLauncherSettingsRouteChildren {
+  AppLauncherSettingsDevRoute: typeof AppLauncherSettingsDevRoute
+  AppLauncherSettingsGameRoute: typeof AppLauncherSettingsGameRoute
+  AppLauncherSettingsGraphicsRoute: typeof AppLauncherSettingsGraphicsRoute
+  AppLauncherSettingsSoundRoute: typeof AppLauncherSettingsSoundRoute
+  AppLauncherSettingsIndexRoute: typeof AppLauncherSettingsIndexRoute
 }
 
-const DesktopLauncherSettingsRouteChildren: DesktopLauncherSettingsRouteChildren =
-  {
-    DesktopLauncherSettingsDevRoute: DesktopLauncherSettingsDevRoute,
-    DesktopLauncherSettingsGameRoute: DesktopLauncherSettingsGameRoute,
-    DesktopLauncherSettingsGraphicsRoute: DesktopLauncherSettingsGraphicsRoute,
-    DesktopLauncherSettingsSoundRoute: DesktopLauncherSettingsSoundRoute,
-    DesktopLauncherSettingsIndexRoute: DesktopLauncherSettingsIndexRoute,
-  }
-
-const DesktopLauncherSettingsRouteWithChildren =
-  DesktopLauncherSettingsRoute._addFileChildren(
-    DesktopLauncherSettingsRouteChildren,
-  )
-
-interface DesktopLauncherRouteChildren {
-  DesktopLauncherAboutRoute: typeof DesktopLauncherAboutRoute
-  DesktopLauncherGamesRoute: typeof DesktopLauncherGamesRoute
-  DesktopLauncherMainMenuRoute: typeof DesktopLauncherMainMenuRoute
-  DesktopLauncherSettingsRoute: typeof DesktopLauncherSettingsRouteWithChildren
+const AppLauncherSettingsRouteChildren: AppLauncherSettingsRouteChildren = {
+  AppLauncherSettingsDevRoute: AppLauncherSettingsDevRoute,
+  AppLauncherSettingsGameRoute: AppLauncherSettingsGameRoute,
+  AppLauncherSettingsGraphicsRoute: AppLauncherSettingsGraphicsRoute,
+  AppLauncherSettingsSoundRoute: AppLauncherSettingsSoundRoute,
+  AppLauncherSettingsIndexRoute: AppLauncherSettingsIndexRoute,
 }
 
-const DesktopLauncherRouteChildren: DesktopLauncherRouteChildren = {
-  DesktopLauncherAboutRoute: DesktopLauncherAboutRoute,
-  DesktopLauncherGamesRoute: DesktopLauncherGamesRoute,
-  DesktopLauncherMainMenuRoute: DesktopLauncherMainMenuRoute,
-  DesktopLauncherSettingsRoute: DesktopLauncherSettingsRouteWithChildren,
+const AppLauncherSettingsRouteWithChildren =
+  AppLauncherSettingsRoute._addFileChildren(AppLauncherSettingsRouteChildren)
+
+interface AppLauncherRouteChildren {
+  AppLauncherAboutRoute: typeof AppLauncherAboutRoute
+  AppLauncherGamesRoute: typeof AppLauncherGamesRoute
+  AppLauncherMainMenuRoute: typeof AppLauncherMainMenuRoute
+  AppLauncherSettingsRoute: typeof AppLauncherSettingsRouteWithChildren
 }
 
-const DesktopLauncherRouteWithChildren = DesktopLauncherRoute._addFileChildren(
-  DesktopLauncherRouteChildren,
+const AppLauncherRouteChildren: AppLauncherRouteChildren = {
+  AppLauncherAboutRoute: AppLauncherAboutRoute,
+  AppLauncherGamesRoute: AppLauncherGamesRoute,
+  AppLauncherMainMenuRoute: AppLauncherMainMenuRoute,
+  AppLauncherSettingsRoute: AppLauncherSettingsRouteWithChildren,
+}
+
+const AppLauncherRouteWithChildren = AppLauncherRoute._addFileChildren(
+  AppLauncherRouteChildren,
 )
 
-interface DesktopActionRouteChildren {
-  DesktopActionDiscardFailedGameRoute: typeof DesktopActionDiscardFailedGameRoute
-  DesktopActionRecoverGameSaveRoute: typeof DesktopActionRecoverGameSaveRoute
-  DesktopActionLoadGamePackageIdRoute: typeof DesktopActionLoadGamePackageIdRoute
+interface AppActionRouteChildren {
+  AppActionDiscardFailedGameRoute: typeof AppActionDiscardFailedGameRoute
+  AppActionRecoverGameSaveRoute: typeof AppActionRecoverGameSaveRoute
+  AppActionLoadGamePackageIdRoute: typeof AppActionLoadGamePackageIdRoute
 }
 
-const DesktopActionRouteChildren: DesktopActionRouteChildren = {
-  DesktopActionDiscardFailedGameRoute: DesktopActionDiscardFailedGameRoute,
-  DesktopActionRecoverGameSaveRoute: DesktopActionRecoverGameSaveRoute,
-  DesktopActionLoadGamePackageIdRoute: DesktopActionLoadGamePackageIdRoute,
+const AppActionRouteChildren: AppActionRouteChildren = {
+  AppActionDiscardFailedGameRoute: AppActionDiscardFailedGameRoute,
+  AppActionRecoverGameSaveRoute: AppActionRecoverGameSaveRoute,
+  AppActionLoadGamePackageIdRoute: AppActionLoadGamePackageIdRoute,
 }
 
-const DesktopActionRouteWithChildren = DesktopActionRoute._addFileChildren(
-  DesktopActionRouteChildren,
+const AppActionRouteWithChildren = AppActionRoute._addFileChildren(
+  AppActionRouteChildren,
 )
 
-interface DesktopGamePackageIdSceneRouteChildren {
-  DesktopGamePackageIdSceneBoardRoute: typeof DesktopGamePackageIdSceneBoardRoute
+interface AppGamePackageIdSceneRouteChildren {
+  AppGamePackageIdSceneBoardRoute: typeof AppGamePackageIdSceneBoardRoute
 }
 
-const DesktopGamePackageIdSceneRouteChildren: DesktopGamePackageIdSceneRouteChildren =
-  {
-    DesktopGamePackageIdSceneBoardRoute: DesktopGamePackageIdSceneBoardRoute,
-  }
+const AppGamePackageIdSceneRouteChildren: AppGamePackageIdSceneRouteChildren = {
+  AppGamePackageIdSceneBoardRoute: AppGamePackageIdSceneBoardRoute,
+}
 
-const DesktopGamePackageIdSceneRouteWithChildren =
-  DesktopGamePackageIdSceneRoute._addFileChildren(
-    DesktopGamePackageIdSceneRouteChildren,
+const AppGamePackageIdSceneRouteWithChildren =
+  AppGamePackageIdSceneRoute._addFileChildren(
+    AppGamePackageIdSceneRouteChildren,
   )
 
-interface DesktopGamePackageIdRouteChildren {
-  DesktopGamePackageIdSceneRoute: typeof DesktopGamePackageIdSceneRouteWithChildren
-  DesktopGamePackageIdActionExitRoute: typeof DesktopGamePackageIdActionExitRoute
-  DesktopGamePackageIdActionLeaveRoute: typeof DesktopGamePackageIdActionLeaveRoute
-  DesktopGamePackageIdActionLoadRoute: typeof DesktopGamePackageIdActionLoadRoute
-  DesktopGamePackageIdActionResetRoute: typeof DesktopGamePackageIdActionResetRoute
+interface AppGamePackageIdRouteChildren {
+  AppGamePackageIdSceneRoute: typeof AppGamePackageIdSceneRouteWithChildren
+  AppGamePackageIdActionExitRoute: typeof AppGamePackageIdActionExitRoute
+  AppGamePackageIdActionLeaveRoute: typeof AppGamePackageIdActionLeaveRoute
+  AppGamePackageIdActionLoadRoute: typeof AppGamePackageIdActionLoadRoute
+  AppGamePackageIdActionResetRoute: typeof AppGamePackageIdActionResetRoute
 }
 
-const DesktopGamePackageIdRouteChildren: DesktopGamePackageIdRouteChildren = {
-  DesktopGamePackageIdSceneRoute: DesktopGamePackageIdSceneRouteWithChildren,
-  DesktopGamePackageIdActionExitRoute: DesktopGamePackageIdActionExitRoute,
-  DesktopGamePackageIdActionLeaveRoute: DesktopGamePackageIdActionLeaveRoute,
-  DesktopGamePackageIdActionLoadRoute: DesktopGamePackageIdActionLoadRoute,
-  DesktopGamePackageIdActionResetRoute: DesktopGamePackageIdActionResetRoute,
+const AppGamePackageIdRouteChildren: AppGamePackageIdRouteChildren = {
+  AppGamePackageIdSceneRoute: AppGamePackageIdSceneRouteWithChildren,
+  AppGamePackageIdActionExitRoute: AppGamePackageIdActionExitRoute,
+  AppGamePackageIdActionLeaveRoute: AppGamePackageIdActionLeaveRoute,
+  AppGamePackageIdActionLoadRoute: AppGamePackageIdActionLoadRoute,
+  AppGamePackageIdActionResetRoute: AppGamePackageIdActionResetRoute,
 }
 
-const DesktopGamePackageIdRouteWithChildren =
-  DesktopGamePackageIdRoute._addFileChildren(DesktopGamePackageIdRouteChildren)
+const AppGamePackageIdRouteWithChildren =
+  AppGamePackageIdRoute._addFileChildren(AppGamePackageIdRouteChildren)
 
-interface DesktopRouteChildren {
-  DesktopLauncherRoute: typeof DesktopLauncherRouteWithChildren
-  DesktopActionRoute: typeof DesktopActionRouteWithChildren
-  DesktopIndexRoute: typeof DesktopIndexRoute
-  DesktopEnterGamePackageIdRoute: typeof DesktopEnterGamePackageIdRoute
-  DesktopGamePackageIdRoute: typeof DesktopGamePackageIdRouteWithChildren
+interface AppRouteChildren {
+  AppLauncherRoute: typeof AppLauncherRouteWithChildren
+  AppActionRoute: typeof AppActionRouteWithChildren
+  AppIndexRoute: typeof AppIndexRoute
+  AppEnterGamePackageIdRoute: typeof AppEnterGamePackageIdRoute
+  AppGamePackageIdRoute: typeof AppGamePackageIdRouteWithChildren
 }
 
-const DesktopRouteChildren: DesktopRouteChildren = {
-  DesktopLauncherRoute: DesktopLauncherRouteWithChildren,
-  DesktopActionRoute: DesktopActionRouteWithChildren,
-  DesktopIndexRoute: DesktopIndexRoute,
-  DesktopEnterGamePackageIdRoute: DesktopEnterGamePackageIdRoute,
-  DesktopGamePackageIdRoute: DesktopGamePackageIdRouteWithChildren,
+const AppRouteChildren: AppRouteChildren = {
+  AppLauncherRoute: AppLauncherRouteWithChildren,
+  AppActionRoute: AppActionRouteWithChildren,
+  AppIndexRoute: AppIndexRoute,
+  AppEnterGamePackageIdRoute: AppEnterGamePackageIdRoute,
+  AppGamePackageIdRoute: AppGamePackageIdRouteWithChildren,
 }
 
-const DesktopRouteWithChildren =
-  DesktopRoute._addFileChildren(DesktopRouteChildren)
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  AppRoute: AppRouteWithChildren,
   AppShellRoute: AppShellRoute,
-  DesktopRoute: DesktopRouteWithChildren,
   SessionReplacedRoute: SessionReplacedRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,

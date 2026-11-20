@@ -17,32 +17,38 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 	const studioSettledFn = vi.fn();
 	const otherSettledFn = vi.fn();
 	const root = createRootRoute();
+	const rootApp = createRoute({
+		getParentRoute: () => root,
+		id: "_app",
+	});
 	const router = createRouter({
 		routeTree: root.addChildren([
-			createRoute({
-				getParentRoute: () => root,
-				path: "/",
-			}),
-			createRoute({
-				getParentRoute: () => root,
-				path: "/desktop/studio/$projectId/items/list",
-				beforeLoad: () => {
-					studioStartedFn();
-					return studio.promise;
-				},
-			}),
-			createRoute({
-				getParentRoute: () => root,
-				path: "/desktop/about",
-				beforeLoad: () => {
-					otherStartedFn();
-					return other.promise;
-				},
-			}),
-			createRoute({
-				getParentRoute: () => root,
-				path: "/desktop/settings",
-			}),
+			rootApp.addChildren([
+				createRoute({
+					getParentRoute: () => root,
+					path: "/",
+				}),
+				createRoute({
+					getParentRoute: () => rootApp,
+					path: "/studio/$projectId/items/list",
+					beforeLoad: () => {
+						studioStartedFn();
+						return studio.promise;
+					},
+				}),
+				createRoute({
+					getParentRoute: () => root,
+					path: "/about",
+					beforeLoad: () => {
+						otherStartedFn();
+						return other.promise;
+					},
+				}),
+				createRoute({
+					getParentRoute: () => root,
+					path: "/settings",
+				}),
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -61,7 +67,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 	const stopBlockerFn = router.history.block({
 		enableBeforeUnload: false,
 		blockerFn: ({ nextLocation }) => {
-			if (nextLocation.pathname !== "/desktop/settings") return false;
+			if (nextLocation.pathname !== "/settings") return false;
 			blockedFn();
 			return holdCancellation ? cancellation.promise : true;
 		},
@@ -71,7 +77,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		await router.load();
 		const first = router
 			.navigate({
-				to: "/desktop/studio/$projectId/items/list",
+				to: "/studio/$projectId/items/list",
 				params: {
 					projectId: "pending-workshop",
 				},
@@ -80,24 +86,24 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		requests.push(first);
 		await vi.waitFor(() => expect(studioStartedFn).toHaveBeenCalledOnce());
 		await router.navigate({
-			to: "/desktop/settings",
+			to: "/settings",
 		});
 		expect(blockedFn).toHaveBeenCalledOnce();
 		expect(studioSettledFn).not.toHaveBeenCalled();
 		studio.resolve();
 		await first;
-		expect(router.state.location.pathname).toBe("/desktop/studio/pending-workshop/items/list");
+		expect(router.state.location.pathname).toBe("/studio/pending-workshop/items/list");
 
 		// A late rejection must settle its captured commit rather than the new request.
 		holdCancellation = true;
 		const rejected = router.navigate({
-			to: "/desktop/settings",
+			to: "/settings",
 		});
 		requests.push(rejected);
 		await vi.waitFor(() => expect(blockedFn).toHaveBeenCalledTimes(2));
 		const successor = router
 			.navigate({
-				to: "/desktop/about",
+				to: "/about",
 			})
 			.then(otherSettledFn);
 		requests.push(successor);
@@ -107,7 +113,7 @@ it("settles rejected Studio navigation without settling an accepted neighboring 
 		expect(otherSettledFn).not.toHaveBeenCalled();
 		other.resolve();
 		await successor;
-		expect(router.state.location.pathname).toBe("/desktop/about");
+		expect(router.state.location.pathname).toBe("/about");
 	} finally {
 		studio.resolve();
 		other.resolve();

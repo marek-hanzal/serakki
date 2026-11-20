@@ -70,7 +70,7 @@ describe("GameDirectorySelector action recovery", () => {
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(importButton.disabled).toBe(false));
-		expect(router.state.location.pathname).toBe("/desktop/games");
+		expect(router.state.location.pathname).toBe("/games");
 		expect(importFileFx).toHaveBeenCalledTimes(2);
 		expect(navigate).not.toHaveBeenCalled();
 	});
@@ -117,6 +117,6 @@ describe("GameDirectorySelector action recovery", () => {
 		await vi.waitFor(() => expect(importButton.disabled).toBe(false));
 		expect(importFileFx).not.toHaveBeenCalled();
 		expect(selectImportFileFn).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/games");
+		expect(router.state.location.pathname).toBe("/games");
 	});
 });

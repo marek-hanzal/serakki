@@ -70,20 +70,20 @@ it("keeps Browser Back when a retained Board's earlier quick-load lookup complet
 			),
 		}),
 	);
-	const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
+	const { rendererRuntime, router } = createHarness(`/game/${packageId}/board`);
 	const resource = await rendererRuntime.runPromise(adoptTestGameEngineResourceFx(packageId));
 	router.update({
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/main-menu",
-				`/desktop/game/${packageId}/board`,
+				"/main-menu",
+				`/game/${packageId}/board`,
 			],
 		}),
 		defaultPendingMs: Infinity,
 	});
-	router.routesById["/desktop"].options.component = Outlet;
-	router.routesById["/desktop/game/$packageId/_scene/board"].options.component = () => (
+	router.routesById["/_app"].options.component = Outlet;
+	router.routesById["/_app/game/$packageId/_scene/board"].options.component = () => (
 		<div data-ui="TestBoard" />
 	);
 	await router.load();
@@ -108,7 +108,7 @@ it("keeps Browser Back when a retained Board's earlier quick-load lookup complet
 		expect(router.state.location.href).toBe(acceptedBack);
 		expect(prepareRestoreFn).not.toHaveBeenCalled();
 		await act(async () => Effect.runSync(Deferred.succeed(leaveGate, undefined)));
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 	} finally {
 		Effect.runSync(Deferred.succeed(listGate, undefined));
 		Effect.runSync(Deferred.succeed(leaveGate, undefined));

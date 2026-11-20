@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 /** The native route owns exact Material identity encoding for all of its detail descendants. */
 export const createStudioProjectIdMaterialsMaterialUidRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/materials/$materialUid"
+		| "/_app/studio/$projectId/materials/$materialUid"
 		| "/studio-demo/studio/$projectId/materials/$materialUid"
 	>,
 ) =>

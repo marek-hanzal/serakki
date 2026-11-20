@@ -194,7 +194,7 @@ const mountStudioRouteSessionFx = Effect.fn("mountStudioRouteSessionFx")(functio
 	yield* Effect.sync(() =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<RouterProvider router={router} />
 				</StudioEntryProvider>
 			</RegistryContext.Provider>,
@@ -249,7 +249,7 @@ it("cold mounts the real Item form through exact route identity before any deskt
 					element,
 					history: createMemoryHistory({
 						initialEntries: [
-							`/desktop/studio/independent%20project/items/${U.water}/form/identity?query=water`,
+							`/studio/independent%20project/items/${U.water}/form/identity?query=water`,
 						],
 					}),
 					navigation: {
@@ -276,7 +276,7 @@ it("cold mounts the real Item form through exact route identity before any deskt
 });
 
 it("cancels a pending successor load and joins the active Board before retiring the mounted entry", async () => {
-	const { router, scope } = await mountFn("/desktop/studio/independent%20project/items/list");
+	const { router, scope } = await mountFn("/studio/independent%20project/items/list");
 	await act(async () => {
 		await router.load();
 	});
@@ -294,7 +294,7 @@ it("cancels a pending successor load and joins the active Board before retiring 
 	let pending: Promise<void> | undefined;
 	await act(async () => {
 		pending = router.navigate({
-			to: "/desktop/studio/$projectId/items/list",
+			to: "/studio/$projectId/items/list",
 			params: {
 				projectId: "slow",
 			},
@@ -334,11 +334,7 @@ it("preserves the exact launcher project identity through browser history and re
 	);
 	expect(queryId).toBe(targetProject.projectId);
 	const encodedId = encodeURIComponent(encodeRouteIdFn(queryId));
-	window.history.replaceState(
-		null,
-		"",
-		`/desktop/studio/${encodedId}/items/${U.water}/form/identity`,
-	);
+	window.history.replaceState(null, "", `/studio/${encodedId}/items/${U.water}/form/identity`);
 	const history = createBrowserHistory();
 	let reopenedHistory: RouterHistory | undefined;
 	try {
@@ -352,7 +348,7 @@ it("preserves the exact launcher project identity through browser history and re
 		expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
 		await act(async () => {
 			await first.router.navigate({
-				to: "/desktop/studio/$projectId",
+				to: "/studio/$projectId",
 				params: {
 					projectId: targetProject.projectId,
 				},
@@ -370,11 +366,12 @@ it("preserves the exact launcher project identity through browser history and re
 			'[data-ui="StudioDashboard"] [data-action="open workspace items"]',
 		);
 		if (itemsLink === null) throw new Error("Missing dashboard Items destination.");
+		const dashboardPath = window.location.pathname;
 		await act(async () => itemsLink.click());
 		await vi.waitFor(() =>
 			expect(
 				first.router.state.matches.some(
-					(match) => match.routeId === "/desktop/studio/$projectId/items/list",
+					(match) => match.routeId === "/_app/studio/$projectId/items/list",
 				),
 			).toBe(true),
 		);
@@ -388,13 +385,16 @@ it("preserves the exact launcher project identity through browser history and re
 				.querySelector('[data-workspace-id="dashboard"]')
 				?.getAttribute("data-ui-current"),
 		).toBe("false");
-		await act(async () => first.router.history.back());
+		await act(async () => {
+			first.router.history.back();
+			await vi.waitFor(() => expect(window.location.pathname).toBe(dashboardPath));
+		});
 		await vi.waitFor(() =>
 			expect(document.querySelector('[data-ui="StudioDashboard"]')).not.toBeNull(),
 		);
 		await act(async () => {
 			await first.router.navigate({
-				to: "/desktop/studio/$projectId/images",
+				to: "/studio/$projectId/images",
 				params: {
 					projectId: targetProject.projectId,
 				},
@@ -414,7 +414,7 @@ it("preserves the exact launcher project identity through browser history and re
 			expect(document.querySelector('[data-ui="StudioImageManager"]')).not.toBeNull(),
 		);
 		const params = reopened.router.state.matches.find(
-			(entry) => entry.routeId === "/desktop/studio/$projectId",
+			(entry) => entry.routeId === "/_app/studio/$projectId",
 		)?.params;
 		expect(params !== undefined && "projectId" in params ? params.projectId : undefined).toBe(
 			targetProject.projectId,
@@ -428,7 +428,7 @@ it("preserves the exact launcher project identity through browser history and re
 });
 
 it("retains the entire Board release Cause at the mounted Studio Scope boundary", async () => {
-	const { router, scope } = await mountFn("/desktop/studio/independent%20project/items/list");
+	const { router, scope } = await mountFn("/studio/independent%20project/items/list");
 	await act(async () => {
 		await router.load();
 	});
@@ -459,7 +459,7 @@ it("retains the entire Board release Cause at the mounted Studio Scope boundary"
 });
 
 it("returns a failed project load through the selected host instead of a Launcher route", async () => {
-	const { router, leaveFn } = await mountFn("/desktop/studio/missing/items/list");
+	const { router, leaveFn } = await mountFn("/studio/missing/items/list");
 	await act(async () => {
 		await router.load();
 	});
@@ -474,12 +474,12 @@ it("returns a failed project load through the selected host instead of a Launche
 		back.click();
 	});
 	expect(leaveFn).toHaveBeenCalledExactlyOnceWith("back", expect.any(AbortSignal));
-	expect(router.state.location.pathname).toBe("/desktop/studio/missing/items/list");
+	expect(router.state.location.pathname).toBe("/studio/missing/items/list");
 });
 
 it("settles an already admitted React render acknowledgement when its Studio view is retired", async () => {
 	const { router, scope } = await mountFn(
-		`/desktop/studio/independent%20project/items/${U.water}/form/identity`,
+		`/studio/independent%20project/items/${U.water}/form/identity`,
 	);
 	await act(async () => {
 		await router.load();

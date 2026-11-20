@@ -62,10 +62,10 @@ import { studioNotesTestState as state } from "~test/project-note/support/Studio
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
-	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+	"/_app/studio/$projectId/artwork/$resourceUid/detail/notes",
 );
 const ItemDetailRoute = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
-	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+	"/_app/studio/$projectId/items/$itemUid/detail/$sectionId",
 );
 
 const cleanups: Array<() => Promise<void>> = [];
@@ -126,9 +126,13 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 		);
 	};
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: Shell,
 	});
 	const notes = createRoute({
@@ -173,19 +177,21 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				notes,
-				resourceNotes,
-				itemNotes,
-				other,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					notes,
+					resourceNotes,
+					itemNotes,
+					other,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
 				{
-					global: "/desktop/studio/project-one/notes",
-					item: "/desktop/studio/project-one/items/101/detail/notes",
-					resource: "/desktop/studio/project-one/artwork/402/detail/notes",
+					global: "/studio/project-one/notes",
+					item: "/studio/project-one/items/101/detail/notes",
+					resource: "/studio/project-one/artwork/402/detail/notes",
 				}[scope],
 			],
 		}),
@@ -203,7 +209,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={registry}>
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<RouterProvider router={router} />
 				</StudioEntryProvider>
 			</RegistryContext.Provider>,

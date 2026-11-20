@@ -4,7 +4,7 @@ import type { selectItemCollectionFn } from "~studio/item-authoring/fn/selectIte
 
 export const createStudioProjectIdItemsListRouteFn = (
 	routeId: StudioFileRouteId<
-		"/desktop/studio/$projectId/items/list" | "/studio-demo/studio/$projectId/items/list"
+		"/_app/studio/$projectId/items/list" | "/studio-demo/studio/$projectId/items/list"
 	>,
 ) => {
 	interface ItemsRouteSearch {

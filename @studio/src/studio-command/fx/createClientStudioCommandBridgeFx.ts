@@ -25,7 +25,7 @@ interface BoardRouter {
 		}>;
 	};
 	readonly navigate: (options: {
-		readonly to: "/desktop/studio/$projectId/board";
+		readonly to: "/studio/$projectId/board";
 		readonly ignoreBlocker: true;
 		readonly params: {
 			readonly projectId: string;
@@ -79,7 +79,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
 				state.matches.some(
 					(match) =>
-						match.routeId === "/desktop/studio/$projectId" &&
+						match.routeId === "/_app/studio/$projectId" &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId &&
 						match.status === "success",
@@ -87,7 +87,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 			const isBoardOpenFn = (state: BoardRouter["state"], projectId: string) =>
 				state.matches.some(
 					(match) =>
-						match.routeId === "/desktop/studio/$projectId/board" &&
+						match.routeId === "/_app/studio/$projectId/board" &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId &&
 						match.status === "success",
@@ -131,7 +131,7 @@ export const createClientStudioCommandBridgeFx = Effect.fn("createClientStudioCo
 				yield* Effect.tryPromise({
 					try: () =>
 						router.navigate({
-							to: "/desktop/studio/$projectId/board",
+							to: "/studio/$projectId/board",
 							params: {
 								projectId,
 							},

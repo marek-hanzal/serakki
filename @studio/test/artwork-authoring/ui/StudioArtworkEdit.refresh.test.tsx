@@ -140,9 +140,13 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 		return createElement("div", null, "artwork form");
 	};
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () =>
 			createElement(
 				StudioProjectReplacementBoundary,
@@ -162,14 +166,16 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				edit,
-				overview,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					edit,
+					overview,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/artwork-refresh-session/artwork/item-water/edit",
+				"/studio/artwork-refresh-session/artwork/item-water/edit",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -200,7 +206,7 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 						createElement(
 							StudioEntryProvider,
 							{
-								value: "/desktop/studio/$projectId",
+								value: "/studio/$projectId",
 							},
 							createElement(RouterProvider, {
 								router,
@@ -239,12 +245,14 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 			0,
 		);
 		expect(completed).toBeUndefined();
-		await act(async () => finishReplaceFn());
-		await vi.waitFor(() =>
-			expect(
-				RendererAtomRegistry.get(StudioProjectReplacementEpochAtom(project.projectId)),
-			).toBe(1),
-		);
+		await act(async () => {
+			finishReplaceFn();
+			await vi.waitFor(() =>
+				expect(
+					RendererAtomRegistry.get(StudioProjectReplacementEpochAtom(project.projectId)),
+				).toBe(1),
+			);
+		});
 		expect(replaceResourceFn).toHaveBeenCalledTimes(1);
 		await vi.waitFor(() => expect(completed).not.toBeUndefined());
 		expect(controller.file).toBeUndefined();

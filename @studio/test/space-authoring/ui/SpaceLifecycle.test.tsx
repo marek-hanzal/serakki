@@ -136,7 +136,7 @@ describe("space draft settlement", () => {
 	it("rebases a pristine draft before a title edit so save preserves the newer board", async () => {
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form value={space} />
 				</StudioEntryProvider>,
 			),
@@ -156,7 +156,7 @@ describe("space draft settlement", () => {
 		]);
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form value={changed} />
 				</StudioEntryProvider>,
 			),
@@ -187,7 +187,7 @@ describe("space draft settlement", () => {
 		state.project.current = projectFn(1, []);
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form />
 				</StudioEntryProvider>,
 			),
@@ -218,7 +218,7 @@ describe("space draft settlement", () => {
 			if (!input.config.spaces) throw new Error("Saved spaces are missing.");
 			state.project.current = projectFn(2, input.config.spaces);
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form />
 				</StudioEntryProvider>,
 			);
@@ -249,7 +249,7 @@ describe("space draft settlement", () => {
 	it("keeps a same-turn first edit pinned to its source when a newer space is published", async () => {
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form value={space} />
 				</StudioEntryProvider>,
 			),
@@ -273,7 +273,7 @@ describe("space draft settlement", () => {
 				changed,
 			]);
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form value={changed} />
 				</StudioEntryProvider>,
 			);

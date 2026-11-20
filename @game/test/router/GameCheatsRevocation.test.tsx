@@ -60,11 +60,11 @@ afterEach(async () => {
 const mountCheatsFn = async (game = createGame()) => {
 	latestModel = undefined;
 	createGameFxMock.mockReturnValue(Effect.succeed(game));
-	const f = createHarness(`/desktop/game/${packageId}/board`);
+	const f = createHarness(`/game/${packageId}/board`);
 	const resource = await f.rendererRuntime.runPromise(adoptTestGameEngineResourceFx(packageId));
 	f.rendererRuntime.runSync(applyCheatAvailabilityFx(true));
-	const scene = f.router.routesById["/desktop/game/$packageId/_scene"];
-	const board = f.router.routesById["/desktop/game/$packageId/_scene/board"];
+	const scene = f.router.routesById["/_app/game/$packageId/_scene"];
+	const board = f.router.routesById["/_app/game/$packageId/_scene/board"];
 	const previousScene = scene.options.component,
 		previousBoard = board.options.component;
 	const closeFn = vi.fn(() => true);
@@ -112,7 +112,7 @@ const mountCheatsFn = async (game = createGame()) => {
 it("keeps an accepted Settings departure when Cheats availability is revoked before its loader settles", async () => {
 	const f = await mountCheatsFn();
 	const { container, resource } = f;
-	const settings = f.router.routesById["/desktop/_launcher/settings/game"];
+	const settings = f.router.routesById["/_app/_launcher/settings/game"];
 	const previous = settings.options.beforeLoad;
 	const gate = Promise.withResolvers<void>();
 	const waitingFn = vi.fn(() => gate.promise);
@@ -121,7 +121,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 		});
 		await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
@@ -135,7 +135,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 		await act(async () => {
 			await departure;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 		expect(
 			f.rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -172,7 +172,7 @@ it.each([
 		const f = await mountCheatsFn(game);
 		const retainedFn = f.model.setSpeedUpGameplayFn;
 		const before = game.getStatusFn().cheats;
-		const settings = f.router.routesById["/desktop/_launcher/settings/game"];
+		const settings = f.router.routesById["/_app/_launcher/settings/game"];
 		const previous = settings.options.beforeLoad;
 		const gate = Promise.withResolvers<void>();
 		const waitingFn = vi.fn(() => gate.promise);
@@ -181,7 +181,7 @@ it.each([
 		try {
 			await act(async () => {
 				departure = f.router.navigate({
-					to: "/desktop/settings/game",
+					to: "/settings/game",
 				});
 			});
 			await vi.waitFor(() => expect(waitingFn).toHaveBeenCalledOnce());
@@ -202,6 +202,6 @@ it.each([
 				await departure;
 			});
 		}
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 	},
 );

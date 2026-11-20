@@ -28,7 +28,7 @@ it("keeps Studio enter, stay and leave on the renderer side during server docume
 	});
 	const history = createMemoryHistory({
 		initialEntries: [
-			"/desktop/studio/retired-project/items/list",
+			"/studio/retired-project/items/list",
 		],
 	});
 	const router = createRouter({
@@ -39,11 +39,11 @@ it("keeps Studio enter, stay and leave on the renderer side during server docume
 	});
 	try {
 		await router.load();
-		expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/studio/$projectId/items/list");
+		expect(router.state.matches.at(-1)?.routeId).toBe("/_app/studio/$projectId/items/list");
 		await router.load();
-		history.push("/desktop/main-menu");
+		history.push("/main-menu");
 		await router.load();
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(router.state.location.pathname).toBe("/main-menu");
 		expect(clientOnlyFn).not.toHaveBeenCalled();
 		expect(runFn).not.toHaveBeenCalled();
 	} finally {

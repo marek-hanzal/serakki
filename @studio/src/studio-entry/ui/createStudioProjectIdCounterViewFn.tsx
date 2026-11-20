@@ -14,11 +14,11 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const createStudioProjectIdCounterViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/counters/$counterUid/detail"
+			| "/_app/studio/$projectId/counters/$counterUid/detail"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/detail"
-			| "/desktop/studio/$projectId/counters/$counterUid/form"
+			| "/_app/studio/$projectId/counters/$counterUid/form"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/form"
-			| "/desktop/studio/$projectId/counters/$counterUid/delete"
+			| "/_app/studio/$projectId/counters/$counterUid/delete"
 			| "/studio-demo/studio/$projectId/counters/$counterUid/delete"
 		>,
 		mode: "detail" | "form" | "delete",

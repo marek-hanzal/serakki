@@ -58,7 +58,7 @@ export const useCreateItemLinkController = (
 	]);
 	const canCreateFn = () => {
 		if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
-		const routeId = resolvePath(
+		const fullPath = resolvePath(
 			studioEntry,
 			resourceUid === undefined ? "./items/list" : "./artwork/$resourceUid/detail",
 			"preserve",
@@ -68,7 +68,7 @@ export const useCreateItemLinkController = (
 			.matchRoutes(router.state.location)
 			.some(
 				(match) =>
-					match.routeId === routeId &&
+					match.fullPath === fullPath &&
 					"projectId" in match.params &&
 					match.params.projectId === projectId &&
 					(resourceUid === undefined ||

@@ -58,7 +58,7 @@ export const useStudioVisualDetailController = ({
 	);
 	const notesActive = useRouterState({
 		select: (state) =>
-			state.matches.at(-1)?.routeId ===
+			state.matches.at(-1)?.fullPath ===
 			(type === "artwork"
 				? resolvePath(studioEntry, "./artwork/$resourceUid/detail/notes", "preserve")
 				: resolvePath(studioEntry, "./images/$resourceUid/detail/notes", "preserve")),
@@ -95,7 +95,7 @@ export const useStudioVisualDetailController = ({
 	]);
 	const ownsRouteFn = () => {
 		if (!owner.active || !admitted || !navigation.canNavigateFn()) return false;
-		const routeId = resolvePath(
+		const fullPath = resolvePath(
 			studioEntry,
 			type === "artwork" ? "./artwork/$resourceUid/detail" : "./images/$resourceUid/detail",
 			"preserve",
@@ -105,7 +105,7 @@ export const useStudioVisualDetailController = ({
 			.matchRoutes(router.state.location)
 			.some(
 				(match) =>
-					match.routeId === routeId &&
+					match.fullPath === fullPath &&
 					"projectId" in match.params &&
 					match.params.projectId === project.projectId &&
 					"resourceUid" in match.params &&

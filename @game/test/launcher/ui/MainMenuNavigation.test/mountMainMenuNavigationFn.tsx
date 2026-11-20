@@ -12,7 +12,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import { Route as MainMenuRoute } from "~/@routes/desktop/_launcher/main-menu";
+import { Route as MainMenuRoute } from "~/@routes/_app/_launcher/main-menu";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -142,7 +142,7 @@ export const mountMainMenuNavigationFn = async ({
 	});
 	const desktop = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "desktop",
+		id: "_app",
 	});
 	const launcher = createRoute({
 		getParentRoute: () => desktop,
@@ -192,7 +192,7 @@ export const mountMainMenuNavigationFn = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/main-menu",
+				"/main-menu",
 			],
 		}),
 		defaultPendingMs: 60_000,

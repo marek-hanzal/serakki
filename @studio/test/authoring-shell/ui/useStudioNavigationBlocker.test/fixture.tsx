@@ -129,9 +129,13 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		return createElement(Outlet);
 	};
 	const rootRoute = createRootRoute();
-	const projectParams = createStudioProjectRoute("/desktop/studio/$projectId").options.params;
+	const rootRouteApp = createRoute({
+		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
+	const projectParams = createStudioProjectRoute("/_app/studio/$projectId").options.params;
 	const itemParams = createStudioProjectIdItemsItemUidRouteFn(
-		"/desktop/studio/$projectId/items/$itemUid",
+		"/_app/studio/$projectId/items/$itemUid",
 	).options.params;
 	const parseProjectFn = projectParams?.parse;
 	const stringifyProjectFn = projectParams?.stringify;
@@ -145,8 +149,8 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	)
 		throw new Error("Missing native Studio route parameter handlers.");
 	const studio = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: Shell,
 		params: {
 			parse: (raw) => parseProjectFn(raw),
@@ -177,17 +181,19 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				leaf("draft"),
-				leaf("board"),
-				item.addChildren([
-					itemSection,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					leaf("draft"),
+					leaf("board"),
+					item.addChildren([
+						itemSection,
+					]),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/project-one/draft",
+				"/studio/project-one/draft",
 			],
 		}),
 		defaultPendingMs: 60000,

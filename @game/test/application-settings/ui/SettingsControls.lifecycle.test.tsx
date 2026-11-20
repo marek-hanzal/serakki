@@ -79,18 +79,18 @@ it.each(changes.slice(1))(
 	"retires $name callbacks on Settings leave and rejects them after reentry",
 	async ({ name, invokeFn }) => {
 		const f = await renderSettings([
-			"/desktop/settings/sound",
+			"/settings/sound",
 		]);
 		const old = readModelFn();
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 			invokeFn(old);
 		});
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 			invokeFn(old);
 		});
@@ -115,8 +115,8 @@ it("rejects all preference callbacks in the same stack as Back and throughout it
 	const leaving = Promise.withResolvers<void>();
 	const f = await renderSettings(
 		[
-			"/desktop/game/exact.package",
-			"/desktop/settings/sound",
+			"/game/exact.package",
+			"/settings/sound",
 		],
 		{
 			beforeGameLoadFn: () => leaving.promise,
@@ -143,7 +143,7 @@ it("rejects all preference callbacks in the same stack as Back and throughout it
 		await act(async () => leaving.resolve());
 	}
 	await vi.waitFor(() =>
-		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package"),
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/game/exact.package"),
 	);
 });
 
@@ -154,7 +154,7 @@ it.each([
 	"settles accepted %s after Settings retirement while refusing later input from that visit",
 	async (kind) => {
 		const f = await renderSettings([
-			"/desktop/settings/sound",
+			"/settings/sound",
 		]);
 		const saving = Promise.withResolvers<void>();
 		const writeFn = kind === "sound" ? f.writeSound : writeLanguageFn;
@@ -168,7 +168,7 @@ it.each([
 			await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 			await act(async () => {
 				await f.router.navigate({
-					to: "/desktop/main-menu",
+					to: "/main-menu",
 				});
 				if (kind === "sound") old.setSoundVolumeFn("music", 90);
 				else old.setGameLanguageFn("en");
@@ -181,7 +181,7 @@ it.each([
 			});
 			await act(async () => {
 				await f.router.navigate({
-					to: "/desktop/settings/sound",
+					to: "/settings/sound",
 				});
 				if (kind === "sound") readModelFn().setSoundVolumeFn("music", 45);
 				else readModelFn().setGameLanguageFn("zh-Hans");

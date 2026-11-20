@@ -14,7 +14,7 @@ import { syncStudioBoardGameFx } from "~studio/studio-board/fx/syncStudioBoardGa
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 
 export const createStudioProjectRoute = (
-	routeId: StudioFileRouteId<"/desktop/studio/$projectId" | "/studio-demo/studio/$projectId">,
+	routeId: StudioFileRouteId<"/_app/studio/$projectId" | "/studio-demo/studio/$projectId">,
 ) => {
 	const syncRoutedStudioBoardGameFx = Effect.fn("syncRoutedStudioBoardGameFx")(function* (
 		project: ProjectPayloadSchema.Type | undefined,

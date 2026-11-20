@@ -1,13 +1,13 @@
 import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRouteId";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { match } from "ts-pattern";
 import { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
 
 export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId"
+		| "/_app/studio/$projectId/items/$itemUid/detail/$sectionId"
 		| "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
 	>,
 ) => {
@@ -20,7 +20,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly interaction?: number;
 		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
-	return createFileRoute(routeId)({
+	const Route = createFileRoute(routeId)({
 		validateSearch: (search): StudioItemDetailRouteSearch => ({
 			ruleSetUid: IdSchema.safeParse(search.ruleSetUid).data,
 			conditionUid: IdSchema.safeParse(search.conditionUid).data,
@@ -40,8 +40,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 				.with("conditions", () => search.conditionUid !== undefined)
 				.otherwise((id) => readSectionsFn().some((section) => section.id === id));
 			if (admitted) return;
-			throw redirect({
-				to: routeId,
+			throw Route.redirect({
 				params: {
 					...params,
 					sectionId: "identity",
@@ -50,4 +49,5 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			});
 		},
 	});
+	return Route;
 };

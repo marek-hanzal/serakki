@@ -10,12 +10,12 @@ type VisualRouteId = "about" | "projects" | "studio" | "main-menu" | "settings" 
 
 const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRouteId | undefined =>
 	match(routeId)
-		.with("/desktop/", () => "startup" as const)
-		.with("/desktop/_launcher/main-menu", () => "main-menu" as const)
-		.with("/desktop/_launcher/settings", () => "settings" as const)
-		.with("/desktop/_launcher/about", () => "about" as const)
-		.with("/desktop/_launcher/projects", () => "projects" as const)
-		.with("/desktop/studio/$projectId", () => "studio" as const)
+		.with("/_app/", () => "startup" as const)
+		.with("/_app/_launcher/main-menu", () => "main-menu" as const)
+		.with("/_app/_launcher/settings", () => "settings" as const)
+		.with("/_app/_launcher/about", () => "about" as const)
+		.with("/_app/_launcher/projects", () => "projects" as const)
+		.with("/_app/studio/$projectId", () => "studio" as const)
 		.otherwise(() => undefined);
 
 const readVisualRouteIdFn = (matches: ReadonlyArray<TransitionMatch>) => {
@@ -31,10 +31,10 @@ const isSameStudioArtworkDetailTransitionFn = (
 	to: ReadonlyArray<TransitionMatch>,
 ) => {
 	const fromDetail = from.find(
-		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
+		(route) => route.routeId === "/_app/studio/$projectId/artwork/$resourceUid/detail",
 	);
 	const toDetail = to.find(
-		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
+		(route) => route.routeId === "/_app/studio/$projectId/artwork/$resourceUid/detail",
 	);
 	return (
 		fromDetail !== undefined &&

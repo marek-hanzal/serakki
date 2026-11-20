@@ -102,9 +102,13 @@ export const createFixtureFn = async () => {
 		return null;
 	};
 	const rootRoute = createRootRoute();
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => {
 			const { projectId } = studioRoute.useParams();
 			const { visible } = use(SettingsContext);
@@ -119,12 +123,14 @@ export const createFixtureFn = async () => {
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute,
-			outsideRoute,
+			rootRouteApp.addChildren([
+				studioRoute,
+				outsideRoute,
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/refresh-a",
+				"/studio/refresh-a",
 			],
 		}),
 	});
@@ -142,7 +148,7 @@ export const createFixtureFn = async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<SettingsContext.Provider value={settings}>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</SettingsContext.Provider>

@@ -62,9 +62,9 @@ const mountFn = async (playlistListLoaderFn?: () => Promise<void>) => {
 	fixture = await createFixtureFn({
 		family: "music",
 		playlistListLoaderFn,
-		initialPath: `/desktop/studio/visual-a/playlists/${Uids.first}/detail`,
+		initialPath: `/studio/visual-a/playlists/${Uids.first}/detail`,
 		playlistViewFn: createStudioProjectIdPlaylistsPlaylistUidDetailViewFn(
-			"/desktop/studio/$projectId/playlists/$playlistUid",
+			"/_app/studio/$projectId/playlists/$playlistUid",
 		).component,
 	});
 	await act(async () =>
@@ -307,7 +307,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	expect(projectFn().config.music).not.toHaveProperty("defaultPlaylistUid");
 	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 	const oldSaveFn = readFn().saveFn;
-	await f.navigateFn(`/desktop/studio/visual-a/playlists/${Uids.second}/detail`);
+	await f.navigateFn(`/studio/visual-a/playlists/${Uids.second}/detail`);
 	await act(async () => {
 		await oldSaveFn();
 	});
@@ -358,7 +358,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 			},
 		},
 	});
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/visual-a/playlists");
+	expect(f.router.state.location.pathname).toBe("/studio/visual-a/playlists");
 });
 
 it("retains an edited deleted playlist without resurrecting its identity", async () => {
@@ -418,7 +418,7 @@ it("retains an edited deleted playlist without resurrecting its identity", async
 		);
 	});
 	await vi.waitFor(() =>
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/visual-a/playlists"),
+		expect(f.router.state.location.pathname).toBe("/studio/visual-a/playlists"),
 	);
 	expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).toBeNull();
 });

@@ -19,7 +19,7 @@ import {
 describe("Settings mutation authority", () => {
 	it("publishes and persists application-wide sound levels", async () => {
 		const { container, registry, writeSound } = await renderSettings([
-			"/desktop/settings/sound",
+			"/settings/sound",
 		]);
 		const master = container.querySelector<HTMLButtonElement>(
 			'[data-ui="SoundLevelControl"][data-ui-label="Master"]',
@@ -55,8 +55,8 @@ describe("Settings mutation authority", () => {
 	it("blocks same-tick Back admission until the settings mutation settles", async () => {
 		const { container, deferred, router, writeWindowMode } = await renderSettings(
 			[
-				"/desktop/main-menu",
-				"/desktop/settings",
+				"/main-menu",
+				"/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -75,18 +75,18 @@ describe("Settings mutation authority", () => {
 		});
 
 		expect(writeWindowMode).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(router.state.location.pathname).toBe("/settings/game");
 
 		await act(async () => deferred.resolve());
 		await vi.waitFor(() => expect(back.disabled).toBe(false));
 		await act(async () => back.click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 	});
 
 	it("releases the command authority after a failed write", async () => {
 		const { container, deferred, writeCheatAvailability } = await renderSettings(
 			[
-				"/desktop/settings",
+				"/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -115,7 +115,7 @@ describe("Settings mutation authority", () => {
 	it("allows registry disposal before React cleans up a pending settings command", async () => {
 		const { container, registry, root, writeWindowMode, deferred } = await renderSettings(
 			[
-				"/desktop/settings",
+				"/settings",
 			],
 			{
 				deferWindowMode: true,

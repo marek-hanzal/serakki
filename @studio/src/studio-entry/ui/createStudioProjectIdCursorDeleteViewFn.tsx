@@ -5,7 +5,7 @@ import { StudioCursorDelete } from "~studio/cursor-authoring/ui/StudioCursorDele
 export const createStudioProjectIdCursorDeleteViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/cursors/$cursorId/delete"
+			| "/_app/studio/$projectId/cursors/$cursorId/delete"
 			| "/studio-demo/studio/$projectId/cursors/$cursorId/delete"
 		>,
 	) => ({

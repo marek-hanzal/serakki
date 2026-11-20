@@ -79,9 +79,13 @@ it("retains an encoded project draft across internal redirects and guards a redi
 			return <Outlet />;
 		},
 	});
-	const formRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId/project/form",
+		id: "_app",
+	});
+	const formRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId/project/form",
 		component: () => {
 			controller = useProjectFormController({
 				canActFn: () => true,
@@ -93,7 +97,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 	// This isolated root supplies the same params to the native file-route callback.
 	const beforeLoadFn: AnyRoute["options"]["beforeLoad"] =
 		createStudioProjectIdProjectFormSectionIdRouteFn(
-			"/desktop/studio/$projectId/project/form/$sectionId",
+			"/_app/studio/$projectId/project/form/$sectionId",
 		).options.beforeLoad;
 	const sectionRoute = createRoute({
 		getParentRoute: () => formRoute,
@@ -106,7 +110,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		path: "/",
 		beforeLoad: ({ params }) => {
 			throw redirect({
-				to: "/desktop/studio/$projectId/project/form/$sectionId",
+				to: "/studio/$projectId/project/form/$sectionId",
 				params: {
 					...params,
 					sectionId: "general",
@@ -116,16 +120,18 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		},
 	});
 	const detailRoute = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId/project/detail/$sectionId",
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId/project/detail/$sectionId",
 		component: () => <span>Translations</span>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			detailRoute,
-			formRoute.addChildren([
-				sectionRoute,
-				indexRoute,
+			rootRouteApp.addChildren([
+				detailRoute,
+				formRoute.addChildren([
+					sectionRoute,
+					indexRoute,
+				]),
 			]),
 		]),
 		history: createMemoryHistory(),
@@ -149,7 +155,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</RegistryContext.Provider>,

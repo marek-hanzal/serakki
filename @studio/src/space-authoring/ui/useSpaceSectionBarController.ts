@@ -134,7 +134,7 @@ export const useSpaceSectionBarController = (
 		onSelectFn: (option) => {
 			if (!owner.active || !shellNavigation.enabled || !shellNavigation.canNavigateFn())
 				return;
-			const routeId = resolvePath(
+			const fullPath = resolvePath(
 				studioEntry,
 				match(destination)
 					.with("new", () => "./spaces/new" as const)
@@ -147,7 +147,7 @@ export const useSpaceSectionBarController = (
 			if (
 				!router.matchRoutes(router.state.location).some(
 					(match) =>
-						match.routeId === routeId &&
+						match.fullPath === fullPath &&
 						isMatching(
 							{
 								projectId,

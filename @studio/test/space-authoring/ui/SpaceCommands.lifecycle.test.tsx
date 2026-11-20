@@ -64,7 +64,7 @@ const Probe = () => {
 	return null;
 };
 const pathFn = (id = "space-a", uid = 12003, section = "general") =>
-	`/desktop/studio/${id}/spaces/${uid}/detail/${section}`;
+	`/studio/${id}/spaces/${uid}/detail/${section}`;
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 beforeAll(() => {
 	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
@@ -193,5 +193,5 @@ it("keeps the accepted return after its own publication removes the source space
 		}),
 	);
 	await act(async () => current.deleteFn(12003));
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/space-a/spaces");
+	expect(f.router.state.location.pathname).toBe("/studio/space-a/spaces");
 });

@@ -341,7 +341,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	});
 
 	const trustedRenderer = yield* createTrustedRendererFx({
-		rendererUrl: `${localServer.origin}/desktop`,
+		rendererUrl: `${localServer.origin}/`,
 	});
 	const nativeClients = yield* registerBackendClientIpcFx({
 		trustedRenderer,

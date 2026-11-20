@@ -74,7 +74,7 @@ afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
 	family,
-	initialPath = `/desktop/studio/visual-a/${family}?query=resource&filter=all`,
+	initialPath = `/studio/visual-a/${family}?query=resource&filter=all`,
 	projectLoaderFn,
 	filterLoaderFn,
 	outsideLoaderFn,
@@ -258,9 +258,13 @@ export const createFixtureFn = async ({
 	);
 	const leaveFn = vi.fn(async () => undefined);
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<ProjectResourceUrlProvider>
 				<StudioShell>
@@ -273,19 +277,19 @@ export const createFixtureFn = async ({
 	const artwork = createRoute({
 		getParentRoute: () => studio,
 		path: "artwork",
-		validateSearch: createStudioProjectIdArtworkRouteFn("/desktop/studio/$projectId/artwork")
+		validateSearch: createStudioProjectIdArtworkRouteFn("/_app/studio/$projectId/artwork")
 			.options.validateSearch,
 	});
 	const images = createRoute({
 		getParentRoute: () => studio,
 		path: "images",
-		validateSearch: createStudioProjectIdImagesRouteFn("/desktop/studio/$projectId/images")
-			.options.validateSearch,
+		validateSearch: createStudioProjectIdImagesRouteFn("/_app/studio/$projectId/images").options
+			.validateSearch,
 	});
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		...createStudioProjectIdArtworkIndexViewFn("/desktop/studio/$projectId/artwork/"),
+		...createStudioProjectIdArtworkIndexViewFn("/_app/studio/$projectId/artwork/"),
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -294,7 +298,7 @@ export const createFixtureFn = async ({
 	const imagesIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		...createStudioProjectIdImagesIndexViewFn("/desktop/studio/$projectId/images/"),
+		...createStudioProjectIdImagesIndexViewFn("/_app/studio/$projectId/images/"),
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -380,71 +384,73 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				playlists.addChildren([
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					playlists.addChildren([
+						createRoute({
+							getParentRoute: () => playlists,
+							path: "/",
+							loader: () => playlistListLoaderFn?.(),
+						}),
+						playlist.addChildren([
+							playlistDetail,
+						]),
+					]),
 					createRoute({
-						getParentRoute: () => playlists,
-						path: "/",
-						loader: () => playlistListLoaderFn?.(),
+						getParentRoute: () => studio,
+						path: "board",
+						component: () => boardViewFn?.(),
 					}),
-					playlist.addChildren([
-						playlistDetail,
+					music.addChildren([
+						musicIndex,
+						...(family === "music"
+							? [
+									deletion,
+								]
+							: []),
+					]),
+					sfx.addChildren([
+						sfxIndex,
+						...(family === "sfx"
+							? [
+									deletion,
+								]
+							: []),
+					]),
+					artwork.addChildren([
+						artworkIndex,
+						...(family === "artwork" && editViewFn
+							? [
+									editing,
+								]
+							: []),
+						...(family === "artwork"
+							? [
+									deletion,
+								]
+							: []),
+					]),
+					images.addChildren([
+						imagesIndex,
+						...(family === "images" && editViewFn
+							? [
+									editing,
+								]
+							: []),
+						...(family === "images"
+							? [
+									deletion,
+								]
+							: []),
 					]),
 				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "board",
-					component: () => boardViewFn?.(),
+					getParentRoute: () => rootRoute,
+					path: "/outside",
+					component: () => null,
+					loader: outsideLoaderFn,
 				}),
-				music.addChildren([
-					musicIndex,
-					...(family === "music"
-						? [
-								deletion,
-							]
-						: []),
-				]),
-				sfx.addChildren([
-					sfxIndex,
-					...(family === "sfx"
-						? [
-								deletion,
-							]
-						: []),
-				]),
-				artwork.addChildren([
-					artworkIndex,
-					...(family === "artwork" && editViewFn
-						? [
-								editing,
-							]
-						: []),
-					...(family === "artwork"
-						? [
-								deletion,
-							]
-						: []),
-				]),
-				images.addChildren([
-					imagesIndex,
-					...(family === "images" && editViewFn
-						? [
-								editing,
-							]
-						: []),
-					...(family === "images"
-						? [
-								deletion,
-							]
-						: []),
-				]),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-				loader: outsideLoaderFn,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -466,7 +472,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</HotkeysProvider>

@@ -36,7 +36,7 @@ const createRouter = (
 		);
 		state.matches = [
 			{
-				routeId: "/desktop/game/$packageId/action/exit",
+				routeId: "/_app/game/$packageId/action/exit",
 				status: "success",
 				loaderData: resource,
 			},
@@ -86,7 +86,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await lifecycle.readBeforeClose()();
 		vi.useFakeTimers();
 		expect(router.navigate).toHaveBeenCalledWith({
-			to: "/desktop/game/$packageId/action/exit",
+			to: "/game/$packageId/action/exit",
 			params: {
 				packageId: "package:close",
 			},

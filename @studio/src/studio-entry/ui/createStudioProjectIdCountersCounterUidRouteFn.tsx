@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 /** The native route owns exact Counter identity encoding for all of its detail descendants. */
 export const createStudioProjectIdCountersCounterUidRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/counters/$counterUid"
+		| "/_app/studio/$projectId/counters/$counterUid"
 		| "/studio-demo/studio/$projectId/counters/$counterUid"
 	>,
 ) =>

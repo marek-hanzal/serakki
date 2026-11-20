@@ -52,7 +52,7 @@ afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
 });
-const path = "/desktop/studio/mcp-a/mcp/server";
+const path = "/studio/mcp-a/mcp/server";
 
 it("binds Start to the exact canonical publication before React retires its old callback", async () => {
 	fixture = await createFixtureFn({

@@ -31,8 +31,8 @@ owners remain unchanged.
 | [`GameOnboardingPreferences`](service/GameOnboardingPreferences.ts) | Player-wide tutorial preference capability; explicit writes advance a revision so automatic acknowledgement cannot overwrite a newer Settings reset. |
 | [`TutorialSeenAtom`](atom/TutorialSeenAtom.ts), [`setTutorialSeenAtom`](atom/setTutorialSeenAtom.ts) | Fresh Settings read and accepted bidirectional preference command, without a second bootstrap projection. |
 
-The desktop [`enter-game` route](../@routes/desktop/enter-game/$packageId.tsx)
-releases Studio Board ownership and prepares entry while the current route remains
+The desktop [`enter-game` route](../@routes/_app/enter-game/$packageId.tsx)
+prepares entry while the current route remains
 visible. Skipped welcome redirects straight to acquisition. A prepared welcome
 retains its media through [`createRouteLeaseFx`](../application-shell/fx/createRouteLeaseFx.ts).
 Enter navigates to the installed Game load action, which owns acquisition.

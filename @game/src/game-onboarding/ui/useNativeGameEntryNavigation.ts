@@ -54,7 +54,7 @@ export const useNativeGameEntryNavigation = ({
 	const enterFn = useCallback(async () => {
 		if (!readAdmittedFn()) return;
 		await router.navigate({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/action/load-game/$packageId",
 			params: {
 				packageId,
 			},
@@ -72,7 +72,7 @@ export const useNativeGameEntryNavigation = ({
 	const returnFn = useCallback(async () => {
 		if (!readAdmittedFn()) return;
 		await router.navigate({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 			replace: true,
 		});
 	}, [

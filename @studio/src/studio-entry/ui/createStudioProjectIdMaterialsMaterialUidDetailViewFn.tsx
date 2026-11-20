@@ -11,7 +11,7 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const createStudioProjectIdMaterialsMaterialUidDetailViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/materials/$materialUid"
+			| "/_app/studio/$projectId/materials/$materialUid"
 			| "/studio-demo/studio/$projectId/materials/$materialUid"
 		>,
 	) => ({

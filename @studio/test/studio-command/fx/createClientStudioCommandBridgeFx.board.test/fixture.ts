@@ -31,8 +31,8 @@ export const createFixtureFn = async (
 	const routerState = {
 		status: "idle",
 		matches: [
-			"/desktop/studio/$projectId",
-			"/desktop/studio/$projectId/board",
+			"/_app/studio/$projectId",
+			"/_app/studio/$projectId/board",
 		].map((routeId) => ({
 			routeId,
 			params: {

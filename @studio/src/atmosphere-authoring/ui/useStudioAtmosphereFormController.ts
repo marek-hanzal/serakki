@@ -187,7 +187,7 @@ export const useStudioAtmosphereFormController = ({
 			: "./atmospheres/$atmosphereUid/form";
 	const ownsRouteFn = useCallback(
 		(location: BlockerLocation) =>
-			location.routeId ===
+			location.fullPath ===
 				resolvePath(
 					studioEntry,
 					identity.isNew ? "./atmospheres/new" : definitionRoute,

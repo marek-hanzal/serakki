@@ -94,7 +94,7 @@ const createHarness = async (game: Game) => {
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/game/${packageId}/action/exit`,
+				`/game/${packageId}/action/exit`,
 			],
 		}),
 	});
@@ -172,7 +172,7 @@ describe("game exit action route", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/action/exit`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
 	});
 
 	it("logs failed finalization but still completes without recovery UI", async () => {
@@ -214,7 +214,7 @@ describe("game exit action route", () => {
 			}),
 		);
 		const { rendererRuntime, resource, router } = await createHarness(game);
-		router.history.replace(`/desktop/game/${packageId}/action/leave?destination=main-menu`);
+		router.history.replace(`/game/${packageId}/action/leave?destination=main-menu`);
 		const leaving = router.load();
 		await vi.advanceTimersByTimeAsync(0);
 		await vi.advanceTimersByTimeAsync(2_500);
@@ -228,7 +228,7 @@ describe("game exit action route", () => {
 		);
 
 		const exiting = router.navigate({
-			to: "/desktop/game/$packageId/action/exit",
+			to: "/game/$packageId/action/exit",
 			params: {
 				packageId,
 			},
@@ -245,6 +245,6 @@ describe("game exit action route", () => {
 			),
 		);
 		expect(terminalLifecycleFailure).toBe(firstLifecycleFailure);
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/action/exit`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
 	});
 });

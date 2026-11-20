@@ -29,7 +29,7 @@ afterEach(async () => {
 	shortcuts.clear();
 });
 const pathFn = (key: string) =>
-	`/desktop/studio/create-a/${key === "n" ? "items/list" : `artwork/${U.artA}/detail/overview`}`;
+	`/studio/create-a/${key === "n" ? "items/list" : `artwork/${U.artA}/detail/overview`}`;
 const shortcutFn = (key: string) => {
 	const callbackFn = shortcuts.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);

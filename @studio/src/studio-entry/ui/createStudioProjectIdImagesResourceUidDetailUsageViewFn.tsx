@@ -6,7 +6,7 @@ import { StudioVisualUsage } from "~studio/resource-authoring/ui/StudioVisualUsa
 export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+			| "/_app/studio/$projectId/images/$resourceUid/detail/usage"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/usage"
 		>,
 	) => {

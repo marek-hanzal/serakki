@@ -7,7 +7,7 @@ import { StudioArtworkManager } from "~studio/artwork-authoring/ui/StudioArtwork
 export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			"/desktop/studio/$projectId/artwork/" | "/studio-demo/studio/$projectId/artwork/"
+			"/_app/studio/$projectId/artwork/" | "/studio-demo/studio/$projectId/artwork/"
 		>,
 	) => ({
 		component: () => {

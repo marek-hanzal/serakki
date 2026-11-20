@@ -102,8 +102,8 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 							},
 							match.params,
 						) &&
-						((command === "copy" && match.routeId === listId) ||
-							(match.routeId === detailId &&
+						((command === "copy" && match.fullPath === listId) ||
+							(match.fullPath === detailId &&
 								isMatching(
 									{
 										spaceUid,

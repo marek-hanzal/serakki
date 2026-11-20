@@ -113,7 +113,7 @@ const mountFn = async () => {
 	const renderFn = () =>
 		act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form />
 				</StudioEntryProvider>,
 			),

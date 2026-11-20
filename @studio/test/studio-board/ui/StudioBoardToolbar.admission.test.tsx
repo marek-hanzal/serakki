@@ -66,7 +66,7 @@ afterEach(async () => {
 it("rejects a captured Board mode through Exit and admits a fresh callback afterward", async () => {
 	fixture = await createFixtureFn({
 		family: "artwork",
-		initialPath: "/desktop/studio/visual-a/board",
+		initialPath: "/studio/visual-a/board",
 		boardViewFn: () => <Board />,
 	});
 	const f = fixture;

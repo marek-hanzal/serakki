@@ -5,7 +5,7 @@ import { StudioCursorEdit } from "~studio/cursor-authoring/ui/StudioCursorEdit";
 export const createStudioProjectIdCursorEditViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/cursors/$cursorId/edit"
+			| "/_app/studio/$projectId/cursors/$cursorId/edit"
 			| "/studio-demo/studio/$projectId/cursors/$cursorId/edit"
 		>,
 	) => ({

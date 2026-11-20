@@ -74,7 +74,7 @@ const surfaces = [
 	},
 ] as const;
 const pathFn = (surface: (typeof surfaces)[number]) =>
-	`/desktop/studio/visual-a/${surface.segment}/${surface.uid}/detail/overview?filter=unused&query=keep`;
+	`/studio/visual-a/${surface.segment}/${surface.uid}/detail/overview?filter=unused&query=keep`;
 const shortcutFn = (key = "u") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);

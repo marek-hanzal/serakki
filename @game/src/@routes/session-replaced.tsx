@@ -20,7 +20,7 @@ function SessionReplacedPage() {
 		<SessionReplacedView
 			onContinueFn={() =>
 				void router.navigate({
-					to: "/desktop",
+					to: "/",
 					reloadDocument: true,
 				})
 			}

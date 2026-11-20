@@ -36,7 +36,7 @@ describe("game load failure recovery", () => {
 				),
 			)
 			.mockReturnValue(Effect.succeed(createGame()));
-		const { router } = createHarness(`/desktop/action/load-game/${packageId}?newGame=true`);
+		const { router } = createHarness(`/action/load-game/${packageId}?newGame=true`);
 		const loading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalled());
 		await vi.advanceTimersByTimeAsync(10_000);
@@ -45,7 +45,7 @@ describe("game load failure recovery", () => {
 			packageId,
 		});
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 		expect(router.state.location.search).toEqual({});
 	});
 	it("preserves confirmed New Game when entry already owns that package", async () => {
@@ -59,10 +59,10 @@ describe("game load failure recovery", () => {
 				),
 			)
 			.mockReturnValue(Effect.succeed(createGame()));
-		const { router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { router } = createHarness(`/action/load-game/${packageId}`);
 		await loadRoute(router);
 		const loading = router.navigate({
-			to: "/desktop/enter-game/$packageId",
+			to: "/enter-game/$packageId",
 			params: {
 				packageId,
 			},
@@ -77,19 +77,19 @@ describe("game load failure recovery", () => {
 			packageId,
 		});
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 		expect(router.state.location.search).toEqual({});
 	});
 	it("discards an ordinary failed bootstrap and exits without deleting a save", async () => {
 		createGameFxMock.mockReturnValue(Effect.fail(new Error("bootstrap failed")));
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
 
 		await loadRoute(router);
 		const container = await renderRouter(router);
 
 		await clickControl(container, "Exit to Main Menu");
 
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -100,7 +100,7 @@ describe("game load failure recovery", () => {
 			router.history.back();
 			await Promise.resolve();
 		});
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(router.state.location.pathname).toBe("/main-menu");
 	});
 
 	it("cleans only the verified failed save, exits, and permits a later fresh Play", async () => {
@@ -115,7 +115,7 @@ describe("game load failure recovery", () => {
 				}),
 			),
 		);
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
 
 		await loadRoute(router);
 		const container = await renderRouter(router);
@@ -132,19 +132,19 @@ describe("game load failure recovery", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup);
 		await act(async () => {
 			router.history.back();
 			await Promise.resolve();
 		});
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(router.state.location.pathname).toBe("/main-menu");
 
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		await act(async () => {
 			const navigation = router.navigate({
-				to: "/desktop/action/load-game/$packageId",
+				to: "/action/load-game/$packageId",
 				params: {
 					packageId,
 				},
@@ -156,7 +156,7 @@ describe("game load failure recovery", () => {
 			await navigation;
 		});
 
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -175,7 +175,7 @@ describe("game load failure recovery", () => {
 				}),
 			),
 		);
-		const { router } = createHarness(`/desktop/action/load-game/${packageId}`);
+		const { router } = createHarness(`/action/load-game/${packageId}`);
 
 		await loadRoute(router);
 		const container = await renderRouter(router);

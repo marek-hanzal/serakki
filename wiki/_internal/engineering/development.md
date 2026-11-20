@@ -25,7 +25,7 @@ are not installed. These repairs stay local to the packager's dependency tree.
 no local patch.
 
 The root [`mise.toml`](../../../mise.toml) exposes common Game, Studio and Web
-builds, development, previews and Web deployment, plus one complete `check`.
+builds and previews, Web development and deployment, plus one complete `check`.
 It declares no tools or environment. For example,
 `mise run game:build -- --project ../project/serakki` forwards to Game's own
 cross-platform build. `mise run game:preview`, `mise run studio:preview` and
@@ -196,8 +196,9 @@ The lower-level tasks remain available for deliberate incremental work:
   `win-unpacked/`. Outputs live under `.out/desktop/release/`. They neither
   recompile nor establish that separately prepared renderer, main and packs match.
 - `preview-macos` opens prepared output with `electron-vite preview --skipBuild`.
-  `dev` stages public assets and runs Vite HMR; a browser cannot supply Electron's
-  native host API.
+
+Game and Studio use explicit builds followed by Electron preview. Neither has a
+standalone Vite development task; Web owns its browser development server.
 
 The renderer, main/preload and bundled packs are shared working slots across
 platforms and editions. Main/preload JavaScript is platform-neutral for identical
@@ -293,7 +294,7 @@ Start with [`README.md`](../../../README.md) and the complete platform build abo
 
 Native **Dev / Development** Settings are opt-in through `--dev`, including in
 packaged apps. A normal launch hides the tab and redirects direct
-`/desktop/settings/dev` entry to Common Settings. Both apps can open diagnostic
+`/settings/dev` entry to Common Settings. Both apps can open diagnostic
 logs and their own data folder. Game additionally owns hard reset; Studio owns
 CLI installation and shell completion controls and has no hard reset. These
 controls do not change ordinary Settings, authoring/MCP or player Cheat tools.

@@ -6,8 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdItemsItemUidRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/items/$itemUid"
-		| "/studio-demo/studio/$projectId/items/$itemUid"
+		"/_app/studio/$projectId/items/$itemUid" | "/studio-demo/studio/$projectId/items/$itemUid"
 	>,
 ) => {
 	const Route = createFileRoute(routeId)({

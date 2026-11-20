@@ -86,14 +86,14 @@ export const useStudioAudioResourceDetailController = ({
 		options: AudioDetailSections,
 		onSelectFn: (tab) => {
 			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
-			const routeId = resolvePath(studioEntry, to, "preserve");
+			const fullPath = resolvePath(studioEntry, to, "preserve");
 			// Edit shares this route ID; its waiting target must retire View/Delete shortcuts before mount.
 			if (
 				!router
 					.matchRoutes(router.state.location)
 					.some(
 						(match) =>
-							match.routeId === routeId &&
+							match.fullPath === fullPath &&
 							"projectId" in match.params &&
 							match.params.projectId === project.projectId &&
 							"resourceUid" in match.params &&

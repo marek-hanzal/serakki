@@ -148,9 +148,13 @@ export const createFixtureFn = async (projectId: string) => {
 	const rootRoute = createRootRoute({
 		component: Outlet,
 	});
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -169,14 +173,16 @@ export const createFixtureFn = async (projectId: string) => {
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute.addChildren([
-				buildRoute,
-				otherRoute,
+			rootRouteApp.addChildren([
+				studioRoute.addChildren([
+					buildRoute,
+					otherRoute,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/studio/${projectId}/build`,
+				`/studio/${projectId}/build`,
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -186,7 +192,7 @@ export const createFixtureFn = async (projectId: string) => {
 	const renderFn = (nextVisible = true, selected: ProjectPayloadSchema.Type = project) =>
 		act(async () => {
 			visible = nextVisible;
-			const path = `/desktop/studio/${selected.projectId}/build`;
+			const path = `/studio/${selected.projectId}/build`;
 			if (router.state.location.pathname !== path)
 				await router.navigate({
 					href: path,
@@ -195,7 +201,7 @@ export const createFixtureFn = async (projectId: string) => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<StudioProjectProvider loaded={selected}>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<StudioProjectReplacementBoundary>
 								<StudioHostNavigationProvider
 									value={{

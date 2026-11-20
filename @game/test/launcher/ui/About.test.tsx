@@ -33,7 +33,7 @@ const mountFn = async ({
 	});
 	const desktop = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "desktop",
+		id: "_app",
 	});
 	const launcher = createRoute({
 		getParentRoute: () => desktop,
@@ -68,7 +68,7 @@ const mountFn = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/about",
+				"/about",
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -112,14 +112,14 @@ it("retires retained About Escape callbacks after departure and another About vi
 	const f = await mountFn();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	await act(async () => f.retainedEscape(escapeFn()));
 	expect(f.navigation).not.toHaveBeenCalled();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/about",
+			to: "/about",
 		}),
 	);
 	await act(async () => f.retainedEscape(escapeFn()));
@@ -162,7 +162,7 @@ it("does not replace a sibling navigation while About remains mounted during its
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
@@ -175,7 +175,7 @@ it("does not replace a sibling navigation while About remains mounted during its
 			await departure;
 		});
 	}
-	expect(f.router.state.location.pathname).toBe("/desktop/settings");
+	expect(f.router.state.location.pathname).toBe("/settings");
 });
 
 it("settles superseded Back without publishing its error while About is still waiting for another target", async () => {
@@ -191,7 +191,7 @@ it("settles superseded Back without publishing its error while About is still wa
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
@@ -215,12 +215,12 @@ it("settles a retired visit without copying its failure into a successor and all
 	await act(async () => f.backFn().click());
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/about",
+			to: "/about",
 		}),
 	);
 	await act(async () => gate.reject(new Error("Obsolete About failure")));

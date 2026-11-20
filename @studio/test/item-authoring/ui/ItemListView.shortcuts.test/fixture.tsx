@@ -59,7 +59,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
-	initialPath = "/desktop/studio/view-a/items/list?query=water",
+	initialPath = "/studio/view-a/items/list?query=water",
 	projectLoaderFn,
 	filterLoaderFn,
 	outsideLoaderFn,
@@ -151,9 +151,13 @@ export const createFixtureFn = async ({
 			return null;
 		},
 	});
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -161,7 +165,7 @@ export const createFixtureFn = async ({
 		),
 		loader: ({ params }) => projectLoaderFn?.(params.projectId),
 	});
-	const routeId = "/desktop/studio/$projectId/items/list";
+	const routeId = "/_app/studio/$projectId/items/list";
 	const list = createRoute({
 		getParentRoute: () => studio,
 		path: "items/list",
@@ -174,43 +178,45 @@ export const createFixtureFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				list,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					list,
+					createRoute({
+						getParentRoute: () => studio,
+						path: "project",
+						component: () => null,
+					}),
+					createRoute({
+						getParentRoute: () => studio,
+						path: "items/$itemUid/form/$sectionId",
+						component: () => formViewFn?.(),
+					}),
+					createRoute({
+						getParentRoute: () => studio,
+						path: "items/$itemUid/detail/$sectionId",
+						params: {
+							parse: (params) => ({
+								...params,
+								itemUid: IdKeySchema.parse(params.itemUid),
+							}),
+							stringify: (params) => ({
+								...params,
+								itemUid: String(params.itemUid),
+							}),
+						},
+						validateSearch: createStudioProjectIdItemsItemUidDetailSectionIdRouteFn(
+							"/_app/studio/$projectId/items/$itemUid/detail/$sectionId",
+						).options.validateSearch,
+						component: () => detailViewFn?.(),
+					}),
+				]),
 				createRoute({
-					getParentRoute: () => studio,
-					path: "project",
+					getParentRoute: () => rootRoute,
+					path: "/outside",
 					component: () => null,
-				}),
-				createRoute({
-					getParentRoute: () => studio,
-					path: "items/$itemUid/form/$sectionId",
-					component: () => formViewFn?.(),
-				}),
-				createRoute({
-					getParentRoute: () => studio,
-					path: "items/$itemUid/detail/$sectionId",
-					params: {
-						parse: (params) => ({
-							...params,
-							itemUid: IdKeySchema.parse(params.itemUid),
-						}),
-						stringify: (params) => ({
-							...params,
-							itemUid: String(params.itemUid),
-						}),
-					},
-					validateSearch: createStudioProjectIdItemsItemUidDetailSectionIdRouteFn(
-						"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
-					).options.validateSearch,
-					component: () => detailViewFn?.(),
+					loader: outsideLoaderFn,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-				loader: outsideLoaderFn,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -232,7 +238,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</HotkeysProvider>

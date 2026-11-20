@@ -57,9 +57,13 @@ const createFixtureFn = async () => {
 	);
 	let startup: Fiber.Fiber<void, unknown> | undefined;
 	const root = createRootRoute();
-	const studio = createRoute({
+	const rootApp = createRoute({
 		getParentRoute: () => root,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootApp,
+		path: "/studio/$projectId",
 		// The real route starts Board synchronization without awaiting it.
 		onEnter: () => {
 			startup = Effect.runFork(owner.syncFx(project));
@@ -67,16 +71,18 @@ const createFixtureFn = async () => {
 	});
 	const router = createRouter({
 		routeTree: root.addChildren([
-			studio.addChildren([
-				createRoute({
-					getParentRoute: () => studio,
-					path: "board",
-				}),
+			rootApp.addChildren([
+				studio.addChildren([
+					createRoute({
+						getParentRoute: () => studio,
+						path: "board",
+					}),
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/studio/${project.projectId}/board`,
+				`/studio/${project.projectId}/board`,
 			],
 		}),
 		isServer: false,

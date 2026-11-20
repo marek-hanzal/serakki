@@ -7,7 +7,7 @@ import { List } from "~studio/item-authoring/ui/List";
 export const createStudioProjectIdItemsListViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			"/desktop/studio/$projectId/items/list" | "/studio-demo/studio/$projectId/items/list"
+			"/_app/studio/$projectId/items/list" | "/studio-demo/studio/$projectId/items/list"
 		>,
 	) => ({
 		component: () => {

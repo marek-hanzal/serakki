@@ -29,11 +29,11 @@ describe("Studio project route lifecycle", () => {
 		for (const [mode, to] of [
 			[
 				"detail",
-				"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+				"/studio/$projectId/items/$itemUid/detail/$sectionId",
 			],
 			[
 				"form",
-				"/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
+				"/studio/$projectId/items/$itemUid/form/$sectionId",
 			],
 		] as const) {
 			await router.navigate({
@@ -44,7 +44,7 @@ describe("Studio project route lifecycle", () => {
 				},
 			});
 			expect(router.state.location.pathname).toBe(
-				`/desktop/studio/project-a/items/${U.water}/${mode}/conditions`,
+				`/studio/project-a/items/${U.water}/${mode}/conditions`,
 			);
 			expect(router.state.matches.at(-1)?.search).toMatchObject({
 				conditionUid,
@@ -55,7 +55,7 @@ describe("Studio project route lifecycle", () => {
 				search: {},
 			});
 			expect(router.state.location.pathname).toBe(
-				`/desktop/studio/project-a/items/${U.water}/${mode}/identity`,
+				`/studio/project-a/items/${U.water}/${mode}/identity`,
 			);
 		}
 	});
@@ -70,7 +70,7 @@ describe("Studio project route lifecycle", () => {
 			]);
 
 		await harness.router.navigate({
-			to: "/desktop/studio/$projectId/board",
+			to: "/studio/$projectId/board",
 			params: {
 				projectId: "project-b",
 			},
@@ -102,7 +102,7 @@ describe("Studio project route lifecycle", () => {
 			});
 
 		await harness.router.navigate({
-			to: "/desktop/projects",
+			to: "/projects",
 		});
 		await expect
 			.poll(() =>
@@ -132,7 +132,7 @@ describe("Studio project route lifecycle", () => {
 			]);
 
 		await harness.router.navigate({
-			to: "/desktop/studio/$projectId/board",
+			to: "/studio/$projectId/board",
 			params: {
 				projectId: "missing",
 			},
@@ -151,7 +151,7 @@ describe("Studio project route lifecycle", () => {
 		]);
 
 		await harness.router.navigate({
-			to: "/desktop/projects",
+			to: "/projects",
 		});
 		expect(
 			await harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)),
@@ -187,7 +187,7 @@ describe("Studio project route lifecycle", () => {
 		expect(harness.events).toEqual(revisionTwoEvents);
 
 		await harness.router.navigate({
-			to: "/desktop/studio/$projectId/items/list",
+			to: "/studio/$projectId/items/list",
 			params: {
 				projectId: "project-a",
 			},
@@ -208,7 +208,7 @@ describe("Studio project route lifecycle", () => {
 		expect(state.resource.game.projectRevision).toBe(2);
 
 		await harness.router.navigate({
-			to: "/desktop/projects",
+			to: "/projects",
 		});
 		await expect
 			.poll(() =>

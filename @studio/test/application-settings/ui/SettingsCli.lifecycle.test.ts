@@ -34,13 +34,13 @@ it.each(kinds)("retires %s mutation callbacks after Dev leave and remount", asyn
 	const mutateFn = kind === "cli" ? f.cliUninstall : f.completionUninstall;
 	await act(async () => {
 		await f.router.navigate({
-			to: "/desktop/settings/general",
+			to: "/settings/general",
 		});
 		oldFn();
 	});
 	await act(async () => {
 		await f.router.navigate({
-			to: "/desktop/settings/dev",
+			to: "/settings/dev",
 		});
 		oldFn();
 	});
@@ -77,7 +77,7 @@ it.each(kinds)("rejects %s mutation during Back or pending navigation", async (k
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/studio/$projectId",
+				to: "/studio/$projectId",
 				params: {
 					projectId: "exact.project",
 				},
@@ -100,7 +100,7 @@ it.each(kinds)("rejects %s mutation during Back or pending navigation", async (k
 			await departure;
 		});
 	}
-	expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/studio/exact.project");
+	expect(f.router.state.resolvedLocation?.pathname).toBe("/studio/exact.project");
 });
 
 it.each(kinds)("does not let old %s Replace consent act on a new conflict record", async (kind) => {

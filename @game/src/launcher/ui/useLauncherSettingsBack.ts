@@ -36,7 +36,7 @@ export const useLauncherSettingsBack = (): Effect.Effect<void, unknown, never> =
 			return Effect.tryPromise({
 				try: () =>
 					navigateFn({
-						to: "/desktop/main-menu",
+						to: "/main-menu",
 						replace: true,
 					}),
 				catch: (error) => error,

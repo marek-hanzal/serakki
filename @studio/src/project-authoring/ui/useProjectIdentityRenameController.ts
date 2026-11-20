@@ -104,7 +104,7 @@ export const useProjectIdentityRenameController = ({
 				.matchRoutes(router.state.location)
 				.some(
 					(match) =>
-						match.routeId ===
+						match.fullPath ===
 							resolvePath(studioEntry, "./project/detail/$sectionId", "preserve") &&
 						"projectId" in match.params &&
 						match.params.projectId === project.projectId &&

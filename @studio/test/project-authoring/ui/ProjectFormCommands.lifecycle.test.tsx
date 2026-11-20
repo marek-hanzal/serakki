@@ -32,9 +32,7 @@ it("locks delayed Board edits while the native Form's accepted Save settles", as
 			expect(await saving).toBe(true);
 		});
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
-		expect(f.router.state.location.pathname).toBe(
-			"/desktop/studio/project-one/project/detail/images",
-		);
+		expect(f.router.state.location.pathname).toBe("/studio/project-one/project/detail/images");
 	} finally {
 		gate.resolve();
 		await saving;

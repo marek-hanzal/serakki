@@ -95,7 +95,7 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 		expect(remove.disabled).toBe(true);
 		expect(picker.disabled).toBe(true);
 		expect(refresh.disabled).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/enter-game/game");
+		expect(f.router.state.location.pathname).toBe("/enter-game/game");
 		expect(f.container.querySelector('[data-action="refresh games"]')).not.toBeNull();
 	} finally {
 		await act(async () => {
@@ -103,7 +103,7 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 		});
 	}
 	await vi.waitFor(() =>
-		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/enter-game/game"),
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/enter-game/game"),
 	);
 });
 
@@ -119,7 +119,7 @@ it("reopens the same selector after cancelled native navigation without admittin
 		);
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/games",
+				to: "/games",
 				replace: true,
 			});
 		});
@@ -133,5 +133,5 @@ it("reopens the same selector after cancelled native navigation without admittin
 			f.gate.resolve();
 		});
 	}
-	expect(f.router.state.location.pathname).toBe("/desktop/games");
+	expect(f.router.state.location.pathname).toBe("/games");
 });

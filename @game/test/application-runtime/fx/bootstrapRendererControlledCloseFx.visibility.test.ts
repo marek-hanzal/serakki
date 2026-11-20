@@ -42,7 +42,7 @@ const openCloseFn = async (saveError?: Error) => {
 		);
 		state.matches = [
 			{
-				routeId: "/desktop/game/$packageId/action/exit",
+				routeId: "/_app/game/$packageId/action/exit",
 				status: "success",
 				loaderData: resource,
 			},

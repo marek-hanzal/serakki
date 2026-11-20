@@ -5,7 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 /** The native route owns exact Atmosphere identity encoding for all of its detail descendants. */
 export const createStudioProjectIdAtmospheresAtmosphereUidRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/atmospheres/$atmosphereUid"
+		| "/_app/studio/$projectId/atmospheres/$atmosphereUid"
 		| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid"
 	>,
 ) =>

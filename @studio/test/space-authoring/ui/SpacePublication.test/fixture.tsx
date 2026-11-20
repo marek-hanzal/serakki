@@ -187,9 +187,13 @@ export const mountFormFn = async ({
 	RendererAtomRegistry.set(epochAtom, 0);
 	const loaded = current;
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioProjectProvider loaded={loaded}>
 				<StudioProjectReplacementBoundary>
@@ -214,7 +218,7 @@ export const mountFormFn = async ({
 			}),
 		},
 		component: createStudioProjectIdSpacesSpaceUidFormViewFn(
-			"/desktop/studio/$projectId/spaces/$spaceUid/form",
+			"/_app/studio/$projectId/spaces/$spaceUid/form",
 		).component,
 	});
 	const section = createRoute({
@@ -252,20 +256,22 @@ export const mountFormFn = async ({
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				form.addChildren([
-					section,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					form.addChildren([
+						section,
+					]),
+					newSpace.addChildren([
+						newSection,
+					]),
+					detail,
+					list,
 				]),
-				newSpace.addChildren([
-					newSection,
-				]),
-				detail,
-				list,
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/studio/${loaded.projectId}/spaces/${spaceUid}/form/general`,
+				`/studio/${loaded.projectId}/spaces/${spaceUid}/form/general`,
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -277,7 +283,7 @@ export const mountFormFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<StudioHostNavigationProvider
 						value={{
 							leaveFn: async () => undefined,
@@ -316,14 +322,16 @@ export const mountFormFn = async ({
 			await act(async () =>
 				router.navigate({
 					href: creating
-						? `/desktop/studio/${loaded.projectId}/spaces/new/${sectionId}`
-						: `/desktop/studio/${loaded.projectId}/spaces/${spaceUid}/form/${sectionId}`,
+						? `/studio/${loaded.projectId}/spaces/new/${sectionId}`
+						: `/studio/${loaded.projectId}/spaces/${spaceUid}/form/${sectionId}`,
 				}),
 			);
 		},
 		cleanupFn: async () => {
-			owner.discardAllFn();
-			await act(async () => root.unmount());
+			await act(async () => {
+				owner.discardAllFn();
+				root.unmount();
+			});
 			releaseEpochFn();
 			releaseProjectFn();
 			host.remove();

@@ -38,8 +38,8 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 const paths = [
-	"/desktop/studio/section-a/items/6101/detail/identity",
-	"/desktop/studio/section-a/project/detail/general",
+	"/studio/section-a/items/6101/detail/identity",
+	"/studio/section-a/project/detail/general",
 ];
 const pressEditFn = () =>
 	document.body.dispatchEvent(

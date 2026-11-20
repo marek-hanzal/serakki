@@ -166,7 +166,7 @@ describe("critical Game route lifecycle", () => {
 	it("ends the renderer after failed leave and never republishes the frozen Game", async () => {
 		const failure = new Error("disk full");
 		const { resource, router } = await createHarness({
-			initialPath: `/desktop/game/${packageId}/action/leave?destination=main-menu`,
+			initialPath: `/game/${packageId}/action/leave?destination=main-menu`,
 			game: createGame({
 				disposeFx: Effect.fail(failure),
 			}),
@@ -180,7 +180,7 @@ describe("critical Game route lifecycle", () => {
 
 		await act(async () => {
 			await router.navigate({
-				to: "/desktop/game/$packageId/board",
+				to: "/game/$packageId/board",
 				params: {
 					packageId,
 				},
@@ -197,7 +197,7 @@ describe("critical Game route lifecycle", () => {
 		installElectronApi(() => Promise.reject(new Error("clear failed")));
 		const discard = vi.fn();
 		const { resource, router } = await createHarness({
-			initialPath: `/desktop/game/${packageId}/action/reset`,
+			initialPath: `/game/${packageId}/action/reset`,
 			game: createGame({
 				disposeWithoutSaveFx: Effect.sync(discard),
 			}),

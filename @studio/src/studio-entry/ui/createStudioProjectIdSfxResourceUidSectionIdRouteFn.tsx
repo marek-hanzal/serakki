@@ -1,14 +1,14 @@
 import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRouteId";
 import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 export const createStudioProjectIdSfxResourceUidSectionIdRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
+		| "/_app/studio/$projectId/sfx/$resourceUid/$sectionId"
 		| "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
 	>,
 ) => {
-	return createFileRoute(routeId)({
+	const Route = createFileRoute(routeId)({
 		params: StudioAudioResourceRouteParams,
 		beforeLoad: ({ params }) => {
 			if (
@@ -18,14 +18,13 @@ export const createStudioProjectIdSfxResourceUidSectionIdRouteFn = (
 					"delete",
 				].includes(params.sectionId)
 			)
-				throw redirect({
-					to: routeId,
+				throw Route.redirect({
 					params: {
-						...params,
 						sectionId: "view",
 					},
 					replace: true,
 				});
 		},
 	});
+	return Route;
 };

@@ -25,7 +25,7 @@ export const YourProjects = () => {
 	});
 	const matchRouteFn = useMatchRoute();
 	const opening = matchRouteFn({
-		to: "/desktop/studio/$projectId",
+		to: "/studio/$projectId",
 		pending: true,
 		fuzzy: true,
 		includeSearch: false,

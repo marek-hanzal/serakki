@@ -24,7 +24,7 @@ export const useGameEngineErrorController = ({
 }: useGameEngineErrorController.Props): useGameEngineErrorController.Output => {
 	const router = useRouter();
 	const match = useMatch({
-		from: "/desktop/action/load-game/$packageId",
+		from: "/_app/action/load-game/$packageId",
 		structuralSharing: false,
 	});
 	const location = useRouterState({

@@ -48,7 +48,7 @@ it.each([
 	"settles the real workspace leave decision through $command ($decision)",
 	async ({ decision, command }) => {
 		fixture = await createFixtureFn({
-			initialPath: "/desktop/studio/view-a/items/list",
+			initialPath: "/studio/view-a/items/list",
 		});
 		const f = fixture;
 		const owner = RendererRuntime.runSync(StudioUnsavedChanges);
@@ -60,13 +60,15 @@ it.each([
 			dirty = false;
 			return true;
 		});
-		const unregisterFn = owner.registerFn("draft", {
-			isDirtyFn: () => dirty,
-			isValidFn: () => true,
-			ownsRouteFn: () => false,
-			discardFn,
-			saveFn,
-		});
+		const unregisterFn = await act(async () =>
+			owner.registerFn("draft", {
+				isDirtyFn: () => dirty,
+				isValidFn: () => true,
+				ownsRouteFn: () => false,
+				discardFn,
+				saveFn,
+			}),
+		);
 		f.refreshProjectFn.mockImplementation(async () => ({
 			type: "success",
 			value: serializeProjectFn({
@@ -99,13 +101,13 @@ it.each([
 			if (command === "Refresh") {
 				await vi.waitFor(() => expect(f.refreshProjectFn).toHaveBeenCalledOnce());
 				await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-				expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/items/list");
+				expect(f.router.state.location.pathname).toBe("/studio/view-a/items/list");
 				expect(f.leaveFn).not.toHaveBeenCalled();
 				expect(discardFn).toHaveBeenCalledOnce();
 				expect(saveFn).not.toHaveBeenCalled();
 			} else if (decision === "cancel") {
 				await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-				expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/items/list");
+				expect(f.router.state.location.pathname).toBe("/studio/view-a/items/list");
 				expect(dirty).toBe(true);
 				expect(f.leaveFn).not.toHaveBeenCalled();
 				expect(discardFn).not.toHaveBeenCalled();
@@ -116,8 +118,10 @@ it.each([
 				expect(saveFn).toHaveBeenCalledOnce();
 			}
 		} finally {
-			await act(async () => owner.decideFn("cancel"));
-			unregisterFn();
+			await act(async () => {
+				await owner.decideFn("cancel");
+				unregisterFn();
+			});
 		}
 	},
 );
@@ -126,7 +130,7 @@ it.each([
 	"Refresh",
 ] as const)("admits only the first same-turn Shell intent (%s first)", async (first) => {
 	fixture = await createFixtureFn({
-		initialPath: "/desktop/studio/view-a/items/list",
+		initialPath: "/studio/view-a/items/list",
 	});
 	const f = fixture;
 	const gate = Promise.withResolvers<void>();

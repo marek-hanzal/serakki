@@ -151,8 +151,10 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 				root,
 			});
 		});
-		control?.requestFn(601);
-		await Effect.runPromise(Deferred.await(pending.entered));
+		await act(async () => {
+			control?.requestFn(601);
+			await Effect.runPromise(Deferred.await(pending.entered));
+		});
 
 		await act(async () => root.unmount());
 		roots.splice(roots.indexOf(root), 1);
@@ -192,8 +194,10 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		const retired = control;
 		if (retired === undefined) throw new Error("Missing Game A control.");
-		retired.requestFn(602);
-		await Effect.runPromise(Deferred.await(first.entered));
+		await act(async () => {
+			retired.requestFn(602);
+			await Effect.runPromise(Deferred.await(first.entered));
+		});
 
 		await act(async () => {
 			renderProvider({
@@ -206,7 +210,11 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		expect(first.interruptedFn).not.toHaveBeenCalled();
 		if (control === undefined) throw new Error("Expected Game B spawn control.");
 		expect(control.state.kind).toBe("idle");
-		control.requestFn(603);
+		const current = control;
+		await act(async () => {
+			current.requestFn(603);
+			await vi.waitFor(() => expect(current.readStateFn().kind).toBe("success"));
+		});
 		await vi.waitFor(() => {
 			if (control === undefined) throw new Error("Expected Game B spawn control.");
 			expect(control.state.kind).toBe("success");

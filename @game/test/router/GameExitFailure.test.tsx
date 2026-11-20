@@ -40,12 +40,12 @@ const readRetryFn = () => {
 const mountFailureFn = async () => {
 	latestRetryFn = undefined;
 	createGameFxMock.mockReturnValue(Effect.fail(new Error("Synthetic bootstrap failed")));
-	const f = createHarness(`/desktop/action/load-game/${packageId}`);
+	const f = createHarness(`/action/load-game/${packageId}`);
 	await loadRoute(f.router);
 	const container = await renderRouter(f.router);
 	await act(async () => {
 		const entering = f.router.navigate({
-			to: "/desktop/action/discard-failed-game",
+			to: "/action/discard-failed-game",
 			search: {
 				packageId: exitPackageId,
 			},
@@ -75,7 +75,7 @@ it("retires the replaced package's Retry exit and invalidates only the current d
 	const f = await mountFailureFn();
 	await act(async () => {
 		const change = f.router.navigate({
-			to: "/desktop/action/discard-failed-game",
+			to: "/action/discard-failed-game",
 			search: {
 				packageId: "replacement",
 			},
@@ -86,7 +86,7 @@ it("retires the replaced package's Retry exit and invalidates only the current d
 	});
 	const invalidation = vi.spyOn(f.router, "invalidate");
 	const current = f.router.state.matches.find(
-		(match) => match.routeId === "/desktop/action/discard-failed-game",
+		(match) => match.routeId === "/_app/action/discard-failed-game",
 	);
 	if (!current) throw new Error("Missing discard match.");
 	const matchId = current.id;
@@ -147,7 +147,7 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 		});
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 		});
 		expect(settled).toBe(true);
@@ -175,7 +175,7 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 		});
 		expect(settled).toBe(true);
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
 		expect(clearSaveMock).not.toHaveBeenCalled();
 	} finally {

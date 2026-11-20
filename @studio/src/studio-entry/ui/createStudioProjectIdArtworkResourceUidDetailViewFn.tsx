@@ -8,7 +8,7 @@ import { StudioArtworkDetail } from "~studio/artwork-authoring/ui/StudioArtworkD
 export const createStudioProjectIdArtworkResourceUidDetailViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/artwork/$resourceUid/detail"
+			| "/_app/studio/$projectId/artwork/$resourceUid/detail"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail"
 		>,
 	) => {

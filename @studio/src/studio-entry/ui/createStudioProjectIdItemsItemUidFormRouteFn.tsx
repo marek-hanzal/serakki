@@ -12,7 +12,7 @@ const readTextFn = (value: unknown): string | undefined =>
 
 export const createStudioProjectIdItemsItemUidFormRouteFn = (
 	routeId: StudioFileRouteId<
-		| "/desktop/studio/$projectId/items/$itemUid/form"
+		| "/_app/studio/$projectId/items/$itemUid/form"
 		| "/studio-demo/studio/$projectId/items/$itemUid/form"
 	>,
 ) => {

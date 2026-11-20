@@ -97,7 +97,7 @@ it("closes project tools behind a pending Project loader", async () => {
 			deletion,
 		])
 			expect(button.disabled).toBe(true);
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/project");
+		expect(f.router.state.location.pathname).toBe("/studio/project");
 		expect(f.container.querySelector('[data-action="refresh projects"]')).not.toBeNull();
 	} finally {
 		await act(async () => {
@@ -105,6 +105,6 @@ it("closes project tools behind a pending Project loader", async () => {
 		});
 	}
 	await vi.waitFor(() =>
-		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/studio/project"),
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/studio/project"),
 	);
 });

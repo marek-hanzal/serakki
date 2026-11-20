@@ -6,7 +6,7 @@ import { StudioArtworkDeleteSection } from "~studio/artwork-authoring/ui/StudioA
 export const createStudioProjectIdArtworkResourceUidDetailDeleteViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/artwork/$resourceUid/detail/delete"
+			| "/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/delete"
 		>,
 	) => {

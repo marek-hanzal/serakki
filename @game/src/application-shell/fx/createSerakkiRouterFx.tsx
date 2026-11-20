@@ -112,7 +112,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 			// Game actions keep their callsite while work settles, then commit the prepared destination.
 			for (const route of Object.values<AnyRoute>(router.routesById)) {
 				if (
-					/^\/desktop(?:\/|$)/.test(route.id) &&
+					/^\/_app(?:\/|$)/.test(route.id) &&
 					route.options.pendingComponent === undefined
 				)
 					route.options.pendingMs = Infinity;

@@ -18,7 +18,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { YourProjects } from "~studio/project-authoring/ui/YourProjects";
-import { Route as StudioProjectRoute } from "~studio/@routes/desktop/studio/$projectId";
+import { Route as StudioProjectRoute } from "~studio/@routes/_app/studio/$projectId";
 import { delegateSelectorServiceFn } from "./delegateSelectorServiceFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -106,9 +106,13 @@ export const renderProjectCatalog = async ({
 	registries.push(registry);
 
 	const rootRoute = createRootRoute();
+	const rootRouteApp = createRoute({
+		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
 	const selectorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/projects",
+		path: "/projects",
 		loader: () =>
 			Effect.runPromise(
 				loadProjectCatalogFx({
@@ -126,12 +130,12 @@ export const renderProjectCatalog = async ({
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/main-menu",
+		path: "/main-menu",
 		component: () => createElement("p", null, "Main menu destination"),
 	});
 	const studioParentRoute = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/desktop/studio",
+		getParentRoute: () => rootRouteApp,
+		path: "/studio",
 	});
 	const studioProjectRoute = createRoute({
 		getParentRoute: () => studioParentRoute,
@@ -148,17 +152,19 @@ export const renderProjectCatalog = async ({
 		defaultPendingMs: 60_000,
 		defaultPendingMinMs: 0,
 		routeTree: rootRoute.addChildren([
-			selectorRoute,
-			mainMenuRoute,
-			studioParentRoute.addChildren([
-				studioProjectRoute.addChildren([
-					studioRoute,
+			rootRouteApp.addChildren([
+				selectorRoute,
+				mainMenuRoute,
+				studioParentRoute.addChildren([
+					studioProjectRoute.addChildren([
+						studioRoute,
+					]),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/projects",
+				"/projects",
 			],
 		}),
 	});

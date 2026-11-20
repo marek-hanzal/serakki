@@ -372,7 +372,7 @@ export const useStudioPlaylistFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && valid,
 		ownsRouteFn: (location) =>
-			location.routeId ===
+			location.fullPath ===
 				resolvePath(
 					studioEntry,
 					initial.isNew ? "./playlists/new" : "./playlists/$playlistUid/detail",

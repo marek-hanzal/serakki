@@ -42,13 +42,13 @@ it("rejects retained game admission after a new snapshot and after leaving then 
 	if (!current) throw new Error("Missing successor link.");
 	await act(async () =>
 		f.router.navigate({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	expect(current.admitFn()).toBe(false);
 	await act(async () =>
 		f.router.navigate({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	expect(current.admitFn()).toBe(false);
@@ -98,7 +98,7 @@ it("consumes one destructive intent before the real Link starts its loader and l
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
 		expect(f.navigation).toHaveBeenCalledOnce();
-		expect(f.router.state.location.pathname).toBe("/desktop/enter-game/alpha");
+		expect(f.router.state.location.pathname).toBe("/enter-game/alpha");
 		expect(f.router.state.location.search).toEqual({
 			newGame: true,
 		});
@@ -120,7 +120,7 @@ it("cannot replace a pending sibling navigation while its old MainMenu is still 
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());

@@ -49,20 +49,20 @@ it.each(directories.slice(0, 1))(
 	"retires $dataUi callbacks after leaving Dev and returning",
 	async (directory) => {
 		const f = await renderSettings([
-			"/desktop/settings/dev",
+			"/settings/dev",
 		]);
 		await vi.waitFor(() => expect(callbacks.has(directory.dataUi)).toBe(true));
 		const oldOpenFn = readCallbackFn(directory.dataUi);
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 			oldOpenFn();
 		});
 		expect(f.registry.get(directory.atom).kind).toBe("idle");
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/dev",
+				to: "/settings/dev",
 			});
 			oldOpenFn();
 		});
@@ -80,7 +80,7 @@ it.each(directories.slice(1))(
 		const loadingFn = vi.fn(() => navigation.promise);
 		const f = await renderSettings(
 			[
-				"/desktop/settings/dev",
+				"/settings/dev",
 			],
 			{
 				beforeGameLoadFn: loadingFn,
@@ -112,7 +112,7 @@ it.each(directories.slice(1))(
 		try {
 			await act(async () => {
 				departure = f.router.navigate({
-					to: "/desktop/game/$packageId",
+					to: "/game/$packageId",
 					params: {
 						packageId: "exact.package",
 					},
@@ -139,7 +139,7 @@ it.each(directories.slice(1))(
 				await departure;
 			});
 		}
-		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package");
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/game/exact.package");
 	},
 );
 
@@ -147,7 +147,7 @@ it.each(directories.slice(0, 1))(
 	"settles accepted $dataUi across remount and allows a fresh retry after rejection",
 	async (directory) => {
 		const f = await renderSettings([
-			"/desktop/settings/dev",
+			"/settings/dev",
 		]);
 		await vi.waitFor(() => expect(callbacks.has(directory.dataUi)).toBe(true));
 		const opened = Promise.withResolvers<void>();
@@ -162,13 +162,13 @@ it.each(directories.slice(0, 1))(
 			await vi.waitFor(() => expect(openFn).toHaveBeenCalledOnce());
 			await act(async () => {
 				await f.router.navigate({
-					to: "/desktop/settings/game",
+					to: "/settings/game",
 				});
 			});
 			expect(f.registry.get(directory.atom).kind).toBe("pending");
 			await act(async () => {
 				await f.router.navigate({
-					to: "/desktop/settings/dev",
+					to: "/settings/dev",
 				});
 				readCallbackFn(directory.dataUi)();
 			});

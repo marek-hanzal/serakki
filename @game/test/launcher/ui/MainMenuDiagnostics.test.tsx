@@ -49,7 +49,7 @@ it("does not admit export behind a competing native Router loader", async () => 
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
@@ -113,14 +113,14 @@ it("retires retained export callbacks across departure and another menu visit, i
 	const exportFn = f.readControllerFn().requestDiagnosticsExportFn;
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () => exportFn());
 	expect(f.exportFn).not.toHaveBeenCalled();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	await act(async () => exportFn());
@@ -129,7 +129,7 @@ it("retires retained export callbacks across departure and another menu visit, i
 	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	f.registry.dispose();
@@ -148,13 +148,13 @@ it("keeps accepted export settlement and cleanup in the canonical Atom across me
 	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	expect(cleanupFn).not.toHaveBeenCalled();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	expect(buttonFn(f.host).disabled).toBe(true);
@@ -176,7 +176,7 @@ it("retains an accepted export's exact typed failure after departure without a s
 	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () => gate.resolve(Effect.fail(failure)));
@@ -187,7 +187,7 @@ it("retains an accepted export's exact typed failure after departure without a s
 	});
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 });

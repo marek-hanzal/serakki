@@ -1,10 +1,8 @@
 [tasks]
 "game:build" = { dir = "{{ config_root }}", run = "mise -C @game run build --" }
 "game:preview" = { dir = "{{ config_root }}", run = "mise -C @game run preview-macos --" }
-"game:dev" = { dir = "{{ config_root }}", run = "mise -C @game run dev --" }
 "studio:build" = { dir = "{{ config_root }}", run = "mise -C @studio run build --" }
 "studio:preview" = { dir = "{{ config_root }}", run = "mise -C @studio run preview-macos --" }
-"studio:dev" = { dir = "{{ config_root }}", run = "mise -C @studio run dev --" }
 "web:build" = { dir = "{{ config_root }}", run = "mise -C @web run build --" }
 "web:preview" = { dir = "{{ config_root }}", run = "mise -C @web run preview --" }
 "web:dev" = { dir = "{{ config_root }}", run = "mise -C @web run dev --" }

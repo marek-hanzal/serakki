@@ -13,7 +13,7 @@ import { readProjectSectionIdFn } from "~studio/project-authoring/fn/readProject
 export const createStudioProjectIdProjectDetailSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/project/detail/$sectionId"
+			| "/_app/studio/$projectId/project/detail/$sectionId"
 			| "/studio-demo/studio/$projectId/project/detail/$sectionId"
 		>,
 	) => {

@@ -26,7 +26,7 @@ import { ProjectWriteAdmission } from "~studio/project-authoring/service/Project
 
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
-import { Route as DesktopStudioRoute } from "~studio/@routes/desktop/studio";
+import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
@@ -134,7 +134,7 @@ export const renderFn = async ({
 	};
 	const projectRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "desktop/studio/$projectId",
+		path: "studio/$projectId",
 		component: desktopHost ? DesktopProbe : Probe,
 	});
 	const router = createRouter({
@@ -142,12 +142,12 @@ export const renderFn = async ({
 			projectRoute,
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "desktop/main-menu",
+				path: "main-menu",
 				component: () => null,
 			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "desktop/projects",
+				path: "projects",
 				component: () => null,
 			}),
 		]),
@@ -156,7 +156,7 @@ export const renderFn = async ({
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/project",
+				"/studio/project",
 			],
 		}),
 	});
@@ -181,7 +181,7 @@ export const renderFn = async ({
 					createElement(
 						StudioEntryProvider,
 						{
-							value: "/desktop/studio/$projectId",
+							value: "/studio/$projectId",
 						},
 						createElement(RouterProvider, {
 							router,
@@ -207,7 +207,7 @@ export const renderFn = async ({
 		},
 		replaceProjectFn: () =>
 			router.navigate({
-				to: "/desktop/studio/$projectId",
+				to: "/studio/$projectId",
 				params: {
 					projectId: "successor",
 				},

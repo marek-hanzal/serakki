@@ -28,8 +28,8 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 					}}
 					to={
 						controller.failedPackageId === null
-							? "/desktop/main-menu"
-							: "/desktop/action/discard-failed-game"
+							? "/main-menu"
+							: "/action/discard-failed-game"
 					}
 					search={
 						controller.failedPackageId === null
@@ -60,7 +60,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				onClick={(event) => {
 					if (!controller.canExitFn()) event.preventDefault();
 				}}
-				to="/desktop/action/recover-game-save"
+				to="/action/recover-game-save"
 				search={{
 					packageId: controller.failedPackageId,
 				}}

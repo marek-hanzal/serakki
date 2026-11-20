@@ -275,7 +275,7 @@ const mountStudio = async () => {
 				createElement(
 					StudioEntryProvider,
 					{
-						value: "/desktop/studio/$projectId",
+						value: "/studio/$projectId",
 					},
 					createElement(Probe),
 				),
@@ -294,7 +294,7 @@ const mountStudio = async () => {
 					createElement(
 						StudioEntryProvider,
 						{
-							value: "/desktop/studio/$projectId",
+							value: "/studio/$projectId",
 						},
 						createElement(Probe, {
 							resourceUid,

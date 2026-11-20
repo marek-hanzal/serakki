@@ -48,7 +48,8 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 		},
 		matchRoutes: () => [
 			{
-				routeId: "/desktop/studio/$projectId/board",
+				routeId: "/_app/studio/$projectId/board",
+				fullPath: "/studio/$projectId/board",
 				params: {
 					projectId: "failed-studio-board",
 				},
@@ -177,7 +178,7 @@ it("edits the live template and time without changing the saved project or gamep
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<Toolbar />
 					</StudioEntryProvider>
 				</RegistryContext.Provider>,

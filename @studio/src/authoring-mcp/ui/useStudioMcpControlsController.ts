@@ -34,7 +34,7 @@ export const useStudioMcpControlsController = ({
 	const router = useRouter();
 	const registry = useContext(RegistryContext);
 	const navigation = useStudioShellNavigation();
-	const routeId = resolvePath(studioEntry, "./mcp/$sectionId", "preserve");
+	const fullPath = resolvePath(studioEntry, "./mcp/$sectionId", "preserve");
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -62,7 +62,7 @@ export const useStudioMcpControlsController = ({
 			.matchRoutes(router.state.location)
 			.find(
 				(match) =>
-					match.routeId === routeId &&
+					match.fullPath === fullPath &&
 					"projectId" in match.params &&
 					match.params.projectId === project.projectId,
 			);

@@ -52,7 +52,7 @@ export const mountCliFn = async ({
 } = {}) => {
 	const f = await renderSettings(
 		[
-			"/desktop/settings/dev",
+			"/settings/dev",
 		],
 		{
 			cliStatus,

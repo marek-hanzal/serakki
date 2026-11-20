@@ -44,7 +44,7 @@ it("admits only one same-stack confirmed deletion", async () => {
 	) =>
 		act(async () => {
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe
 						projectId="exact.project"
 						expectedRevision={7}
@@ -115,7 +115,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 	try {
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe canDelete />
 				</StudioEntryProvider>,
 			),
@@ -123,7 +123,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		await act(async () => readControllerFn().openFn());
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe canDelete={false} />
 				</StudioEntryProvider>,
 			),
@@ -132,7 +132,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe canDelete />
 				</StudioEntryProvider>,
 			),
@@ -190,7 +190,7 @@ it("settles an accepted deletion after retirement and reports its unexpected Cau
 	try {
 		await act(() =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			),

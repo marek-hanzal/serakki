@@ -32,7 +32,7 @@ afterEach(async () => {
 
 describe("createSerakkiRouterFx", () => {
 	it("retains the presented menu through a slow product loader instead of publishing the default spinner", async () => {
-		window.history.replaceState(null, "", "/desktop/about");
+		window.history.replaceState(null, "", "/about");
 		const router = createRouter();
 		router.update({
 			context: {
@@ -43,7 +43,7 @@ describe("createSerakkiRouterFx", () => {
 			},
 		});
 		const target = Promise.withResolvers<void>();
-		const route = router.routesById["/desktop/_launcher/games"];
+		const route = router.routesById["/_app/_launcher/games"];
 		const originalLoader = route.options.loader;
 		let loads = 0;
 		route.options.loader = async () => {
@@ -51,20 +51,20 @@ describe("createSerakkiRouterFx", () => {
 			await target.promise;
 		};
 		await router.load();
-		expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/about");
+		expect(router.state.matches.at(-1)?.routeId).toBe("/_app/_launcher/about");
 		const navigation = router.navigate({
-			to: "/desktop/games",
+			to: "/games",
 		});
 		try {
 			await vi.waitFor(() => expect(loads).toBeGreaterThan(0));
 			await new Promise((resolve) => setTimeout(resolve, 1_100));
 			expect(router.state.status).toBe("pending");
-			expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/about");
+			expect(router.state.matches.at(-1)?.routeId).toBe("/_app/_launcher/about");
 		} finally {
 			target.resolve();
 			await navigation;
 			route.options.loader = originalLoader;
 		}
-		expect(router.state.matches.at(-1)?.routeId).toBe("/desktop/_launcher/games");
+		expect(router.state.matches.at(-1)?.routeId).toBe("/_app/_launcher/games");
 	});
 });

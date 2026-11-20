@@ -6,7 +6,7 @@ import { StudioArtworkOverview } from "~studio/artwork-authoring/ui/StudioArtwor
 export const createStudioProjectIdArtworkResourceUidDetailOverviewViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/artwork/$resourceUid/detail/overview"
+			| "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/detail/overview"
 		>,
 	) => {

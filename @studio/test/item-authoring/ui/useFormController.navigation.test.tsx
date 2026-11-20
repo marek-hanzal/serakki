@@ -52,9 +52,7 @@ afterEach(async () => {
 
 const createFixture = async (
 	itemUid: number,
-	studioEntry:
-		| "/desktop/studio/$projectId"
-		| "/desktop/studio/$projectId" = "/desktop/studio/$projectId",
+	studioEntry: "/studio/$projectId" | "/studio/$projectId" = "/studio/$projectId",
 ) => {
 	const original = studioTestConfig.items[U.water];
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
@@ -99,8 +97,12 @@ const createFixture = async (
 	const rootRoute = createRootRoute({
 		component: Shell,
 	});
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
 		path: studioEntry,
 		component: Outlet,
 	});
@@ -148,11 +150,13 @@ const createFixture = async (
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute.addChildren([
-				formRoute.addChildren([
-					sectionRoute,
+			rootRouteApp.addChildren([
+				studioRoute.addChildren([
+					formRoute.addChildren([
+						sectionRoute,
+					]),
+					detailRoute,
 				]),
-				detailRoute,
 			]),
 		]),
 		history: createMemoryHistory(),
@@ -203,7 +207,7 @@ const createFixture = async (
 
 describe("Item form draft route ownership", () => {
 	it("retains the Studio draft while navigating to another section in the selected branch", async () => {
-		const fixture = await createFixture(6101, "/desktop/studio/$projectId");
+		const fixture = await createFixture(6101, "/studio/$projectId");
 		const initialForm = fixture.readControllerFn().form;
 		await act(async () => {
 			await fixture.router.navigate({
@@ -215,7 +219,7 @@ describe("Item form draft route ownership", () => {
 			});
 		});
 		expect(fixture.router.state.matches.at(-1)?.routeId).toBe(
-			"/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
+			"/_app/studio/$projectId/items/$itemUid/form/$sectionId",
 		);
 		expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
 		expect(fixture.readControllerFn().form).toBe(initialForm);

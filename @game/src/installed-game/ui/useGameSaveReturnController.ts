@@ -21,7 +21,7 @@ export const useGameSaveReturnController = ({
 }: useGameSaveReturnController.Props): useGameSaveReturnController.Output => {
 	const router = useRouter();
 	const match = useMatch({
-		from: "/desktop/game/$packageId/action/load",
+		from: "/_app/game/$packageId/action/load",
 		structuralSharing: false,
 	});
 	const location = useRouterState({

@@ -215,7 +215,7 @@ export const createStudioProjectRouteHarness = async () => {
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/project-a/board",
+				"/studio/project-a/board",
 			],
 		}),
 	});

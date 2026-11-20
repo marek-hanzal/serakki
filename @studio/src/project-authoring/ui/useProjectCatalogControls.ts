@@ -105,7 +105,7 @@ export const useProjectCatalogControls = ({
 				runNavigationFn(
 					Effect.tryPromise(() =>
 						router.navigate({
-							to: "/desktop/main-menu",
+							to: "/main-menu",
 						}),
 					).pipe(Effect.asVoid),
 				);

@@ -58,7 +58,7 @@ const mountFailureFn = async () => {
 			prepareRestoreFx: () => Effect.fail(invalidSave),
 		}),
 	);
-	const f = createHarness(`/desktop/game/${packageId}/action/load?slot=manual`);
+	const f = createHarness(`/game/${packageId}/action/load?slot=manual`);
 	vi.useRealTimers();
 	const service = f.rendererRuntime.runSync(GameEngineResourceFx);
 	const resource = await f.rendererRuntime.runPromise(
@@ -96,7 +96,7 @@ afterEach(async () => {
 it("rejects Return to game during pending departure and after leaving", async () => {
 	const f = await mountFailureFn();
 	const gate = Promise.withResolvers<void>();
-	const route = f.router.routesById["/desktop/_launcher/settings/game"];
+	const route = f.router.routesById["/_app/_launcher/settings/game"];
 	const beforeLoadFn = vi.fn(() => gate.promise);
 	const previous = route.options.beforeLoad;
 	route.options.beforeLoad = beforeLoadFn;
@@ -104,7 +104,7 @@ it("rejects Return to game during pending departure and after leaving", async ()
 	try {
 		await act(async () => {
 			departure = f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 		});
 		await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
@@ -162,7 +162,7 @@ it("rejects the previous Game's Return callback after canonical same-package rep
 it("admits one current return and lets an overlapping departure own settlement", async () => {
 	const f = await mountFailureFn();
 	const gate = Promise.withResolvers<void>();
-	const route = f.router.routesById["/desktop/game/$packageId/_scene/board"];
+	const route = f.router.routesById["/_app/game/$packageId/_scene/board"];
 	const previous = route.options.beforeLoad;
 	const beforeLoadFn = vi.fn(() => gate.promise);
 	route.options.beforeLoad = beforeLoadFn;
@@ -179,7 +179,7 @@ it("admits one current return and lets an overlapping departure own settlement",
 		expect(navigating).toHaveBeenCalledOnce();
 		expect(navigating).toHaveBeenCalledWith(
 			expect.objectContaining({
-				to: "/desktop/game/$packageId/board",
+				to: "/game/$packageId/board",
 				params: {
 					packageId,
 				},
@@ -192,14 +192,14 @@ it("admits one current return and lets an overlapping departure own settlement",
 			throw new Error("Missing admitted return navigation.");
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 		});
 		await act(async () => {
 			gate.resolve();
 			await accepted.value;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(f.resource);
 		expect(f.disposedFn).not.toHaveBeenCalled();
 		expect(createGameFxMock).toHaveBeenCalledOnce();

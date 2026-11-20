@@ -83,7 +83,7 @@ export const useStudioBoardGameplayControlsController = ({
 			state.resource.game === game &&
 			router.matchRoutes(router.state.location).some(
 				(match) =>
-					match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
+					match.fullPath === resolvePath(studioEntry, "./board", "preserve") &&
 					isMatching(
 						{
 							projectId: project.projectId,

@@ -112,7 +112,7 @@ export const mountFn = async ({
 	});
 	const desktop = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "desktop",
+		id: "_app",
 	});
 	const splash = createRoute({
 		getParentRoute: () => desktop,
@@ -146,7 +146,7 @@ export const mountFn = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/",
+				"/",
 			],
 		}),
 		defaultPendingMs: 60_000,

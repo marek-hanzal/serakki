@@ -79,7 +79,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 		// Router owns the same loader/cache used by entry; no second saves/catalog snapshot.
 		// Actual navigation remains the admission and error boundary if warmup fails.
 		void router.preloadRoute({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		});
 	}, [
 		router,
@@ -123,9 +123,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 			owner.active &&
 			registry.get(RendererLifecycleOwnerAtom) === lifecycle &&
 			router.state.status !== "pending" &&
-			router
-				.matchRoutes(router.state.location)
-				.some((route) => route.routeId === "/desktop/"),
+			router.matchRoutes(router.state.location).some((route) => route.routeId === "/_app/"),
 		[
 			owner,
 			registry,
@@ -147,7 +145,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 			let settled: AsyncResult.AsyncResult<void, unknown>;
 			try {
 				await router.navigate({
-					to: "/desktop/main-menu",
+					to: "/main-menu",
 					replace: true,
 				});
 				settled = AsyncResult.success(undefined);
@@ -166,8 +164,7 @@ export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output =>
 				router.state.status === "idle" &&
 				router.state.matches.some(
 					(route) =>
-						route.routeId === "/desktop/_launcher/main-menu" &&
-						route.status === "success",
+						route.routeId === "/_app/_launcher/main-menu" && route.status === "success",
 				)
 			)
 				completeSplashFn();

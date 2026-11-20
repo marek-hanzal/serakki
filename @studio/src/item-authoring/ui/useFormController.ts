@@ -493,8 +493,8 @@ export const useFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
-			(location.routeId === resolvePath(studioEntry, "./items/$itemUid/form", "preserve") ||
-				location.routeId ===
+			(location.fullPath === resolvePath(studioEntry, "./items/$itemUid/form", "preserve") ||
+				location.fullPath ===
 					resolvePath(studioEntry, "./items/$itemUid/form/$sectionId", "preserve")) &&
 			isMatching(
 				{

@@ -85,8 +85,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@tanstack/react-router")>();
 	return {
 		...original,
-		useLocation: () => "/desktop/studio/studio-test/items/item/detail/identity",
-		useMatches: () => "/desktop/studio/studio-test/items/item/detail/identity",
+		useLocation: () => "/studio/studio-test/items/item/detail/identity",
+		useMatches: () => "/studio/studio-test/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 		useRouter: () => sectionRouter,
 		useRouterState: ({
@@ -200,7 +200,8 @@ const sectionRouter = {
 	},
 	matchRoutes: () => [
 		{
-			routeId: "/desktop/studio/$projectId/items/$itemUid/form",
+			routeId: "/_app/studio/$projectId/items/$itemUid/form",
+			fullPath: "/studio/$projectId/items/$itemUid/form",
 			params: {
 				projectId: state.project?.projectId,
 				itemUid: U.water,
@@ -449,7 +450,7 @@ const render = async (
 	) => {
 		await act(async () => {
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Form
 						{...(newItem
 							? {
@@ -1171,7 +1172,7 @@ describe("item section form session", () => {
 		});
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
-				from: "/desktop/studio/$projectId",
+				from: "/studio/$projectId",
 				to: "./items/$itemUid/detail/$sectionId",
 			}),
 		);

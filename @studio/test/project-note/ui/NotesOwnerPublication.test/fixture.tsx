@@ -41,22 +41,22 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const ItemDetailRoute = createStudioProjectIdItemsItemUidDetailViewFn(
-	"/desktop/studio/$projectId/items/$itemUid/detail",
+	"/_app/studio/$projectId/items/$itemUid/detail",
 );
 const ItemNotesRoute = createStudioProjectIdItemsItemUidDetailSectionIdViewFn(
-	"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+	"/_app/studio/$projectId/items/$itemUid/detail/$sectionId",
 );
 const ArtworkDetailRoute = createStudioProjectIdArtworkResourceUidDetailViewFn(
-	"/desktop/studio/$projectId/artwork/$resourceUid/detail",
+	"/_app/studio/$projectId/artwork/$resourceUid/detail",
 );
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
-	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+	"/_app/studio/$projectId/artwork/$resourceUid/detail/notes",
 );
 const ImageDetailRoute = createStudioProjectIdImagesResourceUidDetailViewFn(
-	"/desktop/studio/$projectId/images/$resourceUid/detail",
+	"/_app/studio/$projectId/images/$resourceUid/detail",
 );
 const ImageNotesRoute = createStudioProjectIdImagesResourceUidDetailNotesViewFn(
-	"/desktop/studio/$projectId/images/$resourceUid/detail/notes",
+	"/_app/studio/$projectId/images/$resourceUid/detail/notes",
 );
 
 export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
@@ -141,9 +141,13 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 		);
 	};
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: Shell,
 	});
 	const itemDetail = createRoute({
@@ -231,25 +235,27 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	});
 	const path =
 		scope === "item"
-			? `/desktop/studio/${current.projectId}/items/101/detail/notes`
-			: `/desktop/studio/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
+			? `/studio/${current.projectId}/items/101/detail/notes`
+			: `/studio/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				itemDetail.addChildren([
-					itemNotes,
-				]),
-				artwork.addChildren([
-					artworkDetail.addChildren([
-						artworkNotes,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					itemDetail.addChildren([
+						itemNotes,
 					]),
-				]),
-				images.addChildren([
-					imageDetail.addChildren([
-						imageNotes,
+					artwork.addChildren([
+						artworkDetail.addChildren([
+							artworkNotes,
+						]),
 					]),
+					images.addChildren([
+						imageDetail.addChildren([
+							imageNotes,
+						]),
+					]),
+					other,
 				]),
-				other,
 			]),
 		]),
 		history: createMemoryHistory({
@@ -266,7 +272,7 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<RouterProvider router={router} />
 				</StudioEntryProvider>
 			</RegistryContext.Provider>,

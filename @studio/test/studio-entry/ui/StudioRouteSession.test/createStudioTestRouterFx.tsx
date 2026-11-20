@@ -2,8 +2,8 @@ import { createRouter, Outlet, type RouterHistory } from "@tanstack/react-router
 import { Effect } from "effect";
 
 import { routeTree } from "~studio/routeTree.gen";
-import { Route as DesktopRoute } from "~studio/@routes/desktop";
-import { Route as StudioRoute } from "~studio/@routes/desktop/studio";
+import { Route as DesktopRoute } from "~studio/@routes/_app";
+import { Route as StudioRoute } from "~studio/@routes/_app/studio";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";

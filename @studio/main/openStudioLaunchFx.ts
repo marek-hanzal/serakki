@@ -22,7 +22,7 @@ export const openStudioLaunchFx = Effect.fn("openStudioLaunchFx")(
 					new Error(`Studio Space does not exist: ${studio.space}`),
 				);
 			const url = new URL(
-				`/desktop/studio/${encodeURIComponent(encodeRouteIdFn(project.projectId))}/board`,
+				`/studio/${encodeURIComponent(encodeRouteIdFn(project.projectId))}/board`,
 				origin,
 			);
 			if (studio.space !== undefined) url.searchParams.set("space", String(studio.space));

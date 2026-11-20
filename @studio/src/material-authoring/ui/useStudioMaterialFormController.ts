@@ -137,7 +137,7 @@ export const useStudioMaterialFormController = ({
 	);
 	const ownsRouteFn = useCallback(
 		(location: BlockerLocation) =>
-			location.routeId ===
+			location.fullPath ===
 				resolvePath(
 					studioEntry,
 					identity.isNew ? "./materials/new" : "./materials/$materialUid/detail",

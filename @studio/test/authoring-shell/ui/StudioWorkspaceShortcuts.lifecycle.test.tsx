@@ -60,8 +60,8 @@ it("rejects a retained workspace shortcut after A to B to A", async () => {
 	});
 	const f = fixture;
 	const retainedFn = readShortcutFn();
-	await f.navigateFn("/desktop/studio/spotlight-b");
-	await f.navigateFn("/desktop/studio/spotlight-a");
+	await f.navigateFn("/studio/spotlight-b");
+	await f.navigateFn("/studio/spotlight-a");
 	const pathname = f.router.state.location.pathname;
 	const navigate = vi.spyOn(f.router, "navigate");
 	await act(async () => retainedFn());
@@ -106,7 +106,10 @@ it.each([
 					: f.readCommandsFn().refresh.pending,
 			).toBe(true);
 		} finally {
-			await act(async () => gate.resolve());
+			await act(async () => {
+				gate.resolve();
+				await vi.waitFor(() => expect(f.admission.isNavigationBlockedFn()).toBe(false));
+			});
 		}
 		await vi.waitFor(() =>
 			expect(
@@ -121,7 +124,7 @@ it.each([
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
 		await act(async () => readShortcutFn()());
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/project");
+		expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project");
 	},
 );
 
@@ -146,7 +149,7 @@ it("reads Spotlight admission in the opening tick and retires the earlier shortc
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => readShortcutFn()());
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/project");
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project");
 });
 
 it("keeps the draft after Cancel and admits a fresh workspace decision", async () => {
@@ -165,7 +168,7 @@ it("keeps the draft after Cancel and admits a fresh workspace decision", async (
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => f.unsaved.decideFn("cancel"));
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a");
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a");
 	expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(discardFn).not.toHaveBeenCalled();
 	await act(async () => {
@@ -175,7 +178,7 @@ it("keeps the draft after Cancel and admits a fresh workspace decision", async (
 	await vi.waitFor(() => expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true));
 	await act(async () => f.unsaved.decideFn("discard"));
 	await vi.waitFor(() =>
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/project"),
+		expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project"),
 	);
 	expect(discardFn).toHaveBeenCalledOnce();
 });
@@ -223,14 +226,14 @@ it("lets a current shortcut supersede another workspace loader without a late ro
 	try {
 		await act(async () => {
 			first = f.router.navigate({
-				href: "/desktop/studio/spotlight-a/project",
+				href: "/studio/spotlight-a/project",
 			});
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(startedFn).toHaveBeenCalled());
 		await act(async () => retainedFn());
 		await vi.waitFor(() =>
-			expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/items/list"),
+			expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/items/list"),
 		);
 	} finally {
 		await act(async () => {
@@ -238,7 +241,7 @@ it("lets a current shortcut supersede another workspace loader without a late ro
 			await first;
 		});
 	}
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/items/list");
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/items/list");
 });
 
 it("reads live rename admission before the rendered enabled flag changes", async () => {
@@ -256,5 +259,5 @@ it("reads live rename admission before the rendered enabled flag changes", async
 		Effect.runSync(releaseFx);
 	}
 	await act(async () => retainedFn());
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a/project");
+	expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project");
 });

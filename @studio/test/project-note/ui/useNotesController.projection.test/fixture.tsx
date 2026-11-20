@@ -83,7 +83,7 @@ export const createFixtureFn = async (note: NoteSchema.Type = initialNote) => {
 		act(async () =>
 			root.render(
 				<RegistryContext.Provider value={registry}>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<Harness />
 					</StudioEntryProvider>
 				</RegistryContext.Provider>,

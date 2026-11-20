@@ -134,9 +134,13 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 	});
 	const loaded = current;
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioProjectProvider loaded={loaded}>
 				<StudioShell>
@@ -182,44 +186,46 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				edit,
-				list,
-				createRoute({
-					getParentRoute: () => studio,
-					path: `${collection}/$resourceUid/detail/overview`,
-					params: {
-						parse: ({ resourceUid, ...rest }) => ({
-							...rest,
-							resourceUid: IdKeySchema.parse(resourceUid),
-						}),
-						stringify: ({ resourceUid, ...rest }) => ({
-							...rest,
-							resourceUid: String(resourceUid),
-						}),
-					},
-					component: () => null,
-				}),
-				createRoute({
-					getParentRoute: () => studio,
-					path: `${collection}/$resourceUid/view`,
-					params: {
-						parse: ({ resourceUid, ...rest }) => ({
-							...rest,
-							resourceUid: IdKeySchema.parse(resourceUid),
-						}),
-						stringify: ({ resourceUid, ...rest }) => ({
-							...rest,
-							resourceUid: String(resourceUid),
-						}),
-					},
-					component: () => null,
-				}),
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					edit,
+					list,
+					createRoute({
+						getParentRoute: () => studio,
+						path: `${collection}/$resourceUid/detail/overview`,
+						params: {
+							parse: ({ resourceUid, ...rest }) => ({
+								...rest,
+								resourceUid: IdKeySchema.parse(resourceUid),
+							}),
+							stringify: ({ resourceUid, ...rest }) => ({
+								...rest,
+								resourceUid: String(resourceUid),
+							}),
+						},
+						component: () => null,
+					}),
+					createRoute({
+						getParentRoute: () => studio,
+						path: `${collection}/$resourceUid/view`,
+						params: {
+							parse: ({ resourceUid, ...rest }) => ({
+								...rest,
+								resourceUid: IdKeySchema.parse(resourceUid),
+							}),
+							stringify: ({ resourceUid, ...rest }) => ({
+								...rest,
+								resourceUid: String(resourceUid),
+							}),
+						},
+						component: () => null,
+					}),
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/studio/${loaded.projectId}/${collection}/${resourceUid}/edit`,
+				`/studio/${loaded.projectId}/${collection}/${resourceUid}/edit`,
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -237,7 +243,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 							leaveFn: async () => undefined,
 						}}
 					>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</StudioHostNavigationProvider>
@@ -251,7 +257,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		router,
 		writeFn,
 		unmountFn: () => act(async () => root.unmount()),
-		collectionPath: `/desktop/studio/${loaded.projectId}/${collection}`,
+		collectionPath: `/studio/${loaded.projectId}/${collection}`,
 		publishFn: async (title?: string) => {
 			current = {
 				...current,

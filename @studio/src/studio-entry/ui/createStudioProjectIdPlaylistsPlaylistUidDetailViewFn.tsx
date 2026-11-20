@@ -11,7 +11,7 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const createStudioProjectIdPlaylistsPlaylistUidDetailViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/playlists/$playlistUid"
+			| "/_app/studio/$projectId/playlists/$playlistUid"
 			| "/studio-demo/studio/$projectId/playlists/$playlistUid"
 		>,
 	) => ({

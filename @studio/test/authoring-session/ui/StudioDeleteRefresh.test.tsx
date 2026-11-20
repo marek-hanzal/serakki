@@ -143,9 +143,13 @@ it.each([
 	vi.stubGlobal("scrollTo", vi.fn());
 	await RendererRuntime.runPromise(Effect.void);
 	const rootRoute = createRootRoute();
-	const studio = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studio = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioProjectReplacementBoundary>
 				<StudioShell>
@@ -220,13 +224,15 @@ it.each([
 		path: "notes",
 		component: () => <div>Notes</div>,
 	});
-	const pathname = `/desktop/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
+	const pathname = `/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				deletion,
-				list,
-				notes,
+			rootRouteApp.addChildren([
+				studio.addChildren([
+					deletion,
+					list,
+					notes,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
@@ -256,7 +262,7 @@ it.each([
 							},
 						}}
 					>
-						<StudioEntryProvider value="/desktop/studio/$projectId">
+						<StudioEntryProvider value="/studio/$projectId">
 							<RouterProvider router={router} />
 						</StudioEntryProvider>
 					</StudioHostNavigationProvider>
@@ -270,7 +276,7 @@ it.each([
 		await vi.waitFor(() => expect(deleteFn).toHaveBeenCalledOnce());
 		await clickFn("StudioProjectRefresh");
 		expect(refreshProjectFn).not.toHaveBeenCalled();
-		await act(async () =>
+		await act(async () => {
 			finishDeleteFn({
 				type: "success",
 				value:
@@ -287,10 +293,10 @@ it.each([
 								config: serializeGameConfigFn(saved.config),
 								resources: saved.resources,
 							},
-			}),
-		);
-		await vi.waitFor(() => expect(refreshProjectFn).toHaveBeenCalledOnce());
-		await vi.waitFor(() => expect(RendererAtomRegistry.get(epochAtom)).toBe(1));
+			});
+			await vi.waitFor(() => expect(refreshProjectFn).toHaveBeenCalledOnce());
+			await vi.waitFor(() => expect(RendererAtomRegistry.get(epochAtom)).toBe(1));
+		});
 		expect(publishedAtRefresh).toMatchObject(saved);
 		expect(RendererAtomRegistry.get(projectAtom)).toEqual(saved);
 		expect(router.state.location.pathname).toBe(pathname);
@@ -305,7 +311,7 @@ it.each([
 		// Release a blocked terminal navigation too, so a regression cannot retain its write lease.
 		await act(async () =>
 			router.navigate({
-				href: `/desktop/studio/${projectId}/notes`,
+				href: `/studio/${projectId}/notes`,
 				ignoreBlocker: true,
 			}),
 		);

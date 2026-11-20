@@ -44,12 +44,6 @@ lock = "serakki-desktop"
 depends = ["assets"]
 run = "./node_modules/.bin/vite build --app"
 
-[tasks.dev]
-dir = "{{ config_root }}"
-lock = "serakki-desktop"
-depends = ["assets"]
-run = "./node_modules/.bin/vite"
-
 [tasks.napi-macos]
 dir = "{{ config_root }}"
 run = "mise -C ../@napi run build-macos"

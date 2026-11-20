@@ -217,7 +217,7 @@ const sectionRouter = {
 	},
 	matchRoutes: () => [
 		{
-			routeId: "/desktop/studio/$projectId/project/form",
+			routeId: "/_app/studio/$projectId/project/form",
 			params: {
 				projectId: state.project?.projectId,
 			},
@@ -354,7 +354,7 @@ describe("project section form session", () => {
 				createElement(
 					StudioEntryProvider,
 					{
-						value: "/desktop/studio/$projectId",
+						value: "/studio/$projectId",
 					},
 					createElement(StudioProjectForm),
 				),
@@ -401,7 +401,7 @@ describe("project section form session", () => {
 				createElement(
 					StudioEntryProvider,
 					{
-						value: "/desktop/studio/$projectId",
+						value: "/studio/$projectId",
 					},
 					createElement(StudioProjectForm),
 				),
@@ -485,7 +485,7 @@ describe("project section form session", () => {
 		roots.push(root);
 		const renderFn = () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			);
@@ -547,7 +547,7 @@ describe("project section form session", () => {
 				createElement(
 					StudioEntryProvider,
 					{
-						value: "/desktop/studio/$projectId",
+						value: "/studio/$projectId",
 					},
 					createElement(StudioProjectForm),
 				),

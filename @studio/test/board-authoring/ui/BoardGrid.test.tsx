@@ -50,7 +50,7 @@ describe("BoardGrid", () => {
 		roots.push(root);
 		await act(async () => {
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<BoardGrid
 						cells={[
 							{

@@ -280,7 +280,7 @@ const renderMenu = async ({
 	});
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/game/$packageId",
+		path: "/game/$packageId",
 		component: Outlet,
 	});
 	const boardRoute = createRoute({
@@ -307,7 +307,7 @@ const renderMenu = async ({
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/main-menu",
+		path: "/main-menu",
 		component: () => createElement("div", null, "Main menu"),
 	});
 	const router = createRouter({
@@ -323,7 +323,7 @@ const renderMenu = async ({
 		defaultViewTransition: true,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/game/package:menu/board",
+				"/game/package:menu/board",
 			],
 		}),
 	});
@@ -670,7 +670,7 @@ describe("GameMenu", () => {
 			pressFn("F9");
 		});
 		expect(manual).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		await act(async () => {
 			gate.resolve();
@@ -697,7 +697,7 @@ describe("GameMenu", () => {
 		expect(caughtFn).toHaveBeenCalledOnce();
 		expect(caughtFn.mock.calls[0][0]).toBe(cause);
 		expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
-		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
 	});
 
 	it("preserves a pure quick-load interruption as lifecycle without fail-stop or recoverable notice", async () => {
@@ -720,7 +720,7 @@ describe("GameMenu", () => {
 		expect(failStopFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
-		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
 	});
 
 	it("recovers a picker read failure and presents a rejected load without retiring its Game", async () => {
@@ -921,7 +921,7 @@ describe("GameMenu", () => {
 			gate.resolve();
 			await gate.promise;
 		});
-		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
 		expect(router.state.location.search).toEqual({});
 	});
 
@@ -983,7 +983,7 @@ describe("GameMenu", () => {
 		expect(current?.disabled).toBe(true);
 		await act(async () => manual!.click());
 		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/desktop/game/package%3Amenu/action/load"),
+			expect(router.state.location.pathname).toBe("/game/package%3Amenu/action/load"),
 		);
 		expect(router.state.location.search).toEqual({
 			slot: "manual",

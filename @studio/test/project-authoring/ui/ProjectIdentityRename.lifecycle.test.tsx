@@ -26,15 +26,17 @@ it("does not rename a departed project after its unsaved decision completes", as
 	f.releaseCommitFn();
 	f.releaseRouteFn();
 	let dirty = true;
-	const unregisterFn = f.owner.registerFn("draft", {
-		discardFn: () => {
-			dirty = false;
-		},
-		isDirtyFn: () => dirty,
-		isValidFn: () => true,
-		ownsRouteFn: () => false,
-		saveFn: async () => true,
-	});
+	const unregisterFn = await act(async () =>
+		f.owner.registerFn("draft", {
+			discardFn: () => {
+				dirty = false;
+			},
+			isDirtyFn: () => dirty,
+			isValidFn: () => true,
+			ownsRouteFn: () => false,
+			saveFn: async () => true,
+		}),
+	);
 	let rename: Promise<void> | undefined;
 	try {
 		await act(async () => {
@@ -43,7 +45,7 @@ it("does not rename a departed project after its unsaved decision completes", as
 		expect(f.owner.getSnapshotFn().promptOpen).toBe(true);
 		await act(async () =>
 			f.router.navigate({
-				href: "/desktop/studio/project-three/project/detail/general",
+				href: "/studio/project-three/project/detail/general",
 				ignoreBlocker: true,
 			}),
 		);
@@ -53,8 +55,10 @@ it("does not rename a departed project after its unsaved decision completes", as
 		});
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	} finally {
-		unregisterFn();
-		await f.owner.decideFn("cancel");
+		await act(async () => {
+			unregisterFn();
+			await f.owner.decideFn("cancel");
+		});
 		await f.unmountFn();
 	}
 });
@@ -64,15 +68,17 @@ it("claims Rename once before a shared unsaved decision and keeps the admitted t
 	f.releaseCommitFn();
 	f.releaseRouteFn();
 	let dirty = true;
-	const unregisterFn = f.owner.registerFn("rename-draft", {
-		discardFn: () => {
-			dirty = false;
-		},
-		isDirtyFn: () => dirty,
-		isValidFn: () => true,
-		ownsRouteFn: () => false,
-		saveFn: async () => true,
-	});
+	const unregisterFn = await act(async () =>
+		f.owner.registerFn("rename-draft", {
+			discardFn: () => {
+				dirty = false;
+			},
+			isDirtyFn: () => dirty,
+			isValidFn: () => true,
+			ownsRouteFn: () => false,
+			saveFn: async () => true,
+		}),
+	);
 	let first: Promise<void> | undefined;
 	let second: Promise<void> | undefined;
 	try {
@@ -91,13 +97,13 @@ it("claims Rename once before a shared unsaved decision and keeps the admitted t
 		});
 		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
 		expect(f.readPhysicalIdFn()).toBe("project-two");
-		expect(f.router.state.location.pathname).toBe(
-			"/desktop/studio/project-two/project/detail/general",
-		);
+		expect(f.router.state.location.pathname).toBe("/studio/project-two/project/detail/general");
 		expect(f.admission.isNavigationBlockedFn()).toBe(false);
 	} finally {
-		unregisterFn();
-		await f.owner.decideFn("cancel");
+		await act(async () => {
+			unregisterFn();
+			await f.owner.decideFn("cancel");
+		});
 		await f.unmountFn();
 	}
 });

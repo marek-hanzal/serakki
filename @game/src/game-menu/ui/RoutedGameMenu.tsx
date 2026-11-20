@@ -43,7 +43,7 @@ const useRoutedGameMenuNavigation = (game: Game): GameMenuNavigation => {
 		},
 		mainMenuFn: () =>
 			navigateFn({
-				to: "/desktop/game/$packageId/action/leave",
+				to: "/game/$packageId/action/leave",
 				params,
 				search: {
 					destination: "main-menu",
@@ -51,7 +51,7 @@ const useRoutedGameMenuNavigation = (game: Game): GameMenuNavigation => {
 			}),
 		loadFn: (slot) =>
 			navigateFn({
-				to: "/desktop/game/$packageId/action/load",
+				to: "/game/$packageId/action/load",
 				params,
 				search: {
 					slot,
@@ -59,7 +59,7 @@ const useRoutedGameMenuNavigation = (game: Game): GameMenuNavigation => {
 			}),
 		hardResetFn: () =>
 			navigateFn({
-				to: "/desktop/game/$packageId/action/reset",
+				to: "/game/$packageId/action/reset",
 				params,
 			}),
 	};

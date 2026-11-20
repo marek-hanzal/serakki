@@ -7,7 +7,7 @@ import { StudioAudioResourceDetail } from "~studio/audio-authoring/ui/StudioAudi
 export const createStudioProjectIdSfxResourceUidSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId"
+			| "/_app/studio/$projectId/sfx/$resourceUid/$sectionId"
 			| "/studio-demo/studio/$projectId/sfx/$resourceUid/$sectionId"
 		>,
 	) => {

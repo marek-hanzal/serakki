@@ -182,8 +182,11 @@ it("confirms a space write against fresh config while preserving an externally a
 			},
 		]),
 	);
-	const leaving = fixture.owner.requestLeaveFn();
-	await vi.waitFor(() => expect(fixture?.owner.getSnapshotFn().promptOpen).toBe(true));
+	const owner = fixture.owner;
+	const { leaving } = await act(async () => ({
+		leaving: owner.requestLeaveFn(),
+	}));
+	expect(owner.getSnapshotFn().promptOpen).toBe(true);
 	await act(async () => {
 		void fixture?.owner.decideFn("save");
 	});
@@ -193,8 +196,10 @@ it("confirms a space write against fresh config while preserving an externally a
 		),
 	).find((button) => button.textContent === "Save");
 	if (save === undefined) throw new Error("Missing conflict Save.");
-	await act(async () => save.click());
-	expect(await leaving).toBe(true);
+	await act(async () => {
+		save.click();
+		expect(await leaving).toBe(true);
+	});
 	expect(fixture.replaceConfigFn).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
 			expectedRevision: 2,
@@ -257,7 +262,7 @@ it("edits and saves an accepted 64-column board through its existing space form"
 		}),
 	);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/space-publication/spaces/12001/detail/board",
+		"/studio/space-publication/spaces/12001/detail/board",
 	);
 });
 
@@ -284,24 +289,24 @@ it("edits a numeric UID separately from creation and retains a fresh draft acros
 		edited,
 	]);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/space-publication/spaces/12003/detail/general",
+		"/studio/space-publication/spaces/12003/detail/general",
 	);
 	await act(async () =>
 		fixture?.router.navigate({
-			href: "/desktop/studio/space-publication/spaces/new/general",
+			href: "/studio/space-publication/spaces/new/general",
 		}),
 	);
 	expect(controls.title?.value).toBe("");
 	await editDraftFn();
 	expect(
 		await fixture.owner.requestLeaveFn({
-			routeId: "/desktop/studio/$projectId/spaces/new/$sectionId",
-			fullPath: "/desktop/studio/$projectId/spaces/new/$sectionId",
+			routeId: "/_app/studio/$projectId/spaces/new/$sectionId",
+			fullPath: "/studio/$projectId/spaces/new/$sectionId",
 			params: {
 				projectId: "space-publication",
 				sectionId: "general",
 			},
-			pathname: "/desktop/studio/space-publication/spaces/new/general",
+			pathname: "/studio/space-publication/spaces/new/general",
 			search: {},
 		}),
 	).toBe(true);
@@ -323,7 +328,7 @@ it("edits a numeric UID separately from creation and retains a fresh draft acros
 	});
 	expect(created.uid).toBe(12009);
 	expect(fixture.router.state.location.pathname).toBe(
-		`/desktop/studio/space-publication/spaces/${created.uid}/detail/general`,
+		`/studio/space-publication/spaces/${created.uid}/detail/general`,
 	);
 });
 

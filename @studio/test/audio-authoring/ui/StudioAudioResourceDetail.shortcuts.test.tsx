@@ -70,7 +70,7 @@ const pathFn = (
 	type: (typeof types)[number],
 	uid = type === "music" ? AudioDetailUids.musicA : AudioDetailUids.sfxA,
 	section = "view",
-) => `/desktop/studio/audio-a/${type}/${uid}/${section}`;
+) => `/studio/audio-a/${type}/${uid}/${section}`;
 const shortcutFn = (key = "d") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);

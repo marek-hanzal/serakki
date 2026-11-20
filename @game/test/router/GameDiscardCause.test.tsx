@@ -48,7 +48,7 @@ const mountBootstrapFailureFn = async () => {
 	fatal = undefined;
 	retryFn = undefined;
 	createGameFxMock.mockReturnValue(Effect.fail(new Error("Synthetic bootstrap failed")));
-	const f = createHarness(`/desktop/action/load-game/${packageId}`);
+	const f = createHarness(`/action/load-game/${packageId}`);
 	await loadRoute(f.router);
 	const container = await renderRouter(f.router);
 	return {

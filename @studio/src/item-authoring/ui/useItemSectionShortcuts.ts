@@ -65,7 +65,7 @@ export const useItemSectionShortcuts = ({
 		options: sections,
 		onSelectFn: (section) => {
 			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
-			const routeId = resolvePath(
+			const fullPath = resolvePath(
 				studioEntry,
 				destination === "detail" ? "./items/$itemUid/detail" : "./items/$itemUid/form",
 				"preserve",
@@ -76,7 +76,7 @@ export const useItemSectionShortcuts = ({
 					(match) =>
 						isMatching(
 							{
-								routeId,
+								fullPath,
 								params: {
 									projectId,
 									itemUid,

@@ -86,7 +86,7 @@ export const useMainMenuNavigationController = ({
 			router.state.status !== "pending" &&
 			router
 				.matchRoutes(router.state.location)
-				.some((route) => route.routeId === "/desktop/_launcher/main-menu")
+				.some((route) => route.routeId === "/_app/_launcher/main-menu")
 		);
 	}, [
 		owner,
@@ -169,7 +169,7 @@ export const useMainMenuNavigationController = ({
 						return;
 					void startNavigationFn(event, () =>
 						router.navigate({
-							to: "/desktop/enter-game/$packageId",
+							to: "/enter-game/$packageId",
 							params: {
 								packageId,
 							},
@@ -180,21 +180,21 @@ export const useMainMenuNavigationController = ({
 					if (SerakkiBuild.mode === "mini") return;
 					void startNavigationFn(event, () =>
 						router.navigate({
-							to: "/desktop/games",
+							to: "/games",
 						}),
 					);
 				})
 				.with("s", () => {
 					void startNavigationFn(event, () =>
 						router.navigate({
-							to: "/desktop/settings",
+							to: "/settings",
 						}),
 					);
 				})
 				.with("a", () => {
 					void startNavigationFn(event, () =>
 						router.navigate({
-							to: "/desktop/about",
+							to: "/about",
 						}),
 					);
 				})

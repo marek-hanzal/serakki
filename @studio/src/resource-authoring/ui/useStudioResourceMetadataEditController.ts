@@ -280,7 +280,7 @@ export const useStudioResourceMetadataEditController = ({
 				title,
 			}).success,
 		ownsRouteFn: (location) =>
-			location.routeId ===
+			location.fullPath ===
 				(type === "music"
 					? resolvePath(studioEntry, "./music/$resourceUid/$sectionId", "preserve")
 					: resolvePath(studioEntry, "./sfx/$resourceUid/$sectionId", "preserve")) &&

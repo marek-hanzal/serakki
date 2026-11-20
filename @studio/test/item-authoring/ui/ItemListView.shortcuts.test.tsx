@@ -28,7 +28,7 @@ afterEach(async () => {
 	fixture = undefined;
 	shortcuts.clear();
 });
-const path = "/desktop/studio/view-a/items/list?query=water";
+const path = "/studio/view-a/items/list?query=water";
 const shortcutFn = (key = "w") => {
 	const callbackFn = shortcuts.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
@@ -93,7 +93,7 @@ it("does not replay an accepted filter after a newer project navigation releases
 		stopFn();
 	}
 	await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/items/list");
+	expect(f.router.state.location.pathname).toBe("/studio/view-b/items/list");
 	expect(f.router.state.location.search).toEqual({
 		query: "successor",
 	});
@@ -166,11 +166,15 @@ it("retires queued W before same-tick Refresh and keeps its accepted settlement"
 		});
 		expect(f.isPendingFn()).toBe(true);
 	} finally {
-		await act(async () => {
-			filterGate.resolve();
-			commandGate.resolve();
-		});
-		stopFn();
+		try {
+			await act(async () => {
+				filterGate.resolve();
+				commandGate.resolve();
+				await vi.waitFor(() => expect(f.admission.isNavigationBlockedFn()).toBe(false));
+			});
+		} finally {
+			stopFn();
+		}
 	}
 	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
 	expect(f.admission.isNavigationBlockedFn()).toBe(false);

@@ -54,7 +54,7 @@ export const useAboutController = (): useAboutController.Output => {
 			router.state.status === "pending" ||
 			!router
 				.matchRoutes(router.state.location)
-				.some((route) => route.routeId === "/desktop/_launcher/about")
+				.some((route) => route.routeId === "/_app/_launcher/about")
 		)
 			return;
 		const source = router.state.location;
@@ -63,7 +63,7 @@ export const useAboutController = (): useAboutController.Output => {
 		let settled: AsyncResult.AsyncResult<void, unknown>;
 		try {
 			await router.navigate({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 			settled = AsyncResult.success(undefined);
 		} catch (error) {

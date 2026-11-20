@@ -20,7 +20,7 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
-import { Route as EnterGameRoute } from "~/@routes/desktop/enter-game/$packageId";
+import { Route as EnterGameRoute } from "~/@routes/_app/enter-game/$packageId";
 import { delegateSelectorServiceFn } from "./delegateSelectorServiceFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -141,7 +141,7 @@ export const renderGameDirectorySelector = async ({
 	const rootRoute = createRootRoute();
 	const selectorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/games",
+		path: "/games",
 		component: () =>
 			createElement(
 				RegistryContext.Provider,
@@ -153,12 +153,12 @@ export const renderGameDirectorySelector = async ({
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/main-menu",
+		path: "/main-menu",
 		component: () => createElement("p", null, "Main menu destination"),
 	});
 	const loadRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/enter-game/$packageId",
+		path: "/enter-game/$packageId",
 		beforeLoad: beforeOpenFn,
 		params: {
 			parse: (params) => EnterGameRoute.options.params?.parse?.(params) ?? params,
@@ -176,7 +176,7 @@ export const renderGameDirectorySelector = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/games",
+				"/games",
 			],
 		}),
 	});

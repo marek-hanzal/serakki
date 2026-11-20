@@ -183,9 +183,13 @@ export const mountIdentityRenameFn = async (
 			return null;
 		},
 	});
-	const shellRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const shellRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -218,19 +222,21 @@ export const mountIdentityRenameFn = async (
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			shellRoute.addChildren([
-				studioRoute,
-				formRoute,
+			rootRouteApp.addChildren([
+				shellRoute.addChildren([
+					studioRoute,
+					formRoute,
+				]),
+				createRoute({
+					getParentRoute: () => rootRoute,
+					path: "/outside",
+					component: () => null,
+				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/desktop/studio/project-one/project/detail/general",
+				"/studio/project-one/project/detail/general",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -247,7 +253,7 @@ export const mountIdentityRenameFn = async (
 						leaveFn: async () => undefined,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

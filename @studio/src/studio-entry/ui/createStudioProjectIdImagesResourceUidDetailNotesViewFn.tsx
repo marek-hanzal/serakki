@@ -7,7 +7,7 @@ import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
 export const createStudioProjectIdImagesResourceUidDetailNotesViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/images/$resourceUid/detail/notes"
+			| "/_app/studio/$projectId/images/$resourceUid/detail/notes"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/notes"
 		>,
 	) => {

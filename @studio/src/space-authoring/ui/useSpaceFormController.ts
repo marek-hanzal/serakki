@@ -344,8 +344,8 @@ export const useSpaceFormController = ({
 		isValidFn: () => session.canSave && validationIssues.length === 0,
 		ownsRouteFn: (location) =>
 			initial.isNew
-				? (location.routeId === resolvePath(studioEntry, "./spaces/new", "preserve") ||
-						location.routeId ===
+				? (location.fullPath === resolvePath(studioEntry, "./spaces/new", "preserve") ||
+						location.fullPath ===
 							resolvePath(studioEntry, "./spaces/new/$sectionId", "preserve")) &&
 					isMatching(
 						{
@@ -353,9 +353,9 @@ export const useSpaceFormController = ({
 						},
 						location.params,
 					)
-				: (location.routeId ===
+				: (location.fullPath ===
 						resolvePath(studioEntry, "./spaces/$spaceUid/form", "preserve") ||
-						location.routeId ===
+						location.fullPath ===
 							resolvePath(
 								studioEntry,
 								"./spaces/$spaceUid/form/$sectionId",

@@ -28,7 +28,7 @@ it("Mini has no My Games entry or shortcut while retaining ordinary menu navigat
 		await act(async () => window.dispatchEvent(keyFn("g")));
 		expect(f.navigation).not.toHaveBeenCalled();
 		await act(async () => window.dispatchEvent(keyFn("s")));
-		expect(f.router.state.location.pathname).toBe("/desktop/settings");
+		expect(f.router.state.location.pathname).toBe("/settings");
 	} finally {
 		build.mode = "game";
 	}
@@ -38,14 +38,14 @@ it("retires retained shortcuts on departure and does not reactivate them on anot
 	const f = await mountMainMenuNavigationFn();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () => f.retained(keyFn("a")));
 	expect(f.navigation).not.toHaveBeenCalled();
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	await act(async () => f.retained(keyFn("e")));
@@ -62,7 +62,7 @@ it("does not supersede a pending sibling loader with another shortcut", async ()
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
@@ -125,7 +125,7 @@ it("holds one same-tick keyboard navigation across its target loader", async () 
 	} finally {
 		await act(async () => gate.resolve());
 	}
-	expect(f.router.state.location.pathname).toBe("/desktop/games");
+	expect(f.router.state.location.pathname).toBe("/games");
 });
 
 it("retires Continue for changed package/save metadata and reads catalog availability at admission", async () => {
@@ -156,7 +156,7 @@ it("retires Continue for changed package/save metadata and reads catalog availab
 	expect(f.navigation).not.toHaveBeenCalled();
 	await act(async () => window.dispatchEvent(keyFn("c")));
 	expect(f.navigation).toHaveBeenCalledOnce();
-	expect(f.router.state.location.pathname).toBe("/desktop/enter-game/beta");
+	expect(f.router.state.location.pathname).toBe("/enter-game/beta");
 });
 
 it("does not copy a retired navigation failure into a new visit, and current failure can retry", async () => {
@@ -166,12 +166,12 @@ it("does not copy a retired navigation failure into a new visit, and current fai
 	await act(async () => window.dispatchEvent(keyFn("a")));
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/settings",
+			to: "/settings",
 		}),
 	);
 	await act(async () =>
 		f.navigateFn({
-			to: "/desktop/main-menu",
+			to: "/main-menu",
 		}),
 	);
 	await act(async () => gate.reject(new Error("Retired shortcut failure")));
@@ -180,7 +180,7 @@ it("does not copy a retired navigation failure into a new visit, and current fai
 	await act(async () => window.dispatchEvent(keyFn("a")));
 	expect(f.host.textContent).toContain("Current shortcut failure");
 	await act(async () => window.dispatchEvent(keyFn("g")));
-	expect(f.router.state.location.pathname).toBe("/desktop/games");
+	expect(f.router.state.location.pathname).toBe("/games");
 });
 
 it("suppresses superseded rejection while MainMenu remains behind a pending target", async () => {
@@ -196,7 +196,7 @@ it("suppresses superseded rejection while MainMenu remains behind a pending targ
 	try {
 		await act(async () => {
 			departure = f.navigateFn({
-				to: "/desktop/settings",
+				to: "/settings",
 			});
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());

@@ -58,7 +58,7 @@ describe("project catalog dialog request identity", () => {
 			back.click();
 			refresh.click();
 		});
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(router.state.location.pathname).toBe("/main-menu");
 		expect(loadProjectsFn).toHaveBeenCalledTimes(readsBeforeLeaving);
 	});
 
@@ -106,7 +106,7 @@ describe("project catalog dialog request identity", () => {
 			expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
 		);
 		expect(creation.runFx).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/projects");
+		expect(router.state.location.pathname).toBe("/projects");
 
 		await act(async () => openFn());
 		expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).not.toBeNull();

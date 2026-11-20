@@ -6,7 +6,7 @@ import { StudioVisualEdit } from "~studio/resource-authoring/ui/StudioVisualEdit
 export const createStudioProjectIdArtworkResourceUidEditViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/artwork/$resourceUid/edit"
+			| "/_app/studio/$projectId/artwork/$resourceUid/edit"
 			| "/studio-demo/studio/$projectId/artwork/$resourceUid/edit"
 		>,
 	) => {

@@ -20,7 +20,7 @@ it("refuses package replacement throughout native close and publishes the exact 
 	try {
 		await Effect.runPromise(Deferred.await(f.idleStarted));
 		await f.router.navigate({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/action/load-game/$packageId",
 			params: {
 				packageId: "B",
 			},
@@ -30,7 +30,7 @@ it("refuses package replacement throughout native close and publishes the exact 
 		]);
 		Effect.runSync(Deferred.succeed(f.idleGate, undefined));
 		await close;
-		expect(f.router.state.location.pathname).toBe("/desktop/game/A/action/exit");
+		expect(f.router.state.location.pathname).toBe("/game/A/action/exit");
 		expect(f.router.state.matches.at(-1)?.status).toBe("success");
 		expect(f.rendererRuntime.runSync(f.owner.currentFx)).toBeNull();
 		expect(f.saved).toEqual([
@@ -57,7 +57,7 @@ it("refuses package replacement throughout native close and publishes the exact 
 it("retains provisional A across a competing B navigation and closes it once", async () => {
 	const f = await createCloseRouterFn("provisional");
 	const initial = f.router.navigate({
-		to: "/desktop/action/load-game/$packageId",
+		to: "/action/load-game/$packageId",
 		params: {
 			packageId: "A",
 		},
@@ -68,7 +68,7 @@ it("retains provisional A across a competing B navigation and closes it once", a
 		await Promise.resolve();
 		await Promise.resolve();
 		const next = f.router.navigate({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/action/load-game/$packageId",
 			params: {
 				packageId: "B",
 			},
@@ -87,7 +87,7 @@ it("retains provisional A across a competing B navigation and closes it once", a
 		]);
 		expect(f.discarded).toEqual([]);
 		expect(f.rendererRuntime.runSync(f.owner.currentFx)).toBeNull();
-		expect(f.router.state.location.pathname).toBe("/desktop/game/A/action/exit");
+		expect(f.router.state.location.pathname).toBe("/game/A/action/exit");
 	} finally {
 		await f.cleanupFn();
 		await initial;
@@ -100,7 +100,7 @@ it("refuses a Game acquisition arriving while a sessionless native close waits f
 	try {
 		await Effect.runPromise(Deferred.await(f.idleStarted));
 		await f.router.navigate({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/action/load-game/$packageId",
 			params: {
 				packageId: "B",
 			},
@@ -182,7 +182,7 @@ it.each([
 					: [],
 			);
 			expect(f.rendererRuntime.runSync(f.owner.currentFx)).toBeNull();
-			expect(f.router.state.location.pathname).toBe("/desktop/game/A/action/exit");
+			expect(f.router.state.location.pathname).toBe("/game/A/action/exit");
 		} finally {
 			await f.cleanupFn();
 		}
@@ -207,7 +207,7 @@ it.each([
 			Effect.runSync(Deferred.succeed(f.idleGate, undefined));
 			await close;
 			await f.router.navigate({
-				to: "/desktop/settings/game",
+				to: "/settings/game",
 			});
 			await expect(f.readyFn()).rejects.toThrow("exact terminal Game route");
 			expect(f.saved).toEqual([
@@ -215,7 +215,7 @@ it.each([
 			]);
 		}
 		await f.router.navigate({
-			to: "/desktop/action/load-game/$packageId",
+			to: "/action/load-game/$packageId",
 			params: {
 				packageId: "B",
 			},

@@ -144,14 +144,14 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 		expect(candidate.items[U.water].interval).toEqual(expectedInterval);
 		expect(candidate.items[6101].interval).toEqual(source.config.itemById.get(6101)?.interval);
 		expect(candidate.spaces).toEqual(serializeGameConfigFn(original.config).spaces);
-		await f.navigateFn("/desktop/studio/view-a/project");
+		await f.navigateFn("/studio/view-a/project");
 		await act(async () => gate.resolve());
 		await vi.waitFor(() => expect(readProjectFn().revision).toBe(source.revision + 1));
 		expect(readProjectFn().config.itemById.get(6101)?.interval).toEqual(
 			source.config.itemById.get(6101)?.interval,
 		);
-		expect(f.router.state.location.pathname).toBe("/desktop/studio/view-a/project");
-		await f.navigateFn("/desktop/studio/view-a/items/list?query=water");
+		expect(f.router.state.location.pathname).toBe("/studio/view-a/project");
+		await f.navigateFn("/studio/view-a/items/list?query=water");
 		await act(async () => optimizeFn());
 		await vi.waitFor(() => expect(f.host.textContent).toContain("Optimized 0 Items."));
 		expect(writeFn).toHaveBeenCalledOnce();

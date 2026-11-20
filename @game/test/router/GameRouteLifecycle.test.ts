@@ -119,10 +119,10 @@ describe("game route lifecycle", () => {
 			setPauseReasonFn: () => Promise.reject(new Error("Pause request failed")),
 			failStopFn,
 		};
-		const { router } = await createHarness("/desktop/game/package-route/board", game);
+		const { router } = await createHarness("/game/package-route/board", game);
 		await router.load();
 		await router.navigate({
-			to: "/desktop/settings",
+			to: "/settings",
 		});
 		if (lifecycle === "closed") expect(failStopFn).not.toHaveBeenCalled();
 		else {
@@ -139,13 +139,13 @@ describe("game route lifecycle", () => {
 		vi.useFakeTimers();
 		const dispose = vi.fn();
 		const game = createGame(Effect.sync(dispose));
-		const { rendererRuntime, router } = await createHarness("/desktop/settings", game);
+		const { rendererRuntime, router } = await createHarness("/settings", game);
 
 		const loading = router.load();
 		await vi.advanceTimersByTimeAsync(2_500);
 		await loading;
 
-		expect(router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(router.state.location.pathname).toBe("/settings/game");
 		expect(dispose).not.toHaveBeenCalled();
 		expect(
 			rendererRuntime.runSync(
@@ -154,10 +154,10 @@ describe("game route lifecycle", () => {
 		).toBe("package-route");
 
 		await router.navigate({
-			to: "/desktop/settings/sound",
+			to: "/settings/sound",
 		});
 		await router.navigate({
-			to: "/desktop/settings/dev",
+			to: "/settings/dev",
 		});
 
 		expect(dispose).not.toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe("game route lifecycle", () => {
 					}),
 				);
 				const { router } = yield* Effect.promise(() =>
-					createHarness("/desktop/game/package-route/board", game, {
+					createHarness("/game/package-route/board", game, {
 						cheatsAvailable: true,
 					}),
 				);
@@ -240,7 +240,7 @@ describe("game route lifecycle", () => {
 				expect(advancedTime).toBeGreaterThan(config.start.time);
 				yield* Effect.promise(() =>
 					router.navigate({
-						to: "/desktop/settings",
+						to: "/settings",
 					}),
 				);
 				const pausedTime = yield* Effect.promise(readTimeFn);
@@ -248,12 +248,12 @@ describe("game route lifecycle", () => {
 				expect(yield* Effect.promise(readTimeFn)).toBe(pausedTime);
 				yield* Effect.promise(() =>
 					router.navigate({
-						to: "/desktop/settings/game",
+						to: "/settings/game",
 					}),
 				);
 				yield* Effect.promise(() =>
 					router.navigate({
-						to: "/desktop/settings/sound",
+						to: "/settings/sound",
 					}),
 				);
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(3_600_000));
@@ -266,14 +266,11 @@ describe("game route lifecycle", () => {
 		vi.useFakeTimers();
 		const dispose = vi.fn();
 		const game = createGame(Effect.sync(dispose));
-		const { rendererRuntime, router } = await createHarness(
-			"/desktop/game/package-route/board",
-			game,
-		);
+		const { rendererRuntime, router } = await createHarness("/game/package-route/board", game);
 		await router.load();
 
 		const navigation = router.navigate({
-			to: "/desktop/games",
+			to: "/games",
 		});
 		await vi.advanceTimersByTimeAsync(2_500);
 		await navigation;
@@ -284,19 +281,19 @@ describe("game route lifecycle", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-		expect(router.state.location.pathname).toBe("/desktop/games");
+		expect(router.state.location.pathname).toBe("/games");
 	});
 
 	it("keeps the matched launcher destination after releasing a Game from a trailing-slash URL", async () => {
 		vi.useFakeTimers();
 		const dispose = vi.fn();
-		const { router } = await createHarness("/desktop/about/", createGame(Effect.sync(dispose)));
+		const { router } = await createHarness("/about/", createGame(Effect.sync(dispose)));
 
 		const loading = router.load();
 		await vi.advanceTimersByTimeAsync(2_500);
 		await loading;
 
 		expect(dispose).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/desktop/about");
+		expect(router.state.location.pathname).toBe("/about");
 	});
 });

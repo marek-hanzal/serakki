@@ -335,7 +335,7 @@ export const useNotesController = ({
 		ownsRouteFn: (location) => {
 			if (requiredCurrentItemUid !== undefined)
 				return (
-					location.routeId ===
+					location.fullPath ===
 						resolvePath(
 							studioEntry,
 							"./items/$itemUid/detail/$sectionId",
@@ -350,7 +350,7 @@ export const useNotesController = ({
 				);
 			if (requiredCurrentResourceUid !== undefined)
 				return (
-					location.routeId ===
+					location.fullPath ===
 						(resourceType === "image"
 							? resolvePath(
 									studioEntry,
@@ -368,7 +368,7 @@ export const useNotesController = ({
 					location.params.resourceUid === requiredCurrentResourceUid
 				);
 			return (
-				location.routeId === resolvePath(studioEntry, "./notes", "preserve") &&
+				location.fullPath === resolvePath(studioEntry, "./notes", "preserve") &&
 				"projectId" in location.params &&
 				location.params.projectId === project.projectId
 			);

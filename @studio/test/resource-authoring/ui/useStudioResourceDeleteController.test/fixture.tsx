@@ -62,7 +62,8 @@ const routerFixture = {
 	},
 	matchRoutes: () => [
 		{
-			routeId: "/desktop/studio/$projectId/images/$resourceUid/detail/delete",
+			routeId: "/_app/studio/$projectId/images/$resourceUid/detail/delete",
+			fullPath: "/studio/$projectId/images/$resourceUid/detail/delete",
 			params: {
 				projectId: state.project?.projectId,
 				resourceUid: state.resourceUid,
@@ -76,7 +77,7 @@ const target = createRouter({
 	routeTree: createRootRoute(),
 	history: createMemoryHistory(),
 }).buildLocation({
-	to: "/desktop/projects",
+	to: "/projects",
 });
 const buildReturnTargetFn = () => target;
 

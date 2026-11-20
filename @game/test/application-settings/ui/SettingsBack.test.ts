@@ -13,13 +13,13 @@ afterAll(() => RendererRuntime.dispose());
 it("denies direct Dev entry in player mode while retaining ordinary Cheat tools", async () => {
 	const { container, router, hardReset, openDiagnostics } = await renderSettings(
 		[
-			"/desktop/settings/dev",
+			"/settings/dev",
 		],
 		{
 			developerMode: false,
 		},
 	);
-	expect(router.state.location.pathname).toBe("/desktop/settings/game");
+	expect(router.state.location.pathname).toBe("/settings/game");
 	expect(container.querySelector('[data-action="open dev settings"]')).toBeNull();
 	expect(hardReset).not.toHaveBeenCalled();
 	expect(openDiagnostics).not.toHaveBeenCalled();
@@ -34,9 +34,9 @@ it("keeps history Back pending through the target load so another Back or Escape
 	});
 	const { container, router, registry } = await renderSettings(
 		[
-			"/desktop/main-menu",
-			"/desktop/game/exact.package",
-			"/desktop/settings",
+			"/main-menu",
+			"/game/exact.package",
+			"/settings",
 		],
 		{
 			beforeGameLoadFn: () => ready,
@@ -58,7 +58,7 @@ it("keeps history Back pending through the target load so another Back or Escape
 			);
 		});
 		expect(popFn).toHaveBeenCalledTimes(1);
-		expect(router.state.location.pathname).toBe("/desktop/game/exact.package");
+		expect(router.state.location.pathname).toBe("/game/exact.package");
 		expect(registry.get(SettingsCommandAtom)).toEqual({
 			kind: "pending",
 			action: "exit",
@@ -67,7 +67,7 @@ it("keeps history Back pending through the target load so another Back or Escape
 		await act(async () => completeFn());
 	}
 	await vi.waitFor(() =>
-		expect(router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package"),
+		expect(router.state.resolvedLocation?.pathname).toBe("/game/exact.package"),
 	);
 	expect(registry.get(SettingsCommandAtom)).toEqual({
 		kind: "idle",
@@ -76,8 +76,8 @@ it("keeps history Back pending through the target load so another Back or Escape
 
 it("waits for the actual browser Back acknowledgement and releases both observers after route settlement", async () => {
 	const { container, router, registry } = await renderSettings([
-		"/desktop/game/exact.package",
-		"/desktop/settings",
+		"/game/exact.package",
+		"/settings",
 	]);
 	const traverseFn = router.history.back;
 	vi.spyOn(router.history, "back").mockImplementation(() => {});
@@ -88,7 +88,7 @@ it("waits for the actual browser Back acknowledgement and releases both observer
 		buttonByText(container, "Back").click();
 		section.click();
 	});
-	expect(router.state.location.pathname).toBe("/desktop/settings/game");
+	expect(router.state.location.pathname).toBe("/settings/game");
 	expect(router.history.subscribers.size).toBe(historyObservers + 1);
 	expect(router.subscribers.size).toBe(routeObservers + 1);
 	await act(async () => {
@@ -100,7 +100,7 @@ it("waits for the actual browser Back acknowledgement and releases both observer
 	});
 	await act(async () => traverseFn());
 	await vi.waitFor(() =>
-		expect(router.state.resolvedLocation?.pathname).toBe("/desktop/game/exact.package"),
+		expect(router.state.resolvedLocation?.pathname).toBe("/game/exact.package"),
 	);
 	expect(registry.get(SettingsCommandAtom)).toEqual({
 		kind: "idle",
@@ -114,8 +114,8 @@ it.each([
 	"registry disposal",
 ] as const)("releases Back observers on %s", async (ending) => {
 	const { container, router, registry } = await renderSettings([
-		"/desktop/game/exact.package",
-		"/desktop/settings",
+		"/game/exact.package",
+		"/settings",
 	]);
 	const failure = new Error("Back rejected");
 	vi.spyOn(router.history, "back").mockImplementation(() => {

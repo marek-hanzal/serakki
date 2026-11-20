@@ -32,7 +32,7 @@ describe("exact identity route transport", () => {
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
 		const location = router.buildLocation({
-			to: "/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+			to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 			params: {
 				...params,
 				sectionId: "identity",
@@ -56,7 +56,7 @@ describe("exact identity route transport", () => {
 	it("preserves sibling section parameters when decoding resource and Space identities", () => {
 		const router = routerFn();
 		for (const to of [
-			"/desktop/studio/$projectId/music/$resourceUid/$sectionId",
+			"/studio/$projectId/music/$resourceUid/$sectionId",
 		] as const) {
 			const params = {
 				projectId: "~project",
@@ -85,7 +85,7 @@ describe("exact identity route transport", () => {
 			sectionId: "board",
 		};
 		const location = router.buildLocation({
-			to: "/desktop/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
+			to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 			params,
 		});
 		expect(
@@ -109,11 +109,11 @@ describe("exact identity route transport", () => {
 			sectionId: "general",
 		};
 		const edit = router.buildLocation({
-			to: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId",
+			to: "/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 			params,
 		});
 		const create = router.buildLocation({
-			to: "/desktop/studio/$projectId/spaces/new/$sectionId",
+			to: "/studio/$projectId/spaces/new/$sectionId",
 			params: {
 				projectId: params.projectId,
 				sectionId: params.sectionId,
@@ -130,7 +130,7 @@ describe("exact identity route transport", () => {
 				)
 				.at(-1),
 		).toMatchObject({
-			routeId: "/desktop/studio/$projectId/spaces/$spaceUid/form/$sectionId",
+			routeId: "/_app/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 			params,
 		});
 		expect(
@@ -143,7 +143,7 @@ describe("exact identity route transport", () => {
 					},
 				)
 				.at(-1)?.routeId,
-		).toBe("/desktop/studio/$projectId/spaces/new/$sectionId");
+		).toBe("/_app/studio/$projectId/spaces/new/$sectionId");
 	});
 
 	it("rejects malformed identity segments before a loader can receive them", () => {
@@ -154,7 +154,7 @@ describe("exact identity route transport", () => {
 		]) {
 			expect(() =>
 				router.matchRoutes(
-					`/desktop/studio/${encodeURIComponent(segment)}/items/list`,
+					`/studio/${encodeURIComponent(segment)}/items/list`,
 					{},
 					{
 						throwOnError: true,

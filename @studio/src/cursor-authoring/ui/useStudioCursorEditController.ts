@@ -220,7 +220,8 @@ export const useStudioCursorEditController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => valid,
 		ownsRouteFn: (location) =>
-			location.routeId === resolvePath(studioEntry, "./cursors/$cursorId/edit", "preserve") &&
+			location.fullPath ===
+				resolvePath(studioEntry, "./cursors/$cursorId/edit", "preserve") &&
 			isMatching(
 				{
 					projectId: project.projectId,

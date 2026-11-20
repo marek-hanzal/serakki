@@ -117,7 +117,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 			// Product navigation retains its presented route until the target is ready.
 			for (const route of Object.values<AnyRoute>(router.routesById)) {
 				if (
-					/^\/desktop(?:\/|$)/.test(route.id) &&
+					/^\/_app(?:\/|$)/.test(route.id) &&
 					route.options.pendingComponent === undefined
 				)
 					route.options.pendingMs = Infinity;

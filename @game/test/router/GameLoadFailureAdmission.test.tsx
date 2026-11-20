@@ -73,7 +73,7 @@ const mountFailureFn = async (saveFailure: boolean) => {
 				: new Error("Synthetic bootstrap failed"),
 		),
 	);
-	const f = createHarness(`/desktop/action/load-game/${packageId}`);
+	const f = createHarness(`/action/load-game/${packageId}`);
 	await loadRoute(f.router);
 	const container = await renderRouter(f.router);
 	const action = saveFailure ? "clear failed save and exit" : "exit to main menu";
@@ -99,7 +99,7 @@ it.each([
 	async (saveFailure) => {
 		const f = await mountFailureFn(saveFailure);
 		const gate = Promise.withResolvers<void>();
-		const route = f.router.routesById["/desktop/_launcher/main-menu"];
+		const route = f.router.routesById["/_app/_launcher/main-menu"];
 		const previous = route.options.beforeLoad;
 		const beforeLoadFn = vi.fn(() => gate.promise);
 		route.options.beforeLoad = beforeLoadFn;
@@ -107,7 +107,7 @@ it.each([
 		try {
 			await act(async () => {
 				departure = f.router.navigate({
-					to: "/desktop/main-menu",
+					to: "/main-menu",
 				});
 			});
 			await vi.waitFor(() => expect(beforeLoadFn).toHaveBeenCalledOnce());
@@ -134,7 +134,7 @@ it.each([
 		navigating.mockClear();
 		await replayClickFn(f.clickFn);
 		expect(navigating).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(f.router.state.location.pathname).toBe("/main-menu");
 		expect(clearSaveMock).not.toHaveBeenCalled();
 	},
 );
@@ -181,14 +181,14 @@ it.each([
 		createGameFxMock.mockReturnValue(Effect.succeed(replacementGame));
 		await act(async () => {
 			const departure = f.router.navigate({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 			await vi.advanceTimersByTimeAsync(2500);
 			await departure;
 		});
 		await act(async () => {
 			const replacement = f.router.navigate({
-				to: "/desktop/action/load-game/$packageId",
+				to: "/action/load-game/$packageId",
 				params: {
 					packageId: "replacement",
 				},
@@ -220,9 +220,7 @@ it.each([
 		expect(navigating).toHaveBeenCalledOnce();
 		expect(navigating).toHaveBeenCalledWith(
 			expect.objectContaining({
-				to: saveFailure
-					? "/desktop/action/recover-game-save"
-					: "/desktop/action/discard-failed-game",
+				to: saveFailure ? "/action/recover-game-save" : "/action/discard-failed-game",
 				search: {
 					packageId,
 				},
@@ -238,12 +236,12 @@ it.each([
 				packageId,
 			});
 		else expect(clearSaveMock).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+		expect(f.router.state.location.pathname).toBe("/main-menu");
 		expect(saves.get(packageId)).toEqual(saveFailure ? undefined : originalBytes);
 		expect(saves.get("replacement")).toEqual(replacementBytes);
 		await act(async () => {
 			const loading = f.router.navigate({
-				to: "/desktop/action/load-game/$packageId",
+				to: "/action/load-game/$packageId",
 				params: {
 					packageId: "replacement",
 				},
@@ -252,7 +250,7 @@ it.each([
 			await vi.advanceTimersByTimeAsync(2500);
 			await loading;
 		});
-		expect(f.router.state.location.pathname).toBe("/desktop/game/replacement/board");
+		expect(f.router.state.location.pathname).toBe("/game/replacement/board");
 		expect(
 			f.rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),

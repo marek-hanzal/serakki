@@ -12,9 +12,9 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 export const createStudioProjectIdAtmosphereViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/atmospheres/$atmosphereUid/detail"
+			| "/_app/studio/$projectId/atmospheres/$atmosphereUid/detail"
 			| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/detail"
-			| "/desktop/studio/$projectId/atmospheres/$atmosphereUid/form"
+			| "/_app/studio/$projectId/atmospheres/$atmosphereUid/form"
 			| "/studio-demo/studio/$projectId/atmospheres/$atmosphereUid/form"
 		>,
 		mode: "detail" | "form",

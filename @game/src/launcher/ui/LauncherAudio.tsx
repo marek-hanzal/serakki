@@ -34,15 +34,14 @@ export const LauncherAudio = () => {
 		? startup.value.defaultPackageId
 		: undefined;
 	const packageId = useMatch({
-		from: "/desktop/enter-game/$packageId",
+		from: "/_app/enter-game/$packageId",
 		shouldThrow: false,
 		select: (match) => match.params.packageId,
 	});
 	const surface = useMatches({
 		select: (matches) => {
-			if (matches.some(({ routeId }) => routeId.startsWith("/desktop/game/"))) return "game";
-			if (matches.some(({ routeId }) => routeId.startsWith("/desktop/action/")))
-				return "action";
+			if (matches.some(({ routeId }) => routeId.startsWith("/_app/game/"))) return "game";
+			if (matches.some(({ routeId }) => routeId.startsWith("/_app/action/"))) return "action";
 			return "launcher";
 		},
 	});

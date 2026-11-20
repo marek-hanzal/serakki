@@ -120,7 +120,7 @@ export const createCloseRouterFn = async (
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				initial === "active" ? "/desktop/game/A/board" : "/desktop/settings/game",
+				initial === "active" ? "/game/A/board" : "/settings/game",
 			],
 		}),
 	});

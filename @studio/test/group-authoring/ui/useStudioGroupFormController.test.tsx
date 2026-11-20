@@ -143,7 +143,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 	try {
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			),
@@ -182,7 +182,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 		};
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			),
@@ -218,7 +218,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 		]);
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			),
@@ -238,7 +238,7 @@ it("discards Group name and membership together and confirms one atomic save ove
 		};
 		await act(async () =>
 			root.render(
-				<StudioEntryProvider value="/desktop/studio/$projectId">
+				<StudioEntryProvider value="/studio/$projectId">
 					<Probe />
 				</StudioEntryProvider>,
 			),

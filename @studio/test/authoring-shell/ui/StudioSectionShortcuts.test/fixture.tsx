@@ -49,7 +49,7 @@ const EditActionProbe = ({
 		<Link
 			data-action="edit project"
 			ref={editRef}
-			to="/desktop/studio/$projectId/project/form/$sectionId"
+			to="/studio/$projectId/project/form/$sectionId"
 			params={{
 				projectId,
 				sectionId,
@@ -61,7 +61,7 @@ const EditActionProbe = ({
 		<Link
 			data-action="edit item"
 			ref={editRef}
-			to="/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+			to="/studio/$projectId/items/$itemUid/form/$sectionId"
 			params={{
 				projectId,
 				itemUid,
@@ -197,9 +197,13 @@ export const createFixtureFn = async ({
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const leaveFn = vi.fn(async () => undefined);
 	const rootRoute = createRootRoute();
-	const studioRoute = createRoute({
+	const rootRouteApp = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		id: "_app",
+	});
+	const studioRoute = createRoute({
+		getParentRoute: () => rootRouteApp,
+		path: "/studio/$projectId",
 		component: () => (
 			<StudioShell>
 				<Outlet />
@@ -265,35 +269,37 @@ export const createFixtureFn = async ({
 		});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			studioRoute.addChildren([
-				itemRoute.addChildren([
-					itemDetail.addChildren([
-						sectionRoute(itemDetail),
+			rootRouteApp.addChildren([
+				studioRoute.addChildren([
+					itemRoute.addChildren([
+						itemDetail.addChildren([
+							sectionRoute(itemDetail),
+						]),
+						itemForm.addChildren([
+							sectionRoute(itemForm),
+						]),
 					]),
-					itemForm.addChildren([
-						sectionRoute(itemForm),
+					projectRoute.addChildren([
+						projectDetail.addChildren([
+							sectionRoute(projectDetail),
+						]),
+						projectForm.addChildren([
+							sectionRoute(projectForm),
+						]),
 					]),
-				]),
-				projectRoute.addChildren([
-					projectDetail.addChildren([
-						sectionRoute(projectDetail),
-					]),
-					projectForm.addChildren([
-						sectionRoute(projectForm),
-					]),
+					createRoute({
+						getParentRoute: () => studioRoute,
+						path: "notes",
+						component: () => null,
+					}),
 				]),
 				createRoute({
-					getParentRoute: () => studioRoute,
-					path: "notes",
+					getParentRoute: () => rootRoute,
+					path: "/outside",
 					component: () => null,
+					loader: outsideLoaderFn,
 				}),
 			]),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/outside",
-				component: () => null,
-				loader: outsideLoaderFn,
-			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
@@ -314,7 +320,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/desktop/studio/$projectId">
+					<StudioEntryProvider value="/studio/$projectId">
 						<RouterProvider router={router} />
 					</StudioEntryProvider>
 				</StudioHostNavigationProvider>

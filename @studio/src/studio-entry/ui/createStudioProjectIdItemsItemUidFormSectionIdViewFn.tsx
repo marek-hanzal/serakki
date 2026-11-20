@@ -17,7 +17,7 @@ import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/items/$itemUid/form/$sectionId"
+			| "/_app/studio/$projectId/items/$itemUid/form/$sectionId"
 			| "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId"
 		>,
 	) => {
@@ -56,7 +56,7 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 							onSelectedIndexChangeFn={(interaction) =>
 								navigation.replaceFn(() =>
 									router.buildLocation({
-										from: routeId,
+										from: router.routesById[routeId].fullPath,
 										search: (current) => ({
 											...current,
 											interaction,

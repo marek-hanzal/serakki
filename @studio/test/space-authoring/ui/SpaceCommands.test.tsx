@@ -143,7 +143,7 @@ afterEach(async () => {
 const mountFn = async () =>
 	act(async () =>
 		root.render(
-			<StudioEntryProvider value="/desktop/studio/$projectId">
+			<StudioEntryProvider value="/studio/$projectId">
 				<FailureBoundary>
 					<Surface />
 				</FailureBoundary>

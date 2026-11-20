@@ -8,7 +8,7 @@ import { useLayoutEffect, useMemo } from "react";
 export namespace useFailedGameActionController {
 	export interface Props {
 		readonly error: unknown;
-		readonly from: "/desktop/action/recover-game-save" | "/desktop/action/discard-failed-game";
+		readonly from: "/_app/action/recover-game-save" | "/_app/action/discard-failed-game";
 	}
 	export interface Output {
 		readonly blocked: boolean;

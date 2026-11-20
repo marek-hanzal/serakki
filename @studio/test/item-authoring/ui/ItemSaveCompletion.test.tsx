@@ -19,7 +19,7 @@ it("returns an accepted new Item Save to Detail after canonical adoption before 
 			.querySelector('[data-ui="StudioItemForm"] a[data-action="go back"]')
 			?.getAttribute("href");
 	expect(f.readProjectFn().config.itemById.has(f.itemUid)).toBe(false);
-	expect(readBackTargetFn()).toBe("/desktop/studio/view-a/items/list");
+	expect(readBackTargetFn()).toBe("/studio/view-a/items/list");
 	await f.saveFn();
 	await vi.waitFor(() => expect(f.publishingFn).toHaveBeenCalledOnce());
 	expect(f.writeFn).toHaveBeenCalledWith(
@@ -33,14 +33,12 @@ it("returns an accepted new Item Save to Detail after canonical adoption before 
 		}),
 	);
 	expect(f.readProjectFn().config.itemById.get(f.itemUid)?.title).toBe("Created");
-	expect(readBackTargetFn()).toBe(`/desktop/studio/view-a/items/${f.itemUid}/detail/artwork`);
+	expect(readBackTargetFn()).toBe(`/studio/view-a/items/${f.itemUid}/detail/artwork`);
 	expect(f.readSessionFn().form).toBe(form);
-	expect(f.router.state.location.pathname).toBe(
-		`/desktop/studio/view-a/items/${f.itemUid}/form/artwork`,
-	);
+	expect(f.router.state.location.pathname).toBe(`/studio/view-a/items/${f.itemUid}/form/artwork`);
 	await f.settleFn();
 	expect(f.router.state.location.pathname).toBe(
-		`/desktop/studio/view-a/items/${f.itemUid}/detail/artwork`,
+		`/studio/view-a/items/${f.itemUid}/detail/artwork`,
 	);
 	expect(f.writeFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.search).toEqual({});
@@ -58,12 +56,8 @@ it.each([
 		await f.saveFn();
 		await vi.waitFor(() => expect(f.publishingFn).toHaveBeenCalledOnce());
 		if (retirement === "section round trip") {
-			await f.navigateFn(
-				`/desktop/studio/view-a/items/${f.itemUid}/form/production?create=true`,
-			);
-			await f.navigateFn(
-				`/desktop/studio/view-a/items/${f.itemUid}/form/artwork?create=true`,
-			);
+			await f.navigateFn(`/studio/view-a/items/${f.itemUid}/form/production?create=true`);
+			await f.navigateFn(`/studio/view-a/items/${f.itemUid}/form/artwork?create=true`);
 		} else if (retirement === "replacement") {
 			await f.replaceFn();
 		} else {

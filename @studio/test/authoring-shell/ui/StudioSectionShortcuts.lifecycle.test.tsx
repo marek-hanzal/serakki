@@ -63,13 +63,13 @@ afterEach(async () => {
 const surfaces = [
 	{
 		kind: "Item",
-		path: "/desktop/studio/section-a/items/6101/detail/identity",
+		path: "/studio/section-a/items/6101/detail/identity",
 		key: "a",
 		section: "artwork",
 	},
 	{
 		kind: "Project",
-		path: "/desktop/studio/section-a/project/detail/general",
+		path: "/studio/section-a/project/detail/general",
 		key: "b",
 		section: "board",
 	},
@@ -161,7 +161,10 @@ it.each([
 			expect(navigate).not.toHaveBeenCalled();
 			expect(f.isPendingFn()).toBe(true);
 		} finally {
-			await act(async () => gate.resolve());
+			await act(async () => {
+				gate.resolve();
+				await vi.waitFor(() => expect(f.admission.isNavigationBlockedFn()).toBe(false));
+			});
 		}
 		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
 		expect(f.admission.isNavigationBlockedFn()).toBe(false);

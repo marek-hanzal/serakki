@@ -409,9 +409,9 @@ export const useProjectFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
-			(location.routeId === resolvePath(studioEntry, "./project/form", "preserve") ||
-				location.routeId === resolvePath(studioEntry, "./project/form/", "preserve") ||
-				location.routeId ===
+			(location.fullPath === resolvePath(studioEntry, "./project/form", "preserve") ||
+				location.fullPath === resolvePath(studioEntry, "./project/form/", "preserve") ||
+				location.fullPath ===
 					resolvePath(studioEntry, "./project/form/$sectionId", "preserve")) &&
 			isMatching(
 				{

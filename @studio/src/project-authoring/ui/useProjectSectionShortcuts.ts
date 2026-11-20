@@ -49,7 +49,7 @@ export const useProjectSectionShortcuts = ({
 		options: ProjectSections,
 		onSelectFn: (section) => {
 			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return;
-			const routeId = resolvePath(
+			const fullPath = resolvePath(
 				studioEntry,
 				destination === "detail" ? "./project/detail" : "./project/form",
 				"preserve",
@@ -59,7 +59,7 @@ export const useProjectSectionShortcuts = ({
 					.matchRoutes(router.state.location)
 					.some(
 						(match) =>
-							match.routeId === routeId &&
+							match.fullPath === fullPath &&
 							"projectId" in match.params &&
 							match.params.projectId === projectId,
 					)

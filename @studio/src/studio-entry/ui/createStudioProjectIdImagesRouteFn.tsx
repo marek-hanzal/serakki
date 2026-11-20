@@ -6,7 +6,7 @@ import { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCa
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdImagesRouteFn = (
 	routeId: StudioFileRouteId<
-		"/desktop/studio/$projectId/images" | "/studio-demo/studio/$projectId/images"
+		"/_app/studio/$projectId/images" | "/studio-demo/studio/$projectId/images"
 	>,
 ) => {
 	interface StudioImagesSearch {

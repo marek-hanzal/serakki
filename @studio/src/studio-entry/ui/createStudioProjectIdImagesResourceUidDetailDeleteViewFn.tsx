@@ -6,11 +6,11 @@ import { StudioImageDeleteSection } from "~studio/image-authoring/ui/StudioImage
 export const createStudioProjectIdImagesResourceUidDetailDeleteViewFn = createClientOnlyFn(
 	(
 		routeId: StudioFileRouteId<
-			| "/desktop/studio/$projectId/images/$resourceUid/detail/delete"
+			| "/_app/studio/$projectId/images/$resourceUid/detail/delete"
 			| "/studio-demo/studio/$projectId/images/$resourceUid/detail/delete"
 		>,
 		catalogRouteId: StudioFileRouteId<
-			"/desktop/studio/$projectId/images" | "/studio-demo/studio/$projectId/images"
+			"/_app/studio/$projectId/images" | "/studio-demo/studio/$projectId/images"
 		>,
 	) => {
 		return {

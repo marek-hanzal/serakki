@@ -147,7 +147,7 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 						status: "idle",
 						matches: [
 							{
-								routeId: "/desktop/studio/$projectId",
+								routeId: "/_app/studio/$projectId",
 								params: {
 									projectId: "project",
 								},

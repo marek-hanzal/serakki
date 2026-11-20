@@ -95,7 +95,7 @@ const createRecoveryHarnessFn = async (
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/desktop/action/recover-game-save?packageId=${packageId}`,
+				`/action/recover-game-save?packageId=${packageId}`,
 			],
 		}),
 	});

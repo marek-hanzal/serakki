@@ -155,12 +155,12 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 			registry.get(StudioProjectAtom(project.projectId)) !== project
 		)
 			return false;
-		const routeId = resolvePath(studioEntry, "./sfx/", "preserve");
+		const fullPath = resolvePath(studioEntry, "./sfx/", "preserve");
 		return router
 			.matchRoutes(router.state.location)
 			.some(
 				(match) =>
-					match.routeId === routeId &&
+					match.fullPath === fullPath &&
 					"projectId" in match.params &&
 					match.params.projectId === project.projectId,
 			);

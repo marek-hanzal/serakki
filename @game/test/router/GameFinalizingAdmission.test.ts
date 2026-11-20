@@ -58,7 +58,7 @@ const startFinalizingAction = async (
 			disposeWithoutSaveFx: disposeFx,
 		}),
 	);
-	const harness = createHarness(`/desktop/game/${packageId}/board`);
+	const harness = createHarness(`/game/${packageId}/board`);
 	const resource = await harness.rendererRuntime.runPromise(
 		adoptTestGameEngineResourceFx(packageId),
 	);
@@ -66,14 +66,14 @@ const startFinalizingAction = async (
 	const navigateAction = () => {
 		if (action === "reset")
 			return harness.router.navigate({
-				to: "/desktop/game/$packageId/action/reset",
+				to: "/game/$packageId/action/reset",
 				params: {
 					packageId,
 				},
 			});
 		if (action === "load")
 			return harness.router.navigate({
-				to: "/desktop/game/$packageId/action/load",
+				to: "/game/$packageId/action/load",
 				params: {
 					packageId,
 				},
@@ -82,7 +82,7 @@ const startFinalizingAction = async (
 				},
 			});
 		return harness.router.navigate({
-			to: "/desktop/game/$packageId/action/leave",
+			to: "/game/$packageId/action/leave",
 			params: {
 				packageId,
 			},
@@ -103,10 +103,10 @@ const startFinalizingAction = async (
 		navigateAction,
 		watchAdmission: (
 			routeId:
-				| "/desktop/game/$packageId"
-				| "/desktop/enter-game/$packageId"
-				| "/desktop/action/load-game/$packageId"
-				| "/desktop/_launcher",
+				| "/_app/game/$packageId"
+				| "/_app/enter-game/$packageId"
+				| "/_app/action/load-game/$packageId"
+				| "/_app/_launcher",
 		) => {
 			const admission = vi.spyOn(harness.router.routesById[routeId].options, "beforeLoad");
 			admission.mockClear();
@@ -127,11 +127,11 @@ it.each([
 		const f = await startFinalizingAction(action);
 		const accepted = f.navigateAction();
 		await f.started;
-		const admitting = f.watchAdmission("/desktop/game/$packageId");
+		const admitting = f.watchAdmission("/_app/game/$packageId");
 		let admitted = false;
 		const returning = f.router
 			.navigate({
-				to: "/desktop/game/$packageId/board",
+				to: "/game/$packageId/board",
 				params: {
 					packageId,
 				},
@@ -151,8 +151,8 @@ it.each([
 			accepted,
 			returning,
 		]);
-		expect(f.router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
-		expect(f.router.state.matches.some((m) => m.routeId === "/desktop/game/$packageId")).toBe(
+		expect(f.router.state.location.pathname).toBe(`/enter-game/${packageId}`);
+		expect(f.router.state.matches.some((m) => m.routeId === "/_app/game/$packageId")).toBe(
 			false,
 		);
 		expect(f.current()).toBeNull();
@@ -165,9 +165,9 @@ it("preserves Main Menu when it supersedes accepted reset finalization", async (
 	const f = await startFinalizingAction("reset");
 	const accepted = f.navigateAction();
 	await f.started;
-	const admitting = f.watchAdmission("/desktop/_launcher");
+	const admitting = f.watchAdmission("/_app/_launcher");
 	const returning = f.router.navigate({
-		to: "/desktop/main-menu",
+		to: "/main-menu",
 	});
 	try {
 		await admitting();
@@ -180,7 +180,7 @@ it("preserves Main Menu when it supersedes accepted reset finalization", async (
 		accepted,
 		returning,
 	]);
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
+	expect(f.router.state.location.pathname).toBe("/main-menu");
 	expect(f.router.state.matches.some((m) => m.status === "error")).toBe(false);
 	expect(f.current()).toBeNull();
 	expect(f.disposal).toHaveBeenCalledOnce();
@@ -190,10 +190,10 @@ it("preserves Main Menu when it supersedes accepted reset finalization", async (
 
 it("re-admits the same package after actual history Back supersedes reset", async () => {
 	const f = await startFinalizingAction("reset");
-	f.router.routesById["/desktop/game/$packageId/_scene"].update({
+	f.router.routesById["/_app/game/$packageId/_scene"].update({
 		component: Outlet,
 	});
-	f.router.routesById["/desktop/game/$packageId/_scene/board"].update({
+	f.router.routesById["/_app/game/$packageId/_scene/board"].update({
 		component: () => null,
 	});
 	await renderRouter(f.router);
@@ -202,7 +202,7 @@ it("re-admits the same package after actual history Back supersedes reset", asyn
 		accepted = f.navigateAction();
 	});
 	await f.started;
-	const admitting = f.watchAdmission("/desktop/game/$packageId");
+	const admitting = f.watchAdmission("/_app/game/$packageId");
 	await act(async () => f.router.history.back());
 	try {
 		await admitting();
@@ -214,7 +214,7 @@ it("re-admits the same package after actual history Back supersedes reset", asyn
 		});
 	}
 	await vi.waitFor(() => expect(f.router.state.status).toBe("idle"));
-	expect(f.router.state.location.pathname).toBe(`/desktop/enter-game/${packageId}`);
+	expect(f.router.state.location.pathname).toBe(`/enter-game/${packageId}`);
 	expect(f.current()).toBeNull();
 	expect(f.disposal).toHaveBeenCalledOnce();
 });
@@ -228,9 +228,9 @@ it.each([
 		const f = await startFinalizingAction(action);
 		const accepted = f.navigateAction();
 		await f.started;
-		const admitting = f.watchAdmission("/desktop/enter-game/$packageId");
+		const admitting = f.watchAdmission("/_app/enter-game/$packageId");
 		const entering = f.router.navigate({
-			to: "/desktop/enter-game/$packageId",
+			to: "/enter-game/$packageId",
 			params: {
 				packageId: "next-package",
 			},
@@ -245,7 +245,7 @@ it.each([
 			accepted,
 			entering,
 		]);
-		expect(f.router.state.location.pathname).toBe("/desktop/enter-game/next-package");
+		expect(f.router.state.location.pathname).toBe("/enter-game/next-package");
 		expect(f.router.state.matches.some((m) => m.status === "error")).toBe(false);
 		expect(f.current()).toBeNull();
 		expect(f.resource.getCriticalFailureFn()).toBeNull();
@@ -258,9 +258,9 @@ it("publishes a fresh exact Game when direct package load supersedes finalizatio
 	const f = await startFinalizingAction("load");
 	const accepted = f.navigateAction();
 	await f.started;
-	const admitting = f.watchAdmission("/desktop/action/load-game/$packageId");
+	const admitting = f.watchAdmission("/_app/action/load-game/$packageId");
 	const entering = f.router.navigate({
-		to: "/desktop/action/load-game/$packageId",
+		to: "/action/load-game/$packageId",
 		params: {
 			packageId: "next-package",
 		},
@@ -281,10 +281,10 @@ it("publishes a fresh exact Game when direct package load supersedes finalizatio
 	expect(current?.game.directory.packageId).toBe("next-package");
 	expect(current?.game.presentation.isRetiredFn()).toBe(false);
 	expect(
-		f.router.state.matches.find((m) => m.routeId === "/desktop/game/$packageId")?.context
+		f.router.state.matches.find((m) => m.routeId === "/_app/game/$packageId")?.context
 			.gameEngineResource,
 	).toBe(current);
-	expect(f.router.state.location.pathname).toBe("/desktop/game/next-package/board");
+	expect(f.router.state.location.pathname).toBe("/game/next-package/board");
 	expect(f.disposal).toHaveBeenCalledOnce();
 });
 
@@ -292,9 +292,9 @@ it("cancels only superseded admission while the accepted reset still settles", a
 	const f = await startFinalizingAction("reset");
 	const accepted = f.navigateAction();
 	await f.started;
-	const admitting = f.watchAdmission("/desktop/enter-game/$packageId");
+	const admitting = f.watchAdmission("/_app/enter-game/$packageId");
 	const entering = f.router.navigate({
-		to: "/desktop/enter-game/$packageId",
+		to: "/enter-game/$packageId",
 		params: {
 			packageId: "next-package",
 		},
@@ -302,11 +302,11 @@ it("cancels only superseded admission while the accepted reset still settles", a
 	try {
 		await admitting();
 		await f.router.navigate({
-			to: "/desktop/settings",
+			to: "/settings",
 		});
 		expect(f.current()).toBe(f.resource);
 		expect(f.disposal).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+		expect(f.router.state.location.pathname).toBe("/settings/game");
 	} finally {
 		f.unblock();
 	}
@@ -316,7 +316,7 @@ it("cancels only superseded admission while the accepted reset still settles", a
 	]);
 	expect(f.current()).toBeNull();
 	expect(f.disposal).toHaveBeenCalledOnce();
-	expect(f.router.state.location.pathname).toBe("/desktop/settings/game");
+	expect(f.router.state.location.pathname).toBe("/settings/game");
 });
 
 it("preserves the exact finalization failure instead of acquiring the waiting destination", async () => {
@@ -324,9 +324,9 @@ it("preserves the exact finalization failure instead of acquiring the waiting de
 	const f = await startFinalizingAction("reset", Effect.fail(cause));
 	const accepted = f.navigateAction();
 	await f.started;
-	const admitting = f.watchAdmission("/desktop/enter-game/$packageId");
+	const admitting = f.watchAdmission("/_app/enter-game/$packageId");
 	const entering = f.router.navigate({
-		to: "/desktop/enter-game/$packageId",
+		to: "/enter-game/$packageId",
 		params: {
 			packageId: "next-package",
 		},

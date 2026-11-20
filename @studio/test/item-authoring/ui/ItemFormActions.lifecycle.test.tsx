@@ -76,7 +76,7 @@ const Probe = () => {
 };
 const mountFn = async () => {
 	fixture = await createFixtureFn({
-		initialPath: `/desktop/studio/view-a/items/${U.water}/form/identity`,
+		initialPath: `/studio/view-a/items/${U.water}/form/identity`,
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;

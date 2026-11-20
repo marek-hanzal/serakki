@@ -74,7 +74,7 @@ it("keeps accepted Delete owned through pending Cancel, route retirement and cat
 		await vi.waitFor(() => expect(f.deleteFx).toHaveBeenCalledOnce());
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/main-menu",
+				to: "/main-menu",
 			});
 			accepted.onConfirmFn();
 			accepted.onCancelFn();
@@ -82,7 +82,7 @@ it("keeps accepted Delete owned through pending Cancel, route retirement and cat
 		await act(async () => saving.resolve());
 		await act(async () => {
 			await f.router.navigate({
-				to: "/desktop/projects",
+				to: "/projects",
 			});
 		});
 		expect(document.querySelector('[data-ui="StudioProjectDeleteDialog"]')).toBeNull();
