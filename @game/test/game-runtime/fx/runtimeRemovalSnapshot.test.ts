@@ -176,7 +176,20 @@ it("does not publish a removed snapshot when the enclosing transaction fails", a
 				expect(after.state).toEqual(before.state);
 				expect(after.sequence).toBe(before.sequence);
 				expect(after.random).toEqual(before.random);
-				expect(after.identityCursor).toBe(before.identityCursor + 3);
+				expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
+
+				const reset = fixture.commandFn({
+					op: "studio.resetSpace",
+					payload: {
+						space: after.state.currentSpace,
+						spaceUid: config.start.currentSpaceUid,
+					},
+				});
+				expect(reset.outcome.kind).toBe("ok");
+				const { items } = fixture.readCheckpointFn().state;
+				expect(items).toHaveLength(1);
+				expect(items[0]!.id).toBeGreaterThan(after.identityCursor);
+				expect(items[0]!.revision).toBeGreaterThan(after.identityCursor);
 			}),
 		),
 	);

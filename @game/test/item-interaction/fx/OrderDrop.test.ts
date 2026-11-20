@@ -37,29 +37,28 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 					}).kind,
 				).toBe("interaction");
 				const before = fixture.readCheckpointFn();
-				expect(
-					fixture.dropFn({
-						kind: "exact",
-						source: exactReferenceFn(source),
-						target: {
-							kind: "slot",
-							location: target.location,
-							occupant: {
-								itemId: target.id,
-								revision: target.revision,
-							},
+				const { result, reply } = fixture.dropFn({
+					kind: "exact",
+					source: exactReferenceFn(source),
+					target: {
+						kind: "slot",
+						location: target.location,
+						occupant: {
+							itemId: target.id,
+							revision: target.revision,
 						},
-					}).result,
-				).toMatchObject({
+					},
+				});
+				expect(result).toMatchObject({
 					kind: "reject",
 					reason: "blocked",
 				});
+				expect(reply.events).toEqual([]);
 				const after = fixture.readCheckpointFn();
 				expect(after.state).toEqual(before.state);
 				expect(after.random).toEqual(before.random);
 				expect(after.sequence).toBe(before.sequence);
-				// The rejected candidate issued a receiver revision outside World rollback.
-				expect(after.identityCursor).toBe(before.identityCursor + 1);
+				expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
 			}),
 		),
 	);

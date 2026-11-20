@@ -1,13 +1,12 @@
+// long-file: 340 lines; placement scenarios share the Board drop boundary for target admission and atomic move or swap.
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import {
 	createDropFixtureFx,
-	config,
-	DropItemTestUids as U,
 	exactReferenceFn,
 	semanticReferenceFn,
-	emptyLocation,
 } from "../support/dropItemFixture";
+import { config, DropItemTestUids as U, emptyLocation } from "../support/dropItemTestConfig";
 
 describe("C++ drop move storage and swap", () => {
 	it("moves one exact source to an empty slot and returns explicit identities", async () => {

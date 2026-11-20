@@ -2,11 +2,10 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import {
 	createDropFixtureFx,
-	DropItemTestUids as U,
 	exactReferenceFn,
 	semanticReferenceFn,
-	emptyLocation,
 } from "../support/dropItemFixture";
+import { DropItemTestUids as U, emptyLocation } from "../support/dropItemTestConfig";
 
 it("rejects a stale source before committing an empty-slot move or acquiring a player preview lease", async () => {
 	await Effect.runPromise(

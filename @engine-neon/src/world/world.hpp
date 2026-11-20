@@ -1,4 +1,4 @@
-// long-file: 380 lines; single canonical World owner: SoA item/space/job tables, O(1) spatial indexes, undo journal, and closed semantic writers.
+// long-file: 384 lines; canonical World declaration holds the semantic reads and writers with their storage and undo journal.
 #pragma once
 
 #include "config/config.hpp"
@@ -31,9 +31,12 @@ class World {
 
     class Savepoint {
       public:
-        explicit Savepoint(World &w) noexcept : w_(&w), mark_(w.begin_tx()) {}
+        explicit Savepoint(World &w) noexcept : w_(&w), mark_(w.begin_tx()), dirty_at_entry_(w.dirty_) {}
         ~Savepoint() {
-            if (w_) w_->rollback_tx(mark_);
+            if (w_) {
+                w_->rollback_tx(mark_);
+                w_->dirty_ = dirty_at_entry_;
+            }
         }
         Savepoint(const Savepoint &) = delete;
         Savepoint &operator=(const Savepoint &) = delete;
@@ -48,6 +51,7 @@ class World {
       private:
         World *w_;
         std::size_t mark_;
+        bool dirty_at_entry_;
     };
 
     // Temporarily rewinds World back to `pin_mark` so reads observe the exact pinned snapshot,

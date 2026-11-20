@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
-import {
-	createDropFixtureFx,
-	DropItemTestUids as U,
-	interactionConfig,
-	exactReferenceFn,
-} from "../support/dropItemFixture";
+import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
+import { DropItemTestUids as U, interactionConfig } from "../support/dropItemTestConfig";
 
 describe("C++ drop interaction identity", () => {
 	it("commits a matching authored interaction and returns exact surviving actor identities", async () => {

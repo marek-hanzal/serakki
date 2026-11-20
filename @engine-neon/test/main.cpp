@@ -1,4 +1,4 @@
-// long-file: 290 lines; transaction and Session scenarios share the same synthetic World fixture.
+// long-file: 314 lines; the synthetic World fixture exercises transactions through both World and Session.
 #include "check.hpp"
 
 #include "admission/admission.hpp"
@@ -169,6 +169,29 @@ static void test_world_undo_and_rewind_involution() {
     inspect_world_invariants(w);
 }
 
+static void test_world_savepoint_restores_dirty() {
+    const Config cfg = compile_test_config();
+    World world(cfg);
+    World::Savepoint outer(world);
+    {
+        World::Savepoint inner(world);
+        world.set_entry_seen(true);
+        NEON_CHECK(world.dirty());
+    }
+    NEON_CHECK(!world.entry_seen());
+    NEON_CHECK(!world.dirty());
+
+    world.set_entry_seen(true);
+    {
+        World::Savepoint inner(world);
+        world.set_entry_seen(false);
+    }
+    NEON_CHECK(world.entry_seen());
+    NEON_CHECK(world.dirty());
+    outer.commit();
+    NEON_CHECK(world.dirty());
+}
+
 static void test_outcome_stops_when_inventory_origin_is_destroyed() {
     const Config cfg = compile_test_config();
     World world(cfg);
@@ -283,6 +306,7 @@ static void test_session_replay_determinism() {
 int main() {
     test_kernel();
     test_world_undo_and_rewind_involution();
+    test_world_savepoint_restores_dirty();
     test_outcome_stops_when_inventory_origin_is_destroyed();
     test_session_replay_determinism();
     std::printf("All engine-neon native tests passed.\n");

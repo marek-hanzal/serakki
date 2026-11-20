@@ -1,12 +1,11 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
+import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
 import {
-	createDropFixtureFx,
 	DropItemTestUids as U,
-	exactReferenceFn,
 	emptyLocation,
 	occupiedLocation,
-} from "../support/dropItemFixture";
+} from "../support/dropItemTestConfig";
 
 describe("C++ drop stale and ignored identity", () => {
 	it("ignores the same location without revising the item", async () => {

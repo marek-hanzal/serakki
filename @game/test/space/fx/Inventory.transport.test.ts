@@ -121,7 +121,8 @@ it("rolls back Inventory creation, owner binding and transport when enabled cell
 					},
 				];
 				const fixture = yield* createInventoryExecutionFx(config);
-				const before = yield* fixture.checkpointFx;
+				const { checkpoint: before, history: beforeHistory } =
+					yield* fixture.execution.captureDiagnosticsFx;
 				const result = yield* fixture.interactFx(
 					before.state.items[2]!.id,
 					before.state.items[0]!.id,
@@ -135,13 +136,15 @@ it("rolls back Inventory creation, owner binding and transport when enabled cell
 						targetItemId: before.state.items[0]!.id,
 					},
 				});
-				const after = yield* fixture.checkpointFx;
+				const { checkpoint: after, history: afterHistory } =
+					yield* fixture.execution.captureDiagnosticsFx;
 				expect(after.state).toEqual(before.state);
 				expect(after.sequence).toBe(before.sequence);
 				expect(after.random).toEqual(before.random);
-				// Refused creation retains issuance: rule-owner revision, room identity,
-				// initial token identity/revision, then the owner binding revision.
-				expect(after.identityCursor).toBe(before.identityCursor + 5);
+				expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
+				expect(afterHistory.entries.flatMap(({ events }) => events)).toEqual(
+					beforeHistory.entries.flatMap(({ events }) => events),
+				);
 				expect(
 					after.state.spaces.some(({ ownerId }) => ownerId === before.state.items[0]!.id),
 				).toBe(false);

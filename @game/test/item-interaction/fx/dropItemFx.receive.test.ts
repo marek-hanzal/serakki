@@ -1,12 +1,8 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import {
-	DropItemTestUids as U,
-	configInput,
-	createDropFixtureFx,
-	exactReferenceFn,
-} from "../support/dropItemFixture";
+import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
+import { DropItemTestUids as U, configInput } from "../support/dropItemTestConfig";
 const ReceiveUids = {
 	incoming: 301,
 	notThisItem: 401,
