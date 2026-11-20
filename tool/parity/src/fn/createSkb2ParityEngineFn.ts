@@ -237,15 +237,18 @@ export const createSkb2ParityEngineFn =
 								},
 					);
 				case "cheat.removeItem":
-					return intent.origin === "tool"
-						? commandFn(intent.op, {
-								origin: originFn("tool"),
-								item: intent.item,
-							})
-						: commandFn("ui.cheat.removeItem", {
-								origin: originFn("board"),
-								item: boardItemFn(intent.item),
-							});
+					return commandFn(
+						"ui.cheat.removeItem",
+						intent.origin === "tool"
+							? {
+									origin: originFn("tool"),
+									item: intent.item,
+								}
+							: {
+									origin: originFn("board"),
+									item: boardItemFn(intent.item),
+								},
+					);
 				case "studio.showSpace":
 					return commandFn(intent.op, {
 						space: intent.space,
