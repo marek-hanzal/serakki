@@ -57,6 +57,7 @@ run = "cpy '**/*.md' llms.txt '!_internal/**' '{{ config_root }}/.out/site/publi
 
 [tasks.build]
 dir = "{{ config_root }}"
+lock = ["serakki-desktop", "serakki-web"]
 depends = ["wasm", "media", "legal", "wiki"]
 run = [
   "./node_modules/.bin/vite build --app",

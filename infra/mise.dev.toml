@@ -1,0 +1,5 @@
+[env]
+SOPS_AGE_KEY_FILE = "{{ env.HOME }}/.config/sops/age/serakki.dev.agekey"
+_.file = "secrets.dev.enc.json"
+TF_WORKSPACE = "dev"
+TF_DATA_DIR = "{{ config_root }}/.out/dev/terraform"

@@ -1,4 +1,60 @@
+redactions = ["BUNNYNET_API_KEY", "RESEND_API_KEY", "AWS_SECRET_ACCESS_KEY"]
+
 [tools]
 terraform = "1.17.1"
 sops = "3.13.3"
 age = "1.3.2"
+
+[vars]
+platform = "{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}"
+s3sync = "{{ read_json(path=config_root ~ '/provider/s3sync.json')['version'] }}"
+resend = "{{ read_json(path=config_root ~ '/provider/resend.json')['version'] }}"
+
+[tools."http:s3sync"]
+version = "{{ vars.s3sync }}"
+url = "https://github.com/marek-hanzal/terraform-provider-s3sync/releases/download/v{{ vars.s3sync }}/terraform-provider-s3sync_v{{ vars.s3sync }}_{{ vars.platform }}"
+checksum = "sha256:{{ read_json(path=config_root ~ '/provider/s3sync.json')['sha256'][vars.platform] }}"
+bin = "terraform-provider-s3sync"
+
+[tools."http:resend"]
+version = "{{ vars.resend }}"
+url = "https://github.com/marek-hanzal/terraform-provider-resend/releases/download/v{{ vars.resend }}/terraform-provider-resend_v{{ vars.resend }}_{{ vars.platform }}"
+checksum = "sha256:{{ read_json(path=config_root ~ '/provider/resend.json')['sha256'][vars.platform] }}"
+bin = "terraform-provider-resend"
+
+[env]
+TF_CLI_CONFIG_FILE = "{{ config_root }}/terraform.tfrc"
+
+[tasks.providers]
+dir = "{{ config_root }}"
+lock = "serakki-web"
+run = [
+  "install -d .out/providers/registry.terraform.io/marek-hanzal/s3sync/{{ vars.s3sync }}/{{ vars.platform }} .out/providers/registry.terraform.io/marek-hanzal/resend/{{ vars.resend }}/{{ vars.platform }}",
+  "install -m 755 '{{ tools['http:s3sync'].path }}/terraform-provider-s3sync' .out/providers/registry.terraform.io/marek-hanzal/s3sync/{{ vars.s3sync }}/{{ vars.platform }}/terraform-provider-s3sync_v{{ vars.s3sync }}",
+  "install -m 755 '{{ tools['http:resend'].path }}/terraform-provider-resend' .out/providers/registry.terraform.io/marek-hanzal/resend/{{ vars.resend }}/{{ vars.platform }}/terraform-provider-resend_v{{ vars.resend }}",
+]
+
+[tasks.init]
+dir = "{{ config_root }}/app"
+lock = "serakki-web"
+depends = ["providers"]
+run = "terraform init -input=false -lockfile=readonly"
+
+[tasks.plan]
+dir = "{{ config_root }}/app"
+lock = ["serakki-desktop", "serakki-web"]
+env.SERAKKI_APP_ORIGIN = "{% set config = read_json(path=config_root ~ '/workspace.json')[env.TF_WORKSPACE] %}https://{% if config.site_label %}{{ config.site_label }}.{% endif %}{{ config.domain }}"
+run = [
+  "mise -C ../../@web run build",
+  { task = "init" },
+  "terraform plan -input=false -out=../.out/{{ env.TF_WORKSPACE }}.tfplan",
+]
+
+[tasks.apply]
+dir = "{{ config_root }}/app"
+lock = "serakki-web"
+run = "terraform apply -input=false ../.out/{{ env.TF_WORKSPACE }}.tfplan"
+
+[tasks.deploy]
+lock = ["serakki-desktop", "serakki-web"]
+run = [{ task = "plan" }, { task = "apply" }]

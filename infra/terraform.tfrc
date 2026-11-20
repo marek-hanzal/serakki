@@ -1,0 +1,10 @@
+# Terraform tasks run from app/ or bootstrap/; this mirror belongs to infra/.
+provider_installation {
+  filesystem_mirror {
+    path    = "../.out/providers"
+    include = ["marek-hanzal/*"]
+  }
+  direct {
+    exclude = ["marek-hanzal/*"]
+  }
+}

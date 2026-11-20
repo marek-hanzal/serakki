@@ -271,14 +271,16 @@ http://127.0.0.1:4173. Use `mise -C @web run dev` for HMR. After changing author
 resources, rerun preparation. TanStack Start generates its native
 `@web/src/routeTree.gen.ts`; the Web router imports that file directly.
 
-Build with the selected `SERAKKI_APP_ORIGIN` before Terraform plans publication.
-Terraform reads `@web/.out/build/client/` through native `fileset` and `filesha256`;
-it never invokes the compiler. Keep those planned bytes unchanged through apply.
-Rebuild without that origin override to regenerate local preview URLs. Game writes its Start
+`mise run web:deploy-dev` and `mise run web:deploy-prod` select the workspace's SOPS
+credentials and origin, build Web, then plan and apply its static publication.
+`web:plan-dev` and `web:plan-prod` stop at the saved plan. Terraform reads
+`@web/.out/build/client/` through native `fileset` and `filesha256`; it never invokes
+the compiler. Keep those planned bytes unchanged through a separate apply.
+Rebuild without the deployment origin to regenerate local preview URLs. Game writes its Start
 server and renderer to `@game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `@game/.out/`.
 
-[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Its [`infra/mise.toml`](../../../infra/mise.toml) pins Terraform, SOPS and age; invoke them through `mise -C infra exec -- <command>` from the repository root. Root mise declares only task shortcuts; tools and environment remain module-owned, with no automatic repository-wide dotenv loading. Desktop builds and Steam delivery use the separate release flow.
+[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Its [`infra/mise.toml`](../../../infra/mise.toml) pins Terraform, SOPS, age and the custom provider downloads. Select credentials with `mise -C infra -E dev exec -- <command>` or `-E prod`. Root mise declares only task shortcuts; tools and environment remain module-owned, with no automatic repository-wide dotenv loading. Desktop builds and Steam delivery use the separate release flow.
 
 ## Local development and CLI
 
