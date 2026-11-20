@@ -1,4 +1,4 @@
-// long-file: 540 lines; one real Studio router and runtime harness for the StudioVisualCatalog shortcuts tests.
+// long-file: 532 lines; one real Studio router and runtime harness for the resource catalog, SFX, playlist and Board suites that mount it.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -75,7 +75,6 @@ export const createFixtureFn = async ({
 	initialPath = `/studio/visual-a/${family}?query=resource&filter=all`,
 	projectLoaderFn,
 	filterLoaderFn,
-	outsideLoaderFn,
 	importGateFn,
 	deleteViewFn,
 	editViewFn,
@@ -87,7 +86,6 @@ export const createFixtureFn = async ({
 	readonly initialPath?: string;
 	readonly projectLoaderFn?: (projectId: string) => Promise<void> | undefined;
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
-	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly importGateFn?: () => Promise<void>;
 	readonly deleteViewFn?: () => ReactNode;
 	readonly editViewFn?: () => ReactNode;
@@ -424,12 +422,6 @@ export const createFixtureFn = async ({
 							: []),
 					]),
 				]),
-				createRoute({
-					getParentRoute: () => rootRoute,
-					path: "/outside",
-					component: () => null,
-					loader: outsideLoaderFn,
-				}),
 			]),
 		]),
 		history: createMemoryHistory({

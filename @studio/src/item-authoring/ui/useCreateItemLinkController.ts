@@ -1,15 +1,12 @@
-import { resolvePath, useRouter } from "@tanstack/react-router";
 import {
 	useImperativeHandle,
-	useLayoutEffect,
-	useMemo,
 	useRef,
 	type ForwardedRef,
 	type MouseEventHandler,
 	type RefObject,
 } from "react";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 export namespace useCreateItemLinkController {
@@ -31,51 +28,32 @@ export const useCreateItemLinkController = (
 	{ projectId, defaultTitle, resourceUid, shortcut }: useCreateItemLinkController.Props,
 	forwardedRef: ForwardedRef<HTMLAnchorElement>,
 ): useCreateItemLinkController.Output => {
-	const studioEntry = useStudioEntry();
-	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			projectId,
-			resourceUid,
+	// Pending replacement or departure retires the source before its anchor is unmounted.
+	const canCreateFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route:
+			resourceUid === undefined
+				? {
+						path: "./items/list",
+						params: {
+							projectId,
+						},
+					}
+				: {
+						path: "./artwork/$resourceUid/detail",
+						params: {
+							projectId,
+							resourceUid,
+						},
+					},
+		// A changed seed title or shortcut also retires the source.
+		deps: [
 			defaultTitle,
 			shortcut,
-			navigation.enabled,
-			router,
-			studioEntry,
 		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	const canCreateFn = () => {
-		if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
-		const fullPath = resolvePath(
-			studioEntry,
-			resourceUid === undefined ? "./items/list" : "./artwork/$resourceUid/detail",
-			"preserve",
-		);
-		// Pending replacement or departure retires the source before its anchor is unmounted.
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.fullPath === fullPath &&
-					"projectId" in match.params &&
-					match.params.projectId === projectId &&
-					(resourceUid === undefined ||
-						("resourceUid" in match.params &&
-							match.params.resourceUid === resourceUid)),
-			);
-	};
+	});
 
 	const linkRef = useRef<HTMLAnchorElement>(null);
 	useImperativeHandle<HTMLAnchorElement | null, HTMLAnchorElement | null>(

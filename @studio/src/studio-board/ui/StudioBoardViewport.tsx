@@ -6,10 +6,9 @@ import {
 	type ReactNode,
 	type RefObject,
 } from "react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
@@ -29,29 +28,23 @@ const useStudioBoardViewportController = ({
 	const [fullscreen, setFullscreenFn] = useState(false);
 	const viewportRef = useRef<HTMLDivElement>(null);
 	const navigation = useStudioShellNavigation();
-	const router = useRouter();
-	const studioEntry = useStudioEntry();
+	// Router intent can leave this Board before React retires its still-mounted viewport.
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: "./board",
+			params: {
+				projectId,
+			},
+		},
+	});
 	const toggleFn = useCallback(() => {
-		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
-		// Router intent can leave this Board before React retires its still-mounted viewport.
-		if (
-			!router
-				.matchRoutes(router.state.location)
-				.some(
-					(match) =>
-						match.fullPath === resolvePath(studioEntry, "./board", "preserve") &&
-						"projectId" in match.params &&
-						match.params.projectId === projectId,
-				)
-		)
-			return false;
+		if (!ownsVisitFn()) return false;
 		setFullscreenFn((current) => !current);
 		return true;
 	}, [
-		navigation,
-		router,
-		studioEntry,
-		projectId,
+		ownsVisitFn,
 	]);
 
 	useLayoutEffect(() => {

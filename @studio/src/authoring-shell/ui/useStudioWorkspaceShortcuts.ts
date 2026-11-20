@@ -1,8 +1,8 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
 import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 
 export namespace useStudioWorkspaceShortcuts {
 	export interface Props {
@@ -21,42 +21,22 @@ export const useStudioWorkspaceShortcuts = ({
 	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const workspaces = useStudioAvailableWorkspaces();
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			projectId,
-			router,
-			studioEntry,
-			enabled,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
+	// The visit is the project entry: same-project navigation may supersede a waiting workspace.
+	const ownsVisitFn = useRouteVisit({
+		enabled,
+		canNavigateFn,
+		route: {
+			path: ".",
+			params: {
+				projectId,
+			},
+		},
+	});
 	useHotkeys(
 		workspaces.map(({ shortcut, to }) => ({
 			hotkey: shortcut,
 			callback: (event) => {
-				if (event.repeat || !owner.active || !enabled || !canNavigateFn()) return;
-				// Read the Router's target before React retires this visit; same-project navigation may supersede a waiting workspace.
-				if (
-					!router
-						.matchRoutes(router.state.location)
-						.some(
-							(match) =>
-								match.fullPath === studioEntry &&
-								"projectId" in match.params &&
-								match.params.projectId === projectId,
-						)
-				)
-					return;
+				if (event.repeat || !ownsVisitFn()) return;
 				void router.navigate({
 					from: studioEntry,
 					to,

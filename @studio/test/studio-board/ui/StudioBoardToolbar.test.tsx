@@ -1,3 +1,4 @@
+// long-file: 289 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
 // @vitest-environment jsdom
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
@@ -53,6 +54,7 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 				params: {
 					projectId: "failed-studio-board",
 				},
+				search: {},
 			},
 		],
 	}),

@@ -31,11 +31,9 @@ import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider
 export const createFixtureFn = async ({
 	workspaceShortcuts = false,
 	projectLoaderFn,
-	outsideLoaderFn,
 }: {
 	readonly workspaceShortcuts?: boolean;
 	readonly projectLoaderFn?: () => Promise<void>;
-	readonly outsideLoaderFn?: () => Promise<void>;
 } = {}) => {
 	const project = {
 		projectId: "spotlight-a",
@@ -145,7 +143,6 @@ export const createFixtureFn = async ({
 		getParentRoute: () => rootRoute,
 		path: "/outside",
 		component: () => null,
-		loader: outsideLoaderFn,
 	});
 	const projectRoute = createRoute({
 		getParentRoute: () => studioRoute,

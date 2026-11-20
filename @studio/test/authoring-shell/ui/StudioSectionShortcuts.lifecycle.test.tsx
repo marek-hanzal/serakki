@@ -1,3 +1,4 @@
+// long-file: 256 lines; one lifecycle proof of the shared route visit: retirement, admission and waiting identity or seed replacement over the Item and Project section surfaces.
 // @vitest-environment jsdom
 
 import { useParams } from "@tanstack/react-router";

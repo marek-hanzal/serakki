@@ -1,11 +1,11 @@
-// long-file: 264 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
+// long-file: 254 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
 import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
-import { use, useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { use, useCallback, useMemo, useState } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -15,6 +15,7 @@ import type { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
@@ -127,7 +128,6 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 	const mutationDisabled = !navigation.enabled || assignmentPending || audio.importPending;
 	const owner = useMemo(
 		() => ({
-			active: false,
 			drag: Atom.make<ResourceDrag | undefined>(undefined),
 		}),
 		[
@@ -140,32 +140,22 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		],
 	);
 	const drag = useAtomValue(owner.drag);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	const isCurrentFn = () => {
-		if (
-			!owner.active ||
-			!navigation.enabled ||
-			!navigation.canNavigateFn() ||
-			registry.get(StudioProjectAtom(project.projectId)) !== project
-		)
-			return false;
-		const fullPath = resolvePath(studioEntry, "./sfx/", "preserve");
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.fullPath === fullPath &&
-					"projectId" in match.params &&
-					match.params.projectId === project.projectId,
-			);
-	};
+	// One live drag per visit: it keys the visit, so a replacement retires the drag and callbacks.
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: "./sfx/",
+			params: {
+				projectId: project.projectId,
+			},
+		},
+		deps: [
+			owner,
+		],
+	});
+	const isCurrentFn = () =>
+		ownsVisitFn() && registry.get(StudioProjectAtom(project.projectId)) === project;
 	const canMutateFn = () =>
 		isCurrentFn() && !registry.get(assignmentAtom).waiting && !audio.isImportPendingFn();
 	const setDraggedResourceUidFn = (resourceUid: number | undefined) => {

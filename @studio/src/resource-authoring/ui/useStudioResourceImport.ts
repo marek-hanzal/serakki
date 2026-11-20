@@ -1,21 +1,14 @@
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { isMatching } from "ts-pattern";
-import {
-	use,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	type ChangeEventHandler,
-	type RefObject,
-} from "react";
+import { use, useMemo, useRef, type ChangeEventHandler, type RefObject } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
@@ -72,12 +65,11 @@ export const useStudioResourceImport = ({
 	const result = useAtomValue(commandAtom);
 	const importFn = useAtomSet(commandAtom);
 	const isImportPendingFn = () => registry.get(commandAtom).waiting;
+	// One picker lease per visit: it keys the visit, so a pick opened by a predecessor is refused.
 	const owner = useMemo(
 		(): {
-			active: boolean;
 			pickerInput: HTMLInputElement | null;
 		} => ({
-			active: false,
 			pickerInput: null,
 		}),
 		[
@@ -89,42 +81,20 @@ export const useStudioResourceImport = ({
 			importBlocked,
 		],
 	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-			owner.pickerInput = null;
-		};
-	}, [
-		owner,
-	]);
-	const canImportFn = () => {
-		if (
-			// biome-ignore lint/plugin/review-long-condition: Import admission combines live ownership, navigation permission, caller policy and an idle import so a stale callback cannot start a write.
-			!owner.active ||
-			!navigation.enabled ||
-			!navigation.canNavigateFn() ||
-			isImportBlockedFn?.() ||
-			isImportPendingFn()
-		)
-			return false;
-		const fullPath = resolvePath(
-			studioEntry,
-			`./${type === "image" ? "images" : type}/`,
-			"preserve",
-		);
-		return router.matchRoutes(router.state.location).some((route) =>
-			isMatching(
-				{
-					fullPath,
-					params: {
-						projectId,
-					},
-				},
-				route,
-			),
-		);
-	};
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: `./${type === "image" ? "images" : type}/`,
+			params: {
+				projectId,
+			},
+		},
+		deps: [
+			owner,
+		],
+	});
+	const canImportFn = () => ownsVisitFn() && !isImportBlockedFn?.() && !isImportPendingFn();
 	const openFilesImportFn = () => {
 		const input = filesInputRef.current;
 		if (input === null || !canImportFn()) return;

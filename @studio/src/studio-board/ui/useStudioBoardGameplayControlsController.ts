@@ -1,9 +1,8 @@
 import type { z } from "zod";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { use, useCallback, useLayoutEffect, useMemo } from "react";
-import { isMatching, match } from "ts-pattern";
+import { use, useCallback } from "react";
+import { match } from "ts-pattern";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -12,7 +11,7 @@ import { StudioBoardGameResourceOwnerAtom } from "~studio/studio-board/atom/Stud
 import { StudioBoardManualModeAtom } from "~studio/studio-board/atom/StudioBoardManualModeAtom";
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -51,55 +50,32 @@ export const useStudioBoardGameplayControlsController = ({
 }: useStudioBoardGameplayControlsController.Props): useStudioBoardGameplayControlsController.Output => {
 	const owner = useAtomValue(StudioBoardGameResourceOwnerAtom);
 	const registry = use(RegistryContext);
-	const router = useRouter();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
-	const visit = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: "./board",
+			params: {
+				projectId: project.projectId,
+			},
+		},
+		// A replaced Board or project payload also retires the toolbar.
+		deps: [
 			game,
 			project,
-			router,
-			studioEntry,
-			navigation.enabled,
 		],
-	);
-	useLayoutEffect(() => {
-		visit.active = true;
-		return () => {
-			visit.active = false;
-		};
-	}, [
-		visit,
-	]);
+	});
 	const canActFn = useCallback(() => {
-		if (!visit.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
+		if (!ownsVisitFn()) return false;
 		if (registry.get(StudioProjectAtom(project.projectId)) !== project) return false;
 		const state = registry.get(StudioBoardGameAtom);
-		return (
-			state.type === "ready" &&
-			state.resource.game === game &&
-			router.matchRoutes(router.state.location).some(
-				(match) =>
-					match.fullPath === resolvePath(studioEntry, "./board", "preserve") &&
-					isMatching(
-						{
-							projectId: project.projectId,
-						},
-						match.params,
-					),
-			)
-		);
+		return state.type === "ready" && state.resource.game === game;
 	}, [
-		visit,
-		navigation,
+		ownsVisitFn,
 		registry,
 		project,
 		game,
-		router,
-		studioEntry,
 	]);
 	const manual = useAtomValue(StudioBoardManualModeAtom);
 	const cheats = useCheatsModel(game);

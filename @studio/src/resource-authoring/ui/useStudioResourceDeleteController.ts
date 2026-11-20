@@ -1,8 +1,7 @@
 import { use, useCallback, useMemo } from "react";
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
-import { type ParsedLocation, resolvePath, useRouter } from "@tanstack/react-router";
+import { type ParsedLocation, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
-import { isMatching } from "ts-pattern";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -14,6 +13,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { deleteStudioResourceFx } from "~studio/resource-authoring/fx/deleteStudioResourceFx";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
@@ -69,50 +69,39 @@ export const useStudioResourceDeleteController = ({
 		],
 	);
 	const state = useAtomRef(owner.state);
-	const ownsSourceFn = useCallback(() => {
-		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
-		if (registry.get(StudioProjectAtom(project.projectId)) !== project) return false;
-		if (
-			!project.resources.some(
-				(resource) => resource.uid === resourceUid && resource.type === type,
-			)
-		)
-			return false;
-		const visual = type === "artwork" || type === "image";
-		const fullPath = resolvePath(
-			studioEntry,
-			`./${type === "image" ? "images" : type}/$resourceUid/${visual ? "detail/delete" : "$sectionId"}`,
-			"preserve",
-		);
-		return router.matchRoutes(router.state.location).some(
-			(match) =>
-				isMatching(
-					{
-						fullPath,
-						params: {
-							projectId: project.projectId,
-							resourceUid,
-						},
+	const visual = type === "artwork" || type === "image";
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: `./${type === "image" ? "images" : type}/$resourceUid/${visual ? "detail/delete" : "$sectionId"}`,
+			params: visual
+				? {
+						projectId: project.projectId,
+						resourceUid,
+					}
+				: {
+						projectId: project.projectId,
+						resourceUid,
+						sectionId: "delete",
 					},
-					match,
-				) &&
-				(visual ||
-					isMatching(
-						{
-							sectionId: "delete",
-						},
-						match.params,
-					)),
-		);
-	}, [
-		navigation,
-		registry,
-		project,
-		resourceUid,
-		type,
-		studioEntry,
-		router,
-	]);
+		},
+	});
+	const ownsSourceFn = useCallback(
+		() =>
+			ownsVisitFn() &&
+			registry.get(StudioProjectAtom(project.projectId)) === project &&
+			project.resources.some(
+				(resource) => resource.uid === resourceUid && resource.type === type,
+			),
+		[
+			ownsVisitFn,
+			registry,
+			project,
+			resourceUid,
+			type,
+		],
+	);
 	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,

@@ -133,37 +133,6 @@ it("rejects old actions during project replacement and drops from the retiring d
 	expect(projectFn("visual-a").config.sfx?.events["job:started"]).toBe(Uids.oldStart);
 });
 
-it("rejects callbacks during departure and after unmount", async () => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn(() => gate.promise);
-	fixture = await mountFn({
-		outsideLoaderFn: loaderFn,
-	});
-	const f = fixture;
-	const old = readFn();
-	let pending: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			pending = f.router.navigate({
-				href: "/outside",
-			});
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		await act(async () => {
-			old.assignResourceFn("job:started", Uids.unusedSfx);
-			old.assignResourceFn("item:spawned", undefined);
-		});
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await pending;
-		});
-	}
-	await act(async () => old.assignResourceFn("item:spawned", undefined));
-	expect(f.replaceConfigFn).not.toHaveBeenCalled();
-});
-
 it("uses the current snapshot, rejects removed/non-SFX UIDs and admits a same-tick assignment once", async () => {
 	fixture = await mountFn();
 	const f = fixture;

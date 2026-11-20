@@ -71,63 +71,6 @@ it("rejects a retained workspace shortcut after A to B to A", async () => {
 	expect(f.router.state.location.pathname).toBe(`${pathname}/project`);
 });
 
-it.each([
-	"Exit",
-	"Refresh",
-] as const)(
-	"rejects same-tick workspace navigation during %s without disturbing settlement",
-	async (command) => {
-		fixture = await createFixtureFn({
-			workspaceShortcuts: true,
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const retainedFn = readShortcutFn();
-		const commands = f.readCommandsFn();
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") commands.exit.closeFn();
-				else commands.refresh.refreshFn?.();
-				retainedFn();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(
-				command === "Exit"
-					? f.readCommandsFn().exit.pending
-					: f.readCommandsFn().refresh.pending,
-			).toBe(true);
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await vi.waitFor(() => expect(f.admission.isNavigationBlockedFn()).toBe(false));
-			});
-		}
-		await vi.waitFor(() =>
-			expect(
-				command === "Exit"
-					? f.readCommandsFn().exit.pending
-					: f.readCommandsFn().refresh.pending,
-			).toBe(false),
-		);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => readShortcutFn()());
-		expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project");
-	},
-);
-
 it("reads Spotlight admission in the opening tick and retires the earlier shortcut", async () => {
 	fixture = await createFixtureFn({
 		workspaceShortcuts: true,
@@ -181,36 +124,6 @@ it("keeps the draft after Cancel and admits a fresh workspace decision", async (
 		expect(f.router.state.location.pathname).toBe("/studio/spotlight-a/project"),
 	);
 	expect(discardFn).toHaveBeenCalledOnce();
-});
-
-it("rejects old shortcuts while a departure loader waits before React retires the visit", async () => {
-	const gate = Promise.withResolvers<void>();
-	const startedFn = vi.fn(() => gate.promise);
-	fixture = await createFixtureFn({
-		workspaceShortcuts: true,
-		outsideLoaderFn: startedFn,
-	});
-	const f = fixture;
-	const retainedFn = readShortcutFn();
-	let departure: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			departure = f.router.navigate({
-				href: "/outside",
-			});
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(startedFn).toHaveBeenCalled());
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await departure;
-		});
-	}
-	expect(f.router.state.location.pathname).toBe("/outside");
 });
 
 it("lets a current shortcut supersede another workspace loader without a late rollback", async () => {

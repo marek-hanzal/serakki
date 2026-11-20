@@ -1,6 +1,6 @@
 import { use, useCallback, useMemo } from "react";
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -11,6 +11,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
+import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
@@ -65,31 +66,30 @@ export const useDeleteController = ({
 		],
 	);
 	const state = useAtomRef(owner.state);
-	const ownsSourceFn = useCallback(() => {
-		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
-		if (registry.get(StudioProjectAtom(project.projectId)) !== project) return false;
-		if (project.config.itemById.get(item.uid) !== item) return false;
-		const fullPath = resolvePath(studioEntry, "./items/$itemUid/detail/$sectionId", "preserve");
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.fullPath === fullPath &&
-					"projectId" in match.params &&
-					match.params.projectId === project.projectId &&
-					"itemUid" in match.params &&
-					match.params.itemUid === item.uid &&
-					"sectionId" in match.params &&
-					match.params.sectionId === "delete",
-			);
-	}, [
-		navigation,
-		registry,
-		project,
-		item,
-		studioEntry,
-		router,
-	]);
+	const ownsVisitFn = useRouteVisit({
+		enabled: navigation.enabled,
+		canNavigateFn: navigation.canNavigateFn,
+		route: {
+			path: "./items/$itemUid/detail/$sectionId",
+			params: {
+				projectId: project.projectId,
+				itemUid: item.uid,
+				sectionId: "delete",
+			},
+		},
+	});
+	const ownsSourceFn = useCallback(
+		() =>
+			ownsVisitFn() &&
+			registry.get(StudioProjectAtom(project.projectId)) === project &&
+			project.config.itemById.get(item.uid) === item,
+		[
+			ownsVisitFn,
+			registry,
+			project,
+			item,
+		],
+	);
 	const { isCurrentFn, returnFn } = useStudioReturnNavigation({
 		owner,
 		ownsSourceFn,
