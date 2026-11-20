@@ -24,6 +24,11 @@ namespace serakki::inline next {
         CounterBounds bounds;
     };
 
+    struct IntervalDefinition {
+        Uid uid = 0;
+        std::uint64_t period_ms = 0;
+    };
+
     struct ItemDefinition {
         Uid uid = 0;
         const config::Item *source = nullptr;
@@ -31,9 +36,12 @@ namespace serakki::inline next {
         std::vector<DefaultCounter> counters;
         // Declared group slots, ascending and distinct.
         std::vector<std::uint32_t> groups;
-        // Interval UIDs ascending: the receipt order of a schedule.
-        std::vector<Uid> interval_order;
+        // Intervals in UID order: the receipt order of a schedule.
+        std::vector<IntervalDefinition> intervals;
         std::vector<std::uint32_t> recipes;
+        // A birth of this definition fails as a runtime fault: an interval has no
+        // UID or a period beyond safe integers.
+        bool birth_faulty = false;
         // Fresh Items of this definition admit: declared Counters and periods of at least 100 ms.
         bool defaults_valid = false;
     };
@@ -52,6 +60,8 @@ namespace serakki::inline next {
         // Row bit x is set for every enabled cell.
         std::array<std::uint64_t, 64> enabled{};
         std::vector<BoardSpawn> board;
+        // A spawn without an Item UID: initializing this Space fails as a runtime fault.
+        bool board_faulty = false;
         // Every spawn names a valid definition in a distinct enabled cell.
         bool initial_board_valid = false;
 
@@ -86,7 +96,7 @@ namespace serakki::inline next {
     struct Startup {
         Uid current_space_uid = 0;
         std::uint32_t current_space = absent_slot;
-        // Absent when the authored start time is outside the day: new worlds fail at start.
+        // Absent when the authored start time is outside the day: new worlds fail at creation.
         std::optional<GameTime> time;
         std::vector<std::uint32_t> initial_spaces;
     };
@@ -132,8 +142,9 @@ namespace serakki::inline next {
         [[nodiscard]] const Startup &startup() const noexcept {
             return startup_;
         }
-        [[nodiscard]] std::uint32_t default_playlist() const noexcept {
-            return default_playlist_;
+        // The playlist of a new world, declared or not; 0 without music.
+        [[nodiscard]] Uid default_playlist_uid() const noexcept {
+            return default_playlist_uid_;
         }
         [[nodiscard]] const config::CoreConfig &source() const noexcept {
             return source_;
@@ -156,7 +167,7 @@ namespace serakki::inline next {
         std::vector<ConditionDefinition> conditions_;
         std::vector<Uid> counters_, groups_, playlists_;
         Startup startup_;
-        std::uint32_t default_playlist_ = absent_slot;
+        Uid default_playlist_uid_ = 0;
         Index items_index_, spaces_index_, atmospheres_index_, counters_index_, groups_index_, playlists_index_,
             recipes_index_, conditions_index_;
     };

@@ -119,13 +119,14 @@ namespace serakki::inline next {
             static constexpr bool tagged = ((typescript_detail::tagged<T> || literal<T> || guarded<T>) && ...);
         };
 
+        // The encoder admits every JS number the C++ type holds exactly, so a value
+        // outside its semantic range still reaches the engine, which owns that refusal.
+        // The maximum drops the bits a double cannot carry to stay within the type.
         template <class T> constexpr std::pair<double, double> integer_limits() {
             using limits = std::numeric_limits<T>;
-            constexpr double safe = 9007199254740991.0;
-            return {
-                std::max(static_cast<double>(limits::min()), -safe),
-                std::min(static_cast<double>(limits::max()), safe)
-            };
+            static_assert(!std::is_signed_v<T> || sizeof(T) <= 4, "JS zigzag doubling is exact only below 2^52");
+            constexpr int dropped = limits::digits > 53 ? limits::digits - 53 : 0;
+            return {static_cast<double>(limits::min()), static_cast<double>(limits::max() - ((T{1} << dropped) - 1))};
         }
     } // namespace typescript_detail
 

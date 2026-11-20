@@ -40,7 +40,7 @@ namespace serakki::inline next {
         Column &operator=(const Column &) = delete;
 
         [[nodiscard]] const T &operator[](std::uint32_t row) const noexcept {
-            SK_ASSERT(row < storage_.capacity);
+            SK_ASSUME(row < storage_.capacity);
             return reinterpret_cast<const T *>(storage_.rows)[row];
         }
 
@@ -72,7 +72,7 @@ namespace serakki::inline next {
         Journal &operator=(const Journal &) = delete;
 
         template <class T> void set(Column<T> &column, std::uint32_t row, const T &value) {
-            SK_ASSERT(row < column.storage_.capacity);
+            SK_ASSUME(row < column.storage_.capacity);
             auto *cell = column.storage_.rows + std::size_t{row} * sizeof(T);
             auto &word = column.storage_.dirty[row >> 6];
             const auto bit = std::uint64_t{1} << (row & 63);
@@ -99,6 +99,11 @@ namespace serakki::inline next {
         void commit() noexcept;
         // Ends a command by restoring the world it started from.
         void abort() noexcept;
+
+        // Whether the open command has written any cell.
+        [[nodiscard]] bool touched() const noexcept {
+            return !command_.empty();
+        }
 
         [[nodiscard]] bool idle() const noexcept {
             return command_.empty() && operation_.empty() && open_ == 0;

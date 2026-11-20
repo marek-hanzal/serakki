@@ -8,15 +8,19 @@ namespace serakki::inline next {
     [[noreturn]] void fatal(std::string_view what) noexcept;
 } // namespace serakki::inline next
 
-// Internal invariants. Checked builds verify them; release builds let the
-// optimizer assume them, so a false invariant there is undefined behavior and
-// parity, sanitizer and fuzz runs must also exercise release builds.
+// Internal invariants. Checked builds verify both kinds. Release builds skip an
+// SK_ASSERT unevaluated and let the optimizer assume an SK_ASSUME, so a false
+// assumption there is undefined behavior; parity, sanitizer and fuzz runs must
+// also exercise release builds. SK_ASSUME takes only cheap expressions without
+// calls the compiler cannot see through.
 #ifdef SK_CHECKED
 #define SK_ASSERT(condition)                                                                       \
     do {                                                                                           \
         if (!(condition)) [[unlikely]]                                                             \
             ::serakki::next::fatal("Invariant failed: " #condition);                               \
     } while (false)
+#define SK_ASSUME(condition) SK_ASSERT(condition)
 #else
-#define SK_ASSERT(condition) [[assume(condition)]]
+#define SK_ASSERT(condition) static_cast<void>(sizeof(!(condition)))
+#define SK_ASSUME(condition) [[assume(condition)]]
 #endif

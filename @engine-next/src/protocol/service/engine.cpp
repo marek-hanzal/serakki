@@ -1,5 +1,6 @@
 #include "protocol/service/engine.hpp"
 
+#include "checkpoint/fn/admit_checkpoint.hpp"
 #include "config/service/config.hpp"
 #include "failure/schema/failure.hpp"
 #include "protocol/fn/typescript_protocol.hpp"
@@ -13,8 +14,8 @@
 namespace serakki::inline next {
     namespace {
         // Failure codes of the boundary itself (`EngineErrorCode`).
-        constexpr std::uint32_t invalid_message = 0x00010001;
-        constexpr std::uint32_t unsupported_operation = 0x00040001;
+        constexpr std::uint32_t invalid_message = 0x00010001, invalid_runtime = 0x00020001,
+                                unsupported_operation = 0x00040001;
         constexpr std::array<std::byte, 4> magic{std::byte{'S'}, std::byte{'K'}, std::byte{'B'}, std::byte{'3'}};
 
         // The request body after the magic and the expected message kind, or empty when they do not match.
@@ -25,12 +26,16 @@ namespace serakki::inline next {
             return input.subspan(5);
         }
 
-        EngineReply failure(Writer &output, std::uint32_t code) {
+        EngineReply failed(Writer &output, const Failure &value) {
             output.clear();
             output.raw(magic);
             output.byte(static_cast<std::uint8_t>(reply::MessageKind::failure));
-            encode(output, Failure{BareFailure{code}});
-            return {code, output.bytes()};
+            encode(output, value);
+            return {std::visit([](const auto &entry) { return entry.code; }, value), output.bytes()};
+        }
+
+        EngineReply failure(Writer &output, std::uint32_t code) {
+            return failed(output, BareFailure{code});
         }
     } // namespace
 
@@ -48,21 +53,48 @@ namespace serakki::inline next {
             refusal = failure(output, compiled.error().code);
             return nullptr;
         }
-        const auto *created = std::get_if<request::NewWorld>(&construct.initial);
-        // Restored worlds need checkpoint admission, which this engine does not have yet.
-        if (!created) {
-            refusal = failure(output, unsupported_operation);
-            return nullptr;
+        const SessionPreferences preferences{construct.preferences.simple_mode, construct.preferences.cheats};
+        if (const auto *restored = std::get_if<request::RestoredWorld>(&construct.initial)) {
+            if (auto failure = admit_checkpoint(restored->checkpoint, **compiled)) {
+                refusal = failed(output, *failure);
+                return nullptr;
+            }
+            return std::unique_ptr<Engine>(
+                new Engine(std::make_unique<Session>(std::move(*compiled), restored->checkpoint, preferences))
+            );
         }
-        if (std::ranges::all_of(created->random, [](auto word) { return word == 0; })) {
+        const auto &created = std::get<request::NewWorld>(construct.initial);
+        if (std::ranges::all_of(created.random, [](auto word) { return word == 0; })) {
             refusal = failure(output, invalid_message);
             return nullptr;
         }
-        return std::unique_ptr<Engine>(new Engine(Session(
-            std::move(*compiled),
-            created->random,
-            {construct.preferences.simple_mode, construct.preferences.cheats}
-        )));
+        if (!(*compiled)->startup().time) {
+            refusal = failure(output, invalid_runtime);
+            return nullptr;
+        }
+        return std::unique_ptr<Engine>(
+            new Engine(std::make_unique<Session>(std::move(*compiled), created.random, preferences))
+        );
+    }
+
+    template <class Value>
+    EngineReply Engine::reply(std::uint8_t kind, std::optional<std::uint32_t> op, const Value &value) {
+        output_.clear();
+        output_.raw(magic);
+        output_.byte(kind);
+        if (op)
+            output_.varint(*op);
+        encode(output_, value);
+        return {0, output_.bytes()};
+    }
+
+    template <class Result> EngineReply Engine::settle(std::uint32_t op, Settlement<Result> settlement) {
+        reply::CommandReply<Result> value{session_->sequence(), session_->identity_cursor(), std::move(settlement.events), {}};
+        if (settlement.outcome)
+            value.outcome = reply::Accepted<Result>{std::move(*settlement.outcome)};
+        else
+            value.outcome = reply::Refused{std::move(settlement.outcome.error())};
+        return reply(static_cast<std::uint8_t>(reply::MessageKind::command), op, value);
     }
 
     // Every command settles as a reply; an operation this engine lacks is refused in it.
@@ -73,15 +105,68 @@ namespace serakki::inline next {
         decode(reader, command);
         if (message.empty() || !reader.complete())
             return failure(output_, invalid_message);
-        output_.clear();
-        output_.raw(magic);
-        output_.byte(static_cast<std::uint8_t>(reply::MessageKind::command));
-        output_.varint(std::visit([](const auto &operation) { return operation.op; }, command));
-        encode(output_, reply::CommandReply<std::monostate>{0, 0, {}, reply::Refused{BareFailure{unsupported_operation}}});
-        return {0, output_.bytes()};
+        auto &session = *session_;
+        return std::visit(
+            [&]<class Request>(const Request &request) {
+                if constexpr (std::is_same_v<Request, request::SessionPreferences>)
+                    return settle(request.op, session.set_preferences({request.simple_mode, request.cheats}));
+                else if constexpr (std::is_same_v<Request, request::AcknowledgeEntry>)
+                    return settle(request.op, session.acknowledge_entry());
+                else if constexpr (std::is_same_v<Request, request::SetSpeedUp>)
+                    return settle(request.op, session.set_speed_up(request.enabled));
+                else if constexpr (std::is_same_v<Request, request::SetWorldTime>)
+                    return settle(request.op, session.set_world_time(request.time));
+                else if constexpr (std::is_same_v<Request, request::StartGame>)
+                    return settle(request.op, session.start_game());
+                else
+                    return settle(
+                        Request::op,
+                        Settlement<std::monostate>{{}, std::unexpected{BareFailure{unsupported_operation}}}
+                    );
+            },
+            command
+        );
     }
 
-    EngineReply Engine::query(std::span<const std::byte>) {
+    reply::Context Engine::context() const {
+        const auto &world = session_->world();
+        const auto &clock = world.clock();
+        const auto current = world.places().current;
+        reply::Context result;
+        result.read_sequence = session_->sequence();
+        result.identity_cursor = session_->identity_cursor();
+        result.session.world_time = clock.time.minutes();
+        result.session.current_space = current;
+        result.session.current_space_uid = world.space_definition(current);
+        if (clock.playlist != 0)
+            result.session.current_playlist_uid.value = clock.playlist;
+        result.session.entry_seen = clock.entry_seen;
+        result.session.cheats = {session_->preferences().cheats, clock.cheats_ever_enabled, clock.speed_up};
+        result.population = {world.item_count(), world.job_count(), world.space_count()};
+        return result;
+    }
+
+    EngineReply Engine::query(std::span<const std::byte> input) {
+        const auto message = body(input, reply::MessageKind::query);
+        Reader reader(message);
+        request::Query query;
+        decode(reader, query);
+        if (message.empty() || !reader.complete())
+            return failure(output_, invalid_message);
+        constexpr auto kind = static_cast<std::uint8_t>(reply::MessageKind::query);
+        if (std::holds_alternative<request::SaveCheckpoint>(query))
+            return reply(kind, request::SaveCheckpoint::op, session_->checkpoint(false));
+        if (std::holds_alternative<request::ReadContext>(query))
+            return reply(kind, request::ReadContext::op, context());
+        if (const auto *validation = std::get_if<request::ValidateCheckpoint>(&query)) {
+            if (auto refusal = admit_checkpoint(validation->checkpoint, session_->config()))
+                return failed(output_, *refusal);
+            return reply(
+                kind,
+                request::ValidateCheckpoint::op,
+                reply::ReadReply<reply::Empty>{session_->sequence(), session_->identity_cursor(), {}}
+            );
+        }
         return failure(output_, unsupported_operation);
     }
 
@@ -90,7 +175,7 @@ namespace serakki::inline next {
     }
 
     EngineReply Engine::snapshot() {
-        return failure(output_, unsupported_operation);
+        return reply(static_cast<std::uint8_t>(reply::MessageKind::snapshot), std::nullopt, session_->checkpoint(true));
     }
 
     EngineReply Engine::inspect() {

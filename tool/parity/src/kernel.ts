@@ -13,6 +13,7 @@ import { runParityLockstepFx } from "~parity/fx/runParityLockstepFx";
 import { shiftParityIdentitiesFn } from "~parity/fn/shiftParityIdentitiesFn";
 import { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
+import type { ParityScript } from "~parity/type/ParityScript";
 
 // Usage: kernel.mjs <scenario.json> <result.json> <reference spec> <candidate spec>,
 // where a spec is `skb2:<addon path>` (the reference engine) or `skb3:<addon path>`.
@@ -53,6 +54,33 @@ const result = await Effect.runPromise(
 			initial: scenario.initial,
 		};
 		const { candidateShift } = scenario;
+		const scriptFn: ParityScript =
+			script.kind === "create"
+				? (latest) =>
+						latest === null
+							? {
+									intent: {
+										op: "checkpoint.restore",
+									},
+									state: true,
+									view: false,
+								}
+							: null
+				: script.kind === "benchmark"
+					? createBenchmarkParityScriptFn({
+							catalog,
+							preferences: scenario.preferences,
+							startProduction: script.startProduction,
+							ticks: script.ticks,
+							stateEvery: script.stateEvery,
+						})
+					: createPlayerParityScriptFn({
+							catalog,
+							preferences: scenario.preferences,
+							restored: scenario.initial.kind === "restore",
+							seed: script.seed,
+							steps: script.steps,
+						});
 		return yield* runParityLockstepFx({
 			world,
 			candidateWorld:
@@ -68,23 +96,15 @@ const result = await Effect.runPromise(
 			referenceFn: reference,
 			candidateFn: candidate,
 			scriptFn:
-				script.kind === "create"
-					? () => null
-					: script.kind === "benchmark"
-						? createBenchmarkParityScriptFn({
-								catalog,
-								preferences: scenario.preferences,
-								startProduction: script.startProduction,
-								ticks: script.ticks,
-								stateEvery: script.stateEvery,
-							})
-						: createPlayerParityScriptFn({
-								catalog,
-								preferences: scenario.preferences,
-								restored: scenario.initial.kind === "restore",
-								seed: script.seed,
-								steps: script.steps,
-							}),
+				scenario.views === false
+					? (latest) => {
+							const next = scriptFn(latest);
+							return next && {
+								...next,
+								view: false,
+							};
+						}
+					: scriptFn,
 		});
 	}),
 );

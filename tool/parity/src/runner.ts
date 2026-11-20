@@ -36,6 +36,11 @@ const { values: options } = parseArgs({
 			type: "boolean",
 			default: false,
 		},
+		// Leaves the player's views out of the comparison, for candidates without projections.
+		"skip-views": {
+			type: "boolean",
+			default: false,
+		},
 		jobs: {
 			type: "string",
 			default: String(Math.max(1, availableParallelism() - 2)),
@@ -74,16 +79,25 @@ const selected = (
 		: scenarios.filter(({ name }) =>
 				options.only?.split(",").some((prefix) => name.startsWith(prefix)),
 			)
-).map((scenario) =>
-	options.create
-		? {
-				...scenario,
-				script: {
-					kind: "create" as const,
-				},
-			}
-		: scenario,
-);
+)
+	.map((scenario) =>
+		options.create
+			? {
+					...scenario,
+					script: {
+						kind: "create" as const,
+					},
+				}
+			: scenario,
+	)
+	.map((scenario) =>
+		options["skip-views"]
+			? {
+					...scenario,
+					views: false,
+				}
+			: scenario,
+	);
 assert.ok(selected.length > 0, "No parity scenario matches the selection.");
 
 await build({

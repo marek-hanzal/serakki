@@ -1,5 +1,6 @@
 #pragma once
 
+#include "protocol/schema/reply.hpp"
 #include "session/service/session.hpp"
 #include "wire/service/writer.hpp"
 
@@ -36,10 +37,15 @@ namespace serakki::inline next {
         [[nodiscard]] static std::string_view wire_format();
 
       private:
-        explicit Engine(Session session) : session_(std::move(session)) {
+        explicit Engine(std::unique_ptr<Session> session) : session_(std::move(session)) {
         }
 
-        Session session_;
+        // A whole reply message: the magic, its kind, the answered operation and the value.
+        template <class Value> EngineReply reply(std::uint8_t kind, std::optional<std::uint32_t> op, const Value &value);
+        template <class Result> EngineReply settle(std::uint32_t op, Settlement<Result> settlement);
+        [[nodiscard]] reply::Context context() const;
+
+        std::unique_ptr<Session> session_;
         Writer output_;
     };
 } // namespace serakki::inline next

@@ -1,5 +1,7 @@
 #include "config/service/config.hpp"
 
+#include "numeric/constant/safe_integer.hpp"
+
 #include <algorithm>
 #include <boost/unordered/unordered_flat_set.hpp>
 
@@ -7,7 +9,6 @@ namespace serakki::inline next {
     namespace {
         // Refusal codes of configuration admission (`EngineErrorCode`).
         constexpr std::uint32_t invalid_runtime = 0x00020001, invalid_message = 0x00010001;
-        constexpr std::uint64_t safe_integer = (std::uint64_t{1} << 53) - 1;
 
         template <class Effect> bool weighted(const std::vector<config::Choice<Effect>> &sets) {
             return std::ranges::all_of(sets, [](const auto &choice) {
@@ -169,7 +170,7 @@ namespace serakki::inline next {
                 if (source.music->default_playlist_uid) {
                     if (*source.music->default_playlist_uid == 0)
                         return invalid_runtime;
-                    config.default_playlist_ = find(config.playlists_index_, *source.music->default_playlist_uid);
+                    config.default_playlist_uid_ = *source.music->default_playlist_uid;
                 }
             }
             auto &startup = config.startup_;
@@ -217,11 +218,14 @@ namespace serakki::inline next {
                 for (const auto &interval : item.interval.value_or(std::vector<config::Interval>{})) {
                     if (!plan_weights(interval))
                         return invalid_message;
-                    if (!own(interval_uid(interval)))
+                    // An interval without a UID is a deferred fault of the Items it would schedule.
+                    const auto uid = interval_uid(interval);
+                    if (uid != 0 && !own(uid))
                         return invalid_runtime;
-                    definition.interval_order.push_back(interval_uid(interval));
+                    definition.birth_faulty |= uid == 0 || interval_period(interval) > safe_integer;
+                    definition.intervals.push_back({uid, interval_period(interval)});
                 }
-                std::ranges::sort(definition.interval_order);
+                std::ranges::sort(definition.intervals, {}, &IntervalDefinition::uid);
                 for (const auto &interaction : item.interactions.value_or(std::vector<config::Interaction>{})) {
                     for (const auto &branch : {interaction.dragged, interaction.receiver})
                         if (branch && !plan_weights(*branch))
@@ -258,13 +262,12 @@ namespace serakki::inline next {
                 definition.groups.erase(repeated.begin(), repeated.end());
                 for (auto &counter : definition.counters)
                     counter.counter = find(config.counters_index_, counter.uid);
-                const auto intervals = item.interval.value_or(std::vector<config::Interval>{});
                 definition.defaults_valid =
                     std::ranges::all_of(definition.counters, [](const auto &counter) {
                         return counter.counter != absent_slot;
                     }) &&
-                    std::ranges::all_of(intervals, [](const auto &interval) {
-                        return interval_period(interval) >= 100 && interval_period(interval) <= safe_integer;
+                    std::ranges::all_of(definition.intervals, [](const auto &interval) {
+                        return interval.uid != 0 && interval.period_ms >= 100 && interval.period_ms <= safe_integer;
                     });
             }
             for (auto &space : config.spaces_) {
@@ -272,6 +275,7 @@ namespace serakki::inline next {
                 std::array<std::uint64_t, 64> occupied{};
                 space.initial_board_valid = true;
                 for (auto &spawn : space.board) {
+                    space.board_faulty |= spawn.item_uid == 0;
                     spawn.item = spawn.item_uid == 0 ? absent_slot : find(config.items_index_, spawn.item_uid);
                     if (spawn.item_uid == 0 || spawn.item == absent_slot || !config.items_[spawn.item].defaults_valid)
                         space.initial_board_valid = false;
