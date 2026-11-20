@@ -14,9 +14,11 @@ import { PreparedEngineBenchmarkSchema } from "~benchmark/schema/PreparedEngineB
 import { createParityIdentityFn } from "~parity/fn/createParityIdentityFn";
 import { loadParityBindingFx } from "~parity/fx/loadParityBindingFx";
 
-// Usage: abKernel.mjs prepare <input.json> <prepared.json> <reference addon>
-//        abKernel.mjs measure <prepared.json> <result.json> <engine spec> <workload> <warmup> <measured>
-const [mode, inputPath, resultPath, engine, workload, warmup, measured] = process.argv.slice(2);
+// Usage: abKernel.mjs warm _ _ <engine spec>
+//        abKernel.mjs prepare <input.json> <prepared.json> <reference addon>
+//        abKernel.mjs measure <prepared.json> <result.json> <engine spec> <workload> <warmup> <measured> <facts|no-facts>
+const [mode, inputPath, resultPath, engine, workload, warmup, measured, facts] =
+	process.argv.slice(2);
 const workloadSchema = z.enum([
 	"tick",
 	"snapshot",
@@ -65,17 +67,19 @@ const measureFx = Effect.gen(function* () {
 		simpleMode: false,
 		cheats: false,
 	};
+	// Both engines read the same configuration: preparing it is not startup.
+	const config = readCoreGameConfigFn(prepareGameConfigFn(input.config));
 	const createAt = performance.now();
 	const instance = binding.createFn(
 		binding.encodeFn({
-			config: readCoreGameConfigFn(prepareGameConfigFn(input.config)),
+			config,
 			preferences,
 			initial: {
 				kind: "restore",
 				checkpoint: input.checkpoint,
 			},
-			// The candidate runs as the Game does without diagnostics: commands reply with no facts.
-			...(engine.startsWith("skb3:")
+			// Unless asked for facts, the candidate runs as the Game does without diagnostics.
+			...(engine.startsWith("skb3:") && facts !== "facts"
 				? {
 						facts: false,
 					}
@@ -101,12 +105,12 @@ const measureFx = Effect.gen(function* () {
 				}),
 			),
 		);
-	const advance = binding.encodeFn({
+	const advance = {
 		op: Skb2.Command["simulation.advance"],
 		payload: {
 			steps: 1,
 		},
-	});
+	};
 	// A restored Game mounts as the Game Worker does: preferences, then the Board observation.
 	if (kind === "session") {
 		binding.decodeFn(
@@ -128,7 +132,7 @@ const measureFx = Effect.gen(function* () {
 	const ticks = Number(warmup) + Number(measured);
 	for (let tick = 1; tick <= ticks; tick++) {
 		const at = performance.now();
-		binding.decodeFn(instance.command(advance));
+		binding.decodeFn(instance.command(binding.encodeFn(advance)));
 		let publication: unknown;
 		if (kind === "snapshot") binding.decodeFn(instance.snapshot());
 		else if (kind === "session") {
@@ -155,6 +159,7 @@ const measureFx = Effect.gen(function* () {
 	const stateHash = createHash("sha256")
 		.update(JSON.stringify(stableFn(state)))
 		.digest("hex");
+	const rssBytes = process.memoryUsage().rss;
 	instance.free();
 	return {
 		engine,
@@ -163,7 +168,9 @@ const measureFx = Effect.gen(function* () {
 		createMs,
 		samples,
 		stateHash,
-		rssBytes: process.memoryUsage().rss,
+		rssBytes,
+		// `maxRSS` is in KiB.
+		peakRssBytes: process.resourceUsage().maxRSS * 1024,
 	};
 });
 
@@ -176,6 +183,12 @@ const prepareFx = Effect.scoped(
 		);
 	}),
 );
-const result =
-	mode === "prepare" ? await Effect.runPromise(prepareFx) : await Effect.runPromise(measureFx);
-await writeFile(resultPath, JSON.stringify(result) + "\n");
+// A freshly written binary's first load pays the system's verification: warming keeps it out of every timing.
+if (mode === "warm") await Effect.runPromise(loadParityBindingFx(engine));
+else
+	await writeFile(
+		resultPath,
+		JSON.stringify(
+			mode === "prepare" ? await Effect.runPromise(prepareFx) : await Effect.runPromise(measureFx),
+		) + "\n",
+	);

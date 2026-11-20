@@ -13,7 +13,7 @@ mise -C tool/parity run run -- [--only <prefix,…>] [--candidate <spec>] [--tic
 mise -C tool/parity run checked -- [same options]
 mise -C tool/parity run coverage -- [same options]
 mise -C tool/parity run harvest
-mise -C tool/parity run ab -- [--only <prefix,…>] [--repeats N] [--workloads tick,snapshot,session] [--warmup N] [--measured N]
+mise -C tool/parity run ab -- [--only <prefix,…>] [--repeats <even N>] [--workloads tick,snapshot,session] [--warmup N] [--measured N] [--facts]
 ```
 
 `run` builds the reference [Node-API addon](../../@napi/mise.toml), the
@@ -28,13 +28,17 @@ round trip and a start; `--skip-views` leaves the player's views out of the comp
 `coverage` repeats the run on an instrumented reference addon and writes the
 llvm-cov summary and HTML under `.out/coverage/`.
 `ab` times the reference against the `@engine-next` addon on the
-[benchmark worlds](../benchmark/README.md): [`src/ab.ts`](src/ab.ts) prepares each
-world's checkpoint once with the reference, then runs every timing in a fresh
-[`src/abKernel.ts`](src/abKernel.ts) process, alternating the engines' order per
-pair, and refuses battery power. Both engines must end every run in the same
-canonical gameplay state. The report (`.out/ab/<timestamp>/ab-report.md`) gives
-whole-call milliseconds per tick (request encode, engine, reply decode) and
-startup; it never touches [`benchmark/engine.md`](../../benchmark/engine.md).
+[benchmark worlds](../benchmark/README.md): [`src/ab.ts`](src/ab.ts) copies both
+addons into its output, prepares each world's checkpoint once with the reference,
+then runs every timing in a fresh [`src/abKernel.ts`](src/abKernel.ts) process,
+alternating the engines' order over an even number of pairs, and refuses battery
+power. Both engines must end every run in the same canonical gameplay state, and
+the frozen addons and kernel bundle must hash alike at the end. The report
+(`.out/ab/<timestamp>/ab-report.md`, with `ab.json`) records HEAD, changed paths
+and those hashes, and gives milliseconds per tick from request encode to decoded
+reply, startup and RSS; it never touches [`benchmark/engine.md`](../../benchmark/engine.md).
+The candidate replies without facts, as the Game does without diagnostics, while
+the reference always encodes them; `--facts` makes the candidate reply with them too.
 
 - [`src/runner.ts`](src/runner.ts) builds the kernel and runs each scenario in its
   own process, so an engine crash is reported instead of ending the run.

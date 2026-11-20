@@ -127,6 +127,15 @@ namespace serakki::inline next {
 
     void World::retire_space(std::uint32_t row) {
         SK_ASSERT(board_order_[row].count == 0);
+        // An unsettled Board's occupancy rows may keep bits of stacked Items; a reused row starts settled and empty.
+        if (unsettled_[row] != 0) {
+            const auto definitions = static_cast<std::uint32_t>(config_.items().size());
+            for (std::uint32_t line = 0; line < 64; ++line) {
+                update(held_lines_, row * 64 + line, std::uint64_t{0});
+                for (std::uint32_t definition = 0; definition < definitions; ++definition)
+                    update(definition_lines_, (row * definitions + definition) * 64 + line, std::uint64_t{0});
+            }
+        }
         const auto space = spaces_[row];
         set_atmosphere(row, {});
         unlink(space_links_, spaces_order_, 0, row);

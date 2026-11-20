@@ -1,4 +1,4 @@
-// long-file: 418 lines; one owner: the SKB3 byte facade, whose decoding, dispatch and reply envelopes share one message format.
+// long-file: 422 lines; one owner: the SKB3 byte facade, whose decoding, dispatch and reply envelopes share one message format.
 #include "protocol/service/engine.hpp"
 
 #include "world/service/world_read.hpp"

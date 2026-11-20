@@ -9,6 +9,7 @@ void run_random_tests();
 void run_config_tests();
 void run_material_tests();
 void run_gameplay_tests();
+void run_world_index_tests();
 
 int main() {
     run_wire_tests();
@@ -20,6 +21,7 @@ int main() {
     run_config_tests();
     run_material_tests();
     run_gameplay_tests();
+    run_world_index_tests();
     std::puts("engine-next kernel tests passed");
     return 0;
 }
