@@ -28,7 +28,8 @@ namespace serakki::inline next {
             journal_.commit();
         }
 
-        [[nodiscard]] Entry find(Identity id) const noexcept;
+        // The entry of an identity, live or as of a snapshot.
+        [[nodiscard]] Entry find(Identity id, const Snapshot *snapshot = nullptr) const noexcept;
         void insert(Identity id, Entry entry);
         void erase(Identity id) noexcept;
 
@@ -50,9 +51,12 @@ namespace serakki::inline next {
         [[nodiscard]] std::uint32_t mask() const noexcept {
             return shape_[0].capacity - 1;
         }
-        [[nodiscard]] std::uint32_t home(Identity id) const noexcept {
+        [[nodiscard]] static std::uint32_t home(Identity id, std::uint32_t mask) noexcept {
             // Fibonacci hashing spreads the sequential identities of one issuer.
-            return static_cast<std::uint32_t>((id * 0x9e3779b97f4a7c15ULL) >> 32) & mask();
+            return static_cast<std::uint32_t>((id * 0x9e3779b97f4a7c15ULL) >> 32) & mask;
+        }
+        [[nodiscard]] std::uint32_t home(Identity id) const noexcept {
+            return home(id, mask());
         }
         void grow();
 

@@ -1,0 +1,190 @@
+#pragma once
+
+#include "world/service/world.hpp"
+
+#include <cstddef>
+#include <optional>
+
+namespace serakki::inline next {
+    // Every gameplay read of the World, either live or as of an open savepoint
+    // mark. Planning reads the World as its plan began while effects already
+    // write it, so readers never touch columns directly. A read is a value: as-of
+    // cells exist only in the journal.
+    class WorldRead {
+      public:
+        // The rows of one canonical order, first to last.
+        class Rows {
+          public:
+            class iterator {
+              public:
+                using value_type = std::uint32_t;
+                using difference_type = std::ptrdiff_t;
+
+                [[nodiscard]] std::uint32_t operator*() const noexcept {
+                    return row_;
+                }
+                iterator &operator++() noexcept {
+                    row_ = (snapshot_ ? snapshot_->read(*links_, row_) : (*links_)[row_]).next;
+                    return *this;
+                }
+                iterator operator++(int) noexcept {
+                    auto copy = *this;
+                    ++*this;
+                    return copy;
+                }
+                friend bool operator==(const iterator &left, const iterator &right) noexcept {
+                    return left.row_ == right.row_;
+                }
+
+              private:
+                friend class Rows;
+                iterator(const Snapshot *snapshot, const Column<World::Links> *links, std::uint32_t row) noexcept
+                    : snapshot_(snapshot), links_(links), row_(row) {
+                }
+                const Snapshot *snapshot_ = nullptr;
+                const Column<World::Links> *links_ = nullptr;
+                std::uint32_t row_ = no_row;
+            };
+
+            [[nodiscard]] iterator begin() const noexcept {
+                return {snapshot_, links_, head_};
+            }
+            [[nodiscard]] iterator end() const noexcept {
+                return {snapshot_, links_, no_row};
+            }
+
+          private:
+            friend class WorldRead;
+            Rows(const Snapshot *snapshot, const Column<World::Links> &links, std::uint32_t head) noexcept
+                : snapshot_(snapshot), links_(&links), head_(head) {
+            }
+            const Snapshot *snapshot_;
+            const Column<World::Links> *links_;
+            std::uint32_t head_;
+        };
+
+        WorldRead(const World &world, const Snapshot *snapshot) noexcept : world_(&world), snapshot_(snapshot) {
+        }
+
+        [[nodiscard]] const Config &config() const noexcept {
+            return world_->config_;
+        }
+        [[nodiscard]] World::Clock clock() const noexcept {
+            return get(world_->clock_, 0);
+        }
+        [[nodiscard]] World::Places places() const noexcept {
+            return get(world_->places_, 0);
+        }
+        [[nodiscard]] std::uint32_t item_count() const noexcept {
+            return get(world_->items_order_, 0).count;
+        }
+        [[nodiscard]] std::uint32_t space_count() const noexcept {
+            return get(world_->spaces_order_, 0).count;
+        }
+        [[nodiscard]] std::uint32_t job_count() const noexcept {
+            return get(world_->jobs_order_, 0).count;
+        }
+        [[nodiscard]] Rows items() const noexcept {
+            return {snapshot_, world_->item_links_, get(world_->items_order_, 0).head};
+        }
+        [[nodiscard]] Rows spaces() const noexcept {
+            return {snapshot_, world_->space_links_, get(world_->spaces_order_, 0).head};
+        }
+        [[nodiscard]] Rows jobs() const noexcept {
+            return {snapshot_, world_->job_links_, get(world_->jobs_order_, 0).head};
+        }
+        [[nodiscard]] Rows atmospheres() const noexcept {
+            return {snapshot_, world_->atmosphere_links_, get(world_->atmospheres_order_, 0).head};
+        }
+        [[nodiscard]] World::ItemCore item_core(std::uint32_t row) const noexcept {
+            return get(world_->item_core_, row);
+        }
+        [[nodiscard]] World::ItemCell item_cell(std::uint32_t row) const noexcept {
+            return get(world_->item_cell_, row);
+        }
+        [[nodiscard]] Identity item_revision(std::uint32_t row) const noexcept {
+            return get(world_->item_revision_, row);
+        }
+        [[nodiscard]] Identity item_hold(std::uint32_t row) const noexcept {
+            return get(world_->item_hold_, row);
+        }
+        // An Item's Counters and timers in UID order.
+        [[nodiscard]] std::uint32_t counter_count(std::uint32_t item) const noexcept {
+            return get(world_->item_counters_, item).count;
+        }
+        [[nodiscard]] World::CounterCell counter_at(std::uint32_t item, std::uint32_t index) const noexcept {
+            return get(world_->counters_, get(world_->item_counters_, item).first + index);
+        }
+        [[nodiscard]] std::uint32_t timer_count(std::uint32_t item) const noexcept {
+            return get(world_->item_timers_, item).count;
+        }
+        [[nodiscard]] World::TimerCell timer_at(std::uint32_t item, std::uint32_t index) const noexcept {
+            return get(world_->timers_, get(world_->item_timers_, item).first + index);
+        }
+        // An Item's Counter by UID.
+        [[nodiscard]] std::optional<World::CounterCell> counter(std::uint32_t item, Uid uid) const noexcept;
+        [[nodiscard]] World::SpaceRow space(std::uint32_t row) const noexcept {
+            return get(world_->spaces_, row);
+        }
+        [[nodiscard]] World::JobCore job_core(std::uint32_t row) const noexcept {
+            return get(world_->job_core_, row);
+        }
+        [[nodiscard]] World::JobClock job_clock(std::uint32_t row) const noexcept {
+            return get(world_->job_clock_, row);
+        }
+        // A Space row's atmosphere override; an absent override names atmosphere 0.
+        [[nodiscard]] World::AtmosphereCell atmosphere(std::uint32_t space) const noexcept {
+            return get(world_->atmospheres_, space);
+        }
+        // The row of a live Item, Space instance or Job, or `no_row`.
+        [[nodiscard]] std::uint32_t item_row(Identity item) const noexcept {
+            return row(item, IdentityRole::item);
+        }
+        [[nodiscard]] std::uint32_t space_row(Identity space) const noexcept {
+            return row(space, IdentityRole::space);
+        }
+        [[nodiscard]] std::uint32_t job_row(Identity job) const noexcept {
+            return row(job, IdentityRole::job);
+        }
+        // The Item row on a Board cell inside the 64×64 storage, or `no_row`.
+        [[nodiscard]] std::uint32_t occupant(std::uint32_t space, std::uint32_t x, std::uint32_t y) const noexcept {
+            const auto cell = get(world_->grid_, (space * 64 + y) * 64 + x);
+            return cell == 0 ? no_row : cell - 1;
+        }
+        // The occupied cells of one Board line, one bit per x.
+        [[nodiscard]] std::uint64_t occupied_line(std::uint32_t space, std::uint32_t y) const noexcept {
+            return get(world_->occupancy_, space * 64 + y);
+        }
+        // Live Items of one definition or one declared Group, in every Space.
+        [[nodiscard]] std::uint32_t definition_population(std::uint32_t definition) const noexcept {
+            return get(world_->definition_population_, definition);
+        }
+        [[nodiscard]] std::uint32_t group_population(std::uint32_t group) const noexcept {
+            return get(world_->group_population_, group);
+        }
+        // The active definition of a Space instance, or 0 when none is initialized.
+        [[nodiscard]] Uid space_definition(Identity space) const noexcept;
+        // The root Space instance created from a definition, or 0.
+        [[nodiscard]] Identity root_space(Uid definition) const noexcept;
+
+      private:
+        const World *world_;
+        const Snapshot *snapshot_;
+
+        template <class T> [[nodiscard]] T get(const Column<T> &column, std::uint32_t row) const noexcept {
+            return snapshot_ ? snapshot_->read(column, row) : column[row];
+        }
+        [[nodiscard]] std::uint32_t row(Identity id, IdentityRole role) const noexcept {
+            const auto entry = world_->index_.find(id, snapshot_);
+            return entry.role == role ? entry.row : no_row;
+        }
+    };
+
+    inline WorldRead World::read() const noexcept {
+        return {*this, nullptr};
+    }
+
+    inline WorldRead World::read(const Snapshot &snapshot) const noexcept {
+        return {*this, &snapshot};
+    }
+} // namespace serakki::inline next

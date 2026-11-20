@@ -24,8 +24,20 @@ namespace serakki::inline next {
         for (auto index = operation_.size(); index-- > mark.position;)
             restore(operation_[index]);
         operation_.resize(mark.position);
+        ++rollbacks_;
         if (--open_ == 0)
             operation_.clear();
+    }
+
+    void Snapshot::fold() const {
+        if (epoch_ != journal_.rollbacks_ || scanned_ > journal_.operation_.size()) {
+            overlay_.clear();
+            scanned_ = mark_;
+            epoch_ = journal_.rollbacks_;
+        }
+        const auto &records = journal_.operation_;
+        for (; scanned_ < records.size(); ++scanned_)
+            overlay_.try_emplace(key(records[scanned_].column, records[scanned_].row), scanned_);
     }
 
     void Journal::commit() noexcept {

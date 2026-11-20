@@ -2,6 +2,8 @@
 #include "support/check.hpp"
 
 #include <array>
+#include <memory>
+#include <tuple>
 #include <vector>
 
 using namespace serakki::next;
@@ -24,7 +26,8 @@ namespace {
     };
 
     // Random scripts of writes, nested savepoints, rollbacks, commits, aborts and growth
-    // leave the journaled columns equal to the reference model after every step.
+    // leave the journaled columns equal to the reference model after every step, and
+    // every open savepoint's snapshot reads the model as that savepoint opened it.
     void reference_model() {
         auto &stream = random_stream();
         for (int script = 0; script < 300; ++script) {
@@ -32,7 +35,7 @@ namespace {
             Column<std::uint8_t> narrow(journal);
             Column<Wide> wide(journal);
             Model live, committed;
-            std::vector<std::pair<Journal::Mark, Model>> savepoints;
+            std::vector<std::tuple<Journal::Mark, Model, std::unique_ptr<Snapshot>>> savepoints;
             const auto equal = [&] {
                 for (std::uint32_t row = 0; row < live.narrow.size(); ++row)
                     if (narrow[row] != live.narrow[row])
@@ -49,7 +52,7 @@ namespace {
                     model->narrow.resize(std::max<std::size_t>(model->narrow.size(), narrow.capacity()));
                     model->wide.resize(std::max<std::size_t>(model->wide.size(), wide.capacity()));
                 }
-                for (auto &[mark, model] : savepoints) {
+                for (auto &[mark, model, snapshot] : savepoints) {
                     model.narrow.resize(live.narrow.size());
                     model.wide.resize(live.wide.size());
                 }
@@ -74,16 +77,18 @@ namespace {
                     live.wide[row] = value;
                     break;
                 }
-                case 5:
-                    savepoints.emplace_back(journal.open(), live);
+                case 5: {
+                    const auto mark = journal.open();
+                    savepoints.emplace_back(mark, live, std::make_unique<Snapshot>(journal, mark));
                     break;
+                }
                 case 6:
                     if (!savepoints.empty()) {
                         if (stream() % 2 == 0) {
-                            journal.rollback(savepoints.back().first);
-                            live = savepoints.back().second;
+                            journal.rollback(std::get<0>(savepoints.back()));
+                            live = std::get<1>(savepoints.back());
                         } else
-                            journal.close(savepoints.back().first);
+                            journal.close(std::get<0>(savepoints.back()));
                         savepoints.pop_back();
                     }
                     break;
@@ -105,6 +110,14 @@ namespace {
                     break;
                 }
                 require(equal(), "Journaled columns diverged from the reference model");
+                for (const auto &[mark, model, snapshot] : savepoints)
+                    for (int probe = 0; probe < 16; ++probe) {
+                        const auto row = static_cast<std::uint32_t>(stream() % live.narrow.size());
+                        require(snapshot->read(narrow, row) == model.narrow[row] &&
+                                    snapshot->read(wide, row % static_cast<std::uint32_t>(live.wide.size())) ==
+                                        model.wide[row % live.wide.size()],
+                                "A snapshot read differed from the model at its savepoint");
+                    }
             }
         }
     }

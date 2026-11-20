@@ -1,5 +1,6 @@
 #pragma once
 
+#include "config/schema/condition_program.hpp"
 #include "config/schema/core_config.hpp"
 #include "numeric/schema/counter_value.hpp"
 #include "numeric/schema/game_time.hpp"
@@ -33,6 +34,8 @@ namespace serakki::inline next {
         const config::Item *source = nullptr;
         // UID order; the last authored row of a UID wins.
         std::vector<DefaultCounter> counters;
+        // Declared Group slots, ascending and distinct; undeclared memberships are dropped.
+        std::vector<std::uint32_t> groups;
         // Intervals in UID order: the receipt order of a schedule.
         std::vector<IntervalDefinition> intervals;
         // A birth of this definition fails as a runtime fault: an interval has no
@@ -49,6 +52,8 @@ namespace serakki::inline next {
     struct SpaceDefinition {
         Uid uid = 0;
         std::uint8_t width = 0, height = 0;
+        // The atmosphere a Space instance shows without an override.
+        Uid atmosphere_uid = 0;
         // Row bit x is set for every enabled cell.
         std::array<std::uint64_t, 64> enabled{};
         std::vector<BoardSpawn> board;
@@ -60,9 +65,22 @@ namespace serakki::inline next {
         }
     };
 
+    struct PhaseDefinition {
+        Uid uid = 0;
+        GameTime time;
+    };
+
+    struct AtmosphereDefinition {
+        Uid uid = 0;
+        // Authored order: the active phase is the last one whose time has come.
+        std::vector<PhaseDefinition> phases;
+    };
+
     struct RecipeDefinition {
         Uid uid = 0;
         std::uint32_t owner = absent_slot;
+        // A Job of this Line runs only on steps whose runWhile Condition holds; 0 runs always.
+        Uid run_while = 0;
     };
 
     struct Startup {
@@ -88,14 +106,30 @@ namespace serakki::inline next {
         [[nodiscard]] std::uint32_t space(Uid uid) const noexcept;
         [[nodiscard]] std::uint32_t atmosphere(Uid uid) const noexcept;
         [[nodiscard]] std::uint32_t counter(Uid uid) const noexcept;
+        [[nodiscard]] std::uint32_t group(Uid uid) const noexcept;
         [[nodiscard]] std::uint32_t playlist(Uid uid) const noexcept;
         [[nodiscard]] std::uint32_t recipe(Uid uid) const noexcept;
+        // The compiled Condition with this UID, or null.
+        [[nodiscard]] const ConditionProgram *condition(Uid uid) const noexcept;
+        [[nodiscard]] std::uint32_t group_count() const noexcept {
+            return static_cast<std::uint32_t>(groups_index_.size());
+        }
+        // Whether an Item definition declares a Group.
+        [[nodiscard]] bool in_group(std::uint32_t item, std::uint32_t group) const noexcept;
+        // Whether an Item of a definition matches a compiled selector.
+        [[nodiscard]] bool selects(const Selector &selector, std::uint32_t item) const noexcept {
+            return selector.kind == Selector::Kind::any ||
+                   (selector.kind == Selector::Kind::item ? selector.slot == item : in_group(item, selector.slot));
+        }
 
         [[nodiscard]] std::span<const ItemDefinition> items() const noexcept {
             return items_;
         }
         [[nodiscard]] std::span<const SpaceDefinition> spaces() const noexcept {
             return spaces_;
+        }
+        [[nodiscard]] std::span<const AtmosphereDefinition> atmospheres() const noexcept {
+            return atmospheres_;
         }
         [[nodiscard]] std::span<const RecipeDefinition> recipes() const noexcept {
             return recipes_;
@@ -120,10 +154,13 @@ namespace serakki::inline next {
         config::CoreConfig source_;
         std::vector<ItemDefinition> items_;
         std::vector<SpaceDefinition> spaces_;
+        std::vector<AtmosphereDefinition> atmospheres_;
         std::vector<RecipeDefinition> recipes_;
+        std::vector<ConditionProgram> conditions_;
         Startup startup_;
         Uid default_playlist_uid_ = 0;
-        // Declared atmospheres, Counters and playlists map to their declaration ordinal.
-        Index items_index_, spaces_index_, atmospheres_index_, counters_index_, playlists_index_, recipes_index_;
+        // Declared Counters, Groups and playlists map to their declaration ordinal.
+        Index items_index_, spaces_index_, atmospheres_index_, counters_index_, groups_index_, playlists_index_,
+            recipes_index_, conditions_index_;
     };
 } // namespace serakki::inline next

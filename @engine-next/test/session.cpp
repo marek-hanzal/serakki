@@ -3,6 +3,7 @@
 #include "session/service/session.hpp"
 #include "support/check.hpp"
 #include "support/world_config.hpp"
+#include "world/service/world_read.hpp"
 #include "wire/fn/codec.hpp"
 
 #include <vector>
@@ -47,7 +48,7 @@ namespace {
         require(home->space_uid == 4 && other->space_uid == 6, "Start facts lost the initial Space order");
         require(navigation->previous_space == 0 && navigation->current_space == home->space,
                 "Starting must navigate to the home Space");
-        require(session.world().item_count() == 2 && session.world().space_count() == 2,
+        require(session.world().read().item_count() == 2 && session.world().read().space_count() == 2,
                 "Starting lost initial Board Items or Spaces");
         require(session.sequence() == 1, "A changing command must advance the sequence once");
 
@@ -80,8 +81,8 @@ namespace {
         const auto refused = invalid.start_game();
         require(!refused.outcome && code(refused.outcome.error()) == 0x00020002,
                 "An unavailable initial cell must fail world admission");
-        require(invalid.world().item_count() == 0 && invalid.world().space_count() == 0 &&
-                    invalid.world().places().current == 0,
+        require(invalid.world().read().item_count() == 0 && invalid.world().read().space_count() == 0 &&
+                    invalid.world().read().places().current == 0,
                 "A refused start left a partial world");
         require(invalid.identity_cursor() == 6, "Identities of a refused command must stay issued");
 
@@ -98,9 +99,9 @@ namespace {
         require(!locked.outcome && code(locked.outcome.error()) == 0x00030002,
                 "World time without Cheat mode must be refused");
         require(session.set_preferences({false, true}).outcome.has_value(), "Preferences were refused");
-        require(session.world().clock().cheats_ever_enabled, "Enabling cheats must mark the world");
+        require(session.world().read().clock().cheats_ever_enabled, "Enabling cheats must mark the world");
         require(session.set_world_time(60.5).outcome.has_value(), "World time in Cheat mode was refused");
-        require(session.world().clock().time.minutes() == 60.5, "World time was not assigned");
+        require(session.world().read().clock().time.minutes() == 60.5, "World time was not assigned");
         const auto outside = session.set_world_time(1440);
         require(!outside.outcome && code(outside.outcome.error()) == 0x00020001,
                 "World time outside the day must be refused");

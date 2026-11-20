@@ -1,4 +1,3 @@
-// long-file: 257 lines; one owner: the World's journaled tables, their row types, closed writers and the reads every gameplay owner shares.
 #pragma once
 
 #include "config/service/config.hpp"
@@ -8,7 +7,6 @@
 #include "numeric/schema/game_time.hpp"
 #include "world/service/identity_index.hpp"
 
-#include <cstddef>
 #include <cstdint>
 #include <span>
 
@@ -21,11 +19,14 @@
 namespace serakki::inline next {
     inline constexpr std::uint32_t no_row = ~std::uint32_t{0};
 
+    class WorldRead;
+
     class World {
       public:
         struct ItemCore {
             Identity id = 0;
-            Uid definition = 0;
+            // The Item definition slot; admitted Items always name a declared definition.
+            std::uint32_t definition = 0;
             std::uint32_t space = no_row;
         };
         struct ItemCell {
@@ -44,9 +45,10 @@ namespace serakki::inline next {
             CounterValue value;
             CounterBounds bounds;
         };
+        // An interval of an Item schedule and the timeline ms at which it next fires.
         struct TimerCell {
             Uid uid = 0;
-            std::uint64_t remaining_ms = 0;
+            std::uint64_t deadline = 0;
         };
         struct SpaceRow {
             Identity id = 0, owner = 0;
@@ -56,8 +58,10 @@ namespace serakki::inline next {
             Identity id = 0, owner = 0;
             Uid production = 0;
         };
+        // A Job with runWhile counts its remaining ms down on runnable steps; any
+        // other Job keeps the timeline ms at which it becomes ready.
         struct JobClock {
-            std::uint64_t duration_ms = 0, remaining_ms = 0;
+            std::uint64_t duration_ms = 0, clock = 0;
         };
         struct AtmosphereCell {
             Uid atmosphere = 0, from = 0;
@@ -69,6 +73,8 @@ namespace serakki::inline next {
             bool entry_seen = false, cheats_ever_enabled = false, speed_up = false;
             // The persisted atmosphere map exists, even when it holds no Space.
             bool has_atmospheres = false;
+            // Simulated ms since this session constructed or restored the World; never persisted.
+            std::uint64_t timeline = 0;
 
             friend bool operator==(const Clock &, const Clock &) = default;
         };
@@ -76,51 +82,6 @@ namespace serakki::inline next {
             Identity current = 0, previous = 0;
 
             friend bool operator==(const Places &, const Places &) = default;
-        };
-
-        // The rows of one canonical order, first to last.
-        class Rows {
-          public:
-            class iterator {
-              public:
-                using value_type = std::uint32_t;
-                using difference_type = std::ptrdiff_t;
-
-                [[nodiscard]] std::uint32_t operator*() const noexcept {
-                    return row_;
-                }
-                iterator &operator++() noexcept {
-                    row_ = (*links_)[row_].next;
-                    return *this;
-                }
-                iterator operator++(int) noexcept {
-                    auto copy = *this;
-                    ++*this;
-                    return copy;
-                }
-                friend bool operator==(const iterator &, const iterator &) = default;
-
-              private:
-                friend class Rows;
-                iterator(const Column<Links> *links, std::uint32_t row) noexcept : links_(links), row_(row) {
-                }
-                const Column<Links> *links_ = nullptr;
-                std::uint32_t row_ = no_row;
-            };
-
-            [[nodiscard]] iterator begin() const noexcept {
-                return {links_, head_};
-            }
-            [[nodiscard]] iterator end() const noexcept {
-                return {links_, no_row};
-            }
-
-          private:
-            friend class World;
-            Rows(const Column<Links> &links, std::uint32_t head) noexcept : links_(&links), head_(head) {
-            }
-            const Column<Links> *links_;
-            std::uint32_t head_;
         };
 
         World(Journal &journal, const Config &config);
@@ -147,72 +108,13 @@ namespace serakki::inline next {
         [[nodiscard]] const Config &config() const noexcept {
             return config_;
         }
-        [[nodiscard]] const Clock &clock() const noexcept {
-            return clock_[0];
-        }
-        [[nodiscard]] const Places &places() const noexcept {
-            return places_[0];
-        }
-        [[nodiscard]] std::uint32_t item_count() const noexcept {
-            return items_order_[0].count;
-        }
-        [[nodiscard]] std::uint32_t space_count() const noexcept {
-            return spaces_order_[0].count;
-        }
-        [[nodiscard]] std::uint32_t job_count() const noexcept {
-            return jobs_order_[0].count;
-        }
-        [[nodiscard]] Rows items() const noexcept {
-            return {item_links_, items_order_[0].head};
-        }
-        [[nodiscard]] Rows spaces() const noexcept {
-            return {space_links_, spaces_order_[0].head};
-        }
-        [[nodiscard]] Rows jobs() const noexcept {
-            return {job_links_, jobs_order_[0].head};
-        }
-        [[nodiscard]] Rows atmospheres() const noexcept {
-            return {atmosphere_links_, atmospheres_order_[0].head};
-        }
-        [[nodiscard]] const ItemCore &item_core(std::uint32_t row) const noexcept {
-            return item_core_[row];
-        }
-        [[nodiscard]] const ItemCell &item_cell(std::uint32_t row) const noexcept {
-            return item_cell_[row];
-        }
-        [[nodiscard]] Identity item_revision(std::uint32_t row) const noexcept {
-            return item_revision_[row];
-        }
-        [[nodiscard]] Identity item_hold(std::uint32_t row) const noexcept {
-            return item_hold_[row];
-        }
-        // Counters and timers of an Item in UID order.
-        [[nodiscard]] std::span<const CounterCell> item_counters(std::uint32_t row) const noexcept {
-            return counters_.slice(item_counters_[row].first, item_counters_[row].count);
-        }
-        [[nodiscard]] std::span<const TimerCell> item_timers(std::uint32_t row) const noexcept {
-            return timers_.slice(item_timers_[row].first, item_timers_[row].count);
-        }
-        [[nodiscard]] const SpaceRow &space(std::uint32_t row) const noexcept {
-            return spaces_[row];
-        }
-        [[nodiscard]] const JobCore &job_core(std::uint32_t row) const noexcept {
-            return job_core_[row];
-        }
-        [[nodiscard]] const JobClock &job_clock(std::uint32_t row) const noexcept {
-            return job_clock_[row];
-        }
-        [[nodiscard]] const AtmosphereCell &atmosphere(std::uint32_t space) const noexcept {
-            return atmospheres_[space];
-        }
-        // The row of a Space instance, or `no_row`.
-        [[nodiscard]] std::uint32_t space_row(Identity space) const noexcept;
-        // The active definition of a Space instance, or 0 when none is initialized.
-        [[nodiscard]] Uid space_definition(Identity space) const noexcept;
-        // The root Space instance created from a definition, or 0.
-        [[nodiscard]] Identity root_space(Uid definition) const noexcept;
+        // Reads of the live World, or of the World as of an open savepoint mark.
+        [[nodiscard]] WorldRead read() const noexcept;
+        [[nodiscard]] WorldRead read(const Snapshot &snapshot) const noexcept;
 
       private:
+        friend class WorldRead;
+
         struct Order {
             std::uint32_t head = no_row, tail = no_row, count = 0;
         };
@@ -244,6 +146,7 @@ namespace serakki::inline next {
         // Board cells hold an Item row + 1; occupancy holds one bit per taken cell.
         Column<std::uint32_t> grid_;
         Column<std::uint64_t> occupancy_;
+        Column<std::uint32_t> definition_population_, group_population_;
 
         template <class T> void update(Column<T> &column, std::uint32_t row, const T &value) {
             if (!(column[row] == value))

@@ -3,7 +3,7 @@
 #include "failure/schema/failure.hpp"
 #include "identity/service/identity_issuer.hpp"
 #include "receipt/schema/event.hpp"
-#include "world/service/world.hpp"
+#include "world/service/world_read.hpp"
 
 #include <expected>
 #include <variant>

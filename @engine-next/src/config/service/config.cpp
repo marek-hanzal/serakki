@@ -1,6 +1,7 @@
 // long-file: 323 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
 #include "config/service/config.hpp"
 
+#include "config/fn/lower_condition.hpp"
 #include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
 
@@ -156,6 +157,7 @@ namespace serakki::inline next {
                     return invalid_runtime;
                 definition.width = static_cast<std::uint8_t>(space.width);
                 definition.height = static_cast<std::uint8_t>(space.height);
+                definition.atmosphere_uid = space.atmosphere_uid;
                 const auto row = space.width == 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << space.width) - 1;
                 std::fill_n(definition.enabled.begin(), space.height, row);
                 // A mask cell must be enabled when it is masked, so a repeated cell is refused.
@@ -174,19 +176,26 @@ namespace serakki::inline next {
             for (const auto &atmosphere : source.atmospheres) {
                 if (!own(atmosphere.uid))
                     return invalid_runtime;
-                declare(config.atmospheres_index_, atmosphere.uid);
-                for (const auto &phase : atmosphere.lighting.phases)
-                    if (!own(phase.uid) || !GameTime::admit(phase.time))
+                AtmosphereDefinition definition{atmosphere.uid, {}};
+                for (const auto &phase : atmosphere.lighting.phases) {
+                    const auto time = GameTime::admit(phase.time);
+                    if (!own(phase.uid) || !time)
                         return invalid_runtime;
+                    definition.phases.push_back({phase.uid, *time});
+                }
+                declare(config.atmospheres_index_, atmosphere.uid);
+                config.atmospheres_.push_back(std::move(definition));
             }
             for (const auto &row : source.counters) {
                 if (!own(row.uid))
                     return invalid_runtime;
                 declare(config.counters_index_, row.uid);
             }
-            for (const auto &row : source.groups)
+            for (const auto &row : source.groups) {
                 if (!own(row.uid))
                     return invalid_runtime;
+                declare(config.groups_index_, row.uid);
+            }
             if (source.music) {
                 for (const auto &[uid, playlist] : source.music->playlists.entries) {
                     if (!own(uid))
@@ -233,7 +242,7 @@ namespace serakki::inline next {
                         if (!plan_weights(line.outcome))
                             return invalid_message;
                         config.recipes_index_.emplace(line.uid, static_cast<std::uint32_t>(config.recipes_.size()));
-                        config.recipes_.push_back({line.uid, slot});
+                        config.recipes_.push_back({line.uid, slot, line.run_while.value_or(0)});
                     }
                     for (const auto &line : item.production->lines)
                         if (!own(line.uid))
@@ -276,8 +285,22 @@ namespace serakki::inline next {
             return {};
         }
 
-        // Board spawns resolve to Item slots.
+        // Group memberships and Board spawns resolve to slots; Conditions lower
+        // once every definition is indexed.
         void link() {
+            for (auto &definition : config.items_) {
+                for (const auto uid : definition.source->groups.value_or(std::vector<Uid>{}))
+                    if (const auto group = find(config.groups_index_, uid); group != absent_slot)
+                        definition.groups.push_back(group);
+                std::ranges::sort(definition.groups);
+                const auto repeated = std::ranges::unique(definition.groups);
+                definition.groups.erase(repeated.begin(), repeated.end());
+            }
+            for (std::uint32_t slot = 0; slot < config.items_.size(); ++slot)
+                for (const auto &condition : config.items_[slot].source->conditions) {
+                    declare(config.conditions_index_, condition.uid);
+                    config.conditions_.push_back(lower_condition(condition, slot, config));
+                }
             for (auto &space : config.spaces_)
                 for (auto &spawn : space.board) {
                     space.board_faulty |= spawn.item_uid == 0;
@@ -311,6 +334,16 @@ namespace serakki::inline next {
     }
     std::uint32_t Config::counter(Uid uid) const noexcept {
         return find(counters_index_, uid);
+    }
+    std::uint32_t Config::group(Uid uid) const noexcept {
+        return find(groups_index_, uid);
+    }
+    const ConditionProgram *Config::condition(Uid uid) const noexcept {
+        const auto slot = find(conditions_index_, uid);
+        return slot == absent_slot ? nullptr : &conditions_[slot];
+    }
+    bool Config::in_group(std::uint32_t item, std::uint32_t group) const noexcept {
+        return std::ranges::binary_search(items_[item].groups, group);
     }
     std::uint32_t Config::playlist(Uid uid) const noexcept {
         return find(playlists_index_, uid);

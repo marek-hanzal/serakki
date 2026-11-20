@@ -3,10 +3,10 @@
 #include <vector>
 
 namespace serakki::inline next {
-    IdentityIndex::Entry IdentityIndex::find(Identity id) const noexcept {
-        const auto mask = this->mask();
-        for (auto slot = home(id);; slot = (slot + 1) & mask) {
-            const auto &cell = cells_[slot];
+    IdentityIndex::Entry IdentityIndex::find(Identity id, const Snapshot *snapshot) const noexcept {
+        const auto mask = (snapshot ? snapshot->read(shape_, 0) : shape_[0]).capacity - 1;
+        for (auto slot = home(id, mask);; slot = (slot + 1) & mask) {
+            const auto cell = snapshot ? snapshot->read(cells_, slot) : cells_[slot];
             if (cell.key == id)
                 return {cell.role, cell.row};
             if (cell.key == 0)

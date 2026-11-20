@@ -1,5 +1,7 @@
 #include "protocol/service/engine.hpp"
 
+#include "world/service/world_read.hpp"
+
 #include "checkpoint/fn/admit_checkpoint.hpp"
 #include "config/service/config.hpp"
 #include "failure/constant/failure_code.hpp"
@@ -128,8 +130,8 @@ namespace serakki::inline next {
     }
 
     reply::Context Engine::context() const {
-        const auto &world = session_->world();
-        const auto &clock = world.clock();
+        const auto world = session_->world().read();
+        const auto clock = world.clock();
         const auto current = world.places().current;
         reply::Context result;
         result.read_sequence = session_->sequence();

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <boost/unordered/unordered_flat_map.hpp>
 #include <cstdint>
 #include <cstring>
 #include <memory>
@@ -23,6 +24,7 @@
 // Capacity growth is never undone; logical sizes are cells like any other.
 namespace serakki::inline next {
     class Journal;
+    class Snapshot;
 
     // A type-erased view of one column's storage, owned by its Column.
     struct ColumnStorage {
@@ -62,6 +64,7 @@ namespace serakki::inline next {
 
       private:
         friend class Journal;
+        friend class Snapshot;
         ColumnStorage storage_;
         std::unique_ptr<std::byte[]> data_;
         std::unique_ptr<std::uint64_t[]> dirty_;
@@ -120,6 +123,7 @@ namespace serakki::inline next {
 
       private:
         template <class T> friend class Column;
+        friend class Snapshot;
 
         struct Record {
             std::uint16_t column;
@@ -140,6 +144,42 @@ namespace serakki::inline next {
         std::vector<ColumnStorage *> columns_;
         std::vector<Record> command_, operation_;
         std::uint32_t open_ = 0;
+        // Counts rollbacks, which rewrite the operation tier under its readers.
+        std::uint32_t rollbacks_ = 0;
+    };
+
+    // The journaled columns as of an open savepoint mark: a cell written since the
+    // mark reads the old value its first later operation record saved. The overlay
+    // folds new records lazily and starts over when a rollback rewrote the tier.
+    // A snapshot is read only while its mark stays open.
+    class Snapshot {
+      public:
+        Snapshot(const Journal &journal, Journal::Mark mark) noexcept
+            : journal_(journal), mark_(mark.position), scanned_(mark.position), epoch_(journal.rollbacks_) {
+        }
+
+        template <class T> [[nodiscard]] T read(const Column<T> &column, std::uint32_t row) const {
+            SK_ASSERT(journal_.open_ != 0 && mark_ <= journal_.operation_.size());
+            fold();
+            if (const auto found = overlay_.find(key(column.id_, row)); found != overlay_.end()) {
+                T value;
+                std::memcpy(&value, journal_.operation_[found->second].old, sizeof(T));
+                return value;
+            }
+            return column[row];
+        }
+
+      private:
+        static std::uint64_t key(std::uint16_t column, std::uint32_t row) noexcept {
+            return std::uint64_t{column} << 32 | row;
+        }
+
+        void fold() const;
+
+        const Journal &journal_;
+        std::uint32_t mark_;
+        mutable std::uint32_t scanned_, epoch_;
+        mutable boost::unordered_flat_map<std::uint64_t, std::uint32_t> overlay_;
     };
 
     template <class T>

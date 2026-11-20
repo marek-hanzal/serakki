@@ -1,5 +1,6 @@
 #include "world/service/world.hpp"
 
+
 namespace serakki::inline next {
     World::World(Journal &journal, const Config &config)
         : journal_(journal), config_(config), index_(journal), clock_(journal), places_(journal), pools_(journal),
@@ -7,7 +8,10 @@ namespace serakki::inline next {
           item_core_(journal), item_cell_(journal), item_revision_(journal), item_hold_(journal),
           item_links_(journal), item_counters_(journal), item_timers_(journal), counters_(journal), timers_(journal),
           spaces_(journal), space_links_(journal), atmospheres_(journal), atmosphere_links_(journal),
-          job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal), occupancy_(journal) {
+          job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal), occupancy_(journal),
+          definition_population_(journal), group_population_(journal) {
+        definition_population_.reserve(config.items().size());
+        group_population_.reserve(config.group_count());
         for (auto *column : {&items_order_, &spaces_order_, &jobs_order_, &atmospheres_order_})
             column->reserve(1);
         clock_.reserve(1);
@@ -90,6 +94,9 @@ namespace serakki::inline next {
         journal_.set(pools_, 0, pools);
         append(item_links_, items_order_, row);
         index_.insert(core.id, {IdentityRole::item, row});
+        journal_.set(definition_population_, core.definition, definition_population_[core.definition] + 1);
+        for (const auto group : config_.items()[core.definition].groups)
+            journal_.set(group_population_, group, group_population_[group] + 1);
         if (cell.x < 64 && cell.y < 64) {
             const auto line = core.space * 64 + cell.y;
             journal_.set(grid_, line * 64 + cell.x, row + 1);
@@ -117,13 +124,13 @@ namespace serakki::inline next {
         const auto counters = static_cast<std::uint32_t>(item.counters.size());
         const auto timers = static_cast<std::uint32_t>(item.intervals.size());
         const auto row =
-            place_item({id, item.uid, space}, {x, y, counters != 0, timers != 0}, revision, 0, counters, timers);
+            place_item({id, definition, space}, {x, y, counters != 0, timers != 0}, revision, 0, counters, timers);
         auto counter = item_counters_[row].first;
         for (const auto &value : item.counters)
             journal_.set(counters_, counter++, CounterCell{value.uid, value.value, value.bounds});
         auto timer = item_timers_[row].first;
         for (const auto &interval : item.intervals)
-            journal_.set(timers_, timer++, TimerCell{interval.uid, interval.period_ms});
+            journal_.set(timers_, timer++, TimerCell{interval.uid, clock_[0].timeline + interval.period_ms});
         return row;
     }
 
@@ -146,20 +153,4 @@ namespace serakki::inline next {
         append(atmosphere_links_, atmospheres_order_, space);
     }
 
-    std::uint32_t World::space_row(Identity space) const noexcept {
-        const auto entry = index_.find(space);
-        return entry.role == IdentityRole::space ? entry.row : no_row;
-    }
-
-    Uid World::space_definition(Identity space) const noexcept {
-        const auto row = space_row(space);
-        return row == no_row ? Uid{0} : spaces_[row].active;
-    }
-
-    Identity World::root_space(Uid definition) const noexcept {
-        for (const auto row : spaces())
-            if (spaces_[row].owner == 0 && spaces_[row].creating == definition)
-                return spaces_[row].id;
-        return 0;
-    }
 } // namespace serakki::inline next

@@ -3,6 +3,7 @@
 #include "apply/fn/start_game.hpp"
 #include "checkpoint/fn/admit_checkpoint.hpp"
 #include "checkpoint/fn/world_image.hpp"
+#include "world/service/world_read.hpp"
 #include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
 
@@ -30,7 +31,7 @@ namespace serakki::inline next {
     }
 
     template <class Result, class Operation> Settlement<Result> Session::transact(Operation operation) {
-        const auto original = world_.places().current;
+        const auto original = world_.read().places().current;
         const bool admission = admission_pending_;
         staged_ = preferences_;
         events_.clear();
@@ -47,7 +48,7 @@ namespace serakki::inline next {
             else
                 admission_pending_ = false;
         }
-        const auto current = world_.places().current;
+        const auto current = world_.read().places().current;
         if (outcome && current != original)
             events_.emplace_back(CurrentSpaceChanged{original, current, {}});
         const bool changed = outcome && (journal_.touched() || !events_.empty());
@@ -71,7 +72,7 @@ namespace serakki::inline next {
         return transact<std::monostate>([&]() -> std::expected<std::monostate, Failure> {
             staged_ = preferences;
             if (preferences.cheats) {
-                auto clock = world_.clock();
+                auto clock = world_.read().clock();
                 clock.cheats_ever_enabled = true;
                 world_.update_clock(clock);
             }
@@ -81,7 +82,7 @@ namespace serakki::inline next {
 
     Settlement<bool> Session::acknowledge_entry() {
         return transact<bool>([&]() -> std::expected<bool, Failure> {
-            auto clock = world_.clock();
+            auto clock = world_.read().clock();
             const bool fresh = !clock.entry_seen;
             clock.entry_seen = true;
             world_.update_clock(clock);
@@ -91,7 +92,7 @@ namespace serakki::inline next {
 
     Settlement<CheatState> Session::set_speed_up(bool enabled) {
         return transact<CheatState>([&]() -> std::expected<CheatState, Failure> {
-            auto clock = world_.clock();
+            auto clock = world_.read().clock();
             clock.speed_up = enabled;
             world_.update_clock(clock);
             return CheatState{clock.cheats_ever_enabled, clock.speed_up};
@@ -105,7 +106,7 @@ namespace serakki::inline next {
             const auto time = GameTime::admit(minutes);
             if (!time)
                 return std::unexpected{BareFailure{invalid_runtime}};
-            auto clock = world_.clock();
+            auto clock = world_.read().clock();
             clock.time = *time;
             world_.update_clock(clock);
             return {};
