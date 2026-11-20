@@ -1,0 +1,137 @@
+#pragma once
+
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/small_vec.hpp"
+#include "kernel/types.hpp"
+#include "world/world_types.hpp"
+
+#include <cstdint>
+#include <vector>
+
+namespace neon {
+
+using ItemCounters = SmallVec<ItemCounterEntry, 2>;
+using ItemDeadlines = SmallVec<std::uint64_t, 2>;
+
+// Snapshots stored in side buffers only for rare structural mutations inside a transaction.
+struct DestroyedItemSnap {
+    Slot slot = kNoSlot;
+    Identity id = 0;
+    std::uint32_t gen = 0;
+    Identity rev = 0;
+    DefIdx def_idx = kNoDef;
+    BoardLoc loc{};
+    Slot space_slot = kNoSlot;
+    Identity hold = 0;
+    std::uint64_t order_key = 0;
+    Slot world_prev = kNoSlot;
+    Slot world_next = kNoSlot;
+    Slot space_prev = kNoSlot;
+    Slot space_next = kNoSlot;
+    bool has_counters_field = false;
+    ItemCounters counters;
+    bool has_schedule = false;
+    bool timer_fault = false;
+    ItemDeadlines timer_deadlines;
+};
+
+struct DestroyedSpaceSnap {
+    Slot slot = kNoSlot;
+    Identity id = 0;
+    Identity owner_id = 0;
+    DefUid creating_def = 0;
+    DefIdx active_def = kNoDef;
+    bool board_indexed = true;
+    Slot prev_space = kNoSlot;
+    Slot next_space = kNoSlot;
+    SpaceAtmoState atmo{};
+    Slot atmo_prev = kNoSlot;
+    Slot atmo_next = kNoSlot;
+};
+
+struct DestroyedJobSnap {
+    Slot slot = kNoSlot;
+    Identity id = 0;
+    Slot owner_slot = kNoSlot;
+    DefIdx recipe_idx = kNoDef;
+    DefUid recipe_uid = 0;
+    std::uint64_t duration_ms = 0;
+    std::uint64_t remaining_ms = 0;
+    std::uint64_t deadline_ms = 0;
+    bool conditional = false;
+    bool ready = false;
+    Slot prev = kNoSlot;
+    Slot next = kNoSlot;
+};
+
+struct MoveCrossSnap {
+    Slot old_sp = kNoSlot;
+    Slot old_prev = kNoSlot;
+    Slot old_next = kNoSlot;
+    std::uint64_t old_x = 0;
+    std::uint64_t old_y = 0;
+};
+
+struct CounterAddSnap {
+    DefUid uid = 0;
+    DefIdx idx = kNoDef;
+    CounterState state{};
+    bool present = false;
+    bool old_has_counters = false;
+};
+
+enum class UndoOp : std::uint8_t {
+    header,
+    timer_frontier,
+    create_space,
+    destroy_space,
+    space_active_def,
+    space_atmo,
+    create_item,
+    destroy_item,
+    move_same_space, // flags & 1 => fused rev swap
+    move_cross_space,
+    item_rev,
+    item_hold,
+    item_counter_set, // flags & 1 => fused rev swap
+    item_counter_add,
+    item_timer_set,
+    create_job,
+    destroy_job,
+    job_clock,
+};
+
+// Compact 32-byte (half cache-line) algebraic involution undo record.
+struct UndoEntry {
+    UndoOp op = UndoOp::header;
+    std::uint8_t flags = 0;
+    std::uint16_t aux16 = 0;
+    Slot slot = kNoSlot;
+
+    union Payload {
+        struct {
+            std::uint64_t a;
+            std::uint64_t b;
+            std::uint64_t c;
+        } u64;
+        struct {
+            CounterState state;
+            Identity rev;
+        } counter_rev;
+        struct {
+            Identity rev;
+            std::uint32_t x;
+            std::uint32_t y;
+        } move_same;
+        struct {
+            std::uint32_t idx;
+        } snap;
+
+        Payload() noexcept : u64{0, 0, 0} {}
+    } p{};
+};
+
+static_assert(sizeof(UndoEntry) == 32, "UndoEntry must remain exactly 32 bytes.");
+
+} // namespace neon

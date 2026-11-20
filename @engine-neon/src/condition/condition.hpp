@@ -1,0 +1,44 @@
+#pragma once
+
+#include "config/config.hpp"
+#include "error/failure.hpp"
+#include "world/world.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace neon {
+
+struct EvalFrame {
+    World &world;
+    std::size_t pop_mark = 0;     // undo_mark of pinned population snapshot
+    std::size_t ctx_mark = 0;     // undo_mark of pre-effect context snapshot (usually == pop_mark)
+    std::size_t self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
+    Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
+    Identity subject_id = 0;
+    std::optional<BoardLoc> origin;
+    DefRef author{};
+};
+
+class ConditionEvaluator {
+  public:
+    explicit ConditionEvaluator(const Config &cfg);
+
+    [[nodiscard]] ConditionResult evaluate(DefRef cond, const EvalFrame &frame, bool explain = false);
+    [[nodiscard]] ConditionResult evaluate_uid(DefUid uid, const EvalFrame &frame, bool explain = false);
+
+  private:
+    struct GroupFrame {
+        std::uint32_t head = 0;
+        std::uint32_t first = kNoDef;
+        std::uint32_t rejected = kNoDef;
+    };
+
+    ConditionResult execute(const CondProgram *prog, DefUid uid, const EvalFrame &frame, bool explain);
+
+    const Config &cfg_;
+    std::vector<GroupFrame> groups_;
+};
+
+} // namespace neon

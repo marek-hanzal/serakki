@@ -1,0 +1,473 @@
+// long-file: 473 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+#include "movement/movement.hpp"
+
+#include "error/failure.hpp"
+#include "outcome/executor.hpp"
+#include "outcome/planner.hpp"
+
+#include <array>
+#include <stdexcept>
+#include <type_traits>
+
+namespace neon {
+
+namespace {
+
+OutcomeStatus held_status(Identity id) {
+    return std::unexpected(OutcomeRefusal{HeldRefusal{id}, "The Item is held by an interaction."});
+}
+
+InteractedActor build_actor_result(
+    Identity id,
+    Identity prev_rev,
+    BoardLoc prev_loc,
+    const World &after
+) {
+    InteractedActor res{id, prev_rev, prev_loc, {}};
+    if (const Slot live = after.find_item(id); live != kNoSlot) {
+        res.current = CurrentActor{id, after.item_uid(live), after.item_rev(live), after.item_loc(live)};
+    }
+    return res;
+}
+
+} // namespace
+
+OutcomeStatus MovementService::run_interaction(
+    World &world,
+    ReceiptArena &receipts,
+    std::size_t pop_mark,
+    Slot source_slot,
+    Slot target_slot,
+    const SelectedContact &contact,
+    Random &random,
+    OutcomeExecutor &executor
+) {
+    const Identity src_id = world.item_id(source_slot);
+    const Identity tgt_id = world.item_id(target_slot);
+    if (world.item_hold(source_slot) != 0) return held_status(src_id);
+    if (world.item_hold(target_slot) != 0) return held_status(tgt_id);
+
+    const std::size_t ctx_mark = world.undo_mark();
+    const Slot rule_owner = (contact.header.on == ContactOn::apply) ? source_slot : target_slot;
+    const DefIdx owner_def = world.item_def(rule_owner);
+    const Identity owner_id = world.item_id(rule_owner);
+    const DefIdx src_def = world.item_def(source_slot);
+    const DefIdx tgt_def = world.item_def(target_slot);
+    const BoardLoc src_loc = world.item_loc(source_slot);
+    const BoardLoc tgt_loc = world.item_loc(target_slot);
+
+    std::array<SelectedPlan, 2> plans;
+    std::array<Identity, 2> subj_ids{};
+    std::array<DefIdx, 2> subj_defs{};
+    std::array<bool, 2> is_receiver{};
+    std::size_t count = 0;
+
+    auto prepare_branch = [&](bool receiver) -> OutcomeStatus {
+        const auto prog_opt = receiver ? contact.rule->receiver : contact.rule->dragged;
+        if (!prog_opt) return {};
+        const Slot subj_slot = receiver ? target_slot : source_slot;
+        const Identity subj_id = receiver ? tgt_id : src_id;
+        const DefIdx subj_def = receiver ? tgt_def : src_def;
+        const BoardLoc orig = receiver ? tgt_loc : src_loc;
+
+        EvalFrame ef{
+            world,
+            pop_mark,
+            ctx_mark,
+            ctx_mark,
+            subj_slot,
+            subj_id,
+            orig,
+            {cfg_.item(owner_def).uid, owner_def},
+        };
+        const auto &prog = cfg_.outcome(*prog_opt);
+        if (!prog.available) throw Failure(WireErrorCode::invalid_runtime, prog.available.error().message);
+        if (prog.available->uid != 0) {
+            const auto gate = cond_.evaluate(*prog.available, ef, true);
+            if (!gate.active) {
+                return std::unexpected(OutcomeRefusal{
+                    InteractionRefusal{contact.header.uid, receiver, 0, gate},
+                    "Selected interaction is unavailable.",
+                });
+            }
+        }
+        OutcomeFrame of{ef, tgt_loc, tgt_id};
+        planner_.prepare_admitted(*prog_opt, of, random, plans[count]);
+        subj_ids[count] = subj_id;
+        subj_defs[count] = subj_def;
+        is_receiver[count] = receiver;
+        ++count;
+        return {};
+    };
+
+    const bool receiver_first = (contact.header.on == ContactOn::receive);
+    if (auto st = prepare_branch(receiver_first); !st) return st;
+    if (auto st = prepare_branch(!receiver_first); !st) return st;
+
+    const auto rmark = receipts.mark();
+    World::Savepoint sp(world);
+    try {
+        if (const Slot live_owner = world.find_item(owner_id); live_owner != kNoSlot) {
+            (void)world.revise_item(live_owner);
+        }
+        for (std::size_t i = 0; i < count; ++i) {
+            const Slot live = world.find_item(subj_ids[i]);
+            if (live == kNoSlot || world.item_def(live) != subj_defs[i]) {
+                receipts.truncate(rmark);
+                return std::unexpected(OutcomeRefusal{
+                    InteractionRefusal{contact.header.uid, is_receiver[i], subj_ids[i], {}},
+                    "Selected interaction is unavailable.",
+                });
+            }
+            if (auto st = executor.apply(world, receipts, plans[i], random); !st) {
+                receipts.truncate(rmark);
+                return st;
+            }
+        }
+        sp.commit();
+    } catch (...) {
+        receipts.truncate(rmark);
+        throw;
+    }
+    return {};
+}
+
+OutcomeStatus MovementService::execute_move(
+    World &world,
+    ReceiptArena &receipts,
+    const SelectedMove &mv,
+    std::size_t pop_mark,
+    Random &random,
+    std::uint16_t &remaining_moves,
+    OutcomeExecutor &executor
+) {
+    const Slot src = world.find_item(mv.owner_id);
+    if (src == kNoSlot || world.item_def(src) != mv.owner_def.idx) return {};
+    if (world.item_hold(src) != 0) return held_status(mv.owner_id);
+    if (remaining_moves == 0) return {};
+    --remaining_moves;
+
+    const BoardLoc prev = world.item_loc(src);
+    const auto step = route_step(world, src, mv.target, random);
+    if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
+
+    const BoardLoc dst{prev.space, step->cell.x, step->cell.y};
+    if (step->contact_slot == kNoSlot) {
+        const Slot sp_slot = world.item_space_slot(src);
+        world.relocate_item(src, sp_slot, dst.x, dst.y, true);
+        receipts.append(MoveReceipt{mv.owner_id, mv.owner_def.uid, prev, dst});
+        receipts.append(PlaceReceipt{mv.owner_id, mv.owner_def.uid, prev, dst, mv.owner_id});
+        return {};
+    }
+
+    const Slot tgt = step->contact_slot;
+    const Identity tgt_id = world.item_id(tgt);
+    const DefUid tgt_uid = world.item_uid(tgt);
+    const BoardLoc tgt_loc = world.item_loc(tgt);
+    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    if (!contact) {
+        return std::unexpected(
+            OutcomeRefusal{MoveRefusal{MoveBlockReason::no_interaction}, "no-interaction"}
+        );
+    }
+
+    const auto rmark = receipts.mark();
+    const std::uint32_t mv_idx = receipts.reserve();
+    const std::uint32_t int_idx = receipts.reserve();
+    auto st = run_interaction(world, receipts, pop_mark, src, tgt, *contact, random, executor);
+    if (!st) {
+        receipts.truncate(rmark);
+        return st;
+    }
+    receipts.fill(mv_idx, MoveReceipt{mv.owner_id, mv.owner_def.uid, prev, dst});
+    receipts.fill(
+        int_idx,
+        InteractionReceipt{
+            prev.space,
+            mv.owner_id,
+            mv.owner_def.uid,
+            tgt_id,
+            tgt_uid,
+            contact->header.uid,
+            contact->header.on == ContactOn::receive,
+            true,
+            tgt_loc,
+        }
+    );
+    return {};
+}
+
+ReceiveResult MovementService::execute_receive(
+    World &world,
+    ReceiptArena &receipts,
+    const ReceiveCommand &cmd,
+    Random &random,
+    OutcomeExecutor &executor
+) {
+    if (cmd.source == cmd.target)
+        throw Failure(WireErrorCode::interaction_same_item, "Interaction requires distinct Items.");
+    auto require_part = [&](Identity id) -> Slot {
+        const Slot s = world.find_item(id);
+        if (s == kNoSlot) {
+            throw Failure(
+                WireErrorCode::item_not_found,
+                {{FailureField::item_id, id}},
+                "Interaction participant is missing."
+            );
+        }
+        return s;
+    };
+    const Slot src = require_part(cmd.source);
+    const Slot tgt = require_part(cmd.target);
+    if (world.item_rev(src) != cmd.source_rev) {
+        throw Failure(
+            WireErrorCode::revision_conflict,
+            {{FailureField::entity_id, cmd.source}},
+            "Interaction participant revision is stale."
+        );
+    }
+    if (world.item_rev(tgt) != cmd.target_rev) {
+        throw Failure(
+            WireErrorCode::revision_conflict,
+            {{FailureField::entity_id, cmd.target}},
+            "Interaction participant revision is stale."
+        );
+    }
+    if (world.item_hold(src) != 0) throw outcome_refusal_to_failure(held_status(cmd.source).error());
+    if (world.item_hold(tgt) != 0) throw outcome_refusal_to_failure(held_status(cmd.target).error());
+
+    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    if (!contact)
+        throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
+
+    ReceiveResult res{};
+    res.source_before = receipts.store_capture(world.capture_item(src, true));
+    res.target_before = receipts.store_capture(world.capture_item(tgt, true));
+    const BoardLoc src_loc = world.item_loc(src);
+    const DefUid src_uid = world.item_uid(src);
+    const DefUid tgt_uid = world.item_uid(tgt);
+
+    const std::uint32_t prefix = receipts.reserve();
+    const std::size_t pop_mark = world.undo_mark();
+    auto st = run_interaction(world, receipts, pop_mark, src, tgt, *contact, random, executor);
+    if (!st) throw outcome_refusal_to_failure(st.error());
+
+    res.event = InteractionReceipt{
+        src_loc.space,
+        cmd.source,
+        src_uid,
+        cmd.target,
+        tgt_uid,
+        contact->header.uid,
+        contact->header.on == ContactOn::receive,
+        false,
+        {},
+    };
+    receipts.fill(prefix, res.event);
+    if (const Slot live = world.find_item(cmd.source); live != kNoSlot)
+        res.source_after = receipts.store_capture(world.capture_item(live, true));
+    if (const Slot live = world.find_item(cmd.target); live != kNoSlot)
+        res.target_after = receipts.store_capture(world.capture_item(live, true));
+    return res;
+}
+
+template <typename Cmd>
+MovementService::DropPlan MovementService::classify_drop(const World &world, const Cmd &cmd) const {
+    constexpr bool exact = std::is_same_v<Cmd, ExactDropCommand>;
+    auto rej = [](skb2::DropRejectedReason r) -> DropPlan {
+        return {skb2::DropKind::reject, r, kNoSlot, kNoSlot, {}};
+    };
+
+    const Slot src = world.find_item(cmd.source.id);
+    if (cmd.hold && (src == kNoSlot || world.item_hold(src) != cmd.hold))
+        return rej(skb2::DropRejectedReason::stale_source);
+
+    const bool same_loc = (cmd.source.location == cmd.target);
+    if constexpr (exact) {
+        if (same_loc) return {skb2::DropKind::ignored, {}, kNoSlot, kNoSlot, {}};
+    }
+    if (src == kNoSlot) return rej(skb2::DropRejectedReason::stale_source);
+    if constexpr (exact) {
+        if (world.item_rev(src) != cmd.source.rev) return rej(skb2::DropRejectedReason::stale_source);
+    } else {
+        if (world.item_uid(src) != cmd.source.def_uid) return rej(skb2::DropRejectedReason::stale_source);
+    }
+    if (world.item_hold(src) != 0 && world.item_hold(src) != cmd.hold)
+        return rej(skb2::DropRejectedReason::blocked);
+    if (world.item_loc(src) != cmd.source.location) return rej(skb2::DropRejectedReason::stale_source);
+    if (same_loc) return {skb2::DropKind::ignored, {}, src, kNoSlot, {}};
+
+    if (!cmd.occupant) {
+        if (world.item_loc(src).space != cmd.target.space)
+            return rej(skb2::DropRejectedReason::invalid_target);
+        const Slot sp_slot = world.find_space(cmd.target.space);
+        if (sp_slot == kNoSlot) {
+            throw Failure(
+                WireErrorCode::space_not_found,
+                {{FailureField::space, cmd.target.space}},
+                "Space instance is missing."
+            );
+        }
+        const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
+        if (occ != kNoSlot && world.item_id(occ) != cmd.source.id)
+            return rej(skb2::DropRejectedReason::occupied);
+        if (!cfg_.space(world.space(sp_slot).active_def).contains(cmd.target.x, cmd.target.y))
+            return rej(skb2::DropRejectedReason::invalid_target);
+        return {skb2::DropKind::move, {}, src, kNoSlot, {}};
+    }
+
+    const Slot tgt = world.find_item(cmd.occupant->id);
+    if (tgt == kNoSlot) return rej(skb2::DropRejectedReason::stale_target);
+    if constexpr (exact) {
+        if (world.item_rev(tgt) != cmd.occupant->rev) return rej(skb2::DropRejectedReason::stale_target);
+    } else {
+        if (world.item_uid(tgt) != cmd.occupant->def_uid) return rej(skb2::DropRejectedReason::stale_target);
+    }
+    if (world.item_hold(tgt) != 0) return rej(skb2::DropRejectedReason::blocked);
+    if (world.item_loc(tgt) != cmd.target) return rej(skb2::DropRejectedReason::stale_target);
+    if (world.item_loc(src).space != cmd.target.space)
+        return rej(skb2::DropRejectedReason::invalid_target);
+    const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
+    return {
+        contact ? skb2::DropKind::interaction : skb2::DropKind::swap,
+        {},
+        src,
+        tgt,
+        contact,
+    };
+}
+
+skb2::DropKind MovementService::preview_drop(const World &world, const DropCommand &cmd) const {
+    return std::visit([&](const auto &c) { return classify_drop(world, c).kind; }, cmd);
+}
+
+template <typename Cmd>
+DropResult MovementService::run_drop(
+    World &world,
+    ReceiptArena &receipts,
+    const Cmd &cmd,
+    Random &random,
+    OutcomeExecutor &executor
+) {
+    // Release matching hold first if caller supplied one.
+    if (cmd.hold) {
+        const Slot src = world.find_item(cmd.source.id);
+        if (src == kNoSlot || world.item_hold(src) != cmd.hold) {
+            return DropRejected{
+                skb2::DropRejectedReason::stale_source,
+                cmd.source.id,
+                cmd.occupant ? cmd.occupant->id : 0,
+            };
+        }
+        world.release_hold(src);
+    }
+
+    Cmd unheld_cmd = cmd;
+    unheld_cmd.hold = 0;
+    const DropPlan plan = classify_drop(world, unheld_cmd);
+
+    const auto drop_rmark = receipts.mark();
+    try {
+    switch (plan.kind) {
+    case skb2::DropKind::ignored:
+        return DropIgnored{cmd.source.id, cmd.source.location};
+    case skb2::DropKind::reject:
+        return DropRejected{plan.reason, cmd.source.id, cmd.occupant ? cmd.occupant->id : 0};
+    case skb2::DropKind::move: {
+        const Slot src = plan.source_slot;
+        const BoardLoc prev = world.item_loc(src);
+        const DefUid uid = world.item_uid(src);
+        const Slot dst_sp = world.find_space(cmd.target.space);
+        world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
+        receipts.append(PlaceReceipt{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
+        return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};
+    }
+    case skb2::DropKind::swap: {
+        const Slot src = plan.source_slot;
+        const Slot tgt = plan.target_slot;
+        const BoardLoc src_prev = world.item_loc(src);
+        const BoardLoc tgt_prev = world.item_loc(tgt);
+        const DefUid src_uid = world.item_uid(src);
+        const DefUid tgt_uid = world.item_uid(tgt);
+        const Identity tgt_id = world.item_id(tgt);
+        world.swap_items(src, tgt);
+        receipts.append(SwapReceipt{cmd.source.id, src_uid, tgt_id, tgt_uid, src_prev, tgt_prev});
+        return DropSwapped{
+            {cmd.source.id, world.item_rev(src), src_prev, tgt_prev},
+            {tgt_id, world.item_rev(tgt), tgt_prev, src_prev},
+        };
+    }
+    case skb2::DropKind::interaction: {
+        const Slot src = plan.source_slot;
+        const Slot tgt = plan.target_slot;
+        const Identity tgt_id = world.item_id(tgt);
+        const Identity src_prev_rev = world.item_rev(src);
+        const Identity tgt_prev_rev = world.item_rev(tgt);
+        const BoardLoc src_prev_loc = world.item_loc(src);
+        const BoardLoc tgt_prev_loc = world.item_loc(tgt);
+        const DefUid src_uid = world.item_uid(src);
+        const DefUid tgt_uid = world.item_uid(tgt);
+
+        const std::uint32_t prefix = receipts.reserve();
+        const std::size_t pop_mark = world.undo_mark();
+        auto st = run_interaction(world, receipts, pop_mark, src, tgt, *plan.contact, random, executor);
+        if (!st) {
+            receipts.truncate(drop_rmark);
+            return DropRejected{skb2::DropRejectedReason::blocked, cmd.source.id, tgt_id};
+        }
+
+        receipts.fill(
+            prefix,
+            InteractionReceipt{
+                src_prev_loc.space,
+                cmd.source.id,
+                src_uid,
+                tgt_id,
+                tgt_uid,
+                plan.contact->header.uid,
+                plan.contact->header.on == ContactOn::receive,
+                false,
+                {},
+            }
+        );
+        return DropInteracted{
+            plan.contact->header.uid,
+            plan.contact->header.on,
+            build_actor_result(cmd.source.id, src_prev_rev, src_prev_loc, world),
+            {build_actor_result(tgt_id, tgt_prev_rev, tgt_prev_loc, world), tgt_uid},
+        };
+    }
+    }
+    } catch (const Failure &err) {
+        receipts.truncate(drop_rmark);
+        const Identity tgt_id = cmd.occupant ? cmd.occupant->id : 0;
+        if (err.wire_code() == WireErrorCode::interaction_same_item) {
+            return DropRejected{skb2::DropRejectedReason::blocked, cmd.source.id, tgt_id};
+        }
+        if (err.wire_code() == WireErrorCode::interaction_rule_not_found) {
+            return DropRejected{skb2::DropRejectedReason::invalid_target, cmd.source.id, tgt_id};
+        }
+        if (err.wire_code() == WireErrorCode::item_not_found) {
+            const Identity missing = err.item_id().value_or(0);
+            return DropRejected{
+                missing == tgt_id ? skb2::DropRejectedReason::stale_target : skb2::DropRejectedReason::stale_source,
+                cmd.source.id,
+                tgt_id,
+            };
+        }
+        throw;
+    }
+    std::unreachable();
+}
+
+DropResult MovementService::execute_drop(
+    World &world,
+    ReceiptArena &receipts,
+    const DropCommand &cmd,
+    Random &random,
+    OutcomeExecutor &executor
+) {
+    return std::visit([&](const auto &c) { return run_drop(world, receipts, c, random, executor); }, cmd);
+}
+
+} // namespace neon

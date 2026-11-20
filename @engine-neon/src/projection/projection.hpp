@@ -1,0 +1,162 @@
+#pragma once
+
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "movement/movement.hpp"
+#include "production/material_allocator.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+
+#include <cstdint>
+#include <optional>
+#include <vector>
+
+namespace neon {
+
+struct BoardActorView {
+    Identity id = 0;
+    DefUid item_uid = 0;
+    DefUid material_uid = 0;
+    GridPos pos{};
+    std::optional<double> progress;
+    bool running = false;
+    bool shortcut = false;
+};
+
+struct BoardNotice {
+    std::uint64_t sequence = 0;
+    DefUid dest_space_uid = 0;
+    DefUid destroyed_space_uid = 0; // 0 means "rebuilt", nonzero means "destroyed"
+    bool home = false;
+};
+
+struct BoardView {
+    struct Transition {
+        double progress = 0.0;
+        DefUid from_atmo_uid = 0;
+    };
+
+    Identity space = 0;
+    DefUid space_uid = 0;
+    DefUid atmo_uid = 0;
+    std::optional<Transition> transition;
+    std::vector<BoardActorView> actors;
+};
+
+struct DetailSubject {
+    Identity item_id = 0;
+    std::optional<CapturedItem> removed;
+    std::uint64_t removed_at = 0;
+};
+
+enum class InteractionInvalidation : std::uint8_t { none, unavailable, moved };
+
+struct InteractionTargetView {
+    BoardLoc location{};
+    std::optional<SemanticDropOccupant> occupant;
+};
+
+struct ActiveInteractionView {
+    std::uint64_t id = 0;
+    Identity hold = 0;
+    SemanticDropSource source{};
+    std::uint64_t target_rev = 0;
+    std::optional<InteractionTargetView> target;
+    InteractionInvalidation invalidated = InteractionInvalidation::none;
+};
+
+struct InstanceFilter {
+    std::optional<Identity> space;
+    std::optional<DefUid> definition;
+    std::vector<DefUid> definitions;
+    std::vector<Identity> items;
+};
+
+class ProjectionService {
+  public:
+    ProjectionService(
+        const Config &cfg,
+        ConditionEvaluator &cond,
+        MaterialAllocator &alloc,
+        MovementService &move
+    )
+        : cfg_(cfg), cond_(cond), alloc_(alloc), move_(move) {}
+
+    [[nodiscard]] ConditionResult
+    eval_item_gate(World &world, Slot owner_slot, DefRef cond_ref, bool explain);
+
+    [[nodiscard]] DefUid material_for(World &world, Slot owner_slot);
+    [[nodiscard]] bool shortcut_available(World &world, Slot owner_slot);
+    [[nodiscard]] bool control_enabled(
+        World &world,
+        Slot owner_slot,
+        DefIdx recipe_idx,
+        std::optional<Identity> job_id = {}
+    );
+
+    [[nodiscard]] BoardView build_board(World &world, Identity space_id);
+    static void write_board(
+        Skb2Writer &w,
+        const BoardView &board,
+        std::uint64_t epoch,
+        const std::optional<BoardNotice> &notice
+    );
+
+    void write_detail(
+        Skb2Writer &w,
+        World &world,
+        std::uint64_t watch_id,
+        const DetailSubject &subject
+    );
+
+    void write_interaction(
+        Skb2Writer &w,
+        const World &world,
+        const ActiveInteractionView &inter,
+        bool simple_mode
+    );
+
+    void write_instances(Skb2Writer &w, const World &world, const InstanceFilter &filter) const;
+    void write_production_status(Skb2Writer &w, World &world, Identity owner_id);
+    void write_board_text(Skb2Writer &w, const World &world, Identity space_id) const;
+    void write_inspect_item(Skb2Writer &w, const World &world, Identity selected_item) const;
+
+  private:
+    struct LineViewState {
+        DefUid recipe_uid = 0;
+        std::uint64_t runtime_ms = 0;
+        std::size_t input_count = 0;
+        bool visible = false;
+        bool enabled = false;
+        bool controllable = false;
+        bool paid = false;
+        bool material_ready = false;
+        bool play_ready = false;
+        bool can_cancel = false;
+        struct WorkInfo {
+            Identity id = 0;
+            std::uint64_t remaining_ms = 0;
+            std::uint64_t duration_ms = 0;
+        };
+        std::optional<WorkInfo> work;
+        std::optional<std::vector<MaterialAllocator::Availability>> readiness;
+        std::optional<ConditionResult> blocking_hint;
+    };
+
+    LineViewState build_detail_line(
+        World &world,
+        const ItemDef &item,
+        const RecipeDef &line,
+        Slot owner_slot,
+        std::optional<Slot> active_job_slot
+    );
+    static void write_detail_line(Skb2Writer &w, const LineViewState &line);
+
+    const Config &cfg_;
+    ConditionEvaluator &cond_;
+    MaterialAllocator &alloc_;
+    MovementService &move_;
+};
+
+} // namespace neon

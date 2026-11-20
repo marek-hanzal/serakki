@@ -1,0 +1,522 @@
+// long-file: 522 lines; cohesive one-pass Config lowering from SKB2 CoreGameConfig into immutable dense tables.
+#include "config/config_builder.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace neon {
+
+namespace {
+
+[[noreturn]] void bad_cfg(const char *msg) {
+    throw Failure(WireErrorCode::invalid_message, msg);
+}
+
+template <typename Fn>
+auto defer_fault(Fn &&fn, const char *msg = "Invalid functional Config operand.")
+    -> Compiled<decltype(fn())> {
+    try {
+        return fn();
+    } catch (const Failure &) {
+        return std::unexpected{DeferredFault{msg, FaultKind::invalid_data, 0}};
+    } catch (const std::invalid_argument &) {
+        return std::unexpected{DeferredFault{msg, FaultKind::invalid_data, 0}};
+    }
+}
+
+} // namespace
+
+void ConfigBuilder::own_uid(DefUid uid) {
+    if (!owned_uids.insert(uid).second) bad_cfg("Owned AuthorUID definitions must be globally unique.");
+}
+
+std::uint64_t ConfigBuilder::read_u64(Skb2Val v) {
+    if (!v.is_number()) bad_cfg("Expected safe integer.");
+    const double d = v.as_number();
+    if (!std::isfinite(d) || d < 0.0 || d > static_cast<double>(kMaxSafeInt) || std::trunc(d) != d)
+        bad_cfg("Safe integer out of range.");
+    return static_cast<std::uint64_t>(d);
+}
+
+DefUid ConfigBuilder::read_uid(Skb2Val v) {
+    if (!v.is_number()) bad_cfg("Expected u32 UID.");
+    const double d = v.as_number();
+    if (!std::isfinite(d) || d < 1.0 || d > static_cast<double>(std::numeric_limits<DefUid>::max()) ||
+        std::trunc(d) != d)
+        bad_cfg("Author UID out of range.");
+    return static_cast<DefUid>(d);
+}
+
+DefUid ConfigBuilder::read_uid_key(std::string_view key) {
+    DefUid uid = 0;
+    const auto [ptr, ec] = std::from_chars(key.data(), key.data() + key.size(), uid);
+    if (key.empty() || key.front() == '0' || ec != std::errc{} || ptr != key.data() + key.size() ||
+        uid == 0)
+        bad_cfg("Record UID key is not canonical decimal.");
+    return uid;
+}
+
+DefUid ConfigBuilder::read_opt_uid(Skb2Val obj, std::string_view key, bool null_ok) {
+    const auto f = obj.find(key);
+    if (!f || (null_ok && f->is_null())) return 0;
+    return read_uid(*f);
+}
+
+Reach ConfigBuilder::read_reach(Skb2Val v, bool allow_world) {
+    const auto s = v.as_string();
+    if (s == "any") return Reach::board;
+    if (s == "self") return Reach::self;
+    if (s == "close") return Reach::adjacent;
+    if (s == "near-close") return Reach::adjacent_or_two;
+    if (s == "near") return Reach::two;
+    if (s == "far") return Reach::away;
+    if (allow_world && s == "spaces") return Reach::world;
+    bad_cfg("Invalid query distance.");
+}
+
+Selector ConfigBuilder::read_selector(Skb2Val v) const {
+    const auto k = v.at("type").as_string();
+    if (k == "any") return {SelectorKind::any, {}};
+    if (k == "item") return {SelectorKind::item, ref_item(read_uid(v.at("itemUid")))};
+    if (k == "group") return {SelectorKind::group, ref_group(read_uid(v.at("groupUid")))};
+    bad_cfg("Invalid selector type.");
+}
+
+QuerySpec ConfigBuilder::read_query(Skb2Val v, bool allow_world) const {
+    return {read_selector(v.at("selector")), read_reach(v.at("distance"), allow_world)};
+}
+
+std::uint32_t ConfigBuilder::add_fault(DeferredFault f) {
+    const auto idx = static_cast<std::uint32_t>(out.faults_.size());
+    out.faults_.push_back(std::move(f));
+    return idx;
+}
+
+InteractionHit Config::compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept {
+    const auto &src = items_[dragged];
+    const auto &dst = items_[target];
+    if (src.interactions_faulty || dst.interactions_faulty) return {InteractionHit::kFault, 0};
+    const auto &src_rules = *src.interactions;
+    for (std::uint32_t i = 0; i < src_rules.size(); ++i) {
+        const auto &h = *src_rules[i].header;
+        if (h.on == ContactOn::apply && matches(target, h.selector)) {
+            return {InteractionHit::kApply, i};
+        }
+    }
+    const auto &dst_rules = *dst.interactions;
+    for (std::uint32_t i = 0; i < dst_rules.size(); ++i) {
+        const auto &h = *dst_rules[i].header;
+        if (h.on == ContactOn::receive && matches(dragged, h.selector)) {
+            return {InteractionHit::kReceive, i};
+        }
+    }
+    return {InteractionHit::kNone, 0};
+}
+
+void ConfigBuilder::build_interaction_table() {
+    const std::size_t n = out.items_.size();
+    if (n == 0 || n > 512) return;
+    out.interaction_table_.resize(n * n);
+    for (DefIdx d = 0; d < n; ++d) {
+        for (DefIdx t = 0; t < n; ++t) {
+            out.interaction_table_[static_cast<std::size_t>(d) * n + t] =
+                out.compute_interaction_hit(d, t);
+        }
+    }
+}
+
+Config Config::compile(Skb2Val cfg) {
+    if (!cfg.is_object()) bad_cfg("Config must be an object.");
+    Config out;
+    ConfigBuilder b{out, {}};
+
+    if (const auto cs = cfg.find("counters")) {
+        if (!cs->is_array()) bad_cfg("counters must be array.");
+        out.counter_uids_.reserve(cs->size());
+        out.counter_by_uid_.reserve(cs->size());
+        for (const auto entry : *cs) {
+            const DefUid uid = b.read_uid(entry.at("uid"));
+            b.own_uid(uid);
+            const auto idx = static_cast<DefIdx>(out.counter_uids_.size());
+            out.counter_uids_.push_back(uid);
+            out.counter_by_uid_.insert_or_assign(uid, idx);
+        }
+    }
+
+    if (const auto gs = cfg.find("groups")) {
+        if (!gs->is_array()) bad_cfg("groups must be array.");
+        out.group_uids_.reserve(gs->size());
+        out.group_by_uid_.reserve(gs->size());
+        for (const auto entry : *gs) {
+            const DefUid uid = b.read_uid(entry.at("uid"));
+            b.own_uid(uid);
+            const auto idx = static_cast<DefIdx>(out.group_uids_.size());
+            out.group_uids_.push_back(uid);
+            out.group_by_uid_.insert_or_assign(uid, idx);
+        }
+    }
+
+    if (const auto as = cfg.find("atmospheres")) {
+        if (!as->is_array()) bad_cfg("atmospheres must be array.");
+        out.atmospheres_.reserve(as->size());
+        out.atmo_by_uid_.reserve(as->size());
+        for (const auto entry : *as) {
+            AtmosphereDef def;
+            def.uid = b.read_uid(entry.at("uid"));
+            b.own_uid(def.uid);
+            def.idx = static_cast<DefIdx>(out.atmospheres_.size());
+            if (const auto lighting = entry.find("lighting")) {
+                if (const auto phases = lighting->find("phases")) {
+                    if (!phases->is_array()) bad_cfg("atmosphere phases must be array.");
+                    def.phases.reserve(phases->size());
+                    for (const auto ph : *phases) {
+                        const DefUid puid = b.read_uid(ph.at("uid"));
+                        b.own_uid(puid);
+                        const auto t = Clock::admit(ph.at("time").as_number());
+                        if (!t) bad_cfg("Atmosphere phase time invalid.");
+                        def.phases.push_back({puid, *t});
+                    }
+                    std::ranges::stable_sort(def.phases, {}, [](const AtmoPhaseDef &p) {
+                        return p.time.units;
+                    });
+                }
+            }
+            out.atmo_by_uid_.insert_or_assign(def.uid, def.idx);
+            out.atmospheres_.push_back(std::move(def));
+        }
+    }
+
+    if (const auto music = cfg.find("music"); music && !music->is_null()) {
+        if (!music->is_object()) bad_cfg("music must be object.");
+        out.has_music_ = true;
+        if (const auto pls = music->find("playlists")) {
+            if (!pls->is_object()) bad_cfg("music.playlists must be object.");
+            out.playlist_uids_.reserve(pls->size());
+            out.playlist_by_uid_.reserve(pls->size());
+            for (const auto entry : *pls) {
+                const DefUid uid = b.read_uid_key(entry.key());
+                b.own_uid(uid);
+                const auto idx = static_cast<DefIdx>(out.playlist_uids_.size());
+                out.playlist_uids_.push_back(uid);
+                out.playlist_by_uid_.insert_or_assign(uid, idx);
+            }
+        }
+        const DefUid def_pl = b.read_opt_uid(*music, "defaultPlaylistUid", true);
+        if (def_pl) out.default_playlist_ = b.ref_playlist(def_pl);
+    }
+
+    const auto items_obj = cfg.at("items");
+    if (!items_obj.is_object()) bad_cfg("items must be object.");
+    out.items_.reserve(items_obj.size());
+    out.item_by_uid_.reserve(items_obj.size());
+    std::vector<Skb2Val> item_vals;
+    item_vals.reserve(items_obj.size());
+    for (const auto entry : items_obj) {
+        const DefUid key_uid = b.read_uid_key(entry.key());
+        const DefUid body_uid = b.read_uid(entry.at("uid"));
+        if (key_uid != body_uid) bad_cfg("Item record key must equal item.uid.");
+        b.own_uid(body_uid);
+        ItemDef def;
+        def.uid = body_uid;
+        def.idx = static_cast<DefIdx>(out.items_.size());
+        out.item_by_uid_.insert_or_assign(def.uid, def.idx);
+        out.items_.push_back(std::move(def));
+        item_vals.push_back(entry);
+    }
+
+    const auto spaces_arr = cfg.at("spaces");
+    if (!spaces_arr.is_array()) bad_cfg("spaces must be array.");
+    out.spaces_.reserve(spaces_arr.size());
+    out.space_by_uid_.reserve(spaces_arr.size());
+    std::vector<Skb2Val> space_vals;
+    space_vals.reserve(spaces_arr.size());
+    for (const auto entry : spaces_arr) {
+        SpaceDef def;
+        def.uid = b.read_uid(entry.at("uid"));
+        b.own_uid(def.uid);
+        def.idx = static_cast<DefIdx>(out.spaces_.size());
+        out.space_by_uid_.insert_or_assign(def.uid, def.idx);
+        out.spaces_.push_back(std::move(def));
+        space_vals.push_back(entry);
+    }
+
+    {
+        const auto st = cfg.at("start");
+        if (!st.is_object()) bad_cfg("start must be object.");
+        const auto t = Clock::admit(st.at("time").as_number());
+        if (!t) bad_cfg("start.time invalid.");
+        out.start_.time = *t;
+        out.start_.current_space = b.ref_space(b.read_uid(st.at("currentSpaceUid")));
+        const auto init_arr = st.at("initialSpaceUids");
+        if (!init_arr.is_array()) bad_cfg("start.initialSpaceUids must be array.");
+        out.start_.initial_spaces.reserve(init_arr.size());
+        std::unordered_set<DefUid> seen_init;
+        for (const auto s : init_arr) {
+            const DefRef r = b.ref_space(b.read_uid(s));
+            if (!r.found() || !seen_init.insert(r.uid).second) {
+                throw Failure(WireErrorCode::invalid_runtime, "Initial Space UIDs are invalid or repeated.");
+            }
+            out.start_.initial_spaces.push_back(r);
+        }
+        if (!seen_init.contains(out.start_.current_space.uid)) {
+            throw Failure(WireErrorCode::invalid_runtime, "Current Space UID must be among initial Spaces.");
+        }
+    }
+
+    for (DefIdx si = 0; si < out.spaces_.size(); ++si) {
+        auto &sp = out.spaces_[si];
+        const auto v = space_vals[si];
+        const auto w = b.read_u64(v.at("width"));
+        const auto h = b.read_u64(v.at("height"));
+        if (w < 1 || w > kMaxBoardDim || h < 1 || h > kMaxBoardDim)
+            bad_cfg("Space dimensions out of bounds.");
+        sp.width = static_cast<std::uint8_t>(w);
+        sp.height = static_cast<std::uint8_t>(h);
+        const std::uint64_t row_mask = w == 64 ? ~std::uint64_t{0} : ((std::uint64_t{1} << w) - 1);
+        for (std::uint8_t y = 0; y < sp.height; ++y) sp.enabled_rows[y] = row_mask;
+
+        if (const auto mask = v.find("mask")) {
+            if (!mask->is_array()) bad_cfg("space.mask must be array.");
+            sp.disabled_mask.reserve(mask->size());
+            for (const auto cell : *mask) {
+                const auto x = b.read_u64(cell.at("x"));
+                const auto y = b.read_u64(cell.at("y"));
+                if (x >= sp.width || y >= sp.height) bad_cfg("Disabled mask cell out of bounds.");
+                if ((sp.enabled_rows[y] & (std::uint64_t{1} << x)) == 0)
+                    bad_cfg("Duplicate disabled mask cell.");
+                sp.enabled_rows[y] &= ~(std::uint64_t{1} << x);
+                sp.disabled_mask.push_back({x, y});
+            }
+        }
+        for (std::uint8_t y = 0; y < sp.height; ++y) {
+            for (std::uint8_t x = 0; x < sp.width; ++x) {
+                if (sp.enabled_rows[y] & (std::uint64_t{1} << x)) sp.enabled_cells.push_back({x, y});
+            }
+        }
+        if (sp.enabled_cells.empty()) bad_cfg("Space must have at least one enabled cell.");
+
+        const DefUid atmo_uid = b.read_opt_uid(v, "atmosphereUid", true);
+        if (atmo_uid) sp.atmosphere = b.ref_atmo(atmo_uid);
+
+        if (const auto board = v.find("board")) {
+            if (!board->is_array()) bad_cfg("space.board must be array.");
+            std::array<std::uint64_t, 64> occ{};
+            sp.initial_board.reserve(board->size());
+            for (const auto entry : *board) {
+                const auto x = b.read_u64(entry.at("x"));
+                const auto y = b.read_u64(entry.at("y"));
+                const DefRef iref = b.ref_item(b.read_uid(entry.at("itemUid")));
+                if (!iref.found() || !sp.contains(x, y) || (occ[y] & (std::uint64_t{1} << x)))
+                    sp.initial_board_valid = false;
+                if (x < 64 && y < 64) occ[y] |= (std::uint64_t{1} << x);
+                sp.initial_board.push_back({iref, x, y});
+            }
+        }
+    }
+
+    for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {
+        const auto v = item_vals[ii];
+        if (const auto conds = v.find("conditions")) {
+            if (!conds->is_array()) bad_cfg("item.conditions must be array.");
+            for (const auto cval : *conds) {
+                const DefUid cuid = b.read_uid(cval.at("uid"));
+                b.own_uid(cuid);
+                const auto cidx = static_cast<DefIdx>(out.cond_programs_.size());
+                out.cond_by_uid_.insert_or_assign(cuid, cidx);
+                out.items_[ii].conditions.push_back(cidx);
+                out.cond_programs_.push_back(b.compile_condition(ii, cval));
+            }
+        }
+    }
+
+    for (DefIdx ii = 0; ii < out.items_.size(); ++ii) {
+        auto &item = out.items_[ii];
+        const auto v = item_vals[ii];
+
+        item.ui = defer_fault([&] {
+            const auto s = v.at("ui").as_string();
+            if (s == "detail") return ItemUi::detail;
+            if (s == "action") return ItemUi::action;
+            if (s == "production") return ItemUi::production;
+            bad_cfg("Invalid item.ui.");
+        });
+
+        item.trigger = defer_fault([&] {
+            const auto s = v.at("trigger").as_string();
+            if (s == "open") return ItemTrigger::open;
+            if (s == "action") return ItemTrigger::action;
+            bad_cfg("Invalid item.trigger.");
+        });
+
+        item.artwork = defer_fault([&] {
+            const auto aw = v.at("artwork");
+            ArtworkDef def;
+            def.material_uid = b.read_uid(aw.at("materialUid"));
+            if (const auto alts = aw.find("alternatives")) {
+                if (!alts->is_array()) bad_cfg("artwork.alternatives must be array.");
+                def.alternatives.reserve(alts->size());
+                for (const auto a : *alts) {
+                    def.alternatives.push_back(
+                        {b.ref_cond(b.read_uid(a.at("conditionUid"))),
+                         b.read_uid(a.at("materialUid"))}
+                    );
+                }
+            }
+            return def;
+        });
+
+        if (const auto grps = v.find("groups")) {
+            if (!grps->is_array()) bad_cfg("item.groups must be array.");
+            for (const auto g : *grps) {
+                const DefRef gref = b.ref_group(b.read_uid(g));
+                item.groups.push_back(gref);
+                if (gref.found()) {
+                    item.sorted_group_idxs.push_back(gref.idx);
+                    if (gref.idx < 64) item.group_mask64 |= (std::uint64_t{1} << gref.idx);
+                }
+            }
+            std::ranges::sort(item.sorted_group_idxs);
+            const auto dup = std::ranges::unique(item.sorted_group_idxs);
+            item.sorted_group_idxs.erase(dup.begin(), dup.end());
+        }
+
+        if (const auto cnts = v.find("counters")) {
+            if (!cnts->is_array()) bad_cfg("item.counters must be array.");
+            for (const auto c : *cnts) {
+                const DefRef cref = b.ref_counter(b.read_uid(c.at("uid")));
+                const auto init = CounterVal::admit(c.at("initial").as_number());
+                if (!init) bad_cfg("Invalid initial counter.");
+                CounterBounds bounds{};
+                if (const auto mn = c.find("min")) {
+                    const auto mv = CounterVal::admit(mn->as_number());
+                    if (!mv) bad_cfg("Invalid counter min.");
+                    bounds.min_u = mv->units;
+                    bounds.mask |= CounterBounds::kHasMin;
+                }
+                if (const auto mx = c.find("max")) {
+                    const auto mv = CounterVal::admit(mx->as_number());
+                    if (!mv) bad_cfg("Invalid counter max.");
+                    bounds.max_u = mv->units;
+                    bounds.mask |= CounterBounds::kHasMax;
+                }
+                if (!cref.found() || !bounds.admits(*init)) item.initial_counters_valid = false;
+                item.initial_counters.push_back({cref, {*init, bounds}});
+            }
+            std::ranges::stable_sort(item.initial_counters, {}, [](const InitialCounterDef &d) {
+                return d.counter.uid;
+            });
+        }
+
+        if (const auto prod = v.find("production"); prod && !prod->is_null()) {
+            if (const auto lines = prod->find("lines")) {
+                if (!lines->is_array()) bad_cfg("production.lines must be array.");
+                for (const auto lv : *lines) {
+                    RecipeDef r;
+                    r.uid = b.read_uid(lv.at("uid"));
+                    b.own_uid(r.uid);
+                    r.owner_item = ii;
+                    r.runtime_ms = b.read_u64(lv.at("runtimeMs"));
+                    r.available = b.ref_cond(b.read_opt_uid(lv, "available"));
+                    r.run_while = b.ref_cond(b.read_opt_uid(lv, "runWhile"));
+                    r.visible = b.ref_cond(b.read_opt_uid(lv, "visible"));
+                    if (const auto uif = lv.find("ui")) {
+                        r.simple_ui = (uif->as_string() == "simple");
+                    }
+                    const auto inp = lv.at("input");
+                    if (!inp.is_array()) bad_cfg("line.input must be array.");
+                    r.materials.reserve(inp.size());
+                    for (const auto m : inp) {
+                        if (m.at("type").as_string() != "materials")
+                            bad_cfg("Unsupported production input type.");
+                        const auto qty = b.read_u64(m.at("quantity"));
+                        r.materials.push_back({b.read_query(m.at("query"), false), qty});
+                    }
+                    r.outcome = b.compile_outcome(lv.at("outcome"), false, true);
+                    const auto ridx = static_cast<DefIdx>(out.recipes_.size());
+                    out.recipe_by_uid_.insert_or_assign(r.uid, ridx);
+                    item.recipes.push_back(ridx);
+                    out.recipes_.push_back(std::move(r));
+                }
+            }
+        }
+
+        if (const auto ivs = v.find("interval"); ivs && !ivs->is_null()) {
+            item.intervals = defer_fault([&] {
+                if (!ivs->is_array()) bad_cfg("item.interval must be array.");
+                std::vector<IntervalDef> list;
+                list.reserve(ivs->size());
+                for (const auto iv : *ivs) {
+                    IntervalDef d;
+                    d.uid = defer_fault([&] {
+                        const DefUid u = b.read_uid(iv.at("uid"));
+                        b.own_uid(u);
+                        return u;
+                    });
+                    d.period_ms = defer_fault([&] { return b.read_u64(iv.at("intervalMs")); });
+                    d.outcome = b.compile_outcome(iv, true, true);
+                    if (!d.uid || !d.period_ms || *d.period_ms < kStepMs ||
+                        *d.period_ms > kMaxSafeInt || !out.outcome(d.outcome).available) {
+                        item.intervals_faulty = true;
+                    }
+                    if (d.uid) {
+                        d.receipt_slot = static_cast<std::uint32_t>(item.interval_receipts.size());
+                        item.interval_receipts.push_back(static_cast<std::uint32_t>(list.size()));
+                    }
+                    list.push_back(std::move(d));
+                }
+                return list;
+            });
+            if (!item.intervals) item.intervals_faulty = true;
+            if (item.intervals) {
+                std::ranges::sort(item.interval_receipts, [&](std::uint32_t a, std::uint32_t c) {
+                    return *(*item.intervals)[a].uid < *(*item.intervals)[c].uid;
+                });
+                for (std::uint32_t slot = 0; slot < item.interval_receipts.size(); ++slot) {
+                    (*item.intervals)[item.interval_receipts[slot]].receipt_slot = slot;
+                }
+                out.total_interval_slots_ = std::max(
+                    out.total_interval_slots_,
+                    static_cast<std::uint32_t>(item.interval_receipts.size())
+                );
+            }
+        }
+
+        if (const auto ints = v.find("interactions"); ints && !ints->is_null()) {
+            item.interactions = defer_fault([&] {
+                if (!ints->is_array()) bad_cfg("item.interactions must be array.");
+                std::vector<InteractionDef> list;
+                list.reserve(ints->size());
+                for (const auto iv : *ints) {
+                    InteractionDef d;
+                    d.header = defer_fault([&] {
+                        InteractionHeader h;
+                        h.uid = b.read_uid(iv.at("uid"));
+                        b.own_uid(h.uid);
+                        const auto on_s = iv.at("on").as_string();
+                        if (on_s == "apply")
+                            h.on = ContactOn::apply;
+                        else if (on_s == "receive")
+                            h.on = ContactOn::receive;
+                        else
+                            bad_cfg("Invalid interaction.on.");
+                        h.selector = b.read_selector(iv.at("selector"));
+                        return h;
+                    });
+                    if (!d.header) item.interactions_faulty = true;
+                    if (const auto dr = iv.find("dragged"); dr && !dr->is_null())
+                        d.dragged = b.compile_outcome(*dr, true, false);
+                    if (const auto rc = iv.find("receiver"); rc && !rc->is_null())
+                        d.receiver = b.compile_outcome(*rc, true, false);
+                    list.push_back(std::move(d));
+                }
+                return list;
+            });
+            if (!item.interactions) item.interactions_faulty = true;
+        }
+    }
+
+    b.build_interaction_table();
+    return out;
+}
+
+} // namespace neon
