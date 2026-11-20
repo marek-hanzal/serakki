@@ -4,8 +4,8 @@ Module-owned mise tasks are the executable workflow. Release signing, notarizati
 
 Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
-the module. The [Game setup](../../../@game/README.md), [Studio setup](../../../@studio/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Studio, Web and
-Tools own their own npm manifests, lockfiles and TypeScript configurations. npm
+the module. The [Game setup](../../../@game/README.md), [Studio setup](../../../@studio/README.md) and [Web setup](../../../@web/README.md) own their local workflows. Game, Studio, Web,
+CLI and the benchmark own their own npm manifests, lockfiles and TypeScript configurations. npm
 applies Studio's pinned History and Router navigation fix during installation.
 Game and Web use unmodified upstream packages. Game's package postinstall prepares Electron.
 
@@ -23,6 +23,15 @@ Windows target is NSIS, so its unused installer and temporary-file dependencies
 are not installed. These repairs stay local to the packager's dependency tree.
 `global-agent` 4.1.7 preserves native Node HTTPS TLS options upstream, so it needs
 no local patch.
+
+The root [`mise.toml`](../../../mise.toml) contains only module-prefixed shortcuts,
+with no tools or environment. For example,
+`mise run game:build-macos -- --project ../project/serakki` forwards to Game's own
+task, and `mise run game:preview`,
+`mise run studio:preview`, `mise run web:build` and `mise run cli:run -- --help`
+delegate the same way. Desktop `preview` shortcuts select `preview-macos`.
+Arguments retain the module task's meaning: Game project paths resolve from
+`@game/`, and preview's Electron arguments still need its additional `--`.
 
 
 
@@ -269,7 +278,7 @@ Rebuild without that origin override to regenerate local preview URLs. Game writ
 server and renderer to `@game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `@game/.out/`.
 
-[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Its [`infra/mise.toml`](../../../infra/mise.toml) pins Terraform, SOPS and age; invoke them through `mise -C infra exec -- <command>` from the repository root. There is no root tool configuration or automatic repository-wide dotenv loading. Desktop builds and Steam delivery use the separate release flow.
+[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Its [`infra/mise.toml`](../../../infra/mise.toml) pins Terraform, SOPS and age; invoke them through `mise -C infra exec -- <command>` from the repository root. Root mise declares only task shortcuts; tools and environment remain module-owned, with no automatic repository-wide dotenv loading. Desktop builds and Steam delivery use the separate release flow.
 
 ## Local development and CLI
 

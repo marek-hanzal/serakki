@@ -49,6 +49,8 @@ mac:
   notarize: false
   identity: null
   hardenedRuntime: false
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.inherit.plist
   signIgnore:
     - Contents/Resources/(game|start|licenses)/
   target:

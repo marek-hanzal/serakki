@@ -14,6 +14,9 @@ Each software module owns its tools and mise tasks. Follow the local setup for
 [Engine](@engine/README.md), [Node-API](@napi/README.md), [WASM](@wasm/README.md),
 [CLI](@cli/README.md), [Game](@game/README.md), [Studio](@studio/README.md) or [Web](@web/README.md).
 
+Root [mise shortcuts](mise.toml) forward common jobs to their owning modules;
+[Development](wiki/_internal/engineering/development.md) documents their use.
+
 The standalone product CLI lives in [@cli/](@cli/README.md), the player
 in [@game/](@game/), the authoring application in [@studio/](@studio/README.md), the website in [@web/](@web/README.md), native measurements in
 [tool/benchmark/](tool/benchmark/), and authored content in [project/](project/).

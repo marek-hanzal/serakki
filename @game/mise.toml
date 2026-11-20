@@ -129,7 +129,6 @@ run = [
 [tasks.package-macos]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-env.SERAKKI_RELEASE = "false"
 run = "./node_modules/.bin/electron-builder --mac --arm64 --dir --config electron-builder.mjs --publish never"
 
 [tasks.electron-win]
