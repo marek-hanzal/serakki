@@ -113,7 +113,7 @@ Player-facing presentation and application behavior of the installed Game and St
 - Each event has one assigned SFX in a global map. Item `ui` and `trigger` never mute committed event sounds.
 - Within one batch, `item:moved` owns that identity's relocation sound; its surviving `item:placed` adds none.
 - Committed gameplay SFX play only for facts rooted in the presented Space at that commit; hidden Spaces simulate silently. Audio never reconstructs history from endpoint snapshots.
-- Live navigation emits one sound; initial loading, reopening Board and resync snapshots are silent.
+- Live navigation emits one sound. A navigation that reports destination initialization uses the assigned Space initialized sound in preference to Space changed. Initial loading, reopening Board and resync snapshots are silent.
 - Sound-preference read failure uses the default mix without persisting the fallback.
 
 ## Game entry and tutorial
