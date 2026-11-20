@@ -6,17 +6,9 @@ vi.mock("~studio/authoring-mcp/serverfn/studioMcpContextSetFn", () => ({
 vi.mock("~studio/authoring-mcp/serverfn/studioMcpContextClearFn", () => ({
 	studioMcpContextClearFn: vi.fn(),
 }));
-vi.mock("~studio/authoring-mcp/serverfn/studioMcpOverviewFn", () => ({
-	studioMcpOverviewFn: vi.fn(),
-}));
-vi.mock("~studio/authoring-mcp/serverfn/studioMcpCommandFn", () => ({
-	studioMcpCommandFn: vi.fn(),
-}));
-import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createHttpStudioMcpFx } from "~studio/authoring-mcp/fx/createHttpStudioMcpFx";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
 import type { BackendEventSchema } from "~studio/application-backend/schema/BackendEventSchema";
 
 it("late set response cannot restore a cleared or subsequently opened project on reconnect", async () => {
@@ -45,16 +37,7 @@ it("late set response cannot restore a cleared or subsequently opened project on
 					listeners.add(listenerFn);
 					return () => listeners.delete(listenerFn);
 				},
-			}).pipe(
-				Effect.provideService(BackendConnection, {
-					baseUrl: "https://data.serakki.test/api",
-					fetchFn,
-					readyFx: Effect.void,
-					subscribeSessionReplacedFn: () => () => {},
-					localEvents: IdleBackendEvents,
-				}),
-				Scope.provide(scope),
-			),
+			}).pipe(Scope.provide(scope)),
 		);
 		const a = Effect.runPromise(mcp.setProjectContextFx("A"));
 		await vi.waitFor(() =>

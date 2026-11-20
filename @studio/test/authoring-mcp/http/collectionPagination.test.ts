@@ -1,47 +1,15 @@
-import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import {
-	JobTestUids as U,
-	createJobTestConfig,
-	jobTestResources,
-} from "~test/production-job/support/jobTestConfig";
-import {
-	cleanupMcpHarnesses,
-	connectMcpClient,
-	createMcpHarness,
-	readMcpProjectTokenFn,
-} from "./support/createMcpHarness";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { createCollectionProjectFn } from "./collectionPageToken.test/fixture";
+import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("returns reusable Item page calls only for existing result pages", async () => {
-	const { ownership, port, repository } = await createMcpHarness();
-	const base = createJobTestConfig();
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			config: {
-				...base,
-				items: Object.fromEntries(
-					Object.entries(base.items).map(([uid, item]) => [
-						uid,
-						{
-							...item,
-							title: `Audit ${item.title}`,
-						},
-					]),
-				),
-			},
-			resources: jobTestResources,
-			version: {
-				major: 1,
-				minor: 0,
-			},
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
-	const token = await readMcpProjectTokenFn(client);
+	const { client, token } = await createMcpHarness({
+		project: createCollectionProjectFn("collection-pagination"),
+	});
 	const readPage = async (request: Parameters<typeof client.callTool>[0]) => {
 		const result = await client.callTool(request);
 		const block = result.content[0];

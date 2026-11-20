@@ -12,11 +12,12 @@ afterEach(cleanupMcpHarnesses);
 
 it("records pre-callback admission and stale tool errors without authored inputs or credentials", async () => {
 	const records: createMcpDiagnosticHandlerFx.Record[] = [];
-	const { port } = await createMcpHarness(Effect.runPromise, undefined, (record) =>
-		Effect.sync(() => {
-			records.push(record);
-		}),
-	);
+	const { port } = await createMcpHarness({
+		writeMcpLogFx: (record) =>
+			Effect.sync(() => {
+				records.push(record);
+			}),
+	});
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "knowledge",
@@ -81,9 +82,9 @@ it("records pre-callback admission and stale tool errors without authored inputs
 });
 
 it("never changes MCP results when the diagnostics sink fails", async () => {
-	const { port } = await createMcpHarness(Effect.runPromise, undefined, () =>
-		Effect.fail(new Error("sink unavailable")),
-	);
+	const { port } = await createMcpHarness({
+		writeMcpLogFx: () => Effect.fail(new Error("sink unavailable")),
+	});
 	const client = await connectMcpClient(port);
 	const response = await client.callTool({
 		name: "knowledge",

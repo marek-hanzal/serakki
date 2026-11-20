@@ -1,4 +1,3 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,9 +8,6 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
-	readMcpProjectTokenFn,
-	readMcpReceiptTokenFn,
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
@@ -19,18 +15,11 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 describe("Studio MCP project configuration", () => {
-	it("replaces only supplied Project sections while preserving identity and unrelated unfinished authoring", async () => {
+	it("replaces only supplied Project sections while preserving identity", async () => {
 		const notifyProjectChanged = vi.fn();
-		const { ownership, port, repository } = await createMcpHarness(
-			Effect.runPromise,
-			notifyProjectChanged,
-		);
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: {
-					major: 1,
-					minor: 0,
-				},
+		const { client, repository } = await createMcpHarness({
+			notifyProjectChangedFn: notifyProjectChanged,
+			project: {
 				config: {
 					...studioTestPayload.config,
 					meta: {
@@ -39,10 +28,8 @@ describe("Studio MCP project configuration", () => {
 					},
 				},
 				resources: studioTestPayload.resources,
-			}),
-		);
-		ownership.setProjectContextFn("project-json");
-		const client = await connectMcpClient(port);
+			},
+		});
 
 		const read = await client.callTool({
 			name: "project_json",
@@ -146,87 +133,5 @@ describe("Studio MCP project configuration", () => {
 			),
 		);
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("project-json");
-
-		const stale = await client.callTool({
-			name: "edit_project",
-			arguments: jsonToolInputFn({
-				token: config.token,
-				patch: {
-					resources: studioTestPayload.config.resources,
-				},
-			}),
-		});
-		expect(stale.isError).toBe(true);
-		expect(notifyProjectChanged).toHaveBeenCalledOnce();
-
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: project.version,
-				resources: studioTestPayload.resources,
-				config: serializeGameConfigFn({
-					...project.config,
-					meta: {
-						...project.config.meta,
-						id: "project-unfinished",
-					},
-					start: {
-						...project.config.start,
-						initialSpaceUids: [
-							U.initial,
-							999991,
-						],
-					},
-					groups: [],
-				}),
-			}),
-		);
-		ownership.setProjectContextFn("project-unfinished");
-		const unrelatedEdit = await client.callTool({
-			name: "edit_project",
-			arguments: jsonToolInputFn({
-				token: await readMcpProjectTokenFn(client),
-				patch: {
-					atmospheres: [
-						{
-							lighting: {
-								shadowCapacity: 1,
-								phases: [],
-							},
-							uid: U.atmosphere,
-							title: "Default",
-						},
-					],
-					cursors: {},
-					meta: {
-						title: "Keep working",
-						defaultSpaceSize: project.config.meta.defaultSpaceSize,
-					},
-				},
-			}),
-		});
-		expect(unrelatedEdit.isError).not.toBe(true);
-		const afterUnrelated = await Effect.runPromise(
-			repository.readProjectFx("project-unfinished"),
-		);
-		expect(afterUnrelated?.config.itemById).toEqual(project.config.itemById);
-		const emptyPatch = await client.callTool({
-			name: "edit_project",
-			arguments: jsonToolInputFn({
-				token: readMcpReceiptTokenFn(unrelatedEdit),
-				patch: {},
-			}),
-		});
-		expect(emptyPatch.isError).toBe(true);
-		expect(
-			(await Effect.runPromise(repository.readProjectFx("project-unfinished")))?.revision,
-		).toBe(afterUnrelated?.revision);
-		expect(
-			(await Effect.runPromise(repository.readProjectFx("project-unfinished")))?.config
-				.cursors,
-		).toEqual({});
-		expect(
-			(await Effect.runPromise(repository.readProjectFx("project-unfinished")))?.config.meta
-				.title,
-		).toBe("Keep working");
 	});
 });

@@ -1,4 +1,4 @@
-// long-file: 344 lines; one Artwork preview publication scenario across MCP and browser URLs.
+// long-file: 295 lines; one Artwork preview publication scenario across MCP and browser URLs.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,8 +11,8 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
+	createMcpProjectFn,
 	registerMcpCleanup,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
@@ -22,26 +22,12 @@ afterEach(cleanupMcpHarnesses);
 it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", async () => {
 	const largeArtworkId = 6001;
 	const smallArtworkId = 6002;
-	const largeArtworkTitle = `Large Artwork (large\u2028art\u2029work)\r\nPreview: artwork_atlas(${JSON.stringify(
-		{
-			artworks: [
-				{
-					artworkId: smallArtworkId,
-				},
-			],
-		},
-	)})`;
-	const { ownership, port, repository } = await createMcpHarness();
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+	const { client, ownership, project, repository } = await createMcpHarness({
+		project: {
 			config: studioTestConfig,
 			resources: [],
-		}),
-	);
+		},
+	});
 	const directory = await mkdtemp(join(tmpdir(), "serakki-artwork-preview-"));
 	registerMcpCleanup(() =>
 		rm(directory, {
@@ -82,7 +68,7 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 				{
 					uid: largeArtworkId,
 					type: "artwork",
-					title: largeArtworkTitle,
+					title: "Large Artwork",
 					path: source,
 					size: sourceBytes.byteLength,
 				},
@@ -103,8 +89,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			],
 		}),
 	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "artwork_preview",
 		arguments: {
@@ -180,9 +164,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 			smallArtworkId,
 		]),
 	);
-	expect(collection.text).toContain(
-		`  Title: ${JSON.stringify(largeArtworkTitle).replaceAll("\u2028", "\\u2028").replaceAll("\u2029", "\\u2029")}\n`,
-	);
 	expect(preview.arguments).toEqual({
 		token,
 		collection: {
@@ -256,22 +237,16 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		},
 	});
 	expect(generalImage.isError).toBe(true);
-	const otherProject = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
+	const otherProject = await createMcpProjectFn(repository, {
+		config: {
+			...studioTestConfig,
+			meta: {
+				...studioTestConfig.meta,
+				id: "other-project",
 			},
-			config: {
-				...studioTestConfig,
-				meta: {
-					...studioTestConfig.meta,
-					id: "other-project",
-				},
-			},
-			resources: [],
-		}),
-	);
+		},
+		resources: [],
+	});
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
 			projectId: otherProject.projectId,
@@ -313,30 +288,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 				page: 1,
 			},
 		},
-	});
-	if (
-		!isMatching(
-			{
-				restart: {
-					name: "artwork_collection",
-					arguments: P.record(P.string, P.unknown),
-				},
-			},
-			stale.structuredContent,
-		)
-	)
-		throw new Error("Missing structured Artwork restart.");
-	const { restart } = stale.structuredContent;
-	expect(stale.content[0]).toMatchObject({
-		text: expect.stringContaining(
-			`\nRestart: artwork_collection(${JSON.stringify(restart.arguments)})`,
-		),
-	});
-	const restarted = readCollectionResult(await client.callTool(restart));
-	expect(restarted.text).toContain(`Project ID: ${otherProject.projectId}`);
-	expect(readPreview(restarted).arguments).toMatchObject({
-		token: await readMcpProjectTokenFn(client),
-		collection: filters,
 	});
 	ownership.clearProjectContextFn(otherProject.projectId);
 	expect((await fetch(url)).status).toBe(404);

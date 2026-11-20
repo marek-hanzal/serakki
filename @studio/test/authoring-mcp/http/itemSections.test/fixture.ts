@@ -5,16 +5,10 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
-import {
-	createMcpHarness,
-	connectMcpClient,
-	jsonToolInputFn,
-	readMcpProjectTokenFn,
-} from "../support/createMcpHarness";
+import { createMcpHarness, jsonToolInputFn } from "../support/createMcpHarness";
 import { ItemSectionMutationReceiptSchema } from "~studio/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
 import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 export const ItemSectionTestUids = {
 	...JobTestUids,
@@ -36,7 +30,7 @@ export const counter = InitialCounterSchema.parse({
 	min: 0,
 	max: 10,
 });
-export const ruleSet = ConditionSchema.shape.root.parse({
+const ruleSet = ConditionSchema.shape.root.parse({
 	type: "group" as const,
 	operator: "and" as const,
 	uid: U.readyRoot,
@@ -80,10 +74,9 @@ export const documentFn = (result: { content: unknown }): unknown => JSON.parse(
 export const receiptFn = (result: { structuredContent?: unknown }) =>
 	ItemSectionMutationReceiptSchema.parse(result.structuredContent);
 
-export const setupFn = async (interval?: IntervalSchema.Type) => {
+export const setupFn = async () => {
 	if (ruleSet.type !== "group") throw new Error("Expected the Condition group fixture.");
 	const notifyFn = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
 	config.counters = [
 		{
@@ -124,35 +117,30 @@ export const setupFn = async (interval?: IntervalSchema.Type) => {
 		},
 	];
 	config.items[U.forge].interval = [
-		interval ?? {
+		{
 			uid: U.interval,
 			intervalMs: 1000,
 			type: "sequence",
 			outcome: [],
 		},
 	];
-	const before = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+	const {
+		client,
+		project: before,
+		repository,
+		token: beforeToken,
+	} = await createMcpHarness({
+		notifyProjectChangedFn: notifyFn,
+		project: {
 			config,
 			resources: jobTestResources,
-		}),
-	);
-	ownership.setProjectContextFn(before.projectId);
-	const client = await connectMcpClient(port);
-	const beforeToken = await readMcpProjectTokenFn(client);
-	const callFn = (
-		operations: readonly unknown[],
-		token = beforeToken,
-		itemUid: number = U.forge,
-	) =>
+		},
+	});
+	const callFn = (operations: readonly unknown[], token = beforeToken) =>
 		client.callTool({
 			name: "edit_item_sections",
 			arguments: jsonToolInputFn({
-				itemUid,
+				itemUid: U.forge,
 				token,
 				operations,
 			}),

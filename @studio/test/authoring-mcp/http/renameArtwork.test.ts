@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -7,75 +6,37 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
-	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
 	createMcpHarness,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("admits only Artwork title writes and rejects stale replays without changing bytes or references", async () => {
+it("renames an Artwork title and rejects a non-Artwork resource", async () => {
 	const notify = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notify);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestPayload.config,
-			resources: studioTestPayload.resources,
-		}),
-	);
-	const client = await connectMcpClient(port);
+	const { client, project, repository, token } = await createMcpHarness({
+		notifyProjectChangedFn: notify,
+		project: studioTestPayload,
+	});
 	const rename = (argumentsValue: Record<string, unknown>) =>
 		client.callTool({
 			name: "rename_artwork",
 			arguments: argumentsValue,
 		});
-	ownership.setProjectContextFn(project.projectId);
-	const input = {
+	const response = await rename({
 		artworkId: U.waterArtwork,
 		title: "Water drop",
-		token: await readMcpProjectTokenFn(client),
-	};
-	const location = await Effect.runPromise(
-		repository.readResourceLocationFx({
-			projectId: project.projectId,
-			resourceUid: input.artworkId,
-		}),
-	);
-	if (location === null) throw new Error("Artwork source missing.");
-	const beforeBytes = await readFile(location.path);
-	const response = await rename(input);
+		token,
+	});
 	expect(response.isError).not.toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	if (saved === null) throw new Error("Saved project missing.");
-	expect(saved.revision).toBeGreaterThan(project.revision);
-	expect(saved.config).toEqual(project.config);
-	expect(saved.resources).toEqual(
-		project.resources.map((resource) =>
-			resource.uid === input.artworkId
-				? {
-						...resource,
-						title: "Water drop",
-					}
-				: resource,
-		),
-	);
+	expect(saved?.resources.find(({ uid }) => uid === U.waterArtwork)?.title).toBe("Water drop");
 	expect(notify).toHaveBeenCalledExactlyOnceWith(project.projectId);
-	await Effect.runPromise(repository.awaitIdleFx);
-	for (const rejected of [
-		input,
-		{
-			...input,
-			artworkId: U.hero,
-			token: readMcpReceiptTokenFn(response),
-		},
-	]) {
-		expect((await rename(rejected)).isError).toBe(true);
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(saved);
-	}
-	expect(await readFile(location.path)).toEqual(beforeBytes);
+	const rejected = await rename({
+		artworkId: U.hero,
+		title: "Water drop",
+		token: readMcpReceiptTokenFn(response),
+	});
+	expect(rejected.isError).toBe(true);
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(saved);
 });

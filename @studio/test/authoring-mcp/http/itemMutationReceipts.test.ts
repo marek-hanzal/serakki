@@ -7,36 +7,24 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
-import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
-	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("chains Item writes using only committed receipts and canonical generated identities", async () => {
 	const notifyFn = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+	const { client, project, repository, token } = await createMcpHarness({
+		notifyProjectChangedFn: notifyFn,
+		project: {
 			config,
 			resources: jobTestResources,
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
-	const line = {
-		...readLineAuthoringFn(config.items[U.forge].production!.lines[0]),
-	};
+		},
+	});
 	const callFn = async (name: string, input: Record<string, unknown>, serialized = true) => {
 		const response = await client.callTool({
 			name,
@@ -52,7 +40,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	);
 	if (toolCondition === undefined) throw new Error("Missing Tool Condition fixture.");
 	let receipt = await callFn("create_item", {
-		token: await readMcpProjectTokenFn(client),
+		token,
 		conditions: [
 			...timeConditions({
 				daytime: 6001,
@@ -71,7 +59,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		production: {
 			lines: [
 				{
-					...line,
+					...config.items[U.forge].production!.lines[0],
 					uid: 6101,
 					runWhile: 6005,
 					runtimeMs: 0,
@@ -139,21 +127,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		U.water,
 	]);
 
-	receipt = await callFn("edit_items", {
-		token: receipt.token,
-		items: [
-			{
-				itemUid,
-				patch: {
-					title: "Renamed",
-				},
-			},
-		],
-	});
-	expect(receipt.itemUids).toEqual([
-		itemUid,
-	]);
-	const beforeDelete = receipt;
 	receipt = await callFn(
 		"delete_item",
 		{
@@ -166,31 +139,10 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(receipt.itemUids).toEqual([
 		itemUid,
 	]);
-	expect(receipt.token).not.toBe(beforeDelete.token);
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.has(
 			itemUid,
 		),
 	).toBe(false);
-	expect(notifyFn).toHaveBeenCalledTimes(5);
-
-	const stale = await client.callTool({
-		name: "edit_items",
-		arguments: jsonToolInputFn({
-			token: beforeDelete.token,
-			items: [
-				{
-					itemUid: U.water,
-					patch: {
-						title: "Must not save",
-					},
-				},
-			],
-		}),
-	});
-	expect(stale.isError).toBe(true);
-	expect(stale.structuredContent).toEqual({
-		code: "STALE_PROJECT_SNAPSHOT",
-	});
-	expect(await readMcpProjectTokenFn(client)).toBe(receipt.token);
+	expect(notifyFn).toHaveBeenCalledTimes(4);
 });

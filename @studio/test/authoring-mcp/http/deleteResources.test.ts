@@ -7,7 +7,6 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
@@ -15,7 +14,6 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("rejects a used resource without deleting earlier unused entries or changing the token", async () => {
-	const { ownership, port, repository } = await createMcpHarness();
 	const resourceUid = U.waterArtwork;
 	const config = {
 		...studioTestPayload.config,
@@ -29,8 +27,8 @@ it("rejects a used resource without deleting earlier unused entries or changing 
 			),
 		],
 	};
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
+	const { client, project, repository, token } = await createMcpHarness({
+		project: {
 			config,
 			resources: [
 				...studioTestPayload.resources,
@@ -40,15 +38,8 @@ it("rejects a used resource without deleting earlier unused entries or changing 
 					bytes: studioTestPayload.resources[0].bytes,
 				},
 			],
-			version: {
-				major: 1,
-				minor: 0,
-			},
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
-	const token = await readMcpProjectTokenFn(client);
+		},
+	});
 	const result = await client.callTool({
 		name: "delete_resources",
 		arguments: {

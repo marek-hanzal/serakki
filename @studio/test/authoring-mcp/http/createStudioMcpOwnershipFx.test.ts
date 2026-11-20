@@ -12,10 +12,7 @@ import {
 	registerMcpCleanup,
 } from "./support/createMcpHarness";
 
-afterEach(async () => {
-	vi.restoreAllMocks();
-	await cleanupMcpHarnesses();
-});
+afterEach(cleanupMcpHarnesses);
 
 describe("createStudioMcpOwnershipFx", () => {
 	it("serves MCP as soon as Studio storage is ready, without claiming other listener paths", async () => {
@@ -69,11 +66,12 @@ describe("createStudioMcpOwnershipFx", () => {
 			readonly message: string;
 			readonly body: string;
 		}> = [];
-		const { port } = await createMcpHarness(Effect.runPromise, undefined, (record) =>
-			Effect.sync(() => {
-				records.push(record);
-			}),
-		);
+		const { port } = await createMcpHarness({
+			writeMcpLogFx: (record) =>
+				Effect.sync(() => {
+					records.push(record);
+				}),
+		});
 		expect(records).toEqual([
 			expect.objectContaining({
 				level: "error",

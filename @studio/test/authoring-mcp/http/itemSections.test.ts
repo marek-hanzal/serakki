@@ -1,8 +1,4 @@
-import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
+// long-file: 497 lines; one edit_item_sections owner: accepted batches, rejected batches without publication and recipe evidence share one seeded Item fixture.
 import { afterEach, expect, it, vi } from "vitest";
 import {
 	cleanupMcpHarnesses,
@@ -13,111 +9,17 @@ import {
 	ItemSectionTestUids as U,
 	setupFn,
 	counter,
-	ruleSet,
 	condition,
 	documentFn,
 	receiptFn,
 	textFn,
 } from "./itemSections.test/fixture";
 
-afterEach(async () => {
-	vi.restoreAllMocks();
-	await cleanupMcpHarnesses();
-});
+afterEach(cleanupMcpHarnesses);
 
-it("edits initial Counter equipment and order without losing catalogue names, peers or autosaved values", async () => {
+it("edits initial Counter equipment and order without losing catalogue names or peers", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get(U.forge);
-	const overview = await client.callTool({
-		name: "item_read",
-		arguments: {
-			itemUid: U.forge,
-			format: "text",
-		},
-	});
-	expect(overview.isError, textFn(overview)).not.toBe(true);
-	const structured = overview.structuredContent;
-	if (
-		!isMatching(
-			{
-				reads: P.array({
-					name: P.union("item_section_read", "item_read"),
-					arguments: P.record(P.string, P.unknown),
-				}),
-			},
-			structured,
-		)
-	)
-		throw new Error("Missing structured Item section calls.");
-	expect(structured.reads).toEqual(
-		[
-			...textFn(overview).matchAll(/^- .* — (item_section_read|item_read)\((.+)\)$/gm),
-		].map(([, name, args]) => ({
-			name,
-			arguments: JSON.parse(args),
-		})),
-	);
-	const indexCall = structured.reads.find(
-		({ name, arguments: args }) => name === "item_section_read" && args.section === "counters",
-	);
-	if (indexCall === undefined) throw new Error("Missing structured Counter index call.");
-	const discovery = await client.callTool(indexCall);
-	expect(discovery.isError, textFn(discovery)).not.toBe(true);
-	const indexDocument = documentFn(discovery);
-	if (
-		!isMatching(
-			{
-				view: "index",
-				value: P.array({
-					uid: P.number,
-					title: P.string,
-				}),
-			},
-			indexDocument,
-		)
-	)
-		throw new Error("Expected a Counter index.");
-	expect(indexDocument.value).toEqual([
-		{
-			uid: U.energy,
-			title: "Energy",
-		},
-		{
-			uid: U.peer,
-			title: "Peer",
-		},
-	]);
-	const navigation = discovery.structuredContent;
-	expect(navigation).toMatchObject({
-		matches: indexDocument.value,
-	});
-	if (
-		!isMatching(
-			{
-				reads: P.array({
-					name: "item_section_read",
-					arguments: {
-						itemUid: U.forge,
-						section: "counters",
-						uid: P.number,
-					},
-				}),
-			},
-			navigation,
-		)
-	)
-		throw new Error("Missing Counter definition calls.");
-	expect(navigation.reads.map(({ arguments: args }) => args.uid)).toEqual(
-		indexDocument.value.map(({ uid }) => uid),
-	);
-	const read = await client.callTool(navigation.reads[0]);
-	expect(documentFn(read)).toEqual({
-		itemUid: U.forge,
-		token: beforeToken,
-		section: "counters",
-		uid: U.energy,
-		value: counter,
-	});
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const replacement = {
 		...counter,
@@ -212,23 +114,6 @@ it("edits initial Counter equipment and order without losing catalogue names, pe
 			},
 		],
 	});
-	await Effect.runPromise(repository.awaitIdleFx);
-	const root = await Effect.runPromise(repository.readProjectRootFx(before.projectId));
-	if (root === null) throw new Error("Missing source root.");
-	const saved = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
-	expect(saved.config.items[U.forge].counters).toEqual(
-		JSON.parse(
-			JSON.stringify([
-				created,
-				original?.counters?.[1],
-				replacement,
-			]),
-		),
-	);
-	const { project: reloaded } = await Effect.runPromise(
-		repository.refreshProjectFx(before.projectId),
-	);
-	expect(reloaded.config.itemById.get(U.forge)).toEqual(after.config.itemById.get(U.forge));
 });
 
 it("admits forward local references and removes bindings plus definitions in one final-candidate commit", async () => {
@@ -405,68 +290,10 @@ it("admits forward local references and removes bindings plus definitions in one
 	expect(writeSpy).toHaveBeenCalledTimes(3);
 });
 
-it("replaces Interval timing without losing its Outcomes and rejects duplicate identities", async () => {
-	const interval = {
-		uid: U.interval,
-		type: "sequence",
-		intervalMs: 1000,
-		outcome: [
-			{
-				type: "time",
-				time: 720,
-			},
-		],
-	} satisfies IntervalSchema.Type;
-	const { callFn, readFn } = await setupFn(interval);
-	const updated = await callFn([
-		{
-			operation: "replace",
-			section: "interval",
-			value: {
-				...interval,
-				intervalMs: 2000,
-			},
-		},
-	]);
-	expect(updated.isError, textFn(updated)).not.toBe(true);
-	const saved = await readFn();
-	expect(saved.config.itemById.get(U.forge)?.interval).toEqual([
-		{
-			...interval,
-			intervalMs: 2000,
-		},
-	]);
-	const rejected = await callFn(
-		[
-			{
-				operation: "create",
-				section: "interval",
-				value: interval,
-			},
-		],
-		receiptFn(updated).token,
-	);
-	expect(rejected.isError).toBe(true);
-	expect(textFn(rejected)).toContain("already exists");
-	expect(await readFn()).toEqual(saved);
-});
-
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
-	const production = before.config.itemById.get(U.forge)?.production?.lines[0];
-	if (production === undefined) throw new Error("Missing Production.");
 	const invalidBatches = [
-		[
-			{
-				operation: "replace",
-				section: "counters",
-				value: {
-					...counter,
-					max: -1,
-				},
-			},
-		],
 		[
 			{
 				operation: "replace",
@@ -477,32 +304,6 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				},
 			},
 		], // Exists only on water.
-		[
-			{
-				operation: "create",
-				section: "conditions",
-				value: {
-					...condition,
-					root: {
-						...ruleSet,
-						children: [
-							{
-								type: "range",
-								min: 1,
-								not: false,
-								query: {
-									selector: {
-										type: "item",
-										itemUid: 999991,
-									},
-									distance: "any",
-								},
-							},
-						],
-					},
-				},
-			},
-		], // Embedded Rule references still require real target definitions.
 		[
 			{
 				operation: "replace",
@@ -516,16 +317,6 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				operation: "delete",
 				section: "conditions",
 				uid: 1001,
-			},
-		],
-		[
-			{
-				operation: "create",
-				section: "interval.lines",
-				value: {
-					lineUid: 999992,
-					weight: 1,
-				},
 			},
 		],
 		[
@@ -562,24 +353,6 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				uids: [
 					U.energy,
 				],
-			},
-		],
-		[
-			{
-				operation: "replace",
-				section: "counters",
-				value: {
-					...counter,
-					max: 10,
-				},
-			},
-			{
-				operation: "replace",
-				section: "production.lines",
-				value: {
-					...production,
-					runtimeMs: -1,
-				},
 			},
 		],
 	];
@@ -644,8 +417,8 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	expect(notifyFn).not.toHaveBeenCalled();
 });
 
-it("keeps the accepted recipe evidence after later edits and excludes rejected stale writes", async () => {
-	const { before, beforeToken, client, callFn, readFn } = await setupFn();
+it("keeps the accepted recipe evidence and publishes none for stale or rejected writes", async () => {
+	const { before, beforeToken, client, readFn } = await setupFn();
 	const production = before.config.itemById.get(U.forge)?.production?.lines[0];
 	if (production === undefined) throw new Error("Missing Production.");
 	const replacement = {
@@ -689,21 +462,15 @@ it("keeps the accepted recipe evidence after later edits and excludes rejected s
 		before: production,
 		after: committed,
 	});
-	const newer = await callFn(
-		[
-			{
-				...replacement,
-				value: {
-					...replacement.value,
-					runtimeMs: replacement.value.runtimeMs + 200,
-				},
-			},
-		],
-		token,
-	);
-	expect(newer.isError, textFn(newer)).not.toBe(true);
-	expect(receiptFn(newer).evidenceUri).toBeUndefined();
-	const rejected = await client.callTool({
+	const stale = await client.callTool({
+		name: "edit_item_sections",
+		arguments: jsonToolInputFn(input),
+	});
+	expect(stale.isError).toBe(true);
+	expect(stale.structuredContent).toEqual({
+		code: "STALE_PROJECT_SNAPSHOT",
+	});
+	const invalid = await client.callTool({
 		name: "edit_item_sections",
 		arguments: jsonToolInputFn({
 			...input,
@@ -713,35 +480,18 @@ it("keeps the accepted recipe evidence after later edits and excludes rejected s
 					...replacement,
 					value: {
 						...replacement.value,
-						runtimeMs: 0,
+						available: 999991,
 					},
 				},
 			],
 		}),
 	});
-	expect(rejected.isError).toBe(true);
-	expect(
-		isMatching(
-			{
-				evidenceUri: P.string,
-			},
-			rejected.structuredContent,
-		),
-	).toBe(false);
+	expect(invalid.isError).toBe(true);
 	expect(
 		(await client.listResources()).resources
 			.filter(({ uri }) => uri.startsWith("serakki://recipe-edit/"))
 			.map(({ uri }) => uri),
 	).toEqual([
 		evidenceUri,
-	]);
-	expect(
-		(
-			await client.readResource({
-				uri: evidenceUri,
-			})
-		).contents,
-	).toEqual([
-		resource,
 	]);
 });

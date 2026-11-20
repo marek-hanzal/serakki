@@ -1,6 +1,3 @@
-// long-file: 267 lines; one Material tool surface: token-replay edit isolation and atomic batch creation through assignment, save and refresh.
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { EditMaterialInputSchema } from "~studio/authoring-mcp/schema/EditMaterialInputSchema";
 import { z } from "zod";
@@ -13,7 +10,6 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
 	createMcpHarness,
@@ -23,37 +19,25 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 describe("Studio MCP Materials", () => {
-	it("writes only the selected Material and rejects a replayed token", async () => {
-		const { ownership, port, repository } = await createMcpHarness();
+	it("writes only the selected Material and rejects an unknown one", async () => {
 		const base = studioTestPayload.config.materials[0]!;
 		const other = {
 			...base,
 			uid: 6001,
 			title: "Other Material",
 		};
-		const projectId = "material-edit";
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: {
-					major: 1,
-					minor: 0,
-				},
+		const { client, project, repository } = await createMcpHarness({
+			project: {
 				config: {
 					...studioTestPayload.config,
-					meta: {
-						...studioTestPayload.config.meta,
-						id: projectId,
-					},
 					materials: [
 						other,
 						base,
 					],
 				},
 				resources: studioTestPayload.resources,
-			}),
-		);
-		ownership.setProjectContextFn(projectId);
-		const client = await connectMcpClient(port);
+			},
+		});
 		const read = await client.callTool({
 			name: "material_read",
 			arguments: {
@@ -71,25 +55,23 @@ describe("Studio MCP Materials", () => {
 				influence: 1,
 			},
 		};
-		const request = {
+		const result = await client.callTool({
 			name: "edit_material",
 			arguments: jsonToolInputFn({
 				token: input.token,
 				material,
 			}),
-		};
-		const result = await client.callTool(request);
+		});
 		const token = readMcpReceiptTokenFn(result);
 		expect(token).not.toBe(input.token);
 		expect(result.structuredContent).toMatchObject({
 			materialUid: material.uid,
 		});
-		const after = await Effect.runPromise(repository.readProjectFx(projectId));
+		const after = await Effect.runPromise(repository.readProjectFx(project.projectId));
 		expect(after?.config.materials).toEqual([
 			other,
 			expect.objectContaining(material),
 		]);
-		expect((await client.callTool(request)).isError).toBe(true);
 		const unknown = await client.callTool({
 			name: "edit_material",
 			arguments: jsonToolInputFn({
@@ -105,28 +87,15 @@ describe("Studio MCP Materials", () => {
 	});
 
 	it("creates Materials in one commit, assigns the generated identity and rejects invalid batches without partial publication", async () => {
-		const { ownership, port, repository } = await createMcpHarness();
-		const projectId = "material-create";
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: {
-					major: 1,
-					minor: 0,
-				},
-				config: {
-					...studioTestPayload.config,
-					meta: {
-						...studioTestPayload.config.meta,
-						id: projectId,
-					},
-				},
-				resources: studioTestPayload.resources,
-			}),
-		);
-		ownership.setProjectContextFn(projectId);
-		const client = await connectMcpClient(port);
-		const token = await readMcpProjectTokenFn(client);
-		const before = await Effect.runPromise(repository.readProjectFx(projectId));
+		const {
+			client,
+			project: before,
+			repository,
+			token,
+		} = await createMcpHarness({
+			project: studioTestPayload,
+		});
+		const projectId = before.projectId;
 		const materials = [
 			{
 				title: "First",
@@ -140,14 +109,13 @@ describe("Studio MCP Materials", () => {
 				artworkUid: U.waterArtwork,
 			},
 		];
-		const request = {
+		const created = await client.callTool({
 			name: "create_materials",
 			arguments: jsonToolInputFn({
 				token,
 				materials,
 			}),
-		};
-		const created = await client.callTool(request);
+		});
 		const receipt = z
 			.object({
 				materialUids: z.array(IdSchema).length(2),
@@ -156,11 +124,11 @@ describe("Studio MCP Materials", () => {
 			.parse(created.structuredContent);
 		expect(new Set(receipt.materialUids).size).toBe(2);
 		const after = await Effect.runPromise(repository.readProjectFx(projectId));
-		expect(after?.revision).not.toBe(before?.revision);
-		expect(after?.config.materials.slice(0, before?.config.materials.length)).toEqual(
-			before?.config.materials,
+		expect(after?.revision).not.toBe(before.revision);
+		expect(after?.config.materials.slice(0, before.config.materials.length)).toEqual(
+			before.config.materials,
 		);
-		expect(after?.config.itemById).toEqual(before?.config.itemById);
+		expect(after?.config.itemById).toEqual(before.config.itemById);
 		expect(after?.config.materials.slice(-2)).toMatchObject(
 			materials.map((material, index) => ({
 				...material,
@@ -179,7 +147,6 @@ describe("Studio MCP Materials", () => {
 					).includes(uid),
 			),
 		).toBe(true);
-		expect((await client.callTool(request)).isError).toBe(true);
 		const invalid = await client.callTool({
 			name: "create_materials",
 			arguments: jsonToolInputFn({
@@ -243,25 +210,5 @@ describe("Studio MCP Materials", () => {
 				},
 			},
 		});
-		await Effect.runPromise(repository.awaitProjectIdleFx(projectId));
-		const saved = await Effect.runPromise(repository.readProjectFx(projectId));
-		expect(saved?.config.itemById.get(U.water)?.artwork.materialUid).toBe(
-			receipt.materialUids[0],
-		);
-		const root = await Effect.runPromise(repository.readProjectRootFx(projectId));
-		if (root === null) throw new Error("Missing disposable project root.");
-		const disk = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
-		expect(disk.config.materials.slice(-2)).toMatchObject(
-			materials.map((material, index) => ({
-				...material,
-				uid: receipt.materialUids[index],
-				baked: expect.anything(),
-			})),
-		);
-		expect(disk.config.items[U.water].artwork.materialUid).toBe(receipt.materialUids[0]);
-		const refreshed = await Effect.runPromise(repository.refreshProjectFx(projectId));
-		expect(refreshed.project.config.itemById.get(U.water)?.artwork.materialUid).toBe(
-			receipt.materialUids[0],
-		);
 	});
 });

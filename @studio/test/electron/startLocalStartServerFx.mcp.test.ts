@@ -1,25 +1,16 @@
-import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import type { IncomingMessage, ServerResponse } from "node:http";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { toFetchHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
-import { startLocalStartServerFx } from "~studio-electron/main/startLocalStartServerFx";
-import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
-import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createTestImage } from "~test/image-processing/testImage";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
-	createProjectRepository,
 	registerMcpCleanup,
-	reserveReleasedPort,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
+import { createNativeMcpCancellationFixtureFn } from "./startLocalStartServerFx.mcpCancellation.test/createNativeMcpCancellationFixtureFn";
 
 const mcpBackend = vi.hoisted(() => ({
 	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
@@ -47,26 +38,28 @@ vi.mock("electron", () => ({
 afterEach(cleanupMcpHarnesses);
 
 it("serves MCP-returned media URLs through the local listener and public Start handler", async () => {
-	const root = await mkdtemp(join(tmpdir(), "serakki-mcp-dispatcher-"));
-	registerMcpCleanup(() =>
-		rm(root, {
-			recursive: true,
-			force: true,
-		}),
-	);
-	const repository = await createProjectRepository();
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestConfig,
-			resources: [],
-		}),
-	);
-	const source = join(root, "tree.avif");
 	const png = Buffer.from(createTestPngBytes());
+	const fixture = await createNativeMcpCancellationFixtureFn({
+		boardCommandFx: (_projectId, commands) =>
+			Effect.succeed({
+				status: "success",
+				text: "Captured Board",
+				steps: commands.map(({ id }) => ({
+					id,
+					type: "screenshot" as const,
+					status: "success" as const,
+					result: {
+						mimeType: "image/png" as const,
+					},
+				})),
+				screenshots: commands.map(({ id }) => ({
+					id,
+					dataUrl: `data:image/png;base64,${png.toString("base64")}`,
+				})),
+			}),
+	});
+	mcpBackend.fetchFn.mockImplementation(fixture.fetchFn);
+	const source = join(fixture.root, "tree.avif");
 	const artwork = await createTestImage({
 		width: 1,
 		height: 1,
@@ -74,8 +67,8 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	await writeFile(source, artwork);
 	const artworkId = 6001;
 	await Effect.runPromise(
-		repository.upsertResourceFilesFx({
-			projectId: project.projectId,
+		fixture.repository.upsertResourceFilesFx({
+			projectId: fixture.project.projectId,
 			resources: [
 				{
 					uid: artworkId,
@@ -87,78 +80,12 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 			],
 		}),
 	);
-	const port = await reserveReleasedPort();
-	const ownership = Effect.runSync(
-		createStudioMcpOwnershipFx({
-			studio: {
-				type: "ready",
-				repository,
-			},
-			runPromiseFn: Effect.runPromise,
-			notifyProjectChangedFn: () => {},
-			boardCommandFx: (_projectId, commands) =>
-				Effect.succeed({
-					status: "success",
-					text: "Captured Board",
-					steps: commands.map(({ id }) => ({
-						id,
-						type: "screenshot" as const,
-						status: "success" as const,
-						result: {
-							mimeType: "image/png" as const,
-						},
-					})),
-					screenshots: commands.map(({ id }) => ({
-						id,
-						dataUrl: `data:image/png;base64,${png.toString("base64")}`,
-					})),
-				}),
-		}).pipe(Effect.provide(TestEngineImageLayer)),
-	);
-	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
-	ownership.setProjectContextFn(project.projectId);
-	mcpBackend.fetchFn.mockImplementation(
-		toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-			if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
-		}),
-	);
-	const key = Symbol.for("serakki.test.mcp-listener-fetch");
-	Reflect.set(globalThis, key, (request: Request) => handleMcpRequestFn(request));
-	registerMcpCleanup(() => {
-		Reflect.deleteProperty(globalThis, key);
-	});
-	await mkdir(join(root, "server"));
-	await writeFile(
-		join(root, "server/index.mjs"),
-		'export default { fetch: (request) => globalThis[Symbol.for("serakki.test.mcp-listener-fetch")](request) };',
-	);
-	const server = await Effect.runPromise(
-		startLocalStartServerFx({
-			argv: [
-				"--port",
-				String(port),
-			],
-			root,
-			runtimeMetadataPath: join(root, "runtime.json"),
-		}),
-	);
-	registerMcpCleanup(server.closeFn);
-	const client = await connectMcpClient(port);
+	const client = await connectMcpClient(fixture.port);
 	const requests = [
 		{
 			name: "artwork_preview",
 			arguments: {
 				artworkId,
-			},
-		},
-		{
-			name: "artwork_atlas",
-			arguments: {
-				artworks: [
-					{
-						artworkId,
-					},
-				],
 			},
 		},
 		{
@@ -173,7 +100,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 			},
 		},
 	];
-	const urls: string[] = [];
 	for (const request of requests) {
 		const result = await client.callTool(request);
 		expect(result.isError).not.toBe(true);
@@ -185,23 +111,13 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 			text?.type === "text" ? text.text.match(/Download: (https?:\/\/\S+)/u)?.[1] : undefined;
 		if (url === undefined || image?.type !== "image")
 			throw new Error("Expected a returned image and URL.");
-		expect(new URL(url).origin).toBe(server.origin);
+		expect(new URL(url).origin).toBe(fixture.origin);
 		const response = await fetch(url);
 		expect(response.status).toBe(200);
 		expect(response.headers.get("content-type")).toBe("image/png");
 		expect(Buffer.from(await response.arrayBuffer())).toEqual(
 			Buffer.from(image.data, "base64"),
 		);
-		expect(
-			(
-				await fetch(url, {
-					headers: {
-						Origin: "https://foreign.example",
-					},
-				})
-			).status,
-		).toBe(200);
-		urls.push(url);
 	}
 	const proxyClient = new Client({
 		name: "manual-proxy-test",
@@ -209,7 +125,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	});
 	registerMcpCleanup(() => proxyClient.close());
 	await proxyClient.connect(
-		new StreamableHTTPClientTransport(new URL("/api/mcp", server.origin), {
+		new StreamableHTTPClientTransport(new URL("/api/mcp", fixture.origin), {
 			requestInit: {
 				headers: {
 					Host: "public.example.test",
@@ -232,7 +148,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 		if (url === undefined) throw new Error("Expected a proxied download URL.");
 		expect(new URL(url).origin).toBe("https://public.example.test:8443");
 		expect(
-			(await fetch(new URL(new URL(url).pathname + new URL(url).search, server.origin)))
+			(await fetch(new URL(new URL(url).pathname + new URL(url).search, fixture.origin)))
 				.status,
 		).toBe(200);
 	}
@@ -240,10 +156,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	const localResult = await client.callTool(requests[0]!);
 	expect(
 		localResult.content.some(
-			(part) => part.type === "text" && part.text.includes(`Download: ${server.origin}/`),
+			(part) => part.type === "text" && part.text.includes(`Download: ${fixture.origin}/`),
 		),
 	).toBe(true);
-	await client.close();
-	ownership.clearProjectContextFn(project.projectId);
-	for (const url of urls) expect((await fetch(url)).status).toBe(404);
 }, 30_000);

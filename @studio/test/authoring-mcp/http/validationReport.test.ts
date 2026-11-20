@@ -1,25 +1,19 @@
-import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import {
-	cleanupMcpHarnesses,
-	connectMcpClient,
-	createMcpHarness,
-	readMcpProjectTokenFn,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("reads captured validation diagnostics from the original revision after the blocker is fixed", async () => {
-	const { ownership, port, repository } = await createMcpHarness();
 	const { config, resources } = studioTestPayload;
-	const { projectId } = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+	const {
+		client,
+		ownership,
+		project: { projectId },
+		token,
+	} = await createMcpHarness({
+		project: {
 			config: {
 				...config,
 				resources: {
@@ -28,10 +22,8 @@ it("reads captured validation diagnostics from the original revision after the b
 				},
 			},
 			resources,
-		}),
-	);
-	ownership.setProjectContextFn(projectId);
-	const client = await connectMcpClient(port);
+		},
+	});
 	const captured = await client.callTool({
 		name: "validate_project",
 		arguments: {
@@ -70,7 +62,6 @@ it("reads captured validation diagnostics from the original revision after the b
 			],
 		}),
 	);
-	const token = await readMcpProjectTokenFn(client);
 	const fixed = await client.callTool({
 		name: "edit_project",
 		arguments: {

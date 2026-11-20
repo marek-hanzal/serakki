@@ -21,10 +21,7 @@ vi.mock("@modelcontextprotocol/server", async (importOriginal) => {
 	};
 });
 
-afterEach(() => {
-	vi.restoreAllMocks();
-	return cleanupMcpHarnesses();
-});
+afterEach(cleanupMcpHarnesses);
 
 const headers = {
 	"content-type": "application/json",

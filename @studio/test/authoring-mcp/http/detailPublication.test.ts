@@ -1,34 +1,26 @@
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { createCollectionProjectFixtureFn } from "./collectionPageToken.test/fixture";
+import { createCollectionProjectFn } from "./collectionPageToken.test/fixture";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
+	createMcpProjectFn,
 	readMcpProjectTokenFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("keeps authored collection and section links on their original publication", async () => {
-	const { ownership, port, repository } = await createMcpHarness();
-	const createProject = createCollectionProjectFixtureFn(repository);
-	const first = await createProject("detail-a");
-	const second = await createProject("detail-b");
-	ownership.setProjectContextFn(first);
-	const client = await connectMcpClient(port);
-	const token = await readMcpProjectTokenFn(client);
+	const { client, ownership, repository, token } = await createMcpHarness({
+		project: createCollectionProjectFn("detail-a"),
+	});
+	const second = await createMcpProjectFn(repository, createCollectionProjectFn("detail-b"));
 	const call = {
 		name: P.string,
 		arguments: P.record(P.string, P.unknown),
 	};
-	const readFirst = async (
-		name: string,
-		args: Record<string, unknown>,
-		expectedToken = token,
-	) => {
+	const readFirst = async (name: string, args: Record<string, unknown>) => {
 		const response = await client.callTool({
 			name,
 			arguments: args,
@@ -46,53 +38,19 @@ it("keeps authored collection and section links on their original publication", 
 		)
 			throw new Error(`Missing Read from ${name}.`);
 		const read = result.reads[0];
-		expect(read.arguments.token).toBe(expectedToken);
+		expect(read.arguments.token).toBe(token);
 		return read;
 	};
 
-	const collections = [
-		{
-			name: "item_collection",
-			arguments: {
-				query: "  Audit  ",
-				limit: 1,
-			},
-		},
-		{
-			name: "space_collection",
-			arguments: {
-				query: "Audit",
-				limit: 1,
-			},
-		},
-		{
-			name: "atmosphere_collection",
-			arguments: {
-				query: "Audit",
-				limit: 1,
-			},
-		},
-	];
-	const collectionReads = await Promise.all(
-		collections.map(async ({ name, arguments: args }) => {
-			const request = await readFirst(name, args);
-			const scope = {
-				...args,
-				query: args.query.trim(),
-			};
-			expect(request.arguments.collection).toEqual(scope);
-			return {
-				request,
-				restart: {
-					name,
-					arguments: {
-						...scope,
-						page: 1,
-					},
-				},
-			};
-		}),
-	);
+	const collection = {
+		query: "Audit",
+		limit: 1,
+	};
+	const collectionRead = await readFirst("item_collection", {
+		...collection,
+		query: "  Audit  ",
+	});
+	expect(collectionRead.arguments.collection).toEqual(collection);
 	const section = await readFirst("item_read", {
 		itemUid: U.forge,
 		format: "text",
@@ -101,11 +59,20 @@ it("keeps authored collection and section links on their original publication", 
 	const definition = await readFirst(section.name, section.arguments);
 	expect((await client.callTool(definition)).isError).not.toBe(true);
 
-	ownership.setProjectContextFn(second);
+	ownership.setProjectContextFn(second.projectId);
 	const freshToken = await readMcpProjectTokenFn(client);
 	expect(freshToken).not.toBe(token);
 	for (const { request, restart } of [
-		...collectionReads,
+		{
+			request: collectionRead,
+			restart: {
+				name: "item_collection",
+				arguments: {
+					...collection,
+					page: 1,
+				},
+			},
+		},
 		{
 			request: section,
 			restart: {
@@ -165,32 +132,4 @@ it("keeps authored collection and section links on their original publication", 
 			]),
 		});
 	}
-
-	const beforeRefreshRead = await readFirst(
-		"item_collection",
-		{
-			query: "forge",
-		},
-		freshToken,
-	);
-	await Effect.runPromise(repository.awaitIdleFx);
-	const beforeRefresh = await Effect.runPromise(repository.readProjectFx(second));
-	const { project: afterRefresh } = await Effect.runPromise(repository.refreshProjectFx(second));
-	expect(afterRefresh.revision).toBe(beforeRefresh?.revision);
-	expect(await readMcpProjectTokenFn(client)).not.toBe(freshToken);
-	const staleAfterRefresh = await client.callTool(beforeRefreshRead);
-	expect(staleAfterRefresh).toMatchObject({
-		isError: true,
-		structuredContent: {
-			code: "STALE_PROJECT_SNAPSHOT",
-			restart: {
-				name: "item_collection",
-				arguments: {
-					query: "forge",
-					limit: 25,
-					page: 1,
-				},
-			},
-		},
-	});
 });

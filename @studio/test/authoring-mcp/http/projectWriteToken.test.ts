@@ -10,6 +10,7 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	createMcpProjectFn,
 	jsonToolInputFn,
 	type McpHarness,
 	readMcpReceiptTokenFn,
@@ -21,12 +22,9 @@ afterEach(cleanupMcpHarnesses);
 it("rejects foreign and refreshed authoring publications and chains exact commit tokens", async () => {
 	let repository: McpHarness["repository"];
 	const notifyFn = vi.fn();
-	const harness = await createMcpHarness(
-		Effect.runPromise,
-		notifyFn,
-		undefined,
-		undefined,
-		(projectId) =>
+	const harness = await createMcpHarness({
+		notifyProjectChangedFn: notifyFn,
+		refreshProjectFx: (projectId) =>
 			Effect.map(repository.refreshProjectFx(projectId), ({ project: fresh, token }) => ({
 				status: "refreshed" as const,
 				projectId: fresh.projectId,
@@ -35,25 +33,19 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 				itemCount: fresh.config.itemById.size,
 				resourceCount: fresh.resources.length,
 			})),
-	);
+	});
 	repository = harness.repository;
 	const createFn = (id: string) =>
-		Effect.runPromise(
-			repository.createProjectFx({
-				config: {
-					...studioTestPayload.config,
-					meta: {
-						...studioTestPayload.config.meta,
-						id,
-					},
+		createMcpProjectFn(repository, {
+			config: {
+				...studioTestPayload.config,
+				meta: {
+					...studioTestPayload.config.meta,
+					id,
 				},
-				resources: studioTestPayload.resources,
-				version: {
-					major: 1,
-					minor: 0,
-				},
-			}),
-		);
+			},
+			resources: studioTestPayload.resources,
+		});
 	const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
 	const [a, b] = await (async () => {
 		try {

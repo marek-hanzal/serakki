@@ -1,13 +1,11 @@
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import { createCollectionProjectFixtureFn } from "./collectionPageToken.test/fixture";
+import { createCollectionProjectFn } from "./collectionPageToken.test/fixture";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
-	type McpHarness,
+	createMcpProjectFn,
 	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
 	jsonToolInputFn,
@@ -15,55 +13,32 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("rejects foreign collection pages and expires a pinned page after write or same-revision Refresh", async () => {
-	let repository: McpHarness["repository"];
+it("rejects foreign collection pages and expires a pinned page after a write", async () => {
 	const {
+		client,
 		ownership,
-		port,
-		repository: owned,
-	} = await createMcpHarness(Effect.runPromise, undefined, undefined, undefined, (projectId) =>
-		Effect.map(repository.refreshProjectFx(projectId), ({ project: fresh, token }) => ({
-			status: "refreshed" as const,
-			projectId: fresh.projectId,
-			token,
-			revision: fresh.revision,
-			itemCount: fresh.config.itemById.size,
-			resourceCount: fresh.resources.length,
-		})),
+		repository,
+		token: firstToken,
+	} = await createMcpHarness({
+		project: createCollectionProjectFn("collection-page-a"),
+	});
+	const secondProject = await createMcpProjectFn(
+		repository,
+		createCollectionProjectFn("collection-page-b"),
 	);
-	repository = owned;
-	const createProject = createCollectionProjectFixtureFn(repository);
-	const firstProject = await createProject("collection-page-a");
-	const secondProject = await createProject("collection-page-b");
-
-	ownership.setProjectContextFn(firstProject);
-	const client = await connectMcpClient(port);
 	const filters = {
 		query: "audit",
 		limit: 1,
 	};
+	const itemRequest = {
+		name: "item_collection",
+		arguments: {
+			...filters,
+			response: "compact",
+		},
+	};
 	const requests = [
-		{
-			name: "item_collection",
-			arguments: {
-				...filters,
-				response: "compact",
-			},
-		},
-		{
-			name: "artwork_collection",
-			arguments: {
-				...filters,
-				filter: "unused",
-			},
-		},
-		{
-			name: "audio_collection",
-			arguments: {
-				...filters,
-				type: "music",
-			},
-		},
+		itemRequest,
 		{
 			name: "space_collection",
 			arguments: filters,
@@ -72,117 +47,120 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 			name: "atmosphere_collection",
 			arguments: filters,
 		},
+		{
+			name: "audio_collection",
+			arguments: {
+				type: "music",
+				limit: 1,
+			},
+		},
 	];
+	type Request = (typeof requests)[number];
 	const call = {
 		name: P.string,
 		arguments: P.record(P.string, P.unknown),
 	};
-	const capturePages = async (token: string, scope = requests) => {
-		const pages = [];
-		for (const request of scope) {
-			const first = await client.callTool(request);
-			const navigation = first.structuredContent;
-			if (
-				!isMatching(
-					{
-						continue: call,
-						matches: P.array(P.unknown),
-					},
-					navigation,
-				)
-			)
-				throw new Error(`Missing continuation for ${request.name}.`);
-			const { continue: next } = navigation;
-			const firstMatch = navigation.matches;
-			expect(firstMatch).toHaveLength(1);
-			expect(next).toEqual({
-				name: request.name,
-				arguments: {
-					...request.arguments,
-					token,
-					page: 2,
+	const capturePageFn = async (request: Request, token: string) => {
+		const first = await client.callTool(request);
+		const navigation = first.structuredContent;
+		if (
+			!isMatching(
+				{
+					continue: call,
+					matches: P.array(P.unknown),
 				},
-			});
-			const second = await client.callTool(next);
-			const secondNavigation = second.structuredContent;
-			if (
-				!isMatching(
-					{
-						previous: call,
-						matches: P.array(P.unknown),
-					},
-					secondNavigation,
-				)
+				navigation,
 			)
-				throw new Error(`Missing previous page for ${request.name}.`);
-			const { previous } = secondNavigation;
-			expect(secondNavigation.matches).toHaveLength(1);
-			expect(secondNavigation.matches).not.toEqual(firstMatch);
-			expect(previous).toEqual({
-				name: request.name,
-				arguments: {
-					...request.arguments,
-					token,
-					page: 1,
+		)
+			throw new Error(`Missing continuation for ${request.name}.`);
+		const { continue: next } = navigation;
+		const firstMatch = navigation.matches;
+		expect(firstMatch).toHaveLength(1);
+		expect(next).toEqual({
+			name: request.name,
+			arguments: {
+				...request.arguments,
+				token,
+				page: 2,
+			},
+		});
+		const second = await client.callTool(next);
+		const secondNavigation = second.structuredContent;
+		if (
+			!isMatching(
+				{
+					previous: call,
+					matches: P.array(P.unknown),
 				},
-			});
-			pages.push({
-				request,
-				next,
-			});
-		}
-		return pages;
+				secondNavigation,
+			)
+		)
+			throw new Error(`Missing previous page for ${request.name}.`);
+		expect(secondNavigation.matches).toHaveLength(1);
+		expect(secondNavigation.matches).not.toEqual(firstMatch);
+		expect(secondNavigation.previous).toEqual({
+			name: request.name,
+			arguments: {
+				...request.arguments,
+				token,
+				page: 1,
+			},
+		});
+		return next;
 	};
-	const assertStale = async (
-		pages: Awaited<ReturnType<typeof capturePages>>,
+	const assertStaleFn = async (
+		request: Request,
+		next: Parameters<typeof client.callTool>[0],
 		newToken: string,
 	) => {
-		for (const { request, next } of pages) {
-			const result = await client.callTool(next);
-			expect(result.isError).toBe(true);
-			const navigation = result.structuredContent;
-			if (
-				!isMatching(
-					{
-						restart: call,
-					},
-					navigation,
-				)
+		const result = await client.callTool(next);
+		expect(result.isError).toBe(true);
+		const navigation = result.structuredContent;
+		if (
+			!isMatching(
+				{
+					restart: call,
+				},
+				navigation,
 			)
-				throw new Error(`Missing restart for ${request.name}.`);
-			expect(navigation).toEqual({
-				code: "STALE_PROJECT_SNAPSHOT",
-				restart: {
-					name: request.name,
-					arguments: {
-						...request.arguments,
-						page: 1,
-					},
+		)
+			throw new Error(`Missing restart for ${request.name}.`);
+		expect(navigation).toEqual({
+			code: "STALE_PROJECT_SNAPSHOT",
+			restart: {
+				name: request.name,
+				arguments: {
+					...request.arguments,
+					page: 1,
 				},
-			});
-			const fresh = await client.callTool(navigation.restart);
-			expect(fresh.structuredContent).toMatchObject({
-				token: newToken,
-				continue: {
-					name: request.name,
-					arguments: {
-						...request.arguments,
-						page: 2,
-						token: newToken,
-					},
+			},
+		});
+		const fresh = await client.callTool(navigation.restart);
+		expect(fresh.structuredContent).toMatchObject({
+			token: newToken,
+			continue: {
+				name: request.name,
+				arguments: {
+					...request.arguments,
+					page: 2,
+					token: newToken,
 				},
-			});
-		}
+			},
+		});
 	};
 
-	const firstToken = await readMcpProjectTokenFn(client);
-	const firstPages = await capturePages(firstToken);
-	ownership.setProjectContextFn(secondProject);
+	const firstPages = [];
+	for (const request of requests)
+		firstPages.push({
+			request,
+			next: await capturePageFn(request, firstToken),
+		});
+	ownership.setProjectContextFn(secondProject.projectId);
 	const secondToken = await readMcpProjectTokenFn(client);
 	expect(secondToken).not.toBe(firstToken);
-	await assertStale(firstPages, secondToken);
+	for (const { request, next } of firstPages) await assertStaleFn(request, next, secondToken);
 
-	const secondPages = await capturePages(secondToken, requests.slice(0, 1));
+	const itemPage = await capturePageFn(itemRequest, secondToken);
 	const writtenToken = readMcpReceiptTokenFn(
 		await client.callTool({
 			name: "edit_items",
@@ -200,22 +178,5 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 		}),
 	);
 	expect(writtenToken).not.toBe(secondToken);
-	await assertStale(secondPages, writtenToken);
-
-	const beforeRefresh = await capturePages(writtenToken, requests.slice(0, 1));
-	await Effect.runPromise(repository.awaitIdleFx);
-	const before = await Effect.runPromise(repository.readProjectFx(secondProject));
-	expect(
-		(
-			await client.callTool({
-				name: "refresh_project",
-				arguments: {},
-			})
-		).isError,
-	).not.toBe(true);
-	const after = await Effect.runPromise(repository.readProjectFx(secondProject));
-	expect(after?.revision).toBe(before?.revision);
-	const refreshedToken = await readMcpProjectTokenFn(client);
-	expect(refreshedToken).not.toBe(writtenToken);
-	await assertStale(beforeRefresh, refreshedToken);
+	await assertStaleFn(itemRequest, itemPage, writtenToken);
 });

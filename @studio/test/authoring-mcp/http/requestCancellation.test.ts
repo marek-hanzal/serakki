@@ -8,6 +8,7 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHost,
+	createMcpProjectFn,
 	createProjectRepository,
 	registerMcpCleanup,
 } from "./support/createMcpHarness";
@@ -31,26 +32,14 @@ const createFixtureFn = async (
 	);
 	host.attachFn(ownership);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestConfig,
-			resources: [],
-		}),
-	);
+	const project = await createMcpProjectFn(repository, {
+		config: studioTestConfig,
+		resources: [],
+	});
 	ownership.setProjectContextFn(project.projectId);
 	const client = await connectMcpClient(host.port);
 	await client.listTools();
-	return {
-		client,
-		ownership,
-		project,
-		repository,
-		server: host.server,
-	};
+	return client;
 };
 
 it("interrupts disconnected Refresh admission without performing the delayed replacement", async () => {
@@ -59,7 +48,7 @@ it("interrupts disconnected Refresh admission without performing the delayed rep
 	const settled = Deferred.makeUnsafe<void>();
 	let interrupted = false;
 	let replaced = false;
-	const { client } = await createFixtureFn({
+	const client = await createFixtureFn({
 		boardCommandFx: () => Effect.die("Refresh must not execute Board commands."),
 		refreshProjectFx: (projectId) =>
 			Effect.gen(function* () {

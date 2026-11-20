@@ -8,7 +8,6 @@ import {
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
 	readMcpProjectTokenFn,
@@ -20,15 +19,11 @@ describe("Studio MCP item creation", () => {
 	it("acknowledges a committed item when renderer notification fails", async () => {
 		const notificationError = new Error("renderer disappeared");
 		vi.spyOn(console, "error").mockImplementation(() => undefined);
-		const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, () => {
-			throw notificationError;
-		});
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: {
-					major: 1,
-					minor: 0,
-				},
+		const { client, repository, token } = await createMcpHarness({
+			notifyProjectChangedFn: () => {
+				throw notificationError;
+			},
+			project: {
 				config: {
 					...studioTestPayload.config,
 					materials: [
@@ -41,15 +36,13 @@ describe("Studio MCP item creation", () => {
 					},
 				},
 				resources: studioTestPayload.resources,
-			}),
-		);
-		ownership.setProjectContextFn("notification-project");
-		const client = await connectMcpClient(port);
+			},
+		});
 
 		const created = await client.callTool({
 			name: "create_item",
 			arguments: jsonToolInputFn({
-				token: await readMcpProjectTokenFn(client),
+				token,
 				title: "Committed",
 				description: "Persists before renderer notification.",
 			}),

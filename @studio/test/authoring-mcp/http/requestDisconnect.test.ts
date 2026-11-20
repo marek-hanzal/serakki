@@ -4,8 +4,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
-	readMcpProjectTokenFn,
 	createMcpHarness,
 	jsonToolInputFn,
 } from "./support/createMcpHarness";
@@ -19,20 +17,13 @@ it("retains authoring commit and invalidation settlement after client disconnect
 	const notifyFn = vi.fn((projectId: string) => {
 		Effect.runSync(Deferred.succeed(published, projectId));
 	});
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestPayload.config,
-			resources: studioTestPayload.resources,
-		}),
-	);
+	const { client, project, repository, token } = await createMcpHarness({
+		notifyProjectChangedFn: notifyFn,
+		project: studioTestPayload,
+	});
 	const replaceConfigFx = repository.replaceConfigFx;
 	let interrupted = false;
-	const replace = vi.spyOn(repository, "replaceConfigFx").mockImplementation((input) =>
+	vi.spyOn(repository, "replaceConfigFx").mockImplementation((input) =>
 		replaceConfigFx(input).pipe(
 			Effect.tap(() =>
 				Deferred.succeed(committed, undefined).pipe(
@@ -46,15 +37,13 @@ it("retains authoring commit and invalidation settlement after client disconnect
 			),
 		),
 	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
 	const abort = new AbortController();
 	const call = client
 		.callTool(
 			{
 				name: "edit_project",
 				arguments: jsonToolInputFn({
-					token: await readMcpProjectTokenFn(client),
+					token,
 					patch: {
 						meta: {
 							title: "Committed after disconnect",
@@ -85,5 +74,4 @@ it("retains authoring commit and invalidation settlement after client disconnect
 	expect(saved?.revision).toBeGreaterThan(project.revision);
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	expect(interrupted).toBe(false);
-	replace.mockRestore();
 });

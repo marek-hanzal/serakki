@@ -11,6 +11,7 @@ import { createScopedStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/creat
 import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import {
+	createMcpProjectFn,
 	createProjectRepository,
 	registerMcpCleanup,
 	reserveReleasedPort,
@@ -28,18 +29,11 @@ export const createNativeMcpCancellationFixtureFn = async (
 		}),
 	);
 	const repository = await createProjectRepository();
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: studioTestConfig,
-			resources: [],
-		}),
-	);
+	const project = await createMcpProjectFn(repository, {
+		config: studioTestConfig,
+		resources: [],
+	});
 	const port = await reserveReleasedPort();
-	const records: string[] = [];
 	const ownership = await Effect.runPromise(
 		createScopedStudioMcpOwnershipFx({
 			...execution,
@@ -48,10 +42,6 @@ export const createNativeMcpCancellationFixtureFn = async (
 				repository,
 			},
 			notifyProjectChangedFn: () => undefined,
-			writeMcpLogFx: (record) =>
-				Effect.sync(() => {
-					records.push(record.message);
-				}),
 		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
@@ -83,8 +73,10 @@ export const createNativeMcpCancellationFixtureFn = async (
 	return {
 		ownership,
 		port,
-		records,
 		fetchFn,
-		url: new URL("/api/mcp", listener.origin),
+		origin: listener.origin,
+		project,
+		repository,
+		root,
 	};
 };

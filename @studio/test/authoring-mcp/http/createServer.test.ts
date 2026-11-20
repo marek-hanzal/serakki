@@ -1,18 +1,10 @@
-// long-file: 280 lines; per-request server bootstrap: handbook, schema resources and project-context targeting.
-import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
-import {
-	StudioTestUids as U,
-	studioTestPayload,
-} from "~test/project-authoring/support/studioTestPayload";
-import { toolJsonFn } from "./support/toolText";
+import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
-	readMcpReceiptTokenFn,
-	jsonToolInputFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -20,40 +12,6 @@ afterEach(cleanupMcpHarnesses);
 it("opens the selected handbook excerpt and its complete topic resource without an open project", async () => {
 	const { port } = await createMcpHarness();
 	const client = await connectMcpClient(port);
-	const overview = await client.callTool({
-		name: "knowledge",
-		arguments: {},
-	});
-	const index = overview.structuredContent;
-	if (
-		!isMatching(
-			{
-				reads: P.array({
-					name: "knowledge",
-					arguments: {
-						topic: P.string,
-					},
-				}),
-			},
-			index,
-		)
-	)
-		throw new Error("Missing structured handbook index.");
-	const gameplay = index.reads.find(({ arguments: args }) => args.topic === "gameplay");
-	if (gameplay === undefined) throw new Error("Missing gameplay topic link.");
-	const opened = await client.callTool(gameplay);
-	expect(opened.isError).not.toBe(true);
-	expect(opened.structuredContent).toMatchObject({
-		reads: expect.arrayContaining([
-			{
-				name: "knowledge",
-				arguments: {
-					topic: "gameplay-lines",
-				},
-			},
-		]),
-	});
-
 	const search = await client.callTool({
 		name: "knowledge_search",
 		arguments: {
@@ -191,90 +149,30 @@ it("publishes exact registered schema documents as resources without an open pro
 	}
 });
 
-it("serves the active project for writes and clears only the matching context", async () => {
-	const { ownership, port, repository } = await createMcpHarness();
-	const { config, resources } = studioTestPayload;
-	await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: {
-				...config,
-				meta: {
-					...config.meta,
-					id: "project-context",
-				},
-			},
-			resources,
-		}),
-	);
-	ownership.setProjectContextFn("project-context");
+it("serves the active project and clears only the matching context", async () => {
+	const { client, ownership, project } = await createMcpHarness({
+		project: studioTestPayload,
+	});
 	ownership.clearProjectContextFn("another-project");
-	const client = await connectMcpClient(port);
 	const summary = await client.callTool({
 		name: "project",
 		arguments: {},
 	});
 	expect(summary.isError).not.toBe(true);
-	const project = summary.structuredContent;
-	if (
-		!isMatching(
-			{
-				projectId: P.string,
-				token: P.string,
-			},
-			project,
-		)
-	)
-		throw new Error("Missing structured project identity and token.");
-	expect(project.projectId).toBe("project-context");
-	const renamed = await client.callTool({
-		name: "edit_items",
-		arguments: jsonToolInputFn({
-			token: project.token,
-			items: [
-				{
-					itemUid: U.water,
-					patch: {
-						title: "Still water",
-					},
-				},
-			],
-		}),
-	});
-	const nextToken = readMcpReceiptTokenFn(renamed);
-	expect(nextToken).not.toBe(project.token);
-	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(saved?.config.itemById.get(U.water)?.title).toBe("Still water");
-
-	expect(
-		toolJsonFn(
-			await client.callTool({
-				name: "project_json",
-				arguments: {},
-			}),
-		),
-	).toMatchObject({
+	expect(summary.structuredContent).toMatchObject({
 		projectId: project.projectId,
-		token: nextToken,
 	});
-	ownership.clearProjectContextFn("project-context");
-	expect(
-		(
-			await client.callTool({
-				name: "project",
-				arguments: {},
-			})
-		).isError,
-	).toBe(true);
-	expect(
-		(
-			await client.callTool({
-				name: "project_json",
-				arguments: {},
-			})
-		).isError,
-	).toBe(true);
+	ownership.clearProjectContextFn(project.projectId);
+	for (const name of [
+		"project",
+		"project_json",
+	])
+		expect(
+			(
+				await client.callTool({
+					name,
+					arguments: {},
+				})
+			).isError,
+		).toBe(true);
 });

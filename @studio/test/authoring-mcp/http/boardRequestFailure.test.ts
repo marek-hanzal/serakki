@@ -5,6 +5,7 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	createMcpProjectFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -16,25 +17,15 @@ it.each([
 	"reports pre-dispatch admission separately from uncertain transport failure (dispatch: %s)",
 	async (dispatched) => {
 		const boardCommandFx = vi.fn(() => Effect.fail(new Error("Transport unavailable.")));
-		const { ownership, port, repository } = await createMcpHarness(
-			Effect.runPromise,
-			undefined,
-			undefined,
+		const { ownership, port, repository } = await createMcpHarness({
 			boardCommandFx,
-		);
+		});
 		if (dispatched) {
-			const config = createJobTestConfig();
-			await Effect.runPromise(
-				repository.createProjectFx({
-					version: {
-						major: 1,
-						minor: 0,
-					},
-					config,
-					resources: [],
-				}),
-			);
-			ownership.setProjectContextFn(config.meta.id);
+			const project = await createMcpProjectFn(repository, {
+				config: createJobTestConfig(),
+				resources: [],
+			});
+			ownership.setProjectContextFn(project.projectId);
 		}
 		const client = await connectMcpClient(port);
 		const response = await client.callTool({

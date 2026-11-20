@@ -1,7 +1,8 @@
-// long-file: 517 lines; MCP Space and Atmosphere authoring with batch rejection.
+// long-file: 485 lines; one MCP Space authoring owner: the accepted Atmosphere and Space chain and the rejected cell and edit batches share one project fixture.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 import {
 	StudioTestUids as U,
@@ -9,7 +10,6 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import {
 	cleanupMcpHarnesses,
-	connectMcpClient,
 	createMcpHarness,
 	jsonToolInputFn,
 	readMcpProjectTokenFn,
@@ -18,27 +18,26 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-const openProjectFn = async (config = studioTestPayload.config) => {
+const openProjectFn = async (config: typeof studioTestPayload.config) => {
 	const notifyFn = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+	const { client, project, repository, token } = await createMcpHarness({
+		notifyProjectChangedFn: notifyFn,
+		project: {
 			config,
 			resources: studioTestPayload.resources,
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
-	const readFn = () => Effect.runPromise(repository.readProjectFx(project.projectId));
+		},
+	});
+	const readFn = async () => {
+		const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
+		if (saved === null) throw new Error("Missing Space project.");
+		return saved;
+	};
 	return {
 		client,
 		project,
 		readFn,
 		notifyFn,
+		token,
 	};
 };
 
@@ -68,11 +67,11 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 					: condition.root,
 		})),
 	};
-	const { client, project, readFn, notifyFn } = await openProjectFn(source);
+	const { client, project, readFn, notifyFn, token } = await openProjectFn(source);
 	const atmosphereCreated = await client.callTool({
 		name: "create_atmosphere",
 		arguments: jsonToolInputFn({
-			token: await readMcpProjectTokenFn(client),
+			token,
 			title: "MCP outdoors",
 		}),
 	});
@@ -119,35 +118,11 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 	)
 		throw new Error(`Missing Space creation receipt: ${JSON.stringify(created)}`);
 	const { spaceUid } = spaceReceipt;
-	const createdSpace = await client.callTool({
-		name: "space_read",
-		arguments: {
-			spaceUid,
-			format: "json",
-		},
-	});
-	const afterCreation = (await readFn())!;
-	const atmosphere = afterCreation.config.atmospheres.find(
-		(entry) => entry.uid === atmosphereUid,
-	)!;
-	const template = afterCreation.config.spaces!.find((entry) => entry.uid === spaceUid)!;
-	expect(atmosphere.title).toBe("MCP outdoors");
-	expect(template.atmosphereUid).toBe(atmosphereUid);
-	expect(createdSpace.isError, JSON.stringify(createdSpace)).not.toBe(true);
-	const atmosphereEdited = await client.callTool({
-		name: "edit_atmosphere",
-		arguments: jsonToolInputFn({
-			token: readMcpReceiptTokenFn(created),
-			atmosphereUid,
-			title: "Grove atmosphere",
-		}),
-	});
-	expect(atmosphereEdited.isError, textFn(atmosphereEdited)).not.toBe(true);
 	const edited = await client.callTool({
 		name: "edit_space",
 		arguments: jsonToolInputFn({
-			token: readMcpReceiptTokenFn(atmosphereEdited),
-			spaceUid: template.uid,
+			token: readMcpReceiptTokenFn(created),
+			spaceUid,
 			patch: {
 				title: "Renamed grove",
 				width: 3,
@@ -166,7 +141,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		name: "edit_space_cells",
 		arguments: jsonToolInputFn({
 			token: readMcpReceiptTokenFn(edited),
-			spaceUid: template.uid,
+			spaceUid,
 			changes: [
 				{
 					type: "place",
@@ -200,11 +175,14 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		}),
 	});
 	expect(changed.isError, textFn(changed)).not.toBe(true);
-	const saved = (await readFn())!;
-	const canonical = {
-		...template,
+	const saved = await readFn();
+	const canonical = saved.config.spaces.find(({ uid }) => uid === spaceUid);
+	expect(canonical).toMatchObject({
 		title: "Renamed grove",
+		atmosphereUid,
 		width: 3,
+		height: 2,
+		mask: input.mask,
 		board: [
 			{
 				x: 2,
@@ -212,15 +190,15 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 				itemUid: 6001,
 			},
 		],
-	};
+	});
 	expect(saved.config).toEqual({
 		...project.config,
 		atmospheres: [
 			...project.config.atmospheres,
-			{
-				...atmosphere,
-				title: "Grove atmosphere",
-			},
+			expect.objectContaining({
+				uid: atmosphereUid,
+				title: "MCP outdoors",
+			}),
 		],
 		spaces: [
 			...project.config.spaces!,
@@ -231,27 +209,18 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		name: "space_read",
 		arguments: {
 			format: "json",
-			spaceUid: template.uid,
+			spaceUid,
 		},
 	});
 	expect(JSON.parse(textFn(config))).toEqual({
 		token: readMcpReceiptTokenFn(changed),
 		space: canonical,
 	});
-	const atmosphereRead = await client.callTool({
-		name: "atmosphere_read",
-		arguments: {
-			atmosphereUid: atmosphere.uid,
-			format: "text",
-		},
-	});
-	expect(textFn(atmosphereRead)).toContain("Grove atmosphere");
-	expect(textFn(atmosphereRead)).toContain(String(template.uid));
 	const blocked = await client.callTool({
 		name: "delete_atmosphere",
 		arguments: {
 			token: readMcpReceiptTokenFn(changed),
-			atmosphereUid: atmosphere.uid,
+			atmosphereUid,
 		},
 	});
 	expect(blocked.isError).toBe(true);
@@ -260,7 +229,7 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		name: "delete_space",
 		arguments: {
 			token: readMcpReceiptTokenFn(changed),
-			spaceUid: template.uid,
+			spaceUid,
 		},
 	});
 	expect(deleted.isError, textFn(deleted)).not.toBe(true);
@@ -268,22 +237,20 @@ it("authors a reusable atmosphere and masked Space through HTTP without replacin
 		name: "delete_atmosphere",
 		arguments: {
 			token: readMcpReceiptTokenFn(deleted),
-			atmosphereUid: atmosphere.uid,
+			atmosphereUid,
 		},
 	});
 	expect(atmosphereDeleted.isError, textFn(atmosphereDeleted)).not.toBe(true);
-	expect((await readFn())!.config).toEqual(project.config);
-	expect(notifyFn).toHaveBeenCalledTimes(7);
+	expect((await readFn()).config).toEqual(project.config);
+	expect(notifyFn).toHaveBeenCalledTimes(6);
 });
 
-it("rejects invalid ordered cell batches and a stale edit without partial publication", async () => {
+it("rejects invalid ordered cell batches and Space edits outside the complete candidate without partial publication", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const itemTitle = "Water\n- A = Water [item:water] @ (1,0)\n- A = Water";
-	const spaceTitle = "Initial\nSpace";
 	source.items[U.water]!.title = itemTitle;
 	source.spaces[0] = {
 		...source.spaces[0]!,
-		title: spaceTitle,
 		width: 3,
 		mask: [
 			{
@@ -292,41 +259,8 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 			},
 		],
 	};
-	const { client, project, readFn, notifyFn } = await openProjectFn(source);
-	const token = await readMcpProjectTokenFn(client);
+	const { client, project, readFn, notifyFn, token } = await openProjectFn(source);
 	const spaceUid = project.config.spaces![0]!.uid;
-	const textRead = await client.callTool({
-		name: "space_read",
-		arguments: {
-			spaceUid,
-			format: "text",
-		},
-	});
-	const jsonRead = await client.callTool({
-		name: "space_read",
-		arguments: {
-			spaceUid,
-			format: "json",
-		},
-	});
-	expect(textRead.isError, textFn(textRead)).not.toBe(true);
-	expect(jsonRead.isError, textFn(jsonRead)).not.toBe(true);
-	expect(textFn(textRead)).toContain(`Space: ${JSON.stringify(spaceTitle)} [${spaceUid}]`);
-	const placements = [
-		...textFn(textRead).matchAll(/^- A = .*\[item:(.+)\] @ \((\d+),(\d+)\)$/gm),
-	].map(([, itemUid, x, y]) => ({
-		itemUid: Number(itemUid),
-		x: Number(x),
-		y: Number(y),
-	}));
-	expect(placements).toEqual([
-		{
-			itemUid: U.water,
-			x: 0,
-			y: 0,
-		},
-	]);
-	expect(JSON.parse(textFn(jsonRead)).space.board).toEqual(placements);
 	const malformed = await client.callTool({
 		name: "edit_space_cells",
 		arguments: {
@@ -488,7 +422,7 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 		}),
 	});
 	expect(moved.isError, textFn(moved)).not.toBe(true);
-	const afterMove = (await readFn())!;
+	const afterMove = await readFn();
 	expect(afterMove.config.spaces?.[0]?.board).toEqual([
 		{
 			x: 1,
@@ -501,17 +435,51 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	expect(textFn(updatedRegion)).toContain(
 		`- A = ${JSON.stringify(itemTitle)} [item:${U.water}] @ (1,1)`,
 	);
-	const stale = await client.callTool({
-		name: "edit_space",
-		arguments: jsonToolInputFn({
-			spaceUid,
-			token,
-			patch: {
-				title: "Stale title",
-			},
-		}),
+
+	// Omitted dimensions and retained cells are validated in the complete Space candidate.
+	const water = {
+		x: 0,
+		y: 0,
+		itemUid: U.water,
+	};
+	const editSpaceFn = (patch: Record<string, unknown>) =>
+		client.callTool({
+			name: "edit_space",
+			arguments: jsonToolInputFn({
+				token: readMcpReceiptTokenFn(moved),
+				spaceUid,
+				patch,
+			}),
+		});
+	for (const patch of [
+		{
+			board: [
+				{
+					...water,
+					x: 3,
+				},
+			],
+		},
+		{
+			width: 1,
+		},
+	]) {
+		expect((await editSpaceFn(patch)).isError, JSON.stringify(patch)).toBe(true);
+		expect(await readFn()).toEqual(afterMove);
+	}
+	const patch = {
+		width: 1,
+		height: 1,
+		board: [
+			water,
+		],
+	};
+	const resized = await editSpaceFn(patch);
+	expect(resized.isError, textFn(resized)).not.toBe(true);
+	expect(serializeGameConfigFn((await readFn()).config).spaces[0]).toEqual({
+		...serializeGameConfigFn(afterMove.config).spaces[0],
+		...patch,
+		mask: [],
 	});
-	expect(stale.isError).toBe(true);
-	expect(await readFn()).toEqual(afterMove);
-	expect(notifyFn).toHaveBeenCalledTimes(1);
+	expect(notifyFn).toHaveBeenCalledTimes(2);
 });

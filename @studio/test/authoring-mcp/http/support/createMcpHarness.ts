@@ -3,7 +3,6 @@ import {
 	createServer,
 	type IncomingMessage,
 	type RequestListener,
-	type Server,
 	type ServerResponse,
 } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -17,6 +16,8 @@ import { toFetchHandler, toNodeHandler } from "srvx/node";
 
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
+import type { ProjectCreationSchema } from "~studio/project-authoring/schema/ProjectCreationSchema";
+import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 
 const cleanups: Array<() => Promise<void> | void> = [];
@@ -33,11 +34,9 @@ export const jsonToolInputFn = (input: unknown) => ({
 	input: JSON.stringify(input),
 });
 
-export const createProjectRepository = async (
-	registerCleanup: (cleanup: () => Promise<void>) => void = registerMcpCleanup,
-): Promise<OwnedStudioProjectRepository> => {
+export const createProjectRepository = async (): Promise<OwnedStudioProjectRepository> => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-studio-mcp-projects-"));
-	registerCleanup(() =>
+	registerMcpCleanup(() =>
 		rm(root, {
 			force: true,
 			recursive: true,
@@ -49,9 +48,27 @@ export const createProjectRepository = async (
 			projectsRoot: join(root, "projects"),
 		}).pipe(Effect.provide(TestNodeServicesLayer)),
 	);
-	registerCleanup(() => Effect.runPromise(repository.closeFx));
+	registerMcpCleanup(() => Effect.runPromise(repository.closeFx));
 	return repository;
 };
+
+export type McpProjectInput = Pick<ProjectCreationSchema.Type, "config" | "resources">;
+
+/** Every MCP fixture project uses the current major project format. */
+export const createMcpProjectFn = (
+	repository: OwnedStudioProjectRepository,
+	{ config, resources }: McpProjectInput,
+) =>
+	Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config,
+			resources,
+		}),
+	);
 
 export const reserveReleasedPort = () =>
 	new Promise<number>((resolve, reject) => {
@@ -67,9 +84,7 @@ export const reserveReleasedPort = () =>
 		});
 	});
 
-export const createMcpHost = async (
-	registerCleanup: (cleanup: () => Promise<void> | void) => void = registerMcpCleanup,
-) => {
+export const createMcpHost = async () => {
 	let ownership: createStudioMcpOwnershipFx.Output | undefined;
 	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (ownership?.handleRequestFn(request, response)) return;
@@ -90,7 +105,7 @@ export const createMcpHost = async (
 			resolve(address.port);
 		});
 	});
-	registerCleanup(
+	registerMcpCleanup(
 		() =>
 			new Promise<void>((resolve, reject) => {
 				server.closeAllConnections();
@@ -99,7 +114,6 @@ export const createMcpHost = async (
 	);
 	return {
 		port,
-		server,
 		attachFn: (candidate: createStudioMcpOwnershipFx.Output) => {
 			ownership = candidate;
 		},
@@ -127,66 +141,6 @@ export const connectMcpClient = async (port: number) => {
 	return client;
 };
 
-export interface McpHarness {
-	readonly server: Server;
-	readonly ownership: createStudioMcpOwnershipFx.Output;
-	readonly port: number;
-	readonly repository: OwnedStudioProjectRepository;
-}
-
-export const createMcpHarness = async (
-	runPromiseFn: createStudioMcpOwnershipFx.Props["runPromiseFn"] = Effect.runPromise,
-	notifyProjectChanged: (projectId: string) => void = () => undefined,
-	writeMcpLogFx?: createStudioMcpOwnershipFx.Props["writeMcpLogFx"],
-	boardCommandFx: createStudioMcpOwnershipFx.Props["boardCommandFx"] = () =>
-		Effect.fail(new Error("Board is unavailable in this harness.")),
-	refreshProjectFx?: createStudioMcpOwnershipFx.Props["refreshProjectFx"],
-): Promise<McpHarness> => {
-	const repository = await createProjectRepository();
-	const host = await createMcpHost();
-	const port = host.port;
-	const ownership = Effect.runSync(
-		createStudioMcpOwnershipFx({
-			boardCommandFx,
-			refreshProjectFx,
-			writeMcpLogFx,
-			studio: {
-				type: "ready",
-				repository,
-			},
-			notifyProjectChangedFn: notifyProjectChanged,
-			runPromiseFn,
-		}).pipe(Effect.provide(TestEngineImageLayer)),
-	);
-	host.attachFn(ownership);
-	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
-	return {
-		ownership,
-		port,
-		repository,
-		server: host.server,
-	};
-};
-
-export const readMcpProjectTokenFn = async (client: Client): Promise<string> => {
-	const result = await client.callTool({
-		name: "project_json",
-		arguments: {},
-	});
-	const receipt = result.structuredContent;
-	if (
-		result.isError ||
-		!isMatching(
-			{
-				token: P.string,
-			},
-			receipt,
-		)
-	)
-		throw new Error(`Could not read the MCP project token: ${JSON.stringify(result)}`);
-	return receipt.token;
-};
-
 export const readMcpReceiptTokenFn = (result: {
 	readonly isError?: boolean;
 	readonly structuredContent?: unknown;
@@ -204,3 +158,85 @@ export const readMcpReceiptTokenFn = (result: {
 		throw new Error(`Missing accepted MCP write token: ${JSON.stringify(result)}`);
 	return receipt.token;
 };
+
+export const readMcpProjectTokenFn = async (client: Client) =>
+	readMcpReceiptTokenFn(
+		await client.callTool({
+			name: "project_json",
+			arguments: {},
+		}),
+	);
+
+export interface McpHarness {
+	readonly ownership: createStudioMcpOwnershipFx.Output;
+	readonly port: number;
+	readonly repository: OwnedStudioProjectRepository;
+}
+
+/** The harness project is created, selected as the MCP context and read through a connected client. */
+interface McpProjectHarness extends McpHarness {
+	readonly client: Client;
+	readonly project: ProjectPayloadSchema.Type;
+	readonly token: string;
+}
+
+interface McpHarnessOptions
+	extends Partial<
+		Pick<
+			createStudioMcpOwnershipFx.Props,
+			"boardCommandFx" | "notifyProjectChangedFn" | "refreshProjectFx" | "writeMcpLogFx"
+		>
+	> {
+	readonly project?: McpProjectInput;
+}
+
+export function createMcpHarness(
+	options?: McpHarnessOptions & {
+		readonly project?: undefined;
+	},
+): Promise<McpHarness>;
+export function createMcpHarness(
+	options: McpHarnessOptions & {
+		readonly project: McpProjectInput;
+	},
+): Promise<McpProjectHarness>;
+export async function createMcpHarness({
+	project: input,
+	boardCommandFx = () => Effect.fail(new Error("Board is unavailable in this harness.")),
+	notifyProjectChangedFn = () => undefined,
+	refreshProjectFx,
+	writeMcpLogFx,
+}: McpHarnessOptions = {}): Promise<McpHarness | McpProjectHarness> {
+	const repository = await createProjectRepository();
+	const host = await createMcpHost();
+	const ownership = Effect.runSync(
+		createStudioMcpOwnershipFx({
+			boardCommandFx,
+			refreshProjectFx,
+			writeMcpLogFx,
+			studio: {
+				type: "ready",
+				repository,
+			},
+			notifyProjectChangedFn,
+			runPromiseFn: Effect.runPromise,
+		}).pipe(Effect.provide(TestEngineImageLayer)),
+	);
+	host.attachFn(ownership);
+	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
+	const harness = {
+		ownership,
+		port: host.port,
+		repository,
+	};
+	if (input === undefined) return harness;
+	const project = await createMcpProjectFn(repository, input);
+	ownership.setProjectContextFn(project.projectId);
+	const client = await connectMcpClient(host.port);
+	return {
+		...harness,
+		client,
+		project,
+		token: await readMcpProjectTokenFn(client),
+	};
+}

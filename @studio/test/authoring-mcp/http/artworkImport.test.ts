@@ -3,37 +3,22 @@ import { afterEach, expect, it } from "vitest";
 
 import type { createMcpDiagnosticHandlerFx } from "~studio/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import {
-	cleanupMcpHarnesses,
-	connectMcpClient,
-	readMcpProjectTokenFn,
-	createMcpHarness,
-} from "./support/createMcpHarness";
+import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("rejects a private ChatGPT download URL through artwork_import without creating a resource", async () => {
 	const records: createMcpDiagnosticHandlerFx.Record[] = [];
-	const { ownership, port, repository } = await createMcpHarness(
-		Effect.runPromise,
-		undefined,
-		(record) =>
+	const { client, project, repository, token } = await createMcpHarness({
+		writeMcpLogFx: (record) =>
 			Effect.sync(() => {
 				records.push(record);
 			}),
-	);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
+		project: {
 			config: studioTestConfig,
 			resources: [],
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	const client = await connectMcpClient(port);
+		},
+	});
 	const result = await client.callTool({
 		name: "artwork_import",
 		arguments: {
@@ -41,7 +26,7 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 				download_url: "https://127.0.0.1/private.png?token=PRIVATE_TOKEN",
 				file_id: "file-private",
 			},
-			token: await readMcpProjectTokenFn(client),
+			token,
 		},
 	});
 	expect(result.isError).toBe(true);

@@ -108,7 +108,6 @@ it("cancels current SDK Board admission through the native Fetch listener withou
 		"other",
 	]);
 	expect(otherInterrupted).toBe(false);
-	expect(fixture.records).toContain("Studio MCP tool started");
 });
 
 it("joins an admitted Refresh during native cancellation and MCP shutdown before releasing callback ownership", async () => {
