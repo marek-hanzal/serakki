@@ -1,160 +1,56 @@
-import type { z } from "zod";
+// long-file: 504 lines; one canonical memory store: the state map, permit, identity allocator and commit/publish path, and the whole-project lifecycle that creates, replaces, versions, reads and retires entire states.
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
-import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
-import { prepareProjectItemUpsertFx } from "~studio/project-authoring/fx/prepareProjectItemUpsertFx";
-import { prepareProjectItemDeletionFx } from "~studio/project-authoring/fx/prepareProjectItemDeletionFx";
 import { Clock, Effect, Result, type Scope, Semaphore } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";
-import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
-import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { readNextProjectRevisionFn } from "~studio/project-authoring/fn/readNextProjectRevisionFn";
+import { admitMemorySeedsFx } from "~studio/project-authoring/fx/admitMemorySeedsFx";
+import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
+import { assertResourceIdentitiesFx } from "~studio/project-authoring/fx/assertResourceIdentitiesFx";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
-import { assertSpaceReferencesFx } from "~studio/project-authoring/fx/assertSpaceReferencesFx";
-import { assertPlaylistReferencesFx } from "~studio/project-authoring/fx/assertPlaylistReferencesFx";
 import { assertAtmosphereReferencesFx } from "~studio/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
-import { assertOutcomePositionsFx } from "~studio/project-authoring/fx/assertOutcomePositionsFx";
-import { assertProjectResourceReferencesFx } from "~studio/project-authoring/fx/assertProjectResourceReferencesFx";
-import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
-import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
-import { prepareProjectResourcesDeletionFx } from "~studio/project-authoring/fx/prepareProjectResourcesDeletionFx";
+import { createMemoryConfigOperationsFx } from "~studio/project-authoring/fx/createMemoryConfigOperationsFx";
+import { createMemoryResourceOperationsFx } from "~studio/project-authoring/fx/createMemoryResourceOperationsFx";
+import { createMemorySourceOperationsFx } from "~studio/project-authoring/fx/createMemorySourceOperationsFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { ProjectResourceReplacementSchema } from "~studio/project-authoring/schema/ProjectResourceReplacementSchema";
 
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
+import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
+import type { MemoryProjectState } from "~studio/project-authoring/type/MemoryProjectState";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
-import { match, P } from "ts-pattern";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import type { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
-
-interface MemoryProjectState {
-	readonly project: ProjectPayloadSchema.Type;
-	readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
-}
-
-const isValidMediaUrlFn = (url: MediaUrl): boolean =>
-	typeof url === "string"
-		? url.length > 0
-		: url !== null && url.key.length > 0 && typeof url.useFx === "function";
-
-const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
-	cause instanceof ProjectRepositoryError && cause.operation === operation
-		? cause
-		: new ProjectRepositoryError({
-				operation,
-				message,
-				cause,
-			});
-
-const cloneResourceFn = (resource: ResourceSchema.Type): MemoryProjectResource.DetachedBinary => ({
-	...resource,
-	bytes: new Uint8Array(resource.bytes),
-});
-
-const cloneSourceFn = (
-	source: MemoryProjectResource["source"],
-): MemoryProjectResource["source"] => {
-	if ("url" in source)
-		return {
-			url: source.url,
-		};
-	if ("path" in source)
-		return {
-			path: source.path,
-		};
-	return {
-		resource: cloneResourceFn(source.resource),
-	};
-};
-
-const admitUrlSourceFn = (
-	source: MemoryProjectResource["source"] | undefined,
-): MemoryProjectResource.AdmittedSource | undefined =>
-	match(source)
-		.with(
-			{
-				resource: P.select(),
-			},
-			(resource) => ({
-				readResourceFn: () => cloneResourceFn(resource),
-			}),
-		)
-		.otherwise((source) => source);
-
-const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(function* (
-	config: GameConfig,
-	operation: ProjectRepositoryOperation,
-) {
-	for (const [uid, item] of config.itemById) {
-		if (uid !== item.uid)
-			return yield* Effect.fail(
-				errorFn(
-					operation,
-					`Studio item record key ${JSON.stringify(uid)} differs from item UID ${JSON.stringify(item.uid)}.`,
-				),
-			);
-	}
-});
-
-const assertResourceIdentitiesFx = (
-	resources: readonly z.infer<typeof ResourceProjectionSchema>[],
-	operation: ProjectRepositoryOperation = "upsert-resource",
-) =>
-	Effect.gen(function* () {
-		const targets: string[] = [];
-		for (const resource of resources) {
-			targets.push(
-				`${resource.type}/${resource.uid}.${readResourceExtensionFn(resource.type)}`,
-			);
-			if (resource.type === "image" || resource.type === "artwork")
-				targets.push(`${resource.type}/${resource.uid}.pack.avif`);
-		}
-		const collision = readPortablePathCollisionFn(targets);
-		if (collision !== undefined)
-			return yield* Effect.fail(
-				errorFn(
-					operation,
-					`Resource files ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide.`,
-				),
-			);
-	});
 
 export namespace createMemoryProjectRepositoryFx {
 	export interface Snapshot {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly sources: readonly MemoryProjectResource[];
 	}
-	export interface Props {
+	export interface Props extends admitMemorySeedsFx.Props {
 		readonly prepareMaterialsFx?: (
 			props: prepareProjectMaterialsFx.Props,
 			isPublishedFn: () => boolean,
 		) => Effect.Effect<prepareProjectMaterialsFx.Output, unknown, Scope.Scope>;
-		readonly projects: readonly ProjectPayloadSchema.Type[];
-		readonly resources?: readonly MemoryProjectResource[];
 		readonly onChangeFx?: (
 			snapshot: Snapshot,
 			previousProjectId: string,
 		) => Effect.Effect<void>;
 	}
 
-	export interface Repository extends ProjectRepository.Service {
+	export interface Repository
+		extends ProjectRepository.Service,
+			createMemorySourceOperationsFx.Operations {
 		readonly readSnapshotFx: (projectId: string) => Effect.Effect<Snapshot | null>;
 		readonly replaceProjectFx: (
 			snapshot: Snapshot,
@@ -164,186 +60,8 @@ export namespace createMemoryProjectRepositoryFx {
 			readonly projectId: string;
 			readonly version: VersionPartsSchema.Type;
 		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
-		readonly upsertResourceSourcesFx: (props: {
-			readonly projectId: string;
-			readonly expectedRevision?: number;
-			readonly admitPublicationFn?: () => ProjectRepositoryError | undefined;
-			readonly resources: readonly {
-				readonly resource: z.infer<typeof ResourceProjectionSchema>;
-				readonly source: MemoryProjectResource["source"];
-			}[];
-		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
-		readonly upsertResourcePackFx: (props: {
-			readonly projectId: string;
-			readonly resourceUid: number;
-			readonly expectedVersion: string;
-			readonly expectedSource?: MemoryProjectResource["source"];
-			readonly pack: {
-				readonly source: MemoryProjectResource["source"];
-				readonly size: number;
-			};
-		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
-		/** Returns a detached copy of all current resource bodies. */
-		readonly readResourcesFn: () => readonly MemoryProjectResource[];
-		/** Pins immutable publication metadata; a binary reader detaches only the requested body. */
-		readonly captureResourceSourcesFn: (
-			projectId: string,
-		) => MemoryProjectResource.ReadSourceFn;
 	}
 }
-
-const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
-	projects,
-	resources = [],
-}: createMemoryProjectRepositoryFx.Props) {
-	const states = new Map<string, MemoryProjectState>();
-	const seeds = yield* Effect.try({
-		try: () => ({
-			projects: projects.map((project) =>
-				ProjectPayloadSchema.parse(serializeProjectFn(project)),
-			),
-		}),
-		catch: (cause) =>
-			errorFn("create-project", "The memory Studio project seeds are invalid.", cause),
-	});
-
-	for (const project of seeds.projects) {
-		if (states.has(project.projectId) || project.projectId !== project.config.meta.id)
-			return yield* Effect.fail(
-				errorFn(
-					"create-project",
-					`Studio project identity ${project.projectId} is duplicated or differs from its config.`,
-				),
-			);
-		yield* assertItemIdentitiesFx(project.config, "create-project");
-		yield* assertAtmosphereReferencesFx(project.config, "create-project");
-		yield* assertMaterialReferencesFx(project.config, "create-project");
-		yield* assertConditionReferencesFx(project.config, "create-project");
-		yield* assertUniqueLineUidsFx(project.config, "create-project");
-		yield* assertResourceIdentitiesFx(project.resources, "create-project");
-		if (new Set(project.resources.map(({ uid }) => uid)).size !== project.resources.length)
-			return yield* Effect.fail(
-				errorFn(
-					"create-project",
-					`Studio project ${project.projectId} has duplicate resource IDs.`,
-				),
-			);
-		yield* Effect.try({
-			try: () => ProjectSchema.parse(serializeProjectSnapshotFn(project)),
-			catch: (cause) =>
-				errorFn("create-project", "The project UID inventory or cursor is invalid.", cause),
-		});
-		const sources = new Map<number, Pick<MemoryProjectResource, "source" | "pack">>();
-		for (const resource of project.resources) {
-			const matches = resources.filter(
-				({ identity }) =>
-					identity.projectId === project.projectId &&
-					identity.resourceUid === resource.uid &&
-					identity.version === resource.version,
-			);
-			const source = matches[0]?.source;
-			if (matches.length !== 1 || source === undefined)
-				return yield* Effect.fail(
-					errorFn(
-						"create-project",
-						`Resource ${project.projectId}/${resource.uid}@${resource.version} requires exactly one memory source.`,
-					),
-				);
-			const admittedSource = yield* Effect.try({
-				try: () => {
-					if ("url" in source) {
-						if (!isValidMediaUrlFn(source.url))
-							throw new Error(
-								"A memory resource requires a media URL or read capability.",
-							);
-						return {
-							url: source.url,
-						};
-					}
-					if ("path" in source) {
-						if (source.path.length === 0)
-							throw new Error("A native resource path must be non-empty.");
-						return {
-							path: source.path,
-						};
-					}
-					const body = ResourceSchema.parse(source.resource);
-					if (
-						body.uid !== resource.uid ||
-						body.type !== resource.type ||
-						body.bytes.byteLength !== resource.size
-					)
-						throw new Error("Memory resource bytes do not match their descriptor.");
-					return {
-						resource: {
-							...body,
-							bytes: new Uint8Array(body.bytes),
-						},
-					};
-				},
-				catch: (cause) =>
-					errorFn("create-project", `Memory resource ${resource.uid} is invalid.`, cause),
-			});
-			const pack = matches[0]?.pack;
-			const visual = resource.type === "artwork" || resource.type === "image";
-			if (visual && (resource.pack === undefined || pack === undefined))
-				return yield* Effect.fail(
-					errorFn("create-project", `Resource ${resource.uid} requires its pack body.`),
-				);
-			if (!visual && (resource.pack !== undefined || pack !== undefined))
-				return yield* Effect.fail(
-					errorFn(
-						"create-project",
-						`Nonvisual resource ${resource.uid} cannot have a pack body.`,
-					),
-				);
-			if (
-				// biome-ignore lint/plugin/review-long-condition: An inline pack must match the resource identity, media type and declared size as one consistency check.
-				pack !== undefined &&
-				"resource" in pack &&
-				(pack.resource.uid !== resource.uid ||
-					pack.resource.type !== resource.type ||
-					pack.resource.bytes.byteLength !== resource.pack?.size)
-			)
-				return yield* Effect.fail(
-					errorFn(
-						"create-project",
-						`Resource ${resource.uid} pack bytes do not match their descriptor.`,
-					),
-				);
-			sources.set(resource.uid, {
-				source: admittedSource,
-				...(pack === undefined
-					? {}
-					: {
-							pack: cloneSourceFn(pack),
-						}),
-			});
-		}
-		states.set(project.projectId, {
-			project,
-			sources,
-		});
-	}
-	if (
-		resources.some(
-			({ identity }) =>
-				!states
-					.get(identity.projectId)
-					?.project.resources.some(
-						({ uid, version }) =>
-							uid === identity.resourceUid && version === identity.version,
-					),
-		)
-	)
-		return yield* Effect.fail(
-			errorFn(
-				"create-project",
-				"Memory resource sources must belong to an admitted project.",
-			),
-		);
-	return states;
-});
 
 /** One canonical in-memory project store; writes and idle admission share the same boundary. */
 export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRepositoryFx")(
@@ -404,7 +122,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			Effect.suspend(() => {
 				const state = states.get(projectId);
 				return state === undefined
-					? Effect.fail(errorFn(operation, `Studio project ${projectId} does not exist.`))
+					? Effect.fail(
+							readProjectRepositoryErrorFn(
+								operation,
+								`Studio project ${projectId} does not exist.`,
+							),
+						)
 					: Effect.succeed(state);
 			});
 		const assertRevisionFx = (
@@ -438,7 +161,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			);
 			if (new Set(submittedUids).size !== submittedUids.length)
 				return yield* Effect.fail(
-					errorFn(operation, "Owned UIDs must be globally unique in the project."),
+					readProjectRepositoryErrorFn(
+						operation,
+						"Owned UIDs must be globally unique in the project.",
+					),
 				);
 			const occupied = new Set(submittedUids);
 			// This Set exists only for this unpublished preparation; each channel keeps its issued ID.
@@ -470,7 +196,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							)
 							.pipe(
 								Effect.mapError((cause) =>
-									errorFn(
+									readProjectRepositoryErrorFn(
 										operation,
 										"Material preparation failed; the previous project remains active.",
 										cause,
@@ -480,7 +206,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			const nextId = config.meta.id;
 			if (nextId !== state.project.projectId && states.has(nextId))
 				return yield* Effect.fail(
-					errorFn("replace-config", `Studio project ID ${nextId} is already open.`),
+					readProjectRepositoryErrorFn(
+						"replace-config",
+						`Studio project ID ${nextId} is already open.`,
+					),
 				);
 			const nowMs = clock.currentTimeMillisUnsafe();
 			const nextRevision = readNextProjectRevisionFn({
@@ -488,7 +217,9 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				project: state.project,
 			});
 			if (Result.isFailure(nextRevision))
-				return yield* Effect.fail(errorFn(operation, nextRevision.failure));
+				return yield* Effect.fail(
+					readProjectRepositoryErrorFn(operation, nextRevision.failure),
+				);
 			const updatedAtMs = nextRevision.success;
 			const ownedUids = readProjectOwnedUidsFn(
 				config,
@@ -496,7 +227,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			);
 			if (new Set(ownedUids).size !== ownedUids.length)
 				return yield* Effect.fail(
-					errorFn(operation, "Owned UIDs must be globally unique in the project."),
+					readProjectRepositoryErrorFn(
+						operation,
+						"Owned UIDs must be globally unique in the project.",
+					),
 				);
 			const project: ProjectPayloadSchema.Type = {
 				...state.project,
@@ -548,7 +282,11 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								})),
 						}),
 						catch: (cause) =>
-							errorFn("create-project", "The Studio project is invalid.", cause),
+							readProjectRepositoryErrorFn(
+								"create-project",
+								"The Studio project is invalid.",
+								cause,
+							),
 					});
 					const projectId = admitted.config.meta.id;
 					const initialUids = readProjectOwnedUidsFn(
@@ -557,7 +295,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					);
 					if (new Set(initialUids).size !== initialUids.length)
 						return yield* Effect.fail(
-							errorFn(
+							readProjectRepositoryErrorFn(
 								"create-project",
 								"Owned UIDs must be globally unique in the project.",
 							),
@@ -569,7 +307,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					yield* assertUniqueLineUidsFx(admitted.config, "create-project");
 					if (states.has(projectId))
 						return yield* Effect.fail(
-							errorFn(
+							readProjectRepositoryErrorFn(
 								"create-project",
 								`Studio project ${projectId} already exists.`,
 							),
@@ -579,7 +317,10 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						admitted.resources.length
 					)
 						return yield* Effect.fail(
-							errorFn("create-project", "Studio resource IDs are duplicated."),
+							readProjectRepositoryErrorFn(
+								"create-project",
+								"Studio resource IDs are duplicated.",
+							),
 						);
 					const nowMs = clock.currentTimeMillisUnsafe();
 					const project: ProjectPayloadSchema.Type = {
@@ -643,278 +384,27 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const upsertItemFx: ProjectRepository.Service["upsertItemFx"] = ({
-			createOnly,
-			projectId,
-			expectedRevision,
-			item: candidate,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const item = yield* Effect.try({
-						try: () => ItemSchema.parse(candidate),
-						catch: (cause) =>
-							errorFn("upsert-item", "The Studio item is invalid.", cause),
-					});
-					const state = yield* readStateFx(projectId, "upsert-item");
-					if (expectedRevision !== undefined)
-						yield* assertRevisionFx(state, expectedRevision, "upsert-item");
-					if (createOnly === true && state.project.config.itemById.has(item.uid))
-						return yield* Effect.fail(
-							errorFn("upsert-item", `Item ${item.uid} already exists.`),
-						);
-					const config = yield* prepareProjectItemUpsertFx(state.project, item);
-					return projectCommitFn(
-						yield* commitFx("upsert-item", state, config, state.project.resources),
-						state.project.revision,
-					);
-				}),
-			);
+		const configOperations = yield* createMemoryConfigOperationsFx({
+			operations,
+			readStateFx,
+			assertRevisionFx,
+			commitFx,
+		});
+		const resourceOperations = yield* createMemoryResourceOperationsFx({
+			operations,
+			readStateFx,
+			assertRevisionFx,
+			commitFx,
+		});
 
-		const replaceConfigFx: ProjectRepository.Service["replaceConfigFx"] = ({
-			projectId,
-			expectedRevision,
-			config: candidate,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const parsed = yield* Effect.try({
-						try: () => GameConfigSchema.parse(candidate),
-						catch: (cause) =>
-							errorFn(
-								"replace-config",
-								"The Studio project config is invalid.",
-								cause,
-							),
-					});
-					const config = prepareGameConfigFn(parsed);
-					const state = yield* readStateFx(projectId, "replace-config");
-					yield* assertRevisionFx(state, expectedRevision, "replace-config");
-					yield* assertItemIdentitiesFx(config, "replace-config");
-					yield* assertAtmosphereReferencesFx(config, "replace-config");
-					yield* assertMaterialReferencesFx(config, "replace-config");
-					yield* assertConditionReferencesFx(config, "replace-config");
-					yield* assertUniqueLineUidsFx(config, "replace-config");
-					yield* assertSpaceReferencesFx(config, state.project.config, "replace-config");
-					yield* assertPlaylistReferencesFx(
-						config,
-						state.project.config,
-						"replace-config",
-					);
-					yield* assertOutcomePositionsFx(config, state.project.config, "replace-config");
-					yield* assertProjectResourceReferencesFx(
-						config,
-						state.project,
-						"replace-config",
-					);
-					// Recheck shared rules under the permit without applying caller-side normalization.
-					const validation = prepareProjectConfigFn({
-						candidate: parsed,
-						project: state.project,
-					});
-					if (validation.issues.length > 0)
-						return yield* Effect.fail(
-							errorFn(
-								"replace-config",
-								`Project configuration was not saved: ${validation.issueSummary}`,
-							),
-						);
-					return projectCommitFn(
-						yield* commitFx("replace-config", state, config, state.project.resources),
-						state.project.revision,
-					);
-				}),
-			);
-
-		const deleteItemFx: ProjectRepository.Service["deleteItemFx"] = ({
-			projectId,
-			expectedRevision,
-			itemUid,
-			force,
-		}) =>
-			operations
-				.withPermits(1)(
-					Effect.gen(function* () {
-						const state = yield* readStateFx(projectId, "delete-item");
-						yield* assertRevisionFx(state, expectedRevision, "delete-item");
-						const config = yield* prepareProjectItemDeletionFx({
-							config: state.project.config,
-							itemUid,
-							force,
-						});
-						return projectCommitFn(
-							yield* commitFx("delete-item", state, config, state.project.resources),
-							state.project.revision,
-						);
-					}),
-				)
-				.pipe(
-					Effect.mapError((cause) =>
-						errorFn(
-							"delete-item",
-							`Item ${itemUid} could not be deleted from project ${projectId}.`,
-							cause,
-						),
-					),
-				);
-
-		const saveResourceMetadataFx: ProjectRepository.Service["saveResourceMetadataFx"] = ({
-			projectId,
-			expectedRevision,
-			resourceUid,
-			title,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const state = yield* readStateFx(projectId, "save-resource-metadata");
-					yield* assertRevisionFx(state, expectedRevision, "save-resource-metadata");
-					if (
-						state.project.resources.some(
-							(resource) =>
-								resource.uid === resourceUid && resource.type === "material",
-						)
-					)
-						return yield* Effect.fail(
-							errorFn(
-								"save-resource-metadata",
-								"Prepared resources are owned by Material Save.",
-							),
-						);
-					if (!state.project.resources.some(({ uid }) => uid === resourceUid))
-						return yield* Effect.fail(
-							errorFn(
-								"save-resource-metadata",
-								`Resource ${resourceUid} does not exist.`,
-							),
-						);
-					const metadata = yield* Effect.try({
-						try: () =>
-							ResourceMetadataSchema.parse({
-								title,
-							}),
-						catch: (cause) =>
-							errorFn(
-								"save-resource-metadata",
-								`Resource ${resourceUid} has invalid metadata.`,
-								cause,
-							),
-					});
-					return cloneProjectFn(
-						yield* commitFx(
-							"save-resource-metadata",
-							state,
-							state.project.config,
-							state.project.resources.map((resource) =>
-								resource.uid === resourceUid
-									? {
-											...resource,
-											title: metadata.title,
-										}
-									: resource,
-							),
-						),
-					);
-				}),
-			);
-
-		const replaceResourceFx: ProjectRepository.Service["replaceResourceFx"] = ({
-			projectId,
-			expectedRevision,
-			resourceUid,
-			resource: candidate,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const resource = yield* Effect.try({
-						try: () => ProjectResourceReplacementSchema.parse(candidate),
-						catch: (cause) =>
-							errorFn(
-								"replace-resource",
-								"The replacement resource is invalid.",
-								cause,
-							),
-					});
-					if ("path" in resource)
-						return yield* Effect.fail(
-							errorFn(
-								"replace-resource",
-								"Native resource file replacement is unavailable in a memory Studio project.",
-							),
-						);
-					const state = yield* readStateFx(projectId, "replace-resource");
-					yield* assertRevisionFx(state, expectedRevision, "replace-resource");
-					const previous = state.project.resources.find(({ uid }) => uid === resourceUid);
-					if (previous === undefined)
-						return yield* Effect.fail(
-							errorFn("replace-resource", `Resource ${resourceUid} does not exist.`),
-						);
-					if (previous.type === "material")
-						return yield* Effect.fail(
-							errorFn(
-								"replace-resource",
-								"Prepared resources are owned by Material Save.",
-							),
-						);
-					if (resource.uid !== resourceUid || resource.type !== previous.type)
-						return yield* Effect.fail(
-							errorFn(
-								"replace-resource",
-								"Replacement must preserve its resource UID and type.",
-							),
-						);
-					return cloneProjectFn(
-						yield* commitFx(
-							"replace-resource",
-							state,
-							state.project.config,
-							state.project.resources.map((entry) =>
-								entry.uid === resourceUid
-									? {
-											...entry,
-											title: resource.title,
-										}
-									: entry,
-							),
-						),
-					);
-				}),
-			);
-
-		const deleteResourcesFx: ProjectRepository.Service["deleteResourcesFx"] = ({
-			projectId,
-			expectedRevision,
-			resourceUids,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const state = yield* readStateFx(projectId, "delete-resource");
-					yield* assertRevisionFx(state, expectedRevision, "delete-resource");
-					const next = yield* prepareProjectResourcesDeletionFx(
-						state.project,
-						new Set(resourceUids),
-					);
-					return cloneProjectFn(
-						yield* commitFx(
-							"delete-resource",
-							state,
-							next.config,
-							next.resources,
-							next.resourceDeletes,
-						),
-					);
-				}),
-			);
-
-		const deleteResourceFx: ProjectRepository.Service["deleteResourceFx"] = ({
-			resourceUid,
-			...props
-		}) =>
-			deleteResourcesFx({
-				...props,
-				resourceUids: [
-					resourceUid,
-				],
-			});
+		const sourceOperations = yield* createMemorySourceOperationsFx({
+			operations,
+			states,
+			allocateIdentityFx,
+			readStateFx,
+			assertRevisionFx,
+			commitFx,
+		});
 
 		return {
 			readSnapshotFx: (projectId) =>
@@ -951,7 +441,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						const version = yield* Effect.try({
 							try: () => VersionPartsSchema.parse(candidate),
 							catch: (cause) =>
-								errorFn(
+								readProjectRepositoryErrorFn(
 									"save-build-version",
 									"The output version is invalid.",
 									cause,
@@ -969,211 +459,12 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						return cloneProjectFn(project);
 					}),
 				),
-			upsertResourceSourcesFx: ({
-				projectId,
-				expectedRevision,
-				resources: candidates,
-				admitPublicationFn,
-			}) =>
-				operations.withPermits(1)(
-					Effect.gen(function* () {
-						const state = yield* readStateFx(projectId, "upsert-resource");
-						if (expectedRevision !== undefined)
-							yield* assertRevisionFx(state, expectedRevision, "upsert-resource");
-						const resources = new Map(
-							state.project.resources.map((resource) => [
-								resource.uid,
-								resource,
-							]),
-						);
-						const sources = new Map(state.sources);
-						const admitted = new Set<number>();
-						for (const candidate of candidates) {
-							const resource = yield* Effect.try({
-								try: () => ResourceProjectionSchema.parse(candidate.resource),
-								catch: (cause) =>
-									errorFn("upsert-resource", "The resource is invalid.", cause),
-							});
-							if (
-								resource.type === "material" ||
-								resources.get(resource.uid)?.type === "material"
-							)
-								return yield* Effect.fail(
-									errorFn(
-										"upsert-resource",
-										"Prepared resources are owned by Material Save.",
-									),
-								);
-							if (admitted.has(resource.uid))
-								return yield* Effect.fail(
-									errorFn(
-										"upsert-resource",
-										`Resource ${resource.uid} is duplicated.`,
-									),
-								);
-							admitted.add(resource.uid);
-							const previous = resources.get(resource.uid);
-							if (previous !== undefined && previous.type !== resource.type)
-								return yield* Effect.fail(
-									errorFn(
-										"upsert-resource",
-										`Resource ${resource.uid} cannot change type.`,
-									),
-								);
-							resources.set(resource.uid, {
-								...resource,
-								version: yield* allocateIdentityFx,
-								...(resource.type === "artwork" || resource.type === "image"
-									? {
-											pack: {
-												size: resource.size,
-												version: yield* allocateIdentityFx,
-											},
-										}
-									: {}),
-							});
-							const source = cloneSourceFn(candidate.source);
-							sources.set(resource.uid, {
-								source,
-								...(resource.type === "artwork" || resource.type === "image"
-									? {
-											pack: source,
-										}
-									: {}),
-							});
-						}
-						const nextResources = [
-							...resources.values(),
-						];
-						yield* assertResourceIdentitiesFx(nextResources);
-						// Admit lazy native paths and byte-backed sources through the same seed boundary.
-						yield* admitMemorySeedsFx({
-							projects: [
-								{
-									...state.project,
-									resources: nextResources,
-								},
-							],
-							resources: yield* Effect.forEach(nextResources, ({ uid, version }) =>
-								Effect.gen(function* () {
-									const source = sources.get(uid);
-									if (source === undefined)
-										return yield* Effect.die(
-											new Error(`Canonical resource ${uid} has no source.`),
-										);
-									return {
-										identity: {
-											projectId,
-											resourceUid: uid,
-											version,
-										},
-										...source,
-									};
-								}),
-							),
-						});
-						return cloneProjectFn(
-							yield* commitFx(
-								"upsert-resource",
-								state,
-								state.project.config,
-								nextResources,
-								undefined,
-								sources,
-								admitPublicationFn,
-							),
-						);
-					}),
-				),
-			upsertResourcePackFx: ({
-				projectId,
-				resourceUid,
-				expectedVersion,
-				expectedSource,
-				pack,
-			}) =>
-				operations.withPermits(1)(
-					Effect.gen(function* () {
-						const state = yield* readStateFx(projectId, "optimize-resource");
-						const resource = state.project.resources.find(
-							({ uid }) => uid === resourceUid,
-						);
-						const source = state.sources.get(resourceUid);
-						if (
-							// biome-ignore lint/plugin/review-long-condition: Pack attachment requires an existing visual resource and its primary source before reading pack metadata.
-							resource === undefined ||
-							source === undefined ||
-							(resource.type !== "artwork" && resource.type !== "image")
-						)
-							return yield* Effect.fail(
-								errorFn(
-									"optimize-resource",
-									`Visual resource ${resourceUid} does not exist.`,
-								),
-							);
-						if (
-							resource.version !== expectedVersion ||
-							(expectedSource !== undefined && expectedSource !== source.source)
-						)
-							return yield* Effect.fail(
-								errorFn(
-									"optimize-resource",
-									`Resource ${resourceUid} changed before optimization could commit.`,
-								),
-							);
-						if (
-							// biome-ignore lint/plugin/review-long-condition: Pack admission validates the declared length and, for inline bytes, confirms that the declared resource and length match the payload.
-							!Number.isSafeInteger(pack.size) ||
-							pack.size < 0 ||
-							("resource" in pack.source &&
-								(pack.source.resource.uid !== resourceUid ||
-									pack.source.resource.type !== resource.type ||
-									pack.source.resource.bytes.byteLength !== pack.size))
-						)
-							return yield* Effect.fail(
-								errorFn(
-									"optimize-resource",
-									"The optimized body does not match its resource.",
-								),
-							);
-						const sources = new Map(state.sources);
-						sources.set(resourceUid, {
-							...source,
-							pack: cloneSourceFn(pack.source),
-						});
-						const version = yield* allocateIdentityFx;
-						return cloneProjectFn(
-							yield* commitFx(
-								"optimize-resource",
-								state,
-								state.project.config,
-								state.project.resources.map((entry) =>
-									entry.uid === resourceUid
-										? {
-												...entry,
-												pack: {
-													size: pack.size,
-													version,
-												},
-											}
-										: entry,
-								),
-								undefined,
-								sources,
-							),
-						);
-					}),
-				),
+			...sourceOperations,
 			awaitIdleFx: operations.withPermits(1)(Effect.void),
 			awaitProjectIdleFx: () => operations.withPermits(1)(Effect.void),
 			createProjectFx,
-			upsertItemFx,
-			replaceConfigFx,
-			deleteItemFx,
-			saveResourceMetadataFx,
-			replaceResourceFx,
-			deleteResourceFx,
-			deleteResourcesFx,
+			...configOperations,
+			...resourceOperations,
 			deleteProjectFx: (projectId) =>
 				operations.withPermits(1)(
 					readStateFx(projectId, "delete-project").pipe(
@@ -1208,47 +499,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						),
 				),
 			),
-			captureResourceSourcesFn: (projectId) => {
-				const state = states.get(projectId);
-				const resources = state?.project.resources;
-				const sourcesByUid = state?.sources;
-				return ({ projectId: requestedProjectId, resourceUid, version, body }) => {
-					if (requestedProjectId !== projectId) return undefined;
-					const resource = resources?.find(({ uid }) => uid === resourceUid);
-					if (resource === undefined) return undefined;
-					const admittedVersion =
-						body === "pack" ? resource.pack?.version : resource.version;
-					if (admittedVersion !== version) return undefined;
-					const sources = sourcesByUid?.get(resourceUid);
-					return admitUrlSourceFn(body === "pack" ? sources?.pack : sources?.source);
-				};
-			},
-			readResourcesFn: () =>
-				[
-					...states.values(),
-				].flatMap(({ project, sources }) =>
-					project.resources.map(({ uid, version, pack }) => {
-						const source = sources.get(uid);
-						if (source === undefined)
-							throw new Error(
-								`Canonical memory resource ${project.projectId}/${uid} has no source.`,
-							);
-						return {
-							identity: {
-								projectId: project.projectId,
-								resourceUid: uid,
-								version,
-							},
-							source: cloneSourceFn(source.source),
-							...(source.pack === undefined
-								? {}
-								: {
-										pack: cloneSourceFn(source.pack),
-										packVersion: pack?.version,
-									}),
-						};
-					}),
-				),
 		} satisfies createMemoryProjectRepositoryFx.Repository;
 	},
 );

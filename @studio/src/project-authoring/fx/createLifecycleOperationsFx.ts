@@ -1,4 +1,4 @@
-// long-file: 666 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
+// long-file: 662 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -20,7 +20,7 @@ import { readVisualIconFx } from "~/game-config-resource/fx/readVisualIconFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
+import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
 import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { ProjectCatalogEntrySchema } from "~studio/project-authoring/schema/ProjectCatalogEntrySchema";
@@ -38,22 +38,14 @@ import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockF
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
-const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
-	cause instanceof ProjectRepositoryError && cause.operation === operation
-		? cause
-		: new ProjectRepositoryError({
-				operation,
-				message,
-				cause,
-			});
-
 const failLifecycleOperationFx = (
 	operation: "import-json-directory" | "refresh-project" | "delete-project" | "create-project",
 	message: string,
 	cause: Cause.Cause<unknown>,
 ) => {
 	const failure = readExactCauseFailureFn(cause);
-	if (Option.isSome(failure)) return Effect.fail(errorFn(operation, message, failure.value));
+	if (Option.isSome(failure))
+		return Effect.fail(readProjectRepositoryErrorFn(operation, message, failure.value));
 	const error = Cause.findError(cause);
 	// A mixed failure must stay fatal across the transport's typed recovery.
 	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
@@ -378,7 +370,11 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		);
 	}).pipe(
 		Effect.mapError((cause) =>
-			errorFn("list-projects", "The Studio project catalog could not be refreshed.", cause),
+			readProjectRepositoryErrorFn(
+				"list-projects",
+				"The Studio project catalog could not be refreshed.",
+				cause,
+			),
 		),
 	);
 	yield* readCandidatesFx;
@@ -493,7 +489,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				);
 				if (states.has(state.project.projectId))
 					return yield* Effect.fail(
-						errorFn(
+						readProjectRepositoryErrorFn(
 							"import-json-directory",
 							`Studio project ID ${state.project.projectId} is already open from another folder.`,
 						),
@@ -537,14 +533,14 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					options?.allowProjectIdChange === false
 				)
 					return yield* Effect.fail(
-						errorFn(
+						readProjectRepositoryErrorFn(
 							"refresh-project",
 							"This Refresh requires the project meta.id to remain unchanged.",
 						),
 					);
 				if (state.project.projectId !== projectId && states.has(state.project.projectId))
 					return yield* Effect.fail(
-						errorFn(
+						readProjectRepositoryErrorFn(
 							"refresh-project",
 							`Studio project ID ${state.project.projectId} is already open from another folder.`,
 						),
@@ -645,7 +641,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					)
 				)
 					return yield* Effect.fail(
-						errorFn(
+						readProjectRepositoryErrorFn(
 							"dismiss-invalid-project",
 							"The Studio project folder is not a currently blocked project.",
 						),
