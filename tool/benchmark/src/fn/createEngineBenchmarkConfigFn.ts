@@ -450,8 +450,12 @@ export const createEngineBenchmarkConfigFn = (
 		]);
 		if (budget) retimeFn(`move:${family}`, 2_000);
 	}
-	for (const [index, room] of scenario.rooms.entries()) {
-		const space = spaces[index];
+	// Each room binds its courier blueprint and ordered population before laying out cells.
+	const createRoomBoardFn = (
+		room: EngineBenchmarkScenario["rooms"][number],
+		spaceUid: number,
+		index: number,
+	) => {
 		const { width, height, fill, activity } = room;
 		const count = Math.floor(width * height * fill);
 		const targetActive = Math.floor(count * activity);
@@ -466,7 +470,7 @@ export const createEngineBenchmarkConfigFn = (
 				[
 					[
 						U.space,
-						space.uid,
+						spaceUid,
 					],
 					[
 						U.items.fuel,
@@ -503,7 +507,7 @@ export const createEngineBenchmarkConfigFn = (
 		const fastOwners = budget ? budget.fastOwnersPerBoard - 1 : 0;
 		let activeOwners = enabled ? targetActive - movers - 2 : 0;
 		if (budget) activeOwners = targetActive - 2 - movers - factories - fastOwners;
-		const layout = createBoardFn({
+		return createBoardFn({
 			width,
 			height,
 			fill,
@@ -541,6 +545,10 @@ export const createEngineBenchmarkConfigFn = (
 			passiveUid: itemUidFn("passive"),
 			validatePopulation: budget !== undefined,
 		});
+	};
+	for (const [index, room] of scenario.rooms.entries()) {
+		const space = spaces[index];
+		const layout = createRoomBoardFn(room, space.uid, index);
 		if (!layout.ok) return layout;
 		space.board = layout.board;
 	}
