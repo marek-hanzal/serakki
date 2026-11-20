@@ -15,8 +15,6 @@
 "web:preview" = { dir = "{{ config_root }}", run = "mise -C @web run preview --" }
 "web:dev" = { dir = "{{ config_root }}", run = "mise -C @web run dev --" }
 "web:check" = { dir = "{{ config_root }}", run = "mise -C @web run check --" }
-"web:plan-dev" = { dir = "{{ config_root }}", run = "mise -C infra -E dev run plan --" }
-"web:plan-prod" = { dir = "{{ config_root }}", run = "mise -C infra -E prod run plan --" }
 "web:deploy-dev" = { dir = "{{ config_root }}", run = "mise -C infra -E dev run deploy --" }
 "web:deploy-prod" = { dir = "{{ config_root }}", run = "mise -C infra -E prod run deploy --" }
 "cli:build" = { dir = "{{ config_root }}", run = "mise -C @cli run build --" }

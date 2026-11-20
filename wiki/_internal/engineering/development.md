@@ -272,10 +272,10 @@ resources, rerun preparation. TanStack Start generates its native
 `@web/src/routeTree.gen.ts`; the Web router imports that file directly.
 
 `mise run web:deploy-dev` and `mise run web:deploy-prod` select the workspace's SOPS
-credentials and origin, build Web, then plan and apply its static publication.
-`web:plan-dev` and `web:plan-prod` stop at the saved plan. Terraform reads
+credentials and origin, build Web, then apply its static publication without a
+prompt. Terraform reads
 `@web/.out/build/client/` through native `fileset` and `filesha256`; it never invokes
-the compiler. Keep those planned bytes unchanged through a separate apply.
+the compiler. Deployment holds the shared output lock through publication.
 Rebuild without the deployment origin to regenerate local preview URLs. Game writes its Start
 server and renderer to `@game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `@game/.out/`.

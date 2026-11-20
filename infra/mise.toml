@@ -40,21 +40,12 @@ lock = "serakki-web"
 depends = ["providers"]
 run = "terraform init -input=false -lockfile=readonly"
 
-[tasks.plan]
+[tasks.deploy]
 dir = "{{ config_root }}/app"
 lock = ["serakki-desktop", "serakki-web"]
 env.SERAKKI_APP_ORIGIN = "{% set config = read_json(path=config_root ~ '/workspace.json')[env.TF_WORKSPACE] %}https://{% if config.site_label %}{{ config.site_label }}.{% endif %}{{ config.domain }}"
 run = [
   "mise -C ../../@web run build",
   { task = "init" },
-  "terraform plan -input=false -out=../.out/{{ env.TF_WORKSPACE }}.tfplan",
+  "terraform apply -input=false -auto-approve",
 ]
-
-[tasks.apply]
-dir = "{{ config_root }}/app"
-lock = "serakki-web"
-run = "terraform apply -input=false ../.out/{{ env.TF_WORKSPACE }}.tfplan"
-
-[tasks.deploy]
-lock = ["serakki-desktop", "serakki-web"]
-run = [{ task = "plan" }, { task = "apply" }]

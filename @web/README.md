@@ -134,5 +134,4 @@ mise run preview -- --port 4217
 For publication, use `mise run web:deploy-dev` or `mise run web:deploy-prod` from
 the repository root. [Infrastructure](../infra/README.md) selects credentials and
 the public origin, runs this module's build, then plans and publishes the static
-tree through Terraform. `web:plan-dev` and `web:plan-prod` prepare a plan for review;
-keep the output unchanged until applying it. Local build and preview do not publish.
+tree through Terraform. Local build and preview do not publish.

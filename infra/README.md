@@ -20,7 +20,7 @@ is not restored.
   [`files.tf`](app/files.tf) reads `@web/.out/build/client/` with native `fileset`
   and `filesha256` and assigns content types. S3 Sync verifies the planned hashes
   before writing and publishes assets before HTML. Successful reconciliation
-  triggers the Bunny purge. Keep the output unchanged through saved-plan apply.
+  triggers the Bunny purge. Deployment holds the output lock through publication.
 - [`provider/`](provider) pins the custom provider versions and binary checksums.
   Mise downloads and verifies those exact releases; native `install` places them
   in Terraform's local mirror under `.out/providers/`. [`terraform.tfrc`](terraform.tfrc)
@@ -49,21 +49,18 @@ mise run web:deploy-prod
 ```
 
 Each deploy builds the current Web with the origin derived from `workspace.json`,
-initializes Terraform, saves a plan and applies that exact plan. This publishes
+initializes Terraform and applies the current configuration without a prompt.
+Terraform plans the changes internally before writing. This publishes
 only the website; it does not release desktop applications, change versions or
 create Git tags. The existing bootstrap bucket is a prerequisite, not recreated
 by deployment.
 
-To review before publishing, use `web:plan-dev` or `web:plan-prod`, then
-`mise -C infra -E dev run apply` or `mise -C infra -E prod run apply`.
-Plans live at `infra/.out/dev.tfplan` and `infra/.out/prod.tfplan`; Terraform's
-local metadata is also separate per environment. Inside `infra/`, the same tasks
-are `mise -E dev run plan`, `mise -E dev run apply` and `mise -E dev run deploy`
-(or `-E prod`). `init` prepares the existing backend and providers without a build.
+Terraform's local metadata is separate per environment. Inside `infra/`, use
+`mise -E dev run deploy` or `mise -E prod run deploy`.
+`init` prepares the existing backend and providers without a build.
 
 Terraform still consumes the prepared output, never runs the compiler itself,
-and verifies the planned file hashes during apply. Keep the shared Web output
-unchanged between a separate plan and apply. Deployment holds the Web output lock
+and verifies the planned file hashes during apply. Deployment holds the Web output lock
 and the existing CLI build lock; a normal Web build also takes the output lock.
 
 `mise -C @web run preview` serves prepared output without provider access.
