@@ -68,21 +68,23 @@ const result = await Effect.runPromise(
 			referenceFn: reference,
 			candidateFn: candidate,
 			scriptFn:
-				script.kind === "benchmark"
-					? createBenchmarkParityScriptFn({
-							catalog,
-							preferences: scenario.preferences,
-							startProduction: script.startProduction,
-							ticks: script.ticks,
-							stateEvery: script.stateEvery,
-						})
-					: createPlayerParityScriptFn({
-							catalog,
-							preferences: scenario.preferences,
-							restored: scenario.initial.kind === "restore",
-							seed: script.seed,
-							steps: script.steps,
-						}),
+				script.kind === "create"
+					? () => null
+					: script.kind === "benchmark"
+						? createBenchmarkParityScriptFn({
+								catalog,
+								preferences: scenario.preferences,
+								startProduction: script.startProduction,
+								ticks: script.ticks,
+								stateEvery: script.stateEvery,
+							})
+						: createPlayerParityScriptFn({
+								catalog,
+								preferences: scenario.preferences,
+								restored: scenario.initial.kind === "restore",
+								seed: script.seed,
+								steps: script.steps,
+							}),
 		});
 	}),
 );

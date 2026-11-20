@@ -32,6 +32,10 @@ const { values: options } = parseArgs({
 			type: "string",
 			default: "400",
 		},
+		create: {
+			type: "boolean",
+			default: false,
+		},
 		jobs: {
 			type: "string",
 			default: String(Math.max(1, availableParallelism() - 2)),
@@ -64,12 +68,22 @@ const scenarios = await Effect.runPromise(
 		playerSteps,
 	}),
 );
-const selected =
+const selected = (
 	options.only === undefined
 		? scenarios
 		: scenarios.filter(({ name }) =>
 				options.only?.split(",").some((prefix) => name.startsWith(prefix)),
-			);
+			)
+).map((scenario) =>
+	options.create
+		? {
+				...scenario,
+				script: {
+					kind: "create" as const,
+				},
+			}
+		: scenario,
+);
 assert.ok(selected.length > 0, "No parity scenario matches the selection.");
 
 await build({

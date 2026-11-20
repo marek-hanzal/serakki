@@ -1,11 +1,13 @@
 #include "protocol/service/engine.hpp"
 
+#include "config/service/config.hpp"
 #include "failure/schema/failure.hpp"
 #include "protocol/fn/typescript_protocol.hpp"
 #include "protocol/schema/reply.hpp"
 #include "protocol/schema/request.hpp"
 #include "wire/fn/codec.hpp"
 
+#include <algorithm>
 #include <string>
 
 namespace serakki::inline next {
@@ -41,13 +43,42 @@ namespace serakki::inline next {
             refusal = failure(output, invalid_message);
             return nullptr;
         }
-        // No world session exists in this engine yet, so every admitted world is unsupported.
-        refusal = failure(output, unsupported_operation);
-        return nullptr;
+        auto compiled = Config::compile(std::move(construct.config));
+        if (!compiled) {
+            refusal = failure(output, compiled.error().code);
+            return nullptr;
+        }
+        const auto *created = std::get_if<request::NewWorld>(&construct.initial);
+        // Restored worlds need checkpoint admission, which this engine does not have yet.
+        if (!created) {
+            refusal = failure(output, unsupported_operation);
+            return nullptr;
+        }
+        if (std::ranges::all_of(created->random, [](auto word) { return word == 0; })) {
+            refusal = failure(output, invalid_message);
+            return nullptr;
+        }
+        return std::unique_ptr<Engine>(new Engine(Session(
+            std::move(*compiled),
+            created->random,
+            {construct.preferences.simple_mode, construct.preferences.cheats}
+        )));
     }
 
-    EngineReply Engine::command(std::span<const std::byte>) {
-        return failure(output_, unsupported_operation);
+    // Every command settles as a reply; an operation this engine lacks is refused in it.
+    EngineReply Engine::command(std::span<const std::byte> input) {
+        const auto message = body(input, reply::MessageKind::command);
+        Reader reader(message);
+        request::Command command;
+        decode(reader, command);
+        if (message.empty() || !reader.complete())
+            return failure(output_, invalid_message);
+        output_.clear();
+        output_.raw(magic);
+        output_.byte(static_cast<std::uint8_t>(reply::MessageKind::command));
+        output_.varint(std::visit([](const auto &operation) { return operation.op; }, command));
+        encode(output_, reply::CommandReply<std::monostate>{0, 0, {}, reply::Refused{BareFailure{unsupported_operation}}});
+        return {0, output_.bytes()};
     }
 
     EngineReply Engine::query(std::span<const std::byte>) {

@@ -17,7 +17,9 @@ export const loadSkb3ParityBindingFx = (filename: string): Effect.Effect<ParityB
 				readonly wireFormat?: unknown;
 			} = requireNativeFn(filename);
 			if (addon.wireFormat !== `serakki-binary-3:${EngineProtocolHash}`)
-				throw new Error(`The candidate addon speaks ${String(addon.wireFormat)}, not this generated codec.`);
+				throw new Error(
+					`The candidate addon speaks ${String(addon.wireFormat)}, not this generated codec.`,
+				);
 			return {
 				createFn: (input: Uint8Array): GameEngine => new addon.NativeEngine(input),
 				encodeFn: (value: unknown): Uint8Array => {

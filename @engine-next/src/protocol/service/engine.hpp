@@ -1,5 +1,6 @@
 #pragma once
 
+#include "session/service/session.hpp"
 #include "wire/service/writer.hpp"
 
 #include <cstdint>
@@ -35,6 +36,10 @@ namespace serakki::inline next {
         [[nodiscard]] static std::string_view wire_format();
 
       private:
+        explicit Engine(Session session) : session_(std::move(session)) {
+        }
+
+        Session session_;
         Writer output_;
     };
 } // namespace serakki::inline next

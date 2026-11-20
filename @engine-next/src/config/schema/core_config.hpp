@@ -1,6 +1,7 @@
 // long-file: 612 lines; one owner: the authored core configuration that config compilation lowers, mirrored member by member from `CoreGameConfig` in TypeScript.
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "wire/fn/typescript.hpp"
 #include "wire/type/keyed.hpp"
 
@@ -19,7 +20,6 @@
 // Admission rules (ranges, uniqueness, references) belong to config lowering,
 // never to this layout.
 namespace serakki::inline next::config {
-    using Uid = std::uint32_t;
     using Ms = std::uint64_t;
 
     template <class T> using Pairs = std::array<std::pair<std::string_view, std::string_view>, T::size>;

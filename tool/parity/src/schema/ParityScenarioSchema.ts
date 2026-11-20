@@ -36,6 +36,10 @@ export const ParityScenarioSchema = z.strictObject({
 	// different internal numbering, which parity must not distinguish.
 	candidateShift: z.number().int().positive().optional(),
 	script: z.discriminatedUnion("kind", [
+		// Compares only whether and how each engine admits the world.
+		z.strictObject({
+			kind: z.literal("create"),
+		}),
 		z.strictObject({
 			kind: z.literal("benchmark"),
 			startProduction: z.boolean(),

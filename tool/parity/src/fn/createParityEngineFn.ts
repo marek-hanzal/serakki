@@ -1,4 +1,4 @@
-// long-file: 614 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
+// long-file: 621 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
@@ -72,6 +72,13 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 				}
 			: binding.decodeFn(parsed.data.nativeError);
 	};
+	// A world the binding's codec cannot express is refused as a malformed message (`EngineErrorCode`).
+	const readConstructionErrorFn = (cause: unknown): unknown =>
+		hostErrorSchema.safeParse(cause).success
+			? readHostErrorFn(cause)
+			: {
+					code: 0x00010001,
+				};
 	let preferences = world.preferences;
 	const constructFn = (initial: unknown) =>
 		binding.createFn(
@@ -87,7 +94,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 	} catch (cause) {
 		return {
 			kind: "refused" as const,
-			error: readHostErrorFn(cause),
+			error: readConstructionErrorFn(cause),
 		};
 	}
 	// Protocol state of one mounted Game view; a restored engine starts it anew.
