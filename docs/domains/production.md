@@ -33,7 +33,8 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 - **Start, allocation, payment, cancellation:** C++ [production](../../@engine/src/production/service/production.hpp), [material allocator](../../@engine/src/production/service/material_allocator.hpp) and [start refusals](../../@engine/src/production/schema/start_refusal.hpp); commands enter through [session engine](../../@engine/src/session/service/engine.hpp).
 - **Job lifecycle or step order:** C++ [simulation](../../@engine/src/simulation/service/simulation.hpp) and `StepPhase` in [world](../../@engine/src/world/service/world.hpp).
 - **New persisted state:** follow [Adding persisted World state](engine.md#adding-persisted-world-state).
-- **New events:** C++ receipts ([project receipts](../../@engine/src/session/service/project_receipts.cpp)), `EventTag` in [SKB2](../../@engine/src/wire/schema/skb2.hpp) and its mirror [Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts), then [GameEventSchema](../../@game/src/game-event/schema/GameEventSchema.ts).
+- **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event--receipt).
+- **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB2 `production.cancelJob` / `ui.production.cancelJob` ([Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts)) → `Engine::cancel_job` in [engine.cpp](../../@engine/src/session/service/engine.cpp).
 - **Detail status shown to the player:** [GameViewSchema](../../@game/src/game-view/schema/GameViewSchema.ts) and [useItemLineWorkController](../../@game/src/item-detail/ui/useItemLineWorkController.ts).
 - **Authored recipe shape:** [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), Studio [production-authoring](../../@studio/src/production-authoring), and Studio graph/MCP readers of recipes.
 

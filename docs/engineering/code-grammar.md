@@ -1,14 +1,14 @@
 # Serakki code grammar
 
-Rules for TypeScript, CSS and other non-engine production code. Always read **Core**; then read only the sections for what you touch. Rules are numbered for reference in reviews (for example "G9"). C++ engine grammar lives in [docs/domains/engine.md](../domains/engine.md#ownership); tests in [testing.md](testing.md); boundaries in [architecture.md](architecture.md).
+Rules for TypeScript, CSS and other non-engine production code. Read only the rows of this table that match your change. Rules are numbered for reference in reviews (for example "G9"). C++ engine grammar lives in [docs/domains/engine.md](../domains/engine.md#ownership); tests in [testing.md](testing.md); boundaries in [architecture.md](architecture.md).
 
 | Touching | Read |
 | --- | --- |
-| Any production code | Core (G1–G13) |
+| Non-UI production code | Core (G1–G13) |
 | Effect programs, services, async state, caching | Effect and capabilities (G14–G16) |
 | Schemas, identifiers, TanStack types | Schemas and identities (G17–G18) |
 | Branching over variants or shapes | Decisions (G19–G20) |
-| React, CSS, components, hooks | UI (G21–G27), plus Decisions and Effect when the change branches over variants or touches async state |
+| React, CSS, components, hooks only | G6, G8, G9, G12, G13 and UI (G21–G27); plus Decisions and Effect when the change branches over variants or touches async state, and the rest of Core when it adds a `*Fn`/`*Fx` operation |
 | `useGameTranslation`, `overlay.m`, `siteContent`, `NodeImageWorkerUrl`, `BlockerLocation` | Closed integration exceptions |
 
 ## Core

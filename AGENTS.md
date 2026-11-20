@@ -7,8 +7,8 @@ Serakki is an offline, data-driven economy game (Game) with an authoring app (St
 | Need | Read |
 | --- | --- |
 | Domain maps and the concept → owner index | [`docs/README.md`](docs/README.md) |
-| Before changing production code outside the C++ engine | [`docs/engineering/code-grammar.md`](docs/engineering/code-grammar.md): Core, plus the sections for what you touch |
-| Before adding, deleting or running tests | [`docs/engineering/testing.md`](docs/engineering/testing.md) |
+| Before changing production code outside the C++ engine | [`docs/engineering/code-grammar.md`](docs/engineering/code-grammar.md): the rows of its routing table that match your change |
+| Before adding, deleting or running tests | [`docs/engineering/testing.md`](docs/engineering/testing.md): Quick path; the rest only when adding/deleting tests or reporting delivery evidence |
 | Adding a new Outcome, Rule, event, Worker op, persisted field, preference, Studio field or MCP tool | [`docs/engineering/extending.md`](docs/engineering/extending.md) |
 | Runtime, process and module boundaries | [`docs/engineering/architecture.md`](docs/engineering/architecture.md) |
 | Gameplay rules | [`docs/game/game.md`](docs/game/game.md) |

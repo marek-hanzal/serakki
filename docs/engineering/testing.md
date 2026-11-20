@@ -4,6 +4,15 @@ This contract owns test necessity, permanent test ownership, task validation and
 
 Tests are fast risk feedback, not a coverage project. Every permanent test costs every future change; keep only tests that protect a named regression.
 
+## Quick path
+
+- Run focused tests while implementing: `mise -C <module> run test -- <test files>`; close with the module `check` (engine: `test` + `test-sanitize`).
+- Add a permanent test only for a named regression that no existing test proves; otherwise validate with a temporary probe under `.out/`.
+- Delete tests that prove nothing new; never `.skip`, `.only` or bypass a gate.
+- Report evidence with its label and honestly report failures and skipped platforms.
+
+Read the rest only when adding or deleting tests, touching platform boundaries, or reporting delivery evidence.
+
 ## Run tests
 
 Run `mise -C <module> run test -- <test files>`; arguments after `--` go to Vitest, and `--project platform` selects native boundary tests in `@game` and `@studio`. Test tasks build first (incrementally): `@game` the native addon, `@studio` Electron output and the native addon, `@web` the WASM engine, `@cli` the CLI and native addon. `@engine` `test` builds and runs all native tests; `test-sanitize` adds ASan/UBSan.
@@ -51,13 +60,6 @@ Never disable, skip or bypass a test or gate (`.skip`, `.only`, narrowed include
 - For a stateful change, observe the expected and actual state at its owner, including save/reload when persistence is involved.
 - A green unit test, a build, a prepared artifact and a running app establish different things. A mock does not establish native or live behavior, and a hosted website run does not establish offline, Electron or native-filesystem behavior.
 - Do not rerun only to repeat traceable evidence for unchanged inputs.
-
-## Platforms and delivery
-
-- Build tasks run on a macOS arm64 host and cross-compile Windows x64. A test run proves behavior only on the executing OS; Windows runtime and packaged-app evidence comes from Windows.
-- Linux has no native build. Linux gameplay validation runs the Windows build through Proton, recording the BuildID, distribution, Proton version and graphics environment, and exercises launch, interaction, overlay, audio, save/reload and Cloud where advertised.
-- `build-macos` / `build-win` compile and package; `package-*` only assembles prepared files without verifying them. Signing, version/tag automation and Steam upload have no tasks. Packaging, upload, installation, launch and gameplay are separate evidence.
-- For an authorized implementation or validation task, the agent may deploy the version under test to the development website with `mise run web:deploy-dev` ([infra](../../infra/README.md)) after verifying the target. Production deployment, release publication, and provider, DNS or state-backend changes need separate authorization. A read-only review never deploys.
 
 ## Report evidence
 

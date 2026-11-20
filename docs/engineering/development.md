@@ -68,6 +68,13 @@ Open a Studio project, enable **Local MCP** (or launch with `--studio <dir> --mc
 
 Identity, overlay, storage root and Auto-Cloud rules: [Steam integration](../domains/steam.md).
 
+## Platform and delivery evidence
+
+- Build tasks run on a macOS arm64 host and cross-compile Windows x64. A test run proves behavior only on the executing OS; Windows runtime and packaged-app evidence comes from Windows.
+- Linux has no native build. Linux gameplay validation runs the Windows build through Proton, recording the BuildID, distribution, Proton version and graphics environment, and exercises launch, interaction, overlay, audio, save/reload and Cloud where advertised.
+- `build-macos` / `build-win` compile and package; `package-*` only assembles prepared files without verifying them. Signing, version/tag automation and Steam upload have no tasks. Packaging, upload, installation, launch and gameplay are separate evidence.
+- For an authorized implementation or validation task, the agent may deploy the version under test to the development website with `mise run web:deploy-dev` ([infra](../../infra/README.md)) after verifying the target. Production deployment, release publication, and provider, DNS or state-backend changes need separate authorization. A read-only review never deploys.
+
 ## Release preparation
 
 - Signing, notarization, version/tag preparation and Steam upload or branch activation have no tasks.
@@ -75,6 +82,18 @@ Identity, overlay, storage root and Auto-Cloud rules: [Steam integration](../dom
 - Credentials stay outside application inputs.
 - Keep source and prepared bytes unchanged throughout a delivery; each delivery step (upload, branch readback, install, launch, overlay, Cloud) is separate evidence.
 - [Version](version.md) owns compatibility and tags; [changelog](../../changelog/README.md) owns release notes.
+
+## Prototype in a scratch project
+
+Experiments never edit `project/*`. Copy a small project and open it in an isolated data root:
+
+```bash
+mkdir -p .out/scratch && cp -R project/serakki-web .out/scratch/proto
+mise -C @studio run build-macos
+mise -C @studio run preview-macos -- -- --data "$PWD/.out/scratch/data" --studio "$PWD/.out/scratch/proto" --mcp --paused
+```
+
+Author through Studio or Local MCP, then drive the Board with MCP `board_command` or `serakki-cli studio play --file <jsonl>` ([studio-command](../domains/studio-command.md)). Delete `.out/scratch/` when done.
 
 ## Content projects
 

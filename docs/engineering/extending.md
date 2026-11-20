@@ -138,6 +138,13 @@ Owners and invariants: [authoring-mcp.md](../domains/authoring-mcp.md).
 7. Product scenario: `@studio/test/authoring-mcp/http/<tool>.test.ts`, using `@studio/test/authoring-mcp/http/support/`.
 8. Validate: `mise -C @studio run test -- test/authoring-mcp`, `mise -C @studio run check`.
 
+## 9. New per-step behavior
+
+1. Add the phase to `StepPhase` in [`world.hpp`](../../@engine/src/world/service/world.hpp) at its place in the step order.
+2. Run it from `Simulation::advance` in [`simulation.hpp`](../../@engine/src/simulation/service/simulation.hpp) / `simulation.cpp`, keeping the documented phase order and fixed 100 ms step.
+3. Document the new order in [game.md "Step phases"](../game/game.md#step-phases) (cross-owner gameplay order).
+4. Add a native proof in [`@engine/test/simulation.cpp`](../../@engine/test/simulation.cpp); then the closing steps C1–C3 if authored config changes.
+
 ## Uncertain owners
 
 - `@engine/src/game_view/service/game_view.cpp`: no current Outcome or Rule is projected there by type; the exact hook for a visible persisted field is inferred, not traced.

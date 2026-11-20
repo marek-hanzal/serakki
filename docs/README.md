@@ -36,6 +36,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
 | Application version, writer stamp | [`application-version`](../@game/src/application-version/constant/SerakkiAppVersion.ts) |
+| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/application-build/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
 | Game/Mini edition | [`application-build`](../@game/src/application-build/constant/SerakkiBuild.ts) |
 | Data roots, `--data` | [`application-data`](../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | Preferences | [Game](../@game/src/application-settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/application-settings/fx/createPreferencesFx.ts) `application-settings` |
