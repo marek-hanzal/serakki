@@ -7,7 +7,7 @@ Serakki is an offline, data-driven economy game (Game) with an authoring app (St
 | Need | Read |
 | --- | --- |
 | Find the owner of a domain | [`wiki/_internal/engineering/domain-atlas.md`](wiki/_internal/engineering/domain-atlas.md), then that domain's local README if it has one |
-| Before changing production code | [`wiki/_internal/engineering/code-grammar.md`](wiki/_internal/engineering/code-grammar.md) |
+| Before changing production code outside the C++ engine | [`wiki/_internal/engineering/code-grammar.md`](wiki/_internal/engineering/code-grammar.md): Core, plus the sections for what you touch |
 | Before adding, deleting or running tests | [`wiki/_internal/engineering/testing.md`](wiki/_internal/engineering/testing.md) |
 | Runtime, process and module boundaries | [`wiki/_internal/engineering/architecture.md`](wiki/_internal/engineering/architecture.md) |
 | Gameplay rules | [`wiki/_internal/engine/game.md`](wiki/_internal/engine/game.md) |
@@ -46,6 +46,7 @@ Read only the documents the task touches. Current source and executable evidence
 - Production code lives at `src/<domain>/<type>/<file>` in its module, where `<type>` is `fn`, `fx`, `ui`, `schema`, `type`, `error`, `service`, `layer`, `atom` or `constant`. Routes, Electron process code, CLI/worker entrypoints and static assets keep their framework layout ([architecture.md](wiki/_internal/engineering/architecture.md#stable-boundaries)). A deeper directory is an ownership boundary that its owning contract must justify; new kinds or deeper boundaries need Marek's decision. Deep nesting means the domain is too broad.
 - Domain names state meaning, not access control. Import a well-designed owner directly when the dependency points the right way; never add forwarding APIs, adapters, wrappers, registries or duplication to route around a domain. No junk drawers or speculative frameworks; prefer a linear concrete flow.
 - Application version, diagnostic limits and incident layouts belong to their Game domains; other modules import those exact owners.
+- **Long files.** Every hand-written source or test file (C++, TypeScript, CSS; not generated files) over 250 lines must be examined: split it along real responsibilities if it mixes them. If it is genuinely one cohesive owner, put a stamp comment at its top: `long-file: <N> lines; <why it stays one file>`, where `<N>` is its line count at review. A change that makes a stamped file longer than `<N>` voids the stamp: remove it, re-examine the file, and add a new stamp only if the reason still holds. The reviewer checks every unstamped long file and every voided stamp in the diff.
 - Check liveness inside the owning module. Code consumed only by another module is an ownership finding: never add analysis entrypoints or suppressions to keep it alive.
 - Keep types truthful: reuse an existing type before defining one, place shared types with the domain that owns their meaning, and prefer inference, narrowing, `satisfies` or validation over assertions. Suppress `noUnsafeTypeAssertion` only at a rare, concrete boundary with a written justification.
 
@@ -55,5 +56,4 @@ Project agents live in [`.claude/agents/`](.claude/agents): `reviewer` (independ
 
 - Run at least one `reviewer` for substantial code, architecture or documentation changes. An implementer never approves its own work, and "no findings" is a valid review result.
 - Validate focused → affected → broad by risk with the owning module tasks ([testing.md](wiki/_internal/engineering/testing.md)), report failures and skipped platforms honestly, and remove probes.
-- When Biome flags cognitive complexity or many `if` statements in touched code, decide whether the branches are one decision (native switch in engine hot paths, `ts-pattern` elsewhere), independent guards, or separate responsibilities. Refactor only for a clearer flow, never just to lower the score.
 - Before creating a GitHub Issue, search open and closed issues for an existing one.
