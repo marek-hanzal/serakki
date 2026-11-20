@@ -121,8 +121,25 @@ namespace {
             }
         }
     }
+
+    // A write a savepoint rolled back does not count as a change of the command.
+    void net_writes() {
+        Journal journal;
+        Column<std::uint8_t> cells(journal);
+        cells.reserve(4);
+        require(!journal.touched(), "A fresh journal reported a change");
+        const auto mark = journal.open();
+        journal.set(cells, 1, std::uint8_t{7});
+        require(journal.touched(), "A kept write must count as a change");
+        journal.rollback(mark);
+        require(!journal.touched(), "A rolled-back write must not count as a change");
+        journal.set(cells, 2, std::uint8_t{9});
+        journal.commit();
+        require(!journal.touched(), "A committed command starts the next one unchanged");
+    }
 } // namespace
 
 void run_journal_tests() {
     reference_model();
+    net_writes();
 }

@@ -74,9 +74,10 @@ namespace serakki::inline next {
 
     class Journal {
       public:
-        // A savepoint: the operation-tier length when it opened.
+        // A savepoint: the operation-tier length and the net write count when it opened.
         struct Mark {
             std::uint32_t position = 0;
+            std::uint64_t writes = 0;
         };
 
         Journal() = default;
@@ -95,12 +96,13 @@ namespace serakki::inline next {
             if (open_ != 0)
                 operation_.push_back(record(column.id_, row, cell, sizeof(T)));
             std::memcpy(cell, &value, sizeof(T));
+            ++writes_;
         }
 
         // Opens a nested savepoint; marks close in reverse order of opening.
         [[nodiscard]] Mark open() noexcept {
             ++open_;
-            return {static_cast<std::uint32_t>(operation_.size())};
+            return {static_cast<std::uint32_t>(operation_.size()), writes_};
         }
 
         // Keeps the writes since `mark`; they stay undoable by any enclosing savepoint.
@@ -112,9 +114,9 @@ namespace serakki::inline next {
         // Ends a command by restoring the world it started from.
         void abort() noexcept;
 
-        // Whether the open command has written any cell.
+        // Whether the open command kept any write: writes a savepoint rolled back do not count.
         [[nodiscard]] bool touched() const noexcept {
-            return !command_.empty();
+            return writes_ != 0;
         }
 
         [[nodiscard]] bool idle() const noexcept {
@@ -144,6 +146,7 @@ namespace serakki::inline next {
         std::vector<ColumnStorage *> columns_;
         std::vector<Record> command_, operation_;
         std::uint32_t open_ = 0;
+        std::uint64_t writes_ = 0;
         // Counts rollbacks, which rewrite the operation tier under its readers.
         std::uint32_t rollbacks_ = 0;
     };

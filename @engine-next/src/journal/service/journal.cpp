@@ -24,6 +24,7 @@ namespace serakki::inline next {
         for (auto index = operation_.size(); index-- > mark.position;)
             restore(operation_[index]);
         operation_.resize(mark.position);
+        writes_ = mark.writes;
         ++rollbacks_;
         if (--open_ == 0)
             operation_.clear();
@@ -45,6 +46,7 @@ namespace serakki::inline next {
         for (const auto &entry : command_)
             columns_[entry.column]->dirty[entry.row >> 6] = 0;
         command_.clear();
+        writes_ = 0;
     }
 
     void Journal::abort() noexcept {
@@ -54,5 +56,6 @@ namespace serakki::inline next {
             columns_[command_[index].column]->dirty[command_[index].row >> 6] = 0;
         }
         command_.clear();
+        writes_ = 0;
     }
 } // namespace serakki::inline next

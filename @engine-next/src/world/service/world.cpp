@@ -9,7 +9,7 @@ namespace serakki::inline next {
           atmospheres_order_(journal), item_core_(journal), item_cell_(journal), item_revision_(journal),
           item_hold_(journal), item_job_(journal), item_order_key_(journal), item_links_(journal),
           item_counters_(journal), item_timers_(journal), owned_spaces_(journal), board_order_(journal),
-          board_links_(journal), counters_(journal), timers_(journal),
+          board_links_(journal), unsettled_(journal), counters_(journal), timers_(journal),
           spaces_(journal), space_links_(journal), owned_links_(journal), root_spaces_(journal), atmospheres_(journal),
           atmosphere_links_(journal), job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal),
           occupancy_(journal), definition_population_(journal), group_population_(journal) {
@@ -94,6 +94,7 @@ namespace serakki::inline next {
             for (auto *column : {&space_links_, &owned_links_, &atmosphere_links_})
                 column->reserve(pools.space_rows);
             board_order_.reserve(pools.space_rows);
+            unsettled_.reserve(pools.space_rows);
             spaces_.reserve(pools.space_rows);
             atmospheres_.reserve(pools.space_rows);
             // The grid bound keeps every Board cell index within u32.
@@ -102,6 +103,7 @@ namespace serakki::inline next {
         }
         journal_.set(spaces_, row, space);
         journal_.set(board_order_, row, Order{});
+        update(unsettled_, row, std::uint8_t{0});
         append(space_links_, spaces_order_, 0, row);
         index_.insert(space.id, {IdentityRole::space, row});
         if (space.owner == 0) {
@@ -136,7 +138,12 @@ namespace serakki::inline next {
         journal_.set(free_, 0, free);
     }
 
+    void World::unsettle(std::uint32_t space) {
+        update(unsettled_, space, std::uint8_t{1});
+    }
+
     void World::rebuild_grid(std::uint32_t space) {
+        update(unsettled_, space, std::uint8_t{0});
         for (std::uint32_t line = 0; line < 64; ++line) {
             for (auto bits = occupancy_[space * 64 + line]; bits != 0; bits &= bits - 1)
                 journal_.set(grid_, (space * 64 + line) * 64 + static_cast<std::uint32_t>(std::countr_zero(bits)), 0u);

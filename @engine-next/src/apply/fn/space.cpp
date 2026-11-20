@@ -56,6 +56,8 @@ namespace serakki::inline next {
             return std::unexpected{BareFailure{invalid_runtime}};
         if (auto failure = populate(context, row, space))
             return std::unexpected{std::move(*failure)};
+        if (!space.initial_board_valid && !space.board.empty())
+            world.unsettle(row);
         if (owner_row != no_row)
             world.revise_item(owner_row, context.issuer.issue());
         return Initialized{id, true};
@@ -83,6 +85,8 @@ namespace serakki::inline next {
             reset.retired.items.push_back(std::move(item));
         if (auto failure = populate(context, space, target))
             return std::unexpected{std::move(*failure)};
+        if (!target.initial_board_valid && !target.board.empty())
+            world.unsettle(space);
         world.activate_space(space, target.uid);
         world.set_atmosphere(space, {});
         if (world.read().places().current == original)

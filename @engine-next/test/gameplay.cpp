@@ -76,6 +76,15 @@ namespace {
         const auto space = initialize_space(fixture.context, 6, 2);
         require(space && space->created, "The inventory Space was not created");
         require(fixture.world.read().item_count() == 3, "The stacked initial Board lost an Item");
+        const auto read = fixture.world.read();
+        const auto room = read.space_row(space->space);
+        const auto upper = read.occupant(room, 1, 1);
+        require(upper != no_row && read.item_core(upper).id == 7 && read.occupied_line(room, 1) == 0b10,
+                "An unsettled Board must show the last stacked member on its cell");
+        fixture.world.relocate_item(upper, room, 2, 2, fixture.issuer.issue());
+        const auto lower = fixture.world.read().occupant(room, 1, 1);
+        require(lower != no_row && fixture.world.read().item_core(lower).id == 5,
+                "A stacked cell must stay occupied while a member remains on it");
         Retired retired;
         retire_tree(fixture.world, fixture.world.read().item_row(2), retired);
         require(retired.items.size() == 3 && fixture.world.read().item_count() == 0 &&

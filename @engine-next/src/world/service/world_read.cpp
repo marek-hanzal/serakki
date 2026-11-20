@@ -31,6 +31,22 @@ namespace serakki::inline next {
         return row == 0 ? Identity{0} : space(row - 1).id;
     }
 
+    std::uint32_t WorldRead::scanned_occupant(std::uint32_t space, std::uint32_t x, std::uint32_t y) const noexcept {
+        std::uint32_t found = no_row;
+        for (const auto row : members(space))
+            if (const auto cell = item_cell(row); cell.x == x && cell.y == y)
+                found = row;
+        return found;
+    }
+
+    std::uint64_t WorldRead::scanned_line(std::uint32_t space, std::uint32_t y) const noexcept {
+        std::uint64_t line = 0;
+        for (const auto row : members(space))
+            if (const auto cell = item_cell(row); cell.y == y && cell.x < 64)
+                line |= std::uint64_t{1} << cell.x;
+        return line;
+    }
+
     void WorldRead::board(std::uint32_t space, std::vector<std::uint32_t> &rows) const {
         rows.clear();
         for (const auto row : members(space))

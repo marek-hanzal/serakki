@@ -13,7 +13,10 @@
 // The canonical World: plain journaled columns addressed by dense rows, so every
 // write is undoable and every read is one load. The canonical order of Items,
 // Spaces, Jobs and atmospheres is a linked list in append order, never the row
-// number. A Board is a 64×64 grid of Item rows plus one occupancy bit row per line.
+// number. A Board is its member list in Board order, indexed by a 64×64 grid of
+// Item rows and one occupancy bit row per line. An initial Board that may stack
+// Items or leave the grid stays unsettled until admission: its reads scan the
+// members and its grid is rebuilt then.
 // The World decides no gameplay: its writers keep the tables consistent and
 // callers decide what to write.
 namespace serakki::inline next {
@@ -117,8 +120,10 @@ namespace serakki::inline next {
         // Links an owned Space into its owner's owned order once the owner exists,
         // as a restore does after importing Items.
         void own_space(std::uint32_t row);
+        // Marks an unadmitted initial Board whose occupancy only its members tell.
+        void unsettle(std::uint32_t space);
         // Rebuilds a Board's grid from its members, the last in Board order
-        // winning a shared cell, after an initial Board was admitted.
+        // winning a shared cell, after an initial Board was admitted; the Board settles.
         void rebuild_grid(std::uint32_t space);
         // Unlinks an emptied Space instance everywhere and drops its atmosphere override.
         void retire_space(std::uint32_t row);
@@ -193,6 +198,7 @@ namespace serakki::inline next {
         // even where an unadmitted initial Board stacks Items or leaves the grid.
         Column<Order> board_order_;
         Column<Links> board_links_;
+        Column<std::uint8_t> unsettled_;
         Column<Run> item_counters_, item_timers_;
         Column<Order> owned_spaces_;
         Column<CounterCell> counters_;

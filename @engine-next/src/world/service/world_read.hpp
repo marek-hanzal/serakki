@@ -172,13 +172,18 @@ namespace serakki::inline next {
         [[nodiscard]] std::uint32_t job_row(Identity job) const noexcept {
             return row(job, IdentityRole::job);
         }
-        // The Item row on a Board cell inside the 64×64 storage, or `no_row`.
+        // The Item row on a Board cell inside the 64×64 storage, or `no_row`; on a
+        // stacked cell of an unsettled Board, the last member in Board order.
         [[nodiscard]] std::uint32_t occupant(std::uint32_t space, std::uint32_t x, std::uint32_t y) const noexcept {
+            if (get(world_->unsettled_, space) != 0) [[unlikely]]
+                return scanned_occupant(space, x, y);
             const auto cell = get(world_->grid_, (space * 64 + y) * 64 + x);
             return cell == 0 ? no_row : cell - 1;
         }
         // The occupied cells of one Board line, one bit per x.
         [[nodiscard]] std::uint64_t occupied_line(std::uint32_t space, std::uint32_t y) const noexcept {
+            if (get(world_->unsettled_, space) != 0) [[unlikely]]
+                return scanned_line(space, y);
             return get(world_->occupancy_, space * 64 + y);
         }
         // Live Items of one definition or one declared Group, in every Space.
@@ -198,6 +203,9 @@ namespace serakki::inline next {
       private:
         const World *world_;
         const Snapshot *snapshot_;
+
+        [[nodiscard]] std::uint32_t scanned_occupant(std::uint32_t space, std::uint32_t x, std::uint32_t y) const noexcept;
+        [[nodiscard]] std::uint64_t scanned_line(std::uint32_t space, std::uint32_t y) const noexcept;
 
         template <class T> [[nodiscard]] T get(const Column<T> &column, std::uint32_t row) const noexcept {
             return snapshot_ ? snapshot_->read(column, row) : column[row];
