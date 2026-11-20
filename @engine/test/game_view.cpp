@@ -1,3 +1,4 @@
+// long-file: 737 lines; one owner's native scenarios: Game view, publication and control through the Engine facade.
 #include "session/service/engine.hpp"
 #include "support/wire_fixture.hpp"
 #include "wire/service/binary_reply.hpp"

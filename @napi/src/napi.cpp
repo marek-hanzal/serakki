@@ -1,3 +1,4 @@
+// long-file: 416 lines; one Node-API host: session ownership, byte ingress and copy-out, and class registration share one addon lifetime.
 #define NAPI_VERSION 8
 #include <node_api.h>
 

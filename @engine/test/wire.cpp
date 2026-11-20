@@ -1,3 +1,4 @@
+// long-file: 328 lines; one owner's native scenarios: the SKB2 codec and binary engine ingress.
 #include "game_error/error/failure.hpp"
 #include "receipt/service/receipt_arena.hpp"
 #include "session/schema/identity.hpp"

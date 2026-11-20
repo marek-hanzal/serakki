@@ -8,7 +8,6 @@ import { createGameRandomStateFx } from "~/game-random/fx/createGameRandomStateF
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
@@ -16,7 +15,9 @@ import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
-import { EngineWorkerPublishedViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
+import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
+import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
 import { bindEngineWorkerViewFn } from "~/engine-worker/fn/bindEngineWorkerViewFn";
 import { readEngineWorkerQueryFn } from "~/engine-worker/fn/readEngineWorkerQueryFn";
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
@@ -36,19 +37,6 @@ import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagno
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
-const publication = z.strictObject({
-	readSequence: NonNegativeIntegerSchema,
-	viewRevision: NonNegativeIntegerSchema,
-	simulationStep: NonNegativeIntegerSchema,
-	reset: z.boolean(),
-	resetRevision: NonNegativeIntegerSchema,
-	liveCurrentSpaceChanged: z
-		.strictObject({
-			sequence: NonNegativeIntegerSchema,
-		})
-		.nullable(),
-	view: EngineWorkerPublishedViewSchema,
-});
 const publicationConsumed = z.strictObject({
 	pending: z.boolean(),
 });
@@ -64,31 +52,9 @@ const relocation = z.strictObject({
 	previousLocation: BoardLocationSchema,
 	location: BoardLocationSchema,
 });
-const controlReply = z.strictObject({
-	readSequence: NonNegativeIntegerSchema,
-	identityCursor: NonNegativeIntegerSchema,
-	value: z.unknown(),
-});
 const cancelled: GameWorkerErrorSchema.Type = {
 	code: "cancelled",
 	message: "The request was cancelled before commit.",
-};
-
-const previousBoardWitnessFn = (
-	context: EngineWorkerContextSchema.Type,
-	board: GameViewSchema.Board | null,
-) => {
-	if (!context.hasBoardFacts || board === null || board.boardEpoch !== context.boardEpoch)
-		return null;
-	return {
-		boardEpoch: board.boardEpoch,
-		space: board.space,
-		actors: board.actors.map(({ id, itemUid, materialUid }) => [
-			id,
-			itemUid,
-			materialUid,
-		]),
-	};
 };
 
 /** One C++ world on either host. JS retains static content, scalar context and delivered DTOs. */
@@ -245,7 +211,7 @@ export const createEngineWorkerExecutionFx = (
 		};
 		const controlFn = (op: keyof typeof Skb2.Control, payload: unknown = {}) => {
 			try {
-				return controlReply.parse(
+				return EngineReadReplySchema.parse(
 					binding.decodeFn(
 						native.control(
 							binding.encodeFn({
@@ -972,9 +938,9 @@ export const createEngineWorkerExecutionFx = (
 			},
 			readProjectionFx: (previousBoard) =>
 				Effect.try(() => {
-					const value = publication.parse(
+					const value = EnginePublicationSchema.parse(
 						readFn("publication.read", {
-							previousBoard: previousBoardWitnessFn(context, previousBoard),
+							previousBoard: readPreviousBoardWitnessFn(context, previousBoard),
 						}),
 					);
 					// Every native command refreshes context before publication can read this commit.

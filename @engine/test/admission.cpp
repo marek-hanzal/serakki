@@ -1,3 +1,4 @@
+// long-file: 321 lines; one owner's native scenarios: checkpoint admission precedence and restore exactness.
 #include "game_error/error/failure.hpp"
 #include "session/service/engine.hpp"
 #include "support/wire_fixture.hpp"

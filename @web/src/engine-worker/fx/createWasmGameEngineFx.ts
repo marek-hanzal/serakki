@@ -1,3 +1,4 @@
+// long-file: 269 lines; one WASM instance lifetime: imports, memory views, the request ABI and terminal close.
 import { Clock, Console, Effect } from "effect";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
