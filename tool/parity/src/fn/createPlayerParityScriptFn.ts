@@ -1,3 +1,4 @@
+// long-file: 321 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ParityScript } from "~parity/fn/runParityLockstepFn";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
@@ -60,7 +61,11 @@ export const createPlayerParityScriptFn = ({
 		const current = state.spaces.find(({ id }) => id === state.currentSpace);
 		const size = current === undefined ? undefined : spaceSizes.get(current.activeDef);
 		const boardItems = state.items.filter(({ location }) => location.space === state.currentSpace);
-		const itemFn = (): (ParityItem & { readonly revision: number }) | undefined => {
+		const itemFn = ():
+			| (ParityItem & {
+					readonly revision: number;
+			  })
+			| undefined => {
 			const item = pickFn(chanceFn(0.8) && boardItems.length > 0 ? boardItems : state.items);
 			if (item === undefined) return undefined;
 			return {
@@ -96,11 +101,12 @@ export const createPlayerParityScriptFn = ({
 							},
 			};
 		};
-		const originFn = () => pickFn([
-			"board",
-			"board",
-			"detail",
-		] as const) ?? "board";
+		const originFn = () =>
+			pickFn([
+				"board",
+				"board",
+				"detail",
+			] as const) ?? "board";
 		const roll = randomFn() * 100;
 		const item = itemFn();
 		if (roll < 28 || item === undefined)
@@ -121,11 +127,12 @@ export const createPlayerParityScriptFn = ({
 			const lines = config.itemById.get(item.itemUid)?.production?.lines ?? [];
 			return {
 				op: "production.start",
-				origin: pickFn([
-					"tool",
-					"board",
-					"detail",
-				] as const) ?? "tool",
+				origin:
+					pickFn([
+						"tool",
+						"board",
+						"detail",
+					] as const) ?? "tool",
 				owner,
 				productionUid: pickFn(lines)?.uid ?? unknownIdentity,
 			};
@@ -135,10 +142,11 @@ export const createPlayerParityScriptFn = ({
 			const jobOwner = state.items.find(({ id }) => id === job?.ownerItemId);
 			return {
 				op: "production.cancelJob",
-				origin: pickFn([
-					"tool",
-					"board",
-				] as const) ?? "tool",
+				origin:
+					pickFn([
+						"tool",
+						"board",
+					] as const) ?? "tool",
 				owner:
 					jobOwner === undefined
 						? owner

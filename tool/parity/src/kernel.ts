@@ -23,7 +23,9 @@ const loadEngineFx = (spec: string) =>
 			spec.slice(separator + 1),
 		];
 		if (kind !== "skb2") return yield* Effect.fail(new Error(`Unknown engine spec: ${spec}`));
-		return createSkb2ParityEngineFn(yield* loadNativeGameEngineFx(path)) satisfies ParityEngineFactory;
+		return createSkb2ParityEngineFn(
+			yield* loadNativeGameEngineFx(path),
+		) satisfies ParityEngineFactory;
 	});
 
 const scenario = ParityScenarioSchema.parse(JSON.parse(await readFile(scenarioPath, "utf8")));

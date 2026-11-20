@@ -1,3 +1,4 @@
+// long-file: 432 lines; one adapter: the reference protocol state (epochs, watch, interaction and view revisions) and the intent dispatch that stamps it share one lifetime.
 import { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
@@ -99,11 +100,7 @@ export const createSkb2ParityEngineFn =
 						error: reply.outcome.error,
 					};
 		};
-		const readFn = (
-			channel: "query" | "control",
-			op: number,
-			payload: unknown,
-		): ParityOutcome => {
+		const readFn = (channel: "query" | "control", op: number, payload: unknown): ParityOutcome => {
 			try {
 				const bytes = binding.encodeFn({
 					op,
@@ -255,13 +252,10 @@ export const createSkb2ParityEngineFn =
 						spaceUid: intent.spaceUid,
 					});
 				case "production.start":
-					return commandFn(
-						intent.origin === "tool" ? "production.start" : "ui.production.start",
-						{
-							...ownerFn(intent.origin, intent.owner),
-							productionUid: intent.productionUid,
-						},
-					);
+					return commandFn(intent.origin === "tool" ? "production.start" : "ui.production.start", {
+						...ownerFn(intent.origin, intent.owner),
+						productionUid: intent.productionUid,
+					});
 				case "production.cancelJob":
 					return commandFn(
 						intent.origin === "tool" ? "production.cancelJob" : "ui.production.cancelJob",

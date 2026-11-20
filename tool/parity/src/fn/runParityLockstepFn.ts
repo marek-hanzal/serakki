@@ -1,9 +1,6 @@
 import { createParityIdentityFn } from "~parity/fn/createParityIdentityFn";
 import { findParityDivergenceFn } from "~parity/fn/findParityDivergenceFn";
-import {
-	createParityCoverageFn,
-	tallyParityOutcomeFn,
-} from "~parity/fn/tallyParityOutcomeFn";
+import { createParityCoverageFn, tallyParityOutcomeFn } from "~parity/fn/tallyParityOutcomeFn";
 import type { ParityCoverage } from "~parity/fn/tallyParityOutcomeFn";
 import type { ParityDivergence } from "~parity/fn/findParityDivergenceFn";
 import type { ParityEngineFactory, ParityWorld } from "~parity/type/ParityEngine";
@@ -64,7 +61,13 @@ export const runParityLockstepFn = ({
 		reference(world),
 		candidate(world),
 	] as const;
-	const engines = created.flatMap((entry) => (entry.kind === "created" ? [entry.engine] : []));
+	const engines = created.flatMap((entry) =>
+		entry.kind === "created"
+			? [
+					entry.engine,
+				]
+			: [],
+	);
 	const coverage = createParityCoverageFn();
 	try {
 		const creation = created.map((entry, index) =>

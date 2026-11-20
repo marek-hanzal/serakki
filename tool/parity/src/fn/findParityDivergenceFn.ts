@@ -30,11 +30,7 @@ export const findParityDivergenceFn = (
 					reference: reference.length,
 					candidate: candidate.length,
 				};
-			const found = findParityDivergenceFn(
-				reference[index],
-				candidate[index],
-				`${path}[${index}]`,
-			);
+			const found = findParityDivergenceFn(reference[index], candidate[index], `${path}[${index}]`);
 			if (found) return found;
 		}
 		return null;

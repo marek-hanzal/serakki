@@ -31,7 +31,8 @@ export const tallyParityOutcomeFn = (
 	countFn(coverage.outcomes, `${intent.op}:${kind}`);
 	if (kind === "accepted") {
 		const facts = readFn(outcome, "facts");
-		if (Array.isArray(facts)) for (const fact of facts) countFn(coverage.facts, String(readFn(fact, "type")));
+		if (Array.isArray(facts))
+			for (const fact of facts) countFn(coverage.facts, String(readFn(fact, "type")));
 		const value = readFn(outcome, "value");
 		const resultKind = readFn(value, "kind");
 		if (typeof resultKind === "number" || typeof resultKind === "string")
@@ -39,7 +40,8 @@ export const tallyParityOutcomeFn = (
 				coverage.results,
 				`${intent.op}:${resultKind}${readFn(value, "reason") === undefined ? "" : `:${String(readFn(value, "reason"))}`}`,
 			);
-		else if (intent.op === "item.activate") countFn(coverage.results, `${intent.op}:${String(value)}`);
+		else if (intent.op === "item.activate")
+			countFn(coverage.results, `${intent.op}:${String(value)}`);
 		return;
 	}
 	const error = readFn(outcome, "error");
