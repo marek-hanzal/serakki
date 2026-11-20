@@ -3,6 +3,7 @@
 #include "wire/service/reader.hpp"
 #include "wire/service/writer.hpp"
 #include "wire/type/keyed.hpp"
+#include "wire/type/nullable.hpp"
 
 #include <array>
 #include <boost/describe.hpp>
@@ -26,8 +27,13 @@ namespace serakki::inline next {
         template <class T> inline constexpr bool vector<std::vector<T>> = true;
         template <class> inline constexpr bool optional = false;
         template <class T> inline constexpr bool optional<std::optional<T>> = true;
+        template <class> inline constexpr bool nullable = false;
+        template <class T> inline constexpr bool nullable<Nullable<T>> = true;
         template <class> inline constexpr bool variant = false;
         template <class... T> inline constexpr bool variant<std::variant<T...>> = true;
+        // A struct deriving from its `variant_type`, so recursive layouts can name themselves.
+        template <class T>
+        concept named_variant = requires { typename T::variant_type; };
         template <class> inline constexpr bool array = false;
         template <class T, std::size_t N> inline constexpr bool array<std::array<T, N>> = true;
         template <class> inline constexpr bool keyed = false;
@@ -78,7 +84,9 @@ namespace serakki::inline next {
             output.byte(value ? 1 : 0);
             if (value)
                 encode(output, *value);
-        } else if constexpr (vector<T>) {
+        } else if constexpr (nullable<T>)
+            encode(output, value.value);
+        else if constexpr (vector<T>) {
             output.varint(value.size());
             for (const auto &entry : value)
                 encode(output, entry);
@@ -91,7 +99,9 @@ namespace serakki::inline next {
                 encode(output, key);
                 encode(output, entry);
             }
-        } else if constexpr (variant<T>) {
+        } else if constexpr (named_variant<T>)
+            encode(output, static_cast<const typename T::variant_type &>(value));
+        else if constexpr (variant<T>) {
             output.varint(value.index());
             boost::mp11::mp_with_index<std::variant_size_v<T>>(value.index(), [&](auto index) {
                 encode(output, *std::get_if<index>(&value));
@@ -141,7 +151,9 @@ namespace serakki::inline next {
             decode(input, present);
             if (present)
                 decode(input, value.emplace());
-        } else if constexpr (vector<T>) {
+        } else if constexpr (nullable<T>)
+            decode(input, value.value);
+        else if constexpr (vector<T>) {
             const auto count = input.count(minimum_size<typename T::value_type>());
             value.resize(count);
             for (auto &entry : value)
@@ -159,7 +171,9 @@ namespace serakki::inline next {
                 decode(input, key);
                 decode(input, entry);
             }
-        } else if constexpr (variant<T>) {
+        } else if constexpr (named_variant<T>)
+            decode(input, static_cast<typename T::variant_type &>(value));
+        else if constexpr (variant<T>) {
             const auto index = input.varint();
             if (index >= std::variant_size_v<T>) {
                 input.fail();

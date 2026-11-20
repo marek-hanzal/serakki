@@ -16,4 +16,5 @@
 | Owner | Responsibility |
 | --- | --- |
 | [`invariant`](../../@engine-next/src/invariant/fn/fatal.hpp) | `fatal`, `SK_ASSERT` and the Boost no-exception hooks. |
-| [`wire`](../../@engine-next/src/wire/fn/codec.hpp) | Canonical SKB3 primitives ([`Writer`](../../@engine-next/src/wire/service/writer.hpp), [`Reader`](../../@engine-next/src/wire/service/reader.hpp)) and the layout of every Boost.Describe type. Knows no gameplay. |
+| [`wire`](../../@engine-next/src/wire/fn/codec.hpp) | Canonical SKB3 primitives ([`Writer`](../../@engine-next/src/wire/service/writer.hpp), [`Reader`](../../@engine-next/src/wire/service/reader.hpp)), the layout of every Boost.Describe type and its [TypeScript mirror](../../@engine-next/src/wire/fn/typescript.hpp). Knows no gameplay. |
+| [`config`](../../@engine-next/src/config/schema/core_config.hpp) | The authored core configuration, member by member as `readCoreGameConfigFn` produces it. |
