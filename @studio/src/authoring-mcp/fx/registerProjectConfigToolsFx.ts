@@ -47,7 +47,7 @@ const ValidateProjectInputSchema = z
 			.boolean()
 			.default(false)
 			.describe(
-				"Include advisory warning details. Error details and both counts are always returned; true can produce a large response.",
+				"Include advisory warning details: unused resources and unreachable or dangling Items. Error details and both counts are always returned; true can produce a large response.",
 			),
 		publishReport: z
 			.boolean()

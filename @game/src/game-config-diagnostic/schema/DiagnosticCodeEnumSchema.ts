@@ -15,6 +15,8 @@ export const DiagnosticCodeEnumSchema = z
 		ConfigSchema: "config:schema",
 		LineDuplicateUid: "line:duplicate-uid",
 		ConfigKeyUidMismatch: "config:key-uid-mismatch",
+		ItemUnreachable: "item:unreachable",
+		ItemDangling: "item:dangling",
 	})
 	.meta({
 		id: "DiagnosticCodeEnumSchema",

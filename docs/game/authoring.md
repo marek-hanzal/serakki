@@ -75,8 +75,9 @@ read one project.json + declared typed media
 ## Validation
 
 - Validation extends beyond Zod shape parsing: config-key identity, reference integrity, semantic relationships and cycles, capability compatibility, resource existence and usage, and runtime preconditions. Diagnostics preserve source and entity provenance. Config validation never decodes or stages media.
-- [`validateConfigReferencesFn`](../../@game/src/game-config-validation/fn/validateConfigReferencesFn.ts) is the one reference walker. Compiler diagnostics, deletion blockers, form feedback and repository write admission share it.
+- [`validateConfigReferencesFn`](../../@game/src/game-config-validation/fn/validateConfigReferencesFn.ts) is the one reference-integrity walker. Missing-reference diagnostics, deletion blockers, form feedback and repository write admission share it.
 - Validation checks every actual reference, including in unavailable or zero-chance branches and dormant Conditions.
+- [`validateItemReachabilityFn`](../../@game/src/game-config-validation/fn/validateItemReachabilityFn.ts) adds advisory warnings: `item:unreachable` for an Item that never appears from the start and `item:dangling` for an Item with no authored relationship. Reachability ignores Conditions and Rules, so it over-approximates; warnings never block Build or admission.
 - Repository writes validate references under the write guard. Removing a definition can never strand a reference, including through complete config replacement.
 - Unrelated pre-existing broken references do not block an unrelated edit. A missing or wrong-type resource reference in a changed Item, Material, playlist or SFX event rejects with its exact config path before any file write, revision change or publication.
 

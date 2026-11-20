@@ -16,6 +16,8 @@ const diagnosticTitles = {
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
 	"config:key-uid-mismatch": "Item key and UID differ",
+	"item:unreachable": "Unreachable Item",
+	"item:dangling": "Dangling Item",
 } satisfies Record<z.infer<typeof DiagnosticCodeEnumSchema>, string>;
 
 const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string | undefined => {
@@ -40,6 +42,15 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 				code: "resource:unused",
 			},
 			(diagnostic) => String(diagnostic.resourceUid),
+		)
+		.with(
+			{
+				code: "item:unreachable",
+			},
+			{
+				code: "item:dangling",
+			},
+			(diagnostic) => String(diagnostic.itemUid),
 		)
 		.with(
 			{

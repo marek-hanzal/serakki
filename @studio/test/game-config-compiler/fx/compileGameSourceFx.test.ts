@@ -1,3 +1,4 @@
+// long-file: 265 lines; one owner: compileGameSourceFx admission diagnostics and their source provenance.
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -70,7 +71,9 @@ describe("compileGameSourceFx", () => {
 				},
 			],
 		});
-		expect((await compile(source)).diagnostics).toEqual([]);
+		expect(
+			(await compile(source)).diagnostics.filter(({ severity }) => severity === "error"),
+		).toEqual([]);
 		const drop = producer.production?.lines[0].outcome;
 		const leaf = drop?.type === "sequence" ? drop.outcome[0] : undefined;
 		if (

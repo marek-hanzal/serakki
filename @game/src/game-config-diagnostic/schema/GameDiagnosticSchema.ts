@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { ConfigSchemaDiagnosticSchema } from "./ConfigSchemaDiagnosticSchema";
 import { DuplicateLineUidDiagnosticSchema } from "./DuplicateLineUidDiagnosticSchema";
+import { ItemReachabilityDiagnosticSchema } from "./ItemReachabilityDiagnosticSchema";
 import { UnusedResourceDiagnosticSchema } from "./UnusedResourceDiagnosticSchema";
 import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSchema";
 import { DuplicateResourceDiagnosticSchema } from "./DuplicateResourceDiagnosticSchema";
@@ -27,6 +28,7 @@ export const GameDiagnosticSchema = z
 		SourceJsonDiagnosticSchema,
 		SourceSchemaDiagnosticSchema,
 		DuplicateLineUidDiagnosticSchema,
+		ItemReachabilityDiagnosticSchema,
 	])
 	.meta({
 		id: "GameDiagnosticSchema",
