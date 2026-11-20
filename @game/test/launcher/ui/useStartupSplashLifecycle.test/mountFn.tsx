@@ -11,7 +11,7 @@ import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, type RootOptions } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -67,10 +67,12 @@ export const lifecycleFn = (
 export const mountFn = async ({
 	lifecycle = lifecycleFn(),
 	beforeMenuLoadFn = () => Promise.resolve(),
+	onCaughtError,
 	startupFailure = false,
 }: {
 	readonly lifecycle?: RendererLifecycle;
 	readonly beforeMenuLoadFn?: () => Promise<void>;
+	readonly onCaughtError?: RootOptions["onCaughtError"];
 	readonly startupFailure?: boolean;
 } = {}) => {
 	const registry = AtomRegistry.make({
@@ -156,7 +158,7 @@ export const mountFn = async ({
 	const navigation = vi.spyOn(router, "navigate");
 	const host = document.createElement("div");
 	document.body.append(host);
-	const root = createRoot(host);
+	const root = createRoot(host, { onCaughtError });
 	cleanups.push(async () => {
 		await act(async () => root.unmount());
 		host.remove();

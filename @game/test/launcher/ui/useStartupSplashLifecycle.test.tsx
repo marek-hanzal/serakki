@@ -77,17 +77,28 @@ it("admits explicit Retry after navigation rejects without completing the Splash
 });
 
 it("does not mark a requested Main Menu complete when its admitted loader failed", async () => {
-	vi.spyOn(console, "warn").mockImplementation(() => undefined);
+	const menuRouteId = "/_app/_launcher/main-menu";
+	const expectedError = new Error("Main Menu failed to open");
 	const f = await mountFn({
 		beforeMenuLoadFn: async () => {
-			throw new Error("Main Menu failed to open");
+			throw expectedError;
+		},
+		onCaughtError: (error, info) => {
+			if (error !== expectedError) console.error(error, info.componentStack);
 		},
 	});
+	const menu = f.router.matchRoutes("/main-menu").find((route) => route.routeId === menuRouteId);
+	if (menu === undefined) throw new Error("Missing Main Menu match.");
+	const expectedWarning = `Warning: Error in route match: ${menu.id}`;
+	const warnFn = console.warn.bind(console);
+	vi.spyOn(console, "warn").mockImplementation((...args) => {
+		if (args.length === 1 && args[0] === expectedWarning) return;
+		warnFn(...args);
+	});
 	await act(async () => f.readFn().skipFn());
-	expect(
-		f.router.state.matches.find((route) => route.routeId === "/_app/_launcher/main-menu")
-			?.status,
-	).toBe("error");
+	const failedMenu = f.router.state.matches.find((route) => route.routeId === menuRouteId);
+	expect(failedMenu?.status).toBe("error");
+	expect(failedMenu?.error).toBe(expectedError);
 	expect(f.completedFn()).toBe(false);
 });
 
