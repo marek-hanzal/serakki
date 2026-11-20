@@ -93,6 +93,14 @@ namespace serakki::inline next {
                 return {};
         }
 
+        // A tag is a string, or a number for numerically discriminated alternatives.
+        template <class T> std::string tag_literal() {
+            if constexpr (std::is_arithmetic_v<std::remove_cvref_t<decltype(T::variant_tag)>>)
+                return std::to_string(T::variant_tag);
+            else
+                return std::format("\"{}\"", T::variant_tag);
+        }
+
         template <class T>
         concept tagged = requires {
             T::variant_key;
@@ -108,7 +116,7 @@ namespace serakki::inline next {
         template <class T> struct Alternatives;
         template <class... T> struct Alternatives<std::variant<T...>> {
             static constexpr bool operations = (operation<T> && ...);
-            static constexpr bool tagged = ((typescript_detail::tagged<T> || literal<T>) && ...);
+            static constexpr bool tagged = ((typescript_detail::tagged<T> || literal<T> || guarded<T>) && ...);
         };
 
         template <class T> constexpr std::pair<double, double> integer_limits() {
@@ -339,7 +347,6 @@ namespace serakki::inline next {
                 body = std::format("\tswitch (unsignedFn(r)) {{\n{}\t\tdefault: r.failed = true; return 0;\n\t}}\n", body);
             } else if constexpr (codec_detail::variant<variant_of<T>>) {
                 using Variant = variant_of<T>;
-                static_assert(typescript_detail::Alternatives<Variant>::tagged, "Replies use tagged variants.");
                 boost::mp11::mp_for_each<boost::mp11::mp_iota_c<std::variant_size_v<Variant>>>([&](auto index) {
                     using Alternative = std::variant_alternative_t<index, Variant>;
                     body += std::format("\t\tcase {}: return {};\n", index.value, decode_expression<Alternative>());
@@ -350,7 +357,7 @@ namespace serakki::inline next {
             else {
                 std::string members;
                 if constexpr (typescript_detail::tagged<T>)
-                    members += std::format("\to.{} = \"{}\";\n", T::variant_key, T::variant_tag);
+                    members += std::format("\to.{} = {};\n", T::variant_key, typescript_detail::tag_literal<T>());
                 for (const auto &[key, constant] : typescript_detail::fields<T>())
                     members += std::format("\to.{} = \"{}\";\n", key, constant);
                 boost::mp11::mp_for_each<codec_detail::members<T>>([&](auto member) {
@@ -367,7 +374,9 @@ namespace serakki::inline next {
                 });
                 body = std::format("\tconst o: Record<string, unknown> = {{}};\n{}\treturn o;\n", members);
             }
-            decoders_[name] = std::format("const decode_{} = (r: ReaderState): unknown => {{\n{}}};\n", name, body);
+            const auto reader = body.find("(r") == std::string::npos && body.find("r.") == std::string::npos ? "_r" : "r";
+            decoders_[name] =
+                std::format("const decode_{} = ({}: ReaderState): unknown => {{\n{}}};\n", name, reader, body);
             layouts_[name] = std::format("{}={};", name, describe_layout<T>());
             return name;
         }
@@ -417,12 +426,14 @@ namespace serakki::inline next {
                     );
                     if constexpr (typescript_detail::literal<Alternative>)
                         literals += std::format("\tif (v === \"{}\") {}\n", Alternative::variant_literal, encode);
+                    else if constexpr (!typescript_detail::tagged<Alternative>)
+                        literals += std::format("\tif (isObjectFn(v) && {}) {}\n", Alternative::variant_when, encode);
                     else {
                         key = Alternative::variant_key;
                         std::string guard;
                         if constexpr (typescript_detail::guarded<Alternative>)
                             guard = std::format("if ({}) ", Alternative::variant_when);
-                        const std::string tag(Alternative::variant_tag);
+                        const auto tag = typescript_detail::tag_literal<Alternative>();
                         auto group = std::find_if(groups.begin(), groups.end(), [&](const auto &entry) {
                             return entry.first == tag;
                         });
@@ -433,7 +444,7 @@ namespace serakki::inline next {
                 });
                 std::string cases;
                 for (const auto &[tag, body] : groups)
-                    cases += std::format("\t\tcase \"{}\":\n{}\t\t\treturn failFn(w, \"{}.{}\");\n", tag, body, name, tag);
+                    cases += std::format("\t\tcase {}:\n{}\t\t\treturn failFn(w, \"{}\");\n", tag, body, name);
                 return std::format(
                     "{0}\tif (!isObjectFn(v)) return failFn(w, \"{1}\");\n\tswitch (v.{2}) {{\n{3}\t\tdefault: return failFn(w, \"{1}.{2}\");\n\t}}\n",
                     literals,
@@ -449,8 +460,10 @@ namespace serakki::inline next {
                 return std::format("\treturn v === \"{}\" || failFn(w, \"{}\");\n", T::variant_literal, name);
             else {
                 std::string keys, checks, members;
-                if constexpr (typescript_detail::tagged<T>)
+                if constexpr (typescript_detail::tagged<T>) {
                     keys += std::format("\"{}\", ", T::variant_key);
+                    checks += std::format(" && v.{} === {}", T::variant_key, typescript_detail::tag_literal<T>());
+                }
                 for (const auto &[key, constant] : typescript_detail::fields<T>()) {
                     keys += std::format("\"{}\", ", key);
                     checks += std::format(" && v.{} === \"{}\"", key, constant);
@@ -488,7 +501,7 @@ namespace serakki::inline next {
                 });
             } else {
                 if constexpr (typescript_detail::tagged<T>)
-                    result += std::format("{}={},", T::variant_key, T::variant_tag);
+                    result += std::format("{}={},", T::variant_key, typescript_detail::tag_literal<T>());
                 if constexpr (typescript_detail::literal<T>)
                     result += std::format("\"{}\"", T::variant_literal);
                 boost::mp11::mp_for_each<members<T>>([&](auto member) {

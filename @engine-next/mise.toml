@@ -32,11 +32,13 @@ env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/sanitize"
 env.UBSAN_OPTIONS = "halt_on_error=1"
 run = ["xmake config --yes --mode=debug --checked=y --builddir=.out/sanitize --policies=build.sanitizer.address,build.sanitizer.undefined", "xmake test --output-on-failure"]
 
-# Regenerates the TypeScript SKB3 codec from the C++ protocol descriptions.
+# Generates the TypeScript SKB3 codec from the C++ protocol layout into the
+# directory given after `--` (default .out/protocol).
 [tasks.protocol]
 dir = "{{ config_root }}"
 run = [
   "xmake config --yes --mode=release --builddir=.out/release",
   "xmake build protocol-export",
-  ".out/release/macosx/arm64/release/protocol-export ../@game/src/engine-protocol/constant/EngineProtocol.ts",
+  "mkdir -p {{arg(name='directory', default='.out/protocol')}}",
+  ".out/release/macosx/arm64/release/protocol-export {{arg(name='directory', default='.out/protocol')}}",
 ]

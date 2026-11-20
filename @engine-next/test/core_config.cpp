@@ -1,4 +1,5 @@
 #include "config/schema/core_config.hpp"
+#include "protocol/fn/typescript_protocol.hpp"
 #include "support/check.hpp"
 
 using namespace serakki::next;
@@ -70,6 +71,18 @@ namespace {
     }
 } // namespace
 
+// The whole protocol generates one TypeScript codec with stable entry points and a layout hash.
+static void protocol_codec() {
+    const auto first = typescript_protocol(), second = typescript_protocol();
+    require(
+        first.encoder.find("export const encodeEngineProtocolFn") != std::string::npos &&
+            first.decoder.find("export const decodeEngineProtocolFn") != std::string::npos &&
+            first.hash.size() == 64 && first.hash == second.hash && first.decoder == second.decoder,
+        "The generated TypeScript protocol is incomplete or not deterministic"
+    );
+}
+
 void run_core_config_tests() {
     round_trip();
+    protocol_codec();
 }

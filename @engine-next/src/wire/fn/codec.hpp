@@ -34,6 +34,10 @@ namespace serakki::inline next {
         // A struct deriving from its `variant_type`, so recursive layouts can name themselves.
         template <class T>
         concept named_variant = requires { typename T::variant_type; };
+        // A variant whose alternatives carry stable operation codes, written instead of the index.
+        template <class> inline constexpr bool operations = false;
+        template <class... T>
+        inline constexpr bool operations<std::variant<T...>> = (requires { T::op; } && ...);
         template <class> inline constexpr bool array = false;
         template <class T, std::size_t N> inline constexpr bool array<std::array<T, N>> = true;
         template <class> inline constexpr bool keyed = false;
@@ -102,8 +106,12 @@ namespace serakki::inline next {
         } else if constexpr (named_variant<T>)
             encode(output, static_cast<const typename T::variant_type &>(value));
         else if constexpr (variant<T>) {
-            output.varint(value.index());
             boost::mp11::mp_with_index<std::variant_size_v<T>>(value.index(), [&](auto index) {
+                using Alternative = std::variant_alternative_t<index, T>;
+                if constexpr (operations<T>)
+                    output.varint(Alternative::op);
+                else
+                    output.varint(index);
                 encode(output, *std::get_if<index>(&value));
             });
         } else if constexpr (described<T>)
@@ -174,7 +182,15 @@ namespace serakki::inline next {
         } else if constexpr (named_variant<T>)
             decode(input, static_cast<typename T::variant_type &>(value));
         else if constexpr (variant<T>) {
-            const auto index = input.varint();
+            auto index = input.varint();
+            if constexpr (operations<T>) {
+                const auto code = index;
+                index = std::variant_size_v<T>;
+                boost::mp11::mp_for_each<boost::mp11::mp_iota_c<std::variant_size_v<T>>>([&](auto alternative) {
+                    if (std::variant_alternative_t<alternative, T>::op == code)
+                        index = alternative;
+                });
+            }
             if (index >= std::variant_size_v<T>) {
                 input.fail();
                 return;
