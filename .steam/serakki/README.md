@@ -5,8 +5,8 @@
 The approved visual wordmark is **Serakki**, with one unicorn and no subtitle.
 Its single editorial master is [`.pr/brand/serakki-logo.png`](../../.pr/brand/serakki-logo.png).
 
-The existing English copy retains the **Choose the Path** framing from 2026-10-21:
-the owner confirmed choosing a path among three civilizations as included gameplay.
+The English copy uses the **Choose the Path** framing:
+choosing a path among three civilizations as included gameplay.
 Do not invent civilization names, bonuses, exclusivity rules or branching outcomes.
 Review the copy and store/library title together before changing the canonical
 Steam application name; the new wordmark does not itself change those fields.
@@ -15,8 +15,8 @@ Steam application name; the new wordmark does not itself change those fields.
 
 - [Short description](short-description.en.txt): English, plain text.
 - [About this game](about.en.txt): English, Steam BBCode.
-- Status: initial English copy saved as an unpublished Steamworks draft on
-  2026-10-21; both fields match these files after reload (short description: 258 characters).
+- Status: initial English copy saved as an unpublished Steamworks draft;
+  both fields match these files after reload (short description: 258 characters).
   Headings and lists also render in Store Beta Mode. The page header still uses
   the existing application name Serakki; canonical title consistency is pending.
 
@@ -40,7 +40,7 @@ without implying a 3D game.
 Current sources:
 
 - [Approved wordmark](../../.pr/brand/serakki-logo.png): 1550 × 1015, native transparency; read it directly for compositions. [Brand ownership](../../.pr/brand/README.md) distinguishes the master from derived exports.
-- [Portable Game Hero](../../project/serakki/image/t7gotajnzi1aokgvtn405yng.avif): derived game data with its existing Hero UID; not an editorial logo source.
+- [Portable Game Hero](../../project/serakki/image/2634840077.avif): derived game data with its existing Hero UID; not an editorial logo source.
 - [Local library-logo draft](assets/library-logo.png): 1280 × 720 transparent fit of the approved master, ready for composition review; not uploaded.
 - [Application icon master](../../@game/assets/icon-original.png): separate icon artwork; [existing 512 px PNG](../../@game/assets/icon-512.png) supplies the shortcut field.
 

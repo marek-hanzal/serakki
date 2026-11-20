@@ -1,6 +1,6 @@
 # Security response and privacy operations
 
-Internal operating procedure, updated 2026-11-09. **Marek Hanzal** owns intake,
+Internal operating procedure. **Marek Hanzal** owns intake,
 assessment, reporting, user communication and the decision to publish a fix.
 Engineering and security review provide technical evidence; they do not take over
 that responsibility.
@@ -121,7 +121,7 @@ Select a channel that reaches affected desktop users for the specific distributi
   Assess actual exposure and choose an effective correction or mitigation; a newer
   dependency version alone is not proof that a shipped product needs a patch.
 - Bind the correction to exact source, dependency and package versions. Follow
-  [TESTING.md](wiki/_internal/engineering/testing.md) and [DEVELOPMENT.md](wiki/_internal/engineering/development.md) for focused evidence
+  [testing.md](wiki/_internal/engineering/testing.md) and [development.md](wiki/_internal/engineering/development.md) for focused evidence
   and native packaging verification. Record skipped platforms and unresolved
   risks; a source change alone is not a delivered fix.
 - Give affected users clear version and installation/mitigation instructions.

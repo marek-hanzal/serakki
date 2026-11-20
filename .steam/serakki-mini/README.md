@@ -6,37 +6,29 @@ A complete, self-contained discovery adventure. Lead with curiosity, creatures,
 objects and the story; do not present Mini as a restricted merge game or advertise
 the full game from its description. Mini plays its own adventure and has no Studio.
 
-## Native platform policy — 2026-10-26
+## Native platforms
 
-On 2026-10-26 the owner retired native Linux for **both Mini and full Serakki**.
-Native distribution is Windows x64 and macOS Apple Silicon; Linux uses the
-Windows build through Proton. Mini depot **5475013**, its Linux launch option
-and the test-only native Steam Linux Runtime mapping have been removed and the
-technical metadata published. Full Serakki's native Linux platform declaration
-is also removed; its shared content depot is not a Linux depot and stays intact.
-The owner verified the Windows build through Proton on Obsidian on 2026-10-26.
-Proton notes are saved in both Store drafts. This is a publisher support policy,
-not a self-assigned Valve Steam Deck/SteamOS compatibility badge.
-
-Web Linux downloads, future native Linux release packaging and the two production
-AppImages are retired. Win/Mac installers stay unchanged. Existing Steam build
-**26199817** remains the candidate; historical manifests are not erased by depot
-configuration removal. No new upload, Coming Soon or review submission accompanies
-this change. Evidence: `.out/linux-retirement-20261026/`.
+Native distribution for **both Mini and full Serakki** is Windows x64 and macOS
+Apple Silicon; Linux uses the Windows build through Proton, with Proton notes in
+both Store drafts. This is a publisher support policy, not a self-assigned Valve
+Steam Deck/SteamOS compatibility badge. Mini has no Linux depot, Linux launch
+option or native Steam Linux Runtime mapping. Full Serakki declares no native
+Linux platform; its shared content depot is not a Linux depot. There are no web
+Linux downloads or AppImages. Steam build **26199817** is the current candidate.
 
 
 ## Copy
 
 - [Short description](short-description.en.txt): English, plain text.
 - [About this game](about.en.txt): English, Steam BBCode.
-- Status: initial English copy saved as an unpublished Steamworks draft on
-  2026-10-21; both fields match these files after reload (short description: 253 characters).
+- Status: initial English copy saved as an unpublished Steamworks draft;
+  both fields match these files after reload (short description: 253 characters).
 
 Sources: [product scope](../../PRODUCT.md),
 [current public story](../../@web/src/site-home/constant/homeProductFacts.ts),
 [authored Mini project](../../project/serakki-mini/project.json).
 
-## Initial Steam delivery configuration — 2026-10-24
+## Steam delivery configuration
 
 The owner authorized preparing Mini's Steam infrastructure for the coordinated
 0.6.0 build. [SteamPipe input and handoff](steampipe/README.md) record the exact
@@ -64,7 +56,7 @@ or runtime behavior. The actual Windows payload's static dependency scan identif
 required VC++, .NET or legacy DirectX redistributable; installation/runtime proof
 is still separate. Current module builds produce local installers and
 unpacked application trees. Steam payload staging, upload and branch activation
-automation are not restored; [release preparation](../../wiki/_internal/engineering/development.md#release-preparation)
+automation have no tasks; [release preparation](../../wiki/_internal/engineering/development.md#release-preparation)
 owns that boundary. The first 0.6.0 upload used a separate frozen input under `.out/`.
 No Coming Soon, review submission or game release was performed.
 

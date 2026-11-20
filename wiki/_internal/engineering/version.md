@@ -1,6 +1,6 @@
 # Serakki version and external data contract
 
-This document owns release compatibility, persisted identity, and playable directory admission. Exact structural schemas remain in source; filesystem publication mechanics live in [`ARCHITECTURE.md`](architecture.md).
+This document owns release compatibility, persisted identity, and playable directory admission. Exact structural schemas remain in source; filesystem publication mechanics live in [`architecture.md`](architecture.md).
 
 ## Compatibility promise
 
@@ -23,8 +23,8 @@ Project-owned gameplay version uses `<major>.<minor>[-suffix]` and is a separate
 
 ## Pre-stable policy
 
-The product owner designated **0.6.0** as the stabilization release for development,
-playtest and Early Access on 2026-10-24. It does not establish the stable data
+**0.6.0** is the stabilization release for development,
+playtest and Early Access. It does not establish the stable data
 baseline: the compatibility guarantee begins with **1.0.0**. The pre-stable
 policy below continues to apply throughout the 0.x series.
 
@@ -45,7 +45,7 @@ Use the smallest non-derivable payload:
 
 ## Portable project snapshot
 
-[`CONFIG.md`](../engine/config.md) owns the directory layout. `project.json` is the single strict `ProjectSchema` authoring value: `{ serakki, revision, version, config, resources, notes }`. Config includes the full Item record, optional per-language content translations, and owns package identity through `config.meta.id`. Resource inventory entries contain UID, semantic type and title; typed paths `artwork/<uid>.avif`, `image/<uid>.avif`, `music/<uid>.ogg` and `sfx/<uid>.ogg` own original bodies. Artwork and Image require `<uid>.pack.avif` siblings in the same typed directory; those paths derive from the UID and have no portable inventory fields. Import/replacement starts with identical source and pack bytes; Optimize replaces only the pack. Runtime pack size/version tokens are not persisted in `project.json`. Notes are keyed by Note ID and contain Markdown, links and ordering/freshness timestamps. Runtime URLs, filesystem paths and stat-based version tokens are never persisted. No separate marker, source fragments, sidecars or schema file is read. Pre-stable older project trees are unsupported; current tracked projects were converted directly.
+[`config.md`](../engine/config.md) owns the directory layout. `project.json` is the single strict `ProjectSchema` authoring value: `{ serakki, revision, version, config, resources, notes }`. Config includes the full Item record, optional per-language content translations, and owns package identity through `config.meta.id`. Resource inventory entries contain UID, semantic type and title; typed paths `artwork/<uid>.avif`, `image/<uid>.avif`, `music/<uid>.ogg` and `sfx/<uid>.ogg` own original bodies. Artwork and Image require `<uid>.pack.avif` siblings in the same typed directory; those paths derive from the UID and have no portable inventory fields. Import/replacement starts with identical source and pack bytes; Optimize replaces only the pack. Runtime pack size/version tokens are not persisted in `project.json`. Notes are keyed by Note ID and contain Markdown, links and ordering/freshness timestamps. Runtime URLs, filesystem paths and stat-based version tokens are never persisted. No separate marker, source fragments, sidecars or schema file is read. Pre-stable older project trees are unsupported; current tracked projects were converted directly.
 
 The shared memory repository owns live authoring truth. Desktop persists to the project filesystem. The website demo uses a temporary memory repository. Autosave confirms one complete text snapshot, coalesces newer changes and retains failures for retry; a pending snapshot is not a durability acknowledgement. There is no recovery copy or cross-document synchronization. Media changes are best effort across body and JSON writes without aggregate rollback. Per-body acknowledgements preserve confirmed originals across pack-write retries. Source export and deletion include both visual files.
 
@@ -55,7 +55,7 @@ Translation exchange JSON contains project identity, one target language and cur
 
 ## Installed save slots
 
-Each game stores `current.serasave`, `manual.serasave`, `5-min.serasave`, `30-min.serasave`, and `4-hour.serasave` beneath `<selected-user-data-root>/game/saves/<encoded-package-id>/`. Ordinary desktop launches retain `~/.serakki`; Steam and explicit `--data` root selection belong to [`ARCHITECTURE.md`](architecture.md#process-and-runtime-roots). Each file uses the same save codec and compatibility checks. Filesystem modification time is the snapshot timestamp; it is set on the temporary file before atomic rename publishes bytes and timestamp together. No timestamp sidecar or save-format change is required.
+Each game stores `current.serasave`, `manual.serasave`, `5-min.serasave`, `30-min.serasave`, and `4-hour.serasave` beneath `<selected-user-data-root>/game/saves/<encoded-package-id>/`. Ordinary desktop launches retain `~/.serakki`; Steam and explicit `--data` root selection belong to [`architecture.md`](architecture.md#process-and-runtime-roots). Each file uses the same save codec and compatibility checks. Filesystem modification time is the snapshot timestamp; it is set on the temporary file before atomic rename publishes bytes and timestamp together. No timestamp sidecar or save-format change is required.
 
 The shared filename encoder preserves exact UTF-16 identity even on case-insensitive filesystems: literal uppercase ASCII, dots and `*` are percent-escaped, and bare Windows device names escape their first character. Percent triplets produced by URI/WTF-8 encoding remain intact; safe lowercase stems stay unchanged. Package identities are never case-normalized.
 
@@ -88,11 +88,11 @@ The desktop backend serves admitted resource files through lazy `/api/media/game
 
 Build compiles Studio sources into the single pack schema and flat media layout. Game reads that compiled artifact; Studio source import/export remains a separate authoring concern. The source project remains the authoring master; original media is unchanged. Standard archive transport can move release handoffs between build jobs, but no product archive import/export or custom Serapack binary format is part of this flow.
 
-Authored-game validation compiles projects and validates typed resource references without output preparation. Module-owned mise checks and the existing complete test suites own local validation; build/package and authored-project checks remain explicit additional steps where relevant. No repository-wide check or release command is restored. Native-boundary regressions establish behavior only on the executing operating system; record other platforms separately.
+Authored-game validation compiles projects and validates typed resource references without output preparation. Module-owned mise checks and the existing complete test suites own local validation; build/package and authored-project checks remain explicit additional steps where relevant. There is no release command. Native-boundary regressions establish behavior only on the executing operating system; record other platforms separately.
 
 Desktop `build-macos` and `build-win` prepare the renderer, selected Game packs where applicable, matching Electron/native outputs and package in order. Aggregate `build` completes macOS before Windows. Complete flows and individual desktop-output writers share a native mise lock, preventing another task from replacing their prepared inputs during packaging. Renderer, main/preload and Game pack staging remain shared working slots; native binaries have distinct platform paths. Low-level `package-*` tasks consume the latest prepared files without source/edition verification. Keep source unchanged throughout a complete build; when using separate phases, finish matching preparation and packaging before switching the selection.
 
-Version preparation, release commit/tag creation, signing/notarization and Steam delivery automation remain pending. The current build tasks do not mutate package/project versions, create tags or publish artifacts. Any restored release flow must preserve writer stamps, project revisions and media according to this document and bind delivery to a clean committed source revision and immutable release tag.
+Version preparation, release commit/tag creation, signing/notarization and Steam delivery automation have no tasks. The current build tasks do not mutate package/project versions, create tags or publish artifacts. A future release flow must preserve writer stamps, project revisions and media according to this document and bind delivery to a clean committed source revision and immutable release tag.
 
 The explicit CLI `project stamp --root <directory> --serakki <release>` updates
 writer provenance for snapshots admitted by the current Studio `ProjectSchema`.

@@ -4,21 +4,14 @@ App **5475010**, installation directory **Serakki Mini**. This is application
 delivery configuration, separate from the unpublished Store page. It does not
 enable Coming Soon, submit a Valve review or release the game.
 
-## Current candidate — 2026-10-26
+## Current candidate
 
-Existing **0.6.1-dev.1 / Build 26199817** remains on `default` and `test`.
-The owner retired native Linux for both editions. Mini's Linux depot **5475013**,
-its OS-specific launch option and the test-only native Linux Runtime mapping are
-removed from published application configuration. Linux uses the Windows build
-through Proton; no native Linux payload is prepared by future releases. Store
-platform declarations remain Windows/macOS. This change does not assign a Valve
-SteamOS/Deck rating, rebuild the candidate or start a review/Coming Soon.
-
-The owner verified the Windows build through Proton on **Obsidian** on
-2026-10-26. Current evidence: `.out/linux-retirement-20261026/`. The dated 25 October Store
-and build review receipts remain in `.out/steam-mini/build-submission-20261025/`.
-Historical BuildIDs may still contain Linux manifests; those are not active depot
-configuration and are not inputs to the next upload.
+**0.6.1-dev.1 / Build 26199817** is on `default` and `test`. Published application
+configuration has no Linux depot, OS-specific Linux launch option or native Linux
+Runtime mapping. Linux uses the Windows build through Proton; releases prepare no
+native Linux payload. Store platform declarations are Windows/macOS, and no Valve
+SteamOS/Deck rating is assigned. Older BuildIDs that contain Linux manifests are
+not inputs to the next upload.
 
 ## Platform contract
 

@@ -44,7 +44,7 @@ Write shipped end state, not commits, PRs, implementation history, refactors,
 or presentation-only cleanup. Fold changes into existing prose, delete stale
 claims, and remove empty sections and template comments.
 
-Before release, verify gameplay against [`GAME.MD`](../wiki/_internal/engine/game.md), authoring
-against [`CONFIG.md`](../wiki/_internal/engine/config.md), and compatibility against
-[`VERSION.md`](../wiki/_internal/engineering/version.md). After release, the file is historical; subsequent
+Before release, verify gameplay against [`game.md`](../wiki/_internal/engine/game.md), authoring
+against [`config.md`](../wiki/_internal/engine/config.md), and compatibility against
+[`version.md`](../wiki/_internal/engineering/version.md). After release, the file is historical; subsequent
 work belongs to a new explicitly selected version.

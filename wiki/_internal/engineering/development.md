@@ -1,6 +1,6 @@
 # Serakki development
 
-Module-owned mise tasks are the executable workflow. Release signing, notarization and Steam delivery are not restored; this document does not prescribe commands for them.
+Module-owned mise tasks are the executable workflow. Release signing, notarization and Steam delivery have no tasks; this document does not prescribe commands for them.
 
 Each module owns its commands and tools in `mise.toml`. Use
 `mise -C <module> run <task>` from the repository root or `mise run <task>` inside
@@ -47,8 +47,7 @@ There is no repository install hook or automatic Terraform operation.
 
 ## Local validation
 
-Validation runs locally. GitHub Actions are retired; no Actions cache or artifact
-supplies product inputs. Use the affected module's `test`, `typecheck`, `lint`,
+Validation runs locally; there is no hosted CI. Use the affected module's `test`, `typecheck`, `lint`,
 `deps`, `jscpd`, `knip` and aggregate `check` tasks where provided. Engine owns
 `test` and `test-sanitize`.
 
@@ -339,7 +338,7 @@ It fails on any clone of at least eight lines and 80 tokens, excluding imports,
 `.d.ts`, test files and TanStack's generated route tree. Independent applications
 are not compared.
 
-The native benchmark has its own restored [module](../../../tool/benchmark/README.md).
+The native benchmark has its own [module](../../../tool/benchmark/README.md).
 
 ```bash
 mise -C @cli run compile
@@ -357,7 +356,7 @@ installed Node. Studio copies the matching executable to `resources/cli/` outsid
 ASAR. Game/Web invoke `compile` plus `run` as build tooling, without shipping CLI.
 After an explicit compile, drill into its commands with `mise -C @cli run run -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
-[`CONFIG.md`](../engine/config.md). Repository utilities run from source and are excluded
+[`config.md`](../engine/config.md). Repository utilities run from source and are excluded
 from shipped applications.
 `serakki-cli project stamp --root <directory> --serakki <release>` validates and
 updates writer stamps in that directory and its immediate project children,
@@ -463,8 +462,8 @@ dynamic in-session sync stays disabled. Cloud sync does
 not install the game content required to load a save. Use two Steam clients to
 verify upload/download, slot timestamps, deletion/reset, offline conflicts and
 account isolation before declaring a release's Cloud support verified.
-Both AppIDs expose Cloud to all entitled Steam accounts (`developerOnly: false`),
-as approved by the owner ahead of the remaining release QA. Cloud availability
+Both AppIDs expose Cloud to all entitled Steam accounts (`developerOnly: false`).
+Cloud availability
 does not mark that QA complete. Keep provider settings and the checked-in
 configuration aligned. Before publishing the target, verify the exact Steam
 BuildID writes the shared SteamID root. An older AppID-root build needs a new
@@ -575,9 +574,7 @@ menu or a plain Studio Board prepares the new session; editing forms reject it t
 preserve drafts. Existing control ports cannot change without restarting.
 
 Screenshot subjects, Item gestures and framing guidance belong in named Press Space definitions
-and Notes. Old recorder/replay/gallery-save/retouch/trailer scripts and their
-specific root commands were removed. Frozen approved media remains a reference,
-not an executable legacy workflow.
+and Notes. Frozen approved media is a reference, not an executable workflow.
 
 ## Application modes
 
@@ -653,7 +650,7 @@ establish installation, Windows/Proton runtime, overlay or Cloud behavior.
 ## Release preparation
 
 Signed release, notarization, version/tag preparation and Steam upload/branch
-activation have no restored orchestration. Ordinary `build-*` outputs are
+activation have no tasks. Ordinary `build-*` outputs are
 unsigned; they do not contact Apple, upload to Steam or create release tags.
 Do not use removed release commands or infer delivery from packaging success.
 
@@ -663,7 +660,7 @@ notarization. The Game signing identity is `Marek Hanzal (4PC33M37YA)`;
 Valve's differently signed Steam client, and
 [inherited entitlements](../../../@game/resources/entitlements.mac.inherit.plist)
 allow JIT in nested processes. Credentials remain outside application inputs.
-Signing/notarization and Steam export must be restored and validated before
+Signing/notarization and Steam export need tasks and validation before
 claiming release readiness.
 
 Version tags remain immutable and identify a concrete `main` commit. Keep source

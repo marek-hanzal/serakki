@@ -4,7 +4,7 @@ Terraform publishes the public Serakki website and manages its site domain and
 inbound support mail. Native application builds have their own
 [module tasks](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure);
 [Steam release orchestration](../wiki/_internal/engineering/development.md#release-preparation)
-is not restored.
+has no tasks.
 
 ## Ownership
 
@@ -68,6 +68,3 @@ Rebuild without the deployment origin to restore local preview URLs. For native
 Terraform inspection use `mise -C infra -E dev exec -- terraform -chdir=app ...`
 from the repository root; Terraform tasks run directly in `app/`.
 
-The hosted product stack was retired in #1029. Its source and infrastructure
-definitions are preserved at
-[`ancient/serakki-before-cloud-retirement`](https://github.com/marek-hanzal/serakki/tree/ancient/serakki-before-cloud-retirement).

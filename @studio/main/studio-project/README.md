@@ -1,6 +1,6 @@
 # Studio persistence map
 
-Desktop runs one backend-process in-memory Project Repository shared by UI, MCP and live CLI. The public Studio demo runs the same repository in memory inside its own document. Accepted memory snapshots are canonical; renderer Atoms, drafts, URLs, Build descriptors and Board state are projections. The desktop repository persists `project.json` and declared typed media. Demo Export uses the same portable layout. [CONFIG.md](../../../wiki/_internal/engine/config.md) owns layout and [VERSION.md](../../../wiki/_internal/engineering/version.md) compatibility.
+Desktop runs one backend-process in-memory Project Repository shared by UI, MCP and live CLI. The public Studio demo runs the same repository in memory inside its own document. Accepted memory snapshots are canonical; renderer Atoms, drafts, URLs, Build descriptors and Board state are projections. The desktop repository persists `project.json` and declared typed media. Demo Export uses the same portable layout. [config.md](../../../wiki/_internal/engine/config.md) owns layout and [version.md](../../../wiki/_internal/engineering/version.md) compatibility.
 
 ## Public owners
 

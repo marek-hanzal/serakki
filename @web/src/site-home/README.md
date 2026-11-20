@@ -1,7 +1,7 @@
 # Public landing and demo documents
 
 
-The static site serves the landing, public wiki, legal documents, and the three example documents. [ARCHITECTURE.md](../../../wiki/_internal/engineering/architecture.md#public-website-publication) owns routing, host lifetime and distribution; [DEVELOPMENT.md](../../../wiki/_internal/engineering/development.md#application-builds-and-infrastructure) owns commands. The landing, changelog and legal documents admit no product runtime or graphics services.
+The static site serves the landing, public wiki, legal documents, and the three example documents. [architecture.md](../../../wiki/_internal/engineering/architecture.md#public-website-publication) owns routing, host lifetime and distribution; [development.md](../../../wiki/_internal/engineering/development.md#application-builds-and-infrastructure) owns commands. The landing, changelog and legal documents admit no product runtime or graphics services.
 
 | Owner | Contract |
 | --- | --- |

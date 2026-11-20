@@ -1,11 +1,8 @@
 # Serakki engine
 
 The canonical C++23 implementation owns one private World, scoped page
-transactions, compiled execution and work-driven indexes. Marek's 2026-11-17
-retirement decision replaces the previous C++ implementation with this lineage.
-Versions continue normally as v20, v21, v22. Historical performance numbers live
-in the single [`benchmark/engine.md`](../benchmark/engine.md) report. Retired source
-copies, reference binaries and completed experiment archives are not retained.
+transactions, compiled execution and work-driven indexes. Performance numbers live
+in the single [`benchmark/engine.md`](../benchmark/engine.md) report.
 
 ## Local build
 
@@ -353,26 +350,23 @@ progress.
 
 ## Proof and acceptance
 
-Keep the current native semantic proofs. Portable
-numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs from
-the retired implementation live with the current owners. Removed callback and
-PagedArray APIs are not emulated. Native proofs target memory, rollback and
+Keep the current native semantic proofs, including portable
+numeric/RNG/identity, sparse authored-ID and Pattern edge/occurrence proofs with
+their owners. Native proofs target memory, rollback and
 lifecycle risks, not source spelling or test-count growth.
 [`test/`](test) owns the C++ transaction, wire and checkpoint proofs
 run by `mise run test` here or `mise -C @engine run test` at the repository root.
-The Node-API, Worker and WASM host checks belong to their respective modules;
-their build commands are being restored separately. Native benchmarks measure
+The Node-API, Worker and WASM host checks belong to their respective modules. Native benchmarks measure
 one frozen post-setup checkpoint per scenario. Whole SKB2 call cost is primary.
 Addon load and instance creation are separate startup observations.
 [`tool/benchmark`](../tool/benchmark/README.md) owns native measurements and their
-mise tasks. Native profiler restoration remains a separate step.
+mise tasks.
 
 Within each comparison, freeze common inputs, kernels, cadence, toolchain and
 byte boundary. Coordinate exclusive CPU ownership for timing and profiling.
 Report P50/P95/P99/MAX, mean, count above 100 ms and measured regressions; include
-homogeneous scaling with actual Item/work counts. Historical numeric comparisons
-belong only in `benchmark/engine.md`. Completed experiment archives and retired
-implementations are discarded; current build outputs and prepared dependencies
+homogeneous scaling with actual Item/work counts. Numeric comparisons
+belong only in `benchmark/engine.md`; build outputs and prepared dependencies
 remain ordinary local build data. No production or platform adoption follows
 automatically from a native benchmark.
 

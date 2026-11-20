@@ -3,7 +3,7 @@
 The canonical live World and its writers live in [engine](../../../@engine/README.md).
 This TypeScript domain retains the shared saved [CheatStateSchema](schema/CheatStateSchema.ts).
 Portable Item receipts belong to State. These values expose no mutation, execution scope or runtime store.
-[GAME.MD](../../../wiki/_internal/engine/game.md) owns gameplay meaning.
+[game.md](../../../wiki/_internal/engine/game.md) owns gameplay meaning.
 
 | Concern | Public owner |
 | --- | --- |

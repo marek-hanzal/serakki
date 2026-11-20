@@ -24,7 +24,7 @@ The densest islands have local maps:
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](../../../@game/src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](../../../@game/src/game-config/README.md) |
 | Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](../../../@studio/src/graph/README.md) |
-| Studio persistence | Project Authoring portable filesystem repositories, renderer projection, MCP and local HTTP/SSE | [`electron/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md) |
+| Studio persistence | Project Authoring portable filesystem repositories, renderer projection, MCP and local HTTP/SSE | [`@studio/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md) |
 
 ## Change impact
 
@@ -61,9 +61,9 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-revision` | Opaque Item revision value; C++ admits stale writes | [`RevisionSchema`](../../../@game/src/item-revision/schema/RevisionSchema.ts) |
 | `group` / `group-authoring` | Project Group UID/name catalogue and atomic membership authoring; Items alone store memberships | [`GroupSchema`](../../../@game/src/group/schema/GroupSchema.ts), [`StudioGroups`](../../../@studio/src/group-authoring/ui/StudioGroups.tsx) |
 | `artwork-material` / `material-authoring` | Portable Material maps, surface response, translucency, visual emission and bloom; Studio catalogue and channel tabs | [`MaterialSchema`](../../../@game/src/artwork-material/schema/MaterialSchema.ts), [`StudioMaterialForm`](../../../@studio/src/material-authoring/ui/StudioMaterialForm.tsx) |
-| `item-definition` | Immutable authored Item vocabulary, definition group memberships and Item/Group/Any selectors; Counter actions bind to the actual Self participant | [`src/item-definition/schema/ItemSchema.ts`](../../../@game/src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../../@game/src/item-definition/schema/SelectorSchema.ts), [CONFIG.md](../engine/config.md#item-groups) |
-| `rule` / `condition` | Item-owned boolean facts, fixed Board patterns, Condition trees with ordered AND/OR groups; explicit local evaluation | [`RuleSchema`](../../../@game/src/rule/schema/RuleSchema.ts), [`PatternRuleSchema`](../../../@game/src/rule/schema/PatternRuleSchema.ts), [`ConditionSchema`](../../../@game/src/condition/schema/ConditionSchema.ts), [CONFIG.md](../engine/config.md#reusable-logic) |
-| `counter` | Project UID/name catalogue, Item Initial Counters and instance-owned values/bounds; Self reads and mutations, explicit Replace transfer | [`CounterSchema`](../../../@game/src/counter/schema/CounterSchema.ts), [`InitialCounterSchema`](../../../@game/src/counter/schema/InitialCounterSchema.ts), [`CounterStateSchema`](../../../@game/src/counter/schema/CounterStateSchema.ts), [CONFIG.md](../engine/config.md#item-counters) |
+| `item-definition` | Immutable authored Item vocabulary, definition group memberships and Item/Group/Any selectors; Counter actions bind to the actual Self participant | [`src/item-definition/schema/ItemSchema.ts`](../../../@game/src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../../@game/src/item-definition/schema/SelectorSchema.ts), [config.md](../engine/config.md#item-groups) |
+| `rule` / `condition` | Item-owned boolean facts, fixed Board patterns, Condition trees with ordered AND/OR groups; explicit local evaluation | [`RuleSchema`](../../../@game/src/rule/schema/RuleSchema.ts), [`PatternRuleSchema`](../../../@game/src/rule/schema/PatternRuleSchema.ts), [`ConditionSchema`](../../../@game/src/condition/schema/ConditionSchema.ts), [config.md](../engine/config.md#reusable-logic) |
+| `counter` | Project UID/name catalogue, Item Initial Counters and instance-owned values/bounds; Self reads and mutations, explicit Replace transfer | [`CounterSchema`](../../../@game/src/counter/schema/CounterSchema.ts), [`InitialCounterSchema`](../../../@game/src/counter/schema/InitialCounterSchema.ts), [`CounterStateSchema`](../../../@game/src/counter/schema/CounterStateSchema.ts), [config.md](../engine/config.md#item-counters) |
 | `item-location` | Canonical Board location values, grid occupancy and distances | [`BoardLocationSchema`](../../../@game/src/item-location/schema/BoardLocationSchema.ts) |
 | C++ Catalog | Exact configured Item lookup and immutable prepared definitions | [`Catalog`](../../../@engine/src/catalog/service/catalog.hpp) |
 | `item-query` | Authored query values; C++ reads pinned World populations | [`QuerySchema`](../../../@game/src/item-query/schema/QuerySchema.ts), [`World`](../../../@engine/src/world/service/world.hpp) |
@@ -71,7 +71,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-apply-receive` | Authored interaction branches; C++ owns ordered atomic contact | [`InteractionSchema`](../../../@game/src/item-apply-receive/schema/InteractionSchema.ts), [`Movement`](../../../@engine/src/movement/service/movement.hpp) |
 | `item-interaction` | Finite source/drop value contracts; C++ owns holds, preview and decisions | [`BoardItemReference`](../../../@game/src/item-interaction/type/BoardItemReference.ts), [`DropItemResultSchema`](../../../@game/src/item-interaction/schema/DropItemResultSchema.ts), [`presentation`](../../../@engine/src/session/service/presentation.hpp) |
 
-[`GAME.MD`](../engine/game.md) owns gameplay meaning. The Runtime map owns state and lifecycle navigation.
+[`game.md`](../engine/game.md) owns gameplay meaning. The Runtime map owns state and lifecycle navigation.
 
 ## Production
 
@@ -126,7 +126,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-selector` | Player catalog of bundled and registered games | [`src/game-selector/ui/YourGamesList.tsx`](../../../@game/src/game-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Standalone product CLI, replay, diagnostic slicing and Node root; consumes Game domains | [`CLI module`](../../../@cli/README.md), [`src/serakki.ts`](../../../@cli/src/serakki.ts) |
 
-[`CONFIG.md`](../engine/config.md) owns portable authoring semantics. [`VERSION.md`](version.md) owns compatibility and external envelopes.
+[`config.md`](../engine/config.md) owns portable authoring semantics. [`version.md`](version.md) owns compatibility and external envelopes.
 
 ## Studio and analysis
 
@@ -134,8 +134,8 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | --- | --- | --- |
 | `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, Node workers and SQL discovery | [`src/project-sql/README.md`](../../../@studio/src/project-sql/README.md) |
 | `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../@game/src/space/schema/SpaceSchema.ts), [`WorldRead::find_address`](../../../@engine/src/world/service/world.hpp) |
-| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@studio/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](../engine/config.md#authoring-semantics) |
-| `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@studio/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@studio/src/counter-authoring/ui/useStudioCounterFormController.ts), [CONFIG.md](../engine/config.md#item-counters) |
+| `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@studio/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [config.md](../engine/config.md#authoring-semantics) |
+| `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@studio/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@studio/src/counter-authoring/ui/useStudioCounterFormController.ts), [config.md](../engine/config.md#item-counters) |
 | `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](../../../@studio/src/board-authoring/ui/BoardGrid.tsx) |
 | `space-authoring` | Studio Spaces catalogue, UID routes and revision-pinned Space drafts | [`src/space-authoring/ui/Spaces.tsx`](../../../@studio/src/space-authoring/ui/Spaces.tsx) |
 | `browser` | Browser directory-picker availability and user-selected writable directory | [`useDirectoryPicker`](../../../@studio/src/browser/ui/useDirectoryPicker.ts) |
@@ -166,7 +166,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](../../../@studio/src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](../../../@studio/src/graph/fn/readItemChainQueryFn.ts) |
 | `graph` | Authored relationships, snapshot-local adjacency indexes and shared bounded queries | [`src/graph/README.md`](../../../@studio/src/graph/README.md) |
 
-The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md).
+The filesystem Project Repository and HTTP/SSE composition are mapped in [`@studio/main/studio-project/README.md`](../../../@studio/main/studio-project/README.md).
 
 ## Application and platform
 
@@ -196,10 +196,10 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Studio media | [`serveResourceFx`](../../../@game/src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](../../../@game/src/resource-delivery/handler/handleGameMediaFn.ts), [`handleStudioMediaFn`](../../../@studio/src/resource-delivery/handler/handleStudioMediaFn.ts) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](../../../@studio/src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](../../../@web/src/@routes) |
-| `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](../../../@game/contract/SerakkiElectronApi.ts) |
-| `electron/main` | Native window, local backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](../../../@game/main/electronMainFx.ts) |
-| `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](../../../@game/preload/index.ts) |
-| `electron/main/security` | Trusted URL, frame and renderer admission | [`electron/main/security`](../../../@game/main/security) |
+| `@game/contract` | Pure typed renderer/main transport seam | [`@game/contract/SerakkiElectronApi.ts`](../../../@game/contract/SerakkiElectronApi.ts) |
+| `@game/main` | Native window, local backend composition and privileged IPC authority | [`@game/main/electronMainFx.ts`](../../../@game/main/electronMainFx.ts) |
+| `@game/preload` | Transport-only context bridge | [`@game/preload/index.ts`](../../../@game/preload/index.ts) |
+| `@game/main/security` | Trusted URL, frame and renderer admission | [`@game/main/security`](../../../@game/main/security) |
 | `project/serakki` | Bundled portable game project | [`project/serakki`](../../../project/serakki) |
 | `test` | Focused regression proofs mirroring production owners | [`test`](../../../@game/test) |
 

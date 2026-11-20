@@ -7,7 +7,7 @@ The files below are sources; final Steam exports are pending.
 | --- | --- | --- |
 | `source/existing-title.png` | Title reference, 1550 × 1014 | PNG conversion of `project/serakki-mini/image/z4meqyk32iy2mivhfrr00h2s.avif`; composition unchanged |
 | `source/icon-original.avif` | Icon source, 1254 × 1254 | Unmodified copy of `project/serakki-mini/artwork/droxjgcidk1lnnvodlwuog11.avif` |
-| `source/library-logo-draft.png` | Generated concept, transparent; not upload-ready | Image generation from the Mini title and matching full-game draft on 2026-10-21 |
+| `source/library-logo-draft.png` | Generated concept, transparent; not upload-ready | Image generation from the Mini title and matching full-game draft |
 
 Keep the complete Serakki Mini title readable. Match the existing edition's icon
 and title style; the library hero and page background need separate text-free art.

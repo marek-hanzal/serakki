@@ -5,11 +5,10 @@ publish it, submit for review, enable Coming Soon, release the game or change
 pricing without explicit owner approval.** Steam upload and branch activation
 are separate delivery operations. Current module builds produce local artifacts;
 [release preparation](../wiki/_internal/engineering/development.md#release-preparation)
-and Steam delivery automation are not restored.
+and Steam delivery automation have no tasks.
 
 The goal is a complete, polished presentation, including useful optional assets.
 The tables below are a production brief, not a claim that the files exist.
-Specifications checked against Valve's documentation on **2026-10-21**.
 
 | Page | App ID | Content |
 | --- | --- | --- |
@@ -23,11 +22,10 @@ Product inclusions follow [PRODUCT.md](../PRODUCT.md); gameplay and voice also
 draw on the current [public copy](../@web/src/site-home/constant/homeProductFacts.ts).
 This directory owns Steam presentation, not product scope or a release schedule.
 
-Platform policy since **2026-10-26**: both editions ship native Windows x64 and
+Platform policy: both editions ship native Windows x64 and
 macOS Apple Silicon builds only. On Linux, use the Windows version through Proton.
 Do not advertise a native Linux depot/download or self-assign Valve's SteamOS/Deck
-compatibility rating. Proton text is saved in both Store drafts; technical Linux
-platform/depot retirement is separately authorized.
+compatibility rating. Proton text is saved in both Store drafts.
 
 ## Files
 
@@ -128,7 +126,7 @@ for review; the page and its assets must remain unpublished.
 
 ## Current handoff
 
-Both English descriptions were saved and reloaded successfully on 2026-10-21.
+Both English descriptions are saved as Store drafts and match these files.
 The full game's text was also checked in Store Beta Mode. No publication or review
 was requested. Graphics are still in production: each asset README distinguishes
 sources, generated drafts and ready exports. The shared file table remains a target.

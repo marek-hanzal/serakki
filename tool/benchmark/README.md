@@ -50,7 +50,6 @@ are reported separately from steady samples.
 not captured player worlds. The `scale-*` cases vary Board count with identical
 per-Board workload. Ultra keeps its 64 synchronized 17×17 Boards and real material
 Job lifecycle; its Condition variant adds gates without changing that lifecycle.
-The tracked report remains historical until explicitly replaced by a complete run.
 
 Likely impact: benchmark startup, workload generation and measurement reports.
 Explicit non-impact: engine behavior, Game/CLI/Web builds and portable game data.
