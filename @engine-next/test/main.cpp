@@ -3,11 +3,13 @@
 void run_wire_tests();
 void run_core_config_tests();
 void run_journal_tests();
+void run_identity_index_tests();
 
 int main() {
     run_wire_tests();
     run_core_config_tests();
     run_journal_tests();
+    run_identity_index_tests();
     std::puts("engine-next kernel tests passed");
     return 0;
 }
