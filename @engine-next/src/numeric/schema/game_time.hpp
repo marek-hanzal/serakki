@@ -24,10 +24,6 @@ namespace serakki::inline next {
             return units / 10'000.0;
         }
 
-        [[nodiscard]] GameTime advanced() const noexcept {
-            return {(units + step) % day};
-        }
-
         friend bool operator==(GameTime, GameTime) = default;
     };
 } // namespace serakki::inline next

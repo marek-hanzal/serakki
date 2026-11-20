@@ -5,6 +5,7 @@
 #define NAPI_VERSION 8
 #include <node_api.h>
 
+#include "failure/constant/failure_code.hpp"
 #include "protocol/service/engine.hpp"
 
 #include <cstring>
@@ -17,8 +18,7 @@ namespace {
 
     // Distinct from the reference engine's tag: one layout never unwraps the other's receiver.
     constexpr napi_type_tag native_tag{0x5f0c2a7e91b34d68ULL, 0x8d1e4b0f6a2c7395ULL};
-    constexpr std::uint32_t invalid_arguments = 0x00010002, invalid_receiver = 0x00010003,
-                            released_engine = 0x00090001;
+    using namespace serakki::next::failure_code;
 
     struct NativeSession {
         std::unique_ptr<Engine> engine;
@@ -65,7 +65,7 @@ namespace {
         void *session = nullptr;
         if (napi_check_object_type_tag(env, receiver, &native_tag, &tagged) != napi_ok || !tagged ||
             napi_unwrap(env, receiver, &session) != napi_ok) {
-            error_fn(env, invalid_receiver, true, {});
+            error_fn(env, invalid_native_receiver, true, {});
             return nullptr;
         }
         return static_cast<NativeSession *>(session);
@@ -80,7 +80,7 @@ namespace {
         void *data = nullptr;
         if (!typed || napi_get_typedarray_info(env, value, &kind, &length, &data, nullptr, nullptr) != napi_ok ||
             kind != napi_uint8_array) {
-            error_fn(env, invalid_arguments, true, {});
+            error_fn(env, invalid_native_arguments, true, {});
             return false;
         }
         input = {static_cast<const std::byte *>(data), length};
@@ -102,11 +102,11 @@ namespace {
         if (!call.session)
             return false;
         if (!call.session->engine) {
-            error_fn(env, released_engine, false, {});
+            error_fn(env, native_engine_failure, false, {});
             return false;
         }
         if (bytes && (count != 1 || !input_fn(env, argument, call.input)))
-            return count == 1 ? false : (error_fn(env, invalid_arguments, true, {}), false);
+            return count == 1 ? false : (error_fn(env, invalid_native_arguments, true, {}), false);
         return true;
     }
 
@@ -138,7 +138,7 @@ namespace {
         napi_get_new_target(env, info, &target);
         std::span<const std::byte> input;
         if (target == nullptr || count != 1) {
-            error_fn(env, invalid_arguments, true, {});
+            error_fn(env, invalid_native_arguments, true, {});
             return nullptr;
         }
         if (!input_fn(env, argument, input))
@@ -159,7 +159,7 @@ namespace {
                 nullptr
             ) != napi_ok ||
             napi_type_tag_object(env, receiver, &native_tag) != napi_ok)
-            return error_fn(env, released_engine, false, {});
+            return error_fn(env, native_engine_failure, false, {});
         session.release();
         return receiver;
     }

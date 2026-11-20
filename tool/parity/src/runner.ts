@@ -1,3 +1,4 @@
+// long-file: 274 lines; one linear CLI flow: options, scenario selection, kernel build, parallel scenario processes and the report.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

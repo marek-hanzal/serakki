@@ -5,7 +5,7 @@
 #include "config/schema/core_config.hpp"
 #include "identity/schema/identity.hpp"
 #include "wire/type/nullable.hpp"
-#include "world/schema/location.hpp"
+#include "identity/schema/location.hpp"
 
 #include <array>
 #include <boost/describe.hpp>

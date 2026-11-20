@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { Effect } from "effect";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
+import { ParityEncodeError } from "~parity/error/ParityEncodeError";
 import type { ParityBinding } from "~parity/type/ParityBinding";
 import { decodeEngineProtocolFn } from "~protocol/decodeEngineProtocolFn";
 import { EngineProtocolHash } from "~protocol/EngineProtocolHash";
@@ -24,7 +25,10 @@ export const loadSkb3ParityBindingFx = (filename: string): Effect.Effect<ParityB
 				createFn: (input: Uint8Array): GameEngine => new addon.NativeEngine(input),
 				encodeFn: (value: unknown): Uint8Array => {
 					const result = encodeEngineProtocolFn(value);
-					if (!result.ok) throw new Error(result.diagnostic);
+					if (!result.ok)
+						throw new ParityEncodeError({
+							message: result.diagnostic,
+						});
 					return result.value;
 				},
 				decodeFn: (bytes: Uint8Array): unknown => {

@@ -5,6 +5,8 @@ void run_core_config_tests();
 void run_journal_tests();
 void run_identity_index_tests();
 void run_session_tests();
+void run_random_tests();
+void run_config_tests();
 
 int main() {
     run_wire_tests();
@@ -12,6 +14,8 @@ int main() {
     run_journal_tests();
     run_identity_index_tests();
     run_session_tests();
+    run_random_tests();
+    run_config_tests();
     std::puts("engine-next kernel tests passed");
     return 0;
 }

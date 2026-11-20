@@ -1,4 +1,4 @@
-// long-file: 470 lines; one generator: the TypeScript mirror of the SKB3 layout rules in codec.hpp, kept beside them type by type.
+// long-file: 518 lines; one generator: the TypeScript mirror of the SKB3 layout rules in codec.hpp, whose naming, layout, encoder and decoder emission recurse through each other type by type.
 #pragma once
 
 #include "wire/fn/codec.hpp"

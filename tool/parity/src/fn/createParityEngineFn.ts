@@ -1,11 +1,13 @@
-// long-file: 621 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
+// long-file: 624 lines; one adapter: the Game Worker's protocol state over either engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
+import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
 import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { ParityEncodeError } from "~parity/error/ParityEncodeError";
 import type { ParityBinding } from "~parity/type/ParityBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
@@ -72,13 +74,14 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 				}
 			: binding.decodeFn(parsed.data.nativeError);
 	};
-	// A world the binding's codec cannot express is refused as a malformed message (`EngineErrorCode`).
-	const readConstructionErrorFn = (cause: unknown): unknown =>
-		hostErrorSchema.safeParse(cause).success
-			? readHostErrorFn(cause)
-			: {
-					code: 0x00010001,
-				};
+	// A world the candidate's codec cannot express is refused as a malformed message.
+	const readConstructionErrorFn = (cause: unknown): unknown => {
+		if (cause instanceof ParityEncodeError)
+			return {
+				code: EngineErrorCode.InvalidMessage,
+			};
+		return readHostErrorFn(cause);
+	};
 	let preferences = world.preferences;
 	const constructFn = (initial: unknown) =>
 		binding.createFn(

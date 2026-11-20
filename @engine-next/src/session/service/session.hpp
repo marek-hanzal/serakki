@@ -5,10 +5,10 @@
 #include "failure/schema/failure.hpp"
 #include "identity/service/identity_issuer.hpp"
 #include "journal/service/journal.hpp"
+#include "random/service/random.hpp"
 #include "receipt/schema/event.hpp"
 #include "world/service/world.hpp"
 
-#include <array>
 #include <cstdint>
 #include <expected>
 #include <memory>
@@ -33,7 +33,7 @@ namespace serakki::inline next {
     class Session {
       public:
         // A new world, unconstructed until `start_game`.
-        Session(std::unique_ptr<const Config> config, std::array<std::uint32_t, 4> random, SessionPreferences preferences);
+        Session(std::unique_ptr<const Config> config, Random::Words random, SessionPreferences preferences);
         // A world restored from an admitted checkpoint.
         Session(std::unique_ptr<const Config> config, const Checkpoint &checkpoint, SessionPreferences preferences);
         Session(const Session &) = delete;
@@ -64,7 +64,8 @@ namespace serakki::inline next {
         }
 
       private:
-        Session(std::unique_ptr<const Config> config, SessionPreferences preferences);
+        Session(std::unique_ptr<const Config> config, Random::Words random, std::uint64_t sequence, Identity cursor,
+                SessionPreferences preferences);
 
         // Runs one command transaction around `operation`, which writes the World,
         // appends facts and may stage preferences.
@@ -74,7 +75,7 @@ namespace serakki::inline next {
         Journal journal_;
         World world_;
         IdentityIssuer issuer_;
-        std::array<std::uint32_t, 4> random_{};
+        Random random_;
         SessionPreferences preferences_, staged_;
         std::uint64_t sequence_ = 0;
         // A constructed world passes world admission before its first commit.

@@ -1,5 +1,7 @@
+// long-file: 323 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
 #include "config/service/config.hpp"
 
+#include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
 
 #include <algorithm>
@@ -7,8 +9,7 @@
 
 namespace serakki::inline next {
     namespace {
-        // Refusal codes of configuration admission (`EngineErrorCode`).
-        constexpr std::uint32_t invalid_runtime = 0x00020001, invalid_message = 0x00010001;
+        using namespace failure_code;
 
         template <class Effect> bool weighted(const std::vector<config::Choice<Effect>> &sets) {
             return std::ranges::all_of(sets, [](const auto &choice) {
@@ -37,15 +38,43 @@ namespace serakki::inline next {
             return std::visit([](const auto &entry) { return entry.interval_ms; }, interval);
         }
 
-        // Range bounds are counts; one beyond a safe integer is a refused configuration.
-        bool counts_admitted(const config::ConditionNode &node) {
+        // A selector names a definition by a nonzero UID.
+        template <class Selector> bool selector_admitted(const Selector &selector) {
+            return std::visit(
+                [](const auto &entry) {
+                    using Entry = std::remove_cvref_t<decltype(entry)>;
+                    if constexpr (std::is_same_v<Entry, config::ItemSelector>)
+                        return entry.item_uid != 0;
+                    else if constexpr (std::is_same_v<Entry, config::GroupSelector>)
+                        return entry.group_uid != 0;
+                    else
+                        return true;
+                },
+                selector
+            );
+        }
+
+        // Condition rules name definitions by nonzero UIDs and bound ranges by
+        // safe-integer counts; any other value refuses the configuration.
+        bool rules_admitted(const config::ConditionNode &node) {
             return std::visit(
                 [](const auto &entry) {
                     using Node = std::remove_cvref_t<decltype(entry)>;
-                    if constexpr (std::is_same_v<Node, config::RangeRule>)
-                        return entry.min.value_or(0) <= safe_integer && entry.max.value_or(0) <= safe_integer;
-                    else if constexpr (std::is_same_v<Node, config::ConditionGroup>)
-                        return std::ranges::all_of(entry.children, counts_admitted);
+                    if constexpr (std::is_same_v<Node, config::HasCounterRule> || std::is_same_v<Node, config::CounterRule>)
+                        return entry.counter_uid != 0;
+                    else if constexpr (std::is_same_v<Node, config::InSpaceRule>)
+                        return entry.space_uid != 0;
+                    else if constexpr (std::is_same_v<Node, config::PatternRule>)
+                        return std::ranges::all_of(entry.cells, [](const auto &cell) { return selector_admitted(cell.expect); });
+                    else if constexpr (std::is_same_v<Node, config::RangeRule>)
+                        return selector_admitted(entry.query.selector) && entry.min.value_or(0) <= safe_integer &&
+                               entry.max.value_or(0) <= safe_integer;
+                    else if constexpr (std::is_same_v<Node, config::AtmospherePhaseRule>) {
+                        const auto *named = std::get_if<config::NamedSpace>(&entry.space);
+                        return entry.atmosphere_uid != 0 && entry.phase_uid.value_or(1) != 0 &&
+                               (!named || named->space_uid != 0);
+                    } else if constexpr (std::is_same_v<Node, config::ConditionGroup>)
+                        return std::ranges::all_of(entry.children, rules_admitted);
                     else
                         return true;
                 },
@@ -62,16 +91,21 @@ namespace serakki::inline next {
         }
     } // namespace
 
-    // One cold pass in the reference order of admission: Items and their default
-    // Counters, Spaces, Atmospheres, Counter and Group definitions, playlists, the
-    // start, then each Item's Lines, intervals, interactions and Conditions. The
-    // first fault decides the refusal code.
+    // One cold pass: Items and their default Counters, Spaces, Atmospheres,
+    // Counter and Group definitions, playlists, the start, then each Item's Lines,
+    // intervals, interactions and Conditions. The first fault decides the refusal
+    // code; within a collection every outcome plan is lowered before any UID is
+    // owned, so a weight fault outranks a duplicate UID there.
     struct Config::Compilation {
         Config &config;
         boost::unordered_flat_set<Uid> owned;
 
         bool own(Uid uid) {
             return uid != 0 && owned.insert(uid).second;
+        }
+
+        static void declare(Index &index, Uid uid) {
+            index.emplace(uid, static_cast<std::uint32_t>(index.size()));
         }
 
         std::optional<std::uint32_t> definitions() {
@@ -87,7 +121,7 @@ namespace serakki::inline next {
                         return invalid_runtime;
                 for (const auto &counter : item.counters.value_or(std::vector<config::InitialCounter>{})) {
                     const auto value = CounterValue::admit(counter.initial);
-                    DefaultCounter row{counter.uid, absent_slot, value.value_or(CounterValue{}), {}};
+                    DefaultCounter row{counter.uid, value.value_or(CounterValue{}), {}};
                     for (const auto &[bound, units, present] :
                          {std::tuple{counter.min, &row.bounds.minimum, &row.bounds.has_minimum},
                           std::tuple{counter.max, &row.bounds.maximum, &row.bounds.has_maximum}})
@@ -122,7 +156,6 @@ namespace serakki::inline next {
                     return invalid_runtime;
                 definition.width = static_cast<std::uint8_t>(space.width);
                 definition.height = static_cast<std::uint8_t>(space.height);
-                definition.atmosphere_uid = space.atmosphere_uid;
                 const auto row = space.width == 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << space.width) - 1;
                 std::fill_n(definition.enabled.begin(), space.height, row);
                 // A mask cell must be enabled when it is masked, so a repeated cell is refused.
@@ -139,33 +172,26 @@ namespace serakki::inline next {
                 config.spaces_.push_back(std::move(definition));
             }
             for (const auto &atmosphere : source.atmospheres) {
-                AtmosphereDefinition definition{atmosphere.uid, {}};
                 if (!own(atmosphere.uid))
                     return invalid_runtime;
-                config.atmospheres_index_.emplace(atmosphere.uid, static_cast<std::uint32_t>(config.atmospheres_.size()));
-                for (const auto &phase : atmosphere.lighting.phases) {
-                    const auto time = GameTime::admit(phase.time);
-                    if (!own(phase.uid) || !time)
+                declare(config.atmospheres_index_, atmosphere.uid);
+                for (const auto &phase : atmosphere.lighting.phases)
+                    if (!own(phase.uid) || !GameTime::admit(phase.time))
                         return invalid_runtime;
-                    definition.phases.push_back({phase.uid, *time});
-                }
-                config.atmospheres_.push_back(std::move(definition));
             }
-            for (const auto &[rows, values, index] :
-                 {std::tuple{&source.counters, &config.counters_, &config.counters_index_},
-                  std::tuple{&source.groups, &config.groups_, &config.groups_index_}})
-                for (const auto &row : *rows) {
-                    if (!own(row.uid))
-                        return invalid_runtime;
-                    index->emplace(row.uid, static_cast<std::uint32_t>(values->size()));
-                    values->push_back(row.uid);
-                }
+            for (const auto &row : source.counters) {
+                if (!own(row.uid))
+                    return invalid_runtime;
+                declare(config.counters_index_, row.uid);
+            }
+            for (const auto &row : source.groups)
+                if (!own(row.uid))
+                    return invalid_runtime;
             if (source.music) {
                 for (const auto &[uid, playlist] : source.music->playlists.entries) {
                     if (!own(uid))
                         return invalid_runtime;
-                    config.playlists_index_.emplace(uid, static_cast<std::uint32_t>(config.playlists_.size()));
-                    config.playlists_.push_back(uid);
+                    declare(config.playlists_index_, uid);
                 }
                 if (source.music->default_playlist_uid) {
                     if (*source.music->default_playlist_uid == 0)
@@ -200,7 +226,7 @@ namespace serakki::inline next {
                             line.uid != 0 && line.available.value_or(1) != 0 && line.run_while.value_or(1) != 0 &&
                             line.visible.value_or(1) != 0 && line.runtime_ms <= safe_integer &&
                             std::ranges::all_of(line.input, [](const auto &material) {
-                                return material.quantity <= safe_integer;
+                                return selector_admitted(material.query.selector) && material.quantity <= safe_integer;
                             });
                         if (!references_admitted)
                             return invalid_runtime;
@@ -215,9 +241,11 @@ namespace serakki::inline next {
                         if (!own(config.recipes_[recipe].uid))
                             return invalid_runtime;
                 }
-                for (const auto &interval : item.interval.value_or(std::vector<config::Interval>{})) {
-                    if (!plan_weights(interval))
-                        return invalid_message;
+                // A collection lowers all its plans before its UIDs are owned.
+                const auto intervals = item.interval.value_or(std::vector<config::Interval>{});
+                if (!std::ranges::all_of(intervals, [](const auto &interval) { return plan_weights(interval); }))
+                    return invalid_message;
+                for (const auto &interval : intervals) {
                     // An interval without a UID is a deferred fault of the Items it would schedule.
                     const auto uid = interval_uid(interval);
                     if (uid != 0 && !own(uid))
@@ -226,13 +254,15 @@ namespace serakki::inline next {
                     definition.intervals.push_back({uid, interval_period(interval)});
                 }
                 std::ranges::sort(definition.intervals, {}, &IntervalDefinition::uid);
-                for (const auto &interaction : item.interactions.value_or(std::vector<config::Interaction>{})) {
+                const auto interactions = item.interactions.value_or(std::vector<config::Interaction>{});
+                for (const auto &interaction : interactions)
                     for (const auto &branch : {interaction.dragged, interaction.receiver})
                         if (branch && !plan_weights(*branch))
                             return invalid_message;
-                    if (!own(interaction.uid))
+                // A header without a UID or with a zero selector UID is a deferred fault and owns no UID.
+                for (const auto &interaction : interactions)
+                    if (interaction.uid != 0 && selector_admitted(interaction.selector) && !own(interaction.uid))
                         return invalid_runtime;
-                }
                 for (const auto &condition : item.conditions) {
                     if (!own(condition.uid))
                         return invalid_runtime;
@@ -241,54 +271,20 @@ namespace serakki::inline next {
                     for (const auto uid : groups)
                         if (!own(uid))
                             return invalid_runtime;
-                    if (!counts_admitted(condition.root))
+                    if (!rules_admitted(condition.root))
                         return invalid_runtime;
-                    config.conditions_index_.emplace(condition.uid, static_cast<std::uint32_t>(config.conditions_.size()));
-                    config.conditions_.push_back({condition.uid, slot, &condition});
                 }
             }
             return {};
         }
 
-        // References resolve to slots; the default proofs of Items and Boards follow.
+        // Board spawns resolve to Item slots.
         void link() {
-            for (auto &definition : config.items_) {
-                const auto &item = *definition.source;
-                for (const auto uid : item.groups.value_or(std::vector<Uid>{}))
-                    if (const auto group = find(config.groups_index_, uid); group != absent_slot)
-                        definition.groups.push_back(group);
-                std::ranges::sort(definition.groups);
-                const auto repeated = std::ranges::unique(definition.groups);
-                definition.groups.erase(repeated.begin(), repeated.end());
-                for (auto &counter : definition.counters)
-                    counter.counter = find(config.counters_index_, counter.uid);
-                definition.defaults_valid =
-                    std::ranges::all_of(definition.counters, [](const auto &counter) {
-                        return counter.counter != absent_slot;
-                    }) &&
-                    std::ranges::all_of(definition.intervals, [](const auto &interval) {
-                        return interval.uid != 0 && interval.period_ms >= 100 && interval.period_ms <= safe_integer;
-                    });
-            }
-            for (auto &space : config.spaces_) {
-                space.atmosphere = find(config.atmospheres_index_, space.atmosphere_uid);
-                std::array<std::uint64_t, 64> occupied{};
-                space.initial_board_valid = true;
+            for (auto &space : config.spaces_)
                 for (auto &spawn : space.board) {
                     space.board_faulty |= spawn.item_uid == 0;
                     spawn.item = spawn.item_uid == 0 ? absent_slot : find(config.items_index_, spawn.item_uid);
-                    if (spawn.item_uid == 0 || spawn.item == absent_slot || !config.items_[spawn.item].defaults_valid)
-                        space.initial_board_valid = false;
-                    if (!space.enabled_cell(spawn.x, spawn.y)) {
-                        space.initial_board_valid = false;
-                        continue;
-                    }
-                    const auto bit = std::uint64_t{1} << spawn.x;
-                    if (occupied[spawn.y] & bit)
-                        space.initial_board_valid = false;
-                    occupied[spawn.y] |= bit;
                 }
-            }
         }
     };
 
@@ -318,16 +314,10 @@ namespace serakki::inline next {
     std::uint32_t Config::counter(Uid uid) const noexcept {
         return find(counters_index_, uid);
     }
-    std::uint32_t Config::group(Uid uid) const noexcept {
-        return find(groups_index_, uid);
-    }
     std::uint32_t Config::playlist(Uid uid) const noexcept {
         return find(playlists_index_, uid);
     }
     std::uint32_t Config::recipe(Uid uid) const noexcept {
         return find(recipes_index_, uid);
-    }
-    std::uint32_t Config::condition(Uid uid) const noexcept {
-        return find(conditions_index_, uid);
     }
 } // namespace serakki::inline next

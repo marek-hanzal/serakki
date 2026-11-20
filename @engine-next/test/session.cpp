@@ -1,6 +1,8 @@
 #include "checkpoint/fn/admit_checkpoint.hpp"
+#include "numeric/constant/safe_integer.hpp"
 #include "session/service/session.hpp"
 #include "support/check.hpp"
+#include "support/world_config.hpp"
 #include "wire/fn/codec.hpp"
 
 #include <vector>
@@ -9,24 +11,8 @@ using namespace serakki::next;
 using serakki::next::test::require;
 
 namespace {
-    // Two root Spaces: a Board with two Items of one definition carrying a
-    // Counter and an interval, and an empty Board.
     config::CoreConfig world(std::vector<config::BoardCell> board) {
-        using namespace config;
-        CoreConfig value;
-        value.counters = {{5}};
-        value.start = {720, 4, {4, 6}};
-        Item item;
-        item.uid = 16;
-        item.artwork = {1, {}};
-        item.counters = std::vector<InitialCounter>{{0.0, 10.0, 5, 2.5}};
-        item.interval = std::vector<Interval>{IntervalSequence{{}, 50, 700, std::nullopt}};
-        value.items.entries.emplace_back(16, std::move(item));
-        value.spaces.push_back({4, 8, 8, {{0, 0}}, std::move(board), 2});
-        value.spaces.push_back({6, 4, 4, {}, {}, 2});
-        value.atmospheres.push_back({2, {{{3, 360}}}});
-        value.music = Music{7, {{{7, Playlist{}}}}};
-        return value;
+        return test::world_config(std::move(board));
     }
 
     std::unique_ptr<const Config> compiled(config::CoreConfig source) {
@@ -126,10 +112,46 @@ namespace {
         require(session.set_speed_up(false).outcome.has_value() && session.sequence() == sequence,
                 "An unchanged command must not advance the sequence");
     }
+    // Exhausted counters refuse like the reference: the sequence when a command
+    // would change the world, the identity cursor before any later refusal.
+    void exhaustion_refuses() {
+        Session started(compiled(world({{1, 1, 16}})), seed, {});
+        require(started.start_game().outcome.has_value(), "A valid world refused to start");
+        auto saved = started.checkpoint(false);
+        saved.sequence = safe_integer;
+        Session last(compiled(world({{1, 1, 16}})), saved, {});
+        const auto before = bytes(last.checkpoint(true));
+        const auto entry = last.acknowledge_entry();
+        require(!entry.outcome && code(entry.outcome.error()) == 0x00020001,
+                "A change at the last sequence must be refused");
+        require(last.sequence() == safe_integer && bytes(last.checkpoint(true)) == before,
+                "A refused change at the last sequence changed the world");
+        require(last.set_speed_up(false).outcome.has_value(), "An unchanged command needs no sequence");
+
+        auto empty = Session(compiled(world({{1, 1, 99}})), seed, {}).checkpoint(false);
+        empty.identity_cursor = safe_integer;
+        Session exhausted(compiled(world({{1, 1, 99}})), empty, {});
+        const auto start = exhausted.start_game();
+        require(!start.outcome && code(start.outcome.error()) == 0x00020001,
+                "Identity exhaustion must outrank the missing Item definition");
+        require(exhausted.identity_cursor() == safe_integer, "An exhausted cursor must stay at its range end");
+    }
+
+    // An interval without a UID makes every persisted Item of its definition inadmissible.
+    void interval_without_uid() {
+        Session session(compiled(world({{1, 1, 16}})), seed, {});
+        require(session.start_game().outcome.has_value(), "A valid world refused to start");
+        auto config = world({{1, 1, 16}});
+        std::get<config::IntervalSequence>(config.items.entries.front().second.interval->front()).uid = 0;
+        const auto refusal = admit_checkpoint(session.checkpoint(false), *compiled(std::move(config)));
+        require(refusal && code(*refusal) == 0x00020001, "An interval without a UID must refuse the checkpoint");
+    }
 } // namespace
 
 void run_session_tests() {
     start_and_restore();
     refusal_rolls_back();
     preferences_and_cheats();
+    exhaustion_refuses();
+    interval_without_uid();
 }

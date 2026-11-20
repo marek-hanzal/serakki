@@ -6,7 +6,7 @@
 #include "identity/schema/identity.hpp"
 #include "receipt/schema/event.hpp"
 #include "wire/type/nullable.hpp"
-#include "world/schema/location.hpp"
+#include "identity/schema/location.hpp"
 
 #include <boost/describe.hpp>
 #include <cstdint>

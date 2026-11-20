@@ -1,36 +1,32 @@
 #include "session/service/session.hpp"
 
+#include "apply/fn/start_game.hpp"
 #include "checkpoint/fn/admit_checkpoint.hpp"
+#include "checkpoint/fn/world_image.hpp"
+#include "failure/constant/failure_code.hpp"
+#include "numeric/constant/safe_integer.hpp"
 
 namespace serakki::inline next {
-    namespace {
-        // Refusal codes of session commands (`EngineErrorCode`).
-        constexpr std::uint32_t invalid_runtime = 0x00020001, cheat_mode_disabled = 0x00030002,
-                                runtime_not_empty = 0x00050002;
-    } // namespace
+    using namespace failure_code;
 
-    Session::Session(std::unique_ptr<const Config> config, SessionPreferences preferences)
-        : config_(std::move(config)), world_(journal_, *config_), preferences_(preferences), staged_(preferences) {
+    Session::Session(std::unique_ptr<const Config> config, Random::Words random, std::uint64_t sequence,
+                     Identity cursor, SessionPreferences preferences)
+        : config_(std::move(config)), world_(journal_, *config_), issuer_(cursor), random_(random),
+          preferences_(preferences), staged_(preferences), sequence_(sequence) {
     }
 
-    Session::Session(std::unique_ptr<const Config> config, std::array<std::uint32_t, 4> random, SessionPreferences preferences)
-        : Session(std::move(config), preferences) {
+    Session::Session(std::unique_ptr<const Config> config, Random::Words random, SessionPreferences preferences)
+        : Session(std::move(config), random, 0, 0, preferences) {
         SK_ASSERT(config_->startup().time.has_value());
-        random_ = random;
         admission_pending_ = true;
-        State empty;
-        empty.time = config_->startup().time->minutes();
-        if (config_->default_playlist_uid() != 0)
-            empty.current_playlist_uid = config_->default_playlist_uid();
-        world_.import(empty);
+        world_.update_clock({*config_->startup().time, config_->default_playlist_uid()});
+        journal_.commit();
     }
 
     Session::Session(std::unique_ptr<const Config> config, const Checkpoint &checkpoint, SessionPreferences preferences)
-        : Session(std::move(config), preferences) {
-        world_.import(checkpoint.state);
-        random_ = checkpoint.random;
-        sequence_ = checkpoint.sequence;
-        issuer_ = IdentityIssuer{checkpoint.identity_cursor};
+        : Session(std::move(config), checkpoint.random, checkpoint.sequence, checkpoint.identity_cursor, preferences) {
+        import_state(world_, checkpoint.state);
+        journal_.commit();
     }
 
     template <class Result, class Operation> Settlement<Result> Session::transact(Operation operation) {
@@ -39,17 +35,24 @@ namespace serakki::inline next {
         staged_ = preferences_;
         events_.clear();
         std::expected<Result, Failure> outcome = operation();
-        if (outcome && issuer_.exhausted())
+        // An exhausted cursor refuses at issuance, before any later refusal.
+        if (issuer_.exhausted())
             outcome = std::unexpected{BareFailure{invalid_runtime}};
         if (outcome)
             world_.settle_previous(original);
         if (outcome && admission_pending_) {
-            world_.export_state(image_, true);
+            export_state(world_, image_, true);
             if (auto refusal = admit_world(image_, *config_))
                 outcome = std::unexpected{std::move(*refusal)};
             else
                 admission_pending_ = false;
         }
+        const auto current = world_.places().current;
+        if (outcome && current != original)
+            events_.emplace_back(CurrentSpaceChanged{original, current, {}});
+        const bool changed = outcome && (journal_.touched() || !events_.empty());
+        if (changed && sequence_ == safe_integer)
+            outcome = std::unexpected{BareFailure{invalid_runtime}};
         if (!outcome) {
             journal_.abort();
             issuer_.settle();
@@ -57,9 +60,6 @@ namespace serakki::inline next {
             events_.clear();
             return {{}, std::move(outcome)};
         }
-        if (const auto current = world_.places().current; current != original)
-            events_.emplace_back(CurrentSpaceChanged{original, current, {}});
-        const bool changed = journal_.touched() || !events_.empty();
         journal_.commit();
         if (changed)
             ++sequence_;
@@ -113,23 +113,10 @@ namespace serakki::inline next {
     }
 
     Settlement<std::monostate> Session::start_game() {
-        return transact<std::monostate>([&]() -> std::expected<std::monostate, Failure> {
-            if (world_.places().current != 0 || world_.item_count() != 0 || world_.space_count() != 0) {
-                FailureFields fields;
-                fields.item_count = world_.item_count();
-                return std::unexpected{ReferencedFailure{runtime_not_empty, std::move(fields)}};
-            }
-            // A Space initialized while no Space is current is admitted with the whole world.
+        return transact<std::monostate>([&] {
+            // Starting initializes Spaces while none is current, which always owes world admission.
             admission_pending_ = true;
-            const auto &startup = config_->startup();
-            for (const auto definition : startup.initial_spaces) {
-                const auto space = world_.initialize_space(definition, issuer_);
-                if (!space)
-                    return std::unexpected{space.error()};
-                events_.emplace_back(SpaceReset{*space, config_->spaces()[definition].uid});
-            }
-            world_.navigate(world_.root_space(startup.current_space_uid));
-            return {};
+            return next::start_game(world_, issuer_, events_);
         });
     }
 
@@ -137,8 +124,8 @@ namespace serakki::inline next {
         Checkpoint result;
         result.sequence = sequence_;
         result.identity_cursor = issuer_.cursor();
-        result.random = random_;
-        world_.export_state(result.state, exact);
+        result.random = random_.words();
+        export_state(world_, result.state, exact);
         return result;
     }
 } // namespace serakki::inline next

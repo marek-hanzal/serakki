@@ -57,10 +57,10 @@ const result = await Effect.runPromise(
 		const scriptFn: ParityScript =
 			script.kind === "create"
 				? (latest) =>
-						latest === null
+						latest === null || latest.step === 1
 							? {
 									intent: {
-										op: "checkpoint.restore",
+										op: latest === null ? "checkpoint.restore" : "game.start",
 									},
 									state: true,
 									view: false,
@@ -99,10 +99,12 @@ const result = await Effect.runPromise(
 				scenario.views === false
 					? (latest) => {
 							const next = scriptFn(latest);
-							return next && {
-								...next,
-								view: false,
-							};
+							return (
+								next && {
+									...next,
+									view: false,
+								}
+							);
 						}
 					: scriptFn,
 		});

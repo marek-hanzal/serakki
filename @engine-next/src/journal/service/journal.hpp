@@ -2,10 +2,12 @@
 
 #include "invariant/fn/fatal.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <cstdint>
 #include <cstring>
 #include <memory>
+#include <span>
 #include <type_traits>
 #include <vector>
 
@@ -48,8 +50,15 @@ namespace serakki::inline next {
             return storage_.capacity;
         }
 
+        // `count` consecutive rows from `first`.
+        [[nodiscard]] std::span<const T> slice(std::uint32_t first, std::uint32_t count) const noexcept {
+            SK_ASSERT(std::uint64_t{first} + count <= storage_.capacity);
+            return {reinterpret_cast<const T *>(storage_.rows) + first, count};
+        }
+
         // Grows to at least `rows` zero-initialized rows; growth survives rollback.
-        void reserve(std::uint32_t rows);
+        // More rows than a u32 row index addresses exhaust the process.
+        void reserve(std::uint64_t rows);
 
       private:
         friend class Journal;
@@ -138,10 +147,15 @@ namespace serakki::inline next {
         storage_.row_size = sizeof(T);
     }
 
-    template <class T> void Column<T>::reserve(std::uint32_t rows) {
+    template <class T> void Column<T>::reserve(std::uint64_t rows) {
         if (rows <= storage_.capacity)
             return;
-        const auto capacity = std::max({rows, storage_.capacity * 2, std::uint32_t{64}});
+        constexpr std::uint64_t limit = ~std::uint32_t{0};
+        if (rows > limit)
+            fatal("A journaled column exceeded its row index.");
+        const auto capacity = static_cast<std::uint32_t>(
+            std::min(std::max({rows, std::uint64_t{storage_.capacity} * 2, std::uint64_t{64}}), limit)
+        );
         auto data = std::make_unique<std::byte[]>(std::size_t{capacity} * sizeof(T));
         auto dirty = std::make_unique<std::uint64_t[]>((capacity + 63) / 64);
         if (storage_.capacity != 0) {

@@ -39,7 +39,7 @@ export const ParityScenarioSchema = z.strictObject({
 	views: z.boolean().optional(),
 	script: z.discriminatedUnion("kind", [
 		// Compares how each engine admits the world and, once both admit it, the
-		// state and session after one save and restore round trip.
+		// state and session after one save and restore round trip and after a start.
 		z.strictObject({
 			kind: z.literal("create"),
 		}),

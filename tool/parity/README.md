@@ -20,8 +20,8 @@ mise -C tool/parity run harvest
 `skb2:<addon path>` (the reference itself by default, which proves the harness
 deterministic) or `skb3:<addon path>`, or `--candidate next` for the `@engine-next` addon. Results, scenarios and reports stay under
 `.out/<timestamp>/`; the process exits non-zero on any divergence or crash.
-`--create` replaces every script with world admission and one save and restore
-round trip; `--skip-views` leaves the player's views out of the comparison.
+`--create` replaces every script with world admission, one save and restore
+round trip and a start; `--skip-views` leaves the player's views out of the comparison.
 `coverage` repeats the run on an instrumented reference addon and writes the
 llvm-cov summary and HTML under `.out/coverage/`.
 

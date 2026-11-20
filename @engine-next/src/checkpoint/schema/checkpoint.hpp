@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "wire/type/keyed.hpp"
-#include "world/schema/location.hpp"
+#include "identity/schema/location.hpp"
 
 #include <array>
 #include <boost/describe.hpp>

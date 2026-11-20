@@ -1,6 +1,7 @@
 // long-file: 297 lines; one owner: checkpoint admission, whose checks share one failure precedence and one identity table.
 #include "checkpoint/fn/admit_checkpoint.hpp"
 
+#include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
 #include "numeric/schema/counter_value.hpp"
 #include "numeric/schema/game_time.hpp"
@@ -14,9 +15,7 @@
 
 namespace serakki::inline next {
     namespace {
-        // Refusal codes of checkpoint admission (`EngineErrorCode`).
-        constexpr std::uint32_t invalid_runtime = 0x00020001, runtime_invalid = 0x00020002,
-                                item_not_found = 0x00060002;
+        using namespace failure_code;
 
         Failure invalid() {
             return BareFailure{invalid_runtime};
@@ -185,7 +184,7 @@ namespace serakki::inline next {
                     [](const auto &entry) { return std::pair{entry.uid, entry.interval_ms}; },
                     interval
                 );
-                if (period < 100 || period > safe_integer)
+                if (uid == 0 || period < 100 || period > safe_integer)
                     return invalid();
                 if (!item.schedule)
                     continue;

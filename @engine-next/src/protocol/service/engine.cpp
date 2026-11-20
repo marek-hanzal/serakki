@@ -2,6 +2,7 @@
 
 #include "checkpoint/fn/admit_checkpoint.hpp"
 #include "config/service/config.hpp"
+#include "failure/constant/failure_code.hpp"
 #include "failure/schema/failure.hpp"
 #include "protocol/fn/typescript_protocol.hpp"
 #include "protocol/schema/reply.hpp"
@@ -13,9 +14,7 @@
 
 namespace serakki::inline next {
     namespace {
-        // Failure codes of the boundary itself (`EngineErrorCode`).
-        constexpr std::uint32_t invalid_message = 0x00010001, invalid_runtime = 0x00020001,
-                                unsupported_operation = 0x00040001;
+        using namespace failure_code;
         constexpr std::array<std::byte, 4> magic{std::byte{'S'}, std::byte{'K'}, std::byte{'B'}, std::byte{'3'}};
 
         // The request body after the magic and the expected message kind, or empty when they do not match.

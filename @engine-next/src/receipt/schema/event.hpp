@@ -3,7 +3,7 @@
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/schema/core_config.hpp"
 #include "identity/schema/identity.hpp"
-#include "world/schema/location.hpp"
+#include "identity/schema/location.hpp"
 
 #include <boost/describe.hpp>
 #include <optional>

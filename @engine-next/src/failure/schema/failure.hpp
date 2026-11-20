@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "wire/fn/typescript.hpp"
-#include "world/schema/location.hpp"
+#include "identity/schema/location.hpp"
 
 #include <boost/describe.hpp>
 #include <optional>

@@ -30,27 +30,12 @@ namespace serakki::inline next {
         journal_.set(order, 0, list);
     }
 
-    void World::reserve_spaces(std::uint32_t rows) {
-        for (auto *column : {&space_links_, &atmosphere_links_})
-            column->reserve(rows);
-        spaces_.reserve(rows);
-        atmospheres_.reserve(rows);
-        grid_.reserve(rows * 4096);
-        occupancy_.reserve(rows * 64);
-    }
-
-    void World::reserve_items(std::uint32_t rows) {
-        item_core_.reserve(rows);
-        item_cell_.reserve(rows);
-        item_revision_.reserve(rows);
-        item_hold_.reserve(rows);
-        item_links_.reserve(rows);
-        item_counters_.reserve(rows);
-        item_timers_.reserve(rows);
-    }
-
     void World::update_clock(const Clock &clock) {
         update(clock_, 0, clock);
+    }
+
+    void World::update_places(const Places &places) {
+        update(places_, 0, places);
     }
 
     void World::navigate(Identity space) {
@@ -64,13 +49,115 @@ namespace serakki::inline next {
             update(places_, 0, Places{places.current, original});
     }
 
-    Uid World::space_definition(Identity space) const noexcept {
+    std::uint32_t World::append_space(const SpaceRow &space) {
+        auto pools = pools_[0];
+        const auto row = pools.space_rows++;
+        journal_.set(pools_, 0, pools);
+        for (auto *column : {&space_links_, &atmosphere_links_})
+            column->reserve(pools.space_rows);
+        spaces_.reserve(pools.space_rows);
+        atmospheres_.reserve(pools.space_rows);
+        // The grid bound keeps every Board cell index within u32.
+        grid_.reserve(std::uint64_t{pools.space_rows} * 4096);
+        occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
+        journal_.set(spaces_, row, space);
+        append(space_links_, spaces_order_, row);
+        index_.insert(space.id, {IdentityRole::space, row});
+        return row;
+    }
+
+    std::uint32_t World::place_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
+                                    std::uint32_t counters, std::uint32_t timers) {
+        auto pools = pools_[0];
+        const auto row = pools.item_rows++;
+        for (auto *column : {&item_revision_, &item_hold_})
+            column->reserve(pools.item_rows);
+        for (auto *column : {&item_counters_, &item_timers_})
+            column->reserve(pools.item_rows);
+        item_core_.reserve(pools.item_rows);
+        item_cell_.reserve(pools.item_rows);
+        item_links_.reserve(pools.item_rows);
+        counters_.reserve(std::uint64_t{pools.counter_cells} + counters);
+        timers_.reserve(std::uint64_t{pools.timer_cells} + timers);
+        journal_.set(item_core_, row, core);
+        journal_.set(item_cell_, row, cell);
+        journal_.set(item_revision_, row, revision);
+        journal_.set(item_hold_, row, hold);
+        journal_.set(item_counters_, row, Run{pools.counter_cells, counters});
+        journal_.set(item_timers_, row, Run{pools.timer_cells, timers});
+        pools.counter_cells += counters;
+        pools.timer_cells += timers;
+        journal_.set(pools_, 0, pools);
+        append(item_links_, items_order_, row);
+        index_.insert(core.id, {IdentityRole::item, row});
+        if (cell.x < 64 && cell.y < 64) {
+            const auto line = core.space * 64 + cell.y;
+            journal_.set(grid_, line * 64 + cell.x, row + 1);
+            journal_.set(occupancy_, line, occupancy_[line] | std::uint64_t{1} << cell.x);
+        }
+        return row;
+    }
+
+    std::uint32_t World::append_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
+                                     std::span<const CounterCell> counters, std::span<const TimerCell> timers) {
+        const auto row = place_item(core, cell, revision, hold, static_cast<std::uint32_t>(counters.size()),
+                                    static_cast<std::uint32_t>(timers.size()));
+        auto counter = item_counters_[row].first;
+        for (const auto &value : counters)
+            journal_.set(counters_, counter++, value);
+        auto timer = item_timers_[row].first;
+        for (const auto &value : timers)
+            journal_.set(timers_, timer++, value);
+        return row;
+    }
+
+    std::uint32_t World::birth(std::uint32_t definition, std::uint32_t space, std::uint8_t x, std::uint8_t y,
+                               Identity id, Identity revision) {
+        const auto &item = config_.items()[definition];
+        const auto counters = static_cast<std::uint32_t>(item.counters.size());
+        const auto timers = static_cast<std::uint32_t>(item.intervals.size());
+        const auto row =
+            place_item({id, item.uid, space}, {x, y, counters != 0, timers != 0}, revision, 0, counters, timers);
+        auto counter = item_counters_[row].first;
+        for (const auto &value : item.counters)
+            journal_.set(counters_, counter++, CounterCell{value.uid, value.value, value.bounds});
+        auto timer = item_timers_[row].first;
+        for (const auto &interval : item.intervals)
+            journal_.set(timers_, timer++, TimerCell{interval.uid, interval.period_ms});
+        return row;
+    }
+
+    std::uint32_t World::append_job(const JobCore &core, const JobClock &clock) {
+        auto pools = pools_[0];
+        const auto row = pools.job_rows++;
+        journal_.set(pools_, 0, pools);
+        job_core_.reserve(pools.job_rows);
+        job_clock_.reserve(pools.job_rows);
+        job_links_.reserve(pools.job_rows);
+        journal_.set(job_core_, row, core);
+        journal_.set(job_clock_, row, clock);
+        append(job_links_, jobs_order_, row);
+        index_.insert(core.id, {IdentityRole::job, row});
+        return row;
+    }
+
+    void World::append_atmosphere(std::uint32_t space, const AtmosphereCell &atmosphere) {
+        journal_.set(atmospheres_, space, atmosphere);
+        append(atmosphere_links_, atmospheres_order_, space);
+    }
+
+    std::uint32_t World::space_row(Identity space) const noexcept {
         const auto entry = index_.find(space);
-        return entry.role == IdentityRole::space ? spaces_[entry.row].active : Uid{0};
+        return entry.role == IdentityRole::space ? entry.row : no_row;
+    }
+
+    Uid World::space_definition(Identity space) const noexcept {
+        const auto row = space_row(space);
+        return row == no_row ? Uid{0} : spaces_[row].active;
     }
 
     Identity World::root_space(Uid definition) const noexcept {
-        for (auto row = spaces_order_[0].head; row != no_row; row = space_links_[row].next)
+        for (const auto row : spaces())
             if (spaces_[row].owner == 0 && spaces_[row].creating == definition)
                 return spaces_[row].id;
         return 0;
