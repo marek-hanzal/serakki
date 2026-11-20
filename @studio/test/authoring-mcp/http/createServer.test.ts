@@ -1,3 +1,4 @@
+// long-file: 280 lines; per-request server bootstrap: handbook, schema resources and project-context targeting.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
@@ -11,13 +12,13 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	readMcpReceiptTokenFn,
+	jsonToolInputFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
 it("opens the selected handbook excerpt and its complete topic resource without an open project", async () => {
-	const { ownership, port } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
+	const { port } = await createMcpHarness();
 	const client = await connectMcpClient(port);
 	const overview = await client.callTool({
 		name: "knowledge",
@@ -137,14 +138,13 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 });
 
 it("publishes exact registered schema documents as resources without an open project", async () => {
-	const { ownership, port } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
+	const { port } = await createMcpHarness();
 	const client = await connectMcpClient(port);
 	const { resources } = await client.listResources();
 	for (const [id, uri] of [
 		[
-			"urn:serakki:schema:mcp:edit-item-input",
-			"urn:serakki:schema:mcp:edit-item-input",
+			"urn:serakki:schema:mcp:edit-items-input",
+			"urn:serakki:schema:mcp:edit-items-input",
 		],
 		[
 			"ItemPatchSchema",
@@ -212,7 +212,6 @@ it("serves the active project for writes and clears only the matching context", 
 	);
 	ownership.setProjectContextFn("project-context");
 	ownership.clearProjectContextFn("another-project");
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const summary = await client.callTool({
 		name: "project",
@@ -232,12 +231,18 @@ it("serves the active project for writes and clears only the matching context", 
 		throw new Error("Missing structured project identity and token.");
 	expect(project.projectId).toBe("project-context");
 	const renamed = await client.callTool({
-		name: "rename_item",
-		arguments: {
-			itemUid: U.water,
-			title: "Still water",
+		name: "edit_items",
+		arguments: jsonToolInputFn({
 			token: project.token,
-		},
+			items: [
+				{
+					itemUid: U.water,
+					patch: {
+						title: "Still water",
+					},
+				},
+			],
+		}),
 	});
 	const nextToken = readMcpReceiptTokenFn(renamed);
 	expect(nextToken).not.toBe(project.token);

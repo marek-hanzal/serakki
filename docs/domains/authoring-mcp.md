@@ -4,7 +4,7 @@ Maintainer map of the project-scoped MCP server on the Studio application listen
 
 ## Entry owners
 
-All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (routes and body admission on the existing listener), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (per-request server, instructions, core tools, callback runner), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (enable/disable, project context and epoch) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
+All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandlerFx`](../../@studio/src/authoring-mcp/fx/createMcpHttpHandlerFx.ts) (routes and body admission on the existing listener), [`createServerFx`](../../@studio/src/authoring-mcp/fx/createServerFx.ts) (per-request server, instructions, core tools, callback runner), the `register*ToolsFx` tool families, [`createStudioMcpOwnershipFx`](../../@studio/src/authoring-mcp/fx/createStudioMcpOwnershipFx.ts) (startup with Studio storage, project context and epoch) and [`StudioToolAnnotations`](../../@studio/src/authoring-mcp/constant/StudioToolAnnotations.ts) (the only behavior annotation vocabulary).
 
 ## Cross-owner invariants
 
@@ -29,18 +29,18 @@ All owners live in `@studio/src/authoring-mcp`. Start from [`createMcpHttpHandle
 
 ### Listener-owned lifetimes
 
-- The listener (one Local MCP activation) owns the callback runtime, the graph publication, evidence stores and knowledge corpus. A new `McpServer` per request owns nothing durable.
-- Project context carries an epoch. Disabling Local MCP or leaving the project bumps it; evidence published under an older epoch is refused.
-- Stopping MCP rejects new tool and media requests; accepted work keeps its existing settlement owner.
-- `/api/mcp/status` stays served even before initialization or while Local MCP is disabled. Pinned Artwork preview URLs check their publication before and after rendering.
-- The `--studio <dir> --mcp` launch flag activates the same capability after project admission without persisting a preference. The listener has no authentication; download URL origins honour the last `X-Forwarded-Host`/`X-Forwarded-Proto` per request.
+- The listener owns the callback runtime, the graph publication, evidence stores and knowledge corpus. A new `McpServer` per request owns nothing durable.
+- Project context carries an epoch. Leaving the project bumps it; evidence published under an older epoch is refused.
+- Closing the listener rejects new tool and media requests; accepted work keeps its existing settlement owner.
+- MCP starts with Studio storage; `/api/mcp/status` stays served even when it failed to initialize. Pinned Artwork preview URLs check their publication before and after rendering.
+- The listener has no authentication; download URL origins honour the last `X-Forwarded-Host`/`X-Forwarded-Proto` per request.
 
 ### Evidence publication
 
 - [`createMcpEvidenceFx`](../../@studio/src/authoring-mcp/fx/createMcpEvidenceFx.ts) is the single evidence store for `validation-report`, `board-evidence`, `recipe-edit` and `build-evidence`.
 - Evidence is captured once and immutable; later edits never change it. URIs bind listener, epoch and captured content.
 - Unavailable capture (size, project switch) is reported beside the normal result; it never fails the committed operation it describes.
-- Build evidence is published only for explicit desktop Builds that succeed while Local MCP is enabled and the same project stays open.
+- Build evidence is published only for explicit desktop Builds that succeed while MCP is ready and the same project stays open.
 
 ### Writes and notification
 
@@ -73,6 +73,6 @@ HTTP listener → createMcpHttpHandlerFx (status/media routes, bounded body, 413
 
 ## Impact
 
-Likely affected: MCP tool admission and presentation, token/stale recovery, evidence resources, Local MCP lifecycle, Board/Refresh bridging, handbook bundling.
+Likely affected: MCP tool admission and presentation, token/stale recovery, evidence resources, Local MCP startup, Board/Refresh bridging, handbook bundling.
 
 Explicit non-impact: repository persistence and autosave, graph query semantics, engine rules and Tick, Game runtime, CLI standalone commands (they do not start MCP).

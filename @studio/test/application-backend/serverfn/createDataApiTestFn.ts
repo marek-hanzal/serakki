@@ -8,12 +8,8 @@ import type { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBa
 import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
-const unusedFx = Effect.die("Unexpected test host capability.");
 const ownership: createStudioMcpOwnershipFx.Output = {
 	handleRequestFn: () => false,
-	readOverviewFx: unusedFx,
-	startLocalFx: unusedFx,
-	stopLocalFx: unusedFx,
 	captureBuildFx: (_projectId, buildFx) => buildFx,
 	readProjectContextFn: () => undefined,
 	setProjectContextFn: () => {},

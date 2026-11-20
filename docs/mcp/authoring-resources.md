@@ -35,7 +35,7 @@ Hint: create_materials material_read edit_material normal roughness metallic spe
 - A Material is `{ uid, title, artworkUid, normal?, roughness?, metallic?, specular?, translucency?, emissive?, glow? }`. Every image slot takes an Artwork UID. Find Material UIDs in `project_json` (`section: "materials"`).
 - Create 1–20 at once: `create_materials({ input: JSON.stringify({ token, materials: [{ title: "Chopping block", artworkUid }] }) })`. Omit `uid`; the receipt lists `materialUids` in request order.
 - Edit one: `material_read({ materialUid })` → change the returned `material` → `edit_material({ input: JSON.stringify({ token, material }) })`. Omitted optional channels are disabled, so send the complete record.
-- Assign: `edit_item` with `patch: { artwork: { ...currentArtwork, materialUid } }`, keeping `scale` and `alternatives`.
+- Assign: `edit_items` with `patch: { artwork: { ...currentArtwork, materialUid } }`, keeping `scale` and `alternatives`.
 - `normal`: `{ artworkUid, strength: 0..2, influence: 0..1 }`, +X right, +Y up, +Z toward the viewer.
 - `roughness`, `metallic`, `specular`: `{ factor: 0..1, artworkUid? }`. Without a map the factor is a constant; with a map use factor 1 at first.
 - `emissive`: `{ artworkUid?, color: "#RRGGBB", intensity: 0..64, bloom: { intensity: 0..4, radius: 0..1 } }`. Black or transparent map pixels emit nothing. Emission is visible in darkness but lights nothing; use Item `lighting` for that.
@@ -46,12 +46,11 @@ Hint: create_materials material_read edit_material normal roughness metallic spe
 
 ## Resource deletion
 
-Hint: delete_resource refresh_project resourceUid token Artwork Image Music SFX external files stale cache Refresh disk drafts Board
+Hint: delete_resources refresh_project resourceUids token Artwork Image Music SFX external files stale cache Refresh disk drafts Board
 
-- `delete_resource({ resourceUid, token })` deletes one Artwork, Image, Music or SFX resource.
+- `delete_resources({ resourceUids, token })` deletes 1–4096 Artwork, Image, Music or SFX resources atomically; one blocked or missing UID rejects the whole batch.
 - Artwork and Image references block deletion: the error's `structuredContent.paths` lists up to 20 exact referencing paths. Clear them, then retry with a fresh token.
 - Music and SFX deletion automatically removes playlist memberships and SFX events. Note links are cleaned for every type.
-- `delete_resources({ resourceUids, token })` deletes 1–4096 resources atomically; one blocked or missing UID rejects the whole batch.
 - To prune, list `artwork_collection({ filter: "unused" })` (follow every page) and pass those UIDs to `delete_resources`.
 - Resource deletion never removes a Material. To remove one, clear its uses, then replace the `materials` section through `edit_project`.
 - Never delete resource files on disk; if files were changed externally, use `refresh_project` (`authoring-project`).

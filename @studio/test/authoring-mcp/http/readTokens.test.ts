@@ -18,7 +18,6 @@ it("reuses authoring tokens from empty collections and focused reads without par
 	const { ownership, port, repository } = await createMcpHarness();
 	const projectId = await createCollectionProjectFixtureFn(repository)("read-tokens");
 	ownership.setProjectContextFn(projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const empty = await client.callTool({

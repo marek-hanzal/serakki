@@ -1,3 +1,4 @@
+// long-file: 390 lines; one discriminated Board command union whose variant descriptions are the client contract.
 import { CameraCommandSchema } from "~/game-scene/schema/CameraCommandSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
@@ -207,7 +208,7 @@ export const BoardCommandSchema = z
 						type: z.literal("show_space"),
 						data: z.strictObject({
 							space: RuntimeIdSchema.describe(
-								"Exact initialized runtime Space ID from runtime_snapshot. Does not initialize or rebuild a Space.",
+								"Exact initialized runtime Space ID from a runtime step. Does not initialize or rebuild a Space.",
 							),
 						}),
 					}),

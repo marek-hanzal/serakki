@@ -66,7 +66,6 @@ const openProjectFn = async () => {
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const readFn = async () => {
 		const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));

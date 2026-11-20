@@ -2,18 +2,15 @@ import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/Studi
 import type { createMcpDiagnosticHandlerFx } from "~studio/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, FiberSet, Scope } from "effect";
 
-import type { StudioMcpOverviewSchema } from "~studio/authoring-mcp/schema/StudioMcpOverviewSchema";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 
 export namespace createScopedStudioMcpOwnershipFx {
 	export interface Props extends StudioMcpProjectExecution {
-		readonly port: number;
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly studio: StudioProjectServiceOwnership;
-		readonly notifyOverviewChangedFn: (overview: StudioMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 	}
 }
@@ -21,10 +18,8 @@ export namespace createScopedStudioMcpOwnershipFx {
 /** Keeps MCP callbacks in their own Scope until application shutdown settles. */
 export const createScopedStudioMcpOwnershipFx = Effect.fn("createScopedStudioMcpOwnershipFx")(
 	function* ({
-		port,
 		writeMcpLogFx,
 		studio,
-		notifyOverviewChangedFn,
 		notifyProjectChangedFn,
 		boardCommandFx,
 		refreshProjectFx,
@@ -35,10 +30,8 @@ export const createScopedStudioMcpOwnershipFx = Effect.fn("createScopedStudioMcp
 				Scope.provide(callbackScope),
 			);
 			const ownership = yield* createStudioMcpOwnershipFx({
-				port,
 				writeMcpLogFx,
 				studio,
-				notifyOverviewChangedFn,
 				notifyProjectChangedFn,
 				runPromiseFn,
 				boardCommandFx,

@@ -1,6 +1,5 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
-import { StudioMcpOverviewSchema } from "~studio/authoring-mcp/schema/StudioMcpOverviewSchema";
 import { StudioCommandRequestSchema } from "~studio/studio-command/schema/StudioCommandRequestSchema";
 
 /** Notifications and commands target one connected client; none are replayed mutations. */
@@ -20,12 +19,6 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 		.object({
 			type: z.literal("project-changed"),
 			projectId: OpaqueIdSchema,
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("mcp-overview-changed"),
-			overview: StudioMcpOverviewSchema,
 		})
 		.strict(),
 	z

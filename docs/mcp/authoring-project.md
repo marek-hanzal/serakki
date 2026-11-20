@@ -2,14 +2,14 @@
 
 ## Project sections, audio and initial Spaces
 
-Hint: project_json edit_project edit_project_layout audio_collection music sfx set_start_space remove_start_space playlist sfx events fallback dimensions revision
+Hint: project_json edit_project audio_collection music sfx start initialSpaceUids defaultSpaceSize playlist sfx events fallback dimensions revision
 
 - `project_json` returns non-Item config (meta, resource roles, Materials, Groups, Counters, Music, SFX, Spaces, start, cursors) plus the token. Items, translations and unset optional audio are absent.
 - `project_json({ section: "meta" })` reads one section under `config`; an unset optional section returns empty `config`.
 - `edit_project` replaces each supplied top-level section whole; there is no nested merge. Copy the section, change it, send it all back.
 - `null` clears optional `music` / `sfx`. `meta.id` is immutable.
-- Prefer the focused Space, start-Space and Material tools over replacing `spaces`, `start` or `materials`.
-- `edit_project_layout({ defaultSpaceSize, token })` only changes the size of Spaces created later.
+- Prefer the focused Space and Material tools over replacing `spaces` or `materials`.
+- `meta.defaultSpaceSize` (an `edit_project` `meta` patch) only changes the size of Spaces created later.
 - Starting Spaces: `authoring-spaces` → Starting Space.
 
 ### Music and SFX
@@ -27,7 +27,7 @@ Hint: validate_project project build preflight blockers warnings diagnostics
 1. Run `validate_project({ format: "json" })`. It applies Studio Build rules to the accepted project.
 2. Report `projectId`, `revision`, error and warning counts, and each error's `code` and exact `path` array.
 3. Errors block Build; warnings are advisory. Add `includeWarnings: true` only for a targeted warning review (large output).
-4. For a handoff, add `publishReport: true` and share `structuredContent.reportUri` (valid while the project and Local MCP stay open).
+4. For a handoff, add `publishReport: true` and share `structuredContent.reportUri` (valid while the project stays open in a running Studio).
 
 ## External-file Refresh
 

@@ -9,7 +9,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useContext, useState, useLayoutEffect, useMemo } from "react";
 
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
-import { ProjectCatalogRemovalsAtom } from "~studio/project-authoring/atom/ProjectCatalogRemovalsAtom";
 
 export namespace useProjectCatalogControls {
 	export interface Props {
@@ -91,7 +90,6 @@ export const useProjectCatalogControls = ({
 		const live = Option.getOrUndefined(AsyncResult.value(registry.get(ProjectCatalogAtom)));
 		return (
 			live === snapshot &&
-			!registry.get(ProjectCatalogRemovalsAtom).dismissedProjectRoots.has(root) &&
 			snapshot.projects.some(
 				(candidate) => candidate.type === "invalid" && candidate.root === root,
 			)

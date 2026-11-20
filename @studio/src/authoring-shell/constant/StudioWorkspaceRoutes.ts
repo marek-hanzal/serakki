@@ -15,7 +15,6 @@ import {
 	NotebookPen,
 	PackageCheck,
 	Download,
-	RadioTower,
 	MousePointer2,
 	House,
 } from "lucide-react";
@@ -142,14 +141,6 @@ export const StudioWorkspaceRoutes = [
 		to: "./board",
 	},
 
-	{
-		id: "mcp",
-		icon: RadioTower,
-		label: "MCP",
-		matchTo: "./mcp",
-		shortcut: "Mod+Shift+M",
-		to: "./mcp",
-	},
 	{
 		id: "notes",
 		icon: NotebookPen,

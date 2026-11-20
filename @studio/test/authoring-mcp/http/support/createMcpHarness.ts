@@ -147,7 +147,6 @@ export const createMcpHarness = async (
 	const port = host.port;
 	const ownership = Effect.runSync(
 		createStudioMcpOwnershipFx({
-			port,
 			boardCommandFx,
 			refreshProjectFx,
 			writeMcpLogFx,
@@ -155,7 +154,6 @@ export const createMcpHarness = async (
 				type: "ready",
 				repository,
 			},
-			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: notifyProjectChanged,
 			runPromiseFn,
 		}).pipe(Effect.provide(TestEngineImageLayer)),

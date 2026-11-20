@@ -33,7 +33,6 @@ const setupFn = async () => {
 		}),
 	);
 	ownership.setProjectContextFn(before.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const beforeToken = await readMcpProjectTokenFn(client);
 	const callFn = (items: readonly unknown[], token = beforeToken) =>

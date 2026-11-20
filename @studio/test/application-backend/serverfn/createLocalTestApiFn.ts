@@ -5,8 +5,6 @@ import {
 import { studioCommandResultFn } from "~studio/studio-command/serverfn/studioCommandResultFn";
 import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMcpContextClearFn";
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
-import { studioMcpCommandFn } from "~studio/authoring-mcp/serverfn/studioMcpCommandFn";
-import { studioMcpOverviewFn } from "~studio/authoring-mcp/serverfn/studioMcpOverviewFn";
 import { clientOpenFn } from "~studio/application-backend/serverfn/clientOpenFn";
 import { clientCloseFn } from "~studio/application-backend/serverfn/clientCloseFn";
 import { preferencesSoundReadFn } from "~studio/application-backend/serverfn/preferencesSoundReadFn";
@@ -70,8 +68,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/dismiss": projectDismissFn,
 	"/api/projects/build": projectBuildFn,
 	"/api/projects/build/version": projectBuildVersionFn,
-	"/api/studio-mcp/overview": studioMcpOverviewFn,
-	"/api/studio-mcp/command": studioMcpCommandFn,
 	"/api/studio-mcp/context/set": studioMcpContextSetFn,
 	"/api/studio-mcp/context/clear": studioMcpContextClearFn,
 	"/api/studio-mcp/result": studioCommandResultFn,

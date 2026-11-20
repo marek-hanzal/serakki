@@ -5,7 +5,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
-import { ProjectCatalogRemovalsAtom } from "~studio/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import { loadProjectCatalogFx } from "~studio/project-authoring/fx/loadProjectCatalogFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -106,80 +105,5 @@ describe("project catalog publication acknowledgement", () => {
 			loadProjectCatalogFx().pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 		);
 		expect(source.listFx).toHaveBeenCalledTimes(3);
-	});
-
-	it("acknowledges only removals captured before a successful read and retains later intent across failures", async () => {
-		const projects: ReadonlyArray<ProjectCandidateSchema.Type> = [
-			{
-				type: "invalid",
-				root: "/old-root",
-				title: "Old project",
-				validationError: "Broken",
-			},
-		];
-		let finishOldFn: () => void = () => undefined;
-		const oldRead = new Promise<void>((resolveFn) => {
-			finishOldFn = resolveFn;
-		});
-		const reloadFailure = new ProjectRepositoryError({
-			operation: "list-projects",
-			message: "Reload failed",
-		});
-		source.listFx
-			.mockReturnValueOnce(Effect.succeed(projects))
-			.mockReturnValueOnce(Effect.promise(() => oldRead).pipe(Effect.as(projects)))
-			.mockReturnValueOnce(Effect.fail(reloadFailure))
-			.mockReturnValueOnce(Effect.fail(reloadFailure))
-			.mockReturnValueOnce(Effect.succeed([]));
-		const registry = registryFn();
-		expect(Exit.isSuccess(await readFn(registry))).toBe(true);
-		registry.set(ProjectCatalogAtom, {
-			action: "refresh",
-		});
-		registry.get(ProjectCatalogAtom);
-		await vi.waitFor(() => expect(source.listFx).toHaveBeenCalledTimes(2));
-		registry.set(ProjectCatalogAtom, {
-			action: "delete-project",
-			projectId: "project-one",
-		});
-		finishOldFn();
-		expect(Exit.isSuccess(await readFn(registry))).toBe(true);
-		expect(registry.get(ProjectCatalogRemovalsAtom).deletedProjectIds.has("project-one")).toBe(
-			true,
-		);
-		registry.set(ProjectCatalogAtom, {
-			action: "refresh",
-		});
-		expect(Exit.isFailure(await readFn(registry))).toBe(true);
-		registry.set(ProjectCatalogAtom, {
-			action: "dismiss-invalid-project",
-			root: "/old-root",
-		});
-		registry.set(ProjectCatalogAtom, {
-			action: "refresh",
-		});
-		expect(Exit.isFailure(await readFn(registry))).toBe(true);
-		expect(AsyncResult.isFailure(registry.get(ProjectCatalogAtom))).toBe(true);
-		expect(
-			Option.getOrUndefined(AsyncResult.value(registry.get(ProjectCatalogAtom)))?.projects,
-		).toBe(projects);
-		const removals = registry.get(ProjectCatalogRemovalsAtom);
-		expect([
-			...removals.deletedProjectIds,
-		]).toEqual([
-			"project-one",
-		]);
-		expect([
-			...removals.dismissedProjectRoots,
-		]).toEqual([
-			"/old-root",
-		]);
-		registry.set(ProjectCatalogAtom, {
-			action: "refresh",
-		});
-		expect(Exit.isSuccess(await readFn(registry))).toBe(true);
-		expect(registry.get(ProjectCatalogRemovalsAtom).deletedProjectIds.size).toBe(0);
-		expect(registry.get(ProjectCatalogRemovalsAtom).dismissedProjectRoots.size).toBe(0);
-		expect(source.listFx).toHaveBeenCalledTimes(5);
 	});
 });

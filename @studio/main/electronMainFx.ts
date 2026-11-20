@@ -1,8 +1,9 @@
+// long-file: 604 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { basename, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { toFetchHandler } from "srvx/node";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
@@ -17,8 +18,6 @@ import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStu
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
-import { createCompletionFx } from "./cli/createCompletionFx";
-import { createInstallationFx } from "./cli/createInstallationFx";
 import { createMainWindowFx } from "./createMainWindowFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
@@ -40,7 +39,6 @@ import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUs
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
 import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
-import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
 import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
@@ -367,16 +365,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 
 	const studioMcpOwnership = yield* createScopedStudioMcpOwnershipFx({
-		port: localServer.port,
 		boardCommandFx: commandBridge.runFx,
 		refreshProjectFx: commandBridge.refreshProjectFx,
 		writeMcpLogFx: diagnostics.writeMcpFx,
 		studio: studioProjectServiceOwnership,
-		notifyOverviewChangedFn: (overview) =>
-			clients.broadcastFn({
-				type: "mcp-overview-changed",
-				overview,
-			}),
 		notifyProjectChangedFn,
 	});
 	let contextClient: BackendClient | undefined;
@@ -474,18 +466,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					studioProjectServiceOwnership.repository,
 					localServer.origin,
 					studio,
-				).pipe(
-					Effect.tap(() =>
-						studio.mcp
-							? studioMcpOwnership.startLocalFx.pipe(
-									Effect.flatMap(({ overview }) =>
-										overview.local.type === "ready"
-											? Effect.void
-											: Effect.fail(new Error("Local MCP could not start.")),
-									),
-								)
-							: Effect.void,
-					),
 				)
 			: Effect.fail(new Error("Studio storage is unavailable."));
 	const rendererUrl =
@@ -494,62 +474,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			: yield* resolveStudioUrlFx(launchArguments.studio);
 	const trustedRenderer = yield* createTrustedRendererFx({
 		rendererUrl,
-	});
-	const packagedCliPath = join(
-		process.resourcesPath,
-		"cli",
-		process.platform === "win32" ? "serakki-cli.exe" : "serakki-cli",
-	);
-	const cliUnavailableMessage = match({
-		packaged: app.isPackaged,
-		platform: process.platform,
-	})
-		.with(
-			{
-				packaged: false,
-			},
-			() => "serakki-cli can be installed from a packaged Studio build.",
-		)
-		.with(
-			{
-				platform: "darwin",
-			},
-			() => undefined,
-		)
-		.otherwise(
-			({ platform }) => `serakki-cli installation is not available on ${platform} yet.`,
-		);
-	const homePath = app.getPath("home");
-	const cliInstallation = yield* createInstallationFx({
-		commandPath: join(homePath, ".local", "bin", "serakki-cli"),
-		executablePath: packagedCliPath,
-		unavailableMessage: cliUnavailableMessage,
-	});
-	const shellName = basename(process.env.SHELL ?? "");
-	const cliCompletion = yield* createCompletionFx({
-		completion: match(shellName)
-			.with("zsh", (shell) => ({
-				shell,
-				path: join(homePath, ".zsh", "completions", "_serakki-cli"),
-			}))
-			.with("bash", (shell) => ({
-				shell,
-				path: join(
-					homePath,
-					".local",
-					"share",
-					"bash-completion",
-					"completions",
-					"serakki-cli",
-				),
-			}))
-			.with("fish", (shell) => ({
-				shell,
-				path: join(homePath, ".config", "fish", "completions", "serakki-cli.fish"),
-			}))
-			.otherwise(() => undefined),
-		executablePath: packagedCliPath,
-		unavailableMessage: cliUnavailableMessage,
 	});
 	const nativeClients = yield* registerBackendClientIpcFx({
 		trustedRenderer,
@@ -575,12 +499,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		diagnostics,
 		trustedRenderer,
 		ownership: studioProjectServiceOwnership,
-	});
-	yield* registerCliIpcFx({
-		captureClientFn: nativeClients.captureFn,
-		completion: cliCompletion,
-		installation: cliInstallation,
-		trustedRenderer,
 	});
 	const createWindowFx = windowPreferences.readModeFx.pipe(
 		Effect.flatMap((windowMode) =>

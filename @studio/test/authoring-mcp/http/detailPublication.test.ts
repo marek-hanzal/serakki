@@ -18,7 +18,6 @@ it("keeps authored collection and section links on their original publication", 
 	const first = await createProject("detail-a");
 	const second = await createProject("detail-b");
 	ownership.setProjectContextFn(first);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const call = {

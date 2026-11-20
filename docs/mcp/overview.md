@@ -21,11 +21,10 @@
 
 ## Connection diagnosis
 
-Hint: MCP_DISABLED STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503 status
+Hint: STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503 status
 
-- `GET /api/mcp/status` answers even while Local MCP is disabled and reports `projectOpen`.
-- HTTP 503 `MCP_DISABLED`: ask the user to enable Local MCP in **Studio > MCP**.
-- `STUDIO_STORAGE_UNAVAILABLE` / `MCP_INITIALIZATION_FAILED`: inspect diagnostics, then retry.
+- Local MCP runs whenever Studio runs. `GET /api/mcp/status` answers even when it failed to start and reports `projectOpen`.
+- HTTP 503 `STUDIO_STORAGE_UNAVAILABLE` / `MCP_INITIALIZATION_FAILED`: ask the user to check diagnostics and restart Studio.
 - No open project still permits knowledge and schema reads. A stopped Studio answers nothing.
 
 ## Working rules

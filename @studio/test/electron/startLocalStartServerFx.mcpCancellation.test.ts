@@ -84,8 +84,15 @@ it("cancels current SDK Board admission through the native Fetch listener withou
 	try {
 		await Effect.runPromise(Deferred.await(entered));
 		other = client.callTool({
-			name: "board_snapshot",
-			arguments: {},
+			name: "board_command",
+			arguments: {
+				commands: [
+					{
+						id: "other",
+						type: "board",
+					},
+				],
+			},
 		});
 		await Effect.runPromise(Deferred.await(otherEntered));
 		abort.abort();

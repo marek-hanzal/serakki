@@ -5,8 +5,6 @@ import { sourceAliases } from "./vite.aliases.ts";
 const platformTests = [
 	"test/project-authoring/filesystem/ProjectFiles.test.ts",
 	"test/project-authoring/filesystem/Deletion.test.ts",
-	"test/electron/CliInstallation.test.ts",
-	"test/electron/CliRemovalClaim.test.ts",
 	"test/game-config-source/fx/collectSourceFilesFx.test.ts",
 	"test/game-build/fx/buildGameDirectoryFx.lifecycle.test.ts",
 	"test/resource-authoring/fx/withStudioResourceUploadsFx.test.ts",

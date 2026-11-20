@@ -63,7 +63,6 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const read = async (request: Parameters<typeof client.callTool>[0]) => {

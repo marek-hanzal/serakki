@@ -85,10 +85,6 @@ export const StudioWorkspaceGroups = [
 				description: "Ideas & reminders",
 			},
 			{
-				id: "mcp",
-				description: "Connect your authoring tools",
-			},
-			{
 				id: "build",
 				description: "Validate & build a Serapack",
 			},

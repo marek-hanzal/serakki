@@ -1,12 +1,8 @@
-import { studioMcpCommandFn } from "~studio/authoring-mcp/serverfn/studioMcpCommandFn";
-import { studioMcpOverviewFn } from "~studio/authoring-mcp/serverfn/studioMcpOverviewFn";
 import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMcpContextClearFn";
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { Effect, Semaphore, FiberSet } from "effect";
 import type { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
-import { StudioMcpOverviewSchema } from "~studio/authoring-mcp/schema/StudioMcpOverviewSchema";
-import { StudioMcpCommandResultSchema } from "~studio/authoring-mcp/schema/StudioMcpCommandResultSchema";
 export const createHttpStudioMcpFx = Effect.fn("createHttpStudioMcpFx")(function* (
 	events: BackendConnection.LocalEvents,
 ) {
@@ -62,30 +58,6 @@ export const createHttpStudioMcpFx = Effect.fn("createHttpStudioMcpFx")(function
 		(unsubscribeFn) => Effect.sync(unsubscribeFn),
 	);
 	return {
-		readOverviewFx: events.readyFx.pipe(
-			Effect.andThen(
-				Effect.tryPromise(async () =>
-					StudioMcpOverviewSchema.parse(
-						await studioMcpOverviewFn({
-							fetch: events.fetchFn,
-						}),
-					),
-				),
-			),
-		),
-		executeCommandFx: (command) =>
-			events.readyFx.pipe(
-				Effect.andThen(
-					Effect.tryPromise(async () =>
-						StudioMcpCommandResultSchema.parse(
-							await studioMcpCommandFn({
-								fetch: events.fetchFn,
-								data: command,
-							}),
-						),
-					),
-				),
-			),
 		setProjectContextFx,
 		clearProjectContextFx: (id) =>
 			Effect.suspend(() => {
@@ -95,14 +67,5 @@ export const createHttpStudioMcpFx = Effect.fn("createHttpStudioMcpFx")(function
 				};
 				return publishContextFx(desired, id);
 			}),
-		subscribeOverviewFx: (listenerFn) =>
-			Effect.acquireRelease(
-				Effect.sync(() =>
-					events.subscribeFn((event) => {
-						if (event.type === "mcp-overview-changed") listenerFn(event.overview);
-					}),
-				),
-				(unsubscribeFn) => Effect.sync(unsubscribeFn),
-			).pipe(Effect.asVoid),
 	} satisfies StudioMcp.Service;
 });

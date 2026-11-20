@@ -32,7 +32,7 @@ Hint: item_section_read edit_item_sections Counter RuleSet Condition Production 
 - Unaddressed definitions and other sections stay untouched; you never resend peers.
 - Only the final state validates, so one batch can create a Condition and bind it, or remove a gate and its now-unused Condition.
 - Deleting the last Interval removes the `interval` field.
-- To add Production to an Item that has none, or to change `ui`/`trigger`, use `edit_item`.
+- To add Production to an Item that has none, or to change `ui`/`trigger`, use `edit_items`.
 - Success: `structuredContent: { status, token, itemUids, changes: [{ operation, section, uids }] }`.
 
 ## Change one Counter's initial value
@@ -81,7 +81,7 @@ Hint: groups GroupSchema SelectorSchema item_groups edit_project edit_items memb
 - A selector is `{ type: "item", itemUid }`, `{ type: "group", groupUid }` or `{ type: "any" }`. No lists, nesting or boolean expressions.
 - Selectors are used by Rule queries, Pattern cells, material inputs, Move targets and Apply/Receive rules. Spawn and Replace always name one exact `itemUid`.
 - Project `groups` is the catalogue of `{ uid, title }` (title ≤ 80 chars). Create or rename Groups with `edit_project`.
-- Membership lives only on Items as `groups: [groupUid]`; set it with `edit_item` / `edit_items`.
+- Membership lives only on Items as `groups: [groupUid]`; set it with `edit_items`.
 - An empty Group is valid and matches nothing. Renaming keeps every reference.
 - Deleting a Group through `edit_project` requires removing all memberships first; any selector referencing it blocks deletion.
 - Group facts are evaluated per definition membership: two separate Group Rules may be satisfied by different Items.

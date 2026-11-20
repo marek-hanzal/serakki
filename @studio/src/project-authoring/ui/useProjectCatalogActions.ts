@@ -9,7 +9,6 @@ import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioP
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
 import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
-import { ProjectCatalogRemovalsAtom } from "~studio/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
@@ -26,7 +25,6 @@ export const useProjectCatalogActions = () => {
 	const mountedRef = useRef(false);
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);
 	const catalog = useAtomValue(ProjectCatalogAtom);
-	const removals = useAtomValue(ProjectCatalogRemovalsAtom);
 	const catalogSnapshot = AsyncResult.value(catalog);
 	const catalogError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(catalog));
 	const interrupted =
@@ -141,13 +139,11 @@ export const useProjectCatalogActions = () => {
 				: undefined,
 		projects: Option.getOrUndefined(catalogSnapshot)?.projects ?? [],
 		createProjectFn,
-		deletedProjectIds: removals.deletedProjectIds,
 		deleteProjectFn,
 		dismissInvalidProjectFn:
 			directories?.dismissInvalidProjectFx === undefined
 				? undefined
 				: dismissInvalidProjectFn,
-		dismissedProjectRoots: removals.dismissedProjectRoots,
 		error: interrupted
 			? undefined
 			: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),
@@ -157,7 +153,6 @@ export const useProjectCatalogActions = () => {
 			directoryHost.openProjectDirectoryFx === undefined ? undefined : openProjectFolderFn,
 		projectCatalogError: Option.isNone(catalogSnapshot) ? catalogError : undefined,
 		projectRefreshError: Option.isSome(catalogSnapshot) ? catalogError : undefined,
-		refreshingProjects: catalog.waiting,
 		refreshProjectsFn,
 	};
 };

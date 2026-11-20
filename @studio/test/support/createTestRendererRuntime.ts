@@ -1,3 +1,4 @@
+// long-file: 254 lines; one test renderer runtime mirroring the production renderer service set.
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
@@ -46,18 +47,12 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
-import { CliInstallation } from "~studio/cli-installation/service/CliInstallation";
-import { createElectronCliInstallationFx } from "~studio/cli-installation/fx/createElectronCliInstallationFx";
-import { ShellCompletionInstallation } from "~studio/cli-installation/service/ShellCompletionInstallation";
-import { createElectronShellCompletionInstallationFx } from "~studio/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~studio/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~studio/application-data/fx/createElectronApplicationUserDataFx";
 export interface TestRendererRuntimeProps {
 	readonly applicationDiagnostics?: ApplicationDiagnostics;
 	readonly diagnosticsFiles?: DiagnosticsFiles;
 	readonly clipboard?: Clipboard;
-	readonly cliInstallation?: CliInstallation;
-	readonly shellCompletionInstallation?: ShellCompletionInstallation;
 	readonly applicationUserData?: ApplicationUserData;
 	readonly rendererLifecycle?: RendererLifecycle;
 	readonly soundPreferences?: SoundPreferences;
@@ -113,12 +108,6 @@ export const createTestRendererRuntime = ({
 		),
 	),
 	clipboard = Effect.runSync(createElectronClipboardFx(() => readTestRendererApiFn().clipboard)),
-	cliInstallation = Effect.runSync(
-		createElectronCliInstallationFx(() => readTestRendererApiFn().cli),
-	),
-	shellCompletionInstallation = Effect.runSync(
-		createElectronShellCompletionInstallationFx(() => readTestRendererApiFn().cli.completion),
-	),
 	applicationUserData = Effect.runSync(
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 	),
@@ -232,8 +221,6 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 			Layer.succeed(Clipboard, clipboard),
-			Layer.succeed(CliInstallation, cliInstallation),
-			Layer.succeed(ShellCompletionInstallation, shellCompletionInstallation),
 			Layer.succeed(ApplicationUserData, applicationUserData),
 			lifecycleLayer,
 			Layer.succeed(SoundPreferences, soundPreferences),

@@ -11,7 +11,6 @@ export namespace readApplicationLaunchFx {
 		readonly root: string;
 		readonly space?: IdSchema.Type;
 		readonly paused: boolean;
-		readonly mcp: boolean;
 		readonly launch: string;
 	}
 	export interface Output {
@@ -48,9 +47,6 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 						type: "string",
 						multiple: true,
 					},
-					mcp: {
-						type: "boolean",
-					},
 					paused: {
 						type: "boolean",
 					},
@@ -79,12 +75,12 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 			}
 			const { studio: root, space, control: rawControl, launch, data } = singles;
 			if (
-				// biome-ignore lint/plugin/review-long-condition: Space, pause, MCP and launch arguments modify one explicit project launch and require its root path.
+				// biome-ignore lint/plugin/review-long-condition: Space, pause and launch arguments modify one explicit project launch and require its root path.
 				root === undefined &&
-				(space !== undefined || values.paused || values.mcp || launch !== undefined)
+				(space !== undefined || values.paused || launch !== undefined)
 			)
 				throw new Error(
-					"--space, --paused, --mcp and --launch require --studio <project directory>.",
+					"--space, --paused and --launch require --studio <project directory>.",
 				);
 			if (launch !== undefined && !z.uuid().safeParse(launch).success)
 				throw new Error("--launch must be a UUID.");
@@ -108,7 +104,6 @@ export const readApplicationLaunchFx = Effect.fn("readApplicationLaunchFx")(
 								root: resolve(directory, root),
 								space: space === undefined ? undefined : IdKeySchema.parse(space),
 								paused: values.paused === true,
-								mcp: values.mcp === true,
 								launch: launch ?? randomUUID(),
 							},
 			};

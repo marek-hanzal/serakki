@@ -26,7 +26,7 @@ Use **[Notes](../glossary.md#notes)** for plans, unfinished puzzles, and art dir
 
 Notes support Markdown and stay out of the playable build. Player instructions belong in the [Introduction or Item descriptions](project.md#welcome-the-player).
 
-In **desktop Studio**, the **MCP** workspace connects an assistant to the current project for inspection and authoring. Use the connection details shown there; check proposed interactions on the [Board](../glossary.md#board) just as you would with manual edits.
+While **desktop Studio** runs, an assistant can connect to the open project for inspection and authoring at `http://127.0.0.1:32310/api/mcp`. Check proposed interactions on the [Board](../glossary.md#board) just as you would with manual edits.
 
 ## Test a complete loop
 

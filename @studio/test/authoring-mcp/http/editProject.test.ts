@@ -53,7 +53,6 @@ describe("Studio MCP project configuration", () => {
 			}),
 		);
 		ownership.setProjectContextFn(projectId);
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const read = await client.callTool({
 			name: "material_read",
@@ -125,7 +124,6 @@ describe("Studio MCP project configuration", () => {
 			}),
 		);
 		ownership.setProjectContextFn(projectId);
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const token = await readMcpProjectTokenFn(client);
 		const before = await Effect.runPromise(repository.readProjectFx(projectId));
@@ -201,16 +199,20 @@ describe("Studio MCP project configuration", () => {
 			(await Effect.runPromise(repository.readProjectFx(projectId)))?.config.materials,
 		).toEqual(after?.config.materials);
 		const assigned = await client.callTool({
-			name: "edit_item",
+			name: "edit_items",
 			arguments: jsonToolInputFn({
 				token: receipt.token,
-				itemUid: U.water,
-				patch: {
-					artwork: {
-						...studioTestPayload.config.items[U.water]!.artwork,
-						materialUid: receipt.materialUids[0],
+				items: [
+					{
+						itemUid: U.water,
+						patch: {
+							artwork: {
+								...studioTestPayload.config.items[U.water]!.artwork,
+								materialUid: receipt.materialUids[0],
+							},
+						},
 					},
-				},
+				],
 			}),
 		});
 		expect(assigned.isError).not.toBe(true);
@@ -286,7 +288,6 @@ describe("Studio MCP project configuration", () => {
 			}),
 		);
 		ownership.setProjectContextFn("project-json");
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 
 		const read = await client.callTool({

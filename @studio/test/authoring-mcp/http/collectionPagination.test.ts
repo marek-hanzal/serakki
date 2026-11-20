@@ -40,7 +40,6 @@ it("returns reusable Item page calls only for existing result pages", async () =
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const readPage = async (request: Parameters<typeof client.callTool>[0]) => {

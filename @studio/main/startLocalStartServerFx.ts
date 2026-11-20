@@ -22,7 +22,6 @@ const uiCookieName = "serakki_local_ui";
 
 export interface LocalStartServer {
 	readonly origin: string;
-	readonly port: number;
 	readonly closeFn: () => void;
 }
 
@@ -203,7 +202,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			}
 			return {
 				origin,
-				port,
 				closeFn: () => {
 					uninstallAdmissionFn();
 					server.closeAllConnections();

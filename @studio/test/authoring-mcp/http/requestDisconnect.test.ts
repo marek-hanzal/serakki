@@ -47,7 +47,6 @@ it("retains authoring commit and invalidation settlement after client disconnect
 		),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const abort = new AbortController();
 	const call = client

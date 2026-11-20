@@ -1,3 +1,4 @@
+// long-file: 344 lines; one Artwork preview publication scenario across MCP and browser URLs.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -103,7 +104,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "artwork_preview",

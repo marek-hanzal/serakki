@@ -1,3 +1,4 @@
+// long-file: 658 lines; MCP graph snapshot freshness and stale-recovery scenarios.
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -11,6 +12,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 	readMcpProjectTokenFn,
+	jsonToolInputFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -44,7 +46,6 @@ it("binds HTTP graph snapshots to the active project and rejects cleared or dele
 		);
 	}
 	ownership.setProjectContextFn("graph-first");
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const query = {
 		query: "item:102",
@@ -196,12 +197,18 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 
 	const beforeWrite = await Promise.all(calls.map(readPage));
 	const written = await client.callTool({
-		name: "rename_item",
-		arguments: {
-			itemUid: 101,
-			title: "Renamed Puppy",
+		name: "edit_items",
+		arguments: jsonToolInputFn({
 			token: await readMcpProjectTokenFn(client),
-		},
+			items: [
+				{
+					itemUid: 101,
+					patch: {
+						title: "Renamed Puppy",
+					},
+				},
+			],
+		}),
 	});
 	expect(written.isError).not.toBe(true);
 	const beforeRefresh = await Promise.all(beforeWrite.map((page) => restartPage(page)));

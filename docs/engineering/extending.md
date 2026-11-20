@@ -121,7 +121,7 @@ No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-co
 4. Field: `form.AppField name="…"` in the section detail (e.g. `@studio/src/item-authoring/ui/ItemInterfaceField.tsx` inside `IdentityDetail.tsx`; Lines `@studio/src/production-authoring/ui/LineFields.tsx`; Outcomes `OutcomeFields.tsx`). Nested objects open a `StudioFormDetailPanel`.
 5. Validation display: `@studio/src/item-authoring/fn/readSectionForPathFn.ts` maps a new top-level path to its section; `@studio/src/item-authoring/ui/useFormValidationIssues.ts`; Outcome unions `@studio/src/production-authoring/fn/readOutcomeSchemaIssuesFn.ts`.
 6. Read-only facts, if shown: `@studio/src/item-authoring/ui/DetailFacts.tsx`.
-7. MCP item patch, if editable via `edit_item`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.
+7. MCP item patch, if editable via `edit_items`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.
 8. Graph, only if the field references a definition: recipe 1 step 15.
 9. Validate: `mise -C @studio run test -- test/item-authoring` (or the touched domain), `mise -C @studio run check`.
 

@@ -28,7 +28,6 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 			resources: studioTestPayload.resources,
 		}),
 	);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const rename = (argumentsValue: Record<string, unknown>) =>
 		client.callTool({

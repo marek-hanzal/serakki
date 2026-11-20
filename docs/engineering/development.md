@@ -48,7 +48,6 @@ Pass application arguments after both separators: `mise -C @game run preview-mac
 | `--studio <dir>` | Studio | Open a portable project on its Board. |
 | `--space <uid>` | Studio | Start a fresh session in this Space definition; requires `--studio`. |
 | `--paused` | Studio | Start without automatic simulation; requires `--studio`. |
-| `--mcp` | Studio | Start Local MCP on the launch port; requires `--studio`. |
 | `--launch <uuid>` | Studio | Identify one automation invocation. |
 
 - `--data` is the root itself; relative paths resolve against the working directory, so share an absolute path between desktop and CLI. Empty or repeated `--data` fails; there is no environment override and existing data is never moved.
@@ -58,7 +57,7 @@ Pass application arguments after both separators: `mise -C @game run preview-mac
 
 ## Local MCP
 
-Open a Studio project, enable **Local MCP** (or launch with `--studio <dir> --mcp`) and connect the client to `http://127.0.0.1:<port>/api/mcp`. For an external client, run a tunnel yourself (for example `ngrok http http://127.0.0.1:32310`) and append `/api/mcp` to its HTTPS address. Transport, authentication and cancellation: [authoring-mcp](../domains/authoring-mcp.md).
+Studio serves Local MCP on its listener whenever it runs. Open a project and connect the client to `http://127.0.0.1:<port>/api/mcp`. For an external client, run a tunnel yourself (for example `ngrok http http://127.0.0.1:32310`) and append `/api/mcp` to its HTTPS address. Transport, authentication and cancellation: [authoring-mcp](../domains/authoring-mcp.md).
 
 ## Steam identity and overlay
 
@@ -90,7 +89,7 @@ Experiments never edit `project/*`. Copy a small project and open it in an isola
 ```bash
 mkdir -p .out/scratch && cp -R project/serakki-web .out/scratch/proto
 mise -C @studio run build-macos
-mise -C @studio run preview-macos -- -- --data "$PWD/.out/scratch/data" --studio "$PWD/.out/scratch/proto" --mcp --paused
+mise -C @studio run preview-macos -- -- --data "$PWD/.out/scratch/data" --studio "$PWD/.out/scratch/proto" --paused
 ```
 
 Author through Studio or Local MCP, then drive the Board with MCP `board_command` or `serakki-cli studio play --file <jsonl>` ([studio-command](../domains/studio-command.md)). Delete `.out/scratch/` when done.

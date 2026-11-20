@@ -1,3 +1,4 @@
+// long-file: 471 lines; one Board inspection admission and text-mode selection scenario.
 import { Effect, Exit, Layer, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { isMatching, P } from "ts-pattern";
@@ -124,7 +125,6 @@ it("admits optional Board data through HTTP and returns only selected live item 
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const listed = (await client.listTools()).tools.find((tool) => tool.name === "board_command");
 	const published = JSON.stringify(listed?.inputSchema);
@@ -317,11 +317,20 @@ it("admits optional Board data through HTTP and returns only selected live item 
 	expect(selectedText).toContain("Position:");
 	expect(selectedText).not.toMatch(/schedule|remainingMs|inventor/iu);
 	const countersOnly = await client.callTool({
-		name: "runtime_snapshot",
+		name: "board_command",
 		arguments: {
-			itemId,
-			sections: [
-				"counters",
+			response: "text",
+			commands: [
+				{
+					id: "counters-only",
+					type: "runtime",
+					data: {
+						itemId,
+						sections: [
+							"counters",
+						],
+					},
+				},
 			],
 		},
 	});

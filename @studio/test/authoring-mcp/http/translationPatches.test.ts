@@ -1,3 +1,4 @@
+// long-file: 257 lines; one guarded translation-drain scenario.
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -93,7 +94,6 @@ it("drains missing translations through guarded MCP batches while preserving com
 		}),
 	);
 	ownership.setProjectContextFn(created.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const before = await Effect.runPromise(repository.readProjectFx(created.projectId));
 	if (!before) throw new Error("Missing source project.");

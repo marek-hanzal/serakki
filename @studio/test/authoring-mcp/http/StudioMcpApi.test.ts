@@ -16,12 +16,8 @@ it("rejects an old context body after reconnect without replacing or aborting th
 	);
 	const oldClient = clients.connectFn(crypto.randomUUID());
 	let projectContext: string | undefined;
-	const unusedFx = Effect.die("Unexpected MCP ownership operation.");
 	const ownership: createStudioMcpOwnershipFx.Output = {
 		handleRequestFn: () => false,
-		readOverviewFx: unusedFx,
-		startLocalFx: unusedFx,
-		stopLocalFx: unusedFx,
 		captureBuildFx: (_projectId, buildFx) => buildFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {

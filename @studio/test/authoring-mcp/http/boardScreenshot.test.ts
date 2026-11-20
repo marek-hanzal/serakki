@@ -1,3 +1,4 @@
+// long-file: 252 lines; Board screenshot publication and its failure isolation.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { createTestImage } from "~test/image-processing/testImage";
@@ -74,7 +75,6 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const commands = [
 		{
@@ -215,7 +215,6 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "board_command",

@@ -1,3 +1,4 @@
+// long-file: 499 lines; MCP Note collection and token-chained Note writes.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +16,7 @@ import {
 	createMcpHarness,
 	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
+	jsonToolInputFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -98,7 +100,6 @@ describe("Studio MCP project notes", () => {
 			);
 		}
 		ownership.setProjectContextFn(projectId);
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const token = await readMcpProjectTokenFn(client);
 		const first = await client.callTool({
@@ -213,7 +214,6 @@ describe("Studio MCP project notes", () => {
 			}),
 		);
 		ownership.setProjectContextFn("note-mutation");
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const token = await readMcpProjectTokenFn(client);
 		const createdResult = await client.callTool({
@@ -423,12 +423,18 @@ describe("Studio MCP project notes", () => {
 		]);
 
 		const renamed = await client.callTool({
-			name: "rename_item",
-			arguments: {
-				itemUid: U.water,
-				title: "Renamed Water",
+			name: "edit_items",
+			arguments: jsonToolInputFn({
 				token: reopenedToken,
-			},
+				items: [
+					{
+						itemUid: U.water,
+						patch: {
+							title: "Renamed Water",
+						},
+					},
+				],
+			}),
 		});
 		expect(renamed.isError, readTextFn(renamed)).not.toBe(true);
 		const renamedToken = readMcpReceiptTokenFn(renamed);

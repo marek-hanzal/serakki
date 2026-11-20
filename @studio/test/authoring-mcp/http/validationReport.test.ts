@@ -31,7 +31,6 @@ it("reads captured validation diagnostics from the original revision after the b
 		}),
 	);
 	ownership.setProjectContextFn(projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const captured = await client.callTool({
 		name: "validate_project",

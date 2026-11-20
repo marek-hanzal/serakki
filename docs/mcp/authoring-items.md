@@ -11,13 +11,13 @@ Hint: item_collection response compact full item_read fields artwork item_sectio
 
 ## Chaining committed Item writes
 
-Hint: structuredContent receipt token create_item edit_item edit_items rename_item delete_item generated UID
+Hint: structuredContent receipt token create_item edit_items delete_item generated UID
 
-`create_item`, `edit_item`, `edit_items`, `rename_item` and `delete_item` return `structuredContent: { status: "success", token, itemUids, lineUids? }`.
+`create_item`, `edit_items` and `delete_item` return `structuredContent: { status: "success", token, itemUids, lineUids? }`.
 
 ```js
-const response = await edit_item({ input: JSON.stringify({
-  itemUid, token: currentToken, patch: { title: 'New title' }
+const response = await edit_items({ input: JSON.stringify({
+  token: currentToken, items: [{ itemUid, patch: { title: 'New title' } }]
 }) });
 if (response.isError) throw new Error('Item edit failed');
 await edit_items({ input: JSON.stringify({
@@ -28,14 +28,13 @@ await edit_items({ input: JSON.stringify({
 
 ## Create, edit and batch Items
 
-Hint: create_item edit_item edit_items rename_item Action lineUid UID token replacement
+Hint: create_item edit_items rename title Action lineUid UID token replacement
 
 - `create_item` generates the Item UID. You supply numeric Line, Interval, Interaction and Condition UIDs (`overview` → UIDs).
 - Omitted on create: Artwork uses the first Material, `ui: "detail"`, `trigger: "open"`, no Production.
 - `ui` or `trigger` `"action"` requires exactly one Production recipe (see `gameplay-model` → Items).
-- `edit_item` `patch` replaces each supplied top-level field whole; omitted fields stay; `null` clears an optional field.
-- `rename_item({ itemUid, title, token })` changes only the title.
-- `edit_items` patches 1–20 distinct Items in one commit. The whole batch validates against its final state (a Line UID may move between Items); any error writes nothing.
+- `edit_items` patches 1–20 distinct Items in one commit; a single Item is a one-entry batch.
+- Each `patch` replaces every supplied top-level field whole; omitted fields stay; `null` clears an optional field. A rename is `patch: { title }`. The whole batch validates against its final state (a Line UID may move between Items); any error writes nothing.
 - Use `edit_item_sections` for one recipe, Condition, Counter or Interval (topic `authoring-logic`). Use an Item patch to change `interactions`, `ui`, `trigger`, `artwork` or `lighting`.
 
 ```js
@@ -67,12 +66,12 @@ Chain each receipt's `structuredContent.token` into the next step.
 
 ## Change one Item description without replacing its behavior
 
-Hint: edit_item description patch field
+Hint: edit_items description patch field
 
 ```js
-await edit_item({ input: JSON.stringify({
-  itemUid, token: currentToken,
-  patch: { description: '# Welcome\n\n> **You are the god here.** Try things together.' }
+await edit_items({ input: JSON.stringify({
+  token: currentToken,
+  items: [{ itemUid, patch: { description: '# Welcome\n\n> **You are the god here.** Try things together.' } }]
 }) });
 ```
 

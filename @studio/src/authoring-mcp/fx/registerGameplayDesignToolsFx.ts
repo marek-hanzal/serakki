@@ -16,21 +16,16 @@ import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpC
 import { Effect } from "effect";
 import { z } from "zod";
 
-import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { deleteItemFx } from "~studio/authoring-mcp/fx/deleteItemFx";
 import { EditProjectInputSchema } from "~studio/authoring-mcp/schema/EditProjectInputSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
-import { editProjectLayoutFx } from "~studio/authoring-mcp/fx/editProjectLayoutFx";
 import { editProjectFx } from "~studio/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~studio/authoring-mcp/fx/readItemDeleteImpactFx";
 import { readProjectValidationFx } from "~studio/authoring-mcp/fx/readProjectValidationFx";
 import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
-import { renameItemFx } from "~studio/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~studio/authoring-mcp/fx/resolveSchemaIdFx";
-import { updateStartSpaceFx } from "~studio/authoring-mcp/fx/updateStartSpaceFx";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { EditMaterialInputSchema } from "~studio/authoring-mcp/schema/EditMaterialInputSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -103,19 +98,6 @@ const ValidateProjectInputSchema = z
 			"Defaults to error details and error/warning counts. Opt into advisory warning details only for a targeted review.",
 	});
 
-const RenameItemInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The current exact item UID."),
-		title: TitleSchema,
-		token: OpaqueIdSchema,
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:rename-item-input",
-		title: "Rename item tool input",
-		description: "An item title change with immutable UID and token guard.",
-	});
-
 const ItemDeleteImpactInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID."),
@@ -141,43 +123,6 @@ const DeleteItemInputSchema = z
 		$id: "urn:serakki:schema:mcp:delete-item-input",
 		title: "Delete item tool input",
 		description: "A token-guarded safe or forced item deletion request.",
-	});
-
-const EditProjectLayoutInputSchema = z
-	.object({
-		token: OpaqueIdSchema,
-		defaultSpaceSize: SizeSchema.describe("Default dimensions for newly created Spaces."),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:edit-project-layout-input",
-		minProperties: 2,
-		title: "Edit project layout tool input",
-		description: "A token-pinned patch of the new-Space dimension preset.",
-	});
-
-const SetStartSpaceInputSchema = z
-	.object({
-		token: OpaqueIdSchema,
-		spaceUid: IdSchema,
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:set-start-space-input",
-		title: "Initialize Space at startup",
-		description:
-			"Initialize the named global Space at game startup with the current project token.",
-	});
-const RemoveStartSpaceInputSchema = z
-	.object({
-		token: OpaqueIdSchema,
-		spaceUid: IdSchema,
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:remove-start-space-input",
-		title: "Remove Space startup initialization",
-		description: "Remove one initial space assignment with the current project token.",
 	});
 
 const readProjectConfigResultFn = (
@@ -460,72 +405,6 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			),
 	);
 	server.registerTool(
-		"edit_project_layout",
-		{
-			annotations: StudioToolAnnotations.guardedReplace,
-			description:
-				"Change new-Space default dimensions with the token from project_json; existing Spaces retain their dimensions.",
-			inputSchema: yield* createCatalogInputSchemaFx(EditProjectLayoutInputSchema),
-		},
-		async ({ defaultSpaceSize, token }) =>
-			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					editProjectLayoutFx({
-						defaultSpaceSize,
-						notifyProjectChangedFn,
-						project,
-						repository,
-					}),
-				),
-			),
-	);
-	server.registerTool(
-		"set_start_space",
-		{
-			annotations: StudioToolAnnotations.guardedReplace,
-			description:
-				"Assign an existing Space to an initial Space with the token from space_collection or project_json.",
-			inputSchema: yield* createCatalogInputSchemaFx(SetStartSpaceInputSchema),
-		},
-		async ({ spaceUid, token }) =>
-			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					updateStartSpaceFx({
-						change: {
-							type: "set",
-						},
-						spaceUid,
-						notifyProjectChangedFn,
-						project,
-						repository,
-					}),
-				),
-			),
-	);
-	server.registerTool(
-		"remove_start_space",
-		{
-			annotations: StudioToolAnnotations.guardedReplace,
-			description:
-				"Remove a named Space from eager startup initialization. It initializes on its first valid use; the starting Space cannot be removed.",
-			inputSchema: yield* createCatalogInputSchemaFx(RemoveStartSpaceInputSchema),
-		},
-		async ({ spaceUid, token }) =>
-			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					updateStartSpaceFx({
-						change: {
-							type: "remove",
-						},
-						spaceUid,
-						notifyProjectChangedFn,
-						project,
-						repository,
-					}),
-				),
-			),
-	);
-	server.registerTool(
 		"validate_project",
 		{
 			annotations: StudioToolAnnotations.readOnly,
@@ -567,27 +446,6 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 									},
 					};
 				}),
-			),
-	);
-	server.registerTool(
-		"rename_item",
-		{
-			annotations: StudioToolAnnotations.replace,
-			description:
-				"Rename an Item title, preserving UID. Requires the token from the preceding read.",
-			inputSchema: yield* createCatalogInputSchemaFx(RenameItemInputSchema),
-		},
-		async ({ itemUid, title, token }) =>
-			runToolFn(
-				writeProjectFx(token, (project, repository) =>
-					renameItemFx({
-						itemUid,
-						title,
-						notifyProjectChangedFn,
-						project,
-						repository,
-					}),
-				),
 			),
 	);
 	server.registerTool(

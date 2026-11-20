@@ -32,7 +32,7 @@ Hint: Artwork, Material, Item State, Scale
 - `alternatives: [{ conditionUid, materialUid }]` are ordered appearance variants using that Item's Conditions. Per instance the first passing Condition wins; otherwise the base Material is shown.
 - Variants change only appearance (including emission and Glow), never identity, Counters, Jobs or lighting.
 - Production progress and Interval phases do not pick a variant by themselves. Author a Condition for each visual state, or Replace the Item with a different one.
-- Edit variants with an ordinary `edit_item` `artwork` patch that keeps the base Material and scale.
+- Edit variants with an ordinary `edit_items` `artwork` patch that keeps the base Material and scale.
 
 ## Item Lighting
 
@@ -53,4 +53,4 @@ lighting: {
 - `shadowOffset` shifts its shadows in percent of one tile (+X right, +Y down) without moving the image.
 - `occlusionColor` tints the soft contact shadow under the image; `#FFFFFF` removes it. It can only darken.
 - `source.intensity` 0–64 (Studio presets: Candle 0.18, Campfire 2.4, Torch 4, Fire 5). `radius` is in Board cells. `saturation` 0–2 (1 = unchanged). `itemTint.strength` 0–4 boosts nearby Item artwork.
-- `edit_item` replaces the whole `lighting` field; `lighting: null` returns to a passive caster.
+- An `edit_items` patch replaces the whole `lighting` field; `lighting: null` returns to a passive caster.

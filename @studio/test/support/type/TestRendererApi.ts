@@ -3,14 +3,9 @@ import type { StudioProjectHost } from "~studio/project-authoring/service/Studio
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
 import type { StudioCommandRequestSchema } from "~studio/studio-command/schema/StudioCommandRequestSchema";
 import type { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
-import type { InstallationStatus } from "~studio-electron/contract/cli/InstallationStatus";
-import type { CompletionStatus } from "~studio-electron/contract/cli/CompletionStatus";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
-import type { StudioMcpCommandResultSchema } from "~studio/authoring-mcp/schema/StudioMcpCommandResultSchema";
-import type { StudioMcpCommandSchema } from "~studio/authoring-mcp/schema/StudioMcpCommandSchema";
-import type { StudioMcpOverviewSchema } from "~studio/authoring-mcp/schema/StudioMcpOverviewSchema";
 import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
 import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import type { SoundSettings } from "~/application-settings/type/SoundSettings";
@@ -31,18 +26,6 @@ export namespace TestRendererApi {
 		};
 		readonly clipboard: {
 			readonly writeTextFn: (text: string) => Promise<void>;
-		};
-		readonly cli: {
-			readonly statusFn: () => Promise<InstallationStatus>;
-			readonly installFn: () => Promise<InstallationStatus>;
-			readonly replaceFn: () => Promise<InstallationStatus>;
-			readonly uninstallFn: () => Promise<InstallationStatus>;
-			readonly completion: {
-				readonly statusFn: () => Promise<CompletionStatus>;
-				readonly installFn: () => Promise<CompletionStatus>;
-				readonly replaceFn: () => Promise<CompletionStatus>;
-				readonly uninstallFn: () => Promise<CompletionStatus>;
-			};
 		};
 		readonly studio: {
 			readonly statusFn: () => Promise<StudioProjectHost.ServiceStatus>;
@@ -121,13 +104,6 @@ export namespace TestRendererApi {
 			) => Promise<StudioProjectTransport.Result<void>>;
 		};
 		readonly studioMcp: {
-			readonly readOverviewFn: () => Promise<StudioMcpOverviewSchema.Type>;
-			readonly commandFn: (
-				command: StudioMcpCommandSchema.Type,
-			) => Promise<StudioMcpCommandResultSchema.Type>;
-			readonly onOverviewChangedFn: (
-				listenerFn: (overview: StudioMcpOverviewSchema.Type) => void,
-			) => () => void;
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;
 			readonly clearProjectContextFn: (projectId: string) => Promise<void>;
 			readonly onRequestFn: (

@@ -1,3 +1,4 @@
+// long-file: 517 lines; MCP Space and Atmosphere authoring with batch rejection.
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
@@ -31,7 +32,6 @@ const openProjectFn = async (config = studioTestPayload.config) => {
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const readFn = () => Effect.runPromise(repository.readProjectFx(project.projectId));
 	return {

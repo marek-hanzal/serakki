@@ -36,7 +36,6 @@ it.each([
 			);
 			ownership.setProjectContextFn(config.meta.id);
 		}
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const response = await client.callTool({
 			name: "board_command",
@@ -61,62 +60,3 @@ it.each([
 		});
 	},
 );
-
-it.each([
-	"admission",
-	"step_failure",
-] as const)("does not present %s failures as successful Board reader output", async (kind) => {
-	const message = `Original Board ${kind} error`;
-	const { ownership, port, repository } = await createMcpHarness(
-		Effect.runPromise,
-		undefined,
-		undefined,
-		(_projectId, commands) =>
-			Effect.succeed(
-				kind === "step_failure"
-					? {
-							status: "failed",
-							text: message,
-							screenshots: [],
-							steps: commands.map((command) => ({
-								id: command.id,
-								type: command.type,
-								status: "failed" as const,
-								error: message,
-							})),
-						}
-					: {
-							status: "failed",
-							text: message,
-							screenshots: [],
-							steps: [],
-							failure: {
-								code: kind,
-								executionStatus: "not_started",
-								cancellation: "not_requested",
-								message,
-							},
-						},
-			),
-	);
-	const config = createJobTestConfig();
-	await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config,
-			resources: [],
-		}),
-	);
-	ownership.setProjectContextFn(config.meta.id);
-	await Effect.runPromise(ownership.startLocalFx);
-	const client = await connectMcpClient(port);
-	const response = await client.callTool({
-		name: "board_snapshot",
-		arguments: {},
-	});
-	expect(response.isError).toBe(true);
-	expect(response.content.find((part) => part.type === "text")?.text).toContain(message);
-});

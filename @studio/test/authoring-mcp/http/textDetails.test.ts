@@ -77,7 +77,6 @@ it("keeps authored names and opaque graph IDs from adding fake Token or Continue
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 
 	const summary = await client.callTool({

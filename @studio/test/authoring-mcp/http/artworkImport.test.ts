@@ -33,7 +33,6 @@ it("rejects a private ChatGPT download URL through artwork_import without creati
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "artwork_import",

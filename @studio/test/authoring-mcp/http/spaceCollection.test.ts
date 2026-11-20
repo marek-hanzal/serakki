@@ -40,7 +40,6 @@ it("keeps authored Space titles out of rows and returns reusable page calls", as
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const read = async (request: Parameters<typeof client.callTool>[0]) => {

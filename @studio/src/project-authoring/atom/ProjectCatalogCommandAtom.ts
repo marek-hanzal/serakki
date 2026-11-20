@@ -69,10 +69,6 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				({ projectId }) =>
 					Effect.gen(function* () {
 						yield* repository.deleteProjectFx(projectId);
-						yield* Atom.set(ProjectCatalogAtom, {
-							action: "delete-project",
-							projectId,
-						});
 						return true;
 					}),
 			)
@@ -93,10 +89,6 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 										"Removing blocked projects is unavailable in this Studio.",
 								}),
 							);
-						yield* Atom.set(ProjectCatalogAtom, {
-							action: "dismiss-invalid-project",
-							root,
-						});
 						return true;
 					}),
 			)

@@ -60,7 +60,6 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "item_delete_impact",
@@ -164,16 +163,20 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		text: expect.stringContaining(JSON.stringify(spacePath)),
 	});
 	const edit = await client.callTool({
-		name: "edit_item",
+		name: "edit_items",
 		arguments: jsonToolInputFn({
-			itemUid: ownerUid,
 			token,
-			patch: {
-				artwork: {
-					...forge.artwork,
-					materialUid: 999991,
+			items: [
+				{
+					itemUid: ownerUid,
+					patch: {
+						artwork: {
+							...forge.artwork,
+							materialUid: 999991,
+						},
+					},
 				},
-			},
+			],
 		}),
 	});
 	expect(edit.isError).toBe(true);

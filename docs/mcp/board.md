@@ -16,7 +16,7 @@ Hint: commands steps result itemId jobId spawn_item tick reset instances
 
 - One batch runs up to 64 commands in order; each has a unique `id`. Read results from `structuredContent.steps[]` (narrow by `type`; failed/skipped steps carry `error`). Shapes: `schema({ format: "json", id: "BoardCommandStepSchema" })`.
 - A command cannot use a result from the same batch. Split the batch, then copy `spawn_item.result.itemId` or `start_line.result.jobId` into the next one.
-- Live IDs (`itemId`, `jobId`, runtime Space IDs) are positive integers. A Space definition UID is not a runtime Space ID; get those from `runtime_snapshot.spaces[].id` (`activeDef` is the definition, `ownerId` 0 for global or the owning `itemId`).
+- Live IDs (`itemId`, `jobId`, runtime Space IDs) are positive integers. A Space definition UID is not a runtime Space ID; get those from a `runtime` step's `spaces[].id` (`activeDef` is the definition, `ownerId` 0 for global or the owning `itemId`).
 - `reset` rebuilds the authored start state (optionally `data: { spaceUid }` to start elsewhere). `reset_space` rebuilds one instance: `data: { spaceUid, space }`.
 - `spawn_item` `data: { itemUid, space, x, y }` drops a new instance at or near the cell; the result reports the actual location.
 - `move` `data: { itemId, space, x, y }` is an ordinary player drop: it may move, swap or trigger Apply/Receive.
@@ -27,10 +27,10 @@ Hint: commands steps result itemId jobId spawn_item tick reset instances
 
 Hint: line_status start_line productionUid blockers jobs cancel_job
 
-- `line_status({ ownerItemId })` (or a `line_status` step) reports one live owner without advancing time. Shape: `BoardLineStatusSchema`.
+- A `line_status` step `data: { ownerItemId }` reports one live owner without advancing time. Shape: `BoardLineStatusSchema`.
 - `lines[]`: every recipe, hidden ones included, with `productionUid`, `shown`, `runtimeMs`, `inputsReady`, per-input available quantities, and `start: { allowed, blockers }`. A failing gate reports `availability-unmet` with the `conditionUid` and the failing rule.
 - `jobs[]`: paid work with `jobId`, `productionUid`, `remainingMs`, `status: running | paused | awaiting-outcome`, `canContinue` and `blockers`.
-- `start_line` `data: { ownerItemId, productionUid }` starts one recipe now (same rules as a player start). Copy `productionUid` from `line_status`; an Interval UID is never valid.
+- `start_line` `data: { ownerItemId, productionUid }` starts one recipe now (same rules as a player start). Copy `productionUid` from a `line_status` step; an Interval UID is never valid.
 - Success means paid work began, not that output exists. Even zero-duration work finishes on a later `tick`; `remainingMs: 0` is not completion.
 - `cancel_job` `data: { ownerItemId, jobId }` discards paid work with no refund.
 
@@ -46,7 +46,7 @@ await board_command({ commands: [
 ```
 
 - `space` is a runtime Space ID of an already initialized instance; this never creates, resets or ticks anything.
-- `board` and `board_snapshot` only read a Space; they never change what is displayed.
+- A `board` step only reads a Space; it never changes what is displayed.
 
 ## Screenshots
 
@@ -66,11 +66,12 @@ Hint: remove_item
 
 ## Compact live instances and snapshots
 
-Hint: runtime_instances_json instances runtime_snapshot board_snapshot filters
+Hint: board_command instances runtime board steps filters
 
-- `runtime_instances_json` (or an `instances` step) lists live instances with definition, location and Interval `remainingMs`. Filters `itemIds`, `itemUid`, `itemUids` (≤ 200), `space` intersect; `missingItemIds` lists IDs that no longer exist. No pagination: filter large worlds.
-- `board_snapshot` draws one Space: `#` disabled, `.` empty, symbols for live instances.
-- `runtime_snapshot` returns full diagnostics (can be huge); pass `itemId` and `sections` to focus.
+- These reads are `board_command` steps and never advance time.
+- An `instances` step lists live instances with definition, location and Interval `remainingMs`. Filters `itemIds`, `itemUid`, `itemUids` (≤ 200), `space` intersect; `missingItemIds` lists IDs that no longer exist. No pagination: filter large worlds.
+- A `board` step draws one Space: `#` disabled, `.` empty, symbols for live instances.
+- A `runtime` step returns full diagnostics (can be huge); pass `itemId` and `sections` to focus.
 
 ## Failure and cleanup
 

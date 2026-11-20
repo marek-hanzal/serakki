@@ -69,7 +69,6 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 
 	const { ownership, port } = harness;
 	ownership.setProjectContextFn(a.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const readFn = async () =>
 		toolJsonFn<{
@@ -88,13 +87,17 @@ it("rejects foreign and refreshed authoring publications and chains exact commit
 		);
 	const editFn = (token: string, title: string) =>
 		client.callTool({
-			name: "edit_item",
+			name: "edit_items",
 			arguments: jsonToolInputFn({
 				token,
-				itemUid: U.water,
-				patch: {
-					title,
-				},
+				items: [
+					{
+						itemUid: U.water,
+						patch: {
+							title,
+						},
+					},
+				],
 			}),
 		});
 	const original = await readFn();

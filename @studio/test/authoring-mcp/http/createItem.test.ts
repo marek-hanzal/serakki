@@ -44,7 +44,6 @@ describe("Studio MCP item creation", () => {
 			}),
 		);
 		ownership.setProjectContextFn("notification-project");
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 
 		const created = await client.callTool({

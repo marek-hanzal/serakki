@@ -24,7 +24,7 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 - TSS owns one listener. Start server functions, MCP and live CLI call the same captured repository; requests create no second store or write semaphore.
 - Source is admitted once on opening and replaced only through explicit Refresh; ordinary reads and edits use accepted memory. Mutations return serialized canonical payloads; clients validate and prepare them before publishing into the projection. Domain UI never sees transport envelopes or native paths.
 - Item/config commits carry complete prepared resource metadata with their config and revision, never media bodies.
-- Only the desktop local event port holds an SSE connection, for project invalidations, MCP overview changes and Board requests/cancellation. Ordinary data admission never depends on it; recovery rereads state and never replays mutations.
+- Only the desktop local event port holds an SSE connection, for project invalidations and Board requests/cancellation. Ordinary data admission never depends on it; recovery rereads state and never replays mutations.
 - Native import captures its renderer binding at IPC entry; dialogs run outside backend admission and the selected operation rechecks that binding under the shared backend permit.
 - Engine, Tick, Board state and drafts remain client-owned. MCP Board/Refresh reuses the renderer Save / Discard / Cancel decision ([studio-command](studio-command.md)).
 

@@ -1,10 +1,9 @@
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { EditItemInputSchema } from "~studio/authoring-mcp/schema/EditItemInputSchema";
-import { editItemFx } from "~studio/authoring-mcp/fx/editItemFx";
-import { parseToolInputJsonFx } from "~studio/authoring-mcp/fx/parseToolInputJsonFx";
+import { ItemPatchSchema } from "~studio/item-authoring/schema/ItemPatchSchema";
+import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
 import {
 	StudioTestUids as U,
 	studioTestPayload,
@@ -53,27 +52,20 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	);
 	const project = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (project === null) throw new Error("Expected saved project.");
-	const notifyProjectChangedFn = vi.fn();
-	const input = await Effect.runPromise(
-		parseToolInputJsonFx(
-			JSON.stringify({
+	const patchFx = patchItemsFx({
+		project,
+		revision: project.revision,
+		items: [
+			{
 				itemUid: U.water,
-				token: "accepted-snapshot",
-				patch: {
+				patch: ItemPatchSchema.parse({
 					interval: null,
 					title: "Renamed",
-				},
-			}),
-			EditItemInputSchema,
-		),
-	);
-	await Effect.runPromise(
-		editItemFx({
-			input,
-			project,
-			notifyProjectChangedFn,
-		}).pipe(Effect.provideService(ProjectRepository, repository)),
-	);
+				}),
+			},
+		],
+	}).pipe(Effect.provideService(ProjectRepository, repository));
+	await Effect.runPromise(patchFx);
 	const saved = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (saved === null) throw new Error("Expected edited project.");
 	const { interval: _interval, ...expected } = project.config.itemById.get(U.water)!;
@@ -82,19 +74,9 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		title: "Renamed",
 	});
 	expect(Object.hasOwn(saved.config.itemById.get(U.water)!, "interval")).toBe(false);
-	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
-	await expect(
-		Effect.runPromise(
-			editItemFx({
-				input,
-				project,
-				notifyProjectChangedFn,
-			}).pipe(Effect.provideService(ProjectRepository, repository)),
-		),
-	).rejects.toThrow("changed from revision");
+	await expect(Effect.runPromise(patchFx)).rejects.toThrow("changed from revision");
 
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		saved.revision,
 	);
-	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
 });

@@ -46,11 +46,6 @@ export const YourProjects = () => {
 	});
 	const readBlockedFn = controls.readBlockedFn;
 	const blocked = actions.blocked || dialogs.open || controls.blocked || Boolean(opening);
-	const projects = actions.projects.filter((candidate) =>
-		candidate.type === "invalid"
-			? !actions.dismissedProjectRoots.has(candidate.root)
-			: !actions.deletedProjectIds.has(candidate.project.projectId),
-	);
 	return (
 		<LauncherPageLayout
 			page="projects"
@@ -165,7 +160,7 @@ export const YourProjects = () => {
 					<YourProjectsList
 						blocked={blocked}
 						readBlockedFn={readBlockedFn}
-						projects={projects}
+						projects={actions.projects}
 						openingProjectId={opening ? opening.projectId : undefined}
 						onDeleteProjectFn={(candidate) =>
 							dialogs.openDeleteFn(candidate, readBlockedFn)

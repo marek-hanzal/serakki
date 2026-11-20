@@ -3,7 +3,6 @@ import { Button } from "~/primitive/ui/Button";
 interface SettingsOpenActionRowProps {
 	readonly dataUi: string;
 	readonly title: string;
-	readonly description?: string;
 	readonly pending: boolean;
 	readonly disabled?: boolean;
 	readonly idleLabel: string;
@@ -14,7 +13,6 @@ interface SettingsOpenActionRowProps {
 export const SettingsOpenActionRow = ({
 	dataUi,
 	title,
-	description,
 	pending,
 	disabled = false,
 	idleLabel,
@@ -25,12 +23,7 @@ export const SettingsOpenActionRow = ({
 			className="ak-list-row flex items-center justify-between gap-4 px-4 py-3"
 			data-ui={dataUi}
 		>
-			<span className="grid gap-1">
-				<span className="text-sm font-semibold text-foreground">{title}</span>
-				{description === undefined ? null : (
-					<span className="text-sm leading-5 text-muted">{description}</span>
-				)}
-			</span>
+			<span className="text-sm font-semibold text-foreground">{title}</span>
 			<Button
 				data-action={`open ${title.toLowerCase()}`}
 				className="shrink-0"

@@ -1,3 +1,4 @@
+// long-file: 424 lines; one Item section batch edit: shared edit model, per-section collection edits and change receipts.
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
 import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
@@ -162,7 +163,7 @@ const editDefinitionsFn = (
 					? {
 							success: false,
 							message:
-								"Production is absent; add it with edit_item before editing its Lines.",
+								"Production is absent; add it with edit_items before editing its Lines.",
 						}
 					: updateFn(production.lines, op, readUidFn, (lines) => ({
 							...item,

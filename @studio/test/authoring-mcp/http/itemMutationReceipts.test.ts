@@ -33,7 +33,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const line = {
 		...readLineAuthoringFn(config.items[U.forge].production!.lines[0]),
@@ -90,16 +89,20 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	if (createdProduction === undefined) throw new Error("Missing created Production.");
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.uid).toBe(firstLineUid);
 
-	receipt = await callFn("edit_item", {
+	receipt = await callFn("edit_items", {
 		token: receipt.token,
-		itemUid,
-		patch: {
-			title: "Edited",
-			ui: "detail",
-			production: {
-				...createdProduction,
+		items: [
+			{
+				itemUid,
+				patch: {
+					title: "Edited",
+					ui: "detail",
+					production: {
+						...createdProduction,
+					},
+				},
 			},
-		},
+		],
 	});
 	expect(receipt.itemUids).toEqual([
 		itemUid,
@@ -136,15 +139,17 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		U.water,
 	]);
 
-	receipt = await callFn(
-		"rename_item",
-		{
-			token: receipt.token,
-			itemUid,
-			title: "Renamed",
-		},
-		false,
-	);
+	receipt = await callFn("edit_items", {
+		token: receipt.token,
+		items: [
+			{
+				itemUid,
+				patch: {
+					title: "Renamed",
+				},
+			},
+		],
+	});
 	expect(receipt.itemUids).toEqual([
 		itemUid,
 	]);
@@ -170,13 +175,17 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	expect(notifyFn).toHaveBeenCalledTimes(5);
 
 	const stale = await client.callTool({
-		name: "edit_item",
+		name: "edit_items",
 		arguments: jsonToolInputFn({
 			token: beforeDelete.token,
-			itemUid: U.water,
-			patch: {
-				title: "Must not save",
-			},
+			items: [
+				{
+					itemUid: U.water,
+					patch: {
+						title: "Must not save",
+					},
+				},
+			],
 		}),
 	});
 	expect(stale.isError).toBe(true);

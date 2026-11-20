@@ -90,13 +90,11 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	const port = await reserveReleasedPort();
 	const ownership = Effect.runSync(
 		createStudioMcpOwnershipFx({
-			port,
 			studio: {
 				type: "ready",
 				repository,
 			},
 			runPromiseFn: Effect.runPromise,
-			notifyOverviewChangedFn: () => {},
 			notifyProjectChangedFn: () => {},
 			boardCommandFx: (_projectId, commands) =>
 				Effect.succeed({
@@ -119,7 +117,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	mcpBackend.fetchFn.mockImplementation(
 		toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 			if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();

@@ -13,4 +13,4 @@
 
 - Build tasks ([development.md](../engineering/development.md#application-builds)) produce standalone pkg SEA executables with the image worker, codecs and matching Node-API image; no installed Node is needed.
 - Studio ships the matching executable in `resources/cli/` outside ASAR; Game never ships CLI. Game and Web invoke `compile` and `run` as build tooling.
-- On macOS, Studio Settings copies it to `~/.local/bin/serakki-cli`: an exact current copy is owned, different bytes need explicit Replace, and removal accepts only exact current bytes. There is no symlink, shell launcher, receipt, updater or Windows PATH/registry automation.
+- Neither app installs the CLI into `PATH` or shell completion; users run the shipped executable directly or through their own alias.

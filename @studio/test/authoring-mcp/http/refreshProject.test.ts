@@ -59,7 +59,6 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const searchFn = () =>
 		client.callTool({
@@ -111,7 +110,6 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 
 it("rejects Refresh without an open project or a native Refresh capability", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	expect(
 		(

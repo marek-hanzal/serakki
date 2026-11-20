@@ -1,3 +1,4 @@
+// long-file: 273 lines; one synthetic graph project fixture.
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -220,7 +221,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 		}),
 	);
 	harness.ownership.setProjectContextFn(config.meta.id);
-	await Effect.runPromise(harness.ownership.startLocalFx);
 	return {
 		...harness,
 		config,

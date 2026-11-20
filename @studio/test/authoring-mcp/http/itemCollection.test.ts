@@ -43,7 +43,6 @@ it("keeps authored titles and descriptions out of Item navigation", async () => 
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
 		name: "item_collection",

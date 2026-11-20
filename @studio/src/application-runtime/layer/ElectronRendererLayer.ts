@@ -14,10 +14,6 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
-import { CliInstallation } from "~studio/cli-installation/service/CliInstallation";
-import { createElectronCliInstallationFx } from "~studio/cli-installation/fx/createElectronCliInstallationFx";
-import { ShellCompletionInstallation } from "~studio/cli-installation/service/ShellCompletionInstallation";
-import { createElectronShellCompletionInstallationFx } from "~studio/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~studio/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~studio/application-data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
@@ -79,14 +75,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.effect(
 		Clipboard,
 		createElectronClipboardFx(() => window.serakkiStudio.clipboard),
-	),
-	Layer.effect(
-		CliInstallation,
-		createElectronCliInstallationFx(() => window.serakkiStudio.cli),
-	),
-	Layer.effect(
-		ShellCompletionInstallation,
-		createElectronShellCompletionInstallationFx(() => window.serakkiStudio.cli.completion),
 	),
 	Layer.effect(
 		ApplicationUserData,

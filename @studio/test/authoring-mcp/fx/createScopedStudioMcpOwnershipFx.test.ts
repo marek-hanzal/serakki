@@ -34,20 +34,17 @@ describe("scoped Studio MCP ownership", () => {
 		const host = await createMcpHost();
 		const ownership = await Effect.runPromise(
 			createScopedStudioMcpOwnershipFx({
-				port: host.port,
 				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 				studio: {
 					type: "ready",
 					repository: blockingRepository,
 				},
-				notifyOverviewChangedFn: () => undefined,
 				notifyProjectChangedFn: () => undefined,
 			}).pipe(Effect.provide(TestEngineImageLayer)),
 		);
 		host.attachFn(ownership);
 		registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 		ownership.setProjectContextFn("blocked-project");
-		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(host.port);
 		const call = client
 			.callTool({

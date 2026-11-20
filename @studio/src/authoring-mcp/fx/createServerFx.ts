@@ -1,10 +1,7 @@
-import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ProjectDataResourcesSchema } from "~studio/project-authoring/schema/ProjectDataResourcesSchema";
 import { formatBoardCommandResponseFn } from "~studio/authoring-mcp/fn/formatBoardCommandResponseFn";
-import { RuntimeInspectionInputSchema } from "~studio/studio-board/schema/RuntimeInspectionInputSchema";
-import { formatRuntimeInspectionFn } from "~studio/studio-board/fn/formatRuntimeInspectionFn";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readArtworkDownloadPinFn } from "~studio/authoring-mcp/fn/readArtworkDownloadPinFn";
 import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
@@ -20,8 +17,6 @@ import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcp
 import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~studio/studio-command/schema/BoardCommandStepSchema";
-import { BoardLineStatusSchema } from "~/engine-worker/schema/BoardLineStatusSchema";
-import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
@@ -58,14 +53,12 @@ import { CreateItemInputSchema } from "~studio/authoring-mcp/schema/CreateItemIn
 import { patchItemsFx } from "~studio/item-authoring/fx/patchItemsFx";
 import { searchFn } from "~studio/item-authoring/fn/searchFn";
 import { EditItemsInputSchema } from "~studio/authoring-mcp/schema/EditItemsInputSchema";
-import { EditItemInputSchema } from "~studio/authoring-mcp/schema/EditItemInputSchema";
 import { ItemCollectionInputSchema } from "~studio/authoring-mcp/schema/ItemCollectionInputSchema";
 import type { ItemCollectionSectionSchema } from "~studio/authoring-mcp/schema/ItemCollectionSectionSchema";
 import type { ItemSectionReadInputSchema } from "~studio/authoring-mcp/schema/ItemSectionReadInputSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
 import { createItemFx } from "~studio/authoring-mcp/fx/createItemFx";
-import { editItemFx } from "~studio/authoring-mcp/fx/editItemFx";
 import { notifyProjectChangedFx } from "~studio/authoring-mcp/fx/notifyProjectChangedFx";
 import { readArtworkCollectionResultFn } from "~studio/authoring-mcp/fn/readArtworkCollectionResultFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
@@ -101,20 +94,6 @@ const ArtworkPreviewInputSchema = z
 		$id: "urn:serakki:schema:mcp:artwork-preview-input",
 		title: "Artwork preview tool input",
 		description: "One existing Artwork resource in the currently open project.",
-	});
-
-const DeleteResourceInputSchema = z
-	.object({
-		resourceUid: IdSchema.describe("Exact Artwork, Image, Music or SFX resource UID."),
-		token: OpaqueIdSchema.describe(
-			"Copy the token from the preceding authoring read or receipt.",
-		),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:delete-resource-input",
-		title: "Delete resource input",
-		description: "Delete one discovered resource at the exact authoring publication.",
 	});
 
 const DeleteResourcesInputSchema = z
@@ -153,38 +132,6 @@ const RenameArtworkInputSchema = z
 		$id: "urn:serakki:schema:mcp:rename-artwork-input",
 		title: "Rename Artwork tool input",
 		description: "An Artwork title change guarded by the current project token.",
-	});
-
-const BoardSnapshotInputSchema = z
-	.object({
-		space: RuntimeIdSchema.optional(),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:board-snapshot-input",
-		title: "Live Board snapshot input",
-		description: "An optional Space; omitted means the current Space.",
-	});
-
-const RuntimeSnapshotInputSchema = RuntimeInspectionInputSchema.meta({
-	$id: "urn:serakki:schema:mcp:runtime-snapshot-input",
-	title: "Live Runtime snapshot input",
-	description:
-		"Optional exact itemId; sections require itemId and return only that item's counters, position or jobs. Omit sections for full diagnostics.",
-});
-
-const LineStatusInputSchema = z
-	.object({
-		ownerItemId: RuntimeIdSchema.describe(
-			"The exact live owner item instance ID from a Board or Runtime snapshot.",
-		),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:line-status-input",
-		title: "Live item production line status input",
-		description:
-			"One live Board item instance whose manual lines and active Jobs should be inspected.",
 	});
 
 const ItemReadInputSchema = z
@@ -795,20 +742,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 						return snapshot;
 					}),
 				);
-			// Board readers must reject request failures before projecting text or step data.
-			const readSettledBoardResultFx = (result: BoardCommandBatchResultSchema.Type) => {
-				if (
-					isMatching(
-						{
-							failure: P._,
-						},
-						result,
-					)
-				)
-					return Effect.fail(new Error(result.failure.message));
-				if (result.status === "failed") return Effect.fail(new Error(result.text));
-				return Effect.succeed(result);
-			};
 			const publishBoardCommandResultFx = (
 				projectId: string,
 				result: BoardCommandBatchResultSchema.Type,
@@ -1099,7 +1032,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; optional atMs schedules rows locally. camera uses an absolute pose, pointer uses continuous Board cells with optional itemUid, and button uses {down}. reset optionally accepts {spaceUid} to start a fresh Board there without changing Project Start. response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board and board_snapshot only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; optional atMs schedules rows locally. camera uses an absolute pose, pointer uses continuous Board cells with optional itemUid, and button uses {down}. reset optionally accepts {spaceUid} to start a fresh Board there without changing Project Start. response:text omits structured duplication, response:full (default) keeps typed results. runtime data.sections selects counters/position/jobs for one itemId; omitted sections retain full diagnostics. board, instances, runtime and line_status steps only read; show_space data:{space} explicitly displays an already initialized exact runtime Space ID (not authored UID), waits for the rendered target, and never initializes, resets or advances simulation. board data may be omitted; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. relocate_item is an exact debug transfer to initialized targetSpace without Apply/Receive; requires an ephemeral session. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. In full responses, structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to capture commands and step outcomes as an evidence resource; its URI is returned in text and, for full responses, structuredContent.evidenceUri. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(BoardCommandInputSchema),
 								},
@@ -1198,220 +1131,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 										};
 									}
 								},
-							);
-							server.registerTool(
-								"board_snapshot",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(BoardSnapshotInputSchema),
-								},
-								async (input, context) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												boardCommandFx(project.projectId, [
-													{
-														id: "board-snapshot",
-														type: "board",
-														data: {
-															space: input.space,
-														},
-													},
-												]).pipe(
-													Effect.flatMap(readSettledBoardResultFx),
-													Effect.map((result) => result.text),
-												),
-											),
-										),
-										context.mcpReq.signal,
-									),
-							);
-							server.registerTool(
-								"runtime_snapshot",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read Board runtime without advancing time. With itemId, sections:[counters,position,jobs] returns readable selected fields for that exact item only; jobs exclude descendants. Omit sections for complete untruncated diagnostics (potentially enormous). Missing identities fail explicitly.",
-									inputSchema: yield* createCatalogInputSchemaFx(
-										RuntimeSnapshotInputSchema,
-									),
-								},
-								async (input, context) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												boardCommandFx(project.projectId, [
-													{
-														id: "runtime-snapshot",
-														type: "runtime",
-														data: {
-															itemId: input.itemId,
-															sections: input.sections,
-														},
-													},
-												]).pipe(
-													Effect.flatMap(readSettledBoardResultFx),
-													Effect.flatMap((result) => {
-														const step = result.steps[0];
-														if (
-															!isMatching(
-																{
-																	status: "success",
-																	type: "runtime",
-																},
-																step,
-															)
-														)
-															return Effect.fail(
-																new Error(
-																	step !== undefined &&
-																		step.status !== "success"
-																		? step.error
-																		: "Runtime snapshot did not settle.",
-																),
-															);
-														if (
-															isMatching(
-																{
-																	item: P._,
-																},
-																step.result,
-															)
-														)
-															return Effect.succeed(
-																formatRuntimeInspectionFn(
-																	step.result,
-																),
-															);
-														const heading =
-															input.itemId === undefined
-																? "Complete runtime snapshot (all canonical fields):"
-																: `Runtime details for live item instance ${escapeJsonLineSeparatorsFn(JSON.stringify(input.itemId))}:`;
-														return Effect.succeed(
-															`${heading}\n${escapeJsonLineSeparatorsFn(JSON.stringify(step.result))}`,
-														);
-													}),
-												),
-											),
-										),
-										context.mcpReq.signal,
-									),
-							);
-							server.registerTool(
-								"runtime_instances_json",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description:
-										"Read compact live Board identities/state as {instances,missingItemIds}, without advancing time or hydrating definitions. Optional itemIds/itemUid/itemUids/space filters intersect; filtered-out existing IDs are not missing. Board opens automatically. Use an instances batch step between mutations; see knowledge topic board for locations/termination.",
-									// A tool-root resource ID must not change fragment scope inside the batch schema.
-									inputSchema: yield* createCatalogInputSchemaFx(
-										z.object(RuntimeInstancesInputSchema.shape).strict().meta({
-											$id: "urn:serakki:schema:mcp:runtime-instances-json-input",
-											title: "Compact live Runtime instance input",
-											description:
-												"Intersect optional exact live identities, Item UID and current Board Space filters.",
-										}),
-									),
-								},
-								async (input, context) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												boardCommandFx(project.projectId, [
-													{
-														id: "runtime-instances",
-														type: "instances",
-														data: input,
-													},
-												]).pipe(
-													Effect.flatMap(readSettledBoardResultFx),
-													Effect.flatMap((result) => {
-														const step = result.steps[0];
-														if (
-															!isMatching(
-																{
-																	status: "success",
-																	type: "instances",
-																},
-																step,
-															)
-														)
-															return Effect.fail(
-																new Error(
-																	step !== undefined &&
-																		step.status !== "success"
-																		? step.error
-																		: "Runtime instances did not settle.",
-																),
-															);
-														return Effect.succeed(
-															JSON.stringify(step.result),
-														);
-													}),
-												),
-											),
-										),
-										context.mcpReq.signal,
-									),
-							);
-							server.registerTool(
-								"line_status",
-								{
-									annotations: StudioToolAnnotations.readOnly,
-									description: `Read one live owner without advancing time. structuredContent separates immediate Line start blockers and active Jobs with remainingMs, continuation status and blockers. No Item definitions; zero remaining time is not completion. Result schema ${JSON.stringify(yield* resolveSchemaIdFx(BoardLineStatusSchema))}; knowledge topic board.`,
-									inputSchema:
-										yield* createCatalogInputSchemaFx(LineStatusInputSchema),
-								},
-								async (input, context) =>
-									runToolFn(
-										readProjectFx().pipe(
-											Effect.flatMap((project) =>
-												boardCommandFx(project.projectId, [
-													{
-														id: "line-status",
-														type: "line_status",
-														data: {
-															ownerItemId: input.ownerItemId,
-														},
-													},
-												]).pipe(
-													Effect.flatMap(readSettledBoardResultFx),
-													Effect.flatMap((result) => {
-														const step = result.steps.find(
-															(step) => step.id === "line-status",
-														);
-														if (
-															!isMatching(
-																{
-																	status: "success",
-																	type: "line_status",
-																},
-																step,
-															)
-														)
-															return Effect.fail(
-																new Error(
-																	"Line status did not settle.",
-																),
-															);
-														return Effect.succeed({
-															content: [
-																{
-																	type: "text" as const,
-																	text: result.text,
-																},
-															],
-															structuredContent: step.result,
-														});
-													}),
-												),
-											),
-										),
-										context.mcpReq.signal,
-									),
 							);
 							for (const { topic, description, uri } of knowledge.topics) {
 								const mimeType = "text/markdown";
@@ -1556,32 +1275,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 												Effect.flatMap((decodedInput) =>
 													writeProjectFx(decodedInput.token, (project) =>
 														createItemFx({
-															input: decodedInput,
-															notifyProjectChangedFn,
-															project,
-														}),
-													),
-												),
-											),
-										),
-								);
-							}
-							{
-								const schemaId = yield* resolveSchemaIdFx(EditItemInputSchema);
-								server.registerTool(
-									"edit_item",
-									{
-										annotations: StudioToolAnnotations.replace,
-										description: `Replace supplied top-level Item values; omitted fields stay, null clears optional fields. Read JSON before replacing nested values. Prefer edit_items for multiple Items. Read the input schema MCP resource ${JSON.stringify(schemaId)} for the serialized payload.`,
-										inputSchema:
-											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
-									},
-									async ({ input }) =>
-										runToolFn(
-											parseToolInputJsonFx(input, EditItemInputSchema).pipe(
-												Effect.flatMap((decodedInput) =>
-													writeProjectFx(decodedInput.token, (project) =>
-														editItemFx({
 															input: decodedInput,
 															notifyProjectChangedFn,
 															project,
@@ -1774,49 +1467,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 											);
 										}),
 										context.mcpReq.signal,
-									),
-							);
-							server.registerTool(
-								"delete_resource",
-								{
-									annotations: StudioToolAnnotations.guardedReplace,
-									description:
-										"Delete an exact resource and sidecar. Artwork/Image usages block deletion with structuredContent {code: RESOURCE_IN_USE, paths, omittedPaths}. Music/SFX assignments and Note links are cleaned automatically. Requires current token.",
-									inputSchema:
-										yield* createCatalogInputSchemaFx(
-											DeleteResourceInputSchema,
-										),
-								},
-								async ({ resourceUid, token }) =>
-									runToolFn(
-										writeProjectFx(token, (project, repository) =>
-											Effect.gen(function* () {
-												const resource = project.resources.find(
-													({ uid }) => uid === resourceUid,
-												);
-												if (resource === undefined)
-													return yield* Effect.fail(
-														new ProjectRepositoryError({
-															operation: "delete-resource",
-															message: `Resource ${resourceUid} does not exist in the open project.`,
-														}),
-													);
-												yield* repository.deleteResourceFx({
-													projectId: project.projectId,
-													expectedRevision: project.revision,
-													resourceUid,
-												});
-												yield* notifyProjectChangedFx(
-													notifyProjectChangedFn,
-													project.projectId,
-												);
-												return [
-													"Deleted resource.",
-													`Resource UID: ${resourceUid}`,
-													`Type: ${resource.type}`,
-												].join("\n");
-											}),
-										).pipe(Effect.catch(rejectResourceInUseFx)),
 									),
 							);
 							server.registerTool(

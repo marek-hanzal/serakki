@@ -1,5 +1,4 @@
 import { request as nodeRequest, type OutgoingHttpHeaders } from "node:http";
-import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 import { cleanupMcpHarnesses, createMcpHarness } from "./support/createMcpHarness";
@@ -72,8 +71,7 @@ const sendRawRequestFn = (url: URL, headers: OutgoingHttpHeaders, body?: string)
 	});
 
 it("admits exactly 1 MiB and rejects larger declared and chunked UTF-8 bodies before SDK admission", async () => {
-	const { ownership, port } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
+	const { port } = await createMcpHarness();
 	const url = new URL(`http://127.0.0.1:${port}/api/mcp`);
 	const request = {
 		jsonrpc: "2.0",
@@ -128,8 +126,7 @@ it("admits exactly 1 MiB and rejects larger declared and chunked UTF-8 bodies be
 
 it("keeps SDK protocol errors and returns a private JSON-RPC 500 when the transport throws", async () => {
 	const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	const { ownership, port } = await createMcpHarness();
-	await Effect.runPromise(ownership.startLocalFx);
+	const { port } = await createMcpHarness();
 	const url = `http://127.0.0.1:${port}/api/mcp`;
 	const malformed = await fetch(url, {
 		method: "POST",

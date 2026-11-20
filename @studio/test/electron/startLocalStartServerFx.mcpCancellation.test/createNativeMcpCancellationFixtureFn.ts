@@ -43,12 +43,10 @@ export const createNativeMcpCancellationFixtureFn = async (
 	const ownership = await Effect.runPromise(
 		createScopedStudioMcpOwnershipFx({
 			...execution,
-			port,
 			studio: {
 				type: "ready",
 				repository,
 			},
-			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: () => undefined,
 			writeMcpLogFx: (record) =>
 				Effect.sync(() => {
@@ -58,7 +56,6 @@ export const createNativeMcpCancellationFixtureFn = async (
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const fetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
 	});

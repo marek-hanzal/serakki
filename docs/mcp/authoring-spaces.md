@@ -13,12 +13,10 @@ Hint: Space layout, resize Space, dimensions, playable mask, board, initial plac
 
 ## Starting Space
 
-Hint: initial Space, player start, set_start_space, remove_start_space
+Hint: initial Space, player start, initialSpaceUids, edit_project start
 
 - `start` is `{ time, currentSpaceUid, initialSpaceUids }`. `currentSpaceUid` is where the player begins and must be in `initialSpaceUids`.
-- `set_start_space({ spaceUid, token })` adds a Space to `initialSpaceUids` (initialized at game start).
-- `remove_start_space({ spaceUid, token })` removes one; it cannot remove `currentSpaceUid`.
-- Change `currentSpaceUid` with `edit_project({ patch: { start } })`, keeping `time` and the full list.
+- Change `initialSpaceUids` or `currentSpaceUid` with `edit_project({ patch: { start } })`: read `start`, change it and send the whole section back, keeping `time`.
 - Starting Items are the Space's `board` placements. Runtime meaning: `gameplay-spaces`.
 
 ## Move a placement between Spaces

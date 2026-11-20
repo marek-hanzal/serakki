@@ -65,7 +65,6 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		}),
 	);
 	ownership.setProjectContextFn("translation-io");
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const exported = await client.callTool({
 		name: "export_translations",

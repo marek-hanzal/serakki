@@ -10,6 +10,7 @@ import {
 	type McpHarness,
 	readMcpProjectTokenFn,
 	readMcpReceiptTokenFn,
+	jsonToolInputFn,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -36,7 +37,6 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 	const secondProject = await createProject("collection-page-b");
 
 	ownership.setProjectContextFn(firstProject);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const filters = {
 		query: "audit",
@@ -193,12 +193,18 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 	const secondPages = await capturePages(secondToken, requests.slice(0, 1));
 	const writtenToken = readMcpReceiptTokenFn(
 		await client.callTool({
-			name: "rename_item",
-			arguments: {
-				itemUid: U.water,
-				title: "Audit renamed water",
+			name: "edit_items",
+			arguments: jsonToolInputFn({
 				token: secondToken,
-			},
+				items: [
+					{
+						itemUid: U.water,
+						patch: {
+							title: "Audit renamed water",
+						},
+					},
+				],
+			}),
 		}),
 	);
 	expect(writtenToken).not.toBe(secondToken);

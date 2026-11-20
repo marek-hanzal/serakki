@@ -14,7 +14,6 @@ import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/ser
 import { McpInputLimits } from "~studio/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
-import type { StudioMcpStatusSchema } from "~studio/authoring-mcp/schema/StudioMcpStatusSchema";
 
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import type { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
@@ -24,7 +23,8 @@ import { EngineImage } from "~/engine-worker/service/EngineImage";
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
 
 interface McpHttpHandlerOwnership {
-	readonly ensureStartedFx: Effect.Effect<void, unknown, never>;
+	readonly startFx: Effect.Effect<void, unknown, never>;
+	readonly isReadyFn: () => boolean;
 	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
 	readonly clearBoardScreenshotsFn: () => void;
 	readonly closeFx: Effect.Effect<void, unknown, never>;
@@ -41,7 +41,6 @@ export namespace createMcpHttpHandlerFx {
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readProjectContextEpochFn: () => number;
 		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
-		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 
 		readonly runPromiseFn: StudioMcpRunPromiseFn;
 	}
@@ -199,7 +198,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	readProjectContextFn,
 	readProjectContextEpochFn,
 	registerBuildEvidenceFx,
-	readLocalStatusFn,
 	runPromiseFn,
 }: createMcpHttpHandlerFx.Props) {
 	const image = yield* EngineImage;
@@ -243,17 +241,9 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				status: "unavailable",
 				code: "STUDIO_STORAGE_UNAVAILABLE",
 				message: "Studio project storage is unavailable.",
-				action: "Check application diagnostics and restore Studio storage before enabling MCP.",
+				action: "Check application diagnostics and restore Studio storage, then restart Studio.",
 			};
-		const status = readLocalStatusFn();
-		if (status.type === "unavailable")
-			return {
-				status: "unavailable",
-				code: "MCP_INITIALIZATION_FAILED",
-				message: "The local MCP handler could not initialize.",
-				action: "Check application diagnostics, then retry Local MCP in Studio > MCP.",
-			};
-		if (status.type === "ready" && nodeHandlerFn !== undefined)
+		if (nodeHandlerFn !== undefined)
 			return {
 				status: "ready",
 				code: "MCP_READY",
@@ -261,10 +251,10 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				action: "Connect to /api/mcp; open a Studio project to use project tools.",
 			};
 		return {
-			status: "disabled",
-			code: "MCP_DISABLED",
-			message: "Local MCP is disabled.",
-			action: "Enable Local MCP in Studio > MCP.",
+			status: "unavailable",
+			code: "MCP_INITIALIZATION_FAILED",
+			message: "The local MCP handler is not running.",
+			action: "Check application diagnostics, then restart Studio.",
 		};
 	};
 
@@ -280,8 +270,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		},
 		catch: (cause) => cause,
 	});
-	const ensureStartedFx = Effect.gen(function* () {
-		if (nodeHandlerFn !== undefined) return;
+	const startFx = Effect.gen(function* () {
 		if (studio.type === "unavailable") return yield* Effect.fail(new Error(studio.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
@@ -502,7 +491,8 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
 	});
 	return {
-		ensureStartedFx,
+		startFx,
+		isReadyFn: () => nodeHandlerFn !== undefined,
 		handleRequestFn: (request, response) => {
 			let pathname: string;
 			try {
@@ -530,7 +520,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			const route = readMcpRouteFn(pathname);
 			if (route === undefined) return false;
 			const handlerFn = nodeHandlerFn;
-			if (readLocalStatusFn().type !== "ready" || handlerFn === undefined) {
+			if (handlerFn === undefined) {
 				if (route === "mcp")
 					writeJsonFn(response, 503, {
 						...readLocalConnectionFn(),

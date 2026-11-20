@@ -42,10 +42,6 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
-import { CliInstallation } from "~studio/cli-installation/service/CliInstallation";
-import { createElectronCliInstallationFx } from "~studio/cli-installation/fx/createElectronCliInstallationFx";
-import { ShellCompletionInstallation } from "~studio/cli-installation/service/ShellCompletionInstallation";
-import { createElectronShellCompletionInstallationFx } from "~studio/cli-installation/fx/createElectronShellCompletionInstallationFx";
 import { ApplicationUserData } from "~studio/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~studio/application-data/fx/createElectronApplicationUserDataFx";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -149,14 +145,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(
 		Clipboard,
 		createElectronClipboardFx(() => readTestRendererApiFn().clipboard),
-	),
-	Layer.effect(
-		CliInstallation,
-		createElectronCliInstallationFx(() => readTestRendererApiFn().cli),
-	),
-	Layer.effect(
-		ShellCompletionInstallation,
-		createElectronShellCompletionInstallationFx(() => readTestRendererApiFn().cli.completion),
 	),
 	Layer.effect(
 		ApplicationUserData,

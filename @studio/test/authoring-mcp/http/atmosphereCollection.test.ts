@@ -41,7 +41,6 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
 	const read = async (request: Parameters<typeof client.callTool>[0]) => {
