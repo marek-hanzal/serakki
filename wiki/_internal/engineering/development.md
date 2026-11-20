@@ -458,7 +458,7 @@ custom Serapacks. Settings, Studio projects, other package namespaces, runtime
 metadata, diagnostics and pending/lock files stay local. Custom `--data` paths
 are not automatically registered with Steam.
 Cross-platform rules use WinAppDataRoaming with MacHome/LinuxHome overrides;
-dynamic in-session sync stays disabled. Cloud sync does
+dynamic in-session sync stays disabled. Each save slot is independently atomic; the collection is not a distributed transaction. Steam owns launch/exit sync and conflict resolution; there is no Cloud API writer or local mirror. Cloud sync does
 not install the game content required to load a save. Use two Steam clients to
 verify upload/download, slot timestamps, deletion/reset, offline conflicts and
 account isolation before declaring a release's Cloud support verified.

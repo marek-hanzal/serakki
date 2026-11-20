@@ -42,11 +42,7 @@ Lint complexity and branch counts are signals, not findings. Say whether flagged
 
 ## Studio editor surfaces
 
-For Studio editors in scope (new or existing), check the shared form contract in `wiki/_internal/engineering/architecture.md#persistence-and-studio`:
-
-- Field explanations live in the inline ⓘ, page guidance in the page help (?); explanatory copy placed directly in the form, including Rules, is a violation. Labels and selector option descriptions stay visible.
-- Shared Studio controls, popups and selects are reused; standard selector choices have an icon and a short description.
-- Nested values open in the next column under their owning field: `StudioFormDetailPanel` for a bound detail, `StudioCollectionPanel` for collection entries. Inline expansion of a nested object is a violation.
+For Studio editors in scope (new or existing), check the rules in `@studio/src/studio-control/README.md` ("Editor surface rules" and the workspace contract above it).
 
 ## Evidence
 

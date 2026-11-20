@@ -52,3 +52,53 @@ Game's `electron-win` stages the Windows addon and `steam_api64.dll` together;
 `package-win` publishes them under `resources/steam/win64/`.
 Cross-compilation and package generation run on macOS arm64; Windows execution
 and the live overlay require their own Windows or Proton check.
+
+## Game host integration
+
+Optional storefront identity belongs to [`PlatformIdentity`](../@game/src/platform-identity/service/PlatformIdentity.ts).
+The Electron host selects Steam only with `--steam`; its application mode selects
+App ID 5475010 (Mini) or 5475020 (Game). [`createSteamPlatformFx`](../@game/main/createSteamPlatformFx.ts)
+owns the SDK library, initialization, callback fiber and shutdown in the existing
+process Scope. The Steam Node-API addon (this module) owns SDK
+pointers and exposes copied values; it has no engine dependency.
+Renderer documents borrow only validated identity reads through
+the trusted preload bridge. The public/demo renderer Layers explicitly
+provide the absent platform capabilities in their own [`WebsiteRendererLayer`](../@web/src/website-runtime/layer/WebsiteRendererLayer.ts).
+No provider means `absent`; unsupported, initialization, disconnected and closed
+states mean `unavailable`; a read or callback failure is `PlatformIdentityError`.
+Identity is read from the SDK on demand, never persisted or cached as an account.
+Closing the Scope stops callbacks before shutdown/unload, and retired reads cannot
+call the library. One native host owns one SDK Scope; any later initialization
+must follow its closure. A replacement provider implements this same read
+capability and changes host composition, without engine/provider conditionals.
+This identity capability grants no account access, entitlements, DRM or achievements.
+The Steam storage composition uses the initial SteamID
+to select one local data root shared by both editions; AppID retains its SDK identity.
+This does not change save contents or
+use a Serakki account. Steam Auto-Cloud owns inter-session file transfer. Separately owned
+[`PlatformOverlay`](../@game/src/platform-overlay/service/PlatformOverlay.ts) exposes uncached
+availability and the exact friends/store/community commands through trusted IPC.
+Shift+Tab remains Steam-owned; the Game Menu adds no Steam controls or availability polling.
+Only `GameOverlayActivated_t` confirms actual activation; issuing a void SDK command
+is not proof of opening. The SDK uses ManualDispatch exclusively, returning every
+borrowed callback before entering JavaScript. Activation sends the existing host pause event:
+the installed Game Menu cancels Board interaction and owns pausing its canonical
+Game Loop. Closing Steam leaves that menu open; playback resumes only after the
+player dismisses the Game Menu. Clicking empty backdrop space dismisses the front
+menu panel, or closes the pause menu when no panel covers it. There is no second
+simulation clock or save owner.
+
+The narrow macOS binding:
+[`overlay.m`](src/overlay.m) creates one transparent
+child MTKView in the existing BrowserWindow and presents at 33 Hz. Valve draws its
+real overlay there; Chromium/Three.js keeps rendering the game. There is no second
+window, game-pixel copy or change to renderer sandbox/context isolation. The
+[`scoped surface owner`](../@game/main/attachSteamOverlaySurfaceFx.ts) obtains
+pointers only from Electron, retires the view once on window closure/rollback and
+joins the latest Metal submission before SDK shutdown. Cocoa class/image lifetime
+may last until process exit independently of the SDK scope.
+Windows selects the in-process GPU hook before app readiness and requests
+presentation while Steam needs it; actual Windows execution remains a
+separate validation requirement. A disabled/unattached overlay is unavailable;
+it never falls back to an imitation or an external store browser. SDK setup and target packaging
+belong to [`development.md`](../wiki/_internal/engineering/development.md#steam-identity-and-overlay).
