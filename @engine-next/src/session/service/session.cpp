@@ -1,4 +1,7 @@
+// long-file: 325 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
 #include "session/service/session.hpp"
+
+#include <algorithm>
 
 #include "apply/fn/start_game.hpp"
 #include "checkpoint/fn/admit_checkpoint.hpp"
@@ -6,6 +9,9 @@
 #include "receipt/fn/project_receipts.hpp"
 #include "simulation/fn/advance.hpp"
 #include "apply/fn/production_command.hpp"
+#include "apply/fn/reference.hpp"
+#include "tool/fn/cheat.hpp"
+#include "tool/fn/studio.hpp"
 #include "world/service/world_read.hpp"
 #include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
@@ -38,16 +44,22 @@ namespace serakki::inline next {
         const auto base = issuer_.cursor();
         staged_ = preferences_;
         candidate_ = random_.fork();
+        read_only_ = false;
+        installed_.reset();
+        retiring_.reset();
+        invalidation_.reset();
         receipts_.clear();
         std::expected<Result, Failure> outcome = operation();
         // An exhausted cursor refuses at issuance, before any later refusal.
         if (issuer_.exhausted())
             outcome = std::unexpected{BareFailure{invalid_runtime}};
-        if (outcome && history)
+        if (outcome)
+            invalidate_lease();
+        if (outcome && history && !read_only_)
             world_.settle_previous(original);
         // Settling the admission mark alone changes nothing a reader sees.
         const bool touched = journal_.touched();
-        if (outcome && world_.read().clock().admission_pending) {
+        if (outcome && !read_only_ && world_.read().clock().admission_pending) {
             export_state(world_, image_, true);
             if (auto refusal = admit_world(image_, *config_))
                 outcome = std::unexpected{std::move(*refusal)};
@@ -55,7 +67,7 @@ namespace serakki::inline next {
                 world_.request_admission(false);
         }
         std::vector<Event> events;
-        if (outcome)
+        if (outcome && !read_only_)
             project_receipts(receipts_, world_.read(), base, original, events);
         const bool changed = outcome && (touched || !events.empty() || candidate_.words() != random_.words());
         if (changed && sequence_ == safe_integer)
@@ -63,6 +75,7 @@ namespace serakki::inline next {
         if (!outcome) {
             journal_.abort();
             issuer_.settle();
+            retire_interaction();
             return {{}, std::move(outcome)};
         }
         journal_.commit();
@@ -70,6 +83,15 @@ namespace serakki::inline next {
             ++sequence_;
         preferences_ = staged_;
         random_ = candidate_.fork();
+        if (invalidation_ && lease_) {
+            lease_->invalidated = *invalidation_;
+            lease_->hold = 0;
+        }
+        if (installed_) {
+            lease_ = std::move(installed_);
+            retiring_.reset();
+        }
+        retire_interaction();
         return {std::move(events), std::move(outcome)};
     }
 
@@ -149,6 +171,135 @@ namespace serakki::inline next {
         return play<bool>([&](ApplyContext &context) {
             return next::player_cancel(context, owner, owner_uid, location, job);
         });
+    }
+
+    Settlement<ActivationResult> Session::activate_item(const ItemReference &item) {
+        return play<ActivationResult>([&](ApplyContext &context) {
+            const auto result = next::activate_item(context, item);
+            read_only_ = result && *result != ActivationResult::accepted;
+            return result;
+        });
+    }
+
+    Settlement<StateItem> Session::spawn_item(Uid item, const std::optional<Location> &origin) {
+        return play<StateItem>([&](ApplyContext &context) {
+            return next::spawn_item(context, item, origin, preferences_.cheats);
+        });
+    }
+
+    Settlement<StateItem> Session::remove_item(const ItemReference &item) {
+        return play<StateItem>([&](ApplyContext &context) {
+            return next::remove_item(context, item, preferences_.cheats);
+        });
+    }
+
+    Settlement<std::monostate> Session::show_space(Identity space) {
+        return play<std::monostate>([&](ApplyContext &context) { return next::show_space(context, space); });
+    }
+
+    Settlement<Relocation> Session::relocate_item(Identity item, const Location &location) {
+        return play<Relocation>([&](ApplyContext &context) { return next::relocate_item(context, item, location); });
+    }
+
+    Settlement<std::monostate> Session::reset_space(Identity space, Uid definition) {
+        return play<std::monostate>([&](ApplyContext &context) { return next::reset_space(context, space, definition); });
+    }
+
+    void Session::invalidate_lease() {
+        if (!lease_ || lease_->invalidated != Lease::Invalidated::none)
+            return;
+        const auto read = world_.read();
+        const auto row = read.item_row(lease_->source.item);
+        auto found = Lease::Invalidated::none;
+        if (row == no_row || read.config().items()[read.item_core(row).definition].uid != lease_->source.uid)
+            found = Lease::Invalidated::unavailable;
+        else if (!seen_as(read, row, lease_->source.uid, lease_->source.location))
+            found = Lease::Invalidated::moved;
+        else if (lease_->hold != 0 && read.item_hold(row) != lease_->hold)
+            found = Lease::Invalidated::unavailable;
+        if (found == Lease::Invalidated::none)
+            return;
+        if (lease_->hold != 0 && row != no_row && read.item_hold(row) == lease_->hold)
+            world_.hold_item(row, 0);
+        invalidation_ = found;
+    }
+
+    void Session::retire_interaction() {
+        if (!retiring_)
+            return;
+        const auto id = *retiring_;
+        retiring_.reset();
+        if (lease_ && lease_->id == id && lease_->hold != 0) {
+            const auto row = world_.read().item_row(lease_->source.item);
+            if (row != no_row && world_.read().item_hold(row) == lease_->hold) {
+                world_.hold_item(row, 0);
+                journal_.commit();
+                ++sequence_;
+            }
+        }
+        retired_ = std::max(retired_.value_or(0), id);
+        if (lease_ && lease_->id == id)
+            lease_.reset();
+    }
+
+    Settlement<bool> Session::start_interaction(std::uint64_t id, const ItemReference &source) {
+        return transact<bool>([&]() -> std::expected<bool, Failure> {
+            if (retired_ && id <= *retired_) {
+                read_only_ = true;
+                return false;
+            }
+            if (lease_) {
+                FailureFields fields;
+                fields.item_id = source.item;
+                return std::unexpected{Failure{ReferencedFailure{interaction_busy, std::move(fields)}}};
+            }
+            retiring_ = id;
+            const auto read = world_.read();
+            const auto row = read.item_row(source.item);
+            if (row == no_row || !seen_as(read, row, source.uid, source.location) || read.item_hold(row) != 0) {
+                read_only_ = true;
+                return false;
+            }
+            const auto hold = issuer_.issue();
+            world_.hold_item(row, hold);
+            installed_ = Lease{id, 0, source, hold};
+            return true;
+        });
+    }
+
+    Settlement<std::monostate> Session::cancel_interaction(std::uint64_t id) {
+        return transact<std::monostate>([&]() -> std::expected<std::monostate, Failure> {
+            retiring_ = id;
+            if (lease_ && lease_->id == id && lease_->hold != 0)
+                if (const auto row = world_.read().item_row(lease_->source.item);
+                    row != no_row && world_.read().item_hold(row) == lease_->hold)
+                    world_.hold_item(row, 0);
+            return {};
+        });
+    }
+
+    Settlement<DropResult> Session::execute_interaction(std::uint64_t id, const Location &target,
+                                                        const std::optional<ItemReference> &occupant) {
+        return play<DropResult>([&](ApplyContext &context) -> std::expected<DropResult, Failure> {
+            retiring_ = id;
+            if (!lease_ || lease_->id != id || lease_->invalidated != Lease::Invalidated::none || lease_->hold == 0)
+                return std::unexpected{Failure{BareFailure{interaction_retired}}};
+            return next::drop(context, {lease_->hold, lease_->source, target, occupant});
+        });
+    }
+
+    Settlement<DropResult> Session::drop(const DropRequest &request) {
+        return play<DropResult>([&](ApplyContext &context) { return next::drop(context, request); });
+    }
+
+    void Session::target_interaction(std::uint64_t id, std::uint64_t revision, const std::optional<Location> &target,
+                                     const std::optional<ItemReference> &occupant) {
+        if (!lease_ || lease_->id != id || lease_->invalidated != Lease::Invalidated::none ||
+            revision <= lease_->target_revision)
+            return;
+        lease_->target_revision = revision;
+        lease_->target = target;
+        lease_->occupant = occupant;
     }
 
     Settlement<std::uint64_t> Session::advance(std::uint64_t steps) {

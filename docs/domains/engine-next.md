@@ -15,7 +15,7 @@
 
 Domains form one include order; a domain includes only domains before it:
 
-`invariant → numeric → identity → random → wire → failure → config → journal → world → checkpoint → receipt → condition → material → route → plan → apply → simulation → session → protocol`
+`invariant → numeric → identity → random → wire → failure → config → journal → world → checkpoint → receipt → condition → material → route → plan → apply → simulation → tool → session → protocol`
 
 Projections (`publication → view → presentation`) take their place between `simulation` and `session`. Changing the order is an architecture decision.
 
@@ -38,7 +38,8 @@ Planning and parts of application read the World as of the moment their plan beg
 | [`plan`](../../@engine-next/src/plan/fn/select_plan.hpp) | Outcome selection: gates, roll and weighted draws, and every reference resolved before anything is written. |
 | [`apply`](../../@engine-next/src/apply/fn/apply_plan.hpp) | Gameplay mutations and their refusals: effects, placement, tree retirement, Space initialization and reset, Moves and contacts, production starts, payment and cancels, and the start of a game. Refusals roll an attempt back; faults fail the command. |
 | [`simulation`](../../@engine-next/src/simulation/fn/advance.hpp) | The phases of a step: the clock, Job barrier, credit and completion, timer turns, atmosphere transitions and the previous Space. |
-| [`session`](../../@engine-next/src/session/service/session.hpp) | One world session and its command transaction: a command commits whole or aborts, a constructed world passes world admission before its first commit, preferences are staged until commit and only a changing command advances the sequence. |
+| [`tool`](../../@engine-next/src/tool/fn/cheat.hpp) | Cheat and [studio](../../@engine-next/src/tool/fn/studio.hpp) commands: spawning and removing Items, showing, relocating and resetting. |
+| [`session`](../../@engine-next/src/session/service/session.hpp) | One world session and its command transaction: a command commits whole or aborts, a constructed world passes world admission before its first commit, preferences and the random stream are staged until commit and only a changing command advances the sequence. It keeps the player's [interaction lease](../../@engine-next/src/session/schema/lease.hpp), outside any save. |
 | [`protocol`](../../@engine-next/src/protocol/schema/request.hpp) | SKB3 requests and [replies](../../@engine-next/src/protocol/schema/reply.hpp) of the product operations, and the [generated TypeScript codec](../../@engine-next/src/protocol/fn/typescript_protocol.cpp) with its layout hash (`mise run protocol`). |
 | [`Engine`](../../@engine-next/src/protocol/service/engine.hpp) | The SKB3 byte boundary hosts call; it admits requests before the kernel and reports `serakki-binary-3:<layout hash>`. The [Node-API host](../../@napi/src/napi_next.cpp) is `serakki-engine-next.node`. |
 | [`checkpoint`](../../@engine-next/src/checkpoint/schema/checkpoint.hpp) | The persisted world in the save format's shape, its [admission](../../@engine-next/src/checkpoint/fn/admit_checkpoint.hpp) and its [image](../../@engine-next/src/checkpoint/fn/world_image.hpp) into and out of the World. |

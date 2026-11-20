@@ -1,3 +1,4 @@
+// long-file: 287 lines; one owner: the SKB3 byte facade, whose decoding, dispatch and reply envelopes share one message format.
 #include "protocol/service/engine.hpp"
 
 #include "world/service/world_read.hpp"
@@ -99,6 +100,41 @@ namespace serakki::inline next {
     }
 
     // Every command settles as a reply; an operation this engine lacks is refused in it.
+    namespace {
+        ItemReference seen(const request::BoardItem &item) {
+            return {item.item_id, std::nullopt, item.item_uid, item.location};
+        }
+
+        std::optional<ItemReference> occupant(const Nullable<request::Occupant> &occupant) {
+            if (!occupant.value)
+                return std::nullopt;
+            return ItemReference{occupant.value->item_id, std::nullopt, occupant.value->item_uid, {}};
+        }
+
+        // The three forms of a drop: the lease's, a seen one, or an exact one carrying an optional hold.
+        Settlement<DropResult> execute(Session &session, const request::InteractionExecute &request) {
+            return std::visit(
+                [&]<class Form>(const Form &form) {
+                    if constexpr (std::is_same_v<Form, request::ActiveExecution>)
+                        return session.execute_interaction(form.interaction_id, form.target.location,
+                                                           occupant(form.target.occupant));
+                    else if constexpr (std::is_same_v<Form, request::SemanticExecution>)
+                        return session.drop({0, seen(form.source), form.target.location, occupant(form.target.occupant)});
+                    else {
+                        std::optional<ItemReference> exact;
+                        if (form.target.occupant.value)
+                            exact = ItemReference{form.target.occupant.value->item_id,
+                                                  form.target.occupant.value->revision, 0, {}};
+                        return session.drop({form.item_hold_id.value_or(0),
+                                             {form.source.item_id, form.source.revision, 0, form.source.location},
+                                             form.target.location, exact});
+                    }
+                },
+                static_cast<const request::InteractionExecute::variant_type &>(request)
+            );
+        }
+    } // namespace
+
     EngineReply Engine::command(std::span<const std::byte> input) {
         const auto message = body(input, reply::MessageKind::command);
         Reader reader(message);
@@ -130,6 +166,35 @@ namespace serakki::inline next {
                                                                    request.owner_identity.item_uid,
                                                                    request.owner_identity.location,
                                                                    request.production_uid));
+                else if constexpr (std::is_same_v<Request, request::ActivateItem>)
+                    return settle(request.op, session.activate_item(seen(request.item)));
+                else if constexpr (std::is_same_v<Request, request::SpawnItem>) {
+                    std::optional<Location> origin;
+                    if (request.origin && request.origin->value)
+                        origin = *request.origin->value;
+                    return settle(request.op, session.spawn_item(request.item_uid, origin));
+                } else if constexpr (std::is_same_v<Request, request::RemoveItem>) {
+                    // The tool names an Item exactly; a Board view names it as seen; a Detail view cannot remove.
+                    const bool tool = std::holds_alternative<request::ToolOrigin>(request.origin);
+                    const auto *exact = std::get_if<request::ExactItem>(&request.item);
+                    if (std::holds_alternative<request::DetailOrigin>(request.origin) || tool != (exact != nullptr))
+                        return settle(request.op, Settlement<std::monostate>{{}, std::unexpected{Failure{BareFailure{invalid_message}}}});
+                    return settle(request.op, session.remove_item(
+                                                  exact ? ItemReference{exact->item_id, exact->revision, 0, {}}
+                                                        : seen(std::get<request::BoardItem>(request.item))
+                                              ));
+                } else if constexpr (std::is_same_v<Request, request::InteractionStart>)
+                    return settle(request.op, session.start_interaction(request.interaction_id, seen(request.source)));
+                else if constexpr (std::is_same_v<Request, request::InteractionCancel>)
+                    return settle(request.op, session.cancel_interaction(request.interaction_id));
+                else if constexpr (std::is_same_v<Request, request::InteractionExecute>)
+                    return settle(request.op, execute(session, request));
+                else if constexpr (std::is_same_v<Request, request::ShowSpace>)
+                    return settle(request.op, session.show_space(request.space));
+                else if constexpr (std::is_same_v<Request, request::RelocateItem>)
+                    return settle(request.op, session.relocate_item(request.item_id, request.location));
+                else if constexpr (std::is_same_v<Request, request::ResetSpace>)
+                    return settle(request.op, session.reset_space(request.space, request.space_uid));
                 else if constexpr (std::is_same_v<Request, request::ProductionCancel>)
                     return settle(request.op, session.player_cancel(request.owner_item_id,
                                                                     request.owner_identity.item_uid,
@@ -186,7 +251,24 @@ namespace serakki::inline next {
         return failure(output_, unsupported_operation);
     }
 
-    EngineReply Engine::control(std::span<const std::byte>) {
+    EngineReply Engine::control(std::span<const std::byte> input) {
+        const auto message = body(input, reply::MessageKind::control);
+        Reader reader(message);
+        request::Control control;
+        decode(reader, control);
+        if (message.empty() || !reader.complete())
+            return failure(output_, invalid_message);
+        if (const auto *target = std::get_if<request::TargetInteraction>(&control)) {
+            std::optional<Location> location;
+            std::optional<ItemReference> occupied;
+            if (target->target.value) {
+                location = target->target.value->location;
+                occupied = occupant(target->target.value->occupant);
+            }
+            session_->target_interaction(target->interaction_id, target->target_revision, location, occupied);
+            return reply(static_cast<std::uint8_t>(reply::MessageKind::control), request::TargetInteraction::op,
+                         reply::ReadReply<reply::Empty>{session_->sequence(), session_->identity_cursor(), {}});
+        }
         return failure(output_, unsupported_operation);
     }
 

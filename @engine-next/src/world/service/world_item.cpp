@@ -123,6 +123,19 @@ namespace serakki::inline next {
         occupy(row, true);
     }
 
+    void World::swap_items(std::uint32_t first, std::uint32_t second, Identity first_revision,
+                           Identity second_revision) {
+        occupy(first, false);
+        occupy(second, false);
+        const auto cell = item_cell_[first], other = item_cell_[second];
+        journal_.set(item_cell_, first, ItemCell{other.x, other.y, cell.has_counters, cell.has_schedule});
+        journal_.set(item_cell_, second, ItemCell{cell.x, cell.y, other.has_counters, other.has_schedule});
+        journal_.set(item_revision_, first, first_revision);
+        journal_.set(item_revision_, second, second_revision);
+        occupy(first, true);
+        occupy(second, true);
+    }
+
     void World::revise_item(std::uint32_t row, Identity revision) {
         journal_.set(item_revision_, row, revision);
     }

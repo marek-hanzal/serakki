@@ -152,6 +152,33 @@ namespace serakki::inline next {
         return start(context, row, recipe, owner, line);
     }
 
+    std::expected<ActivationResult, Failure> activate_item(ApplyContext &context, const ItemReference &item) {
+        const auto read = context.world.read();
+        const auto &config = read.config();
+        const auto row = read.item_row(item.item);
+        if (row == no_row || !seen_as(read, row, item.uid, item.location))
+            return ActivationResult::stale;
+        const auto &definition = config.items()[read.item_core(row).definition];
+        const auto &production = definition.source->production;
+        if (definition.source->trigger == config::ItemTrigger::open || !production || production->lines.size() != 1)
+            return ActivationResult::open_detail;
+        const auto &line = production->lines.front();
+        const auto owner_facts = facts(read, row);
+        const auto visible = gate(line.visible, owner_facts);
+        if (!visible)
+            return std::unexpected{visible.error()};
+        if (!*visible)
+            return ActivationResult::open_detail;
+        const auto started = start_line(context, row, config.recipe(line.uid), owner_facts);
+        if (!started)
+            return std::unexpected{started.error()};
+        if (!started->refusal)
+            return ActivationResult::accepted;
+        if (*started->refusal == Started::Refusal::held)
+            return std::unexpected{refusal::held(item.item)};
+        return ActivationResult::open_detail;
+    }
+
     std::expected<bool, Failure> player_cancel(ApplyContext &context, Identity owner, Uid owner_uid,
                                                const Location &location, Identity job) {
         const auto read = context.world.read();

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "apply/fn/reference.hpp"
+#include "apply/schema/activation.hpp"
 #include "apply/schema/applied.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 
@@ -18,4 +20,9 @@ namespace serakki::inline next {
                                                                 const Location &location, Uid line);
     [[nodiscard]] std::expected<bool, Failure> player_cancel(ApplyContext &context, Identity owner, Uid owner_uid,
                                                              const Location &location, Identity job);
+
+    // Activates a Board Item: an action Item with one visible Line starts it;
+    // anything else only opens its Detail. Only a held owner refuses.
+    [[nodiscard]] std::expected<ActivationResult, Failure> activate_item(ApplyContext &context,
+                                                                         const ItemReference &item);
 } // namespace serakki::inline next

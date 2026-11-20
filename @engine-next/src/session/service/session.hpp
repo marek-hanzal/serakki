@@ -1,12 +1,17 @@
 #pragma once
 
+#include "apply/fn/drop.hpp"
+#include "apply/fn/reference.hpp"
+#include "apply/schema/activation.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
+#include "tool/schema/relocation.hpp"
 #include "config/service/config.hpp"
 #include "failure/schema/failure.hpp"
 #include "identity/service/identity_issuer.hpp"
 #include "journal/service/journal.hpp"
 #include "random/service/random.hpp"
 #include "receipt/service/receipt_log.hpp"
+#include "session/schema/lease.hpp"
 #include "world/service/world.hpp"
 
 #include <cstdint>
@@ -50,6 +55,24 @@ namespace serakki::inline next {
         [[nodiscard]] Settlement<JobState> player_start(Identity owner, Uid owner_uid, const Location &location, Uid line);
         [[nodiscard]] Settlement<bool> player_cancel(Identity owner, Uid owner_uid, const Location &location,
                                                      Identity job);
+        [[nodiscard]] Settlement<ActivationResult> activate_item(const ItemReference &item);
+        [[nodiscard]] Settlement<StateItem> spawn_item(Uid item, const std::optional<Location> &origin);
+        [[nodiscard]] Settlement<StateItem> remove_item(const ItemReference &item);
+        [[nodiscard]] Settlement<std::monostate> show_space(Identity space);
+        [[nodiscard]] Settlement<Relocation> relocate_item(Identity item, const Location &location);
+        [[nodiscard]] Settlement<std::monostate> reset_space(Identity space, Uid definition);
+
+        // The interaction lease: a start lifts an unheld Item under a fresh hold;
+        // a cancel or an execution retires its interaction, and every smaller one.
+        [[nodiscard]] Settlement<bool> start_interaction(std::uint64_t id, const ItemReference &source);
+        [[nodiscard]] Settlement<std::monostate> cancel_interaction(std::uint64_t id);
+        [[nodiscard]] Settlement<DropResult> execute_interaction(std::uint64_t id, const Location &target,
+                                                                 const std::optional<ItemReference> &occupant);
+        // A drop without the lease: as seen, or exactly with an optional carried hold.
+        [[nodiscard]] Settlement<DropResult> drop(const DropRequest &request);
+        // Points the lease at a newer target; changes nothing in the World.
+        void target_interaction(std::uint64_t id, std::uint64_t revision, const std::optional<Location> &target,
+                                const std::optional<ItemReference> &occupant);
 
         [[nodiscard]] Checkpoint checkpoint(bool exact) const;
 
@@ -89,6 +112,19 @@ namespace serakki::inline next {
         SessionPreferences preferences_, staged_;
         std::uint64_t sequence_ = 0;
         ReceiptLog receipts_;
+        // The running command only read the World: it settles no history, no
+        // admission and no receipts.
+        bool read_only_ = false;
+        // The lease, the greatest retired interaction, the interaction the running
+        // command retires afterwards, a lease it installs and an invalidation it found.
+        std::optional<Lease> lease_, installed_;
+        std::optional<std::uint64_t> retired_, retiring_;
+        std::optional<Lease::Invalidated> invalidation_;
+
+        // Releases the lease's hold in the running command when the World no longer shows its source.
+        void invalidate_lease();
+        // After a command: a retired interaction releases its hold in a commit of its own and leaves.
+        void retire_interaction();
         State image_;
     };
 } // namespace serakki::inline next

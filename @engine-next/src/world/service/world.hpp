@@ -135,6 +135,8 @@ namespace serakki::inline next {
         void retire_item(std::uint32_t row);
         void relocate_item(std::uint32_t row, std::uint32_t space, std::uint8_t x, std::uint8_t y, Identity revision);
         void revise_item(std::uint32_t row, Identity revision);
+        // Exchanges the cells of two Items on one Board and revises both.
+        void swap_items(std::uint32_t first, std::uint32_t second, Identity first_revision, Identity second_revision);
         void hold_item(std::uint32_t row, Identity hold);
         // Writes the value of an Item's Counter at its UID-order index.
         void write_counter(std::uint32_t row, std::uint32_t index, CounterValue value);

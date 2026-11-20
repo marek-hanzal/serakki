@@ -6,6 +6,9 @@
 #include "receipt/schema/event.hpp"
 #include "wire/type/nullable.hpp"
 #include "identity/schema/location.hpp"
+#include "apply/schema/activation.hpp"
+#include "apply/schema/drop_result.hpp"
+#include "tool/schema/relocation.hpp"
 
 #include <boost/describe.hpp>
 #include <cstdint>
@@ -47,85 +50,8 @@ namespace serakki::inline next::reply {
         BOOST_DESCRIBE_CLASS(CommandReply, (), (sequence, identity_cursor, events, outcome), (), ())
     };
 
-    enum class ActivationResult : std::uint8_t { open_detail = 1, accepted = 2, stale = 3 };
-    BOOST_DESCRIBE_ENUM(ActivationResult, open_detail, accepted, stale)
-
-    struct Relocation {
-        Identity item_id = 0;
-        Uid item_uid = 0;
-        Location previous_location, location;
-    };
-    BOOST_DESCRIBE_STRUCT(Relocation, (), (item_id, item_uid, previous_location, location))
 
     // Drop results, discriminated by the numeric drop kind.
-    struct Moved {
-        Identity item_id = 0, revision = 0;
-        Location previous_location, location;
-    };
-    BOOST_DESCRIBE_STRUCT(Moved, (), (item_id, revision, previous_location, location))
-    struct DropMoved {
-        static constexpr std::string_view variant_key = "kind";
-        static constexpr std::uint32_t variant_tag = 1;
-        Identity item_id = 0, revision = 0;
-        Location previous_location, location;
-    };
-    BOOST_DESCRIBE_STRUCT(DropMoved, (), (item_id, revision, previous_location, location))
-    struct DropSwapped {
-        static constexpr std::string_view variant_key = "kind";
-        static constexpr std::uint32_t variant_tag = 2;
-        Moved source, target;
-    };
-    BOOST_DESCRIBE_STRUCT(DropSwapped, (), (source, target))
-    struct InteractedCurrent {
-        Identity item_id = 0;
-        Uid item_uid = 0;
-        Identity revision = 0;
-        Location location;
-    };
-    BOOST_DESCRIBE_STRUCT(InteractedCurrent, (), (item_id, item_uid, revision, location))
-    struct InteractedSource {
-        Identity item_id = 0, previous_revision = 0;
-        Location previous_location;
-        Nullable<InteractedCurrent> current;
-    };
-    BOOST_DESCRIBE_STRUCT(InteractedSource, (), (item_id, previous_revision, previous_location, current))
-    struct InteractedTarget {
-        Identity item_id = 0, previous_revision = 0;
-        Location previous_location;
-        Nullable<InteractedCurrent> current;
-        Uid item_uid = 0;
-    };
-    BOOST_DESCRIBE_STRUCT(InteractedTarget, (), (item_id, previous_revision, previous_location, current, item_uid))
-    struct DropInteracted {
-        static constexpr std::string_view variant_key = "kind";
-        static constexpr std::uint32_t variant_tag = 3;
-        Uid interaction_uid = 0;
-        config::InteractionSide on = config::InteractionSide::apply;
-        InteractedSource source;
-        InteractedTarget target;
-    };
-    BOOST_DESCRIBE_STRUCT(DropInteracted, (), (interaction_uid, on, source, target))
-    enum class IgnoredReason : std::uint8_t { same_location };
-    BOOST_DESCRIBE_ENUM(IgnoredReason, same_location)
-    struct DropIgnored {
-        static constexpr std::string_view variant_key = "kind";
-        static constexpr std::uint32_t variant_tag = 4;
-        IgnoredReason reason = IgnoredReason::same_location;
-        Identity item_id = 0;
-        Location location;
-    };
-    BOOST_DESCRIBE_STRUCT(DropIgnored, (), (reason, item_id, location))
-    enum class RejectReason : std::uint8_t { occupied = 1, blocked = 2, stale_source = 3, stale_target = 4, invalid_target = 5 };
-    BOOST_DESCRIBE_ENUM(RejectReason, occupied, blocked, stale_source, stale_target, invalid_target)
-    struct DropRejected {
-        static constexpr std::string_view variant_key = "kind";
-        static constexpr std::uint32_t variant_tag = 5;
-        RejectReason reason = RejectReason::occupied;
-        Identity item_id = 0;
-        std::optional<Identity> target_item_id;
-    };
-    BOOST_DESCRIBE_STRUCT(DropRejected, (), (reason, item_id, target_item_id))
-    using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;
 
     // The reply of every product command, by operation code.
     using CommandReplies = std::tuple<
@@ -136,7 +62,7 @@ namespace serakki::inline next::reply {
         std::pair<std::integral_constant<std::uint32_t, 5>, CommandReply<std::monostate>>,
         std::pair<std::integral_constant<std::uint32_t, 6>, CommandReply<StateItem>>,
         std::pair<std::integral_constant<std::uint32_t, 10>, CommandReply<std::monostate>>,
-        std::pair<std::integral_constant<std::uint32_t, 11>, CommandReply<Relocation>>,
+        std::pair<std::integral_constant<std::uint32_t, 11>, CommandReply<next::Relocation>>,
         std::pair<std::integral_constant<std::uint32_t, 12>, CommandReply<std::monostate>>,
         std::pair<std::integral_constant<std::uint32_t, 13>, CommandReply<JobState>>,
         std::pair<std::integral_constant<std::uint32_t, 15>, CommandReply<bool>>,
@@ -228,7 +154,3 @@ namespace serakki::inline next::reply {
     };
     BOOST_DESCRIBE_STRUCT(Inspection, (), (world_integrity, world_integrity_error))
 } // namespace serakki::inline next::reply
-
-namespace serakki::inline next {
-    template <> inline constexpr bool text_enum<reply::IgnoredReason> = true;
-} // namespace serakki::inline next
