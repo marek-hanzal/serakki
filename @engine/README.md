@@ -136,6 +136,16 @@ Item population and Space population; a slower small world is acceptable only
 with a concrete improvement at larger sizes. Fewer allocations or copied bytes
 are evidence about work, not proof of faster execution.
 
+## Adding persisted World state
+
+A new canonical World record (like a Job, hold or schedule) touches, in order:
+
+1. Columns and closed writers in [`world/service/world.hpp`](src/world/service/world.hpp), inside the undo boundary.
+2. The checkpoint image [`world_admission/schema/world_image.hpp`](src/world_admission/schema/world_image.hpp), its import [`world/service/import_world.cpp`](src/world/service/import_world.cpp) and admission rules [`world_admission/service/world_admission.cpp`](src/world_admission/service/world_admission.cpp).
+3. The byte boundary: [`wire/service/world_encoding.cpp`](src/wire/service/world_encoding.cpp), [`write_values.cpp`](src/wire/service/write_values.cpp), [`binary_reply.cpp`](src/wire/service/binary_reply.cpp), [`wire_input.cpp`](src/wire/service/wire_input.cpp) and [`wire/schema/skb2.hpp`](src/wire/schema/skb2.hpp).
+4. The TypeScript mirror: [`Skb2.ts`](../@game/src/engine-worker/constant/Skb2.ts), [`decodeEngineMessageFn.ts`](../@game/src/engine-worker/fn/decodeEngineMessageFn.ts), and the save shape in [`StateSchema.ts`](../@game/src/game-persistence/schema/StateSchema.ts) / [`CheckpointSchema.ts`](../@game/src/game-persistence/schema/CheckpointSchema.ts).
+5. An import and admission proof in [`test/import.cpp`](test/import.cpp). Pre-stable saves need no migration ([version.md](../wiki/_internal/engineering/version.md)).
+
 ## Ownership and flow
 
 ```mermaid

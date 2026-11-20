@@ -1,6 +1,6 @@
 # Serakki Studio
 
-Standalone Electron authoring application. Studio owns portable projects, compiler, editors, Board, MCP and its UI, splash, menu and settings. Game owns the player and canonical engine/runtime contracts; Studio may consume exact Game owners. Game source never imports Studio. Game build tooling may invoke the Studio CLI to prepare portable packs. Web may consume both apps.
+Standalone Electron authoring application. Studio owns portable projects, compiler, editors, Board, MCP and its UI, splash, menu and settings. Game owns the player and canonical engine/runtime contracts; Studio may consume exact Game owners. Game source never imports Studio. Game build tooling may invoke the CLI to prepare portable packs. Web may consume both apps.
 
 Studio has an English-only interface. It owns Serapack translation import/export and patches; Game owns runtime translation reading. The Board can preview translated Game content without changing the Studio interface or player preferences.
 
@@ -8,7 +8,7 @@ Studio has no Steam integration, Game/Mini editions, player cheats, Simple mode,
 
 Each document uses the exact Game RendererRuntime and Atom registry with Studio-owned host layers and route/close lifecycle. They are separate process instances, never synchronized application state.
 
-Use the module-owned mise tasks. Renderer/Electron compilation, packaging and preview have separate tasks; complete builds compose preparation and packaging. Preview consumes prepared output.
+Use the module-owned mise tasks. Renderer/Electron compilation, packaging and preview have separate tasks; complete builds compose preparation and packaging. Preview consumes prepared output; there is no dev-server task, so build first, then preview.
 
 Prepare Game's source dependencies and the native [Node-API tools](../@napi/README.md); no Game desktop build is needed. From this module:
 

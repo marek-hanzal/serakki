@@ -32,3 +32,15 @@ pulses; a rejected outer command restores its RNG. Selected direct Moves share
 one invocation-local allowance. No production execution or derived plan survives
 in TypeScript; [GameViewSchema](../game-view/schema/GameViewSchema.ts) carries only
 semantic Detail values, with immutable labels bound by `engine-worker`.
+
+## Changing this island
+
+- **Start, allocation, payment, cancellation:** C++ [production](../../../@engine/src/production/service/production.hpp), [material allocator](../../../@engine/src/production/service/material_allocator.hpp) and [start refusals](../../../@engine/src/production/schema/start_refusal.hpp); commands enter through [session engine](../../../@engine/src/session/service/engine.hpp).
+- **Job lifecycle or step order:** C++ [simulation](../../../@engine/src/simulation/service/simulation.hpp) and `StepPhase` in [world](../../../@engine/src/world/service/world.hpp).
+- **New persisted state:** follow [Adding persisted World state](../../../@engine/README.md#adding-persisted-world-state).
+- **New events:** C++ receipts ([project receipts](../../../@engine/src/session/service/project_receipts.cpp)), `EventTag` in [SKB2](../../../@engine/src/wire/schema/skb2.hpp) and its mirror [Skb2.ts](../engine-worker/constant/Skb2.ts), then [GameEventSchema](../game-event/schema/GameEventSchema.ts).
+- **Detail status shown to the player:** [GameViewSchema](../game-view/schema/GameViewSchema.ts) and [useItemLineWorkController](../item-detail/ui/useItemLineWorkController.ts).
+- **Authored recipe shape:** [ProductionSchema](schema/ProductionSchema.ts), Studio [production-authoring](../../../@studio/src/production-authoring), and Studio graph/MCP readers of recipes.
+- **Rules:** the "Production starts and paid work", "Tick, jobs, and Item intervals" and "Material ownership" sections of [game.md](../../../wiki/_internal/engine/game.md).
+
+Not affected by a pure rule change inside C++ Production: tile rendering, scene animation and Studio editors.

@@ -6,7 +6,6 @@ These eight profiles define portable specialist roles. Each profile works on its
 | --- | --- | --- |
 | Dice | Game designer | Gameplay, player choices and supported content authoring |
 | Bolt | Engineer | Technical feasibility, implementation and verification |
-| Razor | Reviewer | Independent assessment against agreed requirements |
 | Compass | Product owner | Product promises, scope, priorities and decisions |
 | Buck | Marketing and finance | Value, commercial economics and honest communication |
 | Lex | Legal compliance | Rights, applicable obligations, documents and privacy |
