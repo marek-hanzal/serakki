@@ -1,10 +1,16 @@
-// long-file: 432 lines; one adapter: the reference protocol state (epochs, watch, interaction and view revisions) and the intent dispatch that stamps it share one lifetime.
+// long-file: 601 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
+import { Effect } from "effect";
 import { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
-import { EngineWorkerPublishedViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
+import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
+import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
+import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type {
 	ParityEngine,
 	ParityEngineFactory,
@@ -17,438 +23,579 @@ const hostErrorSchema = z.object({
 	code: z.number(),
 	nativeError: z.instanceof(Uint8Array).optional(),
 });
-// Read as data: the product schema also enforces session invariants (a started
-// world), and parity must observe worlds whose start was refused.
+// Read as data: the product schema also enforces a started world, and parity must
+// observe worlds whose start was refused.
 const contextSchema = z.object({
 	boardEpoch: z.number(),
-	session: z.unknown(),
+	hasBoardFacts: z.boolean(),
+	session: z.object({
+		currentSpace: z.number(),
+	}),
 	detail: z.object({
 		watchId: z.number().nullable(),
 		ownerItemId: z.number().nullable(),
 	}),
 	population: z.unknown(),
 });
-const envelopeSchema = z.strictObject({
-	readSequence: z.number(),
-	identityCursor: z.number(),
-	value: z.unknown(),
-});
-const publicationSchema = z.strictObject({
-	readSequence: z.number(),
-	viewRevision: z.number(),
-	simulationStep: z.number(),
-	reset: z.boolean(),
-	resetRevision: z.number(),
-	liveCurrentSpaceChanged: z
-		.strictObject({
-			sequence: z.number(),
-		})
-		.nullable(),
-	view: EngineWorkerPublishedViewSchema,
-});
+// Board reads carry positional actor rows; the product binds them as for publications.
+const boardReadSchema = z.union([
+	z.strictObject({
+		kind: z.literal("ready"),
+		board: EngineWorkerViewSchema.shape.board.unwrap(),
+	}),
+	z.strictObject({
+		kind: z.literal("not-found"),
+	}),
+]);
+type Origin = "board" | "detail" | "tool";
 
-/**
- * Adapter over the SKB2 engine (the reference while it exists). It owns every
- * protocol stamp the Game Worker would supply, so intents stay engine-neutral.
- */
-export const createSkb2ParityEngineFn =
-	(binding: EngineBinding): ParityEngineFactory =>
-	(world) => {
-		const readHostErrorFn = (cause: unknown): unknown => {
-			const parsed = hostErrorSchema.safeParse(cause);
-			if (!parsed.success) throw cause;
-			return parsed.data.nativeError === undefined
-				? {
-						code: parsed.data.code,
-					}
-				: binding.decodeFn(parsed.data.nativeError);
+const openFn = (binding: EngineBinding, world: ParityWorld) => {
+	const readHostErrorFn = (cause: unknown): unknown => {
+		const parsed = hostErrorSchema.safeParse(cause);
+		if (!parsed.success) throw cause;
+		return parsed.data.nativeError === undefined
+			? {
+					code: parsed.data.code,
+				}
+			: binding.decodeFn(parsed.data.nativeError);
+	};
+	let preferences = world.preferences;
+	const constructFn = (initial: unknown) =>
+		binding.createFn(
+			binding.encodeFn({
+				config: world.config,
+				preferences,
+				initial,
+			}),
+		);
+	let engine: GameEngine;
+	try {
+		engine = constructFn(world.initial);
+	} catch (cause) {
+		return {
+			kind: "refused" as const,
+			error: readHostErrorFn(cause),
 		};
-		const constructFn = (initial: unknown, preferences: ParityWorld["preferences"]) =>
-			binding.createFn(
-				binding.encodeFn({
-					config: world.config,
-					preferences,
-					initial,
-				}),
-			);
-		let engine: GameEngine;
+	}
+	// Protocol state of one mounted Game view; a restored engine starts it anew.
+	let viewRevision = 0,
+		watchId = 0,
+		detailItemId: number | null = null,
+		interactionId = 0,
+		activeInteraction: number | null = null,
+		targetRevision = 0,
+		lastBoard: z.infer<typeof EnginePublicationSchema>["view"]["board"] = null;
+	const observation = 1;
+
+	const commandFn = (op: keyof typeof Skb2.Command, payload: unknown): ParityOutcome => {
+		const reply = NativeCommandReplySchema.parse(
+			binding.decodeFn(
+				engine.command(
+					binding.encodeFn({
+						op: Skb2.Command[op],
+						payload,
+					}),
+				),
+			),
+		);
+		return reply.outcome.kind === "ok"
+			? {
+					kind: "accepted",
+					value: reply.outcome.result,
+					facts: reply.events,
+				}
+			: {
+					kind: "refused",
+					error: reply.outcome.error,
+				};
+	};
+	const readFn = (channel: "query" | "control", op: number, payload: unknown): ParityOutcome => {
 		try {
-			engine = constructFn(world.initial, world.preferences);
+			const bytes = binding.encodeFn({
+				op,
+				payload,
+			});
+			const raw = binding.decodeFn(
+				channel === "query" ? engine.query(bytes) : engine.control(bytes),
+			);
+			return {
+				kind: "accepted",
+				value: op === Skb2.Query["checkpoint.save"] ? raw : EngineReadReplySchema.parse(raw).value,
+				facts: [],
+			};
 		} catch (cause) {
 			return {
-				kind: "refused",
+				kind: "failed",
 				error: readHostErrorFn(cause),
 			};
 		}
-		let preferences = world.preferences;
-		let interactionId = 0,
-			activeInteraction: number | null = null,
-			targetRevision = 0,
-			viewRevision = 0,
-			watchId = 0;
-
-		const commandFn = (op: keyof typeof Skb2.Command, payload: unknown): ParityOutcome => {
-			const reply = NativeCommandReplySchema.parse(
-				binding.decodeFn(
-					engine.command(
-						binding.encodeFn({
-							op: Skb2.Command[op],
-							payload,
-						}),
-					),
+	};
+	const contextFn = () =>
+		contextSchema.parse(
+			binding.decodeFn(
+				engine.query(
+					binding.encodeFn({
+						op: Skb2.Query["publication.context"],
+						payload: {},
+					}),
 				),
-			);
-			return reply.outcome.kind === "ok"
-				? {
-						kind: "accepted",
-						value: reply.outcome.result,
-						facts: reply.events,
-					}
-				: {
-						kind: "refused",
-						error: reply.outcome.error,
-					};
-		};
-		const readFn = (channel: "query" | "control", op: number, payload: unknown): ParityOutcome => {
-			try {
-				const bytes = binding.encodeFn({
-					op,
-					payload,
-				});
-				const raw = binding.decodeFn(
-					channel === "query" ? engine.query(bytes) : engine.control(bytes),
-				);
-				return {
-					kind: "accepted",
-					value: op === Skb2.Query["checkpoint.save"] ? raw : envelopeSchema.parse(raw).value,
-					facts: [],
-				};
-			} catch (cause) {
-				return {
-					kind: "failed",
-					error: readHostErrorFn(cause),
-				};
-			}
-		};
-		const contextFn = () =>
-			contextSchema.parse(
-				binding.decodeFn(
-					engine.query(
-						binding.encodeFn({
-							op: Skb2.Query["publication.context"],
-							payload: {},
-						}),
-					),
-				),
-			);
-		const originFn = (origin: "board" | "detail" | "tool") => {
-			if (origin === "tool")
-				return {
-					kind: "tool",
-				};
-			const context = contextFn();
-			return origin === "board"
-				? {
-						kind: "board",
-						boardEpoch: context.boardEpoch,
-					}
-				: {
-						kind: "detail",
-						watchId: context.detail.watchId ?? 0,
-					};
-		};
-		const boardItemFn = ({ itemId, itemUid, location }: ParityItem) => ({
-			itemId,
-			itemUid,
-			location,
-		});
-		const targetFn = ({ location, occupant }: ParityTarget) => ({
-			kind: "slot",
-			location,
-			occupant,
-		});
-		const ownerFn = (origin: "board" | "detail" | "tool", owner: ParityItem) =>
-			origin === "tool"
-				? {
-						origin: originFn(origin),
-						ownerItemId: owner.itemId,
-					}
-				: {
-						origin: originFn(origin),
-						ownerItemId: owner.itemId,
-						ownerIdentity: {
-							itemUid: owner.itemUid,
-							location: owner.location,
-						},
-					};
-		const publicationFn = () =>
-			publicationSchema.parse(
-				binding.decodeFn(
-					engine.query(
-						binding.encodeFn({
-							op: Skb2.Query["publication.read"],
-							payload: {
-								previousBoard: null,
+			),
+		);
+	const selectViewFn = () =>
+		readFn("control", Skb2.Control["view.set"], {
+			viewRevision: ++viewRevision,
+			boardObservationRevision: observation,
+			detail:
+				detailItemId === null
+					? null
+					: {
+							watchId,
+							target: {
+								kind: "instance",
+								itemId: detailItemId,
 							},
-						}),
-					),
+						},
+		});
+	const publicationFn = () =>
+		EnginePublicationSchema.parse(
+			binding.decodeFn(
+				engine.query(
+					binding.encodeFn({
+						op: Skb2.Query["publication.read"],
+						payload: {
+							previousBoard: readPreviousBoardWitnessFn(contextFn(), lastBoard),
+						},
+					}),
 				),
-			);
+			),
+		);
+	const boardOriginFn = () => ({
+		kind: "board" as const,
+		boardEpoch: contextFn().boardEpoch,
+	});
+	const originFn = (origin: Origin) => {
+		if (origin === "tool")
+			return {
+				kind: "tool" as const,
+			};
+		return origin === "board"
+			? boardOriginFn()
+			: {
+					kind: "detail" as const,
+					watchId: contextFn().detail.watchId ?? 0,
+				};
+	};
+	// The server refuses an intent of a retired view before the engine sees it.
+	const admitFn = (
+		operation: GameWorkerProtocolSchema.Operation,
+		executeFn: () => ParityOutcome,
+	): ParityOutcome => {
+		const context = contextFn();
+		const error = readGameWorkerOriginErrorFn({
+			operation,
+			context: {
+				boardEpoch: context.boardEpoch,
+				currentSpace: context.session.currentSpace,
+				detailWatchId: context.detail.watchId,
+				detailOwnerItemId: context.detail.ownerItemId,
+			},
+		});
+		return error === null
+			? executeFn()
+			: {
+					kind: "refused",
+					error,
+				};
+	};
+	const boardItemFn = ({ itemId, itemUid, location }: ParityItem) => ({
+		itemId,
+		itemUid,
+		location,
+	});
+	const targetFn = ({ location, occupant }: ParityTarget) => ({
+		kind: "slot" as const,
+		location,
+		occupant,
+	});
 
-		const applyFn = (intent: ParityIntent): ParityOutcome => {
-			switch (intent.op) {
-				case "game.start":
-				case "game.acknowledgeEntry":
-					return commandFn(intent.op, {});
-				case "session.preferences": {
-					const outcome = commandFn(intent.op, {
-						simpleMode: intent.simpleMode,
-						cheats: intent.cheats,
-					});
-					if (outcome.kind === "accepted")
-						preferences = {
-							simpleMode: intent.simpleMode,
-							cheats: intent.cheats,
-						};
-					return outcome;
-				}
-				case "simulation.advance":
-					return commandFn(intent.op, {
-						steps: intent.steps,
-					});
-				case "cheat.setSpeedUp":
-					return commandFn(intent.op, {
-						enabled: intent.enabled,
-					});
-				case "cheat.setWorldTime":
-					return commandFn(intent.op, {
-						time: intent.time,
-					});
-				case "cheat.spawnItem":
-					return commandFn(
-						intent.op,
-						intent.origin === undefined
-							? {
-									itemUid: intent.itemUid,
-								}
-							: {
-									itemUid: intent.itemUid,
-									origin: intent.origin,
-								},
-					);
-				case "cheat.removeItem":
-					return commandFn(
-						"ui.cheat.removeItem",
-						intent.origin === "tool"
-							? {
-									origin: originFn("tool"),
-									item: intent.item,
-								}
-							: {
-									origin: originFn("board"),
-									item: boardItemFn(intent.item),
-								},
-					);
-				case "studio.showSpace":
-					return commandFn(intent.op, {
-						space: intent.space,
-					});
-				case "studio.relocateItem":
-					return commandFn(intent.op, {
-						itemId: intent.itemId,
-						location: intent.location,
-					});
-				case "studio.resetSpace":
-					return commandFn(intent.op, {
-						space: intent.space,
-						spaceUid: intent.spaceUid,
-					});
-				case "production.start":
-					return commandFn(intent.origin === "tool" ? "production.start" : "ui.production.start", {
-						...ownerFn(intent.origin, intent.owner),
+	const productionFn = (
+		intent: Extract<
+			ParityIntent,
+			{
+				op: "production.start" | "production.cancelJob";
+			}
+		>,
+	): ParityOutcome => {
+		const origin = originFn(intent.origin);
+		const detail =
+			intent.op === "production.start"
+				? {
 						productionUid: intent.productionUid,
-					});
-				case "production.cancelJob":
-					return commandFn(
-						intent.origin === "tool" ? "production.cancelJob" : "ui.production.cancelJob",
-						{
-							...ownerFn(intent.origin, intent.owner),
+					}
+				: {
+						jobId: intent.jobId,
+					};
+		if (origin.kind === "tool")
+			return commandFn(intent.op, {
+				origin,
+				ownerItemId: intent.owner.itemId,
+				...detail,
+			});
+		const payload = {
+			origin,
+			ownerItemId: intent.owner.itemId,
+			ownerIdentity: {
+				itemUid: intent.owner.itemUid,
+				location: intent.owner.location,
+			},
+		};
+		const operation: GameWorkerProtocolSchema.Operation =
+			intent.op === "production.start"
+				? {
+						op: intent.op,
+						payload: {
+							...payload,
+							productionUid: intent.productionUid,
+						},
+					}
+				: {
+						op: intent.op,
+						payload: {
+							...payload,
 							jobId: intent.jobId,
 						},
-					);
-				case "item.activate":
-					return commandFn("ui.item.activate", {
-						origin: originFn(intent.origin),
-						item: boardItemFn(intent.item),
-					});
-				case "interaction.start": {
-					const id = ++interactionId;
-					const outcome = commandFn("ui.interaction.start", {
-						interactionId: id,
-						origin: originFn(intent.origin),
-						source: boardItemFn(intent.source),
-					});
-					if (outcome.kind === "accepted" && outcome.value === true) activeInteraction = id;
-					return outcome;
-				}
-				case "interaction.target":
-					return readFn("control", Skb2.Control["interaction.target"], {
-						interactionId: activeInteraction ?? interactionId,
-						targetRevision: ++targetRevision,
-						target: targetFn(intent.target),
-					});
-				case "interaction.execute": {
-					const outcome = commandFn("ui.interaction.execute", {
-						kind: "active",
-						interactionId: activeInteraction ?? interactionId,
-						target: targetFn(intent.target),
-					});
-					activeInteraction = null;
-					return outcome;
-				}
-				case "interaction.drop":
-					return commandFn("ui.interaction.execute", {
-						kind: "semantic",
-						origin: originFn(intent.origin),
-						source: boardItemFn(intent.source),
-						target: targetFn(intent.target),
-					});
-				case "interaction.exact":
-					return commandFn("ui.interaction.execute", {
-						kind: "exact",
-						source: intent.source,
-						target: {
-							kind: "slot",
-							location: intent.target.location,
-							occupant: intent.target.occupant,
-						},
-					});
-				case "interaction.cancel": {
-					const outcome = commandFn("ui.interaction.cancel", {
-						interactionId: activeInteraction ?? interactionId,
-					});
-					activeInteraction = null;
-					return outcome;
-				}
-				case "view.select":
-					viewRevision++;
-					return readFn("control", Skb2.Control["view.set"], {
-						viewRevision,
-						boardObservationRevision: viewRevision,
-						detail:
-							intent.detailItemId === null
-								? null
-								: {
-										watchId: ++watchId,
-										target: {
-											kind: "instance",
-											itemId: intent.detailItemId,
-										},
-									},
-					});
-				case "publication.consume": {
-					const read = publicationFn();
-					return readFn("control", Skb2.Control["publication.consume"], {
-						throughSequence: read.readSequence,
-						viewRevision: read.viewRevision,
-						resetRevision: read.resetRevision,
-						navigationSequence: read.liveCurrentSpaceChanged?.sequence ?? null,
-					});
-				}
-				case "board.read":
-					return readFn(
-						"query",
-						Skb2.Query[intent.op],
-						intent.space === undefined
-							? {}
-							: {
-									space: intent.space,
-								},
-					);
-				case "studio.instances": {
-					const { op: _op, ...payload } = intent;
-					return readFn("query", Skb2.Query[intent.op], payload);
-				}
-				case "studio.productionStatus":
-					return readFn("query", Skb2.Query[intent.op], {
-						ownerItemId: intent.ownerItemId,
-					});
-				case "studio.boardText":
-					return readFn(
-						"query",
-						Skb2.Query[intent.op],
-						intent.space === undefined
-							? {}
-							: {
-									space: intent.space,
-								},
-					);
-				case "studio.inspectState":
-					return readFn("query", Skb2.Query[intent.op], {
-						focus:
-							intent.itemId === null
-								? {
-										kind: "world",
-									}
-								: {
-										kind: "item",
-										itemId: intent.itemId,
-									},
-					});
-				case "checkpoint.restore": {
-					const saved = readFn("query", Skb2.Query["checkpoint.save"], {});
-					if (saved.kind !== "accepted") return saved;
-					try {
-						const restored = constructFn(
-							{
-								kind: "restore",
-								checkpoint: saved.value,
-							},
-							preferences,
-						);
-						engine.free();
-						engine = restored;
-						activeInteraction = null;
-						return {
-							kind: "accepted",
-							value: null,
-							facts: [],
-						};
-					} catch (cause) {
-						return {
-							kind: "refused",
-							error: readHostErrorFn(cause),
-						};
-					}
-				}
-			}
-		};
-
-		return {
-			kind: "created",
-			engine: {
-				apply: applyFn,
-				observe: ({ state, view }) => {
-					const context = contextFn();
-					return {
-						session: {
-							session: context.session,
-							detailOwnerItemId: context.detail.ownerItemId,
-							population: context.population,
-						},
-						...(state
-							? {
-									state: binding.decodeFn(engine.snapshot()),
-								}
-							: {}),
-						...(view
-							? {
-									view: publicationFn().view,
-								}
-							: {}),
 					};
-				},
-				free: () => engine.free(),
-			} satisfies ParityEngine,
-		};
+		return admitFn(operation, () =>
+			commandFn(
+				intent.op === "production.start" ? "ui.production.start" : "ui.production.cancelJob",
+				operation.payload,
+			),
+		);
 	};
+
+	const applyFn = (intent: ParityIntent): ParityOutcome => {
+		switch (intent.op) {
+			case "game.start":
+			case "game.acknowledgeEntry":
+				return commandFn(intent.op, {});
+			case "session.preferences": {
+				const outcome = commandFn(intent.op, {
+					simpleMode: intent.simpleMode,
+					cheats: intent.cheats,
+				});
+				if (outcome.kind === "accepted")
+					preferences = {
+						simpleMode: intent.simpleMode,
+						cheats: intent.cheats,
+					};
+				return outcome;
+			}
+			case "simulation.advance":
+				return commandFn(intent.op, {
+					steps: intent.steps,
+				});
+			case "cheat.setSpeedUp":
+				return commandFn(intent.op, {
+					enabled: intent.enabled,
+				});
+			case "cheat.setWorldTime":
+				return commandFn(intent.op, {
+					time: intent.time,
+				});
+			case "cheat.spawnItem":
+				return commandFn(
+					intent.op,
+					intent.origin === undefined
+						? {
+								itemUid: intent.itemUid,
+							}
+						: {
+								itemUid: intent.itemUid,
+								origin: intent.origin,
+							},
+				);
+			case "cheat.removeItem": {
+				if (intent.origin === "tool")
+					return commandFn("ui.cheat.removeItem", {
+						origin: originFn("tool"),
+						item: intent.item,
+					});
+				const payload = {
+					origin: boardOriginFn(),
+					item: boardItemFn(intent.item),
+				};
+				return admitFn(
+					{
+						op: intent.op,
+						payload,
+					},
+					() => commandFn("ui.cheat.removeItem", payload),
+				);
+			}
+			case "studio.showSpace":
+				return commandFn(intent.op, {
+					space: intent.space,
+				});
+			case "studio.relocateItem":
+				return commandFn(intent.op, {
+					itemId: intent.itemId,
+					location: intent.location,
+				});
+			case "studio.resetSpace":
+				return commandFn(intent.op, {
+					space: intent.space,
+					spaceUid: intent.spaceUid,
+				});
+			case "production.start":
+			case "production.cancelJob":
+				return productionFn(intent);
+			case "item.activate": {
+				const payload = {
+					origin: originFn(intent.origin),
+					item: boardItemFn(intent.item),
+				};
+				return admitFn(
+					{
+						op: intent.op,
+						payload,
+					},
+					() => commandFn("ui.item.activate", payload),
+				);
+			}
+			case "interaction.start": {
+				const payload = {
+					interactionId: ++interactionId,
+					origin: originFn(intent.origin),
+					source: boardItemFn(intent.source),
+				};
+				return admitFn(
+					{
+						op: intent.op,
+						payload,
+					},
+					() => {
+						const outcome = commandFn("ui.interaction.start", payload);
+						if (outcome.kind === "accepted" && outcome.value === true)
+							activeInteraction = payload.interactionId;
+						return outcome;
+					},
+				);
+			}
+			case "interaction.target":
+				return readFn("control", Skb2.Control["interaction.target"], {
+					interactionId: activeInteraction ?? interactionId,
+					targetRevision: ++targetRevision,
+					target: targetFn(intent.target),
+				});
+			case "interaction.execute": {
+				const outcome = commandFn("ui.interaction.execute", {
+					kind: "active",
+					interactionId: activeInteraction ?? interactionId,
+					target: targetFn(intent.target),
+				});
+				activeInteraction = null;
+				return outcome;
+			}
+			case "interaction.drop": {
+				const payload = {
+					kind: "semantic" as const,
+					origin: originFn(intent.origin),
+					source: boardItemFn(intent.source),
+					target: targetFn(intent.target),
+				};
+				return admitFn(
+					{
+						op: "interaction.execute",
+						payload,
+					},
+					() => commandFn("ui.interaction.execute", payload),
+				);
+			}
+			case "interaction.exact":
+				return commandFn("ui.interaction.execute", {
+					kind: "exact",
+					source: intent.source,
+					target: {
+						kind: "slot",
+						location: intent.target.location,
+						occupant: intent.target.occupant,
+					},
+				});
+			case "interaction.cancel": {
+				const outcome = commandFn("ui.interaction.cancel", {
+					interactionId: activeInteraction ?? interactionId,
+				});
+				activeInteraction = null;
+				return outcome;
+			}
+			case "view.select":
+				detailItemId = intent.detailItemId;
+				if (detailItemId !== null) watchId++;
+				return selectViewFn();
+			case "publication.consume": {
+				let read: z.infer<typeof EnginePublicationSchema>;
+				try {
+					read = publicationFn();
+				} catch (cause) {
+					return {
+						kind: "failed",
+						error: readHostErrorFn(cause),
+					};
+				}
+				const consumed = readFn("control", Skb2.Control["publication.consume"], {
+					throughSequence: read.readSequence,
+					viewRevision: read.viewRevision,
+					resetRevision: read.resetRevision,
+					navigationSequence: read.liveCurrentSpaceChanged?.sequence ?? null,
+				});
+				lastBoard = read.view.board;
+				return consumed;
+			}
+			case "board.read": {
+				const outcome = readFn(
+					"query",
+					Skb2.Query[intent.op],
+					intent.space === undefined
+						? {}
+						: {
+								space: intent.space,
+							},
+				);
+				return outcome.kind === "accepted"
+					? {
+							...outcome,
+							value: boardReadSchema.parse(outcome.value),
+						}
+					: outcome;
+			}
+			case "studio.boardText":
+				return readFn(
+					"query",
+					Skb2.Query[intent.op],
+					intent.space === undefined
+						? {}
+						: {
+								space: intent.space,
+							},
+				);
+			case "studio.instances": {
+				const { op: _op, ...payload } = intent;
+				return readFn("query", Skb2.Query[intent.op], payload);
+			}
+			case "studio.productionStatus":
+				return readFn("query", Skb2.Query[intent.op], {
+					ownerItemId: intent.ownerItemId,
+				});
+			case "studio.inspectState":
+				return readFn("query", Skb2.Query[intent.op], {
+					focus:
+						intent.itemId === null
+							? {
+									kind: "world",
+								}
+							: {
+									kind: "item",
+									itemId: intent.itemId,
+								},
+				});
+			case "checkpoint.restore": {
+				const saved = readFn("query", Skb2.Query["checkpoint.save"], {});
+				if (saved.kind !== "accepted") return saved;
+				let restored: GameEngine;
+				try {
+					restored = constructFn({
+						kind: "restore",
+						checkpoint: saved.value,
+					});
+				} catch (cause) {
+					return {
+						kind: "refused",
+						error: readHostErrorFn(cause),
+					};
+				}
+				engine.free();
+				engine = restored;
+				// A restored Game mounts anew: preferences, then the Board observation.
+				viewRevision = 0;
+				detailItemId = null;
+				activeInteraction = null;
+				lastBoard = null;
+				commandFn("session.preferences", preferences);
+				selectViewFn();
+				return {
+					kind: "accepted",
+					value: null,
+					facts: [],
+				};
+			}
+		}
+	};
+
+	// A publication the engine refuses (a faulty world's projection) is observed as its failure.
+	const readViewFn = (): unknown => {
+		try {
+			return publicationFn().view;
+		} catch (cause) {
+			return {
+				failed: readHostErrorFn(cause),
+			};
+		}
+	};
+
+	selectViewFn();
+	return {
+		kind: "created" as const,
+		closeFn: () => engine.free(),
+		engine: {
+			applyFn,
+			observeFn: ({ state, view }) => {
+				const context = contextFn();
+				return {
+					session: {
+						session: context.session,
+						detailOwnerItemId: context.detail.ownerItemId,
+						population: context.population,
+					},
+					...(state
+						? {
+								state: binding.decodeFn(engine.snapshot()),
+							}
+						: {}),
+					...(view
+						? {
+								view: readViewFn(),
+							}
+						: {}),
+				};
+			},
+		} satisfies ParityEngine,
+	};
+};
+
+/**
+ * Adapter over the SKB2 engine, the reference while it exists. It drives the
+ * engine as `createEngineWorkerExecutionFx` and the Game Worker server do: the
+ * Board is observed from bootstrap under one fixed observation revision, Detail
+ * selection changes only the Detail, publications carry the last consumed Board
+ * as their witness, origins pass the server's admission and a restored world
+ * receives its session preferences before its Board is observed again.
+ */
+export const createSkb2ParityEngineFn =
+	(binding: EngineBinding): ParityEngineFactory =>
+	(world) =>
+		Effect.acquireRelease(
+			Effect.sync(() => openFn(binding, world)),
+			(opened) =>
+				Effect.sync(() => {
+					if (opened.kind === "created") opened.closeFn();
+				}),
+		).pipe(
+			Effect.map((opened) =>
+				opened.kind === "created"
+					? {
+							kind: "created" as const,
+							engine: opened.engine,
+						}
+					: opened,
+			),
+		);

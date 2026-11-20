@@ -1,5 +1,5 @@
 import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
-import type { ParityScript } from "~parity/fn/runParityLockstepFn";
+import type { ParityScript } from "~parity/type/ParityScript";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
 import type { ParityIntent } from "~parity/type/ParityIntent";
 
@@ -10,28 +10,45 @@ import type { ParityIntent } from "~parity/type/ParityIntent";
  */
 export const createBenchmarkParityScriptFn = ({
 	catalog,
+	preferences,
 	startProduction,
 	ticks,
 	stateEvery,
 }: {
 	readonly catalog: ParityCatalogSchema.Type;
+	readonly preferences: {
+		readonly simpleMode: boolean;
+		readonly cheats: boolean;
+	};
 	readonly startProduction: boolean;
 	readonly ticks: number;
 	readonly stateEvery: number;
 }): ParityScript => {
 	const queue: ParityIntent[] = [];
-	let phase: "start" | "prepare" | "run" = "start",
+	let phase: "start" | "preferences" | "prepare" | "run" = "start",
 		tick = 0,
 		publish = false;
 	return (latest) => {
+		// The Game Worker bootstrap of a new world: start, then the session preferences.
 		if (phase === "start") {
-			phase = "prepare";
+			phase = "preferences";
 			return {
 				intent: {
 					op: "game.start",
 				},
-				state: true,
+				state: false,
 				view: false,
+			};
+		}
+		if (phase === "preferences") {
+			phase = "prepare";
+			return {
+				intent: {
+					op: "session.preferences",
+					...preferences,
+				},
+				state: true,
+				view: true,
 			};
 		}
 		if (phase === "prepare") {

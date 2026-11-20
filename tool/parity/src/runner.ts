@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { build } from "vite";
 import { z } from "zod";
-import { createParityScenariosFn } from "~parity/fn/createParityScenariosFn";
+import { Effect } from "effect";
+import { createParityScenariosFx } from "~parity/fx/createParityScenariosFx";
 import type { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 
 const directory = resolve(import.meta.dirname, "..");
@@ -50,13 +51,15 @@ await mkdir(resolve(output, "scenarios"), {
 	recursive: true,
 });
 
-const scenarios = await createParityScenariosFn({
-	root,
-	harvest: resolve(directory, ".out/harvest"),
-	ticks,
-	seeds,
-	playerSteps,
-});
+const scenarios = await Effect.runPromise(
+	createParityScenariosFx({
+		root,
+		harvest: resolve(directory, ".out/harvest"),
+		ticks,
+		seeds,
+		playerSteps,
+	}),
+);
 const selected =
 	options.only === undefined
 		? scenarios
@@ -101,25 +104,30 @@ await build({
 });
 const kernel = resolve(output, "build/kernel.mjs");
 
-const resultSchema = z.object({
+const parts = [
+	"outcomes",
+	"facts",
+	"refusals",
+	"results",
+	"views",
+] as const;
+const completedSchema = z.object({
 	name: z.string(),
 	durationMs: z.number(),
 	steps: z.number(),
 	observedStates: z.number(),
 	observedViews: z.number(),
-	coverage: z.object({
-		outcomes: z.record(z.string(), z.number()),
-		facts: z.record(z.string(), z.number()),
-		refusals: z.record(z.string(), z.number()),
-		results: z.record(z.string(), z.number()),
-	}),
+	coverage: z.record(z.enum(parts), z.record(z.string(), z.number())),
 	divergence: z.unknown().optional(),
 });
 type Result =
-	| z.infer<typeof resultSchema>
+	| ({
+			readonly kind: "completed";
+	  } & z.infer<typeof completedSchema>)
 	| {
+			readonly kind: "crashed";
 			readonly name: string;
-			readonly crashed: string;
+			readonly crash: string;
 	  };
 const runFn = async (scenario: ParityScenarioSchema.Type): Promise<Result> => {
 	const slug = scenario.name.replaceAll("/", "__");
@@ -151,10 +159,14 @@ const runFn = async (scenario: ParityScenarioSchema.Type): Promise<Result> => {
 	});
 	if (code !== 0)
 		return {
+			kind: "crashed",
 			name: scenario.name,
-			crashed: `exit ${code}: ${stderr.join("").slice(-2000)}`,
+			crash: `exit ${code}: ${stderr.join("").slice(-2000)}`,
 		};
-	return resultSchema.parse(JSON.parse(await readFile(resultPath, "utf8")));
+	return {
+		kind: "completed",
+		...completedSchema.parse(JSON.parse(await readFile(resultPath, "utf8"))),
+	};
 };
 
 const results: Result[] = [];
@@ -170,37 +182,34 @@ await Promise.all(
 			for (let scenario = queue.shift(); scenario; scenario = queue.shift()) {
 				const result = await runFn(scenario);
 				results.push(result);
-				const status =
-					"crashed" in result ? "CRASH" : result.divergence === undefined ? "ok" : "DIVERGED";
 				console.log(
-					`${status.padEnd(8)} ${result.name}${"steps" in result ? ` (${result.steps} steps, ${Math.round(result.durationMs)} ms)` : ""}`,
+					result.kind === "crashed"
+						? `CRASH    ${result.name}`
+						: `${(result.divergence === undefined ? "ok" : "DIVERGED").padEnd(8)} ${result.name} (${result.steps} steps, ${Math.round(result.durationMs)} ms)`,
 				);
 			}
 		},
 	),
 );
 results.sort((left, right) => left.name.localeCompare(right.name));
-const failed = results.filter((result) => "crashed" in result || result.divergence !== undefined);
-const comparedSteps = results.reduce(
-	(sum, result) => sum + ("steps" in result ? result.steps : 0),
-	0,
+const failed = results.filter(
+	(result) => result.kind === "crashed" || result.divergence !== undefined,
 );
-const coverage: Record<"outcomes" | "facts" | "refusals" | "results", Record<string, number>> = {
+let comparedSteps = 0;
+const coverage: Record<(typeof parts)[number], Record<string, number>> = {
 	outcomes: {},
 	facts: {},
 	refusals: {},
 	results: {},
+	views: {},
 };
 for (const result of results)
-	if ("coverage" in result)
-		for (const part of [
-			"outcomes",
-			"facts",
-			"refusals",
-			"results",
-		] as const)
-			for (const [key, count] of Object.entries(result.coverage[part]))
+	if (result.kind === "completed") {
+		comparedSteps += result.steps;
+		for (const part of parts)
+			for (const [key, count] of Object.entries(result.coverage[part] ?? {}))
 				coverage[part][key] = (coverage[part][key] ?? 0) + count;
+	}
 await writeFile(
 	resolve(output, "report.json"),
 	JSON.stringify(
@@ -214,12 +223,7 @@ await writeFile(
 		2,
 	),
 );
-for (const part of [
-	"outcomes",
-	"facts",
-	"refusals",
-	"results",
-] as const)
+for (const part of parts)
 	console.log(
 		`\n${part} (${Object.keys(coverage[part]).length}):\n${Object.entries(coverage[part])
 			.sort(([left], [right]) => left.localeCompare(right))
@@ -231,6 +235,6 @@ console.log(
 );
 for (const result of failed)
 	console.log(
-		`\n${result.name}\n${JSON.stringify("crashed" in result ? result.crashed : result.divergence, null, 2)}`,
+		`\n${result.name}\n${JSON.stringify(result.kind === "crashed" ? result.crash : result.divergence, null, 2)}`,
 	);
 process.exitCode = failed.length === 0 ? 0 : 1;

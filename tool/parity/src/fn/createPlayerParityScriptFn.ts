@@ -1,6 +1,6 @@
-// long-file: 321 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
+// long-file: 355 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
 import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
-import type { ParityScript } from "~parity/fn/runParityLockstepFn";
+import type { ParityScript } from "~parity/type/ParityScript";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
 import type { ParityIntent, ParityItem, ParityTarget } from "~parity/type/ParityIntent";
 
@@ -321,23 +321,31 @@ export const createPlayerParityScriptFn = ({
 		};
 	};
 
+	// The Game Worker bootstrap: a new world starts, then every world receives
+	// its session preferences.
+	if (!restored)
+		queue.push({
+			op: "game.start",
+		});
+	queue.push({
+		op: "session.preferences",
+		simpleMode,
+		cheats,
+	});
 	return (latest) => {
-		if (latest === null)
-			return {
-				intent: restored
-					? {
-							op: "publication.consume",
-						}
-					: {
-							op: "game.start",
-						},
-				state: true,
-				view: true,
-			};
+		if (latest === null) {
+			const bootstrap = queue.shift();
+			if (bootstrap)
+				return {
+					intent: bootstrap,
+					state: true,
+					view: true,
+				};
+		}
 		if (taken === steps) return null;
 		taken++;
 		const queued = queue.shift();
-		const intent = queued ?? intentFn(ParityStateSchema.parse(latest.state).state);
+		const intent = queued ?? intentFn(ParityStateSchema.parse(latest?.state).state);
 		return {
 			intent,
 			state: true,

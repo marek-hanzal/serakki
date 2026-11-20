@@ -11,6 +11,7 @@ mise -C tool/parity run install
 mise -C tool/parity run check
 mise -C tool/parity run run -- [--only <prefix,…>] [--candidate <spec>] [--ticks N] [--seeds N] [--steps N] [--jobs N]
 mise -C tool/parity run coverage -- [same options]
+mise -C tool/parity run harvest
 ```
 
 `run` builds the reference [Node-API addon](../../@napi/mise.toml) and compares it
@@ -20,17 +21,22 @@ which proves the harness deterministic). Results, scenarios and reports stay und
 `coverage` repeats the run on an instrumented reference addon and writes the
 llvm-cov summary and HTML under `.out/coverage/`.
 
-- [`src/runner.ts`](src/runner.ts) assembles the scenarios (the
-  [benchmark worlds](../benchmark/README.md), every built `project/*/build/pack.json`
-  and seeded players), builds the kernel and runs each scenario in its own process,
-  so an engine crash is reported instead of ending the run.
+- [`src/runner.ts`](src/runner.ts) builds the kernel and runs each scenario in its
+  own process, so an engine crash is reported instead of ending the run.
+- [`createParityScenariosFx`](src/fx/createParityScenariosFx.ts) assembles the
+  scenarios: the [benchmark worlds](../benchmark/README.md), every built
+  `project/*/build/pack.json`, seeded players, and the worlds `harvest` collects
+  from the Game engine tests with their faulty mutants and identity-shifted twins.
 - [`src/kernel.ts`](src/kernel.ts) runs one scenario through
-  [`runParityLockstepFn`](src/fn/runParityLockstepFn.ts).
+  [`runParityLockstepFx`](src/fx/runParityLockstepFx.ts), which also tallies the
+  gameplay coverage (outcomes, facts, refusals, results, observed views and hints).
 - [`ParityIntent`](src/type/ParityIntent.ts) is the engine-neutral gameplay
-  vocabulary; each adapter ([`createSkb2ParityEngineFn`](src/fn/createSkb2ParityEngineFn.ts))
-  supplies its own protocol stamps.
+  vocabulary. [`createSkb2ParityEngineFn`](src/fn/createSkb2ParityEngineFn.ts) drives
+  the reference engine exactly as the Game Worker does, including Board observation,
+  publication witnesses and origin admission.
 - [`createParityIdentityFn`](src/fn/createParityIdentityFn.ts) pairs identities by
-  first appearance and drops protocol counters before comparison.
+  first appearance ([`ParityIdentityKeys`](src/constant/ParityIdentityKeys.ts)) and
+  drops protocol counters; `shifted/*` scenarios prove that renumbering is invisible.
 - [`createPlayerParityScriptFn`](src/fn/createPlayerParityScriptFn.ts) chooses valid
   and deliberately invalid intents from the reference observation.
 

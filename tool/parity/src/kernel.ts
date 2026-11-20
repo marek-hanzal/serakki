@@ -8,7 +8,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createBenchmarkParityScriptFn } from "~parity/fn/createBenchmarkParityScriptFn";
 import { createPlayerParityScriptFn } from "~parity/fn/createPlayerParityScriptFn";
 import { createSkb2ParityEngineFn } from "~parity/fn/createSkb2ParityEngineFn";
-import { runParityLockstepFn } from "~parity/fn/runParityLockstepFn";
+import { runParityLockstepFx } from "~parity/fx/runParityLockstepFx";
+import { shiftParityIdentitiesFn } from "~parity/fn/shiftParityIdentitiesFn";
 import { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 import type { ParityEngineFactory } from "~parity/type/ParityEngine";
@@ -47,18 +48,31 @@ const result = await Effect.runPromise(
 		const reference = yield* loadEngineFx(referenceSpec);
 		const candidate = yield* loadEngineFx(candidateSpec);
 		const { script } = scenario;
-		return runParityLockstepFn({
-			world: {
-				config,
-				preferences: scenario.preferences,
-				initial: scenario.initial,
-			},
-			reference,
-			candidate,
-			script:
+		const world = {
+			config,
+			preferences: scenario.preferences,
+			initial: scenario.initial,
+		};
+		const { candidateShift } = scenario;
+		return yield* runParityLockstepFx({
+			world,
+			candidateWorld:
+				candidateShift === undefined || world.initial.kind !== "restore"
+					? world
+					: {
+							...world,
+							initial: {
+								kind: "restore",
+								checkpoint: shiftParityIdentitiesFn(world.initial.checkpoint, candidateShift),
+							},
+						},
+			referenceFn: reference,
+			candidateFn: candidate,
+			scriptFn:
 				script.kind === "benchmark"
 					? createBenchmarkParityScriptFn({
 							catalog,
+							preferences: scenario.preferences,
 							startProduction: script.startProduction,
 							ticks: script.ticks,
 							stateEvery: script.stateEvery,

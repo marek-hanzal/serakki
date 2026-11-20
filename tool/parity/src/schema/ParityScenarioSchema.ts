@@ -32,6 +32,9 @@ export const ParityScenarioSchema = z.strictObject({
 			checkpoint: z.unknown(),
 		}),
 	]),
+	// Raises every identity of the candidate's restored checkpoint: same gameplay,
+	// different internal numbering, which parity must not distinguish.
+	candidateShift: z.number().int().positive().optional(),
 	script: z.discriminatedUnion("kind", [
 		z.strictObject({
 			kind: z.literal("benchmark"),
