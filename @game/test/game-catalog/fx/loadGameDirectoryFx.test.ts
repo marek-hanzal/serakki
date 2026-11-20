@@ -1,5 +1,5 @@
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { Cause, Effect, Exit, Fiber, Scope } from "effect";
+import { Cause, Effect, Exit, Fiber, Logger, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
@@ -144,6 +144,24 @@ describe("loadGameDirectoryFx", () => {
 
 	it("retains all candidate leases until closure and preserves defects in release Cause", async () => {
 		const packageId = "package:leased-fallback";
+		const unavailable = new Error("Release unavailable");
+		const capturedWarning = vi.fn();
+		const logger = Logger.make((event) => {
+			if (
+				event.logLevel === "Warn" &&
+				Array.isArray(event.message) &&
+				event.message.length === 1 &&
+				event.message[0] === "Game resource session release failed." &&
+				event.cause.reasons.length === 1 &&
+				event.cause.reasons.some(
+					(reason) => Cause.isFailReason(reason) && reason.error === unavailable,
+				)
+			) {
+				capturedWarning();
+				return;
+			}
+			Logger.defaultLogger.log(event);
+		});
 		const mixed = Cause.combine(
 			Cause.combine(
 				Cause.fail(new Error("Release rejected")),
@@ -162,7 +180,7 @@ describe("loadGameDirectoryFx", () => {
 			}),
 		];
 		for (const cause of [
-			Cause.fail(new Error("Release unavailable")),
+			Cause.fail(unavailable),
 			mixed,
 		]) {
 			const scope = Effect.runSync(Scope.make());
@@ -180,7 +198,9 @@ describe("loadGameDirectoryFx", () => {
 			);
 			expect(loaded.descriptor.source).toBe("bundled");
 			expect(releaseResourcesFx).not.toHaveBeenCalled();
-			const exit = await Effect.runPromiseExit(Scope.close(scope, Exit.void));
+			const exit = await Effect.runPromiseExit(
+				Scope.close(scope, Exit.void).pipe(Effect.provide(Logger.layer([logger]))),
+			);
 			expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 				"bundled-lease",
 				"invalid-user-lease",
@@ -198,6 +218,7 @@ describe("loadGameDirectoryFx", () => {
 				);
 			} else expect(Exit.isSuccess(exit)).toBe(true);
 		}
+		expect(capturedWarning).toHaveBeenCalledOnce();
 	});
 
 	it("releases a native read result that arrives after its consumer was interrupted", async () => {
