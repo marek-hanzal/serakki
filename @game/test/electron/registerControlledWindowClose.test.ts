@@ -109,6 +109,22 @@ const createHarness = () => {
 	};
 };
 
+const reportDiskFull = (harness: ReturnType<typeof createHarness>) => {
+	const message = "Serakki renderer controlled-close orchestration failed:";
+	const failure = "disk full";
+	const writeError = console.error.bind(console);
+	const error = vi.spyOn(console, "error").mockImplementation((...args) => {
+		if (args.length === 2 && args[0] === message && args[1] === failure) return;
+		writeError(...args);
+	});
+	try {
+		harness.emitIpc(SerakkiElectronApi.channels.closeFailed, failure);
+		expect(error).toHaveBeenCalledExactlyOnceWith(message, failure);
+	} finally {
+		error.mockRestore();
+	}
+};
+
 describe("registerControlledWindowCloseFx", () => {
 	it("allows the window to close only after the renderer confirms completed shutdown", () => {
 		const harness = createHarness();
@@ -128,16 +144,11 @@ describe("registerControlledWindowCloseFx", () => {
 	});
 
 	it("keeps the window open after failed renderer choreography and permits an explicit retry", () => {
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		const harness = createHarness();
 		harness.requestClose();
-		harness.emitIpc(SerakkiElectronApi.channels.closeFailed, "disk full");
+		reportDiskFull(harness);
 
 		expect(harness.close).not.toHaveBeenCalled();
-		expect(consoleError).toHaveBeenCalledWith(
-			"Serakki renderer controlled-close orchestration failed:",
-			"disk full",
-		);
 
 		harness.requestClose();
 		expect(harness.send).toHaveBeenCalledTimes(2);
@@ -148,7 +159,7 @@ describe("registerControlledWindowCloseFx", () => {
 	it("allows an explicit force-close decision without another save acknowledgement", () => {
 		const harness = createHarness();
 		harness.requestClose();
-		harness.emitIpc(SerakkiElectronApi.channels.closeFailed, "disk full");
+		reportDiskFull(harness);
 
 		harness.emitIpc(SerakkiElectronApi.channels.forceClose);
 		expect(harness.close).toHaveBeenCalledOnce();

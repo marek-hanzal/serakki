@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { act, createElement, type ReactNode } from "react";
+import { act, createElement, type ComponentProps } from "react";
 import { RouterProvider } from "@tanstack/react-router";
 import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { SettingsHardResetAtom } from "~/application-settings/atom/SettingsHardResetAtom";
@@ -11,20 +11,20 @@ import { renderSettings } from "./Settings.test/fixture";
 
 let currentClickFn: () => void;
 // Retain the exact DOM callback without reaching into React's private event storage.
-vi.mock("~/ui/ui/Button", async (importOriginal) => ({
-	...(await importOriginal<typeof import("~/ui/ui/Button")>()),
-}));
-vi.mock("~/ui/ui/DangerButton", async (importOriginal) => ({
-	...(await importOriginal<typeof import("~/ui/ui/DangerButton")>()),
-	DangerButton: (props: {
-		readonly onClick: () => void;
-		readonly disabled?: boolean;
-		readonly children?: ReactNode;
-	}) => {
-		currentClickFn = props.onClick;
-		return createElement("button", props);
-	},
-}));
+vi.mock("~/ui/ui/DangerButton", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/ui/ui/DangerButton")>();
+	return {
+		...original,
+		DangerButton: (
+			props: Omit<ComponentProps<typeof original.DangerButton>, "onClick"> & {
+				readonly onClick: () => void;
+			},
+		) => {
+			currentClickFn = props.onClick;
+			return createElement(original.DangerButton, props);
+		},
+	};
+});
 
 const resetButtonFn = (container: HTMLElement) => {
 	const button = container.querySelector<HTMLButtonElement>(
