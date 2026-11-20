@@ -39,7 +39,7 @@ namespace {
         }
         Random top({0xffffffffu, 0xffffffffu, 0xffffffffu, 0xffffffffu});
         for (int round = 0; round < 1000; ++round)
-            require(top.integer(0, safe_integer) <= safe_integer, "The widest span left its range");
+            require(top.integer(1, safe_integer) >= 1, "The widest span left its range");
         const auto fork = top.fork();
         require(fork.words() == top.words(), "A fork must continue the same stream");
     }

@@ -17,7 +17,7 @@ Domains form one include order; a domain includes only domains before it:
 
 `invariant → numeric → identity → random → wire → failure → config → journal → world → checkpoint → receipt → apply → session → protocol`
 
-Gameplay domains still to come take their place between `receipt` and `session`: `spatial → selector → {schedule, condition} → {material, route} → plan → admission → apply → {simulation, tool} → publication → view → presentation`. Changing the order is an architecture decision.
+The gameplay band between `receipt` and `session` grows into `spatial → selector → {schedule, condition} → {material, route} → plan → admission → apply → {simulation, tool} → publication → view → presentation`, where `apply` already stands. Changing the order is an architecture decision.
 
 ## Owners
 

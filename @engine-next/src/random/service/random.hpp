@@ -52,10 +52,11 @@ namespace serakki::inline next {
             return word() / 4'294'967'296.0;
         }
 
-        // An integer in [minimum, maximum]; the scaled draw is clamped because
-        // the product can round up to the span for spans beyond 2^21.
+        // An integer in [minimum, maximum]. Spans are safe-integer counts, so
+        // callers refuse [0, 2^53 - 1] before drawing. The scaled draw is clamped
+        // because the product can round up to the span for spans beyond 2^21.
         [[nodiscard]] std::uint64_t integer(std::uint64_t minimum, std::uint64_t maximum) noexcept {
-            SK_ASSERT(minimum <= maximum && maximum <= safe_integer);
+            SK_ASSERT(minimum <= maximum && maximum <= safe_integer && maximum - minimum < safe_integer);
             const auto span = maximum - minimum + 1;
             if (span == 1)
                 return minimum;

@@ -35,7 +35,6 @@ namespace serakki::inline next {
         std::vector<DefaultCounter> counters;
         // Intervals in UID order: the receipt order of a schedule.
         std::vector<IntervalDefinition> intervals;
-        std::vector<std::uint32_t> recipes;
         // A birth of this definition fails as a runtime fault: an interval has no
         // UID or a period beyond safe integers.
         bool birth_faulty = false;
@@ -64,7 +63,6 @@ namespace serakki::inline next {
     struct RecipeDefinition {
         Uid uid = 0;
         std::uint32_t owner = absent_slot;
-        const config::ProductionLine *source = nullptr;
     };
 
     struct Startup {

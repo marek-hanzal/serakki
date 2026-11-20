@@ -232,13 +232,11 @@ namespace serakki::inline next {
                             return invalid_runtime;
                         if (!plan_weights(line.outcome))
                             return invalid_message;
-                        const auto recipe = static_cast<std::uint32_t>(config.recipes_.size());
-                        definition.recipes.push_back(recipe);
-                        config.recipes_index_.emplace(line.uid, recipe);
-                        config.recipes_.push_back({line.uid, slot, &line});
+                        config.recipes_index_.emplace(line.uid, static_cast<std::uint32_t>(config.recipes_.size()));
+                        config.recipes_.push_back({line.uid, slot});
                     }
-                    for (const auto recipe : definition.recipes)
-                        if (!own(config.recipes_[recipe].uid))
+                    for (const auto &line : item.production->lines)
+                        if (!own(line.uid))
                             return invalid_runtime;
                 }
                 // A collection lowers all its plans before its UIDs are owned.

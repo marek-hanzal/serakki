@@ -147,20 +147,34 @@ namespace serakki::inline next {
         storage_.row_size = sizeof(T);
     }
 
+    // Column growth in 64-bit arithmetic: capacity doubles from 64 rows up to the
+    // u32 row index, and a dirty bitmap holds one bit per row.
+    namespace journal_detail {
+        inline constexpr std::uint64_t row_limit = ~std::uint32_t{0};
+
+        constexpr std::uint32_t grown_capacity(std::uint32_t current, std::uint64_t rows) noexcept {
+            return static_cast<std::uint32_t>(std::min(std::max({rows, std::uint64_t{current} * 2, std::uint64_t{64}}), row_limit));
+        }
+
+        constexpr std::size_t dirty_words(std::uint32_t capacity) noexcept {
+            return (std::size_t{capacity} + 63) / 64;
+        }
+
+        static_assert(grown_capacity(std::uint32_t{1} << 31, (std::uint64_t{1} << 31) + 1) == row_limit);
+        static_assert(dirty_words(~std::uint32_t{0}) == std::size_t{1} << 26);
+    } // namespace journal_detail
+
     template <class T> void Column<T>::reserve(std::uint64_t rows) {
         if (rows <= storage_.capacity)
             return;
-        constexpr std::uint64_t limit = ~std::uint32_t{0};
-        if (rows > limit)
+        if (rows > journal_detail::row_limit)
             fatal("A journaled column exceeded its row index.");
-        const auto capacity = static_cast<std::uint32_t>(
-            std::min(std::max({rows, std::uint64_t{storage_.capacity} * 2, std::uint64_t{64}}), limit)
-        );
+        const auto capacity = journal_detail::grown_capacity(storage_.capacity, rows);
         auto data = std::make_unique<std::byte[]>(std::size_t{capacity} * sizeof(T));
-        auto dirty = std::make_unique<std::uint64_t[]>((capacity + 63) / 64);
+        auto dirty = std::make_unique<std::uint64_t[]>(journal_detail::dirty_words(capacity));
         if (storage_.capacity != 0) {
             std::memcpy(data.get(), data_.get(), std::size_t{storage_.capacity} * sizeof(T));
-            std::memcpy(dirty.get(), dirty_.get(), (storage_.capacity + 63) / 64 * sizeof(std::uint64_t));
+            std::memcpy(dirty.get(), dirty_.get(), journal_detail::dirty_words(storage_.capacity) * sizeof(std::uint64_t));
         }
         data_ = std::move(data);
         dirty_ = std::move(dirty);
