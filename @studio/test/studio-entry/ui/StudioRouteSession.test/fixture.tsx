@@ -22,7 +22,7 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 import {
 	studioTestPayload,
 	studioTestResources,

@@ -1,7 +1,5 @@
-import { resolvePath, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
-import { isMatching, match, P } from "ts-pattern";
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
+import { useRouter } from "@tanstack/react-router";
+import { match, P } from "ts-pattern";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
@@ -52,28 +50,6 @@ export const useSpaceSectionBarController = (
 	const studioEntry = useStudioEntry();
 	const { projectId, destination } = props;
 	const router = useRouter();
-	const shellNavigation = useStudioShellNavigation();
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			projectId,
-			props.spaceUid,
-			destination,
-			shellNavigation.enabled,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	const options = [
 		...SpaceSectionOptions,
 		...(destination === "detail"
@@ -129,41 +105,17 @@ export const useSpaceSectionBarController = (
 		)
 		.exhaustive();
 	useSectionShortcuts({
-		enabled: shellNavigation.enabled,
 		options,
-		onSelectFn: (option) => {
-			if (!owner.active || !shellNavigation.enabled || !shellNavigation.canNavigateFn())
-				return;
-			const fullPath = resolvePath(
-				studioEntry,
-				match(destination)
-					.with("new", () => "./spaces/new" as const)
-					.with("form", () => "./spaces/$spaceUid/form" as const)
-					.with("detail", () => "./spaces/$spaceUid/detail/$sectionId" as const)
-					.exhaustive(),
-				"preserve",
-			);
-			// Form/New retain the draft across sections; a waiting identity or mode replacement retires it.
-			if (
-				!router.matchRoutes(router.state.location).some(
-					(match) =>
-						match.fullPath === fullPath &&
-						isMatching(
-							{
-								projectId,
-							},
-							match.params,
-						) &&
-						(destination === "new" ||
-							isMatching(
-								{
-									spaceUid: props.spaceUid,
-								},
-								match.params,
-							)),
-				)
-			)
-				return;
+		// Form/New retain the draft across sections; a waiting identity or mode replacement retires it.
+		route: {
+			path: match(destination)
+				.with("new", () => "./spaces/new")
+				.with("form", () => "./spaces/$spaceUid/form")
+				.with("detail", () => "./spaces/$spaceUid/detail/$sectionId")
+				.exhaustive(),
+			params: navigation.params,
+		},
+		onSelectFn: (option) =>
 			void router.navigate({
 				from: studioEntry,
 				to: navigation.to,
@@ -171,8 +123,7 @@ export const useSpaceSectionBarController = (
 					...navigation.params,
 					sectionId: option.value,
 				},
-			});
-		},
+			}),
 	});
 	return {
 		options,

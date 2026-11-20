@@ -11,7 +11,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { createFixtureFn } from "./SpaceSectionBar.shortcuts.test/fixture";
+import { createFixtureFn } from "./SpaceCommands.lifecycle.test/fixture";
 
 vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
 	const { RendererRuntime: runtime } =
@@ -146,31 +146,6 @@ it("settles accepted persistence without returning over a replacement route", as
 	});
 	expect(settledFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(pathFn("space-b"));
-});
-it("rejects a delayed return captured by history before a newer navigation", async () => {
-	const f = await mountFn();
-	const gate = Promise.withResolvers<boolean>();
-	const heldFn = vi.fn();
-	const releaseFn = f.router.history.block({
-		enableBeforeUnload: false,
-		blockerFn: ({ nextLocation }) => {
-			if (!nextLocation.pathname.includes("/12008/form/")) return false;
-			heldFn();
-			return gate.promise;
-		},
-	});
-	let pending!: Promise<void>;
-	await act(async () => {
-		pending = current.copyFn(12003);
-	});
-	await vi.waitFor(() => expect(heldFn).toHaveBeenCalledOnce());
-	await f.navigateFn(pathFn("space-b"));
-	await act(async () => {
-		gate.resolve(false);
-		await pending;
-	});
-	expect(f.router.state.location.pathname).toBe(pathFn("space-b"));
-	releaseFn();
 });
 
 it("keeps the accepted return after its own publication removes the source space", async () => {

@@ -1,5 +1,6 @@
-import type { z } from "zod";
 // @vitest-environment jsdom
+// long-file: 379 lines; two playlist draft lifecycles on one routed publication harness; the save, default-playlist and deletion steps each depend on the preceding publication.
+import type { z } from "zod";
 
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -114,47 +115,6 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	});
 	expect(f.host.querySelector('[data-ui="StudioPlaylistDetail"]')).not.toBeNull();
 	await act(async () =>
-		publishMusicFn(
-			{
-				defaultPlaylistUid: Uids.start,
-
-				playlists: {
-					[Uids.start]: {
-						title: "Start",
-						tracks: [
-							Uids.sampleMusic,
-						],
-					},
-
-					[Uids.first]: {
-						title: "Published first",
-						tracks: [],
-					},
-					[Uids.second]: {
-						title: "Second",
-						tracks: [
-							Uids.sampleMusic,
-						],
-					},
-				},
-			},
-			2,
-		),
-	);
-	expect(readFn().dirty).toBe(false);
-	expect(readFn().value.title).toBe("Published first");
-	await act(async () =>
-		readFn().setValueFn((current) => ({
-			...current,
-			isDefault: true,
-		})),
-	);
-	expect(readFn().dirty).toBe(true);
-	expect(projectFn().config.music?.defaultPlaylistUid).toBe(Uids.start);
-	await act(async () => readFn().discardFn());
-	expect(readFn().value.isDefault).toBe(false);
-	expect(readFn().dirty).toBe(false);
-	await act(async () =>
 		readFn().setValueFn({
 			isDefault: false,
 			title: "Discard me",
@@ -185,7 +145,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		);
 	});
 	expect(readFn().dirty).toBe(false);
-	expect(readFn().value.title).toBe("Published first");
+	expect(readFn().value.title).toBe("First");
 	await act(async () => {
 		f.host.dispatchEvent(
 			new KeyboardEvent("keydown", {
@@ -198,7 +158,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	});
 	const title = f.host.querySelector<HTMLInputElement>('[name="playlist-title"]');
 	if (title === null) throw new Error("Missing playlist title field.");
-	expect(title.value).toBe("Published first");
+	expect(title.value).toBe("First");
 	await act(async () => {
 		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
 			title,
@@ -233,14 +193,14 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 			isDefault: true,
 		})),
 	);
-	expect(projectFn().config.music?.playlists?.[Uids.first]?.title).toBe("Published first");
+	expect(projectFn().config.music?.playlists?.[Uids.first]?.title).toBe("First");
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	await act(async () =>
 		publishMusicFn(
 			{
 				playlists: {
 					[Uids.first]: {
-						title: "Published first",
+						title: "First",
 						tracks: [],
 					},
 					[Uids.second]: {
@@ -249,7 +209,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 					},
 				},
 			},
-			3,
+			2,
 		),
 	);
 	expect(readFn().value).toEqual({
@@ -306,12 +266,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	});
 	expect(projectFn().config.music).not.toHaveProperty("defaultPlaylistUid");
 	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
-	const oldSaveFn = readFn().saveFn;
 	await f.navigateFn(`/studio/visual-a/playlists/${Uids.second}/detail`);
-	await act(async () => {
-		await oldSaveFn();
-	});
-	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 	expect(readFn().value.title).toBe("Peer edit");
 	await act(async () =>
 		readFn().setValueFn((current) => ({

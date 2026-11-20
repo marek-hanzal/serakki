@@ -8,7 +8,7 @@ import type { ProjectRepository } from "~studio/project-authoring/service/Projec
 import {
 	createTestRendererRuntime,
 	UnavailableStudioProjectRepository,
-} from "~test/support/createTestRendererRuntime";
+} from "~test/support/layer/TestRendererLayer";
 const cleanups: Array<() => Promise<void>> = [];
 beforeEach(() => vi.useRealTimers());
 afterEach(async () => {

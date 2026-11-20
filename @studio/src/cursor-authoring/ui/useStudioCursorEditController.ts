@@ -1,9 +1,8 @@
-// long-file: 268 lines; one cursor draft: artwork and hotspot intent, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 266 lines; one cursor draft: artwork and hotspot intent, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { useStudioDraftWrite } from "~studio/authoring-session/ui/useStudioDraftWrite";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
@@ -220,16 +219,15 @@ export const useStudioCursorEditController = ({
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => valid,
-		ownsRouteFn: (location) =>
-			location.fullPath ===
-				resolvePath(studioEntry, "./cursors/$cursorId/edit", "preserve") &&
-			isMatching(
-				{
-					projectId: project.projectId,
-					cursorId,
-				},
-				location.params,
-			),
+		route: {
+			paths: [
+				"./cursors/$cursorId/edit",
+			],
+			params: {
+				projectId: project.projectId,
+				cursorId,
+			},
+		},
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

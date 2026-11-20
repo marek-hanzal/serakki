@@ -24,7 +24,7 @@ import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/crea
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
@@ -113,7 +113,10 @@ export const renderFn = async ({
 			discardFn,
 			isDirtyFn: () => dirty,
 			isValidFn: () => true,
-			ownsRouteFn: () => false,
+			route: {
+				paths: [],
+				params: {},
+			},
 			saveFn,
 		});
 		commands = useStudioShellCommands({

@@ -1,7 +1,6 @@
 import type { z } from "zod";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -13,7 +12,6 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioGroupFormController {
 	export interface Props {
@@ -117,33 +115,6 @@ export const useStudioGroupFormController = ({
 		],
 	);
 	const definitionRoute = deleting ? "./groups/$groupUid/delete" : "./groups/$groupUid/form";
-	const ownsRouteFn = useCallback(
-		(location: BlockerLocation) =>
-			location.fullPath ===
-				resolvePath(
-					studioEntry,
-					identity.isNew ? "./groups/new" : definitionRoute,
-					"preserve",
-				) &&
-			isMatching(
-				identity.isNew
-					? {
-							projectId: project.projectId,
-						}
-					: {
-							projectId: project.projectId,
-							groupUid: identity.uid,
-						},
-				location.params,
-			),
-		[
-			studioEntry,
-			identity.isNew,
-			identity.uid,
-			project.projectId,
-			definitionRoute,
-		],
-	);
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "group",
 		uid: identity.uid,
@@ -159,7 +130,19 @@ export const useStudioGroupFormController = ({
 		replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
-		ownsRouteFn,
+		route: {
+			paths: [
+				identity.isNew ? "./groups/new" : definitionRoute,
+			],
+			params: identity.isNew
+				? {
+						projectId: project.projectId,
+					}
+				: {
+						projectId: project.projectId,
+						groupUid: identity.uid,
+					},
+		},
 		returnToDetail: !deleting,
 	});
 	const setTitleFn = useCallback(

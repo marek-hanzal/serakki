@@ -101,7 +101,10 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 			replaceConfigFn,
 			listLocation: location,
 			detailLocation: location,
-			ownsRouteFn: () => true,
+			route: {
+				paths: [],
+				params: {},
+			},
 		});
 		return null;
 	};

@@ -1,9 +1,9 @@
 import type { z } from "zod";
-import { resolvePath, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo, type RefObject } from "react";
+import { useRouter } from "@tanstack/react-router";
+import type { RefObject } from "react";
+import { P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -58,52 +58,19 @@ export const useStudioAudioResourceDetailController = ({
 	const to =
 		type === "music" ? "./music/$resourceUid/$sectionId" : "./sfx/$resourceUid/$sectionId";
 	const router = useRouter();
-	const navigation = useStudioShellNavigation();
-	const admitted = resource !== undefined && section !== "edit" && navigation.enabled;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			project.projectId,
-			type,
-			resourceUid,
-			admitted,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
 	useSectionShortcuts({
-		enabled: admitted,
+		enabled: resource !== undefined && section !== "edit",
 		options: AudioDetailSections,
-		onSelectFn: (tab) => {
-			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
-			const fullPath = resolvePath(studioEntry, to, "preserve");
-			// Edit shares this route ID; its waiting target must retire View/Delete shortcuts before mount.
-			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.fullPath === fullPath &&
-							"projectId" in match.params &&
-							match.params.projectId === project.projectId &&
-							"resourceUid" in match.params &&
-							match.params.resourceUid === resourceUid &&
-							"sectionId" in match.params &&
-							(match.params.sectionId === "view" ||
-								match.params.sectionId === "delete"),
-					)
-			)
-				return;
+		route: {
+			path: to,
+			params: {
+				projectId: project.projectId,
+				resourceUid,
+				// Edit shares this route; its waiting target must retire View/Delete shortcuts before mount.
+				sectionId: P.union("view", "delete"),
+			},
+		},
+		onSelectFn: (tab) =>
 			void router.navigate({
 				from: studioEntry,
 				to,
@@ -112,8 +79,7 @@ export const useStudioAudioResourceDetailController = ({
 					resourceUid,
 					sectionId: tab.id,
 				},
-			});
-		},
+			}),
 	});
 	return {
 		projectId: project.projectId,

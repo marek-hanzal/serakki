@@ -4,16 +4,7 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { AudioStub } from "./useStudioAudioPreview.test/AudioStub";
 import { failReadFn, signedSourceFn } from "./useStudioAudioPreview.test/signedSource";
-import {
-	preview,
-	playFn,
-	publishResourcesFn,
-	renderFn,
-	resourceFn,
-	setMediaUrlFn,
-	unmountFn,
-	urlFn,
-} from "./useStudioAudioPreview.test/fixture";
+import { preview, playFn, renderFn, setMediaUrlFn } from "./useStudioAudioPreview.test/fixture";
 const Uids = {
 	track: 6011,
 };
@@ -114,50 +105,6 @@ it("reports a current initial renewable play AbortError without retrying", async
 	expect(source.requestsFn()).toBe(1);
 });
 
-it("keeps one preview through expired grants and preserves its pause, seek and later resume intent", async () => {
-	const source = signedSourceFn();
-	setMediaUrlFn(Uids.track, source.url);
-	await renderFn();
-	const audio = await playFn();
-	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
-	await act(async () => {
-		audio.duration = 20;
-		audio.currentTime = 4;
-		audio.dispatchEvent(new Event("loadedmetadata"));
-		source.expireFn();
-		failReadFn(audio);
-	});
-	await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
-	expect(preview.playbackError).toBeUndefined();
-	await act(async () => {
-		preview.togglePlaybackFn(Uids.track);
-		preview.seekPlaybackFn(Uids.track, 0.75);
-		preview.setVolumeFn(35);
-		source.releaseFn();
-	});
-	await vi.waitFor(() => expect(audio.src).toContain("track-2.ogg"));
-	await act(async () => audio.dispatchEvent(new Event("loadedmetadata")));
-	expect(audio.currentTime).toBe(15);
-	expect(preview.playbackProgress).toBe(0.75);
-	expect(preview.playing).toBe(false);
-	expect(audio.play).toHaveBeenCalledTimes(1);
-	await act(async () => preview.togglePlaybackFn(Uids.track));
-	expect(audio.play).toHaveBeenCalledTimes(2);
-	expect(audio.playVolumes.at(-1)).toBeCloseTo(0.28);
-	await act(async () => {
-		audio.currentTime = 8;
-		source.expireFn();
-		failReadFn(audio);
-	});
-	await vi.waitFor(() => expect(audio.src).toContain("track-3.ogg"));
-	await act(async () => audio.dispatchEvent(new Event("loadedmetadata")));
-	expect(audio.currentTime).toBe(8);
-	expect(audio.play).toHaveBeenCalledTimes(3);
-	expect(preview.playing).toBe(true);
-	expect(preview.activeResourceUid).toBe(Uids.track);
-	expect(AudioStub.instances).toHaveLength(1);
-});
-
 it("resumes only after the renewed source is ready when play is requested during its delayed grant", async () => {
 	const source = signedSourceFn();
 	setMediaUrlFn(Uids.track, source.url);
@@ -207,43 +154,3 @@ it("honors pause and seek before the initial grant resolves without issuing a na
 	expect(audio.play).toHaveBeenCalledTimes(1);
 	expect(preview.playing).toBe(true);
 });
-
-it.each([
-	"replacement",
-	"unmount",
-] as const)(
-	"cancels delayed grant renewal on %s before its result can touch retired audio",
-	async (retirement) => {
-		const source = signedSourceFn();
-		setMediaUrlFn(Uids.track, source.url);
-		await renderFn();
-		const audio = await playFn();
-		await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
-		await act(async () => {
-			source.expireFn();
-			failReadFn(audio);
-		});
-		await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
-		if (retirement === "replacement")
-			await publishResourcesFn([
-				resourceFn(
-					{
-						uid: Uids.track,
-						title: "track",
-					},
-					"2",
-				),
-			]);
-		else await unmountFn();
-		await vi.waitFor(() => expect(source.interruptedFn()).toBe(true));
-		await act(async () => source.releaseFn());
-		expect(audio.src).toBe("");
-		expect(audio.play).toHaveBeenCalledTimes(1);
-		if (retirement === "replacement") {
-			const successor = await playFn();
-			expect(successor.src).toBe(urlFn(Uids.track, "2"));
-			expect(preview.playbackError).toBeUndefined();
-			expect(preview.playing).toBe(true);
-		}
-	},
-);

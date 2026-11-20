@@ -1,5 +1,4 @@
-import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
-import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
+import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -16,7 +15,6 @@ import {
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
-import { match } from "ts-pattern";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -29,20 +27,24 @@ import { StudioAudioResourceDetail } from "~studio/audio-authoring/ui/StudioAudi
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
-import { StudioVisualEdit } from "~studio/resource-authoring/ui/StudioVisualEdit";
 import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
-export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
-	const resourceUid = match(type)
-		.with("artwork", () => StudioTestUids.waterArtwork)
-		.with("image", () => StudioTestUids.hero)
-		.otherwise(() => Uids.recording);
+/** Mounts one routed Music section, Edit by default, whose project publications arrive through the Studio bridge. */
+export const mountResourceFn = async ({
+	section = "edit",
+	editLoaderFn,
+}: {
+	readonly section?: "view" | "edit";
+	/** Holds a navigation to Edit pending while the departing section stays mounted. */
+	readonly editLoaderFn?: () => Promise<void>;
+} = {}) => {
+	const resourceUid = Uids.recording;
 	let current: ProjectPayloadSchema.Type = {
-		projectId: `resource-publication-${type}`,
+		projectId: "resource-publication-music",
 		title: studioTestConfig.meta.title,
 		version: {
 			major: 1,
@@ -52,65 +54,52 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		updatedAtMs: 1,
 		revision: 1,
 		config: prepareGameConfigFn(studioTestConfig),
-		resources:
-			type === "music" || type === "sfx"
-				? [
-						...studioTestResources,
-						{
-							uid: resourceUid,
-							type,
-							title: "Recording",
-							size: 10,
-							version: "1",
-						},
-					]
-				: studioTestResources,
+		resources: [
+			...studioTestResources,
+			{
+				uid: resourceUid,
+				type: "music",
+				title: "Recording",
+				size: 10,
+				version: "1",
+			},
+		],
 	};
 	let changedFn: ((projectId: string) => void) | undefined;
-	const writeFn = vi.fn(
-		async (request: {
-			expectedRevision: number;
-			title?: string;
-			resource?: {
-				uid: number;
-				title: string;
-			};
-		}) => {
-			if (request.expectedRevision !== current.revision)
-				return {
-					type: "failure",
-					error: {
-						operation: "save-resource-metadata",
-						reason: "revision-conflict",
-						message: "Changed.",
-					},
-				};
-			current = {
-				...current,
-				revision: current.revision + 1,
-				updatedAtMs: current.updatedAtMs + 1,
-				resources: current.resources.map((resource) =>
-					resource.uid === resourceUid
-						? {
-								...resource,
-								title: request.title ?? request.resource?.title ?? resource.title,
-							}
-						: resource,
-				),
-			};
+	const writeFn = vi.fn(async (request: { expectedRevision: number; title: string }) => {
+		if (request.expectedRevision !== current.revision)
 			return {
-				type: "success",
-				value: serializeProjectFn(current),
+				type: "failure",
+				error: {
+					operation: "save-resource-metadata",
+					reason: "revision-conflict",
+					message: "Changed.",
+				},
 			};
-		},
-	);
+		current = {
+			...current,
+			revision: current.revision + 1,
+			updatedAtMs: current.updatedAtMs + 1,
+			resources: current.resources.map((resource) =>
+				resource.uid === resourceUid
+					? {
+							...resource,
+							title: request.title,
+						}
+					: resource,
+			),
+		};
+		return {
+			type: "success",
+			value: serializeProjectFn(current),
+		};
+	});
 	vi.stubGlobal("serakkiStudio", {
 		studio: {
 			readProjectFn: async () => ({
 				type: "success",
 				value: serializeProjectFn(current),
 			}),
-			replaceResourceFn: writeFn,
 			saveResourceMetadataFn: writeFn,
 			onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
 				changedFn = listenerFn;
@@ -149,83 +138,40 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			</StudioProjectProvider>
 		),
 	});
-	const collection = type === "image" ? "images" : type;
-	const edit = createRoute({
+	const detail = createRoute({
 		getParentRoute: () => studio,
-		path: `${collection}/$resourceUid/edit`,
-		params: {
-			parse: ({ resourceUid, ...rest }) => ({
-				...rest,
-				resourceUid: IdKeySchema.parse(resourceUid),
-			}),
-			stringify: ({ resourceUid, ...rest }) => ({
-				...rest,
-				resourceUid: String(resourceUid),
-			}),
-		},
-		component: () =>
-			type === "music" || type === "sfx" ? (
+		path: "music/$resourceUid/$sectionId",
+		params: StudioAudioResourceRouteParams,
+		loader: ({ params }) => (params.sectionId === "edit" ? editLoaderFn?.() : undefined),
+		component: () => {
+			const { sectionId } = detail.useParams();
+			return (
 				<StudioAudioResourceDetail
+					key={sectionId}
 					resourceUid={resourceUid}
-					type={type}
-					section="edit"
+					type="music"
+					section={sectionId === "edit" ? "edit" : "view"}
 				/>
-			) : (
-				<StudioVisualEdit
-					resourceUid={resourceUid}
-					type={type}
-					filter="all"
-					query=""
-				/>
-			),
+			);
+		},
 	});
 	const list = createRoute({
 		getParentRoute: () => studio,
-		path: collection,
+		path: "music",
 		component: () => <p>Collection</p>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
 				studio.addChildren([
-					edit,
+					detail,
 					list,
-					createRoute({
-						getParentRoute: () => studio,
-						path: `${collection}/$resourceUid/detail/overview`,
-						params: {
-							parse: ({ resourceUid, ...rest }) => ({
-								...rest,
-								resourceUid: IdKeySchema.parse(resourceUid),
-							}),
-							stringify: ({ resourceUid, ...rest }) => ({
-								...rest,
-								resourceUid: String(resourceUid),
-							}),
-						},
-						component: () => null,
-					}),
-					createRoute({
-						getParentRoute: () => studio,
-						path: `${collection}/$resourceUid/view`,
-						params: {
-							parse: ({ resourceUid, ...rest }) => ({
-								...rest,
-								resourceUid: IdKeySchema.parse(resourceUid),
-							}),
-							stringify: ({ resourceUid, ...rest }) => ({
-								...rest,
-								resourceUid: String(resourceUid),
-							}),
-						},
-						component: () => null,
-					}),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/studio/${loaded.projectId}/${collection}/${resourceUid}/edit`,
+				`/studio/${loaded.projectId}/music/${resourceUid}/${section}`,
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -257,7 +203,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		router,
 		writeFn,
 		unmountFn: () => act(async () => root.unmount()),
-		collectionPath: `/studio/${loaded.projectId}/${collection}`,
+		/** Publishes a peer title, or deletes the recording when the title is omitted. */
 		publishFn: async (title?: string) => {
 			current = {
 				...current,

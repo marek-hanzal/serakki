@@ -1,9 +1,8 @@
-// long-file: 506 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 505 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
@@ -463,15 +462,15 @@ export const useStudioVisualEditController = ({
 					}),
 				),
 			),
-		ownsRouteFn: (location) =>
-			location.fullPath ===
-				(type === "artwork"
-					? resolvePath(studioEntry, "./artwork/$resourceUid/edit", "preserve")
-					: resolvePath(studioEntry, "./images/$resourceUid/edit", "preserve")) &&
-			"projectId" in location.params &&
-			location.params.projectId === project.projectId &&
-			"resourceUid" in location.params &&
-			location.params.resourceUid === resourceUid,
+		route: {
+			paths: [
+				type === "artwork" ? "./artwork/$resourceUid/edit" : "./images/$resourceUid/edit",
+			],
+			params: {
+				projectId: project.projectId,
+				resourceUid,
+			},
+		},
 		saveFn: persistFn,
 	});
 	const settledError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));

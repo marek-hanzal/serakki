@@ -13,7 +13,7 @@ import {
 import {
 	createTestRendererRuntime,
 	UnavailableStudioProjectRepository,
-} from "~test/support/createTestRendererRuntime";
+} from "~test/support/layer/TestRendererLayer";
 const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: studioTestPayload.config.meta.title,

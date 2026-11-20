@@ -1,11 +1,11 @@
 import type { z } from "zod";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
-import { resolvePath, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo, type RefObject } from "react";
+import { useRouter } from "@tanstack/react-router";
+import type { RefObject } from "react";
+import { P } from "ts-pattern";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/StudioArtworkDetailSections";
 import { StudioImageDetailSections } from "~studio/image-authoring/type/StudioImageDetailSections";
@@ -31,7 +31,7 @@ export namespace useStudioVisualDetailController {
 	}
 }
 
-/** Owns the routed visual lifetime and its section shortcuts for the canonical resource. */
+/** Owns the section shortcuts of one routed visual visit for the canonical resource. */
 export const useStudioVisualDetailController = ({
 	filter,
 	query,
@@ -49,57 +49,25 @@ export const useStudioVisualDetailController = ({
 	const sections: ReadonlyArray<
 		StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
 	> = type === "artwork" ? StudioArtworkDetailSections : StudioImageDetailSections;
-	const navigation = useStudioShellNavigation();
-	const admitted = resource !== undefined && navigation.enabled;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			project,
-			type,
-			resourceUid,
-			filter,
-			query,
-			admitted,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	const ownsRouteFn = () => {
-		if (!owner.active || !admitted || !navigation.canNavigateFn()) return false;
-		const fullPath = resolvePath(
-			studioEntry,
-			type === "artwork" ? "./artwork/$resourceUid/detail" : "./images/$resourceUid/detail",
-			"preserve",
-		);
-		// Pending navigation can replace the identity or search before React retires this owner.
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.fullPath === fullPath &&
-					"projectId" in match.params &&
-					match.params.projectId === project.projectId &&
-					"resourceUid" in match.params &&
-					match.params.resourceUid === resourceUid &&
-					(match.search.filter ?? "all") === filter &&
-					(match.search.query ?? "") === query,
-			);
-	};
 	useSectionShortcuts<StudioArtworkDetailSections.Section | StudioImageDetailSections.Section>({
-		enabled: admitted,
+		enabled: resource !== undefined,
 		options: sections,
-		onSelectFn: (section) => {
-			if (!ownsRouteFn()) return;
+		route: {
+			path:
+				type === "artwork"
+					? "./artwork/$resourceUid/detail"
+					: "./images/$resourceUid/detail",
+			params: {
+				projectId: project.projectId,
+				resourceUid,
+			},
+			// A missing search value reads as its route default.
+			search: {
+				filter: filter === "all" ? P.optional(P.union("all", null)) : filter,
+				query: query === "" ? P.optional(P.union("", null)) : query,
+			},
+		},
+		onSelectFn: (section) =>
 			void router.navigate({
 				from: studioEntry,
 				to: section.to,
@@ -111,8 +79,7 @@ export const useStudioVisualDetailController = ({
 					filter,
 					query,
 				},
-			});
-		},
+			}),
 	});
 	return {
 		projectId: project.projectId,

@@ -8,7 +8,7 @@ import { type ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
 import { type StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
 const Uids = {
 	prepared: 6036,
 };

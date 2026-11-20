@@ -1,7 +1,7 @@
+// long-file: 257 lines; one Atmosphere catalogue draft: its private lighting-draft normalization, routes and edit callbacks share one draft session.
 import type { z } from "zod";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching } from "ts-pattern";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
@@ -12,7 +12,6 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioAtmosphereFormController {
 	export interface Props {
@@ -185,33 +184,6 @@ export const useStudioAtmosphereFormController = ({
 		section === "delete"
 			? "./atmospheres/$atmosphereUid/detail"
 			: "./atmospheres/$atmosphereUid/form";
-	const ownsRouteFn = useCallback(
-		(location: BlockerLocation) =>
-			location.fullPath ===
-				resolvePath(
-					studioEntry,
-					identity.isNew ? "./atmospheres/new" : definitionRoute,
-					"preserve",
-				) &&
-			isMatching(
-				identity.isNew
-					? {
-							projectId: project.projectId,
-						}
-					: {
-							projectId: project.projectId,
-							atmosphereUid: identity.uid,
-						},
-				location.params,
-			),
-		[
-			studioEntry,
-			identity.isNew,
-			project.projectId,
-			identity.uid,
-			definitionRoute,
-		],
-	);
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "atmosphere",
 		uid: identity.uid,
@@ -223,7 +195,19 @@ export const useStudioAtmosphereFormController = ({
 		replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
-		ownsRouteFn,
+		route: {
+			paths: [
+				identity.isNew ? "./atmospheres/new" : definitionRoute,
+			],
+			params: identity.isNew
+				? {
+						projectId: project.projectId,
+					}
+				: {
+						projectId: project.projectId,
+						atmosphereUid: identity.uid,
+					},
+		},
 		returnToDetail: section !== "delete",
 	});
 	const setTitleFn = useCallback(

@@ -1,4 +1,4 @@
-// long-file: 526 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 529 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -53,12 +53,15 @@ type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
-	useStudioShellNavigation: () => ({
-		enabled: true,
-		canNavigateFn: () => true,
-	}),
-}));
+vi.mock("~studio/authoring-shell/ui/StudioShellNavigationContext", async () => {
+	const { createContext } = await import("react");
+	return {
+		StudioShellNavigationContext: createContext({
+			enabled: true,
+			canNavigateFn: () => true,
+		}),
+	};
+});
 
 vi.mock("~studio/project-authoring/fx/readProjectFx", () => ({
 	readProjectFx: () => Effect.succeed(state.project),

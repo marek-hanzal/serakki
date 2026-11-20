@@ -1,10 +1,6 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
-import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
-
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-
+import { useNavigate } from "@tanstack/react-router";
 import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 
 export namespace useProjectSectionShortcuts {
@@ -20,51 +16,16 @@ export const useProjectSectionShortcuts = ({
 	destination = "detail",
 }: useProjectSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
-	const router = useRouter();
-	const navigation = useStudioShellNavigation();
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			projectId,
-			destination,
-			navigation.enabled,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
-		enabled: navigation.enabled,
 		options: ProjectSections,
-		onSelectFn: (section) => {
-			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return;
-			const fullPath = resolvePath(
-				studioEntry,
-				destination === "detail" ? "./project/detail" : "./project/form",
-				"preserve",
-			);
-			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.fullPath === fullPath &&
-							"projectId" in match.params &&
-							match.params.projectId === projectId,
-					)
-			)
-				return;
+		route: {
+			path: destination === "detail" ? "./project/detail" : "./project/form",
+			params: {
+				projectId,
+			},
+		},
+		onSelectFn: (section) =>
 			void navigateFn({
 				from: studioEntry,
 				to:
@@ -75,7 +36,6 @@ export const useProjectSectionShortcuts = ({
 					projectId,
 					sectionId: section.id,
 				},
-			});
-		},
+			}),
 	});
 };

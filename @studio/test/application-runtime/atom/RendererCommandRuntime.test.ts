@@ -11,7 +11,7 @@ const state = {
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 
 Effect.runSync(
 	RendererRuntime.installFx(

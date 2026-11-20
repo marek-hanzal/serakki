@@ -1,13 +1,11 @@
-// long-file: 312 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
+// long-file: 309 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
-import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { useRouter } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useCallback, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -280,19 +278,18 @@ export const useStudioResourceMetadataEditController = ({
 			ResourceMetadataSchema.safeParse({
 				title,
 			}).success,
-		ownsRouteFn: (location) =>
-			location.fullPath ===
-				(type === "music"
-					? resolvePath(studioEntry, "./music/$resourceUid/$sectionId", "preserve")
-					: resolvePath(studioEntry, "./sfx/$resourceUid/$sectionId", "preserve")) &&
-			isMatching(
-				{
-					sectionId: "edit",
-					projectId: project.projectId,
-					resourceUid: resource.uid,
-				},
-				location.params,
-			),
+		route: {
+			paths: [
+				type === "music"
+					? "./music/$resourceUid/$sectionId"
+					: "./sfx/$resourceUid/$sectionId",
+			],
+			params: {
+				sectionId: "edit",
+				projectId: project.projectId,
+				resourceUid: resource.uid,
+			},
+		},
 		saveFn: persistFn,
 	});
 	return {

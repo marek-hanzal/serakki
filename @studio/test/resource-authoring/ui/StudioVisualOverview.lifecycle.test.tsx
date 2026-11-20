@@ -23,7 +23,7 @@ import { createStudioProjectSearchFx } from "~studio/project-search/fx/createStu
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { StudioVisualOverview } from "~studio/resource-authoring/ui/StudioVisualOverview";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 const Uids = {
 	first: 6033,
 };

@@ -8,9 +8,11 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import {
+	TestRendererLayer,
+	UnavailableStudioProjectRepository,
+} from "~test/support/layer/TestRendererLayer";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { loadProjectCatalogFx } from "~studio/project-authoring/fx/loadProjectCatalogFx";
 import { act, Component, createElement, type PropsWithChildren } from "react";

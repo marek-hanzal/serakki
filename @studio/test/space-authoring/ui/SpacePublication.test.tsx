@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// long-file: 377 lines; one Space form publication harness (captured controls over the routed fixture) shared by its placement, same-turn pinning and conflict, size, and creation and section-retention scenarios.
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -169,20 +170,41 @@ it("marks the invalid saved placement after an earlier masked draft guide", asyn
 	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
 });
 
-it("confirms a space write against fresh config while preserving an externally added peer", async () => {
+it("pins a same-turn first edit to its source and confirms it against fresh config while preserving an externally added peer", async () => {
 	fixture = await mountFormFn();
-	await editTitleFn("Local title");
-	await fixture.publishFn(
-		projectFn(2, [
-			space,
+	const f = fixture;
+	await f.sectionFn("board");
+	const board = controls.board;
+	if (board?.mode !== "edit") throw new Error("Missing editable Board.");
+	await act(async () => {
+		board.onCellsChangeFn([
 			{
-				...space,
-				uid: 12004,
-				title: "Agent peer",
+				itemUid: 101,
+				x: 1,
+				y: 1,
 			},
-		]),
-	);
-	const owner = fixture.owner;
+		]);
+		await f.publishFn(
+			projectFn(2, [
+				{
+					...space,
+					title: "Remote title",
+					height: 3,
+				},
+				{
+					...space,
+					uid: 12004,
+					title: "Agent peer",
+				},
+			]),
+		);
+	});
+	await f.sectionFn("general");
+	expect(controls.title?.value).toBe(space.title);
+	expect(controls.numbers.get("Height")?.value).toBe(space.height);
+	expect(document.querySelector('[data-ui="StudioDraftConflictDialog"]')).toBeNull();
+	await editTitleFn("Local title");
+	const owner = f.owner;
 	const { leaving } = await act(async () => ({
 		leaving: owner.requestLeaveFn(),
 	}));
@@ -314,7 +336,26 @@ it("edits a numeric UID separately from creation and retains a fresh draft acros
 	await fixture.sectionFn("general");
 	expectDraftFn();
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	await act(async () => expect(await pageFn().saveFn()).toBe(true));
+	const router = fixture.router;
+	const commitLocationFn = router.commitLocation.bind(router);
+	const navigation = Promise.withResolvers<void>();
+	const commit = vi.spyOn(router, "commitLocation").mockImplementation(async (...location) => {
+		await navigation.promise;
+		return commitLocationFn(...location);
+	});
+	let saving!: Promise<boolean>;
+	await act(async () => {
+		saving = pageFn().saveFn();
+		await vi.waitFor(() => expect(commit).toHaveBeenCalledOnce());
+	});
+	// The accepted new space projects canonical source while its saved navigation waits.
+	expect(pageFn().saving).toBe(false);
+	expect(controls.title?.value).toBe("Local title");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	await act(async () => {
+		navigation.resolve();
+		expect(await saving).toBe(true);
+	});
 	const saved = fixture.replaceConfigFn.mock.lastCall?.[0].config.spaces;
 	const created = saved?.[1];
 	if (created === undefined) throw new Error("Missing saved new space.");

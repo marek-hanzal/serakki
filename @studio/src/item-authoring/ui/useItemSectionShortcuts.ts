@@ -1,9 +1,7 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
-import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
-import { isMatching } from "ts-pattern";
-import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
+import { useNavigate } from "@tanstack/react-router";
+import { P } from "ts-pattern";
 import type { SectionDescriptor } from "~studio/item-authoring/type/SectionDescriptor";
 
 export namespace useItemSectionShortcuts {
@@ -31,66 +29,28 @@ export const useItemSectionShortcuts = ({
 	sections,
 }: useItemSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
-	const router = useRouter();
-	const navigation = useStudioShellNavigation();
-	const admitted = enabled && navigation.enabled;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			projectId,
-			itemUid,
-			destination,
-			search?.defaultTitle,
-			search?.create,
-			search?.resourceUid,
-			admitted,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
-		enabled: admitted,
+		enabled,
 		options: sections,
-		onSelectFn: (section) => {
-			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
-			const fullPath = resolvePath(
-				studioEntry,
-				destination === "detail" ? "./items/$itemUid/detail" : "./items/$itemUid/form",
-				"preserve",
-			);
-			// A waiting target can retire this Item or form seed before React commits its replacement.
-			if (
-				!router.matchRoutes(router.state.location).some(
-					(match) =>
-						isMatching(
-							{
-								fullPath,
-								params: {
-									projectId,
-									itemUid,
-								},
-							},
-							match,
-						) &&
-						(destination !== "form" ||
-							(match.search.defaultTitle === search?.defaultTitle &&
-								match.search.create === search?.create &&
-								match.search.resourceUid === search?.resourceUid)),
-				)
-			)
-				return;
+		route: {
+			path: destination === "detail" ? "./items/$itemUid/detail" : "./items/$itemUid/form",
+			params: {
+				projectId,
+				itemUid,
+			},
+			// A waiting target can retire this Item or form seed before React commits its replacement;
+			// an absent seed value also matches a missing search key.
+			search:
+				destination === "form"
+					? {
+							defaultTitle: search?.defaultTitle ?? P.optional(undefined),
+							create: search?.create ?? P.optional(undefined),
+							resourceUid: search?.resourceUid ?? P.optional(undefined),
+						}
+					: undefined,
+		},
+		onSelectFn: (section) =>
 			void navigateFn({
 				from: studioEntry,
 				to:
@@ -103,7 +63,6 @@ export const useItemSectionShortcuts = ({
 					sectionId: section.id,
 				},
 				search,
-			});
-		},
+			}),
 	});
 };

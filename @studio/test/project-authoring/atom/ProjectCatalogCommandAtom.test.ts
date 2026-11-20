@@ -1,5 +1,6 @@
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
+// long-file: 351 lines; one ProjectCatalogCommandAtom admission suite whose hoisted capability mock, runtime mock and registry harness serve all its command scenarios.
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Cause, Effect as EffectModule, type Context as ContextModule } from "effect";
@@ -47,7 +48,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		"~test/support/fx/createTestStudioProjectDirectoriesFx"
 	);
 	const { UnavailableStudioProjectRepository } = await import(
-		"~test/support/createTestRendererRuntime"
+		"~test/support/layer/TestRendererLayer"
 	);
 	const repository = {
 		...UnavailableStudioProjectRepository,

@@ -6,7 +6,6 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
-	useParams,
 } from "@tanstack/react-router";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,17 +13,12 @@ import { vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
-import { SpaceForm } from "~studio/space-authoring/ui/SpaceForm";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { createStudioProjectIdSpacesSpaceUidFormRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdSpacesSpaceUidFormRouteFn";
 import { createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn";
 import {
@@ -33,52 +27,14 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
-const Surface = ({ destination }: { readonly destination: "detail" | "form" | "new" }) => {
-	const { spaceUid, sectionId } = useParams({
-		strict: false,
-	});
-	const project = useStudioProject();
-	const section = sectionId === "board" ? "board" : "general";
-	if (destination === "new")
-		return (
-			<SpaceForm
-				newUid={12009}
-				key={project.projectId}
-				section={section}
-			/>
-		);
-	if (spaceUid === undefined) throw new Error("Missing space identity.");
-	if (destination === "detail")
-		return (
-			<SpaceSectionBar
-				projectId={project.projectId}
-				destination="detail"
-				spaceUid={spaceUid}
-			/>
-		);
-	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
-	if (space === undefined) throw new Error("Missing space.");
-	return (
-		<SpaceForm
-			key={spaceUid}
-			space={space}
-			section={section}
-		/>
-	);
-};
-
 export const createFixtureFn = async ({
 	initialPath,
-	sectionLoaderFn,
-	outsideLoaderFn,
 	viewFn,
 	onErrorFn,
 }: {
 	readonly initialPath: string;
-	readonly sectionLoaderFn?: () => Promise<void>;
-	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly onErrorFn?: (error: unknown) => void;
-	readonly viewFn?: (destination: "detail" | "form" | "new" | "list") => ReactNode;
+	readonly viewFn: () => ReactNode;
 }) => {
 	const project = {
 		projectId: "space-a",
@@ -198,8 +154,7 @@ export const createFixtureFn = async ({
 			parse: (raw) => parseDetailFn(raw),
 			stringify: (params) => stringifyDetailFn(params),
 		},
-		component: () => (viewFn ? viewFn("detail") : <Surface destination="detail" />),
-		loader: ({ params }) => (params.sectionId === "board" ? sectionLoaderFn?.() : undefined),
+		component: viewFn,
 	});
 	const form = createRoute({
 		getParentRoute: () => studio,
@@ -208,44 +163,25 @@ export const createFixtureFn = async ({
 			parse: (raw) => parseFormFn(raw),
 			stringify: (params) => stringifyFormFn(params),
 		},
-		component: () => (viewFn ? viewFn("form") : <Surface destination="form" />),
+		component: viewFn,
 	});
-	const creation = createRoute({
-		getParentRoute: () => studio,
-		path: "spaces/new",
-		component: () => (viewFn ? viewFn("new") : <Surface destination="new" />),
-	});
-	const sectionRoute = (parent: typeof form | typeof creation) =>
-		createRoute({
-			getParentRoute: () => parent,
-			path: "$sectionId",
-			loader: ({ params }) =>
-				params.sectionId === "board" ? sectionLoaderFn?.() : undefined,
-		});
-
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
 				studio.addChildren([
 					detail,
 					form.addChildren([
-						sectionRoute(form),
-					]),
-					creation.addChildren([
-						sectionRoute(creation),
+						createRoute({
+							getParentRoute: () => form,
+							path: "$sectionId",
+						}),
 					]),
 					createRoute({
 						getParentRoute: () => studio,
 						path: "spaces",
-						component: () => viewFn?.("list"),
+						component: viewFn,
 					}),
 				]),
-				createRoute({
-					getParentRoute: () => rootRoute,
-					path: "/outside",
-					component: () => null,
-					loader: outsideLoaderFn,
-				}),
 			]),
 		]),
 		history: createMemoryHistory({
@@ -274,22 +210,8 @@ export const createFixtureFn = async ({
 			</RegistryContext.Provider>,
 		),
 	);
-	const buttonFn = (dataUi: string) => {
-		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
-		if (button === null) throw new Error(`Missing ${dataUi}.`);
-		return button;
-	};
 	return {
 		router,
-		host,
-		unsaved: RendererRuntime.runSync(StudioUnsavedChanges),
-		awaitIdleFn,
-		refreshProjectFn,
-		leaveFn,
-		admission: RendererRuntime.runSync(ProjectWriteAdmission),
-		exitFn: () => buttonFn("StudioExit").click(),
-		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
-		isPendingFn: () => buttonFn("StudioExit").disabled,
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({
@@ -297,7 +219,6 @@ export const createFixtureFn = async ({
 				});
 			}),
 		closeFn: async () => {
-			RendererRuntime.runSync(StudioUnsavedChanges).discardAllFn();
 			await act(async () => root.unmount());
 			await RendererRuntime.runPromise(releaseCurrentStudioBoardGameFx);
 			for (const releaseFn of releases) releaseFn();

@@ -25,7 +25,7 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 const state = vi.hoisted(
 	(): {

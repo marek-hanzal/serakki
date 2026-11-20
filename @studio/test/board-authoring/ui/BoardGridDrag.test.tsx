@@ -28,9 +28,15 @@ it("retires a pressed drag when accepted width changes even if its target stays 
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
 });
 
-it("commits the latest target once when initial drag moves batch across cells", async () => {
+it("commits the latest target once when initial drag moves batch across cells and never outside the grid", async () => {
 	const targetX = 2;
 	const fixture = await mountBoardFn();
+	await act(async () => {
+		pointerFn(fixture.cellFn(0), "pointerdown");
+		pointerFn(fixture.cellFn(1), "pointermove", 20);
+		pointerFn(document.body, "pointerup", 30);
+	});
+	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
 	await act(async () => {
 		pointerFn(fixture.cellFn(0), "pointerdown");
 		pointerFn(fixture.cellFn(1), "pointermove", 20);

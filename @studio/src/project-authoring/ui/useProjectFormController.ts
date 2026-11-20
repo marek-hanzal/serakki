@@ -1,8 +1,6 @@
-// long-file: 412 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
-import { resolvePath } from "@tanstack/react-router";
-import { isMatching, P } from "ts-pattern";
+// long-file: 408 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
+import { P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
@@ -59,7 +57,6 @@ export const useProjectFormController = ({
 	onInvalidDestinationFn,
 	onSavedFn,
 }: useProjectFormController.Props) => {
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 
 	const project = useStudioProject();
@@ -356,18 +353,17 @@ export const useProjectFormController = ({
 		id: `project:${project.projectId}`,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => schema.safeParse(form.state.values).success,
-		ownsRouteFn: (location) =>
-			(location.fullPath === resolvePath(studioEntry, "./project/form", "preserve") ||
-				location.fullPath === resolvePath(studioEntry, "./project/form/", "preserve") ||
-				location.fullPath ===
-					resolvePath(studioEntry, "./project/form/$sectionId", "preserve")) &&
-			isMatching(
-				{
-					projectId: project.projectId,
-					sectionId: P.optional(P.not("translations")),
-				},
-				location.params,
-			),
+		route: {
+			paths: [
+				"./project/form",
+				"./project/form/",
+				"./project/form/$sectionId",
+			],
+			params: {
+				projectId: project.projectId,
+				sectionId: P.optional(P.not("translations")),
+			},
+		},
 		saveFn: saveDraftFn,
 	});
 	const firstValidationIssue = validationIssues[0];

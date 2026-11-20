@@ -3,7 +3,7 @@ import { type ComponentProps } from "react";
 import { vi } from "vitest";
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
 import { renderProjectCatalog } from "../ProjectCatalog.test/fixture";
 
 const observed = vi.hoisted(() => {

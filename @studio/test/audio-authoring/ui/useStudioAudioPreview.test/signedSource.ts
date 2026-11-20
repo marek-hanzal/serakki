@@ -6,7 +6,6 @@ export const signedSourceFn = (delayedRequest = 2) => {
 	let stale = true;
 	let current = "";
 	let requests = 0;
-	let interrupted = false;
 	let releaseFn: () => void = () => undefined;
 	const release = new Promise<void>((resolveFn) => {
 		releaseFn = resolveFn;
@@ -17,14 +16,7 @@ export const signedSourceFn = (delayedRequest = 2) => {
 			Effect.gen(function* () {
 				if (stale) {
 					requests += 1;
-					if (requests === delayedRequest)
-						yield* Effect.promise(() => release).pipe(
-							Effect.onInterrupt(() =>
-								Effect.sync(() => {
-									interrupted = true;
-								}),
-							),
-						);
+					if (requests === delayedRequest) yield* Effect.promise(() => release);
 					current = `https://cdn.test/account/track-${requests}.ogg`;
 					stale = false;
 				}
@@ -43,7 +35,6 @@ export const signedSourceFn = (delayedRequest = 2) => {
 			stale = true;
 		},
 		requestsFn: () => requests,
-		interruptedFn: () => interrupted,
 	};
 };
 

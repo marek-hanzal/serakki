@@ -1,6 +1,5 @@
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
@@ -8,7 +7,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioMaterialFormController {
 	export interface Props {
@@ -135,32 +133,6 @@ export const useStudioMaterialFormController = ({
 			identity.uid,
 		],
 	);
-	const ownsRouteFn = useCallback(
-		(location: BlockerLocation) =>
-			location.fullPath ===
-				resolvePath(
-					studioEntry,
-					identity.isNew ? "./materials/new" : "./materials/$materialUid/detail",
-					"preserve",
-				) &&
-			isMatching(
-				identity.isNew
-					? {
-							projectId: project.projectId,
-						}
-					: {
-							projectId: project.projectId,
-							materialUid: identity.uid,
-						},
-				location.params,
-			),
-		[
-			studioEntry,
-			identity.isNew,
-			project.projectId,
-			identity.uid,
-		],
-	);
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "material",
 		uid: identity.uid,
@@ -172,7 +144,19 @@ export const useStudioMaterialFormController = ({
 		replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
-		ownsRouteFn,
+		route: {
+			paths: [
+				identity.isNew ? "./materials/new" : "./materials/$materialUid/detail",
+			],
+			params: identity.isNew
+				? {
+						projectId: project.projectId,
+					}
+				: {
+						projectId: project.projectId,
+						materialUid: identity.uid,
+					},
+		},
 	});
 	return {
 		material: draft.value,

@@ -1,4 +1,4 @@
-// long-file: 324 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
+// long-file: 327 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -22,12 +22,15 @@ vi.mock("~studio/authoring-shell/ui/StudioPageHelp", () => ({
 }));
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
-	useStudioShellNavigation: () => ({
-		enabled: true,
-		canNavigateFn: () => true,
-	}),
-}));
+vi.mock("~studio/authoring-shell/ui/StudioShellNavigationContext", async () => {
+	const { createContext } = await import("react");
+	return {
+		StudioShellNavigationContext: createContext({
+			enabled: true,
+			canNavigateFn: () => true,
+		}),
+	};
+});
 
 vi.mock("@effect/atom-react", () => ({
 	scheduleTask: vi.fn(),

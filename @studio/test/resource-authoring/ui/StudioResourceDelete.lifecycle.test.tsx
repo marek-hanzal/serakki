@@ -1,18 +1,39 @@
 // @vitest-environment jsdom
+import { Cause, Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
+import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { mountFn, pathFn, projectFn, readFn } from "./StudioResourceDelete.lifecycle.test/fixture";
 const Uids = {
 	first: 6033,
 	second: 8003,
 };
 
+/** Replaces one accepted deletion Effect when a scenario needs an exact failure Cause; otherwise the real command runs. */
+const deletion = vi.hoisted(
+	(): {
+		overrideFx?: () => Effect.Effect<void, unknown>;
+	} => ({}),
+);
+vi.mock("~studio/resource-authoring/fx/deleteStudioResourceFx", async (importOriginal) => {
+	const actual =
+		await importOriginal<
+			typeof import("~studio/resource-authoring/fx/deleteStudioResourceFx")
+		>();
+	return {
+		deleteStudioResourceFx: (props: Parameters<typeof actual.deleteStudioResourceFx>[0]) =>
+			deletion.overrideFx?.() ?? actual.deleteStudioResourceFx(props),
+	};
+});
+
 let fixture: Awaited<ReturnType<typeof mountFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
+	delete deletion.overrideFx;
+	vi.restoreAllMocks();
 });
 
 it.each([
@@ -115,7 +136,7 @@ it("retires confirmation on same-revision publication and rejects missing or ret
 	expect(f.deleteResourceFn).not.toHaveBeenCalled();
 });
 
-it("settles an accepted deletion in its original project while a successor owns its own confirmation", async () => {
+it("admits one same-stack confirmation and settles it in its original project while a successor owns its own confirmation", async () => {
 	fixture = await mountFn();
 	const f = fixture;
 	const commitFn = f.deleteResourceFn.getMockImplementation();
@@ -129,9 +150,16 @@ it("settles an accepted deletion in its original project while a successor owns 
 	try {
 		await act(async () => readFn().openFn());
 		await act(async () => {
-			pending = readFn().confirmFn();
+			const confirmation = readFn();
+			pending = confirmation.confirmFn();
+			void confirmation.confirmFn();
+			confirmation.cancelFn();
 		});
 		await vi.waitFor(() => expect(f.deleteResourceFn).toHaveBeenCalledOnce());
+		expect(readFn()).toMatchObject({
+			deleting: true,
+			confirming: true,
+		});
 		await f.navigateFn(pathFn("image", "visual-b"));
 		expect(readFn().deleting).toBe(false);
 		expect(readFn().confirming).toBe(false);
@@ -142,6 +170,7 @@ it("settles an accepted deletion in its original project while a successor owns 
 			await pending;
 		});
 	}
+	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(pathFn("image", "visual-b"));
 	expect(readFn().confirming).toBe(true);
 	expect(readFn().error).toBeUndefined();
@@ -149,35 +178,59 @@ it("settles an accepted deletion in its original project while a successor owns 
 	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(true);
 });
 
-it("does not replay a deletion's return replace after a newer navigation overtakes its held history blocker", async () => {
+it("preserves a failed deletion for retry", async () => {
 	fixture = await mountFn();
 	const f = fixture;
-	const gate = Promise.withResolvers<void>();
-	const held = vi.fn(async () => {
-		await gate.promise;
-		return false;
+	const failure = new ProjectRepositoryError({
+		operation: "delete-resource",
+		message: "Resource deletion rejected.",
 	});
-	const stopFn = f.router.history.block({
-		enableBeforeUnload: false,
-		blockerFn: ({ nextLocation }) =>
-			nextLocation.pathname === "/studio/visual-a/images" ? held() : false,
+	deletion.overrideFx = () => Effect.fail(failure);
+	await act(async () => readFn().openFn());
+	await act(async () => readFn().confirmFn());
+	expect(readFn()).toMatchObject({
+		error: failure,
+		deleting: false,
+		confirming: true,
 	});
+	delete deletion.overrideFx;
+	await act(async () => readFn().confirmFn());
+	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
+	expect(f.router.state.location.pathname).toBe("/studio/visual-a/images");
+});
+
+it("reports an unexpected Cause from an accepted deletion after its view retired", async () => {
+	fixture = await mountFn();
+	const f = fixture;
+	const accepted = Promise.withResolvers<void>();
+	const cause = Cause.combine(
+		Cause.fail(
+			new ProjectRepositoryError({
+				operation: "delete-resource",
+				message: "Rejected",
+			}),
+		),
+		Cause.die(new Error("Retired publication defect")),
+	);
+	deletion.overrideFx = () =>
+		Effect.promise(() => accepted.promise).pipe(Effect.andThen(Effect.failCause(cause)));
 	let pending: Promise<void> | undefined;
 	try {
 		await act(async () => readFn().openFn());
 		await act(async () => {
 			pending = readFn().confirmFn();
 		});
-		await vi.waitFor(() => expect(held).toHaveBeenCalledOnce());
 		await f.navigateFn(pathFn("image", "visual-b"));
 	} finally {
+		const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		await act(async () => {
-			gate.resolve();
+			accepted.resolve();
 			await pending;
 		});
-		stopFn();
+		expect(diagnostic).toHaveBeenCalledExactlyOnceWith(
+			"Retired resource deletion failed.",
+			cause,
+		);
 	}
 	expect(f.router.state.location.pathname).toBe(pathFn("image", "visual-b"));
-	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(false);
-	expect(projectFn("visual-b").resources.some(({ uid }) => uid === Uids.first)).toBe(true);
 });

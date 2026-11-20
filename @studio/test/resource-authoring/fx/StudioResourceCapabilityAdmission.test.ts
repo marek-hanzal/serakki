@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
-import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
 it("rejects omitted resource tools without native fallback or retaining write admission", async () => {
 	const nativeLookupFn = vi.fn(() => {
 		throw new Error("Native transport must not be selected.");

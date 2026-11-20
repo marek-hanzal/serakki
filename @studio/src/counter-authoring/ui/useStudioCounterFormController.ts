@@ -1,7 +1,6 @@
 import type { z } from "zod";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { isMatching } from "ts-pattern";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
@@ -9,7 +8,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 
 export namespace useStudioCounterFormController {
 	export interface Props {
@@ -108,33 +106,6 @@ export const useStudioCounterFormController = ({
 	const definitionRoute = deleting
 		? "./counters/$counterUid/delete"
 		: "./counters/$counterUid/form";
-	const ownsRouteFn = useCallback(
-		(location: BlockerLocation) =>
-			location.fullPath ===
-				resolvePath(
-					studioEntry,
-					identity.isNew ? "./counters/new" : definitionRoute,
-					"preserve",
-				) &&
-			isMatching(
-				identity.isNew
-					? {
-							projectId: project.projectId,
-						}
-					: {
-							projectId: project.projectId,
-							counterUid: identity.uid,
-						},
-				location.params,
-			),
-		[
-			studioEntry,
-			identity.isNew,
-			identity.uid,
-			project.projectId,
-			definitionRoute,
-		],
-	);
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "counter",
 		uid: identity.uid,
@@ -145,7 +116,19 @@ export const useStudioCounterFormController = ({
 		replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
-		ownsRouteFn,
+		route: {
+			paths: [
+				identity.isNew ? "./counters/new" : definitionRoute,
+			],
+			params: identity.isNew
+				? {
+						projectId: project.projectId,
+					}
+				: {
+						projectId: project.projectId,
+						counterUid: identity.uid,
+					},
+		},
 		returnToDetail: !deleting,
 	});
 	const setTitleFn = useCallback(

@@ -1,8 +1,6 @@
-// long-file: 393 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
+// long-file: 382 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
 import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
-import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Exit, Option } from "effect";
@@ -23,7 +21,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { isMatching } from "ts-pattern";
 import type { z } from "zod";
 
 export namespace useSpaceFormController {
@@ -69,8 +66,6 @@ export const useSpaceFormController = ({
 	newUid,
 	onSavedFn,
 }: useSpaceFormController.Props): useSpaceFormController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const [initial] = useState(() => {
 		const uid = space?.uid ?? newUid;
@@ -343,32 +338,26 @@ export const useSpaceFormController = ({
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && validationIssues.length === 0,
-		ownsRouteFn: (location) =>
-			initial.isNew
-				? (location.fullPath === resolvePath(studioEntry, "./spaces/new", "preserve") ||
-						location.fullPath ===
-							resolvePath(studioEntry, "./spaces/new/$sectionId", "preserve")) &&
-					isMatching(
-						{
-							projectId: project.projectId,
-						},
-						location.params,
-					)
-				: (location.fullPath ===
-						resolvePath(studioEntry, "./spaces/$spaceUid/form", "preserve") ||
-						location.fullPath ===
-							resolvePath(
-								studioEntry,
-								"./spaces/$spaceUid/form/$sectionId",
-								"preserve",
-							)) &&
-					isMatching(
-						{
-							projectId: project.projectId,
-							spaceUid: value.uid,
-						},
-						location.params,
-					),
+		route: initial.isNew
+			? {
+					paths: [
+						"./spaces/new",
+						"./spaces/new/$sectionId",
+					],
+					params: {
+						projectId: project.projectId,
+					},
+				}
+			: {
+					paths: [
+						"./spaces/$spaceUid/form",
+						"./spaces/$spaceUid/form/$sectionId",
+					],
+					params: {
+						projectId: project.projectId,
+						spaceUid: value.uid,
+					},
+				},
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

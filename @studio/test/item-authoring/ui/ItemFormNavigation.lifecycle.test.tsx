@@ -46,7 +46,7 @@ const useItemFn = () => {
 	if (!item) throw Error("Missing Item.");
 	return item;
 };
-it("preserves an own-publication Saved return and rejects held history return after replacement", async () => {
+it("preserves an own-publication Saved return and its section search", async () => {
 	fixture = await createFixtureFn({
 		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=6001",
 		formViewFn: () => <Probe />,
@@ -77,27 +77,4 @@ it("preserves an own-publication Saved return and rejects held history return af
 	expect(f.router.state.location.search).toMatchObject({
 		productionUid: 6001,
 	});
-	await f.navigateFn(pathFn());
-	const gate = Promise.withResolvers<boolean>();
-	const heldFn = vi.fn();
-	const releaseFn = f.router.history.block({
-		enableBeforeUnload: false,
-		blockerFn: ({ nextLocation }) => {
-			if (!nextLocation.pathname.includes("/detail/")) return false;
-			heldFn();
-			return gate.promise;
-		},
-	});
-	let pending!: Promise<void>;
-	await act(async () => {
-		pending = current.onSavedFn(item);
-	});
-	await vi.waitFor(() => expect(heldFn).toHaveBeenCalledOnce());
-	await f.navigateFn(pathFn("view-b"));
-	await act(async () => {
-		gate.resolve(false);
-		await pending;
-	});
-	expect(f.router.state.location.pathname).toBe(pathFn("view-b"));
-	releaseFn();
 });

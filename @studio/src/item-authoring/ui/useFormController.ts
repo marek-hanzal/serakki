@@ -1,9 +1,7 @@
-// long-file: 543 lines; one item Form session: draft baseline, save admission, invalid-section focus, capability seeding and unsaved-changes registration guard the same current Form and draft session.
+// long-file: 539 lines; one item Form session: draft baseline, save admission, invalid-section focus, capability seeding and unsaved-changes registration guard the same current Form and draft session.
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
-import { resolvePath } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
@@ -119,7 +117,6 @@ export const useFormController = ({
 	onSavedFn,
 }: useFormController.Props) => {
 	const creation = useStudioUidCreation();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 
 	const project = useStudioProject();
@@ -493,17 +490,16 @@ export const useFormController = ({
 		id: `item:${project.projectId}:${initialItem.uid}`,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && schema.safeParse(form.state.values).success,
-		ownsRouteFn: (location) =>
-			(location.fullPath === resolvePath(studioEntry, "./items/$itemUid/form", "preserve") ||
-				location.fullPath ===
-					resolvePath(studioEntry, "./items/$itemUid/form/$sectionId", "preserve")) &&
-			isMatching(
-				{
-					projectId: project.projectId,
-					itemUid: initialItem.uid,
-				},
-				location.params,
-			),
+		route: {
+			paths: [
+				"./items/$itemUid/form",
+				"./items/$itemUid/form/$sectionId",
+			],
+			params: {
+				projectId: project.projectId,
+				itemUid: initialItem.uid,
+			},
+		},
 		saveFn: saveDraftFn,
 	});
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));

@@ -10,7 +10,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
-import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+import { createTestRendererRuntime } from "~test/support/layer/TestRendererLayer";
 const project = {
 	projectId: "project",
 	title: "Studio test",

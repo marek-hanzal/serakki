@@ -1,6 +1,6 @@
-// long-file: 416 lines; one playlist draft: track and default-playlist intent, conflict-checked save or delete and route-owned unsaved registration share one draft session.
+// long-file: 411 lines; one playlist draft: track and default-playlist intent, conflict-checked save or delete and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
-import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { isMatching, match } from "ts-pattern";
@@ -372,24 +372,19 @@ export const useStudioPlaylistFormController = ({
 		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && valid,
-		ownsRouteFn: (location) =>
-			location.fullPath ===
-				resolvePath(
-					studioEntry,
-					initial.isNew ? "./playlists/new" : "./playlists/$playlistUid/detail",
-					"preserve",
-				) &&
-			isMatching(
-				initial.isNew
-					? {
-							projectId: project.projectId,
-						}
-					: {
-							projectId: project.projectId,
-							playlistUid: initial.uid,
-						},
-				location.params,
-			),
+		route: {
+			paths: [
+				initial.isNew ? "./playlists/new" : "./playlists/$playlistUid/detail",
+			],
+			params: initial.isNew
+				? {
+						projectId: project.projectId,
+					}
+				: {
+						projectId: project.projectId,
+						playlistUid: initial.uid,
+					},
+		},
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

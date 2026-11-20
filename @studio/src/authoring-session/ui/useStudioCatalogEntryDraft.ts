@@ -1,4 +1,4 @@
-// long-file: 343 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
+// long-file: 342 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
@@ -19,7 +19,6 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
 import { readStudioFormValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface CatalogEntryIdentity {
@@ -41,7 +40,7 @@ export namespace useStudioCatalogEntryDraft {
 		) => GameConfigSchema.Type;
 		readonly listLocation: ParsedLocation;
 		readonly detailLocation: ParsedLocation;
-		readonly ownsRouteFn: (location: BlockerLocation) => boolean;
+		readonly route: useStudioUnsavedChangesRegistration.Route;
 		/** Explicit Save/Discard exits the editor; leave-guard callbacks retain their own destination. */
 		readonly returnToDetail?: boolean;
 	}
@@ -79,7 +78,7 @@ export const useStudioCatalogEntryDraft = <
 	replaceConfigFn,
 	listLocation,
 	detailLocation,
-	ownsRouteFn,
+	route,
 	returnToDetail = false,
 }: useStudioCatalogEntryDraft.Props<Draft, Value>): useStudioCatalogEntryDraft.Output<Draft> => {
 	const project = useStudioProject();
@@ -321,7 +320,7 @@ export const useStudioCatalogEntryDraft = <
 		discardFn: clearDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && validation.success,
-		ownsRouteFn,
+		route,
 		saveFn: saveDraftFn,
 	});
 	if (failure !== undefined) throw failure;

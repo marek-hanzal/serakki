@@ -1,5 +1,6 @@
-import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
+// long-file: 437 lines; one controller suite whose hoisted mock state is shared by its module mocks, renderer-runtime mock and Probe harness across three draft lifecycle scenarios.
+import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -26,8 +27,8 @@ import type {
 import type { StudioBoardGameResource as StudioBoardGameResourceContext } from "~studio/studio-board/service/StudioBoardGameResource";
 import type { StudioResourceFiles as StudioResourceFilesContext } from "~studio/resource-authoring/service/StudioResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
-import type { StudioUnsavedChangesSession } from "~studio/authoring-session/type/StudioUnsavedChangesSession";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
+import type { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -35,7 +36,7 @@ import {
 
 const state = vi.hoisted(() => {
 	let project: ProjectPayloadSchema.Type | undefined;
-	let session: StudioUnsavedChangesSession | undefined;
+	let session: useStudioUnsavedChangesRegistration.Props | undefined;
 	return {
 		project,
 		navigate: vi.fn(async (_target: object) => undefined),
@@ -51,7 +52,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	}),
 }));
 
-// These scenarios isolate draft persistence; routed admission is covered by StudioResourceEdit.admission.
+// These scenarios isolate draft persistence from routed form admission.
 vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 	useStudioFormNavigation: () => ({
 		canActFn: () => true,
@@ -209,7 +210,7 @@ const projectFn = (): ProjectPayloadSchema.Type => {
 	return state.project;
 };
 
-const sessionFn = (): StudioUnsavedChangesSession => {
+const sessionFn = (): useStudioUnsavedChangesRegistration.Props => {
 	if (state.session === undefined) throw new Error("Expected an unsaved session.");
 	return state.session;
 };

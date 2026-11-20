@@ -24,7 +24,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		"~studio/project-authoring/service/ProjectRepository"
 	);
 	const { UnavailableStudioProjectRepository } = await import(
-		"~test/support/createTestRendererRuntime"
+		"~test/support/layer/TestRendererLayer"
 	);
 	return {
 		RendererRuntime: {
