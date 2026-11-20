@@ -95,7 +95,7 @@ export const registerKnowledgeToolsFx = Effect.fn("registerKnowledgeToolsFx")(fu
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read the overview, gameplay topic index, a complete focused subtopic (e.g. authoring-spaces), patterns, graph, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls in text and structuredContent.reads. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+				"Read the overview, gameplay topic index, a complete focused subtopic (e.g. authoring-spaces), patterns, board, or exact excerpts [{topic,startLine,endLine}]. Indexes return complete-topic calls in text and structuredContent.reads. knowledge_search returns exact section excerpt calls. Excerpt bounds are 1-based inclusive; choose topic or excerpts. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
 			inputSchema: yield* createCatalogInputSchemaFx(KnowledgeInputSchema),
 		},
 		async (input) =>

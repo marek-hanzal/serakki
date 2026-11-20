@@ -135,7 +135,7 @@ export const createArtworkImageRouteFx = ({
 				if (pin === null) return;
 				const snapshot = yield* repository.readProjectSnapshotFx(projectId);
 				if (
-					snapshot?.status !== "changed" ||
+					snapshot === null ||
 					readArtworkDownloadPinFn(snapshot.authoringToken) !== pin
 				)
 					return yield* Effect.fail(new Error("Artwork download publication changed."));

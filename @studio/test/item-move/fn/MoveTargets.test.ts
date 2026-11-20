@@ -2,17 +2,15 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { configFn, itemFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
+import { configFn, itemFn } from "./MoveTargets.test/fixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { compileGraphFactsFn } from "~studio/graph/fn/compileGraphFactsFn";
-import { compileGraphOperationIndexFn } from "~studio/graph/fn/compileGraphOperationIndexFn";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 
-it("keeps Production and Interval Move targets distinct from Self through admission, deletion and Graph", async () => {
+it("keeps Production and Interval Move targets distinct from Self through admission and deletion", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
 		OutcomePlanSchema.parse({
 			type: "roll-set",
@@ -89,49 +87,6 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			},
 		),
 	);
-	const facts = compileGraphFactsFn(config);
-	expect(
-		facts.edges
-			.filter(({ kind }) => kind === "move-outcome")
-			.map(({ to }) => to)
-			.sort(),
-	).toEqual([
-		"item:101",
-		"item:103",
-	]);
-	const targets = facts.edges.filter(({ kind }) => kind === "move-target");
-	expect(
-		targets
-			.map(({ from, to }) => [
-				from,
-				to,
-			])
-			.sort(),
-	).toEqual([
-		[
-			"item:101",
-			"item:102",
-		],
-		[
-			"item:103",
-			"item:101",
-		],
-		[
-			"item:103",
-			"item:102",
-		],
-	]);
-	expect(targets.every(({ operationId }) => operationId !== undefined)).toBe(true);
-	const index = compileGraphOperationIndexFn(facts);
-	expect(index.operations.every(({ outputs }) => outputs.length === 0)).toBe(true);
-	for (const edge of targets)
-		expect(index.participants).toContainEqual(
-			expect.objectContaining({
-				operationId: edge.operationId,
-				nodeId: edge.to,
-				role: "reference",
-			}),
-		);
 	const targetPath = [
 		"items",
 		"101",

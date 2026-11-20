@@ -8,9 +8,9 @@ import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitl
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounterSections";
-import { useStudioCounterReferences } from "~studio/counter-authoring/ui/useStudioCounterReferences";
+import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
+import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
-import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
@@ -23,7 +23,7 @@ export const StudioCounterDetail = ({
 	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const editActionRef = useStudioEditShortcut();
-	const references = useStudioCounterReferences(counter.uid);
+	const references = readCounterReferencesFn(project.config, counter.uid);
 	const params = {
 		projectId: project.projectId,
 		counterUid: counter.uid,
@@ -70,7 +70,13 @@ export const StudioCounterDetail = ({
 				data-ui="StudioCounterDetail"
 			>
 				<h2 className="font-semibold">Used by</h2>
-				<GraphQueryResult state={references} />
+				{references.length === 0 ? (
+					<p className="text-sm text-muted">No authored references.</p>
+				) : (
+					<div className="ak-list grid">
+						<StudioCounterReferences references={references} />
+					</div>
+				)}
 			</div>
 		</StudioSectionPage>
 	);

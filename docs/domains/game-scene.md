@@ -19,7 +19,7 @@ Scene internals live under `game-scene`, `tile-rendering`, `tile-presentation`, 
 
 Likely affected: Game Shell mount/teardown, Game View/Worker publication values, Tile Presentation media hydration, Tile Rendering visuals and animation channels, Tile Interaction gestures, Studio previews that borrow the render owners, and focused `test/game-scene` or `test/tile-*` behavior.
 
-Not affected: Engine Tick, production outcomes, project persistence, Studio authoring, Graph queries and Electron IPC. DTO changes follow the [Game Worker](game-worker.md) contract; an Engine owner changes only if canonical command semantics change.
+Not affected: Engine Tick, production outcomes, project persistence, Studio authoring and Electron IPC. DTO changes follow the [Game Worker](game-worker.md) contract; an Engine owner changes only if canonical command semantics change.
 
 Upgrading Three.js WebGPU (pinned; public node-material and render-pipeline APIs only, no renderer patch or backend fallback): exercise in real Electron a Board close/reopen, sibling canvases, cold map retirement, drag capture, native mask blending and output composition.
 

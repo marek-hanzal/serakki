@@ -86,12 +86,6 @@ A named requirement on one Item, built from a Rule or nested AND/OR groups. Fiel
 
 In Studio, open **Set up rules** or **View rules** in the field using it. [Guide](studio/rules.md).
 
-## Connections
-
-The inspection view showing an Item's direct authored relationships. Chain follows relationships through several steps; Paths shows discovered structural routes.
-
-In Studio, open **Item → Explore → Connections, Chain or Paths**. [Guide](studio/inspect-and-build.md#find-a-relationship).
-
 ## Counter
 
 A project-wide named identity such as Health or remaining Units. Each live Item independently owns its present Counter values and effective limits. Item Initial Counters supply starting equipment; explicit Transfer Counter Outcomes may carry values and limits through Replace.

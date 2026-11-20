@@ -8,7 +8,7 @@
 - Add or lay out a Space: read `authoring-spaces`.
 - Edit an Item field: search `change item description`.
 - Edit one Condition, Counter, recipe or Interval: read `authoring-logic`.
-- Find Items, recipes or relationships across the project: read `graph`.
+- Find Items across the project: `item_collection` with `query`. Exact references to one Item: `item_delete_impact`.
 - Build readiness: search `project build blockers warnings`.
 - Verify a recipe on the live Board: search `board verify production completion`.
 - Combine systems into a design: read `patterns`.

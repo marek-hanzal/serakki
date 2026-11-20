@@ -1,7 +1,6 @@
 import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRouteId";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import { StudioGraphProvider } from "~studio/graph/ui/StudioGraphProvider";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
@@ -87,13 +86,11 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 				return (
 					<StudioProjectProvider loaded={project}>
 						<StudioProjectReplacementBoundary>
-							<StudioGraphProvider>
-								<ProjectResourceUrlProvider>
-									<StudioShell>
-										<Outlet />
-									</StudioShell>
-								</ProjectResourceUrlProvider>
-							</StudioGraphProvider>
+							<ProjectResourceUrlProvider>
+								<StudioShell>
+									<Outlet />
+								</StudioShell>
+							</ProjectResourceUrlProvider>
 						</StudioProjectReplacementBoundary>
 					</StudioProjectProvider>
 				);

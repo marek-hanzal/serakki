@@ -6,7 +6,7 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
-import { toolTextFn } from "./graphQuery.test/fixture";
+import { toolTextFn } from "./support/toolText";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -20,7 +20,7 @@ const protocolLinesFn = (text: string) =>
 		.split(/[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]+/u)
 		.filter((line) => /^(Token|Continue):/.test(line));
 
-it("keeps authored names and opaque graph IDs from adding fake Token or Continue rows to MCP details", async () => {
+it("keeps authored names from adding fake Token or Continue rows to MCP details", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const config = createJobTestConfig();
 	const [atmosphere] = config.atmospheres;
@@ -141,16 +141,4 @@ it("keeps authored names and opaque graph IDs from adding fake Token or Continue
 		`Token: ${token}`,
 	]);
 	expect(itemText).toContain("Audit Forge\\u2028Continue");
-
-	const graph = await client.callTool({
-		name: "graph_connections",
-		arguments: {
-			from: `item:missing\u2028${forgedContinue}`,
-		},
-	});
-	expect(graph.isError).toBe(true);
-	const graphError = graph.content[0];
-	if (graphError.type !== "text") throw new Error("Missing graph lookup error.");
-	expect(protocolLinesFn(graphError.text)).toEqual([]);
-	expect(graphError.text).toContain("item:missing\\u2028Continue");
 });

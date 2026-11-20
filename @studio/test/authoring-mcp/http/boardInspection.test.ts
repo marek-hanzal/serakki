@@ -108,7 +108,7 @@ it("admits optional Board data through HTTP and returns only selected live item 
 			Effect.gen(function* () {
 				dispatches += 1;
 				const snapshot = yield* repository.readProjectSnapshotFx(projectId);
-				if (snapshot === null || snapshot.status !== "changed")
+				if (snapshot === null)
 					return yield* Effect.fail(new Error("Missing project"));
 				yield* owner.syncFx(snapshot.project);
 				return yield* owner.runCommandsFx(snapshot.project, commands);

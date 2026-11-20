@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
-import { toolTextFn } from "./graphQuery.test/fixture";
+import { toolTextFn } from "./support/toolText";
 import {
 	JobTestUids as U,
 	createJobTestConfig,

@@ -57,7 +57,7 @@ export const IdentityDetail = ({
 						<FactList>
 							<DetailFact
 								label="Groups"
-								description="Definition memberships shared by every runtime instance. Open Explore → Group to inspect or edit them."
+								description="Definition memberships shared by every runtime instance. Open Item → Group to inspect or edit them."
 								value={
 									item.groups
 										?.map(

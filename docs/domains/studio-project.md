@@ -30,8 +30,8 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 ## Repository and publication
 
 - UID rules belong to [authoring.md](../game/authoring.md#identity-and-references). Create-only Item writes refuse an existing UID under the write permit; UID generation publishes nothing.
-- Conditional snapshot reads use opaque tokens tied to accepted Project objects. Commits and Refresh replace those objects even at the same revision; authoring tokens never enter project files.
-- The canonical source root is captured with each changed snapshot under the same permit and stays outside portable payloads.
+- Authoring tokens are opaque and tied to accepted Project objects. Commits and Refresh replace those objects even at the same revision; authoring tokens never enter project files.
+- The canonical source root is captured with each snapshot under the same permit and stays outside portable payloads.
 - The memory core detaches every outward read and commit ([cloneProjectFn](../../@studio/src/project-authoring/fn/cloneProjectFn.ts), [projectCommitFn](../../@studio/src/project-authoring/fn/projectCommitFn.ts)); structural sharing never borrows a mutable form or transport input.
 - Resource deletion removes supported audio assignments in the common core within the same commit.
 - Resource deletion has one batch owner: `deleteResourcesFx` checks the complete set and usages once and publishes one snapshot. Transport and MCP never loop independent writes.
@@ -105,4 +105,4 @@ Their single-flow rules live in the owners listed above. Across them: Build drai
 
 Likely affected: repository contracts, HTTP admission, invalidation/cancellation, catalog lifecycle, writes, authoring replacement, MCP mutations, Build, and source transfers.
 
-Explicit non-impact: engine rules, Tick, Graph meaning, Three.js, installed-game save format, and independent Game resource/session lifecycle.
+Explicit non-impact: engine rules, Tick, Three.js, installed-game save format, and independent Game resource/session lifecycle.

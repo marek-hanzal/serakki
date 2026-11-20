@@ -2,7 +2,6 @@ import type { StudioFileRouteId } from "~studio/studio-entry/type/StudioFileRout
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFileRoute } from "@tanstack/react-router";
 import { match } from "ts-pattern";
-import { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
 
 export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
@@ -18,7 +17,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly intervalUid?: number;
 		readonly productionUid?: number;
 		readonly interaction?: number;
-		readonly filter?: ItemConnectionFilterSchema.Type;
 	}
 	const Route = createFileRoute(routeId)({
 		validateSearch: (search): StudioItemDetailRouteSearch => ({
@@ -33,7 +31,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 				search.interaction >= 0
 					? search.interaction
 					: undefined,
-			filter: ItemConnectionFilterSchema.options.find((filter) => filter === search.filter),
 		}),
 		beforeLoad: ({ params, search }) => {
 			const admitted = match(params.sectionId)

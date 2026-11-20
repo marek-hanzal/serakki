@@ -6,6 +6,7 @@ import {
 	connectMcpClient,
 	createMcpHarness,
 } from "./support/createMcpHarness";
+import { toolTextFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
@@ -18,9 +19,9 @@ it("records pre-callback admission and stale tool errors without authored inputs
 	);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
-		name: "graph_operations",
+		name: "knowledge",
 		arguments: {
-			kinds: [],
+			topic: "missing-topic",
 		},
 	});
 	expect(result.isError).toBe(true);
@@ -30,7 +31,7 @@ it("records pre-callback admission and stale tool errors without authored inputs
 				(record) =>
 					record.message === "Studio MCP tool completed" &&
 					record.level === "warning" &&
-					record.body.includes('Tool: "graph_operations"'),
+					record.body.includes('Tool: "knowledge"'),
 			),
 		)
 		.toBe(true);
@@ -39,7 +40,7 @@ it("records pre-callback admission and stale tool errors without authored inputs
 	expect(end.body.split("\n")[0]).toBe(start.body.split("\n")[0]);
 	await expect(
 		client.callTool({
-			name: "graph_schema",
+			name: "missing_tool",
 			arguments: {
 				authorization: "PRIVATE_AUTH",
 				input: "PRIVATE_CONFIG",
@@ -52,26 +53,31 @@ it("records pre-callback admission and stale tool errors without authored inputs
 				(record) =>
 					record.message === "Studio MCP tool completed" &&
 					record.level === "warning" &&
-					record.body.includes('Tool: "graph_schema"'),
+					record.body.includes('Tool: "missing_tool"'),
 			),
 		)
 		.toBe(true);
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_AUTH");
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_CONFIG");
-	const beforeSchema = records.length;
-	const schema = await client.callTool({
-		name: "graph_schema_json",
-		arguments: {},
+	const beforeTopic = records.length;
+	const topic = await client.callTool({
+		name: "knowledge",
+		arguments: {
+			topic: "board",
+		},
 	});
-	expect(schema.isError).not.toBe(true);
+	const resultLine = toolTextFn(topic)
+		.split("\n")
+		.find((line) => line.length > 40);
+	if (resultLine === undefined) throw new Error("Missing successful tool text.");
 	await expect
 		.poll(() =>
 			records
-				.slice(beforeSchema)
+				.slice(beforeTopic)
 				.some((record) => record.message === "Studio MCP tool completed"),
 		)
 		.toBe(true);
-	expect(JSON.stringify(records)).not.toContain('"querySchema":');
+	expect(records.some((record) => record.body.includes(resultLine))).toBe(false);
 });
 
 it("never changes MCP results when the diagnostics sink fails", async () => {
@@ -80,8 +86,10 @@ it("never changes MCP results when the diagnostics sink fails", async () => {
 	);
 	const client = await connectMcpClient(port);
 	const response = await client.callTool({
-		name: "graph_schema_json",
-		arguments: {},
+		name: "knowledge",
+		arguments: {
+			topic: "overview",
+		},
 	});
 	expect(response.isError).not.toBe(true);
 });

@@ -29,7 +29,7 @@ it("imports remote AVIF and publishes its exact source bytes", async () => {
 		height: 1,
 	});
 	const before = await Effect.runPromise(repository.readProjectSnapshotFx(project.projectId));
-	if (before?.status !== "changed") throw new Error("Missing project publication.");
+	if (before === null) throw new Error("Missing project publication.");
 	const { value: imported, token } = await Effect.runPromise(
 		repository.writeProjectSnapshotFx({
 			token: before.authoringToken,

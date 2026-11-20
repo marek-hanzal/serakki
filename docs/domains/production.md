@@ -1,6 +1,6 @@
 # Production recipes and paid work
 
-[game.md](../game/game.md) owns gameplay meaning; [authoring.md](../game/authoring.md#production) owns authored values. C++ owns all live evaluation and mutation. Studio, Graph and UI consume authored contracts or semantic engine projections.
+[game.md](../game/game.md) owns gameplay meaning; [authoring.md](../game/authoring.md#production) owns authored values. C++ owns all live evaluation and mutation. Studio and UI consume authored contracts or semantic engine projections.
 
 | Owner | Responsibility | Entry |
 | --- | --- | --- |
@@ -36,6 +36,6 @@ World, admission, persistence and host boundaries belong to [engine](engine.md),
 - **New events:** [extending.md §3](../engineering/extending.md#3-new-committed-event--receipt).
 - **Player Stop (cancel Job):** `useItemLineWorkController` sends `production.cancelJob` → [engine-worker execution](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) maps it to SKB2 `production.cancelJob` / `ui.production.cancelJob` ([Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts)) → `Engine::cancel_job` in [engine.cpp](../../@engine/src/session/service/engine.cpp).
 - **Detail status shown to the player:** [GameViewSchema](../../@game/src/game-view/schema/GameViewSchema.ts) and [useItemLineWorkController](../../@game/src/item-detail/ui/useItemLineWorkController.ts).
-- **Authored recipe shape:** [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), Studio [production-authoring](../../@studio/src/production-authoring), and Studio graph/MCP readers of recipes.
+- **Authored recipe shape:** [ProductionSchema](../../@game/src/production/schema/ProductionSchema.ts), Studio [production-authoring](../../@studio/src/production-authoring), and Studio MCP readers of recipes.
 
 Not affected by a pure rule change inside C++ Production: tile rendering, scene animation and Studio editors.

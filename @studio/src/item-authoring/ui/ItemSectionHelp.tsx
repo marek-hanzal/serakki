@@ -114,34 +114,4 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</Markdown>
 		),
 	},
-	chain: {
-		title: "Chain",
-		content: (
-			<Markdown>
-				{
-					"Follow what can come from this Item: recipe results, interaction replacements and Spaces.\n\n- **Direct effects** starts with this Item. Later steps group the relationships by their source. Each source and recipe appears once, with its results beside it.\n- Amounts, alternative output sets, roll chances and conditions stay separate. A 100% roll still needs its recipe and conditions to apply.\n- One step is one authored relationship, not a gameplay action or a duration. Choose how far to look, from one to twelve steps.\n- Open an Item to inspect it, or an outcome's source link to edit that exact occurrence.\n- A limit notice means the displayed subgraph is incomplete.\n\nThis view describes authored possibilities without evaluating gameplay. Use **Paths** for routes to the discovered destinations and **Connections** for direct relationships and requirements."
-				}
-			</Markdown>
-		),
-	},
-	paths: {
-		title: "Paths",
-		content: (
-			<Markdown>
-				{
-					"Shows one shortest discovered route from this Item to each reached destination, within the selected depth and search limits.\n\nEach numbered step retains its direction and exact authored source. These are structural relationships, not a guaranteed sequence of gameplay actions.\n\nThis is not an enumeration of every possible route. Parallel occurrences and cycle-closing relationships remain visible in **Chain**. Conditions, ingredients, amounts and chances are explained there. A limit notice means more destinations or relationships may exist."
-				}
-			</Markdown>
-		),
-	},
-	connections: {
-		title: "Connections",
-		content: (
-			<Markdown>
-				{
-					"Find where this Item is used and what it can produce. Choose the kind of connection you want to see, then optionally narrow it to another Item.\n\n- **All relationships** shows uses in recipes, rules, Apply / Receive and Spaces.\n- **Applies to** shows what this Item can be dropped onto. **Receives from** shows what can be dropped onto it.\n- **Inputs** and **Required by** show recipe materials.\n- **Produces** and **Produced by** show recipe results and replacements.\n- **Rule references** and **Referenced by rules** show conditions that mention an Item without necessarily using it up.\n\nFollow an arrow to understand its direction. Open **Details** to see the amounts, chances and conditions. Use the recipe or section link to edit the place that creates the connection."
-				}
-			</Markdown>
-		),
-	},
 };

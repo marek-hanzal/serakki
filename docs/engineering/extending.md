@@ -12,7 +12,7 @@ Validation follows [testing.md](testing.md): focused tests, then `mise -C @engin
 
 ## 1. New Outcome type
 
-Example to trace: `space-reset` (receipt, reference, graph target) or `counter-transfer` (plan-local, no receipt).
+Example to trace: `space-reset` (receipt, reference) or `counter-transfer` (plan-local, no receipt).
 
 1. `docs/game/game.md` — gameplay semantics first (Outcomes and randomness, or the owning section).
 2. `@game/src/outcome/schema/<Name>OutcomeSchema.ts` — new strict Zod variant with `.meta({ id })` and `.describe()` texts.
@@ -28,14 +28,12 @@ Example to trace: `space-reset` (receipt, reference, graph target) or `counter-t
 12. Receipt/event — only if the result is observable: follow recipe 3.
 13. Persisted state — only if the Outcome adds canonical World data: follow recipe 5.
 14. `@engine/test/outcomes.cpp`, `@engine/test/outcome_application.cpp` — native proof; `@game/test/outcome/fx/<Name>Outcome.test.ts` only for a distinct boundary risk.
-15. Graph, only if the Outcome references a definition: `@studio/src/graph/schema/GraphEdgeKindSchema.ts` (edge kinds), `@studio/src/graph/constant/GraphEdgeKindLabels.ts`, `@studio/src/graph/fn/compileGraphFactsFn.ts` (facts/edges), `@studio/src/graph/fn/compileGraphOperationIndexFn.ts` (operation roles), `@studio/src/graph/fn/readGraphFlowEvidenceFn.ts`, `@studio/src/graph/fn/readGraphDiscoveryFn.ts` + `@studio/src/graph/type/GraphDiscoveryEdge.ts`, `@studio/src/graph/ui/GraphEdgeRow.tsx`; consequence edges also `@studio/src/graph/fn/readItemChainQueryFn.ts`, `@studio/src/graph/fn/readItemConnectionQueryFn.ts`. Contract: [graph.md](../domains/graph.md#edge-kinds).
-16. `@studio/src/authoring-mcp/fn/readGraphSchemaTextFn.ts` — `graph_schema_json` edge-kind text, with step 15.
-17. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
-18. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
-19. `docs/mcp/gameplay-outcomes.md` — `Hint:` keyword line and the Outcome table row.
-20. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
-21. Content C1–C3.
-22. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/outcome`, `mise -C @studio run test -- test/graph test/production-authoring`, then module `check`s.
+15. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
+16. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
+17. `docs/mcp/gameplay-outcomes.md` — `Hint:` keyword line and the Outcome table row.
+18. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
+19. Content C1–C3.
+20. Validate: `mise -C @engine run test`, `mise -C @game run test -- test/outcome`, `mise -C @studio run test -- test/production-authoring`, then module `check`s.
 
 ## 2. New Condition Rule kind
 
@@ -52,9 +50,8 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.
 10. `@studio/src/rule/constant/RuleTypeOptions.ts` — type option (icon, short description); `@studio/src/rule/ui/readRuleAddOptionsFn.tsx` — default value; `@studio/src/rule/ui/RulePredicateFields.tsx` — fields; `@studio/src/rule/ui/readRuleSentenceFn.tsx` — summary text.
 11. Studio references, if the Rule names a definition: `@studio/src/condition/fn/readConditionItemUidsFn.ts` (Items), `@studio/src/atmosphere/fn/readAtmosphereRuleReferencesFn.ts` (Atmospheres), `@studio/src/item-authoring/fn/readCapabilityRelatedTermsFn.ts` (search terms).
-12. Graph, if referenced: `@studio/src/graph/fn/compileGraphFactsFn.ts`, `@studio/src/graph/schema/GraphEdgeKindSchema.ts`, `@studio/src/graph/constant/GraphEdgeKindLabels.ts`, `@studio/src/graph/fn/compileGraphOperationIndexFn.ts`, `@studio/src/graph/fn/compileGraphAuditFn.ts`, `@studio/src/authoring-mcp/fn/readGraphSchemaTextFn.ts`.
-13. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`.
-14. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition test/graph`, module `check`s.
+12. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`.
+13. Content C1–C3. Validate: `mise -C @engine run test`, `mise -C @studio run test -- test/condition`, module `check`s.
 
 ## 3. New committed event / receipt
 
@@ -122,8 +119,7 @@ No Game schema change, so no C2. Rules: [studio-control.md](../domains/studio-co
 5. Validation display: `@studio/src/item-authoring/fn/readSectionForPathFn.ts` maps a new top-level path to its section; `@studio/src/item-authoring/ui/useFormValidationIssues.ts`; Outcome unions `@studio/src/production-authoring/fn/readOutcomeSchemaIssuesFn.ts`.
 6. Read-only facts, if shown: `@studio/src/item-authoring/ui/DetailFacts.tsx`.
 7. MCP item patch, if editable via `edit_items`: `@studio/src/item-authoring/schema/ItemPatchSchema.ts`.
-8. Graph, only if the field references a definition: recipe 1 step 15.
-9. Validate: `mise -C @studio run test -- test/item-authoring` (or the touched domain), `mise -C @studio run check`.
+8. Validate: `mise -C @studio run test -- test/item-authoring` (or the touched domain), `mise -C @studio run check`.
 
 ## 8. New MCP tool
 

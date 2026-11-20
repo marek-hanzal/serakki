@@ -6,7 +6,7 @@ import {
 	StudioTestUids as U,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
-import { toolJsonFn } from "./graphQuery.test/fixture";
+import { toolJsonFn } from "./support/toolText";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -58,7 +58,7 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 		name: "knowledge_search",
 		arguments: {
 			queries: [
-				"graph_connections cursor",
+				"board_command admission",
 				"delete_resources",
 			],
 			limit: 2,

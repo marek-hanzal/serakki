@@ -6,12 +6,10 @@ import { match } from "ts-pattern";
 import { ArtworkDetail } from "~studio/item-authoring/ui/ArtworkDetail";
 import { TimerDetail } from "~studio/item-authoring/ui/TimerDetail";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { ItemChain } from "~studio/item-chain/ui/ItemChain";
 import { InteractionsCollectionDetail } from "~studio/item-authoring/ui/InteractionsCollectionDetail";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useStudioCatalogNavigation } from "~studio/studio-entry/ui/useStudioCatalogNavigation";
-import { ConnectionsSection } from "~studio/item-authoring/ui/ConnectionsSection";
 import { DeleteSection } from "~studio/item-authoring/ui/DeleteSection";
 import { IdentityDetail } from "~studio/item-authoring/ui/IdentityDetail";
 import { GroupsDetail } from "~studio/item-authoring/ui/GroupsDetail";
@@ -117,37 +115,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							}
 						/>
 					))
-					.with("chain", () => {
-						return <ItemChain itemUid={item.uid} />;
-					})
-					.with("paths", () => {
-						return (
-							<ItemChain
-								itemUid={item.uid}
-								view="paths"
-							/>
-						);
-					})
-					.with("connections", () => {
-						const filter = search.filter ?? "all";
-						return (
-							<ConnectionsSection
-								filter={filter}
-								itemUid={item.uid}
-								onFilterChangeFn={(nextFilter) =>
-									navigation.replaceFn(() =>
-										router.buildLocation({
-											from: router.routesById[routeId].fullPath,
-											search: (current) => ({
-												...current,
-												filter: nextFilter,
-											}),
-										}),
-									)
-								}
-							/>
-						);
-					})
 					.with("delete", () => {
 						return <DeleteSection item={item} />;
 					})

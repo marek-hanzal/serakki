@@ -8,7 +8,4 @@ export type SectionId =
 	| "conditions"
 	| "production"
 	| "interval"
-	| "connections"
-	| "chain"
-	| "paths"
 	| "delete";

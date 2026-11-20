@@ -20,7 +20,7 @@ A world combines **[Items](../glossary.md#item)**, **[Spaces](../glossary.md#spa
 | [**Atmospheres**](../studio/atmospheres.md) | Set environment light, shadows, and the day/night cycle. |
 | [**Audio — Tracks / Playlists / SFX**](../studio/sound.md) | Build playlists and assign event sounds. |
 | [**Inventories and travel**](../studio/inventories.md) | Enter shared places or carry personal rooms inside Items. |
-| [**Explore / Export / Build**](../studio/inspect-and-build.md) | Inspect relationships and share editable or playable worlds. |
+| [**Usage / Export / Build**](../studio/inspect-and-build.md) | Find where definitions are used and share editable or playable worlds. |
 
 ## Build outward from one interaction
 

@@ -14,7 +14,6 @@ import knowledgeGameplayInteractions from "../../../../docs/mcp/gameplay-interac
 import knowledgeGameplayRules from "../../../../docs/mcp/gameplay-rules.md?raw";
 import knowledgeGameplayOutcomes from "../../../../docs/mcp/gameplay-outcomes.md?raw";
 import knowledgePatterns from "../../../../docs/mcp/patterns.md?raw";
-import knowledgeGraph from "../../../../docs/mcp/graph.md?raw";
 import knowledgeBoard from "../../../../docs/mcp/board.md?raw";
 
 /** One catalogue owns discoverable topic IDs, index entries and bundled source. */
@@ -122,13 +121,6 @@ export const KnowledgeCatalog = [
 		parent: "overview",
 		description: "Combined system designs and gameplay patterns.",
 		text: knowledgePatterns,
-	},
-	{
-		topic: "graph",
-		parent: "overview",
-		description:
-			"Graph tool selection, counts and continuation, audits and tracing Item possibilities.",
-		text: knowledgeGraph,
 	},
 	{
 		topic: "board",

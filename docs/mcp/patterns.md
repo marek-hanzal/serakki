@@ -1,6 +1,6 @@
 # What You Can Build
 
-Production chains, hand crafting through Apply/Receive, buildings from blueprints, pollution and disease, wandering friendly and hostile creatures (a wolf eats sheep, a bear raids a hive) and fights against them all share one Board and one economy rather than separate minigames. Finding existing content: `graph`.
+Production chains, hand crafting through Apply/Receive, buildings from blueprints, pollution and disease, wandering friendly and hostile creatures (a wolf eats sheep, a bear raids a hive) and fights against them all share one Board and one economy rather than separate minigames. Finding existing content: `item_collection`.
 
 ## Design from principles, not examples
 

@@ -65,7 +65,7 @@ it("rejects CLI replacement after the open project changes during Material stagi
 		currentProjectId = project.projectId;
 		await Effect.runPromise(repository.awaitIdleFx);
 		const before = await Effect.runPromise(repository.readProjectSnapshotFx(project.projectId));
-		if (before?.status !== "changed") throw new Error("Missing initial project publication.");
+		if (before === null) throw new Error("Missing initial project publication.");
 		const files = [
 			"project.json",
 			`artwork/${StudioTestUids.waterArtwork}.avif`,

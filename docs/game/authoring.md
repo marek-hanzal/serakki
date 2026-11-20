@@ -174,7 +174,7 @@ read one project.json + declared typed media
 ## Outcome plans
 
 - [`OutcomeSchema`](../../@game/src/outcome/schema/OutcomeSchema.ts) is the strict union of operations; [`OutcomePlanSchema`](../../@game/src/outcome/schema/OutcomePlanSchema.ts) owns Sequence, Rolls and weighted sets. There is no nested weighted selection.
-- Production results, Intervals and interaction branches use these forms. Graph and MCP report `outcomeForm` beside the complete authored JSON; a root Sequence has no alternative identity.
+- Production results, Intervals and interaction branches use these forms.
 - Admission-only rules: a positioned Spawn Drop validates the Space's initial dimensions; `target` and `destination` are mutually exclusive; `interaction-target` is valid only in Apply/Receive; `replace` and Order require existing targets, and a referenced recipe or definition cannot be deleted. Runtime meaning: [game.md](game.md#outcomes-and-randomness).
 - Move ([`MoveOutcomeSchema`](../../@game/src/outcome/schema/MoveOutcomeSchema.ts)) is admitted only in Production and Interval plans; Apply/Receive branches reject it in every plan form. Its target selector is validated at its exact Outcome path, and referenced Items and Groups cannot be deleted.
 - Navigation destinations use [`SpaceDestinationSchema`](../../@game/src/space/schema/SpaceDestinationSchema.ts); Drop destinations [`DropDestinationSchema`](../../@game/src/outcome/schema/DropDestinationSchema.ts).
@@ -241,7 +241,7 @@ read one project.json + declared typed media
 
 - [`AtmosphereBackgroundSchema`](../../@game/src/atmosphere/schema/AtmosphereBackgroundSchema.ts) is decorative: no Item lamp, shadow or gameplay cell affects it, and its emission creates no Engine light. There is no separate camera state.
 - `backgroundPeriod` drift advances only with accepted simulation; Studio edits it as seconds at normal speed.
-- Background Material references participate in admission, guarded deletion, Usage, Graph and Build, including hidden appearances.
+- Background Material references participate in admission, guarded deletion, Usage and Build, including hidden appearances.
 - Fog ([`AtmosphereFogSchema`](../../@game/src/atmosphere/schema/AtmosphereFogSchema.ts)) and Board AO are presentation only. Game draws Board AO only when the Shadows graphics setting is on.
 
 ## Item Counters
@@ -253,14 +253,13 @@ read one project.json + declared typed media
 ## Availability and visibility
 
 - Missing `available`, `runWhile` or `visible` is unconditional; there is no Constant Rule or Always/Never definition. An invalid supplied reference is an error.
-- Gate results are never saved in Jobs. Graph and MCP record only supplied references; absent ones create no facts or edges. Gate semantics: [game.md](game.md#conditions).
+- Gate results are never saved in Jobs. Gate semantics: [game.md](game.md#conditions).
 
 ## Reusable logic
 
 - Each Item owns `conditions` ([`ConditionSchema`](../../@game/src/condition/schema/ConditionSchema.ts), [`RuleSchema`](../../@game/src/rule/schema/RuleSchema.ts)). Condition UIDs are unique on their owner; group UIDs are unique across that owner's Conditions.
 - Gates resolve a Condition on their authored owner; there is no cross-Item logic lookup. Exists and exact counts are `range` Rules; there are no separate variants.
 - Canonical Item Save rejects missing local Condition targets and missing Rule-selected Items. Deleting an Item, even with Force, rejects while another Item's Rule references it.
-- Graph keeps owner-qualified references and never evaluates Conditions. Rule references are requirements, never flow sources.
 - Pattern: [`PatternRuleSchema`](../../@game/src/rule/schema/PatternRuleSchema.ts).
 
 ### Environment Rules
@@ -289,7 +288,7 @@ read one project.json + declared typed media
 
 ## Changing this island?
 
-Likely affected: generated project JSON Schema and source admission; semantic validation and diagnostic variants; CLI validation/build, Studio Build and game-directory admission; Studio authoring forms and every current-format writer; Runtime and Graph when the completed Config shape or semantics change. A `game-value` scalar change also reaches every direct schema consumer, persisted reader and external writer.
+Likely affected: generated project JSON Schema and source admission; semantic validation and diagnostic variants; CLI validation/build, Studio Build and game-directory admission; Studio authoring forms and every current-format writer; Runtime when the completed Config shape or semantics change. A `game-value` scalar change also reaches every direct schema consumer, persisted reader and external writer.
 
 Usually not affected: Game Session disposal, Tick timing or installed Game lifecycle for a source-only change; Studio write mechanics when the portable body path set is unchanged; Three.js lifecycle and interaction when completed runtime facts are unchanged.
 

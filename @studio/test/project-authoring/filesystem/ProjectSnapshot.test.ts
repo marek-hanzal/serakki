@@ -12,24 +12,21 @@ afterEach(async () => {
 	closeFn = undefined;
 });
 
-it("conditionally reads accepted native publications without copying or trusting the disk revision alone", async () => {
-	const harness = await createProjectTestHarness("serakki-conditional-snapshot-");
+it("reads accepted native publications as detached copies without trusting the disk revision alone", async () => {
+	const harness = await createProjectTestHarness("serakki-snapshot-");
 	closeFn = harness.close;
 	const repository = await harness.openRepository();
 	const created = await harness.createProject(repository);
-	const readFn = (known?: symbol) =>
-		Effect.runPromise(repository.readProjectSnapshotFx(created.projectId, known));
+	const readFn = async (owner = repository) => {
+		const read = await Effect.runPromise(owner.readProjectSnapshotFx(created.projectId));
+		if (read === null) throw new Error("Missing project publication.");
+		return read;
+	};
 	const first = await readFn();
-	if (first?.status !== "changed") throw new Error("Missing initial publication.");
 	expect(first.project).toEqual(created);
 	requireConfigItem(first.project.config, StudioTestUids.water).title = "Caller mutation";
-	expect(await readFn(first.token)).toEqual({
-		status: "unchanged",
-		token: first.token,
-	});
 	const fresh = await readFn();
-	if (fresh?.status !== "changed") throw new Error("Missing detached publication.");
-	expect(fresh.token).toBe(first.token);
+	expect(fresh.authoringToken).toBe(first.authoringToken);
 	expect(fresh.project).toEqual(created);
 	const committed = await Effect.runPromise(
 		repository.upsertItemFx({
@@ -41,9 +38,8 @@ it("conditionally reads accepted native publications without copying or trusting
 			},
 		}),
 	);
-	const next = await readFn(first.token);
-	if (next?.status !== "changed") throw new Error("Commit did not replace publication.");
-	expect(next.token).not.toBe(first.token);
+	const next = await readFn();
+	expect(next.authoringToken).not.toBe(first.authoringToken);
 	expect(next.project.revision).toBe(committed.revision);
 	expect(requireConfigItem(next.project.config, StudioTestUids.water).title).toBe("Committed");
 	const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
@@ -56,9 +52,8 @@ it("conditionally reads accepted native publications without copying or trusting
 	file.config.items[StudioTestUids.water].title = "Same-marker replacement";
 	await writeFile(target, JSON.stringify(file));
 	await Effect.runPromise(repository.refreshProjectFx(created.projectId));
-	const refreshed = await readFn(next.token);
-	if (refreshed?.status !== "changed") throw new Error("Refresh did not replace publication.");
-	expect(refreshed.token).not.toBe(next.token);
+	const refreshed = await readFn();
+	expect(refreshed.authoringToken).not.toBe(next.authoringToken);
 	expect(refreshed.root).toBe(root);
 	expect(refreshed.project.revision).toBe(committed.revision);
 	expect(requireConfigItem(refreshed.project.config, StudioTestUids.water).title).toBe(
@@ -67,12 +62,7 @@ it("conditionally reads accepted native publications without copying or trusting
 	expect(requireConfigItem(next.project.config, StudioTestUids.water).title).toBe("Committed");
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
-	const reopenedRead = await Effect.runPromise(
-		reopened.readProjectSnapshotFx(created.projectId, refreshed.token),
-	);
-	// biome-ignore lint/plugin/review-if-heavy-block: The repository responses are narrowed separately at initial read, refresh and reopen to compare ownership tokens.
-	if (reopenedRead?.status !== "changed")
-		throw new Error("Another repository must issue its own token.");
+	const reopenedRead = await readFn(reopened);
 	expect(reopenedRead.project).toEqual(refreshed.project);
-	expect(reopenedRead.token).not.toBe(refreshed.token);
+	expect(reopenedRead.authoringToken).not.toBe(refreshed.authoringToken);
 });

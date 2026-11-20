@@ -6,7 +6,7 @@ import {
 	createJobTestConfig,
 	jobTestResources,
 } from "~test/production-job/support/jobTestConfig";
-import { toolJsonFn } from "./graphQuery.test/fixture";
+import { toolJsonFn } from "./support/toolText";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,

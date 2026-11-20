@@ -1,9 +1,9 @@
-// long-file: 607 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
+// long-file: 551 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
 import { McpReadSuggestionError } from "~studio/authoring-mcp/error/McpReadSuggestionError";
-import { isMatching, match, P } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRunPromiseFn";
@@ -11,18 +11,15 @@ import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatal
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
-import { registerGraphToolsFx } from "~studio/authoring-mcp/fx/registerGraphToolsFx";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
-import { Context, Effect, Semaphore } from "effect";
+import { Context, Effect } from "effect";
 import { z } from "zod";
 import { createKnowledgeFx } from "~studio/authoring-mcp/fx/createKnowledgeFx";
 
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import { createProjectGraphFx } from "~studio/graph/fx/createProjectGraphFx";
-import type { ProjectGraphSnapshot } from "~studio/graph/type/ProjectGraphSnapshot";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readCurrentProjectIdFx } from "~studio/authoring-mcp/fx/readCurrentProjectIdFx";
 import { registerBoardToolsFx } from "~studio/authoring-mcp/fx/registerBoardToolsFx";
@@ -228,7 +225,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 					? id
 					: `serakki://schema/${encodeURIComponent(id.toWellFormed())}`,
 			}));
-			const graph = yield* createProjectGraphFx();
 			const validationReports = yield* createMcpEvidenceFx(
 				"validation-report",
 				readProjectContextFn,
@@ -245,44 +241,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 				readProjectContextEpochFn,
 			);
 			const knowledge = yield* createKnowledgeFx();
-			const admission = yield* Semaphore.make(1);
-			let accepted:
-				| {
-						readonly token: symbol;
-						readonly snapshot: ProjectGraphSnapshot;
-				  }
-				| undefined;
-			const readGraphFx = () =>
-				admission.withPermits(1)(
-					Effect.gen(function* () {
-						const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
-						const previous =
-							accepted?.snapshot.projectId === projectId ? accepted : undefined;
-						const next = yield* repository.readProjectSnapshotFx(
-							projectId,
-							previous?.token,
-						);
-						if (next === null)
-							return yield* Effect.fail(
-								new Error(
-									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
-								),
-							);
-						if (next.status === "unchanged") {
-							if (previous !== undefined && next.token === previous.token)
-								return previous.snapshot;
-							return yield* Effect.die(
-								"An unchanged repository snapshot requires its known publication token.",
-							);
-						}
-						const snapshot = yield* graph.publishFx(next.project);
-						accepted = {
-							token: next.token,
-							snapshot,
-						};
-						return snapshot;
-					}),
-				);
 			// Schema Effects stay inside synchronous registration segments; restore only at
 			// tool-family boundaries. Tool execution is independent.
 			const createRequestServerFx = Effect.fn("createRequestServerFx")(
@@ -339,7 +297,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										yield* readCurrentProjectIdFx(readProjectContextFn);
 									const snapshot =
 										yield* repository.readProjectSnapshotFx(projectId);
-									if (snapshot?.status !== "changed")
+									if (snapshot === null)
 										return yield* Effect.fail(
 											new Error(
 												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
@@ -501,14 +459,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 												yield* readCurrentProjectIdFx(readProjectContextFn);
 											const snapshot =
 												yield* repository.readProjectSnapshotFx(projectId);
-											if (
-												!isMatching(
-													{
-														status: "changed",
-													},
-													snapshot,
-												)
-											)
+											if (snapshot === null)
 												return yield* Effect.fail(
 													new Error(
 														`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
@@ -585,13 +536,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 									repository,
 									runToolFn,
 									notifyProjectChangedFn,
-								}),
-							);
-							yield* restoreFx(
-								registerGraphToolsFx({
-									server,
-									readGraphFx,
-									runToolFn,
 								}),
 							);
 							return server;

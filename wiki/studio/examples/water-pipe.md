@@ -12,7 +12,7 @@ Start with [Studio setup](../overview.md). Use distinct dry and wet [Artwork](..
 | Dry pipe | — |
 | Wet pipe | water-fed |
 
-On **Water source**, open **Explore → Group**. Under **Groups**, type **water-fed**, and choose **Create group**. Give **Wet pipe** the same group. Save both.
+On **Water source**, open **Item → Group**. Under **Groups**, type **water-fed**, and choose **Create group**. Give **Wet pipe** the same group. Save both.
 
 ## Set it up
 

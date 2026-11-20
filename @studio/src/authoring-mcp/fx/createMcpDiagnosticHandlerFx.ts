@@ -1,83 +1,9 @@
+// long-file: 269 lines; one MCP wire diagnostic observer: bounded request/response capture, argument redaction and outcome summary shape the same per-call record.
 import type { McpHttpHandler, McpHandlerRequestOptions } from "@modelcontextprotocol/server";
 import { Clock, Effect } from "effect";
 
 const MAX_CAPTURE_BYTES = 256 * 1024;
 const MAX_DETAIL_LENGTH = 16 * 1024;
-const graphTools = new Set([
-	"graph_search",
-	"graph_audit",
-	"graph_connections",
-	"graph_operations",
-	"graph_path",
-	"graph_flow",
-	"graph_traverse",
-	"graph_batch",
-	"graph_operations_json",
-	"graph_schema_json",
-]);
-const graphArgumentKeys = new Set([
-	"kind",
-	"audit",
-	"from",
-	"to",
-	"direction",
-	"kinds",
-	"nodeKinds",
-	"operationKinds",
-	"search",
-	"text",
-	"scope",
-	"filter",
-	"aggregate",
-	"mode",
-	"by",
-	"hasOutcomes",
-	"action",
-	"effect",
-	"ownership",
-	"trigger",
-	"default",
-	"show",
-	"enable",
-	"runtimeSeconds",
-	"weight",
-	"intervalSeconds",
-	"gte",
-	"lte",
-	"gt",
-	"lt",
-	"owner",
-	"participant",
-	"role",
-	"maxDepth",
-	"limit",
-	"maxExpansions",
-	"timeoutMs",
-	"revision",
-	"snapshotId",
-	"cursor",
-	"queries",
-	"id",
-	"query",
-	"operationIds",
-	"itemUid",
-]);
-
-const boundedValueFn = (value: unknown, depth = 0): unknown => {
-	if (typeof value === "string") return value.slice(0, 8192);
-	if (value === null || typeof value !== "object") return value;
-	if (depth >= 6) return "<depth limit>";
-	if (Array.isArray(value))
-		return value.slice(0, 64).map((entry) => boundedValueFn(entry, depth + 1));
-	return Object.fromEntries(
-		Object.entries(value)
-			.slice(0, 64)
-			.map(([key, entry]) => [
-				key.slice(0, 100),
-				graphArgumentKeys.has(key) ? boundedValueFn(entry, depth + 1) : "<omitted>",
-			]),
-	);
-};
 
 const objectFn = (value: unknown): Record<string, unknown> | undefined =>
 	value !== null && typeof value === "object" && !Array.isArray(value)
@@ -112,8 +38,6 @@ const artworkImportArgumentsFn = (value: unknown): string => {
 };
 
 const toolArgumentsSummaryFn = (tool: string, value: unknown): string => {
-	if (graphTools.has(tool))
-		return (JSON.stringify(boundedValueFn(value)) ?? "{}").slice(0, MAX_DETAIL_LENGTH);
 	if (tool === "artwork_import") return artworkImportArgumentsFn(value);
 	return "<omitted>";
 };
@@ -173,7 +97,6 @@ const parseJsonFn = (text: string): unknown => {
 
 const readResponseDiagnosticDetailFn = (
 	messages: ReadonlyArray<Record<string, unknown> | undefined>,
-	graph: boolean,
 ): string => {
 	const details: string[] = [];
 	for (const message of messages) {
@@ -190,18 +113,6 @@ const readResponseDiagnosticDetailFn = (
 			const content = objectFn(entry);
 			if (content?.type !== "text" || typeof content.text !== "string") continue;
 			if (result.isError === true) details.push(content.text);
-			else if (graph) {
-				let inError = false;
-				for (const line of content.text.split("\n")) {
-					if (
-						/^(Project:|Revision:|Snapshot:|Query:|Status:|Reasons:|Error:)/u.test(line)
-					) {
-						details.push(line);
-						inError = line.startsWith("Error:");
-					} else if (inError && line.startsWith("  ")) details.push(line);
-					else inError = false;
-				}
-			}
 		}
 	}
 	const detail = details.join("\n");
@@ -211,7 +122,7 @@ const readResponseDiagnosticDetailFn = (
 		: detail;
 };
 
-const responseSummaryFn = (text: string | undefined, eventStream: boolean, graph: boolean) => {
+const responseSummaryFn = (text: string | undefined, eventStream: boolean) => {
 	if (text === undefined)
 		return {
 			outcome: "response exceeds diagnostic limit",
@@ -246,7 +157,7 @@ const responseSummaryFn = (text: string | undefined, eventStream: boolean, graph
 	);
 	return {
 		outcome: failed ? "tool error" : "completed",
-		detail: readResponseDiagnosticDetailFn(messages, graph),
+		detail: readResponseDiagnosticDetailFn(messages),
 	};
 };
 
@@ -311,7 +222,6 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 			if (body?.method !== "tools/call" || typeof params?.name !== "string")
 				return handler.fetch(request, options);
 			const tool = params.name;
-			const graph = graphTools.has(tool);
 			const startedAt = clock.currentTimeMillisUnsafe();
 			const call = `${startedAt}-${++sequence}`;
 			const context = `Call: ${call}\nRequest ID: ${JSON.stringify(body.id)?.slice(0, 256)}\nProject: ${JSON.stringify(readProjectContextFn())}\nTool: ${JSON.stringify(tool.slice(0, 160))}`;
@@ -328,7 +238,6 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 							text,
 							response.headers.get("content-type")?.includes("text/event-stream") ===
 								true,
-							graph,
 						);
 						await writeFn({
 							level:
@@ -351,7 +260,7 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 				await writeFn({
 					level: "error",
 					message: "Studio MCP transport failed",
-					body: `${context}\nDuration ms: ${clock.currentTimeMillisUnsafe() - startedAt}\n${graph && cause instanceof Error ? cause.message.slice(0, MAX_DETAIL_LENGTH) : "Transport failure"}`,
+					body: `${context}\nDuration ms: ${clock.currentTimeMillisUnsafe() - startedAt}\nTransport failure`,
 				});
 				throw cause;
 			}

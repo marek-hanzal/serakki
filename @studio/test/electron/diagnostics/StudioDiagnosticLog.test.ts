@@ -48,12 +48,12 @@ describe("Studio diagnostic log", () => {
 			const record = {
 				level: "warning" as const,
 				message: "Studio MCP tool completed",
-				body: 'Tool: "graph_schema"\nProtocol error -32602: Tool graph_schema not found\n/Users/Synthetic Author/Project/config.json',
+				body: 'Tool: "missing_tool"\nProtocol error -32602: Tool missing_tool not found\n/Users/Synthetic Author/Project/config.json',
 			};
 			await Effect.runPromise(diagnostics.writeMcpFx(record));
 			await Effect.runPromise(diagnostics.writeApplicationFx(record));
 			const local = readFileSync(join(directory, "studio-mcp.md"), "utf8");
-			expect(local).toContain("Tool graph_schema not found");
+			expect(local).toContain("Tool missing_tool not found");
 			expect(local).not.toContain("Synthetic Author");
 			expect(local).toContain("<data-root>/config.json");
 			expect(readFileSync(join(directory, "support.md"), "utf8")).not.toContain(

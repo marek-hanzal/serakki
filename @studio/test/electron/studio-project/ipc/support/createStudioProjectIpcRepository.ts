@@ -77,7 +77,7 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 	awaitIdleFx: Effect.void,
 	awaitProjectIdleFx: () => Effect.void,
 	writeProjectSnapshotFx: () => Effect.die("Unexpected native publication write."),
-	readProjectSnapshotFx: () => Effect.die("Unexpected conditional native snapshot read."),
+	readProjectSnapshotFx: () => Effect.die("Unexpected native snapshot read."),
 	readResourceLocationFx: () => Effect.die("Unexpected resource location read."),
 	saveBuildVersionFx: vi.fn(({ version }) => Effect.succeed(version)),
 	buildProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcBuild)),

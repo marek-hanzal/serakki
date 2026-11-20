@@ -14,7 +14,7 @@ For the feature you are given, establish its real footprint from source, not fro
 
 - **Code:** files and lines in each module (`@engine` C++, `@game`, `@studio`, `@web`, `@cli`), plus its tests and docs.
 - **Runtime:** does it run per Tick, per command, per frame or only on demand? Does it add persisted World or save state, wire ops or events?
-- **Surface:** schema fields authors must understand, Studio editors, MCP/graph exposure, validation rules, help text.
+- **Surface:** schema fields authors must understand, Studio editors, MCP exposure, validation rules, help text.
 - **Coupling:** which other systems must know about it (save/load, reset, movement, production, presentation).
 - **Use:** where the authored content in `project/` actually uses it, and how often.
 - **Alternatives:** which existing primitives (lifecycle, Conditions, Outcomes, Counters, Lines, Move, placement) could express the same player-facing result.

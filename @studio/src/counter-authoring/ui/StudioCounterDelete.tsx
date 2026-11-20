@@ -1,6 +1,5 @@
 import type { z } from "zod";
 import { Pencil } from "lucide-react";
-import { match } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
@@ -14,9 +13,9 @@ import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitl
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounterSections";
 import { useStudioCounterFormController } from "~studio/counter-authoring/ui/useStudioCounterFormController";
-import { useStudioCounterReferences } from "~studio/counter-authoring/ui/useStudioCounterReferences";
+import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
+import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
-import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioCounterDelete = ({
@@ -33,15 +32,8 @@ export const StudioCounterDelete = ({
 		counter,
 		deleting: true,
 	});
-	const references = useStudioCounterReferences(counter.uid);
-	const blockedCount = match(references)
-		.with(
-			{
-				status: "ready",
-			},
-			({ result }) => result.edges.length + (result.truncated ? 1 : 0),
-		)
-		.otherwise(() => 1);
+	const references = readCounterReferencesFn(project.config, counter.uid);
+	const blockedCount = references.length;
 	return (
 		<StudioSectionPage
 			header={
@@ -95,11 +87,6 @@ export const StudioCounterDelete = ({
 				dataUi="StudioCounterDelete"
 				entity="counter"
 				blockedCount={blockedCount}
-				description={
-					references.status !== "ready"
-						? "Checking authored references before deletion."
-						: undefined
-				}
 				confirmation={{
 					actionName: `confirm delete counter ${counter.uid}`,
 					name: counter.title,
@@ -108,7 +95,7 @@ export const StudioCounterDelete = ({
 					onConfirmFn: () => void controller.deleteFn(),
 				}}
 			>
-				{blockedCount === 0 ? undefined : <GraphQueryResult state={references} />}
+				{blockedCount === 0 ? undefined : <StudioCounterReferences references={references} />}
 			</StudioDeleteSection>
 		</StudioSectionPage>
 	);

@@ -1,4 +1,4 @@
-// long-file: 430 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
+// long-file: 421 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
 import { Cause, Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 
@@ -51,7 +51,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 	const publicationTokens = new WeakMap<
 		ProjectPayloadSchema.Type,
 		{
-			readonly configToken: symbol;
 			readonly authoringToken: string;
 		}
 	>();
@@ -63,7 +62,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 			const previous = publicationTokens.get(project);
 			if (previous !== undefined) return previous;
 			const tokens = {
-				configToken: Symbol(),
 				authoringToken: `${publicationPrefix}:${++publicationSequence}`,
 			};
 			publicationTokens.set(project, tokens);
@@ -273,26 +271,19 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										return commit;
 									}),
 								),
-							readProjectSnapshotFx: (projectId, knownToken) =>
+							readProjectSnapshotFx: (projectId) =>
 								withPublicationPermitFx(
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
 										const state = states.get(projectId);
 										if (snapshot === null || state === undefined) return null;
-										const { configToken: token, authoringToken } =
+										const { authoringToken } =
 											yield* readPublicationTokensFx(snapshot);
-										return token === knownToken
-											? {
-													status: "unchanged" as const,
-													token,
-												}
-											: {
-													status: "changed" as const,
-													token,
-													project: cloneProjectFn(snapshot.project),
-													authoringToken,
-													root: state.paths.root,
-												};
+										return {
+											project: cloneProjectFn(snapshot.project),
+											authoringToken,
+											root: state.paths.root,
+										};
 									}),
 								),
 							writeProjectSnapshotFx: ({ token, readProjectIdFn, writeFx }) =>

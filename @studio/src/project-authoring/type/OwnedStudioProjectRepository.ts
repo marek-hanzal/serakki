@@ -12,10 +12,9 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 export interface OwnedStudioProjectRepository
 	extends ProjectRepository.Service,
 		StudioBuildRepository.Service {
-	/** O(1) unchanged reads; changed publications return a detached Project, including same-marker Refresh. */
+	/** Returns a detached Project with the authoring token of its accepted publication, including same-marker Refresh. */
 	readonly readProjectSnapshotFx: (
 		projectId: string,
-		knownToken?: symbol,
 	) => Effect.Effect<ProjectSnapshotRead | null, ProjectRepositoryError>;
 	/** Checks the current open publication and returns the token of the accepted write. */
 	readonly writeProjectSnapshotFx: <Value, Failure, Requirements>(props: {

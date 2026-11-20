@@ -14,11 +14,11 @@ import {
 	createMcpHarness,
 	type McpHarness,
 } from "./support/createMcpHarness";
-import { graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 
-it("dispatches Refresh to the native owner and rematerializes MCP and graph reads after same-revision external changes", async () => {
+it("dispatches Refresh to the native owner and rematerializes MCP reads after same-revision external changes", async () => {
 	let repository: McpHarness["repository"];
 	const refreshFx = (projectId: string) =>
 		Effect.gen(function* () {
@@ -60,14 +60,6 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 	);
 	ownership.setProjectContextFn(project.projectId);
 	const client = await connectMcpClient(port);
-	const searchFn = () =>
-		client.callTool({
-			name: "graph_search",
-			arguments: {
-				query: "water",
-			},
-		});
-	const before = graphTextFn(await searchFn());
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root.");
 	await Effect.runPromise(repository.awaitIdleFx);
@@ -103,9 +95,6 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 		}),
 	);
 	expect(item.item.title).toBe("Externally changed water");
-	const after = graphTextFn(await searchFn());
-	expect(after.snapshotId).not.toBe(before.snapshotId);
-	expect(after.text).toContain("Externally changed water");
 });
 
 it("rejects Refresh without an open project or a native Refresh capability", async () => {

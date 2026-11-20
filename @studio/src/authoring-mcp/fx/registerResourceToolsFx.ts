@@ -184,14 +184,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 				});
 			const rendered = yield* Effect.result(readFx(before.projectId));
 			const after = yield* repository.readProjectSnapshotFx(before.projectId);
-			const publicationToken = isMatching(
-				{
-					status: "changed",
-				},
-				after,
-			)
-				? after.authoringToken
-				: undefined;
+			const publicationToken = after?.authoringToken;
 			// The route can change while the snapshot read or callback runner settles.
 			return () => {
 				const changed = readStaleProjectReadResultFn(

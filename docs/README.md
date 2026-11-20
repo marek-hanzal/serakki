@@ -14,7 +14,6 @@ Dense ownership islands and module internals in [`domains/`](domains). A map nam
 - [game-scene](domains/game-scene.md): Board scene, tile presentation, rendering, interaction.
 - [game-onboarding](domains/game-onboarding.md): tutorial, practice Boards, authored letter.
 - [game-catalog](domains/game-catalog.md): bundled packs, catalog, backend admission.
-- [graph](domains/graph.md): authored relationships and bounded queries.
 - [studio-project](domains/studio-project.md): project repository, layout, Build, Export.
 - [studio-command](domains/studio-command.md): Board command contract for MCP and CLI.
 - [studio-control](domains/studio-control.md): shared Studio fields, forms, selection.
@@ -53,7 +52,6 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Directory reading and verification | [`game-directory`](../@game/src/game-directory/fx/readGameDirectoryFx.ts) |
 | Project compile and Build | [`game-config-compiler`](../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts), [`game-build`](../@studio/src/game-build/fx/buildGameDirectoryFx.ts) |
 | Studio project repository | [`ProjectRepository`](../@studio/src/project-authoring/service/ProjectRepository.ts) |
-| Item chain presentation | [`item-chain`](../@studio/src/item-chain/ui/ItemChain.tsx) over [graph](domains/graph.md) |
 | Shared Studio route entry | [`studio-entry`](../@studio/src/studio-entry/route/createStudioProjectRoute.ts) |
 | Native IPC and window | [`@game/main`](../@game/main/electronMainFx.ts), [`@game/contract`](../@game/contract/SerakkiElectronApi.ts) |
 | Local backend admission | [`application-backend`](../@game/src/application-backend/middleware/localApplicationMiddleware.ts) |

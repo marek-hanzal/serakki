@@ -1,7 +1,7 @@
-// long-file: 267 lines; one item section bar: the group table, its hover menus and route-visit admission share one open-group state.
+// long-file: 257 lines; one item section bar: the group table, its hover menus and route-visit admission share one open-group state.
 import { FloatingPortal } from "@floating-ui/react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Compass, Package, Palette, Zap, type LucideIcon } from "lucide-react";
+import { ChevronDown, Package, Palette, Zap, type LucideIcon } from "lucide-react";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { match } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -21,6 +21,7 @@ const SectionGroups = [
 		icon: Package,
 		sections: [
 			"identity",
+			"groups",
 			"delete",
 		],
 	},
@@ -42,17 +43,6 @@ const SectionGroups = [
 			"receive",
 			"production",
 			"interval",
-		],
-	},
-	{
-		id: "explore",
-		label: "Explore",
-		icon: Compass,
-		sections: [
-			"groups",
-			"chain",
-			"paths",
-			"connections",
 		],
 	},
 ] as const satisfies ReadonlyArray<{

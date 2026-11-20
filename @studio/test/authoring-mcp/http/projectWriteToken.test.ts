@@ -14,7 +14,7 @@ import {
 	type McpHarness,
 	readMcpReceiptTokenFn,
 } from "./support/createMcpHarness";
-import { toolJsonFn } from "./graphQuery.test/fixture";
+import { toolJsonFn } from "./support/toolText";
 
 afterEach(cleanupMcpHarnesses);
 

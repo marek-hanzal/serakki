@@ -46,28 +46,13 @@ const FormSections = [
 const DetailSections = [
 	...FormSections,
 	{
-		id: "chain",
-		label: "Chain",
-		shortcut: "h",
-	},
-	{
-		id: "paths",
-		label: "Paths",
-		shortcut: "s",
-	},
-	{
-		id: "connections",
-		label: "Connections",
-		shortcut: "o",
-	},
-	{
 		id: "delete",
 		label: "Delete",
 		shortcut: "d",
 	},
 ] as const satisfies ReadonlyArray<SectionDescriptor>;
 
-/** Detail and authoring share capability order; analysis and project tools extend detail. */
+/** Detail and authoring share capability order; detail adds the Delete section. */
 export const readSectionsFn = (
 	mode: "detail" | "form" = "detail",
 ): ReadonlyArray<SectionDescriptor> => (mode === "form" ? FormSections : DetailSections).slice();

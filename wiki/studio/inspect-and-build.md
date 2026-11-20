@@ -1,22 +1,14 @@
 # Inspect, test, and share
 
-**Use the inspection tools to understand your design, then prove the interaction on the [Board](../glossary.md#board).** A connection in the editor describes a possibility; it does not prove the player can complete it.
+**Check where a definition is used, then prove the interaction on the [Board](../glossary.md#board).** A reference in the editor describes a possibility; it does not prove the player can complete it.
 
-## Find a relationship
+## Find where something is used
 
-Open an [Item](../glossary.md#item)’s **Explore** menu:
-
-| Tool | Ask it |
+| Open | It shows |
 | --- | --- |
-| **[Connections](../glossary.md#connections)** | Where is this Item used? What requires or produces it? Which Items can [Apply](../glossary.md#apply) or [Receive](../glossary.md#receive)? |
-| **Chain** | What can follow from this Item over several steps? What are the amounts, alternatives, chances, and requirements? |
-| **Paths** | What is one shortest discovered structural route to each destination? |
-| **Diagnostics** | Are there known authoring pitfalls in the saved configuration? |
-| **[Group](../glossary.md#group)** | Which Items should a shared material or [Rule](../glossary.md#rule) selector accept? |
-
-Use a relationship’s source link to open the exact place that authors it. Chain can look **1–12 steps** deep. Paths does not enumerate every route, and a limit notice means the displayed search is incomplete.
-
-Diagnostics offers non-blocking advisories and text export. It reads accepted saved configuration, not unsaved drafts or live simulation state. A clean report is useful feedback, not proof that every interaction works.
+| **[Item](../glossary.md#item) → Delete** | Every authored reference that blocks deleting this Item. |
+| **Item → [Group](../glossary.md#group)** | The Groups this Item belongs to; a Group's page lists its members. |
+| **[Counter](../glossary.md#counter) → Overview** | Every authored reference to this Counter. |
 
 For pictures and audio, use the library entry’s **Usage** to find assignments before replacing or deleting it.
 

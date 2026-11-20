@@ -13,7 +13,7 @@ Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms),
 - Outgoing pane controls become inert immediately, including portalled events, so they cannot mutate a shifted draft index.
 - Changing a selected parent renews its visit before a descendant can act; only removing its last row closes the editor.
 - Draft values, validation, Save/Discard, Line identities and engine contracts keep their own owners; panels own navigation only.
-- Conditions have no catalogue navigation entry. UID-targeted inspection/repair routes (Graph, invalid hidden definitions) open the same Rules panel flow.
+- Conditions have no catalogue navigation entry. UID-targeted inspection/repair routes (invalid hidden definitions) open the same Rules panel flow.
 - Space draft guides and Save projection belong to Studio Space authoring: [`readSpaceSaveBoardFn`](../../@studio/src/space-authoring/fn/readSpaceSaveBoardFn.ts) and [`useSpaceFormController`](../../@studio/src/space-authoring/ui/useSpaceFormController.ts).
 
 ## Editor surface rules
