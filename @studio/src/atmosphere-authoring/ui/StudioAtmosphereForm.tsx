@@ -1,14 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
+import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
 import { AtmosphereBackgroundSecondsPerGameHour } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundSecondsPerGameHour";
 import { AtmosphereSectionOptions } from "~studio/atmosphere-authoring/constant/AtmosphereSectionOptions";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import { AtmosphereTimelineFields } from "~studio/atmosphere-authoring/ui/AtmosphereTimelineFields";
 import { useStudioAtmosphereFormController } from "~studio/atmosphere-authoring/ui/useStudioAtmosphereFormController";
-import { readAtmosphereRuleReferencesFn } from "~studio/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
@@ -66,7 +66,24 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	});
 	const { lighting } = controller;
 	const [previewTime, setPreviewTimeFn] = useState(720);
-	const ruleBlockers = readAtmosphereRuleReferencesFn(project.config, controller.atmosphereUid);
+	// Removing every saved phase in one walker pass leaves each referenced phase as a blocker key.
+	const referencedPhaseUids = useMemo(
+		() =>
+			new Set(
+				readAtmosphereDeleteBlockersFn(
+					project.config,
+					new Set(
+						project.config.atmospheres
+							.find(({ uid }) => uid === controller.atmosphereUid)
+							?.lighting.phases.map(({ uid }) => uid),
+					),
+				).keys(),
+			),
+		[
+			project.config,
+			controller.atmosphereUid,
+		],
+	);
 	const disabled = controller.pending || controller.missing || !navigation.enabled;
 	const openSectionFn = (section: "general" | "timeline", phaseUid?: number) => {
 		if (disabled || !canActFn()) return;
@@ -157,17 +174,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 								})
 							}
 							onChangeFn={controller.setLightingFn}
-							referencedPhaseUids={
-								new Set(
-									ruleBlockers.flatMap(({ phaseUid }) =>
-										phaseUid === undefined
-											? []
-											: [
-													phaseUid,
-												],
-									),
-								)
-							}
+							referencedPhaseUids={referencedPhaseUids}
 							validationIssues={controller.validationIssues}
 						/>
 					</StudioFormPanels>

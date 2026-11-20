@@ -3,10 +3,8 @@ import { ArrowRight, CloudOff, CloudSun, Plus, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
-import { readAtmosphereOutcomeReferencesFn } from "~studio/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
-import { readAtmosphereRuleReferencesFn } from "~studio/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
@@ -42,25 +40,13 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const spaceCounts = useMemo(() => {
-		const counts = new Map<IdSchema.Type, number>();
-		for (const { atmosphereUid } of project.config.spaces ?? [])
-			counts.set(atmosphereUid, (counts.get(atmosphereUid) ?? 0) + 1);
-		return counts;
-	}, [
-		project.config.spaces,
-	]);
 	const search = useDebouncedSearchQuery(query).trim();
-	const referenceCounts = useMemo(
+	// One walker pass without any Atmosphere leaves each Atmosphere's usage as its blockers.
+	const usages = useMemo(
 		() =>
-			new Map(
-				project.config.atmospheres.map(({ uid }) => [
-					uid,
-					{
-						rules: readAtmosphereRuleReferencesFn(project.config, uid).length,
-						outcomes: readAtmosphereOutcomeReferencesFn(project.config, uid).length,
-					},
-				]),
+			readAtmosphereDeleteBlockersFn(
+				project.config,
+				new Set(project.config.atmospheres.map(({ uid }) => uid)),
 			),
 		[
 			project.config,
@@ -84,20 +70,12 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 		],
 	);
 	const atmospheres = useMemo(
-		() =>
-			searchFn(search).filter(
-				({ uid }) =>
-					filter === "all" ||
-					(!spaceCounts.has(uid) &&
-						referenceCounts.get(uid)?.rules === 0 &&
-						referenceCounts.get(uid)?.outcomes === 0),
-			),
+		() => searchFn(search).filter(({ uid }) => filter === "all" || !usages.has(uid)),
 		[
 			searchFn,
 			search,
 			filter,
-			spaceCounts,
-			referenceCounts,
+			usages,
 		],
 	);
 	const emptyState = match({
@@ -217,9 +195,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 											</span>
 											<span>·</span>
 											<span>
-												{spaceCounts.get(atmosphere.uid) ?? 0} Spaces
-												{` · ${referenceCounts.get(atmosphere.uid)?.outcomes ?? 0} Outcomes`}
-												{` · ${referenceCounts.get(atmosphere.uid)?.rules ?? 0} Rules`}
+												{`${usages.get(atmosphere.uid)?.length ?? 0} references`}
 											</span>
 										</span>
 									</span>

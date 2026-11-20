@@ -1,16 +1,13 @@
-// long-file: 299 lines; one Space detail page: its chrome and the general, board, atmosphere and delete sections share one Space lookup and its commands.
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
 import { SpacePreview } from "~studio/space-authoring/ui/SpacePreview";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { readSpaceDeleteBlockersFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockersFn";
-import { readSpaceDeleteBlockerLocationFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
+import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
@@ -19,95 +16,14 @@ import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSecti
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
-import { Copy, Map as MapIcon, Pencil } from "lucide-react";
+import { Copy, Pencil } from "lucide-react";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { LinkButton } from "~/primitive/ui/LinkButton";
-
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-
-const SpaceDeleteBlockerLink = ({
-	blocker,
-	project,
-}: {
-	readonly blocker: GameDiagnosticSchema.Type;
-	readonly project: ProjectPayloadSchema.Type;
-}) => {
-	const studioEntry = useStudioEntry();
-
-	const target = readSpaceDeleteBlockerLocationFn({
-		config: project.config,
-		path: blocker.path,
-	});
-	return match(target)
-		.with(undefined, () => (
-			<StudioReferenceRow
-				dataUi="SpaceDeleteBlocker"
-				title="Project"
-				detail={blocker.message}
-			/>
-		))
-		.with(
-			{
-				kind: "board",
-			},
-			(target) => (
-				<StudioReferenceRow
-					dataUi="SpaceDeleteBlocker"
-					title="Project · Board"
-					detail={`Space ${target.space}`}
-					leading={<MapIcon className="size-5 text-accent" />}
-					link={{
-						"data-action": "edit starting board",
-						from: studioEntry,
-						to: "./project/form/$sectionId",
-						params: {
-							projectId: project.projectId,
-							sectionId: "board",
-						},
-						search: {
-							space: target.space,
-						},
-					}}
-				/>
-			),
-		)
-		.with(
-			{
-				kind: "item",
-			},
-			({ item, sectionId, sectionLabel, location, search }) => (
-				<StudioReferenceRow
-					dataUi="SpaceDeleteBlocker"
-					title={`${item.title || item.uid} · ${sectionLabel}`}
-					detail={location}
-					leading={
-						<StudioItemThumbnail
-							materialUid={item.artwork.materialUid}
-							size="sm"
-						/>
-					}
-					link={{
-						"data-action": `edit item ${item.uid} ${sectionId}`,
-						from: studioEntry,
-						to: "./items/$itemUid/form/$sectionId",
-						params: {
-							projectId: project.projectId,
-							itemUid: item.uid,
-							sectionId,
-						},
-						search,
-					}}
-				/>
-			),
-		)
-		.exhaustive();
-};
 
 export const SpaceDetail = ({
 	spaceUid,
@@ -284,10 +200,10 @@ export const SpaceDetail = ({
 							{references.length === 0
 								? undefined
 								: references.map((reference) => (
-										<SpaceDeleteBlockerLink
-											blocker={reference}
+										<DiagnosticLocationRow
+											dataUi="SpaceDeleteBlocker"
+											diagnostic={reference}
 											key={reference.path.join(".")}
-											project={project}
 										/>
 									))}
 						</StudioDeleteSection>

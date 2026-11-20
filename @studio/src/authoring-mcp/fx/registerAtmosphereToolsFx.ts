@@ -1,4 +1,6 @@
+// long-file: 412 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { z } from "zod";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -7,10 +9,12 @@ import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
+import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
+import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
+import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
 import { createAtmosphereDraftFx } from "~studio/atmosphere-authoring/fx/createAtmosphereDraftFx";
-import { readAtmosphereRuleReferencesFn } from "~studio/atmosphere/fn/readAtmosphereRuleReferencesFn";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { formatMcpToolCallFn } from "~studio/authoring-mcp/fn/formatMcpToolCallFn";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
@@ -214,7 +218,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and the project token. Text lists timeline phases, Space assignments and Atmosphere Rules; json returns {token,atmosphere}.",
+				"Read one Atmosphere and the project token. Text lists timeline phases, the phases whose references block their removal, and deletion blockers with their owner UID; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format, token, collection }) =>
@@ -243,10 +247,19 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							}),
 							project.token,
 						);
-					const spaces = (project.config.spaces ?? []).filter(
-						(entry) => entry.atmosphereUid === atmosphereUid,
-					);
-					const rules = readAtmosphereRuleReferencesFn(project.config, atmosphereUid);
+					const blockers =
+						readAtmosphereDeleteBlockersFn(
+							project.config,
+							new Set([
+								atmosphereUid,
+							]),
+						).get(atmosphereUid) ?? [];
+					const referencedPhaseUids = [
+						...readAtmosphereDeleteBlockersFn(
+							project.config,
+							new Set(atmosphere.lighting.phases.map(({ uid }) => uid)),
+						).keys(),
+					];
 					const text = [
 						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
 						`Token: ${project.token}`,
@@ -255,29 +268,35 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							({ uid, title, time, blend, frame }) =>
 								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(time)} · blend ${formatGameTimeFn(blend.duration)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
 						),
+						`Referenced phases: ${referencedPhaseUids.length === 0 ? "none" : referencedPhaseUids.join(", ")}`,
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
 								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; mode ${background?.mode ?? "normal"}; image width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,
 						),
-						`Spaces using this atmosphere: ${spaces.length}`,
-						...spaces.map(
-							(entry) =>
-								`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}]`,
-						),
-						`Atmosphere Rules: ${rules.length}`,
-						...rules.map(
-							({
-								ownerKind,
-								ownerUid,
-								ownerTitle,
-								conditionUid,
-								ruleSetUid,
-								ruleIndex,
-								phaseUid,
-							}) =>
-								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · ${phaseUid === undefined ? "Atmosphere only" : `phase ${readSingleLineValueFn(phaseUid)}`}`,
-						),
+						`Deletion blockers: ${blockers.length}`,
+						...blockers.map(({ path, message }) => {
+							const owner = match(
+								readDiagnosticLocationFn({
+									config: project.config,
+									path,
+								}),
+							)
+								.with(
+									{
+										kind: "space",
+									},
+									({ space }) => `Space [${readSingleLineValueFn(space.uid)}] `,
+								)
+								.with(
+									{
+										kind: "item",
+									},
+									({ item }) => `Item [${readSingleLineValueFn(item.uid)}] `,
+								)
+								.otherwise(() => "");
+							return `- ${owner}${formatDiagnosticPathFn(path)}: ${readSingleLineValueFn(message)}`;
+						}),
 					].join("\n");
 					return readAuthoringTextResultFn(text, project.token);
 				}),

@@ -1,3 +1,4 @@
+// long-file: 260 lines; one diagnostic-path location mapper: the starting board, Space and Item owners each resolve against the current snapshot, and the Item branch reads section, Rule, Line, Interaction and Outcome identity from one Item-relative path.
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { match, P } from "ts-pattern";
@@ -5,6 +6,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	conditions: "Conditions",
@@ -14,7 +16,7 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	receive: "Receive",
 };
 
-export namespace readSpaceDeleteBlockerLocationFn {
+export namespace readDiagnosticLocationFn {
 	export interface Props {
 		readonly config: GameConfig;
 		readonly path: ReadonlyArray<PropertyKey>;
@@ -23,6 +25,11 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "board";
 				readonly space: number;
+		  }
+		| {
+				readonly kind: "space";
+				readonly space: GameConfig["spaces"][number];
+				readonly sectionId: SpaceSection;
 		  }
 		| {
 				readonly kind: "item";
@@ -52,12 +59,12 @@ const readPathIndexFn = (path: readonly PropertyKey[], field: string) => {
 };
 
 /** Resolves a diagnostic against its current snapshot; indexed prefixes ignore length and trailing cells. */
-export const readSpaceDeleteBlockerLocationFn = ({
+export const readDiagnosticLocationFn = ({
 	config,
 	path,
-}: readSpaceDeleteBlockerLocationFn.Props): readSpaceDeleteBlockerLocationFn.Output =>
+}: readDiagnosticLocationFn.Props): readDiagnosticLocationFn.Output =>
 	match<Readonly<Record<number, PropertyKey | undefined>>>(path)
-		.returnType<readSpaceDeleteBlockerLocationFn.Output>()
+		.returnType<readDiagnosticLocationFn.Output>()
 		.with(
 			{
 				0: "start",
@@ -83,6 +90,23 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				kind: "board",
 				space: config.start.currentSpaceUid,
 			}),
+		)
+		.with(
+			{
+				0: "spaces",
+				1: P.select("index", P.number),
+				2: "atmosphereUid",
+			},
+			({ index }) => {
+				const space = config.spaces.at(index);
+				return space === undefined
+					? undefined
+					: {
+							kind: "space",
+							space,
+							sectionId: "atmosphere",
+						};
+			},
 		)
 		.with(
 			{
@@ -162,16 +186,18 @@ export const readSpaceDeleteBlockerLocationFn = ({
 									path.every((part, index) => part === itemPath[index + 2]),
 							);
 				const ruleSet = rule?.parent;
+				// An untitled group or a root Rule shows its Condition title, so sibling rows stay distinct.
+				const ruleSetTitle = ruleSet?.title || condition?.title;
 				const ruleIndex = rule?.index;
 				const setIndex = readPathIndexFn(itemPath, "sets");
 				const outcomeSet = setIndex ?? (itemPath.includes("outcome") ? 0 : undefined);
 				const outcomeRoll = readPathIndexFn(itemPath, "roll");
 				const outcomeIndex = readPathIndexFn(itemPath, "outcome");
 				const location = [
-					...(ruleSet === undefined
+					...(ruleSetTitle === undefined
 						? []
 						: [
-								ruleSet.title || ruleSet.operator.toUpperCase(),
+								ruleSetTitle,
 							]),
 					...(ruleIndex === undefined
 						? []
@@ -210,7 +236,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						: [
 								`Outcome ${outcomeIndex + 1}`,
 							]),
-					"Space",
 				];
 				return {
 					kind: "item",

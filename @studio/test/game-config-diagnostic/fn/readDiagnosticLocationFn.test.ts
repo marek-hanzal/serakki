@@ -1,56 +1,6 @@
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { expect, it } from "vitest";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readSpaceDeleteBlockerLocationFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
-
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-
-const item = studioTestConfig.items[101];
-if (item === undefined) throw new Error("Missing fixture Item.");
-const config = prepareGameConfigFn({
-	...studioTestConfig,
-	items: {
-		101: {
-			...item,
-			interval: [
-				{
-					uid: 13001,
-					intervalMs: 1000,
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: [
-										{
-											type: "time",
-											time: 0,
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
-			production: {
-				lines: [
-					{
-						...createLine({
-							uid: 13002,
-						}),
-						runtimeMs: 0,
-						ui: "default",
-					},
-				],
-			},
-		},
-	},
-});
+import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
+import { config, item, targetPlanItem } from "./readDiagnosticLocationFn.test/fixture";
 
 it.each([
 	{
@@ -86,7 +36,7 @@ it.each([
 				],
 			]),
 		};
-		const target = readSpaceDeleteBlockerLocationFn({
+		const target = readDiagnosticLocationFn({
 			config: current,
 			path: [
 				"items",
@@ -169,7 +119,7 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 		]),
 	};
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config: current,
 			path: [
 				"items",
@@ -186,7 +136,7 @@ it("opens the exact RuleSet containing a Space deletion blocker", () => {
 		kind: "item",
 		sectionId: "conditions",
 		sectionLabel: "Conditions",
-		location: "Workshop requirement › Rule 1 › Space",
+		location: "Workshop requirement › Rule 1",
 		search: {
 			ruleSetUid: 13003,
 		},
@@ -200,7 +150,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		0,
 	];
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config,
 			path,
 		}),
@@ -220,7 +170,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		},
 	};
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config: replacement,
 			path,
 		}),
@@ -229,7 +179,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		space: 203,
 	});
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config: replacement,
 			path: [
 				"items",
@@ -243,7 +193,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		}),
 	).toBeUndefined();
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config: replacement,
 			path: [
 				"start",
@@ -261,47 +211,12 @@ it("opens the exact Target weighted plan for a Space deletion blocker", () => {
 		itemById: new Map([
 			[
 				101,
-				ItemSchema.parse({
-					...item,
-					interactions: [
-						{
-							uid: 13005,
-							on: "apply" as const,
-							selector: {
-								type: "item" as const,
-								itemUid: 101,
-							},
-							receiver: {
-								type: "roll-set" as const,
-								sets: [
-									{
-										type: "roll" as const,
-										weight: 1,
-										roll: [
-											{
-												chance: 0.5,
-												outcome: [
-													{
-														type: "space" as const,
-														space: {
-															type: "space" as const,
-															spaceUid: 201,
-														},
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						},
-					],
-				}),
+				targetPlanItem,
 			],
 		]),
 	};
 	expect(
-		readSpaceDeleteBlockerLocationFn({
+		readDiagnosticLocationFn({
 			config: current,
 			path: [
 				"items",
