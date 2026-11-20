@@ -46,5 +46,19 @@ llvm-cov summary and HTML under `.out/coverage/`.
 - [`createPlayerParityScriptFn`](src/fn/createPlayerParityScriptFn.ts) chooses valid
   and deliberately invalid intents from the reference observation.
 
+## Accepted divergences
+
+The candidate differs from the reference where parity deliberately does not
+compare:
+
+- Item `ui`, `trigger` and `artwork` operands. The reference keeps a malformed
+  operand as a deferred fault and fails the Board or Detail read that reaches it.
+  The candidate's SKB3 codec cannot encode an unknown `ui` or `trigger` name, so
+  such a world is refused at construction, and the candidate reads `artwork` as
+  authored: a material UID 0 renders as 0 and an alternative with Condition UID 0
+  is always active. Only a
+  configuration that bypasses `readCoreGameConfigFn` reaches this, and no
+  scenario builds one, so no step masks it.
+
 Likely impact: engine rewrite validation. Explicit non-impact: product builds,
 engine behavior and authored content.
