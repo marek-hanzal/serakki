@@ -119,6 +119,21 @@ namespace serakki::inline next {
                     return settle(request.op, session.set_world_time(request.time));
                 else if constexpr (std::is_same_v<Request, request::StartGame>)
                     return settle(request.op, session.start_game());
+                else if constexpr (std::is_same_v<Request, request::AdvanceSimulation>)
+                    return settle(request.op, session.advance(request.steps));
+                else if constexpr (std::is_same_v<Request, request::ToolProductionStart>)
+                    return settle(request.op, session.tool_start(request.owner_item_id, request.production_uid));
+                else if constexpr (std::is_same_v<Request, request::ToolProductionCancel>)
+                    return settle(request.op, session.tool_cancel(request.owner_item_id, request.job_id));
+                else if constexpr (std::is_same_v<Request, request::ProductionStart>)
+                    return settle(request.op, session.player_start(request.owner_item_id,
+                                                                   request.owner_identity.item_uid,
+                                                                   request.owner_identity.location,
+                                                                   request.production_uid));
+                else if constexpr (std::is_same_v<Request, request::ProductionCancel>)
+                    return settle(request.op, session.player_cancel(request.owner_item_id,
+                                                                    request.owner_identity.item_uid,
+                                                                    request.owner_identity.location, request.job_id));
                 else
                     return settle(
                         Request::op,

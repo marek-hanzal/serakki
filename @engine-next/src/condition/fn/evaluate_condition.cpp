@@ -1,3 +1,4 @@
+// long-file: 312 lines; one owner: Condition evaluation, whose probes, rules and witness selection share one precedence.
 #include "condition/fn/evaluate_condition.hpp"
 
 #include "failure/constant/failure_code.hpp"

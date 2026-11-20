@@ -1,4 +1,4 @@
-// long-file: 380 lines; one owner: every SKB3 request the host sends — the constructor and the command, query and control operations with their exact payloads.
+// long-file: 369 lines; one owner: every SKB3 request the host sends — the constructor and the command, query and control operations with their exact payloads.
 #pragma once
 
 #include "checkpoint/schema/checkpoint.hpp"

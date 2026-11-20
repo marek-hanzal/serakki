@@ -57,6 +57,12 @@ namespace serakki::inline next {
         update(clock_, 0, clock);
     }
 
+    void World::request_admission(bool pending) {
+        auto clock = clock_[0];
+        clock.admission_pending = pending;
+        update(clock_, 0, clock);
+    }
+
     void World::update_places(const Places &places) {
         update(places_, 0, places);
     }

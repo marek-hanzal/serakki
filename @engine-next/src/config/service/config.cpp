@@ -1,4 +1,4 @@
-// long-file: 323 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
+// long-file: 344 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
 #include "config/service/config.hpp"
 
 #include "config/fn/lower_condition.hpp"
@@ -242,7 +242,7 @@ namespace serakki::inline next {
                         if (!plan_weights(line.outcome))
                             return invalid_message;
                         config.recipes_index_.emplace(line.uid, static_cast<std::uint32_t>(config.recipes_.size()));
-                        config.recipes_.push_back({line.uid, slot, line.run_while.value_or(0)});
+                        config.recipes_.push_back({line.uid, slot, line.run_while.value_or(0), &line});
                     }
                     for (const auto &line : item.production->lines)
                         if (!own(line.uid))
@@ -258,9 +258,15 @@ namespace serakki::inline next {
                     if (uid != 0 && !own(uid))
                         return invalid_runtime;
                     definition.birth_faulty |= uid == 0 || interval_period(interval) > safe_integer;
-                    definition.intervals.push_back({uid, interval_period(interval)});
+                    definition.timer_faulty |= interval_period(interval) < 100;
+                    definition.intervals.push_back(
+                        {uid, interval_period(interval), static_cast<std::uint32_t>(definition.intervals.size())}
+                    );
                 }
                 std::ranges::sort(definition.intervals, {}, &IntervalDefinition::uid);
+                definition.firing.resize(definition.intervals.size());
+                for (std::uint32_t index = 0; index < definition.intervals.size(); ++index)
+                    definition.firing[definition.intervals[index].authored] = index;
                 const auto interactions = item.interactions.value_or(std::vector<config::Interaction>{});
                 for (const auto &interaction : interactions)
                     for (const auto &branch : {interaction.dragged, interaction.receiver})
@@ -289,6 +295,13 @@ namespace serakki::inline next {
         // once every definition is indexed.
         void link() {
             for (auto &definition : config.items_) {
+                definition.defaults_valid =
+                    std::ranges::all_of(definition.counters, [&](const auto &counter) {
+                        return find(config.counters_index_, counter.uid) != absent_slot;
+                    }) &&
+                    std::ranges::all_of(definition.intervals, [](const auto &interval) {
+                        return interval.uid != 0 && interval.period_ms >= 100 && interval.period_ms <= safe_integer;
+                    });
                 for (const auto uid : definition.source->groups.value_or(std::vector<Uid>{}))
                     if (const auto group = find(config.groups_index_, uid); group != absent_slot)
                         definition.groups.push_back(group);
@@ -301,11 +314,22 @@ namespace serakki::inline next {
                     declare(config.conditions_index_, condition.uid);
                     config.conditions_.push_back(lower_condition(condition, slot, config));
                 }
-            for (auto &space : config.spaces_)
+            for (auto &space : config.spaces_) {
+                std::array<std::uint64_t, 64> occupied{};
+                space.initial_board_valid = true;
                 for (auto &spawn : space.board) {
                     space.board_faulty |= spawn.item_uid == 0;
                     spawn.item = spawn.item_uid == 0 ? absent_slot : find(config.items_index_, spawn.item_uid);
+                    if (spawn.item == absent_slot || !config.items_[spawn.item].defaults_valid ||
+                        !space.enabled_cell(spawn.x, spawn.y)) {
+                        space.initial_board_valid = false;
+                        continue;
+                    }
+                    const auto bit = std::uint64_t{1} << spawn.x;
+                    space.initial_board_valid &= (occupied[spawn.y] & bit) == 0;
+                    occupied[spawn.y] |= bit;
                 }
+            }
         }
     };
 
@@ -316,39 +340,5 @@ namespace serakki::inline next {
             return std::unexpected{Refusal{*refusal}};
         compilation.link();
         return std::unique_ptr<const Config>(std::move(config));
-    }
-
-    std::uint32_t Config::find(const Index &index, Uid uid) noexcept {
-        const auto found = index.find(uid);
-        return found == index.end() ? absent_slot : found->second;
-    }
-
-    std::uint32_t Config::item(Uid uid) const noexcept {
-        return find(items_index_, uid);
-    }
-    std::uint32_t Config::space(Uid uid) const noexcept {
-        return find(spaces_index_, uid);
-    }
-    std::uint32_t Config::atmosphere(Uid uid) const noexcept {
-        return find(atmospheres_index_, uid);
-    }
-    std::uint32_t Config::counter(Uid uid) const noexcept {
-        return find(counters_index_, uid);
-    }
-    std::uint32_t Config::group(Uid uid) const noexcept {
-        return find(groups_index_, uid);
-    }
-    const ConditionProgram *Config::condition(Uid uid) const noexcept {
-        const auto slot = find(conditions_index_, uid);
-        return slot == absent_slot ? nullptr : &conditions_[slot];
-    }
-    bool Config::in_group(std::uint32_t item, std::uint32_t group) const noexcept {
-        return std::ranges::binary_search(items_[item].groups, group);
-    }
-    std::uint32_t Config::playlist(Uid uid) const noexcept {
-        return find(playlists_index_, uid);
-    }
-    std::uint32_t Config::recipe(Uid uid) const noexcept {
-        return find(recipes_index_, uid);
     }
 } // namespace serakki::inline next

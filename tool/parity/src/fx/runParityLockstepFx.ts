@@ -31,9 +31,17 @@ export interface ParityLockstepResult {
 const readFn = (value: unknown, key: string): unknown =>
 	typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
 
+// Intents that only drive the presentation protocol; without views their outcomes are views too.
+const viewIntents: ReadonlySet<string> = new Set([
+	"view.select",
+	"publication.consume",
+	"board.read",
+]);
+
 /**
  * Runs one scenario on two engines in lockstep. Every step compares the canonical
  * gameplay outcome and session; states and views are compared when the script asks.
+ * Without `views`, views and the outcomes of view intents are not compared.
  * The first divergence ends the scenario because later steps compare different worlds.
  */
 export const runParityLockstepFx = ({
@@ -42,12 +50,14 @@ export const runParityLockstepFx = ({
 	referenceFn,
 	candidateFn,
 	scriptFn,
+	views = true,
 }: {
 	readonly world: ParityWorld;
 	readonly candidateWorld?: ParityWorld;
 	readonly referenceFn: ParityEngineFactory;
 	readonly candidateFn: ParityEngineFactory;
 	readonly scriptFn: ParityScript;
+	readonly views?: boolean;
 }): Effect.Effect<ParityLockstepResult> =>
 	Effect.scoped(
 		Effect.gen(function* () {
@@ -149,7 +159,8 @@ export const runParityLockstepFx = ({
 						observedViews,
 						coverage,
 					};
-				const { intent, state, view } = next;
+				const { intent, state } = next;
+				const view = views && next.view;
 				const observations = engines.map((engine, index) => {
 					const identity = identities[index];
 					const outcome = identity.toCanonicalFn(engine.applyFn(identity.toRawFn(intent)));
@@ -172,6 +183,7 @@ export const runParityLockstepFx = ({
 					"state",
 					"view",
 				] as const) {
+					if (part === "outcome" && !views && viewIntents.has(intent.op)) continue;
 					const detail = findParityDivergenceFn(observations[0][part], observations[1][part]);
 					if (detail)
 						return {

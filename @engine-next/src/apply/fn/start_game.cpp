@@ -38,6 +38,8 @@ namespace serakki::inline next {
             return std::unexpected{ReferencedFailure{runtime_not_empty, std::move(fields)}};
         }
         const auto &config = world.config();
+        // Spaces initialized while no Space is current owe world admission.
+        world.request_admission();
         for (const auto definition : config.startup().initial_spaces) {
             const auto space = initialize_space(world, definition, issuer);
             if (!space)

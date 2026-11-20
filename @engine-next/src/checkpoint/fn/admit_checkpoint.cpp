@@ -1,4 +1,4 @@
-// long-file: 297 lines; one owner: checkpoint admission, whose checks share one failure precedence and one identity table.
+// long-file: 296 lines; one owner: checkpoint admission, whose checks share one failure precedence and one identity table.
 #include "checkpoint/fn/admit_checkpoint.hpp"
 
 #include "failure/constant/failure_code.hpp"

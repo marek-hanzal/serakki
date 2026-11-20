@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -39,6 +40,17 @@ namespace serakki::inline next {
                    (!has_maximum || within(maximum)) && (!has_minimum || value.units >= minimum) &&
                    (!has_maximum || value.units <= maximum) &&
                    (!has_minimum || !has_maximum || minimum <= maximum);
+        }
+
+        // Adds `delta`, clipping to the global range, then to the bounds, then to the global range.
+        [[nodiscard]] CounterValue apply(CounterValue value, CounterValue delta) const noexcept {
+            auto sum = std::clamp<std::int64_t>(std::int64_t{value.units} + delta.units, -CounterValue::limit,
+                                                CounterValue::limit);
+            if (has_minimum)
+                sum = std::max<std::int64_t>(sum, minimum);
+            if (has_maximum)
+                sum = std::min<std::int64_t>(sum, maximum);
+            return {static_cast<std::int32_t>(std::clamp<std::int64_t>(sum, -CounterValue::limit, CounterValue::limit))};
         }
 
         friend bool operator==(CounterBounds, CounterBounds) = default;

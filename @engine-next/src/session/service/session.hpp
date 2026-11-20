@@ -44,6 +44,12 @@ namespace serakki::inline next {
         [[nodiscard]] Settlement<CheatState> set_speed_up(bool enabled);
         [[nodiscard]] Settlement<std::monostate> set_world_time(double minutes);
         [[nodiscard]] Settlement<std::monostate> start_game();
+        [[nodiscard]] Settlement<std::uint64_t> advance(std::uint64_t steps);
+        [[nodiscard]] Settlement<JobState> tool_start(Identity owner, Uid line);
+        [[nodiscard]] Settlement<bool> tool_cancel(Identity owner, Identity job);
+        [[nodiscard]] Settlement<JobState> player_start(Identity owner, Uid owner_uid, const Location &location, Uid line);
+        [[nodiscard]] Settlement<bool> player_cancel(Identity owner, Uid owner_uid, const Location &location,
+                                                     Identity job);
 
         [[nodiscard]] Checkpoint checkpoint(bool exact) const;
 
@@ -68,18 +74,20 @@ namespace serakki::inline next {
                 SessionPreferences preferences);
 
         // Runs one command transaction around `operation`, which writes the World,
-        // appends facts and may stage preferences.
-        template <class Result, class Operation> Settlement<Result> transact(Operation operation);
+        // appends receipts and may stage preferences. Without `history` the
+        // operation settles the previous Space itself.
+        template <class Result, class Operation> Settlement<Result> transact(Operation operation, bool history = true);
+        // A command that runs gameplay with the World and this command's streams.
+        template <class Result, class Command> Settlement<Result> play(Command command);
 
         std::unique_ptr<const Config> config_;
         Journal journal_;
         World world_;
         IdentityIssuer issuer_;
-        Random random_;
+        // A command draws from its own fork of the stream and commits it whole.
+        Random random_, candidate_;
         SessionPreferences preferences_, staged_;
         std::uint64_t sequence_ = 0;
-        // A constructed world passes world admission before its first commit.
-        bool admission_pending_ = false;
         ReceiptLog receipts_;
         State image_;
     };

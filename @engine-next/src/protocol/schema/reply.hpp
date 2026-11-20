@@ -1,4 +1,3 @@
-// long-file: 300 lines; one owner: every SKB3 reply envelope and command result the host decodes.
 #pragma once
 
 #include "checkpoint/schema/checkpoint.hpp"

@@ -73,6 +73,8 @@ namespace serakki::inline next {
             bool entry_seen = false, cheats_ever_enabled = false, speed_up = false;
             // The persisted atmosphere map exists, even when it holds no Space.
             bool has_atmospheres = false;
+            // The command owes world admission before it commits; never persisted.
+            bool admission_pending = false;
             // Simulated ms since this session constructed or restored the World; never persisted.
             std::uint64_t timeline = 0;
 
@@ -83,6 +85,14 @@ namespace serakki::inline next {
 
             friend bool operator==(const Places &, const Places &) = default;
         };
+        // Where a simulation step stands: entities with identities up to the cutoff
+        // existed before it; in the interval phase, timer owners up to the frontier
+        // have had their turn. Outside a step the phase is idle.
+        struct Step {
+            enum class Phase : std::uint8_t { idle, jobs, intervals };
+            Phase phase = Phase::idle;
+            Identity cutoff = 0, frontier = 0;
+        };
 
         World(Journal &journal, const Config &config);
 
@@ -90,7 +100,13 @@ namespace serakki::inline next {
         // repeat, so a command that changes nothing leaves the journal untouched.
         // They keep the tables consistent and decide no gameplay.
         void update_clock(const Clock &clock);
+        // Marks or settles the world admission the command owes; a refused attempt rolls the mark back.
+        void request_admission(bool pending = true);
         void update_places(const Places &places);
+        // The step frame is simulation bookkeeping outside the journal.
+        void set_step(const Step &step) noexcept {
+            step_ = step;
+        }
         void navigate(Identity space);
         // A navigation away from a Space that still exists makes it the previous Space.
         void settle_previous(Identity original);
@@ -154,6 +170,7 @@ namespace serakki::inline next {
 
         Journal &journal_;
         const Config &config_;
+        Step step_;
         IdentityIndex index_;
         Column<Clock> clock_;
         Column<Places> places_;

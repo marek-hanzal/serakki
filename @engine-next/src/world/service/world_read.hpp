@@ -76,6 +76,18 @@ namespace serakki::inline next {
         [[nodiscard]] World::Places places() const noexcept {
             return get(world_->places_, 0);
         }
+        [[nodiscard]] const World::Step &step() const noexcept {
+            return world_->step_;
+        }
+        // The timeline instant an Item's timers count down from: a step's start
+        // until the Item's turn in that step has passed, else the timeline.
+        [[nodiscard]] std::uint64_t timer_now(Identity item) const noexcept {
+            const auto &step = world_->step_;
+            const auto timeline = clock().timeline;
+            const bool pending = step.phase == World::Step::Phase::jobs ||
+                                 (step.phase == World::Step::Phase::intervals && item > step.frontier);
+            return pending && item <= step.cutoff ? timeline - 100 : timeline;
+        }
         [[nodiscard]] std::uint32_t item_count() const noexcept {
             return get(world_->items_order_, 0).count;
         }

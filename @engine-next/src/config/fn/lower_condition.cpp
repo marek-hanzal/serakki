@@ -1,3 +1,4 @@
+// long-file: 254 lines; one owner: Condition lowering, whose pre-order walk shares the probe order and stops at the first fault.
 #include "config/fn/lower_condition.hpp"
 
 #include "config/service/config.hpp"

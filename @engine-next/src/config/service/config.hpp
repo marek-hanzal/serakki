@@ -27,6 +27,8 @@ namespace serakki::inline next {
     struct IntervalDefinition {
         Uid uid = 0;
         std::uint64_t period_ms = 0;
+        // The interval's position in the authored list, its firing order.
+        std::uint32_t authored = 0;
     };
 
     struct ItemDefinition {
@@ -38,9 +40,16 @@ namespace serakki::inline next {
         std::vector<std::uint32_t> groups;
         // Intervals in UID order: the receipt order of a schedule.
         std::vector<IntervalDefinition> intervals;
+        // Indexes into `intervals` in authored order: the order intervals fire.
+        std::vector<std::uint32_t> firing;
+        // A period below 100 ms: every turn of an Item of this definition faults.
+        bool timer_faulty = false;
         // A birth of this definition fails as a runtime fault: an interval has no
         // UID or a period beyond safe integers.
         bool birth_faulty = false;
+        // Fresh Items admit: declared Counters and periods of at least 100 ms;
+        // a birth of any other definition owes world admission.
+        bool defaults_valid = false;
     };
 
     struct BoardSpawn {
@@ -59,6 +68,9 @@ namespace serakki::inline next {
         std::vector<BoardSpawn> board;
         // A spawn without an Item UID: initializing this Space fails as a runtime fault.
         bool board_faulty = false;
+        // Every spawn names a valid definition in a distinct enabled cell; any other
+        // initial Board owes world admission.
+        bool initial_board_valid = false;
 
         [[nodiscard]] bool enabled_cell(std::uint64_t x, std::uint64_t y) const noexcept {
             return x < width && y < height && (enabled[y] >> x & 1) != 0;
@@ -81,6 +93,7 @@ namespace serakki::inline next {
         std::uint32_t owner = absent_slot;
         // A Job of this Line runs only on steps whose runWhile Condition holds; 0 runs always.
         Uid run_while = 0;
+        const config::ProductionLine *source = nullptr;
     };
 
     struct Startup {
@@ -116,6 +129,11 @@ namespace serakki::inline next {
         }
         // Whether an Item definition declares a Group.
         [[nodiscard]] bool in_group(std::uint32_t item, std::uint32_t group) const noexcept;
+        // Whether an Item of a definition matches an authored selector by authored
+        // membership: an undeclared Group still matches the Items that list it,
+        // and a missing Item definition matches nothing. Materials, Moves and
+        // interaction rules select this way; Conditions select by declared Groups.
+        [[nodiscard]] bool matches(const config::Selector &selector, std::uint32_t item) const;
         // Whether an Item of a definition matches a compiled selector.
         [[nodiscard]] bool selects(const Selector &selector, std::uint32_t item) const noexcept {
             return selector.kind == Selector::Kind::any ||

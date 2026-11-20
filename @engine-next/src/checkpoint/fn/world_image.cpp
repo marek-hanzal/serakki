@@ -77,6 +77,39 @@ namespace serakki::inline next {
             }
     }
 
+    StateItem capture_item(const WorldRead &read, std::uint32_t row, bool exact) {
+        const auto core = read.item_core(row);
+        const auto cell = read.item_cell(row);
+        StateItem item;
+        item.id = core.id;
+        item.revision = read.item_revision(row);
+        if (exact && read.item_hold(row) != 0)
+            item.item_hold_id = read.item_hold(row);
+        item.item_uid = read.config().items()[core.definition].uid;
+        item.location = {read.space(core.space).id, {cell.x, cell.y}};
+        if (cell.has_counters) {
+            auto &counters = item.counters.emplace();
+            for (std::uint32_t index = 0; index < read.counter_count(row); ++index) {
+                const auto counter = read.counter_at(row, index);
+                CounterState value{counter.value.number(), {}, {}};
+                if (counter.bounds.has_minimum)
+                    value.min = CounterValue{counter.bounds.minimum}.number();
+                if (counter.bounds.has_maximum)
+                    value.max = CounterValue{counter.bounds.maximum}.number();
+                counters.entries.emplace_back(counter.uid, value);
+            }
+        }
+        if (cell.has_schedule) {
+            auto &schedule = item.schedule.emplace();
+            const auto now = read.timer_now(core.id);
+            for (std::uint32_t index = 0; index < read.timer_count(row); ++index) {
+                const auto timer = read.timer_at(row, index);
+                schedule.entries.emplace_back(timer.uid, ScheduleState{timer.deadline - now});
+            }
+        }
+        return item;
+    }
+
     void export_state(const World &world, State &state, bool exact) {
         const auto read = world.read();
         const auto &config = read.config();
@@ -96,34 +129,7 @@ namespace serakki::inline next {
         state.items.clear();
         state.items.reserve(read.item_count());
         for (const auto row : read.items()) {
-            const auto core = read.item_core(row);
-            const auto cell = read.item_cell(row);
-            auto &item = state.items.emplace_back();
-            item.id = core.id;
-            item.revision = read.item_revision(row);
-            if (exact && read.item_hold(row) != 0)
-                item.item_hold_id = read.item_hold(row);
-            item.item_uid = config.items()[core.definition].uid;
-            item.location = {read.space(core.space).id, {cell.x, cell.y}};
-            if (cell.has_counters) {
-                auto &counters = item.counters.emplace();
-                for (std::uint32_t index = 0; index < read.counter_count(row); ++index) {
-                    const auto counter = read.counter_at(row, index);
-                    CounterState value{counter.value.number(), {}, {}};
-                    if (counter.bounds.has_minimum)
-                        value.min = CounterValue{counter.bounds.minimum}.number();
-                    if (counter.bounds.has_maximum)
-                        value.max = CounterValue{counter.bounds.maximum}.number();
-                    counters.entries.emplace_back(counter.uid, value);
-                }
-            }
-            if (cell.has_schedule) {
-                auto &schedule = item.schedule.emplace();
-                for (std::uint32_t index = 0; index < read.timer_count(row); ++index) {
-                    const auto timer = read.timer_at(row, index);
-                    schedule.entries.emplace_back(timer.uid, ScheduleState{timer.deadline - clock.timeline});
-                }
-            }
+            state.items.push_back(capture_item(read, row, exact));
         }
         state.jobs.clear();
         for (const auto row : read.jobs()) {

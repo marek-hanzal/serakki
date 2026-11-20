@@ -35,7 +35,7 @@ export const ParityScenarioSchema = z.strictObject({
 	// Raises every identity of the candidate's restored checkpoint: same gameplay,
 	// different internal numbering, which parity must not distinguish.
 	candidateShift: z.number().int().positive().optional(),
-	// `false` compares outcomes, sessions and states only; scripts still decide as with views.
+	// `false` leaves views and the outcomes of view intents out; scripts still decide as with views.
 	views: z.boolean().optional(),
 	script: z.discriminatedUnion("kind", [
 		// Compares how each engine admits the world and, once both admit it, the

@@ -95,18 +95,8 @@ const result = await Effect.runPromise(
 						},
 			referenceFn: reference,
 			candidateFn: candidate,
-			scriptFn:
-				scenario.views === false
-					? (latest) => {
-							const next = scriptFn(latest);
-							return (
-								next && {
-									...next,
-									view: false,
-								}
-							);
-						}
-					: scriptFn,
+			scriptFn,
+			views: scenario.views !== false,
 		});
 	}),
 );
