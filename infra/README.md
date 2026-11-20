@@ -27,14 +27,19 @@ is not restored.
 
 ## Commands
 
-Run from the repository root. [`mise.toml`](../mise.toml) pins Terraform;
+[`mise.toml`](mise.toml) pins Terraform, SOPS and age. Install them with
+`mise -C infra install` from the repository root. Infrastructure commands use
+`mise -C infra exec -- <command>` there, or `mise exec -- <command>` inside
+`infra/`. Credentials come from the invoking environment; no repository-wide
+dotenv file is loaded.
+
 [`@web/mise.toml`](../@web/mise.toml) owns compilation. With the backend, provider
-mirror and workspace credentials configured, prepare a development publication:
+mirror and workspace credentials configured, run from the repository root:
 
 ```bash
 SERAKKI_APP_ORIGIN=https://dev.serakki.dev mise -C @web run build
-TF_WORKSPACE=dev mise exec -- terraform -chdir=infra/app plan -out=../../@web/.out/deploy.tfplan
-TF_WORKSPACE=dev mise exec -- terraform -chdir=infra/app apply ../../@web/.out/deploy.tfplan
+TF_WORKSPACE=dev mise -C infra exec -- terraform -chdir=app plan -out=../../@web/.out/deploy.tfplan
+TF_WORKSPACE=dev mise -C infra exec -- terraform -chdir=app apply ../../@web/.out/deploy.tfplan
 ```
 
 The selected workspace and build origin must match [`workspace.json`](workspace.json).

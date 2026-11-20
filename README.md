@@ -25,6 +25,7 @@ in [@game/](@game/), the authoring application in [@studio/](@studio/README.md),
 | Playing and creating worlds | [Public wiki source](wiki/index.md) |
 | Local engineering and MCP knowledge | [Technical index](wiki/_internal/README.md) |
 | Development, previews, packaging, and releases | [`DEVELOPMENT.md`](wiki/_internal/engineering/development.md) |
+| Infrastructure and website publication | [`infra/README.md`](infra/README.md) |
 | Test ownership, validation, and evidence | [`TESTING.md`](wiki/_internal/engineering/testing.md) |
 | Products and included content | [`PRODUCT.md`](PRODUCT.md) |
 | Gameplay rules | [`GAME.MD`](wiki/_internal/engine/game.md) |

@@ -269,7 +269,7 @@ Rebuild without that origin override to regenerate local preview URLs. Game writ
 server and renderer to `@game/.out/desktop/start/` alongside its Electron build,
 installer and preview outputs under `@game/.out/`.
 
-[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Desktop builds and Steam delivery use the separate release flow.
+[Infrastructure operations](../../../infra/README.md) owns the native Terraform publication flow, site domain and support mail. Its [`infra/mise.toml`](../../../infra/mise.toml) pins Terraform, SOPS and age; invoke them through `mise -C infra exec -- <command>` from the repository root. There is no root tool configuration or automatic repository-wide dotenv loading. Desktop builds and Steam delivery use the separate release flow.
 
 ## Local development and CLI
 
