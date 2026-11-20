@@ -1,0 +1,21 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"lib": ["DOM", "DOM.Iterable", "ESNext"],
+		"jsx": "react-jsx",
+		"moduleResolution": "Bundler",
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"strict": true,
+		"skipLibCheck": true,
+		"paths": {
+			"~parity/*": ["./src/*"],
+			"~benchmark/*": ["../benchmark/src/*"],
+			"~/*": ["../../@game/src/*"]
+		},
+		"resolveJsonModule": true,
+		"types": ["node"]
+	},
+	"include": ["src"]
+}

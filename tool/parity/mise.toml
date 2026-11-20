@@ -1,0 +1,97 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+"npm:@biomejs/biome" = "2.6.6"
+"npm:knip" = "6.46.1"
+"npm:typescript" = "7.1.0-beta"
+"npm:dependency-cruiser" = { version = "18.7.2", npm_args = "typescript@6.0.3" }
+"npm:jscpd" = "5.4.2"
+"npm:tsx" = "4.23.15"
+
+[tools."github:xmake-io/xmake"]
+version = "v3.1.2"
+bin_path = "."
+rename_exe = "xmake"
+os = ["macos/arm64"]
+asset_pattern = "xmake-bundle-v3.1.2.macos.arm64"
+checksum = "sha256:e719121c56cd34f5f0c0731954a154c1df1b0915f303e5c82dfb6c6cb9e3ef9e"
+
+[settings]
+npm.package_manager = "npm"
+
+[env]
+SERAKKI_PARITY_REFERENCE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+
+[tasks.install]
+dir = "{{ config_root }}"
+depends = ["game"]
+run = "npm ci"
+
+[tasks.game]
+dir = "{{ config_root }}"
+run = "mise -C ../../@game run install"
+
+[tasks.napi-macos]
+dir = "{{ config_root }}"
+run = "mise -C ../../@napi run build-macos"
+
+[tasks.run]
+dir = "{{ config_root }}"
+depends = ["napi-macos"]
+run = "tsx src/runner.ts"
+
+# Source coverage of the reference engine: an instrumented copy of the Node-API
+# addon, exercised by the parity scenarios and summarized by llvm-cov.
+[tasks.coverage-build]
+dir = "{{ config_root }}/../../@napi"
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/coverage/config"
+run = [
+  "xmake config -P . --yes --mode=release --builddir=$XMAKE_CONFIGDIR/../build --ccache=n '--cxflags=-fprofile-instr-generate -fcoverage-mapping' --shflags=-fprofile-instr-generate --ldflags=-fprofile-instr-generate",
+  "xmake build -P . serakki-engine",
+]
+
+[tasks.coverage]
+dir = "{{ config_root }}"
+depends = ["coverage-build"]
+depends_post = ["coverage-report"]
+env.SERAKKI_PARITY_REFERENCE = "{{ config_root }}/.out/coverage/build/macosx/arm64/release/serakki-engine.node"
+env.LLVM_PROFILE_FILE = "{{ config_root }}/.out/coverage/raw/%p-%m.profraw"
+run = [
+  "rm -rf .out/coverage/raw",
+  "tsx src/runner.ts",
+]
+
+[tasks.coverage-report]
+dir = "{{ config_root }}"
+run = [
+  "xcrun llvm-profdata merge -sparse -o .out/coverage/merged.profdata .out/coverage/raw",
+  "xcrun llvm-cov report .out/coverage/build/macosx/arm64/release/serakki-engine.node -instr-profile=.out/coverage/merged.profdata '-ignore-filename-regex=(boost|node[-_]api|@napi|/usr/)' > .out/coverage/report.txt",
+  "xcrun llvm-cov show .out/coverage/build/macosx/arm64/release/serakki-engine.node -instr-profile=.out/coverage/merged.profdata '-ignore-filename-regex=(boost|node[-_]api|@napi|/usr/)' -format=html -output-dir=.out/coverage/html",
+  "tail -1 .out/coverage/report.txt",
+]
+
+[tasks.typecheck]
+dir = "{{ config_root }}"
+run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.lint]
+dir = "{{ config_root }}"
+run = "biome lint ."
+
+[tasks.deps]
+dir = "{{ config_root }}"
+run = "depcruise src --output-type err-long"
+
+[tasks.check]
+depends = ["knip", "typecheck", "lint", "deps", "jscpd"]
+
+[tasks.jscpd]
+dir = "{{ config_root }}"
+run = "jscpd --config jscpd.json"
+
+[tasks.knip]
+dir = "{{ config_root }}"
+run = [
+  "knip",
+  "knip --production --include files,exports,nsExports,types,nsTypes,enumMembers,namespaceMembers,duplicates",
+]

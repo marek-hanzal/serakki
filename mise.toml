@@ -19,4 +19,5 @@ run = [
   "mise -C @web run check",
   "mise -C @cli run check",
   "mise -C tool/benchmark run check",
+  "mise -C tool/parity run check",
 ]

@@ -17,7 +17,7 @@ Read the rest only when adding or deleting tests, touching platform boundaries, 
 
 Run `mise -C <module> run test -- <test files>`; arguments after `--` go to Vitest, and `--project platform` selects native boundary tests in `@game` and `@studio`. Test tasks build first (incrementally): `@game` the native addon, `@studio` Electron output and the native addon, `@web` the WASM engine, `@cli` the CLI and native addon. `@engine` `test` builds and runs all native tests; `test-sanitize` adds ASan/UBSan.
 
-Each TypeScript module's `check` runs its full tests plus `typecheck`, `lint`, `deps`, `jscpd` and `knip`. The engine has no `check`; its closing gate is `test` plus `test-sanitize`. Root `mise run check` runs the engine tests and sanitizers, then every TypeScript module and `tool/benchmark`. Use focused tests while implementing, then affected checks, then the module `check` as the closing gate, according to risk.
+Each TypeScript module's `check` runs its full tests plus `typecheck`, `lint`, `deps`, `jscpd` and `knip`. The engine has no `check`; its closing gate is `test` plus `test-sanitize`. Root `mise run check` runs the engine tests and sanitizers, then every TypeScript module, `tool/benchmark` and `tool/parity`. Use focused tests while implementing, then affected checks, then the module `check` as the closing gate, according to risk.
 
 ## Add a test only for a missing proof
 

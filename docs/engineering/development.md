@@ -100,4 +100,5 @@ Author through Studio or Local MCP, then drive the Board with MCP `board_command
 - PR footage and press media: [`project/serakki-press`](../../project/serakki-press/README.md); record the real window so application cursors are captured.
 - Website demo project and landing media: [`project/serakki-web`](../../project/serakki-web/README.md), [Web](../domains/web.md).
 - Engine benchmark: [`tool/benchmark`](../../tool/benchmark/README.md).
+- Engine gameplay parity: [`tool/parity`](../../tool/parity/README.md).
 - Raw recordings stay outside Git; generated exports and diagnostics go under `.out/`.

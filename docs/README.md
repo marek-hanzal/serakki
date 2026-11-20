@@ -59,4 +59,5 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Brand identity and palette | [`serakki-brand`](../@game/src/serakki-brand/constant/serakkiIdentity.ts) |
 | MCP knowledge topics | [`docs/mcp`](mcp/overview.md) via [`KnowledgeCatalog`](../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts) |
 | Benchmarks | [`tool/benchmark`](../tool/benchmark/README.md), [`benchmark/engine.md`](../benchmark/engine.md) |
+| Engine gameplay parity | [`tool/parity`](../tool/parity/README.md) |
 | Website publication | [infra](../infra/README.md), [web](domains/web.md) |
