@@ -1,4 +1,4 @@
-// long-file: 481 lines; what one memory commit admits, rejects and publishes.
+// long-file: 641 lines; what one memory commit admits, rejects and publishes.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -12,6 +12,8 @@ import {
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -28,6 +30,11 @@ const U = {
 	notAuthoredSpace: 2201,
 	missingPlaylist: 2202,
 	missingDefault: 2203,
+	missingCondition: 2204,
+	missingMaterial: 2205,
+	variantMaterial: 2206,
+	backgroundMaterial: 2207,
+	backgroundPhase: 2208,
 } as const;
 
 const creation = {
@@ -171,7 +178,7 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
-it("rejects global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
+it("rejects dangling Game references, wrong-type resources, global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
@@ -186,6 +193,15 @@ it("rejects global line collisions and changed broken Space references while all
 			nighttime: 3103,
 			nighttimeRuleSet: 3104,
 		}),
+		artwork: {
+			...creation.config.items[U.water].artwork,
+			alternatives: [
+				{
+					conditionUid: 3101,
+					materialUid: U.variantMaterial,
+				},
+			],
+		},
 		production: {
 			lines: [
 				{
@@ -222,11 +238,75 @@ it("rejects global line collisions and changed broken Space references while all
 			],
 		},
 	});
+	const water = creation.config.items[U.water];
+	// Game reference admission guards both whole-project write paths.
+	const danglingAppearance = {
+		...water.artwork,
+		alternatives: [
+			{
+				conditionUid: U.missingCondition,
+				materialUid: water.artwork.materialUid,
+			},
+		],
+	};
+	const danglingAppearancePath = `["items","${U.water}","artwork","alternatives",0,"conditionUid"]`;
+	await expect(
+		Effect.runPromise(
+			repository.createProjectFx({
+				...creation,
+				config: {
+					...creation.config,
+					items: {
+						[U.water]: {
+							...water,
+							artwork: danglingAppearance,
+						},
+					},
+				},
+			}),
+		),
+	).rejects.toThrow(danglingAppearancePath);
+	expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
+	const [phase] = DefaultAtmosphereLighting.phases;
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			...creation,
 			config: {
 				...creation.config,
+				// Each added Material has one user: an appearance variant or an Atmosphere background.
+				materials: [
+					...creation.config.materials,
+					createTestMaterial(U.variantMaterial, U.waterArtwork),
+					createTestMaterial(U.backgroundMaterial, U.waterArtwork),
+				],
+				atmospheres: creation.config.atmospheres.map((atmosphere) => ({
+					...atmosphere,
+					lighting: {
+						...atmosphere.lighting,
+						phases: [
+							{
+								...phase,
+								uid: U.backgroundPhase,
+								frame: {
+									...phase.frame,
+									background: {
+										visible: true,
+										mode: "repeat",
+										bloom: 1,
+										materialUid: U.backgroundMaterial,
+										scale: 2,
+										illumination: {
+											color: "#FFFFFF",
+											intensity: 0.5,
+										},
+										maxBrightness: 1,
+										saturation: 1,
+									},
+								},
+							},
+						],
+					},
+				})),
 				music: {
 					playlists: {
 						[U.ambient]: {
@@ -391,9 +471,89 @@ it("rejects global line collisions and changed broken Space references while all
 			}),
 		),
 	).rejects.toThrow('["music","defaultPlaylistUid"]');
-	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toMatchObject({
-		revision: first.revision,
+	const firstConfig = serializeGameConfigFn(first.config);
+	const firstWater = requireConfigItem(first.config, U.water);
+	const waterPath = `["items","${U.water}"`;
+	// Each write path must keep its own reference guards; the form does not check Materials.
+	const items = [
+		{
+			item: {
+				...firstWater,
+				artwork: danglingAppearance,
+			},
+			message: danglingAppearancePath,
+		},
+		{
+			item: {
+				...firstWater,
+				artwork: {
+					...firstWater.artwork,
+					materialUid: U.missingMaterial,
+				},
+			},
+			message: `${waterPath},"artwork","materialUid"]: Material ${U.missingMaterial} does not exist`,
+		},
+		{
+			item: {
+				...firstWater,
+				production: {
+					lines:
+						firstWater.production?.lines.map((line) => ({
+							...line,
+							artwork: U.hero,
+						})) ?? [],
+				},
+			},
+			message: `${waterPath},"production","lines",0,"artwork"]: resource ${U.hero} must be artwork`,
+		},
+	];
+	const withoutMaterialFn = (materialUid: number) => ({
+		...firstConfig,
+		materials: firstConfig.materials.filter(({ uid }) => uid !== materialUid),
 	});
+	const writes = [
+		...items.map(({ item, message }) => ({
+			writeFx: repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				item,
+			}),
+			message,
+		})),
+		...[
+			...items.map(({ item, message }) => ({
+				config: {
+					...firstConfig,
+					items: {
+						...firstConfig.items,
+						[U.water]: item,
+					},
+				},
+				message,
+			})),
+			{
+				config: withoutMaterialFn(U.variantMaterial),
+				message: `["items","${U.unfinished}","artwork","alternatives",0,"materialUid"]: Material ${U.variantMaterial} does not exist`,
+			},
+			{
+				config: withoutMaterialFn(U.backgroundMaterial),
+				message: `["atmospheres",0,"lighting","phases",0,"frame","background","materialUid"]: Material ${U.backgroundMaterial} does not exist`,
+			},
+		].map(({ config, message }) => ({
+			writeFx: repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				config,
+			}),
+			message,
+		})),
+	];
+	for (const { writeFx, message } of writes) {
+		await expect(Effect.runPromise(writeFx)).rejects.toThrow(message);
+		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+			current,
+		);
+	}
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({

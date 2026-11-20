@@ -1,3 +1,4 @@
+// long-file: 466 lines; readGameResourceUsagesFn reference facts: each scenario pins one usage family at its exact paths; the bulk is literal config fixtures.
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -193,6 +194,27 @@ it("retains every authored resource identity and field path without inventing op
 					artworkUid: 9007,
 					color: "#FFFFFF",
 					intensity: 2,
+					bloom: {
+						intensity: 0.5,
+						radius: 0.2,
+					},
+				},
+				translucency: {
+					artworkUid: 9008,
+					thicknessArtworkUid: 9009,
+					strength: 1,
+					density: 1,
+					radius: 0,
+				},
+				glow: {
+					scale: 1,
+					artworkUid: 9010,
+					color: "#FFFFFF",
+					intensity: 1,
+					offset: {
+						x: 0,
+						y: 0,
+					},
 					bloom: {
 						intensity: 0.5,
 						radius: 0.2,
@@ -397,13 +419,15 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(17);
+	expect(references).toHaveLength(20);
 	for (const [channel, resourceUid] of Object.entries({
 		normal: 9003,
 		roughness: 9004,
 		metallic: 9005,
 		specular: 9006,
+		translucency: 9008,
 		emissive: 9007,
+		glow: 9010,
 	})) {
 		expect(references).toContainEqual([
 			resourceUid,
@@ -417,6 +441,17 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]);
 	}
+	expect(references).toContainEqual([
+		9009,
+		"artwork",
+		"project",
+		[
+			"materials",
+			0,
+			"translucency",
+			"thicknessArtworkUid",
+		],
+	]);
 	expect(usages.some(({ resourceUid }) => resourceUid === 8001 || resourceUid === 8002)).toBe(
 		false,
 	);

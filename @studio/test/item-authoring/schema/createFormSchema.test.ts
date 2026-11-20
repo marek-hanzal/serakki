@@ -144,4 +144,69 @@ describe("createFormSchema", () => {
 			}),
 		).toEqual([]);
 	});
+
+	it("reports another Item's Order at Production when its exact recipe is removed", () => {
+		const recipe = createLine({
+			uid: 6004,
+		});
+		const bakery = createProducerItem({
+			uid: 102,
+			title: "Bakery",
+			lines: [
+				createLine({
+					uid: 6005,
+				}),
+				recipe,
+			],
+		});
+		const customer = createProducerItem({
+			uid: 103,
+			lines: [
+				createLine({
+					uid: 6006,
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "order",
+								target: {
+									type: "query",
+									itemUid: bakery.uid,
+									distance: "near-close",
+								},
+								productionUid: recipe.uid,
+							},
+						],
+					},
+				}),
+			],
+		});
+		const validate = createItemAuthoringValidatorFn(
+			prepareGameConfigFn({
+				...studioTestConfig,
+				items: {
+					[bakery.uid]: bakery,
+					[customer.uid]: customer,
+				},
+			} satisfies GameConfigSchema.Type),
+		);
+		expect(validate(bakery)).toEqual([]);
+		expect(
+			validate({
+				...bakery,
+				production: {
+					lines: bakery.production?.lines.filter(({ uid }) => uid !== recipe.uid) ?? [],
+				},
+			}),
+		).toEqual([
+			{
+				path: [
+					"production",
+				],
+				message: expect.stringContaining(
+					'["items","103","production","lines",0,"outcome","outcome",0,"productionUid"]',
+				),
+			},
+		]);
+	});
 });

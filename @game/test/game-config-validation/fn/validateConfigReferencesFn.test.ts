@@ -1,9 +1,11 @@
-// long-file: 679 lines; one reference validator: each scenario pins one reference family at its authored paths, and the bulk is literal Item fixtures.
+// long-file: 1086 lines; validateConfigReferencesFn diagnostics: each scenario pins one reference family or Line-context rule at its authored paths; the bulk is literal config fixtures.
 import { describe, expect, it } from "vitest";
 
+import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -22,13 +24,20 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 const Uids = {
 	water: 101,
 	producer: 102,
+	bakery: 103,
 	missingInput: 111,
 	missingOutput: 112,
 	missingReplacement: 113,
 	missingInteractionItem: 114,
+	missingCellItem: 115,
+	missingOrderTarget: 116,
 	declaredGroup: 701,
 	missingMemberGroup: 702,
 	missingSelectorGroup: 703,
+	missingCellGroup: 704,
+	missingAtmosphere: 302,
+	otherAtmosphere: 303,
+	otherPhase: 1401,
 	waterMaterial: 502,
 	missingMaterial: 503,
 	missingMaterialCondition: 1101,
@@ -41,6 +50,11 @@ const Uids = {
 	missingSet: 1108,
 	missingInteractionSet: 1109,
 	missingInteractionLeaf: 1110,
+	missingAvailable: 1115,
+	pattern: 1116,
+	atmosphereRule: 1117,
+	phaseRule: 1118,
+	atmosphereOnlyRule: 1119,
 	daytime: 1111,
 	daytimeRuleSet: 1112,
 	nighttime: 1113,
@@ -48,7 +62,10 @@ const Uids = {
 	firstLine: 602,
 	secondLine: 604,
 	line: 606,
+	bakeryLine: 608,
+	missingProduction: 610,
 	interaction: 801,
+	anyInteraction: 802,
 	leafInterval: 901,
 	missingInterval: 902,
 	remoteSpace: 202,
@@ -86,6 +103,20 @@ const zeroChanceTime = {
 		},
 	],
 } as const;
+
+const Entity = DiagnosticRecordEntityEnumSchema.enum;
+
+/** One missing reference at its exact authored path. */
+const missingFn = (reference: string, referenceId: number, ...path: Array<string | number>) =>
+	expect.objectContaining({
+		code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+		reference,
+		referenceId,
+		path,
+	});
+
+const readMissingFn = (diagnostics: ReturnType<typeof validateConfigReferencesFn>) =>
+	diagnostics.filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigMissingReference);
 
 describe("validateConfigReferencesFn", () => {
 	it("rejects unknown Group memberships and selectors at their exact authored identities", () => {
@@ -454,6 +485,7 @@ describe("validateConfigReferencesFn", () => {
 					...createLine({
 						uid: Uids.secondLine,
 					}),
+					available: Uids.missingAvailable,
 					visible: Uids.missingCondition,
 					runWhile: Uids.missingRun,
 				},
@@ -579,6 +611,15 @@ describe("validateConfigReferencesFn", () => {
 				],
 			},
 			{
+				referenceId: Uids.missingAvailable,
+				path: [
+					"production",
+					"lines",
+					1,
+					"available",
+				],
+			},
+			{
 				referenceId: Uids.missingCondition,
 				path: [
 					"production",
@@ -675,5 +716,371 @@ describe("validateConfigReferencesFn", () => {
 				),
 			),
 		);
+	});
+
+	it("reports pattern cell selectors at their Condition Rule cell paths", () => {
+		const missing = readMissingFn(
+			validateItems({
+				[Uids.water]: createSimpleItem({
+					uid: Uids.water,
+					conditions: [
+						{
+							uid: Uids.pattern,
+							title: "Arrangement",
+							root: {
+								type: "pattern",
+								not: false,
+								cells: [
+									{
+										dx: -1,
+										dy: 0,
+										expect: "empty",
+									},
+									{
+										dx: 1,
+										dy: 0,
+										expect: {
+											type: "any",
+										},
+									},
+									{
+										dx: 0,
+										dy: -1,
+										expect: {
+											type: "item",
+											itemUid: Uids.missingCellItem,
+										},
+									},
+									{
+										dx: 0,
+										dy: 1,
+										expect: {
+											type: "group",
+											groupUid: Uids.missingCellGroup,
+										},
+									},
+								],
+							},
+						},
+					],
+				}),
+			}),
+		);
+		const cells = [
+			"items",
+			String(Uids.water),
+			"conditions",
+			0,
+			"root",
+			"cells",
+		] as const;
+		expect(missing).toEqual([
+			missingFn(Entity.Item, Uids.missingCellItem, ...cells, 2, "expect", "itemUid"),
+			missingFn(Entity.Group, Uids.missingCellGroup, ...cells, 3, "expect", "groupUid"),
+		]);
+	});
+
+	it("resolves Atmosphere Rules, Outcomes and background Materials against their exact owners", () => {
+		const [phase] = DefaultAtmosphereLighting.phases;
+		const atmosphereRuleFn = (rule: Record<string, unknown>) => ({
+			type: "atmosphere-phase",
+			space: {
+				type: "origin",
+			},
+			atmosphereUid: ValidationTestUids.defaultAtmosphere,
+			...rule,
+		});
+		const root = createRootSource({
+			items: {
+				[Uids.water]: {
+					...createSimpleItem({
+						uid: Uids.water,
+					}),
+					conditions: [
+						{
+							uid: Uids.atmosphereRule,
+							title: "Missing Atmosphere",
+							root: atmosphereRuleFn({
+								space: {
+									type: "space",
+									spaceUid: Uids.missingSpace,
+								},
+								atmosphereUid: Uids.missingAtmosphere,
+								phaseUid: Uids.otherPhase,
+							}),
+						},
+						{
+							// The phase exists, but under another Atmosphere.
+							uid: Uids.phaseRule,
+							title: "Foreign phase",
+							root: atmosphereRuleFn({
+								phaseUid: Uids.otherPhase,
+							}),
+						},
+						{
+							uid: Uids.atmosphereOnlyRule,
+							title: "Atmosphere only",
+							root: atmosphereRuleFn({}),
+						},
+					],
+					interval: [
+						{
+							uid: Uids.leafInterval,
+							intervalMs: 100,
+							type: "sequence",
+							outcome: [
+								{
+									type: "atmosphere",
+									duration: 1,
+									atmosphereUid: Uids.missingAtmosphere,
+								},
+							],
+						},
+					],
+				},
+			},
+		});
+		root.value.atmospheres.push({
+			uid: Uids.otherAtmosphere,
+			title: "Other",
+			lighting: {
+				shadowCapacity: 1,
+				phases: [
+					{
+						...phase,
+						uid: Uids.otherPhase,
+						frame: {
+							...phase.frame,
+							background: {
+								visible: true,
+								mode: "repeat",
+								bloom: 1,
+								materialUid: Uids.missingMaterial,
+								scale: 2,
+								illumination: {
+									color: "#FFFFFF",
+									intensity: 0.5,
+								},
+								maxBrightness: 1,
+								saturation: 1,
+							},
+						},
+					},
+				],
+			},
+		});
+		const missing = readMissingFn(validateConfigReferencesFn(prepareRootSource(root)));
+		const ruleFn = (index: number) => [
+			"items",
+			String(Uids.water),
+			"conditions",
+			index,
+			"root",
+		];
+		const intervalOutcome = [
+			"items",
+			String(Uids.water),
+			"interval",
+			0,
+			"outcome",
+			0,
+		];
+		const background = [
+			"atmospheres",
+			1,
+			"lighting",
+			"phases",
+			0,
+			"frame",
+			"background",
+		];
+		expect(missing).toHaveLength(5);
+		expect(missing).toEqual(
+			expect.arrayContaining([
+				missingFn(Entity.Atmosphere, Uids.missingAtmosphere, ...ruleFn(0), "atmosphereUid"),
+				missingFn(Entity.Space, Uids.missingSpace, ...ruleFn(0), "space", "spaceUid"),
+				missingFn(Entity.AtmospherePhase, Uids.otherPhase, ...ruleFn(1), "phaseUid"),
+				missingFn(
+					Entity.Atmosphere,
+					Uids.missingAtmosphere,
+					...intervalOutcome,
+					"atmosphereUid",
+				),
+				missingFn(Entity.Material, Uids.missingMaterial, ...background, "materialUid"),
+			]),
+		);
+	});
+
+	it("checks Order Production on the exact query target and on every interaction Self", () => {
+		const orderFn = (target: Record<string, unknown>, productionUid: number) => ({
+			type: "order",
+			target,
+			productionUid,
+		});
+		const sequenceFn = (...outcome: unknown[]) => ({
+			type: "sequence",
+			outcome,
+		});
+		const bakery = {
+			type: "query",
+			itemUid: Uids.bakery,
+			distance: "near-close",
+		};
+		const self = {
+			type: "self",
+		};
+		const missing = readMissingFn(
+			validateItems({
+				[Uids.bakery]: createProducerItem({
+					uid: Uids.bakery,
+					title: "Bakery",
+					lines: [
+						createLine({
+							uid: Uids.bakeryLine,
+						}),
+					],
+				}),
+				[Uids.producer]: {
+					...createProducerItem({
+						uid: Uids.producer,
+						title: "Customer",
+						lines: [
+							createLine({
+								uid: Uids.line,
+								outcome: OutcomePlanSchema.parse(
+									sequenceFn(
+										orderFn(bakery, Uids.bakeryLine),
+										orderFn(bakery, Uids.missingProduction),
+										orderFn(
+											{
+												...bakery,
+												itemUid: Uids.missingOrderTarget,
+											},
+											Uids.bakeryLine,
+										),
+									),
+								),
+							}),
+						],
+					}),
+					interactions: [
+						{
+							// Dragged Self is the received Bakery, not the rule owner.
+							uid: Uids.interaction,
+							on: "receive",
+							selector: {
+								type: "item",
+								itemUid: Uids.bakery,
+							},
+							dragged: sequenceFn(orderFn(self, Uids.line)),
+						},
+						{
+							// A polymorphic Self must own the Line on every matching Item.
+							uid: Uids.anyInteraction,
+							on: "receive",
+							selector: {
+								type: "any",
+							},
+							dragged: sequenceFn(orderFn(self, Uids.bakeryLine)),
+						},
+					],
+				},
+			}),
+		);
+		const line = [
+			"items",
+			String(Uids.producer),
+			"production",
+			"lines",
+			0,
+			"outcome",
+			"outcome",
+		] as const;
+		const interactions = [
+			"items",
+			String(Uids.producer),
+			"interactions",
+		] as const;
+		expect(missing).toHaveLength(4);
+		expect(missing).toEqual(
+			expect.arrayContaining([
+				missingFn(Entity.Production, Uids.missingProduction, ...line, 1, "productionUid"),
+				missingFn(Entity.Item, Uids.missingOrderTarget, ...line, 2, "target", "itemUid"),
+				...[
+					Uids.line,
+					Uids.bakeryLine,
+				].map((productionUid, index) =>
+					missingFn(
+						Entity.Production,
+						productionUid,
+						...interactions,
+						index,
+						"dragged",
+						"outcome",
+						0,
+						"productionUid",
+					),
+				),
+			]),
+		);
+		expect(
+			missing.filter(({ path }) => path[2] === "interactions").map(({ message }) => message),
+		).toEqual([
+			expect.stringContaining("Item Bakery"),
+			expect.stringContaining("Item Customer"),
+		]);
+	});
+
+	it("rejects Target-branch Self entering its own Inventory while admitting Dragged transport", () => {
+		const transport = {
+			type: "sequence",
+			outcome: [
+				{
+					type: "item",
+					subject: "self",
+					placement: "drop",
+					destination: {
+						type: "inventory",
+						owner: "interaction-target",
+						spaceUid: ValidationTestUids.initialSpace,
+					},
+				},
+			],
+		};
+		const contexts = validateItems({
+			[Uids.water]: {
+				...createSimpleItem({
+					uid: Uids.water,
+				}),
+				interactions: [
+					{
+						uid: Uids.interaction,
+						on: "apply",
+						selector: {
+							type: "item",
+							itemUid: Uids.water,
+						},
+						dragged: transport,
+						receiver: transport,
+					},
+				],
+			},
+		}).filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigSchema);
+		expect(contexts).toEqual([
+			expect.objectContaining({
+				issueCode: "invalid-line-context",
+				path: [
+					"items",
+					String(Uids.water),
+					"interactions",
+					0,
+					"receiver",
+					"outcome",
+					0,
+					"destination",
+					"owner",
+				],
+			}),
+		]);
 	});
 });

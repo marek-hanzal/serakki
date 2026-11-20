@@ -1,4 +1,4 @@
-// long-file: 360 lines; the memory core's resource lifecycle: source and pack replacement, metadata identity, deletion cleanup and recreation identity.
+// long-file: 420 lines; the memory core's resource lifecycle: source and pack replacement, metadata identity, deletion cleanup and guards, and recreation identity.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -298,6 +298,66 @@ it("cleans supported audio assignments and resource bodies in the same resource 
 		U.hero,
 		U.waterArtwork,
 	]);
+});
+
+// Deletion counts optional Markdown images that Save tolerates when unresolved.
+it("rejects deleting an Image used only by a current translated Item description", async () => {
+	const imageUid = 2101;
+	const description = "Fresh water.";
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			...creation,
+			resources: [
+				...creation.resources,
+				{
+					uid: imageUid,
+					type: "image",
+					bytes: new Uint8Array([
+						4,
+					]),
+				},
+			],
+			config: {
+				...creation.config,
+				items: {
+					[U.water]: {
+						...creation.config.items[U.water],
+						description,
+					},
+				},
+				translations: {
+					cs: [
+						{
+							target: {
+								type: "item",
+								itemUid: U.water,
+								field: "description",
+							},
+							value: description,
+							translation: `![Mapa](image:${imageUid})`,
+						},
+					],
+				},
+			},
+		}),
+	);
+	const resources = repository.readResourcesFn();
+	await expect(
+		Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid: imageUid,
+			}),
+		),
+	).rejects.toThrow("still referenced");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	expect(repository.readResourcesFn()).toEqual(resources);
 });
 
 it("gives a recreated project new content identities while old detached resource snapshots stay valid", async () => {

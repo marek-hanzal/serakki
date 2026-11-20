@@ -1,3 +1,4 @@
+// long-file: 375 lines; one force-delete owner: each scenario pins one cleanup or refusal family, and the bulk is literal Item fixtures.
 const U = {
 	oil: 102,
 	producer: 103,
@@ -17,6 +18,7 @@ const U = {
 	retainedInteraction: 6302,
 	oilInteraction: 6303,
 	mixed: 6304,
+	waterNearby: 6401,
 } as const;
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import {
@@ -331,5 +333,43 @@ describe("forceDeleteFx", () => {
 				U.partner,
 			],
 		});
+	});
+
+	it("refuses to clean an Item referenced by a Condition Rule", async () => {
+		const config = GameConfigSchema.parse({
+			...studioTestConfig,
+			items: {
+				...studioTestConfig.items,
+				[U.oil]: createSimpleItem({
+					uid: U.oil,
+					title: "oil",
+					conditions: [
+						{
+							uid: U.waterNearby,
+							title: "Water nearby",
+							root: {
+								type: "range",
+								min: 1,
+								not: false,
+								query: {
+									distance: "any",
+									selector: {
+										type: "item",
+										itemUid: S.water,
+									},
+								},
+							},
+						},
+					],
+				}),
+			},
+		});
+		const failure = await Effect.runPromise(
+			forceDeleteFx({
+				config: prepareGameConfigFn(config),
+				itemUid: S.water,
+			}).pipe(Effect.flip),
+		);
+		expect(failure.message).toContain("force delete does not remove Condition Rules");
 	});
 });
