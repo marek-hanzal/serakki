@@ -1,4 +1,4 @@
-// long-file: 287 lines; one owner: the SKB3 byte facade, whose decoding, dispatch and reply envelopes share one message format.
+// long-file: 418 lines; one owner: the SKB3 byte facade, whose decoding, dispatch and reply envelopes share one message format.
 #include "protocol/service/engine.hpp"
 
 #include "world/service/world_read.hpp"
@@ -10,6 +10,10 @@
 #include "protocol/fn/typescript_protocol.hpp"
 #include "protocol/schema/reply.hpp"
 #include "protocol/schema/request.hpp"
+#include "numeric/constant/safe_integer.hpp"
+#include "view/fn/project_board.hpp"
+#include "view/fn/project_status.hpp"
+#include "view/fn/studio_read.hpp"
 #include "wire/fn/codec.hpp"
 
 #include <algorithm>
@@ -224,8 +228,46 @@ namespace serakki::inline next {
         result.session.entry_seen = clock.entry_seen;
         result.session.cheats = {session_->preferences().cheats, clock.cheats_ever_enabled, clock.speed_up};
         result.population = {world.item_count(), world.job_count(), world.space_count()};
+        const auto &presentation = session_->presentation();
+        result.has_board_facts = presentation.has_board_facts();
+        result.board_epoch = presentation.epoch();
+        result.detail.watch_id.value = presentation.watch();
+        result.detail.owner_item_id.value = presentation.watched_item();
         return result;
     }
+
+    namespace {
+        // Integers the host may name: safe integers, positive ones, and UIDs from 1.
+        bool safe(std::uint64_t value) {
+            return value <= safe_integer;
+        }
+        bool positive(std::uint64_t value) {
+            return value >= 1 && value <= safe_integer;
+        }
+        bool admitted(const request::ReadPublication &request) {
+            if (!request.previous_board.value)
+                return true;
+            const auto &board = *request.previous_board.value;
+            return safe(board.board_epoch) && positive(board.space) &&
+                   std::ranges::all_of(board.actors, [](const auto &actor) {
+                       return positive(actor[0]) && actor[1] >= 1 && actor[1] <= 0xffff'ffff && actor[2] >= 1 &&
+                              actor[2] <= 0xffff'ffff;
+                   });
+        }
+        bool admitted(const request::ReadInstances &request) {
+            const auto bounded = [](const auto &list) { return !list || (!list->empty() && list->size() <= 200); };
+            return bounded(request.item_ids) && bounded(request.item_uids) &&
+                   (!request.item_ids || std::ranges::all_of(*request.item_ids, positive)) &&
+                   (!request.item_uids || std::ranges::all_of(*request.item_uids, [](Uid uid) { return uid >= 1; })) &&
+                   request.item_uid.value_or(1) >= 1 && positive(request.space.value_or(1));
+        }
+        bool admitted(const request::SetView &request) {
+            const auto &observation = request.board_observation_revision.value;
+            const auto &detail = request.detail.value;
+            return safe(request.view_revision) && (!observation || *observation <= request.view_revision) &&
+                   (!detail || (safe(detail->watch_id) && positive(detail->target.item_id)));
+        }
+    } // namespace
 
     EngineReply Engine::query(std::span<const std::byte> input) {
         const auto message = body(input, reply::MessageKind::query);
@@ -239,6 +281,62 @@ namespace serakki::inline next {
             return reply(kind, request::SaveCheckpoint::op, session_->checkpoint(false));
         if (std::holds_alternative<request::ReadContext>(query))
             return reply(kind, request::ReadContext::op, context());
+        auto &session = *session_;
+        const auto read = [&]<class Value>(std::uint32_t op, Value value) {
+            return reply(kind, op, reply::ReadReply<Value>{session.sequence(), session.identity_cursor(), std::move(value)});
+        };
+        if (const auto *publication = std::get_if<request::ReadPublication>(&query)) {
+            if (!admitted(*publication))
+                return failure(output_, invalid_message);
+            const auto &previous = publication->previous_board.value;
+            auto published = session.publish(previous ? &*previous : nullptr);
+            if (!published)
+                return failed(output_, published.error());
+            return reply(kind, request::ReadPublication::op, *published);
+        }
+        if (const auto *board = std::get_if<request::ReadBoard>(&query)) {
+            if (!positive(board->space.value_or(1)))
+                return failure(output_, invalid_message);
+            const auto world = session.world().read();
+            const auto room = world.space_row(board->space.value_or(world.places().current));
+            if (room == no_row)
+                return read(request::ReadBoard::op, BoardRead{MissingBoard{}});
+            auto projected = project_board(world, room, session.presentation().epoch(), {});
+            if (!projected)
+                return failed(output_, projected.error());
+            return read(request::ReadBoard::op, BoardRead{ReadyBoard{std::move(*projected)}});
+        }
+        if (const auto *instances = std::get_if<request::ReadInstances>(&query)) {
+            if (!admitted(*instances))
+                return failure(output_, invalid_message);
+            return read(request::ReadInstances::op,
+                        read_instances(session.world().read(), {instances->item_ids, instances->item_uid,
+                                                                instances->item_uids, instances->space}));
+        }
+        if (const auto *status = std::get_if<request::ReadProductionStatus>(&query)) {
+            if (!positive(status->owner_item_id))
+                return failure(output_, invalid_message);
+            auto projected = project_status(session.world().read(), status->owner_item_id);
+            if (!projected)
+                return failed(output_, projected.error());
+            return read(request::ReadProductionStatus::op, std::move(*projected));
+        }
+        if (const auto *text = std::get_if<request::ReadBoardText>(&query)) {
+            if (!positive(text->space.value_or(1)))
+                return failure(output_, invalid_message);
+            const auto world = session.world().read();
+            return read(request::ReadBoardText::op, read_board_text(world, text->space.value_or(world.places().current)));
+        }
+        if (const auto *inspection = std::get_if<request::InspectState>(&query)) {
+            const auto *item = std::get_if<request::ItemFocus>(&inspection->focus);
+            if (!item)
+                return read(request::InspectState::op, Inspected{WorldInspected{session.checkpoint(true).state}});
+            if (!positive(item->item_id))
+                return failure(output_, invalid_message);
+            auto inspected = inspect_item(session.world().read(), item->item_id);
+            return read(request::InspectState::op,
+                        inspected ? Inspected{ItemInspected{std::move(*inspected)}} : Inspected{MissingInspected{}});
+        }
         if (const auto *validation = std::get_if<request::ValidateCheckpoint>(&query)) {
             if (auto refusal = admit_checkpoint(validation->checkpoint, session_->config()))
                 return failed(output_, *refusal);
@@ -258,6 +356,39 @@ namespace serakki::inline next {
         decode(reader, control);
         if (message.empty() || !reader.complete())
             return failure(output_, invalid_message);
+        auto &session = *session_;
+        constexpr auto kind = static_cast<std::uint8_t>(reply::MessageKind::control);
+        const auto read = [&]<class Value>(std::uint32_t op, Value value) {
+            return reply(kind, op, reply::ReadReply<Value>{session.sequence(), session.identity_cursor(), std::move(value)});
+        };
+        if (const auto *view = std::get_if<request::SetView>(&control)) {
+            if (!admitted(*view))
+                return failure(output_, invalid_message);
+            const auto &detail = view->detail.value;
+            if (auto refusal = session.set_view(view->view_revision, view->board_observation_revision.value,
+                                                detail ? std::optional{detail->watch_id} : std::nullopt,
+                                                detail ? detail->target.item_id : 0))
+                return failed(output_, *refusal);
+            return read(request::SetView::op, reply::ViewSelected{session.presentation().revision()});
+        }
+        if (const auto *consumed = std::get_if<request::ConsumePublication>(&control)) {
+            const auto &presentation = session.presentation();
+            const auto &navigation = consumed->navigation_sequence.value;
+            if (!safe(consumed->through_sequence) || !safe(consumed->view_revision) ||
+                !safe(consumed->reset_revision) || consumed->through_sequence > session.sequence() ||
+                consumed->view_revision > presentation.revision() ||
+                consumed->reset_revision > presentation.reset_revision() ||
+                (navigation && *navigation > consumed->through_sequence))
+                return failure(output_, invalid_message);
+            const bool pending = session.consume_publication(consumed->through_sequence, consumed->view_revision,
+                                                             consumed->reset_revision, navigation);
+            return read(request::ConsumePublication::op, reply::PublicationConsumed{pending});
+        }
+        if (std::holds_alternative<request::ResetPublication>(control)) {
+            if (auto refusal = session.reset_publication())
+                return failed(output_, *refusal);
+            return read(request::ResetPublication::op, reply::Empty{});
+        }
         if (const auto *target = std::get_if<request::TargetInteraction>(&control)) {
             std::optional<Location> location;
             std::optional<ItemReference> occupied;

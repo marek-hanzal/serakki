@@ -34,6 +34,13 @@ namespace serakki::inline next {
         bool has_hint = false;
     };
 
+    // The facts of a Condition an Item evaluates about itself on one read: the
+    // Item is Self, origin and author.
+    [[nodiscard]] inline ConditionFacts item_facts(const WorldRead &read, std::uint32_t item, bool explain = false) {
+        const auto core = read.item_core(item);
+        return {read, read, read, item, core.id, read.location(item), core.definition, explain};
+    }
+
     // Evaluates an Item-local Condition. Conditions are pure: they draw no
     // randomness and write nothing. A configuration fault or an inadmissible
     // subject or origin refuses the evaluation; callers never turn that into false.

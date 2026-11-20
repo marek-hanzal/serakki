@@ -11,7 +11,8 @@
 #include "journal/service/journal.hpp"
 #include "random/service/random.hpp"
 #include "receipt/service/receipt_log.hpp"
-#include "session/schema/lease.hpp"
+#include "presentation/schema/lease.hpp"
+#include "presentation/service/presentation.hpp"
 #include "world/service/world.hpp"
 
 #include <cstdint>
@@ -76,6 +77,26 @@ namespace serakki::inline next {
 
         [[nodiscard]] Checkpoint checkpoint(bool exact) const;
 
+        // The view controls: none changes the World, the stream or the sequence.
+        [[nodiscard]] std::optional<Failure> set_view(std::uint64_t revision, std::optional<std::uint64_t> observation,
+                                                      std::optional<std::uint64_t> watch, Identity target) {
+            return presentation_.set_view(revision, observation, watch, target, sequence_);
+        }
+        [[nodiscard]] bool consume_publication(std::uint64_t through, std::uint64_t revision,
+                                               std::uint64_t reset_revision, std::optional<std::uint64_t> navigation) {
+            return presentation_.consume(through, revision, reset_revision, navigation);
+        }
+        [[nodiscard]] std::optional<Failure> reset_publication() {
+            return presentation_.reset();
+        }
+        [[nodiscard]] std::expected<Publication, Failure> publish(const PreviousBoard *previous) const {
+            return presentation_.publish(world_.read(), previous, lease_ ? &*lease_ : nullptr,
+                                         preferences_.simple_mode, sequence_);
+        }
+        [[nodiscard]] const Presentation &presentation() const noexcept {
+            return presentation_;
+        }
+
         [[nodiscard]] const Config &config() const noexcept {
             return *config_;
         }
@@ -120,6 +141,9 @@ namespace serakki::inline next {
         std::optional<Lease> lease_, installed_;
         std::optional<std::uint64_t> retired_, retiring_;
         std::optional<Lease::Invalidated> invalidation_;
+        Presentation presentation_;
+        // The simulation steps the running command advanced, which the presentation counts.
+        std::uint64_t steps_ = 0;
 
         // Releases the lease's hold in the running command when the World no longer shows its source.
         void invalidate_lease();

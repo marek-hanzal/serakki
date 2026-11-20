@@ -60,6 +60,7 @@ namespace serakki::inline next {
 
     struct SpaceDefinition {
         Uid uid = 0;
+        const config::Space *source = nullptr;
         std::uint8_t width = 0, height = 0;
         // The atmosphere a Space instance shows without an override.
         Uid atmosphere_uid = 0;

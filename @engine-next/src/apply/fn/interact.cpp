@@ -30,11 +30,6 @@ namespace serakki::inline next {
                                       std::move(detail)};
         }
 
-        Location location_of(const WorldRead &read, std::uint32_t row) {
-            const auto cell = read.item_cell(row);
-            return {read.space(read.item_core(row).space).id, {cell.x, cell.y}};
-        }
-
         struct Prepared {
             bool receiver = false;
             Identity subject = 0;
@@ -74,7 +69,7 @@ namespace serakki::inline next {
         const auto &interaction = *rule.interaction;
         const bool receive = interaction.on == config::InteractionSide::receive;
         const auto target_row = subjects.item_row(target);
-        const auto anchor = location_of(subjects, target_row);
+        const auto anchor = subjects.location(target_row);
         std::vector<Prepared> prepared;
         const auto prepare = [&](const std::optional<config::Branch> &branch, bool receiver) -> std::optional<Failure> {
             if (!branch)
@@ -82,7 +77,7 @@ namespace serakki::inline next {
             const auto subject = receiver ? target : source;
             const auto row = subjects.item_row(subject);
             const auto definition = subjects.item_core(row).definition;
-            OutcomeFrame frame{population, subjects, setting, row, subject, location_of(subjects, row), anchor, target,
+            OutcomeFrame frame{population, subjects, setting, row, subject, subjects.location(row), anchor, target,
                                rule.owner};
             if (const auto available = std::visit([](const auto &entry) { return entry.available; }, *branch);
                 available.value_or(0) != 0) {

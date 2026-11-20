@@ -6,6 +6,7 @@
 #include "identity/schema/identity.hpp"
 #include "wire/type/nullable.hpp"
 #include "identity/schema/location.hpp"
+#include "presentation/schema/publication.hpp"
 
 #include <array>
 #include <boost/describe.hpp>
@@ -265,15 +266,9 @@ namespace serakki::inline next::request {
         static constexpr std::uint32_t op = 65;
     };
     BOOST_DESCRIBE_STRUCT(ReadContext, (), ())
-    struct BoardWitness {
-        std::uint64_t board_epoch = 0;
-        Identity space = 0;
-        std::vector<std::array<std::uint64_t, 3>> actors;
-    };
-    BOOST_DESCRIBE_STRUCT(BoardWitness, (), (board_epoch, space, actors))
     struct ReadPublication {
         static constexpr std::uint32_t op = 66;
-        Nullable<BoardWitness> previous_board;
+        Nullable<PreviousBoard> previous_board;
     };
     BOOST_DESCRIBE_STRUCT(ReadPublication, (), (previous_board))
     struct ReadBoard {

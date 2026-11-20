@@ -147,26 +147,35 @@ namespace serakki::inline next {
         std::vector<Record> command_, operation_;
         std::uint32_t open_ = 0;
         std::uint64_t writes_ = 0;
-        // Counts rollbacks, which rewrite the operation tier under its readers.
-        std::uint32_t rollbacks_ = 0;
+        // Counts rollbacks, which rewrite the operation tier under its readers, and
+        // settled commands, which end the command tier its snapshots read.
+        std::uint32_t rollbacks_ = 0, settled_ = 0;
     };
 
-    // The journaled columns as of an open savepoint mark: a cell written since the
-    // mark reads the old value its first later operation record saved. The overlay
-    // folds new records lazily and starts over when a rollback rewrote the tier.
-    // A snapshot is read only while its mark stays open.
+    // The journaled columns as of an open savepoint mark, or as the running
+    // command found them: a cell written since then reads the old value its first
+    // later record saved. The overlay folds new records lazily; a savepoint
+    // snapshot starts over when a rollback rewrote the operation tier, while the
+    // command tier only grows until the command ends. A savepoint snapshot is read
+    // only while its mark stays open, a command snapshot only until the command ends.
     class Snapshot {
       public:
         Snapshot(const Journal &journal, Journal::Mark mark) noexcept
-            : journal_(journal), mark_(mark.position), scanned_(mark.position), epoch_(journal.rollbacks_) {
+            : journal_(journal), records_(&journal.operation_), mark_(mark.position), scanned_(mark.position),
+              epoch_(journal.rollbacks_) {
+        }
+        // The World as the running command found it.
+        explicit Snapshot(const Journal &journal) noexcept
+            : journal_(journal), records_(&journal.command_), epoch_(journal.settled_) {
         }
 
         template <class T> [[nodiscard]] T read(const Column<T> &column, std::uint32_t row) const {
-            SK_ASSERT(journal_.open_ != 0 && mark_ <= journal_.operation_.size());
+            SK_ASSERT(operation() ? journal_.open_ != 0 && mark_ <= journal_.operation_.size()
+                                  : epoch_ == journal_.settled_);
             fold();
             if (const auto found = overlay_.find(key(column.id_, row)); found != overlay_.end()) {
                 T value;
-                std::memcpy(&value, journal_.operation_[found->second].old, sizeof(T));
+                std::memcpy(&value, (*records_)[found->second].old, sizeof(T));
                 return value;
             }
             return column[row];
@@ -177,11 +186,16 @@ namespace serakki::inline next {
             return std::uint64_t{column} << 32 | row;
         }
 
+        [[nodiscard]] bool operation() const noexcept {
+            return records_ == &journal_.operation_;
+        }
+
         void fold() const;
 
         const Journal &journal_;
-        std::uint32_t mark_;
-        mutable std::uint32_t scanned_, epoch_;
+        const std::vector<Journal::Record> *records_;
+        std::uint32_t mark_ = 0;
+        mutable std::uint32_t scanned_ = 0, epoch_ = 0;
         mutable boost::unordered_flat_map<std::uint64_t, std::uint32_t> overlay_;
     };
 

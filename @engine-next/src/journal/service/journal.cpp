@@ -31,12 +31,12 @@ namespace serakki::inline next {
     }
 
     void Snapshot::fold() const {
-        if (epoch_ != journal_.rollbacks_ || scanned_ > journal_.operation_.size()) {
+        if (operation() && (epoch_ != journal_.rollbacks_ || scanned_ > journal_.operation_.size())) {
             overlay_.clear();
             scanned_ = mark_;
             epoch_ = journal_.rollbacks_;
         }
-        const auto &records = journal_.operation_;
+        const auto &records = *records_;
         for (; scanned_ < records.size(); ++scanned_)
             overlay_.try_emplace(key(records[scanned_].column, records[scanned_].row), scanned_);
     }
@@ -47,6 +47,7 @@ namespace serakki::inline next {
             columns_[entry.column]->dirty[entry.row >> 6] = 0;
         command_.clear();
         writes_ = 0;
+        ++settled_;
     }
 
     void Journal::abort() noexcept {
@@ -57,5 +58,6 @@ namespace serakki::inline next {
         }
         command_.clear();
         writes_ = 0;
+        ++settled_;
     }
 } // namespace serakki::inline next

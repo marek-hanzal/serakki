@@ -1,4 +1,4 @@
-// long-file: 327 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
+// long-file: 343 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
 #include "session/service/session.hpp"
 
 #include <algorithm>
@@ -49,6 +49,7 @@ namespace serakki::inline next {
         retiring_.reset();
         invalidation_.reset();
         receipts_.clear();
+        steps_ = 0;
         std::expected<Result, Failure> outcome = operation();
         // An exhausted cursor refuses at issuance, before any later refusal.
         if (issuer_.exhausted())
@@ -76,6 +77,19 @@ namespace serakki::inline next {
         const bool changed = outcome && (touched || !events.empty() || candidate_.words() != random_.words());
         if (changed && sequence_ == safe_integer)
             outcome = std::unexpected{BareFailure{invalid_runtime}};
+        std::optional<Presentation::Delta> delta;
+        if (outcome) {
+            // The presentation compares the World this command found with the one it commits.
+            const Snapshot found(journal_);
+            auto prepared = presentation_.prepare(
+                world_.read(found), world_.read(), events,
+                read_only_ ? std::span<const Receipt>{} : receipts_.receipts(), sequence_ + (changed ? 1 : 0), steps_
+            );
+            if (prepared)
+                delta = std::move(*prepared);
+            else
+                outcome = std::unexpected{std::move(prepared.error())};
+        }
         if (!outcome) {
             journal_.abort();
             issuer_.settle();
@@ -91,6 +105,7 @@ namespace serakki::inline next {
             lease_->invalidated = *invalidation_;
             lease_->hold = 0;
         }
+        presentation_.commit(std::move(*delta));
         if (installed_) {
             lease_ = std::move(installed_);
             retiring_.reset();
@@ -310,6 +325,7 @@ namespace serakki::inline next {
                 if (steps > 6000)
                     return std::unexpected{BareFailure{invalid_message}};
                 ApplyContext context{world_, journal_, issuer_, candidate_, receipts_};
+                steps_ = steps;
                 return next::advance(context, steps);
             },
             false

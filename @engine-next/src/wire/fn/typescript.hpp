@@ -1,4 +1,4 @@
-// long-file: 518 lines; one generator: the TypeScript mirror of the SKB3 layout rules in codec.hpp, whose naming, layout, encoder and decoder emission recurse through each other type by type.
+// long-file: 541 lines; one generator: the TypeScript mirror of the SKB3 layout rules in codec.hpp, whose naming, layout, encoder and decoder emission recurse through each other type by type.
 #pragma once
 
 #include "wire/fn/codec.hpp"
@@ -21,8 +21,8 @@
 //   with `variant_literal` is that bare string; alternatives with `op` form an
 //   operation variant written as `{ op, payload }`;
 // - `Keyed` is an object keyed by decimal numbers;
-// - enums are numbers, or enumerator names (`_` as `-`, a trailing `_` dropped)
-//   when the enum opts into `text_enum`.
+// - enums are numbers, or enumerator names (`__` as `:`, `_` as `-`, a trailing
+//   `_` dropped) when the enum opts into `text_enum`.
 namespace serakki::inline next {
     template <class> inline constexpr bool text_enum = false;
 
@@ -68,13 +68,19 @@ namespace serakki::inline next {
             return result;
         }
 
+        // `job__started` names "job:started"; a single underscore is a hyphen.
         inline std::string text_name(std::string_view enumerator) {
             if (enumerator.ends_with('_'))
                 enumerator.remove_suffix(1);
-            std::string result(enumerator);
-            for (auto &character : result)
-                if (character == '_')
-                    character = '-';
+            std::string result;
+            for (std::size_t index = 0; index < enumerator.size(); ++index)
+                if (enumerator[index] != '_')
+                    result += enumerator[index];
+                else if (index + 1 < enumerator.size() && enumerator[index + 1] == '_') {
+                    result += ':';
+                    ++index;
+                } else
+                    result += '-';
             return result;
         }
 
@@ -112,6 +118,10 @@ namespace serakki::inline next {
         concept operation = requires { T::op; };
         template <class T>
         concept guarded = requires { T::variant_when; };
+        // A reply struct that JS reads as an array of its members in order; an
+        // optional member may only trail and is left out when absent.
+        template <class T>
+        concept tuple = requires { T::js_tuple; };
 
         template <class T> struct Alternatives;
         template <class... T> struct Alternatives<std::variant<T...>> {
@@ -355,7 +365,18 @@ namespace serakki::inline next {
                 body = std::format("\tswitch (unsignedFn(r)) {{\n{}\t\tdefault: r.failed = true; return null;\n\t}}\n", body);
             } else if constexpr (typescript_detail::literal<T>)
                 body = std::format("\treturn \"{}\";\n", T::variant_literal);
-            else {
+            else if constexpr (typescript_detail::tuple<T>) {
+                std::string members;
+                boost::mp11::mp_for_each<codec_detail::members<T>>([&](auto member) {
+                    using Member = std::remove_cvref_t<decltype(T{}.*member.pointer)>;
+                    if constexpr (codec_detail::optional<Member>)
+                        members += std::format("\tif (booleanFn(r)) o.push({});\n",
+                                               decode_expression<typename Member::value_type>());
+                    else
+                        members += std::format("\to.push({});\n", decode_expression<Member>());
+                });
+                body = std::format("\tconst o: unknown[] = [];\n{}\treturn o;\n", members);
+            } else {
                 std::string members;
                 if constexpr (typescript_detail::tagged<T>)
                     members += std::format("\to.{} = {};\n", T::variant_key, typescript_detail::tag_literal<T>());
@@ -505,6 +526,8 @@ namespace serakki::inline next {
                     result += std::format("{}={},", T::variant_key, typescript_detail::tag_literal<T>());
                 if constexpr (typescript_detail::literal<T>)
                     result += std::format("\"{}\"", T::variant_literal);
+                if constexpr (typescript_detail::tuple<T>)
+                    result += "[";
                 boost::mp11::mp_for_each<members<T>>([&](auto member) {
                     using Member = std::remove_cvref_t<decltype(T{}.*member.pointer)>;
                     result += std::format("{}:{},", typescript_detail::js_key<T>(member.name), layout_of<Member>());

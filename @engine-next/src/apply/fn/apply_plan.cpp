@@ -23,11 +23,6 @@ namespace serakki::inline next {
             return state;
         }
 
-        Location location_of(const WorldRead &read, std::uint32_t row) {
-            const auto cell = read.item_cell(row);
-            return {read.space(read.item_core(row).space).id, {cell.x, cell.y}};
-        }
-
         // The latest replacement of this application: Self's removal capture and its successor.
         struct Replacement {
             StateItem source;
@@ -205,7 +200,7 @@ namespace serakki::inline next {
                     return done();
                 if (read.item_hold(row) != 0)
                     return refused(refusal::held(selected.item));
-                const auto location = location_of(read, row);
+                const auto location = read.location(row);
                 const auto uid = read.config().items()[read.item_core(row).definition].uid;
                 const auto destroyed = current_definition();
                 Retired retired;
@@ -224,7 +219,7 @@ namespace serakki::inline next {
                 const auto destroyed = current_definition();
                 if (read.item_hold(row) != 0)
                     return refused(refusal::held(selected.item));
-                const auto location = location_of(read, row);
+                const auto location = read.location(row);
                 const auto uid = config.items()[read.item_core(row).definition].uid;
                 const auto successor = context_.issuer.issue();
                 const auto definition = config.item(selected.item_uid);
@@ -301,7 +296,7 @@ namespace serakki::inline next {
                     );
                 }
                 if (placement->initialized != 0)
-                    context_.receipts.append({SpaceReset{placement->initialized, placement->initialized_uid}});
+                    context_.receipts.append({SpaceReset{placement->initialized, placement->initialized_uid}, 0, true, false, true});
                 return done();
             }
 
@@ -342,7 +337,7 @@ namespace serakki::inline next {
                                       placement_unavailable;
                     return refused(full ? refusal::destination("full") : std::move(*refusal));
                 }
-                const auto previous = location_of(read, row);
+                const auto previous = read.location(row);
                 const Location next{placement->anchor.space, cells.front()};
                 const auto revision = context_.issuer.issue();
                 if (next == previous)
@@ -351,7 +346,7 @@ namespace serakki::inline next {
                     world_.relocate_item(row, read.space_row(next.space), static_cast<std::uint8_t>(next.position.x),
                                          static_cast<std::uint8_t>(next.position.y), revision);
                 if (placement->initialized != 0)
-                    context_.receipts.append({SpaceReset{placement->initialized, placement->initialized_uid}});
+                    context_.receipts.append({SpaceReset{placement->initialized, placement->initialized_uid}, 0, true, false, true});
                 const auto uid = read.config().items()[read.item_core(row).definition].uid;
                 context_.receipts.append({ItemPlaced{selected.item, uid, previous, next, selected.item}});
                 return done();
@@ -373,7 +368,7 @@ namespace serakki::inline next {
                     return done();
                 world_.navigate(initialized->space);
                 if (initialized->created)
-                    context_.receipts.append({SpaceReset{initialized->space, selected.room}});
+                    context_.receipts.append({SpaceReset{initialized->space, selected.room}, 0, true, false, true});
                 return done();
             }
 

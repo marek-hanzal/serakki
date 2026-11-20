@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/location.hpp"
 #include "world/service/world.hpp"
 
 #include <cstddef>
@@ -7,10 +8,11 @@
 #include <vector>
 
 namespace serakki::inline next {
-    // Every gameplay read of the World, either live or as of an open savepoint
-    // mark. Planning reads the World as its plan began while effects already
-    // write it, so readers never touch columns directly. A read is a value: as-of
-    // cells exist only in the journal.
+    // Every gameplay read of the World: live, as of an open savepoint mark, or as
+    // the running command found it. Planning reads the World as its plan began
+    // while effects already write it, and a command's presentation compares the
+    // World it found with the one it commits, so readers never touch columns
+    // directly. A read is a value: as-of cells exist only in the journal.
     class WorldRead {
       public:
         // The rows of one canonical order, first to last.
@@ -157,6 +159,14 @@ namespace serakki::inline next {
         }
         [[nodiscard]] World::JobClock job_clock(std::uint32_t row) const noexcept {
             return get(world_->job_clock_, row);
+        }
+        // A Job's remaining ms: a runWhile Job counts its own remaining time down,
+        // any other keeps a deadline on the timeline.
+        [[nodiscard]] std::uint64_t job_remaining(std::uint32_t row) const noexcept;
+        // The Board cell of a live Item.
+        [[nodiscard]] Location location(std::uint32_t item) const noexcept {
+            const auto cell = item_cell(item);
+            return {space(item_core(item).space).id, {cell.x, cell.y}};
         }
         // A Space row's atmosphere override; an absent override names atmosphere 0.
         [[nodiscard]] World::AtmosphereCell atmosphere(std::uint32_t space) const noexcept {

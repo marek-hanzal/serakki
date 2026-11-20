@@ -1,5 +1,6 @@
 #pragma once
 
+#include "apply/fn/interact.hpp"
 #include "apply/fn/reference.hpp"
 #include "apply/schema/applied.hpp"
 #include "apply/schema/drop_result.hpp"
@@ -16,6 +17,24 @@ namespace serakki::inline next {
         Location target;
         std::optional<ItemReference> occupant;
     };
+
+    // How a drop resolves against the World before anything is written: the
+    // drop kind, the rejection reason, the source and target rows and the
+    // contact rule of an interaction.
+    struct DropClass {
+        enum class Kind : std::uint8_t { move = 1, swap = 2, interaction = 3, ignored = 4, reject = 5 };
+        Kind kind = Kind::reject;
+        RejectReason reason = RejectReason::stale_source;
+        std::uint32_t source = no_row, target = no_row;
+        Location previous;
+        std::optional<ContactRule> rule;
+    };
+
+    // Classifies a drop in the reference order. A carried hold is borrowed: the
+    // source must still hold it, and only another hold blocks the source. A
+    // faulty contact rule header met on the way faults.
+    [[nodiscard]] std::expected<DropClass, Failure> classify_drop(const WorldRead &read, const DropRequest &request,
+                                                                Identity carried);
 
     // Releases the carried hold, then classifies the drop against the World
     // in the reference order and moves, swaps or interacts. A refused

@@ -18,6 +18,15 @@ namespace serakki::inline next {
         return cell.uid == uid ? std::optional{cell} : std::nullopt;
     }
 
+    std::uint64_t WorldRead::job_remaining(std::uint32_t row) const noexcept {
+        const auto clock = job_clock(row);
+        const auto &config = this->config();
+        if (config.recipes()[config.recipe(job_core(row).production)].run_while != 0)
+            return clock.clock;
+        const auto timeline = this->clock().timeline;
+        return clock.clock > timeline ? clock.clock - timeline : 0;
+    }
+
     Uid WorldRead::space_definition(Identity space) const noexcept {
         const auto row = space_row(space);
         return row == no_row ? Uid{0} : this->space(row).active;

@@ -12,11 +12,6 @@ namespace serakki::inline next {
     namespace {
         using namespace failure_code;
 
-        Location location_of(const WorldRead &read, std::uint32_t row) {
-            const auto cell = read.item_cell(row);
-            return {read.space(read.item_core(row).space).id, {cell.x, cell.y}};
-        }
-
         class Step {
           public:
             explicit Step(ApplyContext &context)
@@ -55,7 +50,7 @@ namespace serakki::inline next {
             // The facts an owner's Conditions read in a step: the World as it stands.
             OutcomeFrame frame(const WorldRead &read, std::uint32_t owner) const {
                 const auto core = read.item_core(owner);
-                const auto origin = location_of(read, owner);
+                const auto origin = read.location(owner);
                 return {read, read, read, owner, core.id, origin, origin, 0, core.definition};
             }
 

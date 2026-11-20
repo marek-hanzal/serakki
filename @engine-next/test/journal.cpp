@@ -26,8 +26,9 @@ namespace {
     };
 
     // Random scripts of writes, nested savepoints, rollbacks, commits, aborts and growth
-    // leave the journaled columns equal to the reference model after every step, and
-    // every open savepoint's snapshot reads the model as that savepoint opened it.
+    // leave the journaled columns equal to the reference model after every step, every
+    // open savepoint's snapshot reads the model as that savepoint opened it, and the
+    // command snapshot reads it as the command started.
     void reference_model() {
         auto &stream = random_stream();
         for (int script = 0; script < 300; ++script) {
@@ -36,6 +37,8 @@ namespace {
             Column<Wide> wide(journal);
             Model live, committed;
             std::vector<std::tuple<Journal::Mark, Model, std::unique_ptr<Snapshot>>> savepoints;
+            // The running command's snapshot reads the model as the command found it.
+            auto found = std::make_unique<Snapshot>(journal);
             const auto equal = [&] {
                 for (std::uint32_t row = 0; row < live.narrow.size(); ++row)
                     if (narrow[row] != live.narrow[row])
@@ -102,6 +105,7 @@ namespace {
                             live = committed;
                         }
                         require(journal.idle(), "A settled command left journal records behind");
+                        found = std::make_unique<Snapshot>(journal);
                     }
                     break;
                 default:
@@ -118,6 +122,13 @@ namespace {
                                         model.wide[row % live.wide.size()],
                                 "A snapshot read differed from the model at its savepoint");
                     }
+                for (int probe = 0; probe < 16; ++probe) {
+                    const auto row = static_cast<std::uint32_t>(stream() % live.narrow.size());
+                    require(found->read(narrow, row) == committed.narrow[row] &&
+                                found->read(wide, row % static_cast<std::uint32_t>(live.wide.size())) ==
+                                    committed.wide[row % live.wide.size()],
+                            "A command snapshot read differed from the model at command start");
+                }
             }
         }
     }

@@ -159,7 +159,8 @@ namespace serakki::inline next {
         [[nodiscard]] const Config &config() const noexcept {
             return config_;
         }
-        // Reads of the live World, or of the World as of an open savepoint mark.
+        // Reads of the live World, or of the World as a snapshot found it: as of an
+        // open savepoint mark or as the running command found it.
         [[nodiscard]] WorldRead read() const noexcept;
         [[nodiscard]] WorldRead read(const Snapshot &snapshot) const noexcept;
 

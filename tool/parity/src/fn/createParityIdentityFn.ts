@@ -11,9 +11,9 @@ const failureFieldNames = new Map<number, string>(
 // Identities a scenario invents to probe refusals live above every issued value.
 const probeBase = 2 ** 52;
 
-/** Rewrites `[code, [field, value], …]` failures as named fields so identities pair by key. */
+/** Rewrites `[code, [field, value], …]` failures (outcome errors and failed view reads) as named fields so identities pair by key. */
 const readFailureFn = (key: string, value: unknown): unknown => {
-	if (key !== "error" || !Array.isArray(value)) return value;
+	if ((key !== "error" && key !== "failed") || !Array.isArray(value)) return value;
 	const [code, ...references] = value;
 	const fields: Record<string, unknown> = {};
 	for (const reference of references) {

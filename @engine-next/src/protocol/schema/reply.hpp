@@ -9,6 +9,8 @@
 #include "apply/schema/activation.hpp"
 #include "apply/schema/drop_result.hpp"
 #include "tool/schema/relocation.hpp"
+#include "presentation/schema/publication.hpp"
+#include "view/schema/view.hpp"
 
 #include <boost/describe.hpp>
 #include <cstdint>
@@ -138,6 +140,12 @@ namespace serakki::inline next::reply {
     using QueryReplies = std::tuple<
         std::pair<std::integral_constant<std::uint32_t, 64>, Checkpoint>,
         std::pair<std::integral_constant<std::uint32_t, 65>, Context>,
+        std::pair<std::integral_constant<std::uint32_t, 66>, Publication>,
+        std::pair<std::integral_constant<std::uint32_t, 67>, ReadReply<BoardRead>>,
+        std::pair<std::integral_constant<std::uint32_t, 68>, ReadReply<Instances>>,
+        std::pair<std::integral_constant<std::uint32_t, 69>, ReadReply<ProductionStatus>>,
+        std::pair<std::integral_constant<std::uint32_t, 70>, ReadReply<BoardText>>,
+        std::pair<std::integral_constant<std::uint32_t, 71>, ReadReply<Inspected>>,
         std::pair<std::integral_constant<std::uint32_t, 72>, ReadReply<Empty>>>;
     using ControlReplies = std::tuple<
         std::pair<std::integral_constant<std::uint32_t, 128>, ReadReply<ViewSelected>>,

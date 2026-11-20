@@ -19,13 +19,6 @@ namespace serakki::inline next {
             return recipe != absent_slot && config.recipes()[recipe].owner == owner ? recipe : absent_slot;
         }
 
-        ConditionFacts facts(const WorldRead &read, std::uint32_t owner) {
-            const auto core = read.item_core(owner);
-            const auto cell = read.item_cell(owner);
-            return {read, read, read, owner, core.id, Location{read.space(core.space).id, {cell.x, cell.y}},
-                    core.definition, false};
-        }
-
         std::expected<bool, Failure> gate(std::optional<Uid> condition, const ConditionFacts &facts) {
             if (condition.value_or(0) == 0)
                 return true;
@@ -38,18 +31,13 @@ namespace serakki::inline next {
         JobState job_state(const WorldRead &read, Identity job) {
             const auto row = read.job_row(job);
             const auto core = read.job_core(row);
-            const auto clock = read.job_clock(row);
-            const auto &config = read.config();
-            const bool conditional = config.recipes()[config.recipe(core.production)].run_while != 0;
-            const auto timeline = read.clock().timeline;
-            return {core.id, core.owner, core.production, clock.duration_ms,
-                    conditional ? clock.clock : clock.clock > timeline ? clock.clock - timeline : 0};
+            return {core.id, core.owner, core.production, read.job_clock(row).duration_ms, read.job_remaining(row)};
         }
 
         std::expected<JobState, Failure> start(ApplyContext &context, std::uint32_t owner, std::uint32_t recipe,
                                                Identity owner_id, Uid line) {
             const auto read = context.world.read();
-            const auto started = start_line(context, owner, recipe, facts(read, owner));
+            const auto started = start_line(context, owner, recipe, item_facts(read, owner));
             if (!started)
                 return std::unexpected{started.error()};
             if (started->refusal)
@@ -76,7 +64,7 @@ namespace serakki::inline next {
             }
             if (job != 0 && ui != config::ItemUi::production)
                 return false;
-            const auto owner_facts = facts(read, owner);
+            const auto owner_facts = item_facts(read, owner);
             const auto visible = gate(line.visible, owner_facts);
             if (!visible || !*visible)
                 return visible;
@@ -163,7 +151,7 @@ namespace serakki::inline next {
         if (definition.source->trigger == config::ItemTrigger::open || !production || production->lines.size() != 1)
             return ActivationResult::open_detail;
         const auto &line = production->lines.front();
-        const auto owner_facts = facts(read, row);
+        const auto owner_facts = item_facts(read, row);
         const auto visible = gate(line.visible, owner_facts);
         if (!visible)
             return std::unexpected{visible.error()};

@@ -16,6 +16,8 @@ namespace serakki::inline next {
         // A navigation (a CurrentSpaceChanged event) is never published itself: it
         // only names the Space a command destroyed; the command reports one change.
         bool navigation = false;
+        // space:reset: the first Board of a new Space instance, which owns no rebuild notice.
+        bool initialization = false;
     };
 
     // The receipts of one command in processing order. An attempt truncates to

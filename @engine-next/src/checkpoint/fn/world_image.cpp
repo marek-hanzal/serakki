@@ -134,10 +134,8 @@ namespace serakki::inline next {
         state.jobs.clear();
         for (const auto row : read.jobs()) {
             const auto core = read.job_core(row);
-            const auto job = read.job_clock(row);
-            const bool conditional = config.recipes()[config.recipe(core.production)].run_while != 0;
-            const auto remaining = conditional ? job.clock : job.clock > clock.timeline ? job.clock - clock.timeline : 0;
-            state.jobs.push_back({core.id, core.owner, core.production, job.duration_ms, remaining});
+            state.jobs.push_back({core.id, core.owner, core.production, read.job_clock(row).duration_ms,
+                                  read.job_remaining(row)});
         }
         state.atmosphere_by_space.reset();
         if (clock.has_atmospheres) {

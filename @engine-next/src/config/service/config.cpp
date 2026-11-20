@@ -1,4 +1,4 @@
-// long-file: 344 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
+// long-file: 345 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
 #include "config/service/config.hpp"
 
 #include "config/fn/lower_condition.hpp"
@@ -152,6 +152,7 @@ namespace serakki::inline next {
             for (const auto &space : source.spaces) {
                 SpaceDefinition definition;
                 definition.uid = space.uid;
+                definition.source = &space;
                 if (!own(space.uid) || space.width == 0 || space.width > 64 || space.height == 0 ||
                     space.height > 64 || space.atmosphere_uid == 0)
                     return invalid_runtime;

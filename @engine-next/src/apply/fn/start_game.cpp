@@ -19,7 +19,7 @@ namespace serakki::inline next {
                 return std::unexpected{space.error()};
             // Compilation proved the initial Spaces declared, and no owner can be held.
             SK_ASSERT(!space->refusal);
-            context.receipts.append({SpaceReset{space->space, uid}});
+            context.receipts.append({SpaceReset{space->space, uid}, 0, true, false, true});
         }
         world.navigate(read.root_space(config.startup().current_space_uid));
         return {};
