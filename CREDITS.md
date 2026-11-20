@@ -12,7 +12,7 @@ Hanušová. These people, tools, and projects have helped make it possible.
 ## Software and development
 
 - **A huge shoutout to [Effect](https://effect.website/).** Serakki is built on it from end to end. Its approach to effects, errors, resources, and composition is what makes a project of this size possible to build and maintain sanely.
-- **[PixiJS](https://pixijs.com/)** powers the Board's rendering and brings Serakki's world to life on screen.
+- **[Three.js](https://threejs.org/)** (WebGPU) powers the Board's rendering and brings Serakki's world to life on screen.
 - **Development assistance:** OpenAI's GPT models, including GPT-5.4, GPT-5.5, GPT-5.6, GPT-6, and Astra.
 - **Other application foundations and interface tools:** [Electron](https://www.electronjs.org/), [React](https://react.dev/), [TanStack](https://tanstack.com/), and [Lucide](https://lucide.dev/), among others. [`package.json`](@game/package.json) and the lockfile record the actual dependency set and versions; each dependency keeps its own license.
 

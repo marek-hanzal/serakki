@@ -52,7 +52,19 @@ Read only the documents the task touches. Current source and executable evidence
 
 ## Agents and review
 
-Project agents live in [`.claude/agents/`](.claude/agents): `reviewer` (independent review and report format), `pruner` (removal candidates), `newcomer` (navigability check), `challenger` (product cost/value challenge).
+Project agents live in [`.claude/agents/`](.claude/agents). The main session is the engineer; the others are specialists:
+
+| Agent | Use for |
+| --- | --- |
+| `reviewer` (Plumb) | Independent review of code, architecture or docs; owns the report format |
+| `pruner` (Whittle) | Evidence-backed removal candidates in one area |
+| `newcomer` (Rookie) | Measuring how navigable the repo is for a fresh agent |
+| `challenger` (Gadfly) | Questioning a feature's value against its cost, with Marek |
+| `designer` (Tinker) | Gameplay design, content authoring and playtesting |
+| `product` (Steward) | Product scope, promises, store copy, pricing and marketing |
+| `legal` (Notary) | Licenses, notices, EULA/PRIVACY and data-purpose checks |
+| `security` (Sentry) | Defensive review of trust boundaries and dependencies |
+| `composer` (Bard) | Music direction and Suno generation |
 
 - Run at least one `reviewer` for substantial code, architecture or documentation changes. An implementer never approves its own work, and "no findings" is a valid review result.
 - Validate focused → affected → broad by risk with the owning module tasks ([testing.md](docs/engineering/testing.md)), report failures and skipped platforms honestly, and remove probes.
