@@ -185,7 +185,11 @@ const readArtworkAtlasInputFn = (
 	}
 };
 
-/** Owns MCP request routing on the application's existing HTTP listener. */
+/**
+ * Owns MCP request routing on the application's existing HTTP listener. The complete bounded
+ * body is admitted before diagnostics or SDK parsing; declared and chunked overflow both return
+ * HTTP 413 in the JSON-RPC error envelope. Adapter failures return a private JSON-RPC 500.
+ */
 export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(function* ({
 	writeMcpLogFx,
 	studio,

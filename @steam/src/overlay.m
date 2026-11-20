@@ -4,6 +4,9 @@
 // Chromium presents IOSurfaces rather than a hookable drawable. This transparent
 // child presents only Valve's pixels; the existing BrowserWindow still renders
 // the game, owns geometry and receives input through Steam's native event hook.
+// Closed grammar exception: this file holds only the MTKView subclass/delegate and
+// the serakki_overlay_attach/detach C ABI. SDK pointers stay in steam.cpp, policy in
+// TypeScript, and attachSteamOverlaySurfaceFx owns the scoped lifetime.
 @interface SerakkiSteamOverlayView : MTKView<MTKViewDelegate>
 @property(strong) id<MTLCommandQueue> queue;
 @property(strong) id<MTLCommandBuffer> lastCommand;

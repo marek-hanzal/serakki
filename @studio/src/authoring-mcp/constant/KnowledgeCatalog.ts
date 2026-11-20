@@ -1,86 +1,80 @@
-import knowledgeOverview from "../../../../wiki/_internal/studio/overview.md?raw";
-import knowledgeAuthoring from "../../../../wiki/_internal/studio/authoring.md?raw";
-import knowledgeAuthoringProject from "../../../../wiki/_internal/studio/authoring-project.md?raw";
-import knowledgeAuthoringItems from "../../../../wiki/_internal/studio/authoring-items.md?raw";
-import knowledgeAuthoringLogic from "../../../../wiki/_internal/studio/authoring-logic.md?raw";
-import knowledgeAuthoringSpaces from "../../../../wiki/_internal/studio/authoring-spaces.md?raw";
-import knowledgeAuthoringAtmospheres from "../../../../wiki/_internal/studio/authoring-atmospheres.md?raw";
-import knowledgeAuthoringResources from "../../../../wiki/_internal/studio/authoring-resources.md?raw";
-import knowledgeAuthoringTranslations from "../../../../wiki/_internal/studio/authoring-translations.md?raw";
-import knowledgeAuthoringNotes from "../../../../wiki/_internal/studio/authoring-notes.md?raw";
-import knowledgeGameplay from "../../../../wiki/_internal/studio/gameplay.md?raw";
-import knowledgeGameplayModel from "../../../../wiki/_internal/studio/gameplay-model.md?raw";
-import knowledgeGameplaySpaces from "../../../../wiki/_internal/studio/gameplay-spaces.md?raw";
-import knowledgeGameplayLines from "../../../../wiki/_internal/studio/gameplay-lines.md?raw";
-import knowledgeGameplayInteractions from "../../../../wiki/_internal/studio/gameplay-interactions.md?raw";
-import knowledgeGameplayRules from "../../../../wiki/_internal/studio/gameplay-rules.md?raw";
-import knowledgeGameplayOutcomes from "../../../../wiki/_internal/studio/gameplay-outcomes.md?raw";
-import knowledgePatterns from "../../../../wiki/_internal/studio/patterns.md?raw";
-import knowledgeBoard from "../../../../wiki/_internal/studio/board.md?raw";
+import knowledgeOverview from "../../../../docs/mcp/overview.md?raw";
+import knowledgeAuthoringProject from "../../../../docs/mcp/authoring-project.md?raw";
+import knowledgeAuthoringItems from "../../../../docs/mcp/authoring-items.md?raw";
+import knowledgeAuthoringLogic from "../../../../docs/mcp/authoring-logic.md?raw";
+import knowledgeAuthoringSpaces from "../../../../docs/mcp/authoring-spaces.md?raw";
+import knowledgeAuthoringAtmospheres from "../../../../docs/mcp/authoring-atmospheres.md?raw";
+import knowledgeAuthoringResources from "../../../../docs/mcp/authoring-resources.md?raw";
+import knowledgeAuthoringTranslations from "../../../../docs/mcp/authoring-translations.md?raw";
+import knowledgeAuthoringNotes from "../../../../docs/mcp/authoring-notes.md?raw";
+import knowledgeGameplay from "../../../../docs/mcp/gameplay.md?raw";
+import knowledgeGameplayModel from "../../../../docs/mcp/gameplay-model.md?raw";
+import knowledgeGameplaySpaces from "../../../../docs/mcp/gameplay-spaces.md?raw";
+import knowledgeGameplayLines from "../../../../docs/mcp/gameplay-lines.md?raw";
+import knowledgeGameplayInteractions from "../../../../docs/mcp/gameplay-interactions.md?raw";
+import knowledgeGameplayRules from "../../../../docs/mcp/gameplay-rules.md?raw";
+import knowledgeGameplayOutcomes from "../../../../docs/mcp/gameplay-outcomes.md?raw";
+import knowledgePatterns from "../../../../docs/mcp/patterns.md?raw";
+import knowledgeGraph from "../../../../docs/mcp/graph.md?raw";
+import knowledgeBoard from "../../../../docs/mcp/board.md?raw";
 
 /** One catalogue owns discoverable topic IDs, index entries and bundled source. */
 export const KnowledgeCatalog = [
 	{
 		topic: "overview",
-		description: "Start here: tool contracts, working rules and topic navigation.",
+		description: "Start here: task routing, working rules, UID kinds and topic navigation.",
 		text: knowledgeOverview,
 	},
 	{
-		topic: "authoring",
-		parent: "overview",
-		description: "Guarded saved writes; choose a focused authoring workflow.",
-		text: knowledgeAuthoring,
-	},
-	{
 		topic: "authoring-project",
-		parent: "authoring",
+		parent: "overview",
 		description:
 			"Project metadata, audio playlists, new-Space defaults, validation and external-file Refresh.",
 		text: knowledgeAuthoringProject,
 	},
 	{
 		topic: "authoring-items",
-		parent: "authoring",
+		parent: "overview",
 		description:
-			"Item discovery, Lines, Production, commit receipts, batch recipes and deletion.",
+			"Create a new Item end to end, Item discovery, Lines, receipts, batches and deletion.",
 		text: knowledgeAuthoringItems,
 	},
 	{
 		topic: "authoring-logic",
-		parent: "authoring",
+		parent: "overview",
 		description: "Counters, Conditions, selectors and atomic consumer bindings.",
 		text: knowledgeAuthoringLogic,
 	},
 	{
 		topic: "authoring-spaces",
-		parent: "authoring",
+		parent: "overview",
 		description:
 			"Resize a Space, edit its playable mask and initial placements, and set startup Spaces.",
 		text: knowledgeAuthoringSpaces,
 	},
 	{
 		topic: "authoring-atmospheres",
-		parent: "authoring",
+		parent: "overview",
 		description:
 			"Atmosphere discovery, lighting definitions, Space assignment and guarded deletion.",
 		text: knowledgeAuthoringAtmospheres,
 	},
 	{
 		topic: "authoring-resources",
-		parent: "authoring",
+		parent: "overview",
 		description: "Artwork discovery/import, Materials, Item lighting and resource deletion.",
 		text: knowledgeAuthoringResources,
 	},
 	{
 		topic: "authoring-translations",
-		parent: "authoring",
+		parent: "overview",
 		description:
 			"Export translations, patch missing entries, import complete languages and delete translations.",
 		text: knowledgeAuthoringTranslations,
 	},
 	{
 		topic: "authoring-notes",
-		parent: "authoring",
+		parent: "overview",
 		description:
 			"Discover Notes and update Markdown and links using the current project token.",
 		text: knowledgeAuthoringNotes,
@@ -134,8 +128,15 @@ export const KnowledgeCatalog = [
 	{
 		topic: "patterns",
 		parent: "overview",
-		description: "Combined system designs, gameplay patterns and graph discovery.",
+		description: "Combined system designs and gameplay patterns.",
 		text: knowledgePatterns,
+	},
+	{
+		topic: "graph",
+		parent: "overview",
+		description:
+			"Graph tool selection, counts and continuation, audits and tracing Item possibilities.",
+		text: knowledgeGraph,
 	},
 	{
 		topic: "board",

@@ -48,6 +48,12 @@ const enabledHalo = {
 	},
 };
 
+/**
+ * Shares exact prepared media versions across canvas remounts: active pins may exceed the idle
+ * decoded budget, and each load slot covers transport and native decode together. Game performs no
+ * pixel bake; derived maps and `Material.baked` metadata come from Studio Material Bake. The final
+ * pin aborts transport and joins any in-flight decode.
+ */
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 	(idleBudgetBytes = defaultIdleBudgetBytes) =>
 		Effect.gen(function* (): Effect.fn.Return<TextureStore> {

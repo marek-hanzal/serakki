@@ -296,7 +296,18 @@ const readQueryStatusFn = (found: boolean, truncated: boolean): GraphResult["sta
 		)
 		.otherwise(() => "no" as const);
 
-/** Owns snapshot-local adjacency indexes, revision isolation and bounded query capabilities. */
+/**
+ * Owns snapshot-local adjacency indexes, revision isolation and bounded query capabilities.
+ *
+ * - `publishFx` compares project identity, revision and serialized canonical config; identical
+ *   content reuses the indexed snapshot, while a same-marker replacement creates a new one.
+ *   Full-config work happens only here, never inside the bound query capabilities.
+ * - Outgoing/incoming adjacency rows are built once per snapshot from canonical edge occurrences
+ *   and keep the edge ordinal and exact neighbor; `both` emits a self-edge once without merging
+ *   parallel occurrences. Structural traversal and paged Connections share this lookup.
+ * - Captured readers keep their detached snapshot for in-flight work after a newer publication.
+ * - Continuation tokens are session-local, FIFO-bounded and bound to snapshot and query shape.
+ */
 export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 	function* (): Effect.fn.Return<ProjectGraph> {
 		const sessionId = [

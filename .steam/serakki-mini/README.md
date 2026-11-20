@@ -56,7 +56,7 @@ or runtime behavior. The actual Windows payload's static dependency scan identif
 required VC++, .NET or legacy DirectX redistributable; installation/runtime proof
 is still separate. Current module builds produce local installers and
 unpacked application trees. Steam payload staging, upload and branch activation
-automation have no tasks; [release preparation](../../wiki/_internal/engineering/development.md#release-preparation)
+automation have no tasks; [release preparation](../../docs/engineering/development.md#release-preparation)
 owns that boundary. The first 0.6.0 upload used a separate frozen input under `.out/`.
 No Coming Soon, review submission or game release was performed.
 

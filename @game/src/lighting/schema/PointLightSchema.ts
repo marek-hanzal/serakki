@@ -10,6 +10,7 @@ export const PointLightSchema = z
 		falloff: LightFalloffSchema.describe(
 			"Distance profile shared by ground, Items, shadows and fog.",
 		),
+		// Peak power, not integrated energy: changing the falloff profile can change total brightness.
 		intensity: z.number().min(0).max(64),
 		saturation: z
 			.number()
@@ -21,6 +22,7 @@ export const PointLightSchema = z
 		itemTint: LightTintSchema.describe(
 			"Color and boost this source adds to nearby Item artwork, fading with distance.",
 		),
+		// The outer zero-light boundary.
 		radius: z.number().positive().max(128),
 	})
 	.strict()

@@ -5,7 +5,10 @@ import type { DiagnosticLog } from "~/application-diagnostics/service/Diagnostic
 const MEMORY_LIMIT_KIB = 4 * 1024 * 1024;
 const SAMPLES_PER_REPORT = 30;
 
-/** Protects the host from sustained memory growth across Electron's own processes. */
+/**
+ * Protects the host from sustained memory growth across Electron's own processes: two consecutive
+ * samples at or above the combined limit request quit, with a forced exit as the terminal deadline.
+ */
 export const registerMemoryWatchdogFx = Effect.fn("registerMemoryWatchdogFx")(function* (
 	writeApplicationFx: DiagnosticLog["writeApplicationFx"],
 	writeMemorySampleFx: DiagnosticLog["writeFx"],

@@ -10,6 +10,12 @@ export namespace AudioProcessing {
 	}
 }
 
+/**
+ * CPU preparation of already decoded PCM for newly imported audio. Container/codec
+ * decoding and import admission belong to `audio-authoring` and `resource-authoring`;
+ * repository writes and resource identity stay with the Project Repository. Stored
+ * resources and playback never use this capability.
+ */
 export class AudioProcessing extends Context.Service<
 	AudioProcessing,
 	{

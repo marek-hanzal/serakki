@@ -3,7 +3,10 @@ import { Effect } from "effect";
 import { ArtworkLimits } from "~studio/game-config-resource/constant/ArtworkLimits";
 import { ImageProcessing } from "~studio/image-processing/service/ImageProcessing";
 
-/** Pack preparation always starts from the full source; general Images retain their bytes. */
+/**
+ * Pack preparation always starts from the full source; general Images retain their bytes.
+ * Only oversized Artwork is re-encoded; the existing pack and output size are never compared.
+ */
 export const optimizeVisualResourceFx = Effect.fn("optimizeVisualResourceFx")(function* ({
 	bytes,
 	type,

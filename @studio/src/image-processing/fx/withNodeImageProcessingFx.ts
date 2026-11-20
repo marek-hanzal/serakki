@@ -19,6 +19,7 @@ export const withNodeImageProcessingFx = <Value, Failure, Requirements>(
 			return yield* withImageProcessingFx(
 				effect,
 				NodeWorker.layer(() => {
+					// A filename string, not a URL, lets pkg's SEA worker hook load embedded files.
 					const worker = new Worker(fileURLToPath(NodeImageWorkerUrl), {
 						execArgv: [],
 					});

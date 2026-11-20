@@ -1,6 +1,6 @@
 # Products
 
-This document records agreed product scope. [Architecture](wiki/_internal/engineering/architecture.md)
+This document records agreed product scope. [Architecture](docs/engineering/architecture.md)
 describes the current technical implementation.
 
 ## Serakki Mini

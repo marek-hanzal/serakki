@@ -50,7 +50,12 @@ const resizedDimensionsFn = (image: ImageData, request: ImageProcessingRequest) 
 	};
 };
 
-/** One worker-local codec owner; every host uses these same decode, resize and encode decisions. */
+/**
+ * One worker-local codec owner; every host uses these same decode, resize and encode decisions.
+ * Import keeps dimensions and straight RGBA (including RGB under zero alpha); AVIF output is
+ * lossless 8-bit 4:4:4 with the single-threaded codec. Target dimensions keep aspect ratio and
+ * never upscale.
+ */
 export const createImageCodecFx = Effect.fn("createImageCodecFx")(function* (
 	loadWasmFx: (codec: ImageCodecFiles.Codec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
 ) {

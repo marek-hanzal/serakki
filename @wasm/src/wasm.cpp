@@ -1,3 +1,20 @@
+// WASM reactor ABI version 1: the SKB2 C ABI over the C++ engine. Web is the only
+// consumer (browser demo Worker and Web tests share one image).
+//
+// Host requirements: standard WebAssembly exception handling and growing linear
+// memory; otherwise admission fails without fallback. Boost is headers only; there is
+// no generated JavaScript runtime or Embind. Exports are `memory`, `_initialize()`
+// (once, before any other call) and the `serakki_*` functions below. Arguments and
+// results are unsigned i32, never gameplay identities. Status 0 is success, including
+// an ordinary rejected gameplay command; status 1 leaves a complete SKB2 kind-0
+// numeric error in the output. After every potentially allocating export the host
+// rereads `memory.buffer`, bounds-checks pointer/length and copies the output before
+// another call.
+//
+// Imports are exactly seven `wasi_snapshot_preview1` functions (`environ_get`,
+// `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`,
+// `proc_exit`): no filesystem, network, randomness, threads or simulation imports;
+// the clock serves profiling only.
 #include "game_error/error/failure.hpp"
 #include "session/service/engine.hpp"
 #include "wire/schema/skb2.hpp"
@@ -95,10 +112,13 @@ namespace {
 } // namespace
 
 extern "C" {
+// Returns 1.
 std::uint32_t serakki_abi_version() noexcept {
     return 1;
 }
 
+// Reserves input capacity and returns its pointer; 0 means an error is in the output.
+// Length zero still returns a nonzero pointer.
 std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
     const auto status = protect([&] {
         if (session.closed)
@@ -118,6 +138,7 @@ std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
                : 0;
 }
 
+// Admits SKB2 constructor bytes from the reserved input; success has empty output.
 std::uint32_t serakki_create(std::uint32_t length) noexcept {
     return protect([&] {
         if (session.closed || session.engine)
@@ -127,6 +148,8 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
     });
 }
 
+// Runs one finite operation on the reserved input: 1 command, 2 query, 3 control,
+// 4 snapshot, 5 diagnostics, 6 inspectWorld; 4-6 require input length zero.
 std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noexcept {
     return protect([&] {
         if (!session.engine || session.closed)
@@ -180,6 +203,7 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
     });
 }
 
+// Output pointer/length borrow the current complete response until the next call.
 std::uint32_t serakki_output_pointer() noexcept {
     return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(session.output().data()));
 }
@@ -188,6 +212,7 @@ std::uint32_t serakki_output_length() noexcept {
     return static_cast<std::uint32_t>(session.output().size());
 }
 
+// Releases engine and capacity; repeated close succeeds and the instance is terminal.
 std::uint32_t serakki_close() noexcept {
     return protect([] {
         session.closed = true;

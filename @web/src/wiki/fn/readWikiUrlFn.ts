@@ -4,7 +4,7 @@ export const readWikiUrlFn = (url: string, source: string): string => {
 	if (url === "" || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(url)) return url;
 	const target = new URL(url, `https://repository.invalid/wiki/${source}.md`);
 	const path = target.pathname.slice(1);
-	if (path.startsWith("wiki/") && !path.startsWith("wiki/_internal/")) {
+	if (path.startsWith("wiki/")) {
 		const published = path.replace(/\.md$/i, "");
 		return `${published === "wiki/index" ? "/wiki" : `/${published}`}${target.search}${target.hash}`;
 	}

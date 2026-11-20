@@ -30,7 +30,19 @@ export namespace createProjectAutosaveFx {
 	}
 }
 
-/** Coalesces accepted snapshots; its owned fiber retries only the latest pending value. */
+/**
+ * Coalesces accepted snapshots; its owned fiber retries only the latest pending value.
+ *
+ * - The writer flushes on a one-second cadence; an isolated typed persistence failure keeps the
+ *   pending snapshot and backs off before retrying. Status reads never wait for persistence.
+ * - Defects, interruption or a mixed Cause stop the writer and stay observable at retirement.
+ * - One in-flight snapshot never acknowledges a newer pending value; original and pack writes keep
+ *   separate acknowledgements, so a failed pack retry skips a confirmed original.
+ * - Close stops admission, joins the writer and drains the latest accepted snapshots. The scope is
+ *   closed only by its host, so accepted persistence survives route changes.
+ * - There is one target: no recovery store, secondary target or multi-writer synchronization, so a
+ *   killed process can lose pending work.
+ */
 export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(function* ({
 	persistFx,
 }: createProjectAutosaveFx.Props) {

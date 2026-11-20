@@ -29,7 +29,11 @@ type ConditionControlProps = ConditionControlBaseProps &
 		  }
 	);
 
-/** A consumer edits its one condition directly in the Rules panel. */
+/**
+ * A consumer edits its one condition directly in the Rules panel. The first Rule on an empty field
+ * creates and binds a Condition; editing keeps the exact UID, so every reference sees the change
+ * and no copy is ever created. The Item FormProvider owns registry writes.
+ */
 export const ConditionControl = (props: ConditionControlProps) => {
 	const {
 		label,

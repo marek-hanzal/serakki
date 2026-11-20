@@ -10,7 +10,12 @@ import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockF
 import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 
-/** A single filesystem target: changed media first, atomic project snapshot, then obsolete media. */
+/**
+ * A single filesystem target: changed media first, atomic project snapshot, then obsolete media.
+ * `project.json.pending` is renamed over `project.json`; a failed replacement keeps the previous
+ * complete JSON and its cleanup failure stays in the publication Cause. Atomicity covers the JSON
+ * only, never media operations. Unrelated entries, including `.git`, are preserved.
+ */
 export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemProjectSnapshotFx")(
 	function* ({
 		snapshot,

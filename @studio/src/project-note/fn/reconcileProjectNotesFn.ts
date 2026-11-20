@@ -4,7 +4,11 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readNextNoteTimestampFn } from "~studio/project-note/fn/readNextNoteTimestampFn";
 import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 
-/** Reconcile links against the completed config, including force-delete cascades. */
+/**
+ * Reconcile links against the completed config, including force-delete cascades. Item or
+ * resource deletion strips the affected UIDs in the same commit, keeping the Note and advancing
+ * its freshness.
+ */
 export const reconcileProjectNotesFn = ({
 	config,
 	notes,

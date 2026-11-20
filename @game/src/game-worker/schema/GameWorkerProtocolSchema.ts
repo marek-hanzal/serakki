@@ -270,6 +270,17 @@ const enabledSchema = z
 		enabled: z.boolean(),
 	})
 	.strict();
+/**
+ * Request vocabulary. `session.*` prepares, admits, settles or freezes one session;
+ * `request.cancel` cancels before the protected commit boundary. `playback.set` carries
+ * a revisioned desired pause/mode and `simulation.advance` a bounded manual step count
+ * (tool work, never elapsed-time compensation). `view.set` selects the Board and at most
+ * one Detail watch. `session.preferences` carries host assistance/cheat permission and
+ * is never saved. `studio.showSpace` and `studio.relocateItem` are ephemeral (relocation
+ * preserves ownership and paid work); `studio.resetSpace` resets one initialized Space
+ * atomically. `board.read` and `studio.*` reads are explicit pinned tool reads, never a
+ * UI subscription.
+ */
 const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({

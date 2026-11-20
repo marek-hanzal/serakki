@@ -6,6 +6,12 @@ import type { createAtmosphereBloomFx } from "~/tile-rendering/fx/createAtmosphe
 import type { createAtmosphereFogFx } from "~/tile-rendering/fx/createAtmosphereFogFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
+/**
+ * Required native WebGPU application: there is no WebGL fallback and no DOM gameplay mirror.
+ * Authored Board XY stays canonical; the stage reflects authored Y into native world Y and the
+ * counter-reflected billboard quaternion keeps artwork upright. Projection and its ground inverse
+ * are the only camera/input seam.
+ */
 export interface SceneApplication {
 	readonly canvas: HTMLCanvasElement;
 	readonly renderer: WebGPURenderer;

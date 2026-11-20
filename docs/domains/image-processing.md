@@ -1,0 +1,11 @@
+# Studio media workers
+
+Studio owns image and audio CPU work; CLI and Web consume the same owners. Import policy stays in [`prepareVisualResourceFx`](../../@studio/src/game-config-resource/fx/prepareVisualResourceFx.ts), original-to-pack policy in [`optimizeVisualResourceFx`](../../@studio/src/game-config-resource/fx/optimizeVisualResourceFx.ts), audio preparation in [`AudioProcessing`](../../@studio/src/audio-processing/service/AudioProcessing.ts), and project state with the [repository](studio-project.md#media-and-build).
+
+- [`withWorkerRpcFx`](../../@studio/src/worker-rpc/fx/withWorkerRpcFx.ts) and [`createBrowserWorkerHostFx`](../../@studio/src/worker-rpc/fx/createBrowserWorkerHostFx.ts) own the lifetime of both worker kinds: lazy start, readiness deadline, hard termination before RPC cleanup (synchronous WASM cannot be interrupted otherwise) and Blob module lifetime.
+- [`createImageCodecFx`](../../@studio/src/image-processing/fx/createImageCodecFx.ts) runs the same jSquash codec on Node and browser workers; they differ only in transport and WASM loading. The [WebP package](../../@studio/vendor/jsquash-webp/README.md) pins libwebp on both.
+- Material pixels come from [`bakeMaterialPixelsFn`](../../@studio/src/image-processing/fn/bakeMaterialPixelsFn.ts); Save and previews share [`bakeArtworkMaterialFx`](../../@studio/src/artwork-material/fx/bakeArtworkMaterialFx.ts). Reuse is decided by source-pack versions and the pixel recipe; there is no Material archive or content-hash admission.
+- Processing never owns resource admission, repository settlement or Graph publication. Build only copies prepared bodies; Game and catalog icons ([`readVisualIconFx`](../../@game/src/game-config-resource/fx/readVisualIconFx.ts)) never acquire a worker.
+- The [Electron config](../../@studio/electron.vite.config.ts) and [CLI Vite config](../../@cli/vite.config.ts) each emit their own Node worker ([`NodeImageWorkerUrl`](../../@studio/src/image-processing/worker/NodeImageWorkerUrl.ts)); Studio tests bind the Electron build's emitted worker.
+
+Impact: import/replacement, Optimize, Material previews and Save, MCP previews/atlas, audio import, Studio/CLI packaging. Not affected: gameplay, saves, source serialization.

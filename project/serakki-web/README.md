@@ -36,8 +36,7 @@ centuries of trade to explain the origin of the name dollar, not a direct voyage
 that founded the American currency. Studio Notes hold the walkthrough and historical
 references. There is no separate Jáchymov source project.
 
-See [website ownership](../../@web/src/site-home/README.md)
-and [development commands](../../wiki/_internal/engineering/development.md#landing-inputs-and-demos).
+See [website ownership and build](../../docs/domains/web.md).
 Website output never becomes a new source project.
 
 ## Ghost Inn

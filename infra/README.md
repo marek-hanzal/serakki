@@ -2,8 +2,8 @@
 
 Terraform publishes the public Serakki website and manages its site domain and
 inbound support mail. Native application builds have their own
-[module tasks](../wiki/_internal/engineering/development.md#application-builds-and-infrastructure);
-[Steam release orchestration](../wiki/_internal/engineering/development.md#release-preparation)
+[module tasks](../docs/engineering/development.md#application-builds);
+[Steam release orchestration](../docs/engineering/development.md#release-preparation)
 has no tasks.
 
 ## Ownership

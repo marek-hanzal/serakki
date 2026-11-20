@@ -430,7 +430,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space_cells",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Apply ordered zero-based cell changes using the current token; all validate before one best-effort commit. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceCellsInputSchema))}.`,
+			description: `Apply ordered zero-based cell changes using the current token; all changes validate before one atomic commit; any invalid change rejects the whole batch. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceCellsInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

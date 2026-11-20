@@ -50,7 +50,13 @@ const PanelSlot = ({
 	);
 };
 
-/** One half-width root and as many adjacent nested panels as the current edit path needs. */
+/**
+ * One half-width root and as many adjacent nested panels as the current edit path needs, on one
+ * flat rail with no depth limit. The newest two panes stay in view; breadcrumbs show the latest
+ * four steps and ancestor navigation truncates the visit path without changing the draft.
+ * Structural edits renew visit admission before indexed callbacks run. An exiting pane keeps its
+ * physical width until fades and return scrolling settle.
+ */
 export const StudioFormPanels = ({
 	children,
 	title = "Line",

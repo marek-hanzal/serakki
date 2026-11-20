@@ -14,6 +14,17 @@ namespace serakki {
 
     // A sequential fixed-step owner. Scratch retains only selected handles and
     // authored ordinals; World owns all live clocks, eligibility and agenda locators.
+    //
+    // Every step advances the complete initialized World by exactly 100 ms: no room
+    // rotation, parallel mutation or catch-up. Intervals use absolute deadlines on an
+    // internal elapsed timeline independent of cyclic GameTime, and Time assignments
+    // never advance scheduling, work or atmosphere progress. The ready cohort merges due
+    // owners with deferred static-header faults in runtime identity order; a fault is
+    // raised only at its owner's eligible turn. Birth fences exclude newly created timer
+    // maps from same-step eligibility. Conditional Jobs evaluate Run in frozen
+    // step-start Job order before credit and completion. Agendas keep membership and
+    // locators in the same undo scope as their entries. A transition started on an
+    // existing Space earns its step; a newly initialized Space does not.
     class Simulation {
       public:
         Simulation(

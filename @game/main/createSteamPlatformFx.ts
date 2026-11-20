@@ -18,7 +18,14 @@ export namespace createSteamPlatformFx {
 	}
 }
 
-/** One process-owned SDK Scope; neither renderer replacement nor game switching reinitializes it. */
+/**
+ * One process-owned SDK Scope; neither renderer replacement nor game switching reinitializes it.
+ * A later initialization follows its closure. The host supplies `SteamAppId` for the SDK
+ * lifetime and restores it on closure (no `steam_appid.txt`; a contradictory inherited App ID is
+ * rejected) and loads the exact redistributable path it was given. Callbacks use ManualDispatch
+ * on one scoped fiber, return borrowed callbacks before entering JavaScript and stop before
+ * `SteamAPI_Shutdown` and unload. Initialization failure never blocks Game.
+ */
 export const createSteamPlatformFx = Effect.fn("createSteamPlatformFx")(
 	(props: { readonly appId: number; readonly libraryPath: string | undefined }) =>
 		Effect.gen(function* () {

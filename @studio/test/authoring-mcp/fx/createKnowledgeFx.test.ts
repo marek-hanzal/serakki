@@ -35,7 +35,8 @@ const sources: readonly TopicFixture[] = [
 		text: "# Handbook\n\nChoose a topic.\n",
 	},
 	{
-		topic: "authoring",
+		topic: "authoring-project",
+		parent: "overview",
 		description: "Saved writes",
 		text: "# Saved writes\n\n## Revision guards\n\nHint: CAS, freshness\n\nPreserve fields when replacing a value.\n",
 	},
@@ -218,7 +219,7 @@ describe("pinned knowledge discovery and reads", () => {
 			...sources,
 			{
 				topic: "authoring-spaces",
-				parent: "authoring",
+				parent: "overview",
 				description: "Space geometry",
 				text: "# Space layout\n\n## Geometry\n\nHint: edit_space, mask, board dimensions, initial placements\n\nResize a Space and preserve its initial Items.\n",
 			},

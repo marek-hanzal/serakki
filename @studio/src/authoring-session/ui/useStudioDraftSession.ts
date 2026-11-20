@@ -64,7 +64,15 @@ export namespace useStudioDraftSession {
 	}
 }
 
-/** Owns draft retention, pinned write admission and UI settlement, never authored field values. */
+/**
+ * Owns draft retention, pinned write admission and UI settlement, never authored field values.
+ *
+ * Pristine forms follow published source; dirty or pending forms keep their values and original
+ * write token. A revision conflict reads fresh source and asks Cancel / Save, and Save retries only
+ * against that confirmed snapshot. Known deletion disables Save and keeps unsaved values; missing
+ * identities are never recreated. Late completion from a discarded or replaced session never
+ * clears a new draft or navigates.
+ */
 export const useStudioDraftSession = <Token>({
 	identity,
 	token,

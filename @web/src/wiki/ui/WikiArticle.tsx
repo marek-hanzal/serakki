@@ -5,10 +5,7 @@ import { readWikiUrlFn } from "../fn/readWikiUrlFn";
 import type { WikiDocument } from "../type/WikiDocument";
 
 const pages = import.meta.glob<MDXContent>(
-	[
-		"../../../../wiki/**/*.md",
-		"!../../../../wiki/_internal/**",
-	],
+	"../../../../wiki/**/*.md",
 	{
 		eager: true,
 		import: "default",

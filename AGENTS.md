@@ -6,15 +6,16 @@ Serakki is an offline, data-driven economy game (Game) with an authoring app (St
 
 | Need | Read |
 | --- | --- |
-| Find the owner of a domain | [`wiki/_internal/engineering/domain-atlas.md`](wiki/_internal/engineering/domain-atlas.md), then that domain's local README if it has one |
-| Before changing production code outside the C++ engine | [`wiki/_internal/engineering/code-grammar.md`](wiki/_internal/engineering/code-grammar.md): Core, plus the sections for what you touch |
-| Before adding, deleting or running tests | [`wiki/_internal/engineering/testing.md`](wiki/_internal/engineering/testing.md) |
-| Runtime, process and module boundaries | [`wiki/_internal/engineering/architecture.md`](wiki/_internal/engineering/architecture.md) |
-| Gameplay rules | [`wiki/_internal/engine/game.md`](wiki/_internal/engine/game.md) |
-| Player-facing Game UI behavior | [`wiki/_internal/engine/presentation.md`](wiki/_internal/engine/presentation.md) |
-| Authoring contract, validation and pack format | [`@game/src/game-config/README.md`](@game/src/game-config/README.md) |
-| Versions, saves, compatibility | [`wiki/_internal/engineering/version.md`](wiki/_internal/engineering/version.md) |
-| Builds, previews, packaging | [`wiki/_internal/engineering/development.md`](wiki/_internal/engineering/development.md) and the module README |
+| Domain maps and the concept → owner index | [`docs/README.md`](docs/README.md) |
+| Before changing production code outside the C++ engine | [`docs/engineering/code-grammar.md`](docs/engineering/code-grammar.md): Core, plus the sections for what you touch |
+| Before adding, deleting or running tests | [`docs/engineering/testing.md`](docs/engineering/testing.md) |
+| Adding a new Outcome, Rule, event, Worker op, persisted field, preference, Studio field or MCP tool | [`docs/engineering/extending.md`](docs/engineering/extending.md) |
+| Runtime, process and module boundaries | [`docs/engineering/architecture.md`](docs/engineering/architecture.md) |
+| Gameplay rules | [`docs/game/game.md`](docs/game/game.md) |
+| Player-facing Game UI behavior | [`docs/game/presentation.md`](docs/game/presentation.md) |
+| Authoring contract, validation and pack format | [`docs/game/authoring.md`](docs/game/authoring.md) |
+| Versions, saves, compatibility | [`docs/engineering/version.md`](docs/engineering/version.md) |
+| Builds, previews, launch flags, CLI, packaging, Steam setup | [`docs/engineering/development.md`](docs/engineering/development.md) and the module README |
 | Backlog | GitHub Issues |
 
 Read only the documents the task touches. Current source and executable evidence decide actual behavior; if code and a contract disagree, resolve the contradiction in the same change.
@@ -27,17 +28,14 @@ Read only the documents the task touches. Current source and executable evidence
 - Generated diagnostics go under `.out/` (browser artifacts under `.out/playwright/`), overriding any tool or skill default. Never commit them.
 - Docs and comments describe only the current state. No history, decision provenance, dates of approval or "was/is/will be" narration; Git owns history. Comments explain ownership, invariants, temporal boundaries or why a simpler-looking design is wrong, never syntax.
 - The code is the primary documentation: a rule about one schema, function or constant lives at that owner (`.describe()`, JSDoc, clear names). Markdown holds only cross-cutting maps, invariants spanning owners, and setup or navigation.
-- Each fact has one owner. Link to it instead of restating it. Root and module READMEs cover introduction, setup and navigation only. A local domain README exists only for a dense island of peer owners; it links exact owners, distinguishes behavior, value-contract and type-only edges, and states likely impact and non-impact of changes.
-- `benchmark/engine.md` is the single tracked engine performance report. `benchmark/engine-template.json` is authored benchmark content. Raw benchmark data and runner builds go under `.out/`.
-- The CLI: `mise -C @cli run compile`, then `mise -C @cli run run -- --help` and the subcommand's help (for example `studio import --help`). Artwork and Image import go through the CLI; Music/SFX import is manual in Studio.
-- Build current source before preview; preview only opens a prepared application.
+- Each fact has one owner. Link to it instead of restating it. Documentation lives in `docs/`; root and module READMEs cover only introduction, setup and a link into `docs/`. A domain map in `docs/domains/` exists only for a dense island of peer owners; it links exact owners, distinguishes behavior, value-contract and type-only edges, and states likely impact and non-impact of changes.
 
 ## Product constraints
 
 - Game and Studio use fixed desktop layouts: no responsive breakpoints or mobile reflow. The public website owns its own document layout.
 - Accessibility is not a Serakki concern: add or keep no ARIA, screen-reader semantics, accessibility-only focus styling, keyboard-only paths, or tests or review for them. Pointer, keyboard and focus behavior exists only as deliberate product UX.
 - Gameplay motion is intentional; no reduced-motion branches.
-- Readers gate on major version only ([version.md](wiki/_internal/engineering/version.md)). Until Marek declares a stable baseline, add no migrations, legacy readers, obsolete-shape fixtures or minor/patch-conditional paths unless asked.
+- **No production release exists yet.** Change schemas, gameplay, the Worker/SKB2 protocol, saves, project format or anything else without backward compatibility: no migrations, legacy readers, compatibility shims, obsolete-shape fixtures or minor/patch-conditional paths. Update the authored content in `project/` and any test fixtures to the new shape in the same change; local saves and personal projects are migrated by hand when needed. Readers gate on major version only ([version.md](docs/engineering/version.md)). This holds until Marek declares a stable baseline.
 - TanStack Query is excluded. Do not add it or Query-shaped infrastructure; use existing Effect/Atom owners or a local fix. Even if Marek asks for it, first stop and ask about the exact problem, why Effect/Atom is insufficient, scope, cache ownership/invalidation and cancellation; a mention is not a decision. Router, Start, Form and other TanStack libraries are fine.
 
 ## Architecture
@@ -45,7 +43,7 @@ Read only the documents the task touches. Current source and executable evidence
 - Root directories prefixed with `@` are independently owned modules (build, dependencies, tests, tooling). Unprefixed root directories hold repository resources, authored content and documentation.
 - Studio may import exact Game production owners; Game never imports Studio. Game build tooling may invoke the CLI. Web may consume Game and Studio. Each desktop app owns its UI, styles, data root, routes and Electron composition; Studio has no Steam or editions.
 - One canonical runtime truth: gameplay is decided in the C++ engine; React, scene objects, events, caches and persistence never become mirrors. UI binds controls and renders projections.
-- Production code lives at `src/<domain>/<type>/<file>` in its module, where `<type>` is `fn`, `fx`, `ui`, `schema`, `type`, `error`, `service`, `layer`, `atom` or `constant`. Routes, Electron process code, CLI/worker entrypoints and static assets keep their framework layout ([architecture.md](wiki/_internal/engineering/architecture.md#stable-boundaries)). A deeper directory is an ownership boundary that its owning contract must justify; new kinds or deeper boundaries need Marek's decision. Deep nesting means the domain is too broad.
+- Production code lives at `src/<domain>/<type>/<file>` in its module, where `<type>` is `fn`, `fx`, `ui`, `schema`, `type`, `error`, `service`, `layer`, `atom` or `constant`. Routes, Electron process code, CLI/worker entrypoints and static assets keep their framework layout. A deeper directory is an ownership boundary that its owning contract must justify; new kinds or deeper boundaries need Marek's decision. Deep nesting means the domain is too broad.
 - Domain names state meaning, not access control. Import a well-designed owner directly when the dependency points the right way; never add forwarding APIs, adapters, wrappers, registries or duplication to route around a domain. No junk drawers or speculative frameworks; prefer a linear concrete flow.
 - Application version, diagnostic limits and incident layouts belong to their Game domains; other modules import those exact owners.
 - **Long files.** Every hand-written source or test file (C++, TypeScript, CSS; not generated files) over 250 lines must be examined: split it along real responsibilities if it mixes them. If it is genuinely one cohesive owner, put a stamp comment at its top: `long-file: <N> lines; <why it stays one file>`, where `<N>` is its line count at review. A change that makes a stamped file longer than `<N>` voids the stamp: remove it, re-examine the file, and add a new stamp only if the reason still holds. The reviewer checks every unstamped long file and every voided stamp in the diff.
@@ -57,5 +55,5 @@ Read only the documents the task touches. Current source and executable evidence
 Project agents live in [`.claude/agents/`](.claude/agents): `reviewer` (independent review and report format), `pruner` (removal candidates), `newcomer` (navigability check), `challenger` (product cost/value challenge).
 
 - Run at least one `reviewer` for substantial code, architecture or documentation changes. An implementer never approves its own work, and "no findings" is a valid review result.
-- Validate focused → affected → broad by risk with the owning module tasks ([testing.md](wiki/_internal/engineering/testing.md)), report failures and skipped platforms honestly, and remove probes.
+- Validate focused → affected → broad by risk with the owning module tasks ([testing.md](docs/engineering/testing.md)), report failures and skipped platforms honestly, and remove probes.
 - Before creating a GitHub Issue, search open and closed issues for an existing one.

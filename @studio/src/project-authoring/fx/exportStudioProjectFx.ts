@@ -27,7 +27,15 @@ const readSnapshotKeyFn = (project: ProjectPayloadSchema.Type, notes: readonly N
 		resources: project.resources,
 	});
 
-/** Captures the complete authored source; the browser writer owns streaming and directory settlement. */
+/**
+ * Captures the complete authored source; the browser writer owns streaming and directory settlement.
+ *
+ * Export backs up unfinished work: it checks source shape, paths, lengths and snapshot consistency,
+ * but gameplay errors never block it. It keeps every Note, original, visual pack and Music/SFX
+ * body (including unused tracks) at their typed paths with exact bytes, without compilation.
+ * Runtime paths, media URLs, credentials, `.git`, prior `build/` output and unrelated files never
+ * enter it. The result reopens in Studio; a Build Save as result imports into Game.
+ */
 export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function* ({
 	project,
 	directory,

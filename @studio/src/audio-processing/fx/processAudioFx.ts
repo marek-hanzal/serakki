@@ -3,7 +3,11 @@ import { Effect } from "effect";
 import { readAudioTrimFn } from "../fn/readAudioTrimFn";
 import type { AudioProcessingRequest } from "../schema/AudioProcessingRequest";
 
-/** Worker-local CPU work: the browser host must terminate the worker to interrupt a WASM call. */
+/**
+ * Worker-local CPU work: the browser host must terminate the worker to interrupt a WASM call.
+ * The worker never decodes source formats. Without an edge trim the validated original
+ * Ogg/Opus bytes are kept unchanged; otherwise libopus re-encodes the trimmed PCM.
+ */
 export const processAudioFx = Effect.fn("processAudioFx")(function* (
 	request: AudioProcessingRequest,
 ) {

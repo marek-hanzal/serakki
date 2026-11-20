@@ -268,7 +268,11 @@ const writeDirectoryFx = Effect.fn("writeDirectoryFx")(function* ({
 	});
 });
 
-/** One fresh directory owns every stream; interruption joins its actual Exit, including cleanup failures. */
+/**
+ * One fresh directory owns every stream; interruption joins its actual Exit, including cleanup failures.
+ * Export and Build Save as share this writer: both write one new child directory, never overwrite,
+ * and remove only their own directory on failure.
+ */
 export const saveDirectoryFx = Effect.fn("saveDirectoryFx")((props: saveDirectoryFx.Props) =>
 	Effect.scoped(
 		Effect.gen(function* () {

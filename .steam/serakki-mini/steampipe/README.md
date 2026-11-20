@@ -44,7 +44,7 @@ belong under `@game/.out/steam/steampipe/mini/`.
 Game's [module tasks](../../../@game/mise.toml) build and package the selected Mini
 projects. Prepared application trees live under `@game/.out/desktop/release/`;
 Steam staging and delivery remain separate. The AppBuild input never compiles or
-repackages them. [Release preparation](../../../wiki/_internal/engineering/development.md#release-preparation)
+repackages them. [Release preparation](../../../docs/engineering/development.md#release-preparation)
 owns the remaining delivery work and evidence limits.
 
 For macOS, upload the entire signed, notarized and independently stapled `.app`

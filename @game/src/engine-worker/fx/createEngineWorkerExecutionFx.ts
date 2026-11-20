@@ -177,6 +177,7 @@ export const createEngineWorkerExecutionFx = (
 		const history: GameDiagnosticHistoryEntrySchema.Type[] = [];
 		const diagnosticRecords: DiagnosticRecordSchema.Type[] = [];
 		let totalEntries = 0;
+		// Counts successful commit-producing command rows; idle steps and error-only rows are excluded.
 		let semanticTransitions = 0;
 		let previousObservation: number | undefined;
 		let activeInteractionId: number | null = null;

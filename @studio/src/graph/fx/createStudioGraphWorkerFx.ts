@@ -8,7 +8,15 @@ import type { GraphWorkerResponse } from "~studio/graph/type/GraphWorkerResponse
 import type { StudioGraphSnapshot } from "~studio/graph/type/StudioGraphSnapshot";
 import type { StudioGraphWorker } from "~studio/graph/type/StudioGraphWorker";
 
-/** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
+/**
+ * Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not.
+ *
+ * Synchronous compilation cannot receive a queued cancel message, so an interrupted publication
+ * terminates the native worker: its pending requests fail, its readers become stale and the next
+ * publication lazily starts a fresh worker. The worker receives the Project once per publication
+ * and later queries carry only the publication ID. Request IDs own cancellation and reply delivery;
+ * publication ID plus project/revision reject stale replies even at an unchanged revision marker.
+ */
 export const createStudioGraphWorkerFx = Effect.fn("createStudioGraphWorkerFx")(function* () {
 	let worker: Worker | undefined;
 	let bootstrapUrl: string | undefined;

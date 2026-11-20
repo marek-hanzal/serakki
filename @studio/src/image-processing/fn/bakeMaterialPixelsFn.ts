@@ -154,7 +154,8 @@ const gaussianFn = (input: Float32Array, width: number, height: number, sigma: n
 	return output;
 };
 
-// Independent scalar fields share one opaque data texture; alpha never premultiplies either mask.
+// Independent scalar fields share one opaque linear data texture (R cast, G contact, B 0, A 255);
+// alpha never premultiplies either mask.
 const maskImageFn = (
 	shadow: Float32Array,
 	contact: Float32Array,

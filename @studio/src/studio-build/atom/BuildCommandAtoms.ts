@@ -14,7 +14,19 @@ interface BuildRequest {
 	readonly version: VersionPartsSchema.Type;
 }
 
-/** Keeps project Build settlement across routed surfaces and artifact commands at exact identity. */
+/**
+ * Keeps project Build settlement across routed surfaces and artifact commands at exact identity.
+ *
+ * One Build per project holds one write admission through version save, source publication and
+ * compilation; Refresh drains that whole intent. Valid version settings are saved first without
+ * changing authoring revision or Board and persist on failure. Build compiles the exact flushed
+ * source into `build/` incrementally (Notes and authoring-only fields excluded), copies visual
+ * pack bodies without image processing or original fallback, removes stale files and has no
+ * rollback. A Build descriptor is reusable only for the exact accepted Project object;
+ * same-revision Refresh invalidates it and a failed Build retires it. Presentation is pinned to
+ * its starting renderer revision and replacement generation; Reset clears only the settled
+ * renderer result and refuses during an admitted Build or Save as.
+ */
 export const BuildCommandAtoms = {
 	build: Atom.family((projectId: string) =>
 		RendererCommandRuntime.fn((request: BuildRequest) =>

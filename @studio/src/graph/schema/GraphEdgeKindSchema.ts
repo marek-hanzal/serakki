@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-/** Each kind keeps one authored role; consumers may select several without merging occurrences. */
+/**
+ * Each kind keeps one authored role; consumers may select several without merging occurrences.
+ * Direction and meaning per kind are owned by the exhaustive `edgeKinds` record in
+ * `readGraphSchemaTextFn` (published as `graph_schema_json`), so a new kind fails TypeScript
+ * until it is described there.
+ */
 export const GraphEdgeKindSchema = z.enum([
 	"item-material",
 	"artwork-condition",

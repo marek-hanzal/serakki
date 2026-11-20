@@ -334,6 +334,7 @@ namespace serakki {
                 malformed("Unknown profile level.");
             if (options->contains("traceCapacity")) {
                 const auto requested = integer(options->at("traceCapacity"));
+                // Admitted before conversion so wide integers cannot wrap on wasm32.
                 if (requested > 1048576)
                     malformed("Profile trace capacity exceeds the admitted limit.");
                 capacity = static_cast<std::size_t>(requested);

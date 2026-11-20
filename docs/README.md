@@ -1,0 +1,61 @@
+# Serakki technical docs
+
+Domain maps and the concept → owner index. Which document to read for which task is listed in [AGENTS.md](../AGENTS.md). Nothing here is published; `wiki/` holds the public guide.
+
+## Domain maps
+
+Dense ownership islands and module internals in [`domains/`](domains). A map names the exact layer and operation of each edge: **behavior** (executes a function, Effect, service, Atom or component), **contract** (composes a runtime schema, error or constant) or **type** (erased shape). Directory names imply no direction; a schema back edge is not runtime behavior.
+
+- [engine](domains/engine.md): C++ World, transactions, scheduling, SKB2.
+- [engine-worker](domains/engine-worker.md): native/WASM hosting and SKB2 on the TypeScript side.
+- [game-worker](domains/game-worker.md): Worker protocol, pacing, pause, save settlement.
+- [production](domains/production.md): recipes, input payment, Jobs, Outcomes.
+- [game-scene](domains/game-scene.md): Board scene, tile presentation, rendering, interaction.
+- [game-onboarding](domains/game-onboarding.md): tutorial, practice Boards, authored letter.
+- [game-catalog](domains/game-catalog.md): bundled packs, catalog, backend admission.
+- [graph](domains/graph.md): authored relationships and bounded queries.
+- [studio-project](domains/studio-project.md): project repository, layout, Build, Export.
+- [studio-command](domains/studio-command.md): Board command contract for MCP and CLI.
+- [studio-control](domains/studio-control.md): shared Studio fields, forms, selection.
+- [authoring-mcp](domains/authoring-mcp.md): MCP tools, transport, lifecycle.
+- [image-processing](domains/image-processing.md): Studio image and audio CPU work.
+- [cli](domains/cli.md): product CLI commands, incidents, distribution.
+- [steam](domains/steam.md): Steam identity, overlay, storage and Cloud.
+- [web](domains/web.md): website build and landing.
+
+## Concept → owner
+
+Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/src`; directory names are self-describing. This index lists only owners a name does not reveal.
+
+| Concept | Owner |
+| --- | --- |
+| Production execution, payment, Jobs | C++ [`production`](../@engine/src/production/service/production.hpp), [`outcome`](../@engine/src/outcome/service/outcome_executor.hpp) |
+| Movement, contact, drop decisions | C++ [`Movement`](../@engine/src/movement/service/movement.hpp) |
+| Detail, Line and Board projections | C++ [`GameView`](../@engine/src/game_view/service/game_view.hpp) |
+| Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/service/simulation.hpp) |
+| Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
+| Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
+| Application version, writer stamp | [`application-version`](../@game/src/application-version/constant/SerakkiAppVersion.ts) |
+| Game/Mini edition | [`application-build`](../@game/src/application-build/constant/SerakkiBuild.ts) |
+| Data roots, `--data` | [`application-data`](../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
+| Preferences | [Game](../@game/src/application-settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/application-settings/fx/createPreferencesFx.ts) `application-settings` |
+| Logs and support export | [`application-diagnostics`](../@game/src/application-diagnostics/constant/DiagnosticLogFiles.ts) |
+| Incident capture | [`game-incident`](../@game/src/game-incident/fx/installGameDiagnosticsFx.ts); replay and slicing: [cli](domains/cli.md) |
+| Player UI language | [`game-language`](../@game/src/game-language/atom/GameLanguageAtom.ts) |
+| Authored content translations | `pack-translation` in [Game](../@game/src/pack-translation/schema/PackTranslationsSchema.ts) and [Studio](../@studio/src/pack-translation/fn/exportPackTranslationsFn.ts) |
+| Package route parameters | [`PackageRouteParamsSchema`](../@game/src/application-shell/schema/PackageRouteParamsSchema.ts) |
+| Save/package filename encoding | [`encodeGameProjectFileStemFn`](../@game/src/game-directory/fn/encodeGameProjectFileStemFn.ts) |
+| Media HTTP delivery | [`resource-delivery`](../@game/src/resource-delivery/fx/serveResourceFx.ts) |
+| Studio resource URLs | [`ProjectResourceUrls`](../@studio/src/project-resource/service/ProjectResourceUrls.ts) |
+| Compiled pack schema and admission | [`game-pack`](../@game/src/game-pack/schema/GamePackSchema.ts) |
+| Directory reading and verification | [`game-directory`](../@game/src/game-directory/fx/readGameDirectoryFx.ts) |
+| Project compile and Build | [`game-config-compiler`](../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts), [`game-build`](../@studio/src/game-build/fx/buildGameDirectoryFx.ts) |
+| Studio project repository | [`ProjectRepository`](../@studio/src/project-authoring/service/ProjectRepository.ts) |
+| Item chain presentation | [`item-chain`](../@studio/src/item-chain/ui/ItemChain.tsx) over [graph](domains/graph.md) |
+| Shared Studio route entry | [`studio-entry`](../@studio/src/studio-entry/route/createStudioProjectRoute.ts) |
+| Native IPC and window | [`@game/main`](../@game/main/electronMainFx.ts), [`@game/contract`](../@game/contract/SerakkiElectronApi.ts) |
+| Local backend admission | [`application-backend`](../@game/src/application-backend/middleware/localApplicationMiddleware.ts) |
+| Brand identity and palette | [`serakki-brand`](../@game/src/serakki-brand/constant/serakkiIdentity.ts) |
+| MCP knowledge topics | [`docs/mcp`](mcp/overview.md) via [`KnowledgeCatalog`](../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts) |
+| Benchmarks | [`tool/benchmark`](../tool/benchmark/README.md), [`benchmark/engine.md`](../benchmark/engine.md) |
+| Website publication | [infra](../infra/README.md), [web](domains/web.md) |

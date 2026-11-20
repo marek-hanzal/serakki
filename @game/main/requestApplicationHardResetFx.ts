@@ -2,7 +2,11 @@ import { app } from "electron";
 import { Effect } from "effect";
 import { applicationHardResetArgument } from "./consumeApplicationHardResetFx";
 
-/** Exit without renderer save-on-close; only the next, exclusive process removes data. */
+/**
+ * Trusted, path-free hard reset: relaunch with a one-shot flag bound to the selected root and exit
+ * without renderer save-on-close; only the next, exclusive process removes data, before
+ * initializing anything, never while this process can still write.
+ */
 export const requestApplicationHardResetFx = (data: string) =>
 	Effect.try({
 		try: () => {

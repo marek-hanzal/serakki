@@ -13,7 +13,15 @@ const CoordinateSchema = z.number().int().nonnegative();
 const screenshotLimit = 4;
 const CommandFields = {
 	id: OpaqueIdSchema,
-	atMs: z.number().int().nonnegative().max(60_000).optional(),
+	atMs: z
+		.number()
+		.int()
+		.nonnegative()
+		.max(60_000)
+		.optional()
+		.describe(
+			"Optional timeline time in milliseconds. When any row has atMs, every row needs a nondecreasing time within the 60-second scene. Camera and pointer keyframes each start at 0 with strictly increasing times per track and are interpolated locally; other commands run in order at their scheduled boundaries.",
+		),
 };
 
 export const BoardCommandSchema = z
@@ -29,18 +37,26 @@ export const BoardCommandSchema = z
 					z.strictObject({
 						...CommandFields,
 						type: z.literal("pointer"),
-						data: z.strictObject({
-							x: z.number(),
-							y: z.number(),
-							itemUid: IdSchema.optional(),
-						}),
+						data: z
+							.strictObject({
+								x: z.number(),
+								y: z.number(),
+								itemUid: IdSchema.optional(),
+							})
+							.describe(
+								"Continuous Board cell coordinates. Optional itemUid tracks the located runtime identity. A pointer track requires an earlier camera pose.",
+							),
 					}),
 					z.strictObject({
 						...CommandFields,
 						type: z.literal("button"),
-						data: z.strictObject({
-							down: z.boolean(),
-						}),
+						data: z
+							.strictObject({
+								down: z.boolean(),
+							})
+							.describe(
+								"Buttons alternate press and release and the batch ends released.",
+							),
 					}),
 					z
 						.object({

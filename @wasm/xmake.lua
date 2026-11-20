@@ -14,6 +14,7 @@ target("serakki-engine")
     add_files("../@engine/src/**.cpp", "src/wasm.cpp")
     add_includedirs("../@engine/src")
     add_packages("boost", {links = {}, syslinks = {}, linkdirs = {}})
+    -- LTO stays disabled: https://github.com/WebAssembly/wasi-sdk/blob/wasi-sdk-34/CppExceptions.md
     add_cxxflags("--target=wasm32-wasip1", "-ffp-contract=off", "-fwasm-exceptions", "-mllvm", "-wasm-use-legacy-eh=false", {force = true})
     add_ldflags("--target=wasm32-wasip1", "-fwasm-exceptions", "-mexec-model=reactor", {force = true})
     add_links("unwind")

@@ -3,7 +3,12 @@ import { z } from "zod";
 import { NoteContentSchema } from "~studio/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 
-/** Portable Note body whose identity is owned by its snapshot record key. */
+/**
+ * Portable Note body whose identity is owned by its snapshot record key in `project.json.notes`.
+ * Notes are portable but never change authoring revision or enter Build output. Create and edit
+ * validate links against the open project under `expectedUpdatedAtMs`; hydration keeps
+ * shape-valid unresolved links for Missing presentation.
+ */
 export const NoteFileSchema = z
 	.object({
 		content: NoteContentSchema,

@@ -43,6 +43,17 @@ namespace serakki {
     };
 
     // Only this owner changes canonical columns and their exact derived indexes.
+    //
+    // Representation: authored UIDs lower to dense Catalog indexes, which are not
+    // issued identities. Item fields are separate typed columns by read/write lifetime;
+    // full Item objects are explicit projections and no cache or index owns a second
+    // Item payload. Counter membership, values and bounds have distinct owners; missing
+    // versus empty sets stay observable checkpoint data. Every Board owns its grid,
+    // occupancy words and ordered live handles, so local writes touch only affected
+    // Boards and local queries never scan unrelated Spaces; global queries use the
+    // explicit global live-order cursor. Inventory bindings index the exact owner and
+    // creating definition; reset preserves binding and ID. Canonical order is
+    // independent of slot reuse; compaction is a measured policy, not end-of-tick work.
     class World {
       public:
         World(const Catalog &catalog, IdentityIssuer &issuer);

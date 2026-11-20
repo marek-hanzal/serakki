@@ -31,7 +31,13 @@ export namespace createPreferencesFx {
 
 const maxPreferenceBytes = 16 * 1_024;
 
-/** One host owns accepted memory; one scoped writer persists only the latest pending snapshot. */
+/**
+ * One host owns accepted memory; a change is acknowledged once accepted there. One scoped writer
+ * persists only the latest pending snapshot each second, retries isolated failures in the
+ * background and makes one final best-effort write at retirement. Malformed content falls back to
+ * defaults without a repair write. Graphics settings change only presentation, never authored data,
+ * engine facts or saves.
+ */
 export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	readFx,
 	writeFx,

@@ -10,7 +10,12 @@ const translations: {
 		| undefined;
 } = bundledTranslations;
 
-/** Bundled JSON is imported once. Missing language or key returns that exact input key. */
+/**
+ * Bundled JSON is imported once. Missing language or key returns that exact input key.
+ * Closed grammar exception: the returned lookup and its consumer bindings keep the exact name
+ * `translate(key)` without an `Fn` suffix; it reads only the bundled dictionary and the read-only
+ * player-language projection.
+ */
 export const useGameTranslation = () => {
 	const language = useContext(GameLanguageContext);
 	return useMemo(() => {

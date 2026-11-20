@@ -104,7 +104,6 @@ export default defineConfig(({ command }) => {
 				enforce: "pre",
 				...mdx({
 					format: "md",
-					exclude: "**/wiki/_internal/**",
 					remarkPlugins: [
 						remarkGfm,
 					],

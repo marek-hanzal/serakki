@@ -24,7 +24,7 @@ Markdown headline.
 
 Current module build tasks produce local artifacts; they do not prepare versions,
 commit, tag or upload to Steam. Release automation is not restored. The
-[release preparation contract](../wiki/_internal/engineering/development.md#release-preparation)
+[release preparation contract](../docs/engineering/development.md#release-preparation)
 owns the remaining delivery steps and evidence limits.
 
 Record material capability, gameplay semantics, compatibility, delivery, and
@@ -44,7 +44,7 @@ Write shipped end state, not commits, PRs, implementation history, refactors,
 or presentation-only cleanup. Fold changes into existing prose, delete stale
 claims, and remove empty sections and template comments.
 
-Before release, verify gameplay against [`game.md`](../wiki/_internal/engine/game.md), authoring
-against [Game Config](../@game/src/game-config/README.md), and compatibility against
-[`version.md`](../wiki/_internal/engineering/version.md). After release, the file is historical; subsequent
+Before release, verify gameplay against [`game.md`](../docs/game/game.md), authoring
+against the [authoring contract](../docs/game/authoring.md), and compatibility against
+[`version.md`](../docs/engineering/version.md). After release, the file is historical; subsequent
 work belongs to a new explicitly selected version.

@@ -121,7 +121,7 @@ Select a channel that reaches affected desktop users for the specific distributi
   Assess actual exposure and choose an effective correction or mitigation; a newer
   dependency version alone is not proof that a shipped product needs a patch.
 - Bind the correction to exact source, dependency and package versions. Follow
-  [testing.md](wiki/_internal/engineering/testing.md) and [development.md](wiki/_internal/engineering/development.md) for focused evidence
+  [testing.md](docs/engineering/testing.md) and [development.md](docs/engineering/development.md) for focused evidence
   and native packaging verification. Record skipped platforms and unresolved
   risks; a source change alone is not a delivered fix.
 - Give affected users clear version and installation/mitigation instructions.

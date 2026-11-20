@@ -19,6 +19,16 @@ namespace serakki {
 
     // One sequential World's page ownership. Column directories and metadata remain
     // stable while their pointer vectors grow; no observation copies those vectors.
+    //
+    // A guard (ReadFence or UndoScope) owns a reusable lane with one Saved table indexed
+    // by PageKey; its first write to a page retains the before-image. Reopening a lane
+    // is O(1); a new maximum nesting depth initializes O(P) entries and page birth
+    // extends every retained lane, so Saved storage is O(P x L) by design. Closing and
+    // rollback visit only touched pages and allocate nothing. A page visible to a live
+    // fence or savepoint keeps its old value and acquires a new version. Every active
+    // ancestor guard captures its own before-image, so child commit performs no journal
+    // merge. Reclamation follows reader and journal ownership and never sweeps the
+    // World per operation.
     class PageStore {
       public:
         struct Diagnostics {

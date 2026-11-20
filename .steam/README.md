@@ -4,7 +4,7 @@ Working content for the two Steam pages. **Store content stays in draft; do not
 publish it, submit for review, enable Coming Soon, release the game or change
 pricing without explicit owner approval.** Steam upload and branch activation
 are separate delivery operations. Current module builds produce local artifacts;
-[release preparation](../wiki/_internal/engineering/development.md#release-preparation)
+[release preparation](../docs/engineering/development.md#release-preparation)
 and Steam delivery automation have no tasks.
 
 The goal is a complete, polished presentation, including useful optional assets.

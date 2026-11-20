@@ -19,7 +19,8 @@ and uses the `tsx` version pinned in this module's mise tools.
 The npm backend uses npm's standard launcher, without injecting `NODE_PATH` into
 the isolated benchmark process.
 With no scenario arguments it measures the complete
-19-case matrix and atomically replaces [`benchmark/engine.md`](../../benchmark/engine.md).
+19-case matrix and atomically replaces [`benchmark/engine.md`](../../benchmark/engine.md),
+the single tracked engine performance report. Raw data, logs and runner builds stay under `.out/`.
 Named scenarios publish only into this module's `.out/<timestamp>/`. The authored
 [`benchmark/engine-template.json`](../../benchmark/engine-template.json) remains the
 canonical synthetic input. Failed or interrupted runs preserve the tracked report.

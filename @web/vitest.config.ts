@@ -29,7 +29,6 @@ export default defineConfig({
 	plugins: [
 		mdx({
 			format: "md",
-			exclude: "**/wiki/_internal/**",
 			remarkPlugins: [
 				remarkGfm,
 			],

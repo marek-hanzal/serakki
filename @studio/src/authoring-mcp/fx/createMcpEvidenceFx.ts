@@ -12,7 +12,12 @@ const evidenceMimeType = "application/json";
 const maxEntries = 16;
 const maxEntryBytes = 256 * 1024;
 
-/** Owns immutable evidence for one MCP listener lifetime. */
+/**
+ * Owns immutable evidence for one MCP listener lifetime: at most 16 entries (oldest evicted)
+ * of at most 256 KiB each. Publication requires the still-current project context epoch, so
+ * evidence expires on eviction, project change or disabling Local MCP and never fails the
+ * operation it describes; refusal is returned as `unavailable`.
+ */
 export const createMcpEvidenceFx = Effect.fn("createMcpEvidenceFx")(function* (
 	kind: "validation-report" | "board-evidence" | "build-evidence" | "recipe-edit",
 	readProjectContextFn: () => string | undefined,

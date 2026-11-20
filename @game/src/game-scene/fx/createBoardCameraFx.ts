@@ -176,7 +176,19 @@ const readEdgeDirectionFn = (x: number, y: number): BoardEdgePanEvent.Detail => 
 	return y > 0 ? "up" : "down";
 };
 
-/** One camera transforms every canvas layer; actor and drop coordinates remain world-local. */
+/**
+ * One camera transforms every canvas layer; actor and drop coordinates remain world-local.
+ *
+ * Input: pointer-anchored wheel/pinch zoom, right drag, WASD/arrows (also while dragging an Item or
+ * zooming), edge navigation and `0` to fit. Keyboard and external analog direction share this one
+ * movement owner. Keyboard motion accelerates smoothly, coasts briefly after release, keeps
+ * diagonals at straight-line speed and slows screen travel when zoomed out. External analog
+ * intensity sets speed immediately in any direction, independent of zoom. The external camera port
+ * drives simultaneous pan/zoom, Board-relative framing (percentages select the view center), fit and
+ * release; zero input holds the view and release restores ordinary navigation. Held keys take
+ * priority and never resume a stale external command. Text editing and blocking overlays retire
+ * movement.
+ */
 export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	application,
 	drag,

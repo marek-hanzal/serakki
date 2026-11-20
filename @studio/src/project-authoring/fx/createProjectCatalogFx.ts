@@ -24,7 +24,11 @@ const parseStoredCatalogFn = (source: string) => {
 	}
 };
 
-/** Opens the one main-owned path registry; project contents always remain authoritative. */
+/**
+ * Opens the one main-owned path registry; project contents always remain authoritative.
+ * Publication writes `projects.json.pending` under the catalog lock and renames it, so a partial
+ * write or rejected rename preserves the previous registry, including external roots.
+ */
 export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(function* ({
 	catalogPath,
 	projectsRoot,

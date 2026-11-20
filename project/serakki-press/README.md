@@ -138,7 +138,7 @@ Finished channel exports belong under `.steam/<product>/assets/`.
 ## Studio scene playback
 
 The 21 timelines under [`production/scenes/`](production/scenes) use Studio's
-shared JSONL [Board command contract](../../@studio/src/studio-command/README.md).
+shared JSONL [Board command contract](../../docs/domains/studio-command.md).
 Open this project in a current Studio build, then run:
 
 ```text

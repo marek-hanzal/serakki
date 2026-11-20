@@ -3,10 +3,7 @@ import type { WikiDocument } from "../type/WikiDocument";
 
 const pages = import.meta.glob<{
 	readonly toc: WikiDocument["toc"];
-}>([
-	"../../../../wiki/**/*.md",
-	"!../../../../wiki/_internal/**",
-]);
+}>("../../../../wiki/**/*.md");
 
 export const readWikiPageFx = Effect.fn("readWikiPageFx")(
 	(slug: string): Effect.Effect<WikiDocument | undefined> => {

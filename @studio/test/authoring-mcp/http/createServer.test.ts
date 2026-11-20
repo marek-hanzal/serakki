@@ -38,16 +38,16 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 		)
 	)
 		throw new Error("Missing structured handbook index.");
-	const authoring = index.reads.find(({ arguments: args }) => args.topic === "authoring");
-	if (authoring === undefined) throw new Error("Missing authoring topic link.");
-	const opened = await client.callTool(authoring);
+	const gameplay = index.reads.find(({ arguments: args }) => args.topic === "gameplay");
+	if (gameplay === undefined) throw new Error("Missing gameplay topic link.");
+	const opened = await client.callTool(gameplay);
 	expect(opened.isError).not.toBe(true);
 	expect(opened.structuredContent).toMatchObject({
 		reads: expect.arrayContaining([
 			{
 				name: "knowledge",
 				arguments: {
-					topic: "authoring-items",
+					topic: "gameplay-lines",
 				},
 			},
 		]),

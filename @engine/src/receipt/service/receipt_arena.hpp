@@ -15,6 +15,13 @@
 namespace serakki {
     // Command-local stable storage. Growth moves only block pointers; unused payloads
     // are never constructed. Clearing a command retains its high-water capacity.
+    //
+    // One command owns one arena; nested scopes mark and roll back suffixes. A producer
+    // that needs a preceding event reserves its prefix slot before nested work;
+    // reservations are not gameplay identities. An Item ID at or below the
+    // command-start cursor proves initial membership for exact live writers only, so
+    // publication needs no ID-index before-read; final Item, Job and placement
+    // eligibility reads current exact indexes.
     class ReceiptArena {
         template <typename T, std::size_t N> class Blocks {
             union Slot {
