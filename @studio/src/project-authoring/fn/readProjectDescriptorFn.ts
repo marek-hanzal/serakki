@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 
-/** A detached catalog summary excludes authored config, Notes and resource bodies. */
+/** A detached catalog summary excludes authored config and resource bodies. */
 export const readProjectDescriptorFn = (
 	project: ProjectPayloadSchema.Type,
 ): ProjectDescriptorSchema.Type => ({

@@ -33,8 +33,8 @@ capture remains as `Ghost Inn Mobile Preview`. Desktop Boards remain live.
 
 Jáchymov is the website's example world, not Mini's adventure. The story compresses
 centuries of trade to explain the origin of the name dollar, not a direct voyage
-that founded the American currency. Studio Notes hold the walkthrough and historical
-references. There is no separate Jáchymov source project.
+that founded the American currency. [Notes](#notes) below hold the walkthrough and
+historical references. There is no separate Jáchymov source project.
 
 See [website ownership and build](../../docs/domains/web.md).
 Website output never becomes a new source project.

@@ -43,13 +43,12 @@ export const StudioVisualDetail = ({
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
 	const studioEntry = useStudioEntry();
-	const { projectId, resource, canEdit, editActionRef, sections } =
-		useStudioVisualDetailController({
-			filter,
-			query,
-			resourceUid,
-			type,
-		});
+	const { projectId, resource, editActionRef, sections } = useStudioVisualDetailController({
+		filter,
+		query,
+		resourceUid,
+		type,
+	});
 	const leading = (
 		<StudioHistoryBackButton
 			from={studioEntry}
@@ -110,7 +109,6 @@ export const StudioVisualDetail = ({
 							data-action={`edit ${type} ${resourceUid}`}
 							from={studioEntry}
 							ref={editActionRef}
-							disabled={!canEdit}
 							to={
 								type === "artwork"
 									? "./artwork/$resourceUid/edit"

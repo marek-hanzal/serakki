@@ -1,6 +1,6 @@
 // long-file: 506 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { resolvePath } from "@tanstack/react-router";
@@ -86,7 +86,7 @@ const editStudioVisualCommandAtom = Atom.family((projectId: string) => {
 
 export namespace useStudioVisualEditController {
 	export interface Props {
-		readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
+		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 		readonly query: string;
 		readonly resourceUid: number;
 		readonly type: "artwork" | "image";

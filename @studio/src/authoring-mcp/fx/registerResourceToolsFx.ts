@@ -230,7 +230,7 @@ export const registerResourceToolsFx = Effect.fn("registerResourceToolsFx")(func
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch. RESOURCE_IN_USE returns exact paths. Cleans audio assignments and Note links; requires current token.',
+				'Delete 1–4096 resources and visual sidecars in one authoring publication. Discover unused Artwork with artwork_collection({filter: "unused"}). Any missing or referenced resource rejects the whole batch. RESOURCE_IN_USE returns exact paths. Cleans audio assignments; requires current token.',
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteResourcesInputSchema),
 		},
 		async ({ resourceUids, token }) =>

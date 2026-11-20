@@ -1,3 +1,4 @@
+// long-file: 557 lines; one real Studio router and runtime harness for the StudioVisualCatalog shortcuts tests.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
@@ -241,10 +242,6 @@ export const createFixtureFn = async ({
 			importResourcesFn,
 			replaceConfigFn,
 			readProjectFn,
-			listNotesFn: async () => ({
-				type: "success",
-				value: [],
-			}),
 			onProjectChangedFn: () => () => undefined,
 		},
 	});
@@ -498,7 +495,7 @@ export const createFixtureFn = async ({
 		exitFn: () => buttonFn("StudioExit").click(),
 		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
 		isPendingFn: () => buttonFn("StudioExit").disabled,
-		filterButtonFn: (filter: "all" | "unused" | "with-note") => {
+		filterButtonFn: (filter: "all" | "unused") => {
 			const button = host.querySelector<HTMLButtonElement>(
 				`[data-ui="${family === "artwork" ? "StudioArtworkFilter" : "StudioImageFilter"}"][data-action="open section ${filter}"]`,
 			);

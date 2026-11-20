@@ -53,7 +53,6 @@ export const writeTestGameProjectFx = Effect.fn("writeTestGameProjectFx")(functi
 				},
 			},
 			resources,
-			notes: {},
 		}),
 	);
 	for (const { uid, type } of resources) {

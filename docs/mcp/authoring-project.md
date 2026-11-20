@@ -34,7 +34,7 @@ Hint: validate_project project build preflight blockers warnings diagnostics
 Hint: refresh_project external files disk drafts revision
 
 - Prefer MCP tools to editing project files. If external edits are unavoidable, stop all other writers and finish them first.
-- `refresh_project({})` reloads source, resources and Notes from disk, discards **all unsaved Studio drafts** and resets the Board, even at an unchanged revision. Closing and reopening the project is not equivalent.
+- `refresh_project({})` reloads source and resources from disk, discards **all unsaved Studio drafts** and resets the Board, even at an unchanged revision. Closing and reopening the project is not equivalent.
 - Keep `meta.id` unchanged. Refresh does not merge concurrent edits.
 - On timeout or cancellation the outcome is uncertain: inspect state before retrying.
 - Use the returned token next, and reread any identity the external edit could have changed.

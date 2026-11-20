@@ -40,7 +40,6 @@ const compileProjectFx = Effect.fn("compileProjectFx")(function* (
 			},
 			...resources,
 		],
-		notes: {},
 	} satisfies ProjectSchema.Type;
 	// An exact-path inventory models a case-sensitive host even on macOS.
 	const files = new Map([

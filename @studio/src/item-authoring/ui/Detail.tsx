@@ -4,7 +4,6 @@ import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
-import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
@@ -51,21 +50,11 @@ export const Detail = ({
 	const project = useStudioProject();
 
 	const editActionRef = useStudioEditShortcut();
-	const canonicalItem = useItemByUid(uid);
-	const retainedItem = useStudioRetainedSource(
-		JSON.stringify([
-			project.projectId,
-			"item",
-			uid,
-		]),
-		canonicalItem,
-	);
-	// The Notes body owns its draft even after its scope disappears.
-	const item = canonicalItem ?? (sectionId === "notes" ? retainedItem : undefined);
+	const item = useItemByUid(uid);
 	const sections = readSectionsFn();
 	useItemSectionShortcuts({
-		enabled: canonicalItem !== undefined,
-		itemUid: item?.uid ?? uid,
+		enabled: item !== undefined,
+		itemUid: uid,
 		projectId: project.projectId,
 		sections,
 	});
@@ -94,14 +83,8 @@ export const Detail = ({
 	);
 	return (
 		<StudioSectionPage
-			contentClassName={
-				sectionId === "notes" || sectionId === "delete" ? undefined : "mx-auto w-3/4"
-			}
-			contentMode={
-				sectionId === "notes" || sectionId === "artwork" || sectionId === "delete"
-					? "viewport"
-					: "scroll"
-			}
+			contentClassName={sectionId === "delete" ? undefined : "mx-auto w-3/4"}
+			contentMode={sectionId === "artwork" || sectionId === "delete" ? "viewport" : "scroll"}
 			fillContent={sectionId === "connections"}
 			header={
 				<StudioSectionNavigation
@@ -125,7 +108,6 @@ export const Detail = ({
 							data-action="edit item"
 							from={studioEntry}
 							ref={editActionRef}
-							disabled={canonicalItem === undefined}
 							to="./items/$itemUid/form/$sectionId"
 							search={{
 								ruleSetUid: search.ruleSetUid,
@@ -165,15 +147,6 @@ export const Detail = ({
 				.with("artwork", () => (
 					<div
 						className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)] p-3"
-						data-ui="StudioItemDetailPageContent"
-					>
-						{sectionHeading}
-						{children}
-					</div>
-				))
-				.with("notes", () => (
-					<div
-						className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-[var(--ak-viewport-gap)] px-6 pt-6"
 						data-ui="StudioItemDetailPageContent"
 					>
 						{sectionHeading}

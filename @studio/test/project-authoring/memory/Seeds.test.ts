@@ -40,36 +40,19 @@ const resourceSeeds = (): MemoryProjectResource[] =>
 		},
 	}));
 
-it("detaches admitted project, notes and resource bodies from every caller-owned seed and read result", async () => {
+it("detaches admitted project and resource bodies from every caller-owned seed and read result", async () => {
 	const seed = structuredClone(project);
 	const resources = resourceSeeds();
-	const note = {
-		noteId: 2001,
-		projectId: seed.projectId,
-		content: "Keep this",
-		itemUids: [
-			U.water,
-		],
-		resourceUids: [
-			U.hero,
-		],
-		createdAtMs: 1,
-		updatedAtMs: 1,
-	};
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [
 				seed,
-			],
-			notes: [
-				note,
 			],
 			resources,
 		}),
 	);
 	seed.config.meta.title = "Mutated";
 	seed.config.itemById.get(U.water)!.title = "Mutated";
-	note.itemUids.length = 0;
 	const source = resources[0]?.source;
 	if (source === undefined || !("resource" in source)) throw new Error("Expected bytes source");
 	const firstByte = source.resource.bytes[0];
@@ -82,22 +65,12 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 	const candidate = listed[0];
 	if (candidate?.type !== "valid") throw new Error("Missing project candidate");
 	candidate.project.version.major = 123;
-	const firstNotes = await Effect.runPromise(repository.listNotesFx(project.projectId));
-	firstNotes[0]?.itemUids.splice(0);
 	const snapshot = repository.readResourcesFn();
 	const bytes = snapshot[0]?.source;
 	if (bytes === undefined || !("resource" in bytes)) throw new Error("Expected read bytes");
 	expect(bytes.resource.bytes[0]).toBe(firstByte);
 	bytes.resource.bytes[0] = 99;
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
-	expect(await Effect.runPromise(repository.listNotesFx(project.projectId))).toEqual([
-		{
-			...note,
-			itemUids: [
-				U.water,
-			],
-		},
-	]);
 	const fresh = repository.readResourcesFn()[0]?.source;
 	if (fresh === undefined || !("resource" in fresh)) throw new Error("Expected fresh bytes");
 	expect(fresh.resource.bytes[0]).toBe(firstByte);

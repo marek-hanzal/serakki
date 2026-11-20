@@ -61,11 +61,6 @@ const DetailSections = [
 		shortcut: "o",
 	},
 	{
-		id: "notes",
-		label: "Notes",
-		shortcut: "n",
-	},
-	{
 		id: "delete",
 		label: "Delete",
 		shortcut: "d",

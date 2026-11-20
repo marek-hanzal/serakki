@@ -143,7 +143,7 @@ it.each([
 			usageLoaderFn: loaderFn,
 		});
 		const f = fixture;
-		const retainedFn = shortcutFn("n");
+		const retainedFn = shortcutFn("d");
 		let pending: Promise<void> | undefined;
 		try {
 			await act(async () => {
@@ -166,47 +166,12 @@ it.each([
 		navigate.mockClear();
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => shortcutFn("n")());
+		await act(async () => shortcutFn("d")());
 		expect(f.router.state.location.pathname).toBe(
-			surface.replacement.split("?")[0]?.replace("/overview", "/notes"),
+			surface.replacement.split("?")[0]?.replace("/overview", "/delete"),
 		);
 		expect(f.router.state.location.search.query).toBe(
 			surface.change === "search" ? "new" : "keep",
 		);
-	},
-);
-
-it.each([
-	surfaces[0],
-])(
-	"retains the mounted $kind Notes draft after deletion without admitting actions or leaking another scope",
-	async (surface) => {
-		const path = pathFn(surface).replace("/overview", "/notes");
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		const draft = f.host.querySelector("textarea");
-		if (draft === null) throw new Error("Missing Notes draft.");
-		draft.value = "Unsaved Notes text";
-		const retainedFn = shortcutFn();
-		await f.removeResourceFn(surface.uid);
-		expect(f.host.querySelector("textarea")).toBe(draft);
-		expect(draft.value).toBe("Unsaved Notes text");
-		const edit = f.host.querySelector<HTMLAnchorElement>(
-			`[data-action="edit ${surface.kind.toLowerCase()} ${surface.uid}"]`,
-		);
-		if (edit === null) throw new Error("Missing retained Edit action.");
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => {
-			edit.click();
-			retainedFn();
-			shortcutFn()();
-		});
-		expect(navigate).not.toHaveBeenCalled();
-		await f.navigateFn(path.replace(`/${surface.uid}/`, "/7299/"));
-		expect(f.host.querySelector("textarea")).toBeNull();
-		await f.navigateFn(path);
-		expect(f.host.querySelector("textarea")).toBeNull();
 	},
 );

@@ -21,7 +21,6 @@ export const createStudioProjectIdImagesResourceUidDetailViewFn = createClientOn
 						match<string | undefined>(matches.at(-1)?.routeId)
 							.returnType<keyof typeof StudioImageSectionHelp>()
 							.with(resolvePath(routeId, "./usage"), () => "usage")
-							.with(resolvePath(routeId, "./notes"), () => "notes")
 							.with(resolvePath(routeId, "./delete"), () => "delete")
 							.otherwise(() => "overview"),
 				});

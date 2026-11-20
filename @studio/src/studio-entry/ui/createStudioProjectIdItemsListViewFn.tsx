@@ -21,13 +21,6 @@ export const createStudioProjectIdItemsListViewFn = createClientOnlyFn(
 			return (
 				<List
 					query={search.query ?? ""}
-					view={search.view ?? "name"}
-					viewEnabled={controls.enabled}
-					onViewChangeFn={(view) =>
-						controls.changeSearchFn({
-							view: view === "name" ? undefined : view,
-						})
-					}
 					inputQuery={controls.inputQuery}
 					onQueryChangeFn={controls.changeQueryFn}
 				/>

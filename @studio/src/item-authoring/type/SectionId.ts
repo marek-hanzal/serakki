@@ -11,5 +11,4 @@ export type SectionId =
 	| "connections"
 	| "chain"
 	| "paths"
-	| "notes"
 	| "delete";

@@ -67,7 +67,6 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 		revision: initial.revision,
 		version: initial.version,
 		config: initial.config,
-		notes: {},
 	});
 	expect((await harness.read()).resources).toEqual(
 		initial.resources.map(({ uid, type, bytes }) => ({

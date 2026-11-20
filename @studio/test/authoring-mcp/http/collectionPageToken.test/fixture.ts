@@ -1,10 +1,6 @@
 import { Effect } from "effect";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
-import {
-	JobTestUids as U,
-	createJobTestConfig,
-	jobTestResources,
-} from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import type { McpHarness } from "../support/createMcpHarness";
 
 export const createCollectionProjectFixtureFn = (repository: McpHarness["repository"]) => {
@@ -106,22 +102,6 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 			);
 			revision = saved.revision;
 		}
-		for (const content of [
-			"Audit first",
-			"Audit second",
-		])
-			await Effect.runPromise(
-				repository.createNoteFx({
-					projectId: project.projectId,
-					content,
-					itemUids: [
-						U.water,
-					],
-					resourceUids: [
-						U.waterArtwork,
-					],
-				}),
-			);
 		return project.projectId;
 	};
 };

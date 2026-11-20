@@ -6,7 +6,6 @@ import knowledgeAuthoringSpaces from "../../../../docs/mcp/authoring-spaces.md?r
 import knowledgeAuthoringAtmospheres from "../../../../docs/mcp/authoring-atmospheres.md?raw";
 import knowledgeAuthoringResources from "../../../../docs/mcp/authoring-resources.md?raw";
 import knowledgeAuthoringTranslations from "../../../../docs/mcp/authoring-translations.md?raw";
-import knowledgeAuthoringNotes from "../../../../docs/mcp/authoring-notes.md?raw";
 import knowledgeGameplay from "../../../../docs/mcp/gameplay.md?raw";
 import knowledgeGameplayModel from "../../../../docs/mcp/gameplay-model.md?raw";
 import knowledgeGameplaySpaces from "../../../../docs/mcp/gameplay-spaces.md?raw";
@@ -71,13 +70,6 @@ export const KnowledgeCatalog = [
 		description:
 			"Export translations, patch missing entries, import complete languages and delete translations.",
 		text: knowledgeAuthoringTranslations,
-	},
-	{
-		topic: "authoring-notes",
-		parent: "overview",
-		description:
-			"Discover Notes and update Markdown and links using the current project token.",
-		text: knowledgeAuthoringNotes,
 	},
 	{
 		topic: "gameplay",

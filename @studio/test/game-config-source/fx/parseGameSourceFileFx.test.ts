@@ -19,7 +19,6 @@ describe("parseGameSourceFileFx", () => {
 					serakki: SerakkiAppVersion,
 					revision: 4,
 					resources: [],
-					notes: {},
 					version: {
 						major: 4,
 						minor: 2,
@@ -82,7 +81,6 @@ describe("parseGameSourceFileFx", () => {
 						],
 					},
 					resources: [],
-					notes: {},
 				}),
 			}),
 		);
@@ -117,7 +115,6 @@ describe("parseGameSourceFileFx", () => {
 						},
 						config: studioTestPayload.config,
 						resources: [],
-						notes: {},
 					}),
 				}),
 			);

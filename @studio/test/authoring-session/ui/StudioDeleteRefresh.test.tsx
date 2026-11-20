@@ -1,3 +1,4 @@
+// long-file: 328 lines; one parameterized delete-and-Refresh settlement scenario.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
@@ -219,10 +220,10 @@ it.each([
 		path: kind === "artwork" ? "artwork" : "items/list",
 		component: () => <div>Collection</div>,
 	});
-	const notes = createRoute({
+	const exportRoute = createRoute({
 		getParentRoute: () => studio,
-		path: "notes",
-		component: () => <div>Notes</div>,
+		path: "export",
+		component: () => <div>Export</div>,
 	});
 	const pathname = `/studio/${projectId}/${deletionPath.replace("$resourceUid", String(Uids.unused)).replace("$itemUid", String(StudioTestUids.water)).replace("$sectionId", "delete")}`;
 	const router = createRouter({
@@ -231,7 +232,7 @@ it.each([
 				studio.addChildren([
 					deletion,
 					list,
-					notes,
+					exportRoute,
 				]),
 			]),
 		]),
@@ -311,7 +312,7 @@ it.each([
 		// Release a blocked terminal navigation too, so a regression cannot retain its write lease.
 		await act(async () =>
 			router.navigate({
-				href: `/studio/${projectId}/notes`,
+				href: `/studio/${projectId}/export`,
 				ignoreBlocker: true,
 			}),
 		);

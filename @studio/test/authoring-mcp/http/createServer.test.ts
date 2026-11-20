@@ -59,7 +59,7 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 		arguments: {
 			queries: [
 				"graph_connections cursor",
-				"note_collection",
+				"delete_resources",
 			],
 			limit: 2,
 		},

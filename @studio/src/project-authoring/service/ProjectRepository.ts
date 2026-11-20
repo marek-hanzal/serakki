@@ -1,5 +1,4 @@
 import type { ProjectPersistenceStatusSchema } from "~studio/project-authoring/schema/ProjectPersistenceStatusSchema";
-import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import type { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { type Effect } from "effect";
@@ -72,29 +71,6 @@ export namespace ProjectRepository {
 		readonly projectId: string;
 		readonly resource: ProjectResourceReplacementSchema.Type;
 	}
-
-	export interface NoteKey {
-		readonly projectId: string;
-		readonly noteId: number;
-	}
-
-	export interface CreateNoteProps {
-		readonly projectId: string;
-		readonly content: string;
-		readonly itemUids: ReadonlyArray<number>;
-		readonly resourceUids: ReadonlyArray<number>;
-	}
-
-	export interface DeleteNoteProps extends NoteKey {
-		readonly expectedUpdatedAtMs: number;
-	}
-
-	export interface UpdateNoteProps extends NoteKey {
-		readonly content: string;
-		readonly itemUids: ReadonlyArray<number>;
-		readonly resourceUids: ReadonlyArray<number>;
-		readonly expectedUpdatedAtMs: number;
-	}
 }
 
 /** Sole canonical state and mutation authority for Studio projects. */
@@ -119,12 +95,6 @@ export namespace ProjectRepository {
 		readonly deleteProjectFx: (
 			projectId: string,
 		) => Effect.Effect<void, ProjectRepositoryError, never>;
-		readonly createNoteFx: (
-			props: ProjectRepository.CreateNoteProps,
-		) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
-		readonly deleteNoteFx: (
-			props: ProjectRepository.DeleteNoteProps,
-		) => Effect.Effect<void, ProjectRepositoryError, never>;
 		readonly deleteItemFx: (
 			props: ProjectRepository.DeleteItemProps,
 		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
@@ -145,9 +115,6 @@ export namespace ProjectRepository {
 			ProjectRepositoryError,
 			never
 		>;
-		readonly listNotesFx: (
-			projectId: string,
-		) => Effect.Effect<ReadonlyArray<NoteSchema.Type>, ProjectRepositoryError, never>;
 		readonly readProjectFx: (
 			projectId: string,
 		) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
@@ -168,8 +135,5 @@ export namespace ProjectRepository {
 		readonly upsertItemFx: (
 			props: ProjectRepository.UpsertItemProps,
 		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
-		readonly updateNoteFx: (
-			props: ProjectRepository.UpdateNoteProps,
-		) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
 	}
 }

@@ -12,12 +12,6 @@ export const StudioArtworkDetailSections = [
 		to: "./artwork/$resourceUid/detail/usage",
 	},
 	{
-		id: "notes",
-		label: "Notes",
-		shortcut: "n",
-		to: "./artwork/$resourceUid/detail/notes",
-	},
-	{
 		id: "delete",
 		label: "Delete",
 		shortcut: "d",

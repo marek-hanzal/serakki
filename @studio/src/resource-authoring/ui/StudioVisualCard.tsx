@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
@@ -18,7 +18,7 @@ export const StudioVisualCard = ({
 	unused,
 	type,
 }: {
-	readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
+	readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	readonly type: "artwork" | "image";
 	readonly query: string;
 	readonly resource: z.infer<typeof ResourceProjectionSchema>;

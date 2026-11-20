@@ -137,7 +137,6 @@ beforeAll(async () => {
 						Layer.succeed(ProjectRepository, {
 							...UnavailableStudioProjectRepository,
 							readProjectFx: readProjectFn,
-							listNotesFx: () => Effect.succeed([]),
 							awaitIdleFx: Effect.void,
 						}),
 					),

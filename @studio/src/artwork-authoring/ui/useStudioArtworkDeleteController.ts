@@ -1,6 +1,6 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -9,7 +9,7 @@ import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui
 
 export namespace useStudioArtworkDeleteController {
 	export interface Props {
-		readonly filter: ArtworkCatalogFilterSchema.Type;
+		readonly filter: ArtworkCollectionFilterSchema.Type;
 		readonly query: string;
 		readonly resourceUid: number;
 	}

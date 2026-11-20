@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// long-file: 261 lines; one hook's navigation admission scenarios.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -201,7 +202,7 @@ it("preserves dirty Item ownership through numeric and opaque route parsing and 
 				to,
 				params: {
 					...initialParams,
-					sectionId: "notes",
+					sectionId: "groups",
 				},
 			}),
 		);
@@ -211,7 +212,7 @@ it("preserves dirty Item ownership through numeric and opaque route parsing and 
 				params: expect.objectContaining({
 					projectId,
 					itemUid: 101,
-					sectionId: "notes",
+					sectionId: "groups",
 				}),
 			}),
 		);
@@ -219,7 +220,7 @@ it("preserves dirty Item ownership through numeric and opaque route parsing and 
 		ownsRouteFn.mockClear();
 		await act(async () => {
 			void fixture.router.navigate({
-				href: "/studio/~broken/items/101/detail/notes",
+				href: "/studio/~broken/items/101/detail/groups",
 			});
 			await Promise.resolve();
 		});

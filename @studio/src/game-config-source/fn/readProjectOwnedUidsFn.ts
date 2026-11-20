@@ -7,7 +7,6 @@ import { match, P } from "ts-pattern";
 export const readProjectOwnedUidsFn = (
 	config: GameConfigSchema.Type | GameConfig,
 	resourceUids: readonly number[] = [],
-	noteIds: readonly number[] = [],
 ): number[] => [
 	...config.groups.map(({ uid }) => uid),
 	...config.counters.map(({ uid }) => uid),
@@ -51,5 +50,4 @@ export const readProjectOwnedUidsFn = (
 			...(item.production?.lines ?? []).map(({ uid }) => uid),
 		]),
 	...resourceUids,
-	...noteIds,
 ];

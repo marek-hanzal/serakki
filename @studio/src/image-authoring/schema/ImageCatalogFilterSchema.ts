@@ -1,10 +1,9 @@
 import { z } from "zod";
 
-/** Selects general Images by saved Project usage or linked authoring Notes. */
+/** Selects general Images by saved Project usage. */
 export const ImageCatalogFilterSchema = z.enum([
 	"all",
 	"unused",
-	"with-note",
 ]);
 
 export type ImageCatalogFilterSchema = typeof ImageCatalogFilterSchema;

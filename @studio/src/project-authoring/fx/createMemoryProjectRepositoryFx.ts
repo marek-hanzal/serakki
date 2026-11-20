@@ -14,7 +14,6 @@ import { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSche
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -38,12 +37,6 @@ import { ProjectResourceReplacementSchema } from "~studio/project-authoring/sche
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
-import { NoteFileSchema } from "~studio/project-note/schema/NoteFileSchema";
-import { NoteContentSchema } from "~studio/project-note/schema/NoteContentSchema";
-import { NoteSchema } from "~studio/project-note/schema/NoteSchema";
-import { assertProjectNoteLinksFx } from "~studio/project-note/fx/assertProjectNoteLinksFx";
-import { reconcileProjectNotesFn } from "~studio/project-note/fn/reconcileProjectNotesFn";
-import { readNextNoteTimestampFn } from "~studio/project-note/fn/readNextNoteTimestampFn";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 import { match, P } from "ts-pattern";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
@@ -53,7 +46,6 @@ import type { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/pre
 
 interface MemoryProjectState {
 	readonly project: ProjectPayloadSchema.Type;
-	readonly notes: readonly NoteSchema.Type[];
 	readonly sources: ReadonlyMap<number, Pick<MemoryProjectResource, "source" | "pack">>;
 }
 
@@ -106,19 +98,6 @@ const admitUrlSourceFn = (
 		)
 		.otherwise((source) => source);
 
-const cloneNotesFn = (notes: readonly NoteSchema.Type[]) =>
-	notes
-		.map((note) => ({
-			...note,
-			itemUids: [
-				...note.itemUids,
-			],
-			resourceUids: [
-				...note.resourceUids,
-			],
-		}))
-		.sort((left, right) => right.updatedAtMs - left.updatedAtMs || right.noteId - left.noteId);
-
 const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(function* (
 	config: GameConfig,
 	operation: ProjectRepositoryOperation,
@@ -160,7 +139,6 @@ const assertResourceIdentitiesFx = (
 export namespace createMemoryProjectRepositoryFx {
 	export interface Snapshot {
 		readonly project: ProjectPayloadSchema.Type;
-		readonly notes: readonly NoteSchema.Type[];
 		readonly sources: readonly MemoryProjectResource[];
 	}
 	export interface Props {
@@ -169,7 +147,6 @@ export namespace createMemoryProjectRepositoryFx {
 			isPublishedFn: () => boolean,
 		) => Effect.Effect<prepareProjectMaterialsFx.Output, unknown, Scope.Scope>;
 		readonly projects: readonly ProjectPayloadSchema.Type[];
-		readonly notes?: readonly NoteSchema.Type[];
 		readonly resources?: readonly MemoryProjectResource[];
 		readonly onChangeFx?: (
 			snapshot: Snapshot,
@@ -217,7 +194,6 @@ export namespace createMemoryProjectRepositoryFx {
 
 const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 	projects,
-	notes = [],
 	resources = [],
 }: createMemoryProjectRepositoryFx.Props) {
 	const states = new Map<string, MemoryProjectState>();
@@ -226,14 +202,6 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 			projects: projects.map((project) =>
 				ProjectPayloadSchema.parse(serializeProjectFn(project)),
 			),
-			notes: notes.map((candidate) => {
-				const { noteId, projectId, ...body } = NoteSchema.parse(candidate);
-				return {
-					noteId,
-					projectId,
-					...NoteFileSchema.parse(body),
-				};
-			}),
 		}),
 		catch: (cause) =>
 			errorFn("create-project", "The memory Studio project seeds are invalid.", cause),
@@ -260,16 +228,8 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 					`Studio project ${project.projectId} has duplicate resource IDs.`,
 				),
 			);
-		const projectNotes = seeds.notes.filter((note) => note.projectId === project.projectId);
-		if (new Set(projectNotes.map(({ noteId }) => noteId)).size !== projectNotes.length)
-			return yield* Effect.fail(
-				errorFn(
-					"create-project",
-					`Studio project ${project.projectId} has duplicate note IDs.`,
-				),
-			);
 		yield* Effect.try({
-			try: () => ProjectSchema.parse(serializeProjectSnapshotFn(project, projectNotes)),
+			try: () => ProjectSchema.parse(serializeProjectSnapshotFn(project)),
 			catch: (cause) =>
 				errorFn("create-project", "The project UID inventory or cursor is invalid.", cause),
 		});
@@ -362,12 +322,10 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 		}
 		states.set(project.projectId, {
 			project,
-			notes: cloneNotesFn(projectNotes),
 			sources,
 		});
 	}
 	if (
-		seeds.notes.some((note) => !states.has(note.projectId)) ||
 		resources.some(
 			({ identity }) =>
 				!states
@@ -381,7 +339,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 		return yield* Effect.fail(
 			errorFn(
 				"create-project",
-				"Memory notes and resource sources must belong to an admitted project.",
+				"Memory resource sources must belong to an admitted project.",
 			),
 		);
 	return states;
@@ -397,7 +355,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			Effect.sync(
 				(): createMemoryProjectRepositoryFx.Snapshot => ({
 					project: state.project,
-					notes: state.notes,
 					sources: state.project.resources.map(({ uid, version }) => {
 						const source = state.sources.get(uid);
 						if (source === undefined)
@@ -478,7 +435,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			const submittedUids = readProjectOwnedUidsFn(
 				config,
 				projectResources.map(({ uid }) => uid),
-				state.notes.map(({ noteId }) => noteId),
 			);
 			if (new Set(submittedUids).size !== submittedUids.length)
 				return yield* Effect.fail(
@@ -537,7 +493,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			const ownedUids = readProjectOwnedUidsFn(
 				config,
 				prepared.resources.map(({ uid }) => uid),
-				state.notes.map(({ noteId }) => noteId),
 			);
 			if (new Set(ownedUids).size !== ownedUids.length)
 				return yield* Effect.fail(
@@ -559,23 +514,8 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					...prepared.resources,
 				].sort((left, right) => left.uid - right.uid),
 			};
-			const reconciled = reconcileProjectNotesFn({
-				config,
-				notes: state.notes,
-				nowMs,
-				resourceDeletes,
-			});
-			if (Result.isFailure(reconciled))
-				return yield* Effect.fail(errorFn(operation, reconciled.failure));
-			const nextNotes = reconciled.success;
 			const nextState: MemoryProjectState = {
 				project,
-				notes: cloneNotesFn(
-					nextNotes.map((note) => ({
-						...note,
-						projectId: nextId,
-					})),
-				),
 				sources:
 					resourceDeletes === undefined
 						? prepared.sources
@@ -677,7 +617,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					yield* assertResourceIdentitiesFx(project.resources, "create-project");
 					const sourceState = {
 						project,
-						notes: [],
 						sources: new Map(
 							admitted.resources.map((resource) => [
 								resource.uid,
@@ -977,162 +916,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				],
 			});
 
-		const createNoteFx: ProjectRepository.Service["createNoteFx"] = ({
-			projectId,
-			content: candidate,
-			itemUids,
-			resourceUids,
-		}) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const fields = yield* Effect.try({
-						try: () => ({
-							content: NoteContentSchema.parse(candidate),
-							itemUids: NoteSchema.shape.itemUids.parse(itemUids),
-							resourceUids: NoteSchema.shape.resourceUids.parse(resourceUids),
-						}),
-						catch: (cause) =>
-							errorFn("create-note", "The Studio project note is invalid.", cause),
-					});
-					const state = yield* readStateFx(projectId, "create-note");
-					yield* assertProjectNoteLinksFx(
-						state.project,
-						fields.itemUids,
-						fields.resourceUids,
-						"create-note",
-					);
-					const timestamp = readNextNoteTimestampFn({
-						nowMs: clock.currentTimeMillisUnsafe(),
-						latestUpdatedAtMs: state.notes[0]?.updatedAtMs,
-					});
-					if (Result.isFailure(timestamp))
-						return yield* Effect.fail(errorFn("create-note", timestamp.failure));
-					const createdAtMs = timestamp.success;
-					const occupied = new Set(
-						readProjectOwnedUidsFn(
-							state.project.config,
-							state.project.resources.map(({ uid }) => uid),
-							state.notes.map(({ noteId }) => noteId),
-						),
-					);
-					const noteId = yield* allocateProjectUidFx(occupied);
-					const note = NoteSchema.parse({
-						noteId,
-						projectId,
-						...fields,
-						createdAtMs,
-						updatedAtMs: createdAtMs,
-					});
-					yield* publishFx({
-						...state,
-						notes: cloneNotesFn([
-							note,
-							...state.notes,
-						]),
-					});
-					return structuredClone(note);
-				}),
-			);
-
-		const updateNoteFx: ProjectRepository.Service["updateNoteFx"] = (props) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const fields = yield* Effect.try({
-						try: () => ({
-							noteId: IdSchema.parse(props.noteId),
-							expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
-								props.expectedUpdatedAtMs,
-							),
-							content: NoteContentSchema.parse(props.content),
-							itemUids: NoteSchema.shape.itemUids.parse(props.itemUids),
-							resourceUids: NoteSchema.shape.resourceUids.parse(props.resourceUids),
-						}),
-						catch: (cause) =>
-							errorFn("update-note", "The Studio project note is invalid.", cause),
-					});
-					const state = yield* readStateFx(props.projectId, "update-note");
-					const previous = state.notes.find(({ noteId }) => noteId === fields.noteId);
-					if (previous === undefined)
-						return yield* Effect.fail(
-							errorFn(
-								"update-note",
-								`Studio note ${fields.noteId} does not exist in project ${props.projectId}.`,
-							),
-						);
-					if (previous.updatedAtMs !== fields.expectedUpdatedAtMs)
-						return yield* Effect.fail(
-							new ProjectRepositoryError({
-								operation: "update-note",
-								reason: "revision-conflict",
-								message: `Studio note ${fields.noteId} changed after it was read.`,
-							}),
-						);
-					yield* assertProjectNoteLinksFx(
-						state.project,
-						fields.itemUids,
-						fields.resourceUids,
-						"update-note",
-					);
-					const timestamp = readNextNoteTimestampFn({
-						nowMs: clock.currentTimeMillisUnsafe(),
-						latestUpdatedAtMs: state.notes[0]?.updatedAtMs ?? previous.updatedAtMs,
-					});
-					if (Result.isFailure(timestamp))
-						return yield* Effect.fail(errorFn("update-note", timestamp.failure));
-					const note = {
-						...previous,
-						content: fields.content,
-						itemUids: fields.itemUids,
-						resourceUids: fields.resourceUids,
-						updatedAtMs: timestamp.success,
-					};
-					yield* publishFx({
-						...state,
-						notes: cloneNotesFn([
-							note,
-							...state.notes.filter(({ noteId }) => noteId !== note.noteId),
-						]),
-					});
-					return structuredClone(note);
-				}),
-			);
-
-		const deleteNoteFx: ProjectRepository.Service["deleteNoteFx"] = (props) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					const key = yield* Effect.try({
-						try: () => ({
-							noteId: IdSchema.parse(props.noteId),
-							expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
-								props.expectedUpdatedAtMs,
-							),
-						}),
-						catch: (cause) =>
-							errorFn("delete-note", "The Studio note key is invalid.", cause),
-					});
-					const state = yield* readStateFx(props.projectId, "delete-note");
-					const previous = state.notes.find(({ noteId }) => noteId === key.noteId);
-					if (previous === undefined)
-						return yield* Effect.fail(
-							errorFn(
-								"delete-note",
-								`Studio note ${key.noteId} does not exist in project ${props.projectId}.`,
-							),
-						);
-					if (previous.updatedAtMs !== key.expectedUpdatedAtMs)
-						return yield* Effect.fail(
-							errorFn(
-								"delete-note",
-								`Studio note ${key.noteId} changed after it was read.`,
-							),
-						);
-					yield* publishFx({
-						...state,
-						notes: state.notes.filter(({ noteId }) => noteId !== key.noteId),
-					});
-				}),
-			);
-
 		return {
 			readSnapshotFx: (projectId) =>
 				operations.withPermits(1)(
@@ -1148,7 +931,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							projects: [
 								snapshot.project,
 							],
-							notes: snapshot.notes,
 							resources: snapshot.sources,
 						});
 						const state = admitted.get(snapshot.project.projectId);
@@ -1272,7 +1054,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 									resources: nextResources,
 								},
 							],
-							notes: state.notes,
 							resources: yield* Effect.forEach(nextResources, ({ uid, version }) =>
 								Effect.gen(function* () {
 									const source = sources.get(uid);
@@ -1393,9 +1174,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			replaceResourceFx,
 			deleteResourceFx,
 			deleteResourcesFx,
-			createNoteFx,
-			updateNoteFx,
-			deleteNoteFx,
 			deleteProjectFx: (projectId) =>
 				operations.withPermits(1)(
 					readStateFx(projectId, "delete-project").pipe(
@@ -1412,12 +1190,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						const state = states.get(projectId);
 						return state === undefined ? null : cloneProjectFn(state.project);
 					}),
-				),
-			listNotesFx: (projectId) =>
-				operations.withPermits(1)(
-					readStateFx(projectId, "list-notes").pipe(
-						Effect.map((state) => cloneNotesFn(state.notes)),
-					),
 				),
 			listProjectsFx: operations.withPermits(1)(
 				Effect.sync(() =>

@@ -10,7 +10,6 @@ import {
 	Repeat2,
 	Route,
 	Send,
-	StickyNote,
 	Tags,
 	Trash2,
 	type LucideIcon,
@@ -31,6 +30,5 @@ export const ItemSectionIcons = {
 	chain: Link2,
 	paths: Route,
 	connections: Network,
-	notes: StickyNote,
 	delete: Trash2,
 } as const satisfies Record<SectionId, LucideIcon>;

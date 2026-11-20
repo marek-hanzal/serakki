@@ -81,10 +81,6 @@ export const StudioWorkspaceGroups = [
 				description: "Identity, rules & defaults",
 			},
 			{
-				id: "notes",
-				description: "Ideas & reminders",
-			},
-			{
 				id: "build",
 				description: "Validate & build a Serapack",
 			},

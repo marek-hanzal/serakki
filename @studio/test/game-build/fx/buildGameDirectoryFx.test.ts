@@ -1,3 +1,4 @@
+// long-file: 331 lines; one directory build owner and its publication outcomes.
 import {
 	studioTestConfig,
 	StudioTestUids,
@@ -100,7 +101,7 @@ describe("directory game build", () => {
 				const original = yield* Effect.forEach(sources, (source) =>
 					fs.readFile(path.join(input, source)),
 				);
-				yield* fs.writeFileString(path.join(input, "notes.json"), "authoring only");
+				yield* fs.writeFileString(path.join(input, "draft.json"), "authoring only");
 				const result = yield* buildGameDirectoryFx({
 					input,
 				});
@@ -190,7 +191,7 @@ describe("directory game build", () => {
 					expect(
 						yield* fs.readFile(path.join(result.build, path.basename(source))),
 					).toEqual(yield* fs.readFile(path.join(input, source)));
-				expect(yield* fs.exists(path.join(result.build, "notes.json"))).toBe(false);
+				expect(yield* fs.exists(path.join(result.build, "draft.json"))).toBe(false);
 				expect(
 					yield* fs.exists(path.join(result.build, `${BuildTestUids.unusedTheme}.ogg`)),
 				).toBe(false);

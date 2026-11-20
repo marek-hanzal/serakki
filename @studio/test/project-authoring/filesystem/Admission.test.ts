@@ -133,7 +133,7 @@ describe("filesystem Studio project admission", () => {
 		});
 		await expect(access(brokenRoot)).resolves.toBeUndefined();
 	});
-	it("keeps mixed reads fatal and admits repaired invalid Notes on the next project-list refresh", async () => {
+	it("keeps mixed reads fatal and admits a repaired invalid snapshot on the next project-list refresh", async () => {
 		harness = await createProjectTestHarness("serakki-project-refresh-");
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "repairable-project");
@@ -146,9 +146,7 @@ describe("filesystem Studio project admission", () => {
 			target,
 			JSON.stringify({
 				...source,
-				notes: {
-					[7001]: {},
-				},
+				unexpected: {},
 			}),
 		);
 		const native = await Effect.runPromise(
@@ -218,7 +216,7 @@ describe("filesystem Studio project admission", () => {
 		).toBe(project.projectId);
 	});
 
-	it("rejects an external project whose embedded Notes fail complete validation", async () => {
+	it("rejects an external project whose snapshot fails complete validation", async () => {
 		harness = await createProjectTestHarness("serakki-project-external-");
 		const root = await harness.createExternalProject("invalid-external");
 		const target = join(root, "project.json");
@@ -227,9 +225,7 @@ describe("filesystem Studio project admission", () => {
 			target,
 			JSON.stringify({
 				...source,
-				notes: {
-					[7001]: {},
-				},
+				unexpected: {},
 			}),
 		);
 		const repository = await harness.openRepository();

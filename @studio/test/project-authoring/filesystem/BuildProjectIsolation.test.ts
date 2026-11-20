@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 
@@ -18,12 +19,18 @@ it("builds, verifies and refreshes a healthy project while another project's wri
 		const { projectId } = await harness.createProject(repository, "healthy-project");
 		const offlineRoot = `${sourceRoot}.offline`;
 		await rename(sourceRoot, offlineRoot);
-		const note = await Effect.runPromise(
-			repository.createNoteFx({
+		const title = "Accepted before the folder returns.";
+		await Effect.runPromise(
+			repository.replaceConfigFx({
 				projectId: unavailable.projectId,
-				content: "Accepted before the folder returns.",
-				itemUids: [],
-				resourceUids: [],
+				expectedRevision: unavailable.revision,
+				config: serializeGameConfigFn({
+					...unavailable.config,
+					meta: {
+						...unavailable.config.meta,
+						title,
+					},
+				}),
 			}),
 		);
 		await expect(
@@ -70,7 +77,7 @@ it("builds, verifies and refreshes a healthy project while another project's wri
 		const persisted = ProjectSchema.parse(
 			JSON.parse(await readFile(join(sourceRoot, "project.json"), "utf8")),
 		);
-		expect(persisted.notes[note.noteId]?.content).toBe(note.content);
+		expect(persisted.config.meta.title).toBe(title);
 	} finally {
 		await harness.close();
 	}

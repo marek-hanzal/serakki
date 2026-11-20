@@ -1,6 +1,6 @@
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
-import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
+import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 // @vitest-environment jsdom
 import { act } from "react";

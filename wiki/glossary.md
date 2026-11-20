@@ -124,7 +124,7 @@ In Studio, open **Visuals → Materials → Emissive**. [Guide](studio/materials
 
 ## Export
 
-Save an editable project copy, including Notes and authored resources, for backup or another author.
+Save an editable project copy, including authored resources, for backup or another author.
 
 In Studio, open **Project → Export**. [Guide](studio/inspect-and-build.md#export-or-build).
 
@@ -235,12 +235,6 @@ In Studio, choose the channels you need in **Visuals → Materials**. [Guide](st
 An Outcome that advances exact Self by one neighboring step or contact. It can wander or approach a reachable target selected by Item, Group or Any.
 
 In Studio, add **Move** to a Production recipe or Interval and choose **Destination → Wander / Target**. [Guide](studio/movement.md).
-
-## Notes
-
-Authoring documents for plans and reminders. A Note can attach to Items or resources and stays with the editable project.
-
-In Studio, open **Project → Notes**. [Guide](studio/inspect-and-build.md#keep-design-notes).
 
 ## Order
 

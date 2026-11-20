@@ -63,38 +63,6 @@ export namespace TestStudioProjectTransport {
 		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
 	}
 
-	export interface Note {
-		readonly noteId: IdSchema.Type;
-		readonly projectId: string;
-		readonly content: string;
-		readonly itemUids: ReadonlyArray<IdSchema.Type>;
-		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
-		readonly createdAtMs: number;
-		readonly updatedAtMs: number;
-	}
-
-	export interface CreateNoteRequest {
-		readonly projectId: string;
-		readonly content: string;
-		readonly itemUids: ReadonlyArray<IdSchema.Type>;
-		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
-	}
-
-	export interface NoteKeyRequest {
-		readonly projectId: string;
-		readonly noteId: IdSchema.Type;
-	}
-
-	export interface DeleteNoteRequest extends NoteKeyRequest {
-		readonly expectedUpdatedAtMs: number;
-	}
-
-	export interface UpdateNoteRequest extends DeleteNoteRequest {
-		readonly content: string;
-		readonly itemUids: ReadonlyArray<IdSchema.Type>;
-		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
-	}
-
 	export interface UpsertItemRequest {
 		readonly expectedRevision?: number;
 		readonly projectId: string;

@@ -6,13 +6,13 @@ import type { ChangeEventHandler, RefObject } from "react";
 import { useStudioResourceImport } from "~studio/resource-authoring/ui/useStudioResourceImport";
 import { useStudioArtworkLibrary } from "~studio/artwork-authoring/ui/useStudioArtworkLibrary";
 
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
 export namespace useStudioArtworkManagerController {
 	export type CatalogState = "empty" | "no-matches" | "unused-empty";
 
 	export interface Props {
-		readonly filter: ArtworkCatalogFilterSchema.Type;
+		readonly filter: ArtworkCollectionFilterSchema.Type;
 		readonly query: string;
 	}
 
@@ -22,8 +22,6 @@ export namespace useStudioArtworkManagerController {
 		readonly importError?: unknown;
 		readonly importDisabled: boolean;
 		readonly importPending: boolean;
-		readonly notesLoading: boolean;
-		readonly notesError?: unknown;
 		readonly importedCount?: number;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
@@ -57,13 +55,7 @@ export const useStudioArtworkManagerController = ({
 			},
 			() => "empty",
 		)
-		.when(
-			({ library }) =>
-				library.notesLoading ||
-				library.notesError !== undefined ||
-				library.resources.length > 0,
-			() => undefined,
-		)
+		.when(({ library }) => library.resources.length > 0, () => undefined)
 		.with(
 			{
 				filter: "unused",
@@ -79,8 +71,6 @@ export const useStudioArtworkManagerController = ({
 		importError: resourceImport.importError,
 		importPending: resourceImport.importPending,
 		importDisabled: resourceImport.importDisabled,
-		notesLoading: library.notesLoading,
-		notesError: library.notesError,
 		importedCount: resourceImport.importedCount,
 		onFilesChangeFn: resourceImport.onFilesChangeFn,
 		openFilesImportFn: resourceImport.openFilesImportFn,

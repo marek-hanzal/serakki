@@ -1,4 +1,4 @@
-// long-file: 322 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
+// long-file: 310 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
@@ -8,12 +8,12 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
 import { StudioVisualCard } from "~studio/resource-authoring/ui/StudioVisualCard";
 import { match, P } from "ts-pattern";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { BadgeCheck, ImageOff, Images, type LucideIcon, NotebookPen, SearchX } from "lucide-react";
+import { BadgeCheck, ImageOff, Images, type LucideIcon, SearchX } from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -26,7 +26,7 @@ import { SearchInput } from "~/primitive/ui/SearchInput";
 
 interface StudioArtworkManagerProps extends useStudioArtworkManagerController.Props {
 	readonly filterEnabled?: boolean;
-	readonly onFilterChangeFn: (filter: ArtworkCatalogFilterSchema.Type) => void;
+	readonly onFilterChangeFn: (filter: ArtworkCollectionFilterSchema.Type) => void;
 	readonly inputQuery?: string;
 	readonly onQueryChangeFn: (query: string) => void;
 }
@@ -43,12 +43,6 @@ const artworkFilters = [
 		label: "Unused",
 		value: "unused",
 		shortcut: "u",
-	},
-	{
-		icon: NotebookPen,
-		label: "With note",
-		value: "with-note",
-		shortcut: "w",
 	},
 	{
 		label: "Albedo",
@@ -96,7 +90,7 @@ const artworkFilters = [
 		shortcut: "g",
 	},
 ] as const satisfies ReadonlyArray<
-	StudioSectionShortcutNavigation.Option<ArtworkCatalogFilterSchema.Type>
+	StudioSectionShortcutNavigation.Option<ArtworkCollectionFilterSchema.Type>
 >;
 
 const artworkCatalogStatuses = {
@@ -129,7 +123,7 @@ const artworkCatalogStatuses = {
 >;
 
 interface StudioArtworkGridProps {
-	readonly filter: ArtworkCatalogFilterSchema.Type;
+	readonly filter: ArtworkCollectionFilterSchema.Type;
 	readonly query: string;
 	readonly resources: ProjectPayloadSchema.Type["resources"];
 }
@@ -253,7 +247,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"**Artwork is the library of square pictures used by Items and their effects.** Import a picture, then select it in an Item's Artwork tab. You can also use Artwork for cursors or pictures in game text.\n\nOpen an entry to rename it, replace its picture or compare the original with the version included in the game. **Usage** shows where it is used, and **Notes** keeps your art direction alongside it.\n\n**Unused** finds Artwork that nothing in the saved project uses. **With note** finds entries with design notes attached. **Albedo**, **Normal map**, **Roughness**, **Metallic**, **Specular**, **Translucency**, **Thickness**, **Emissive** and **Glow** show Artwork assigned to that Material channel, including Materials not yet used by Items. An Artwork can appear in several channels. Remove or replace the uses listed in Usage before deleting an entry."
+										"**Artwork is the library of square pictures used by Items and their effects.** Import a picture, then select it in an Item's Artwork tab. You can also use Artwork for cursors or pictures in game text.\n\nOpen an entry to rename it, replace its picture or compare the original with the version included in the game. **Usage** shows where it is used.\n\n**Unused** finds Artwork that nothing in the saved project uses. **Albedo**, **Normal map**, **Roughness**, **Metallic**, **Specular**, **Translucency**, **Thickness**, **Emissive** and **Glow** show Artwork assigned to that Material channel, including Materials not yet used by Items. An Artwork can appear in several channels. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}
@@ -291,12 +285,6 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 					>
 						{importSuccess}
 					</p>
-				)}
-				{controller.notesLoading ? (
-					<p className="mb-3 text-sm text-muted">Loading notes…</p>
-				) : null}
-				{controller.notesError === undefined ? null : (
-					<p className="mb-3 text-sm text-error-foreground">Could not load notes.</p>
 				)}
 				{catalogStatus === undefined ? null : (
 					<Status

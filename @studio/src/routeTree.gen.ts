@@ -48,7 +48,6 @@ import { Route as AppStudioProjectIdImagesRouteImport } from "./@routes/_app/stu
 import { Route as AppStudioProjectIdItemsRouteImport } from "./@routes/_app/studio/$projectId/items"
 import { Route as AppStudioProjectIdMaterialsRouteImport } from "./@routes/_app/studio/$projectId/materials"
 import { Route as AppStudioProjectIdMusicRouteImport } from "./@routes/_app/studio/$projectId/music"
-import { Route as AppStudioProjectIdNotesRouteImport } from "./@routes/_app/studio/$projectId/notes"
 import { Route as AppStudioProjectIdPlaylistsRouteImport } from "./@routes/_app/studio/$projectId/playlists"
 import { Route as AppStudioProjectIdProjectRouteImport } from "./@routes/_app/studio/$projectId/project"
 import { Route as AppStudioProjectIdSfxRouteImport } from "./@routes/_app/studio/$projectId/sfx"
@@ -118,12 +117,10 @@ import { Route as AppStudioProjectIdSpacesSpaceUidFormRouteImport } from "./@rou
 import { Route as AppStudioProjectIdSpacesNewSectionIdRouteImport } from "./@routes/_app/studio/$projectId/spaces/new/$sectionId"
 import { Route as AppStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/_app/studio/$projectId/artwork/$resourceUid/detail/index"
 import { Route as AppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./@routes/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
-import { Route as AppStudioProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/_app/studio/$projectId/artwork/$resourceUid/detail/notes"
 import { Route as AppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./@routes/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
 import { Route as AppStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./@routes/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
 import { Route as AppStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./@routes/_app/studio/$projectId/images/$resourceUid/detail/index"
 import { Route as AppStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./@routes/_app/studio/$projectId/images/$resourceUid/detail/delete"
-import { Route as AppStudioProjectIdImagesResourceUidDetailNotesRouteImport } from "./@routes/_app/studio/$projectId/images/$resourceUid/detail/notes"
 import { Route as AppStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./@routes/_app/studio/$projectId/images/$resourceUid/detail/overview"
 import { Route as AppStudioProjectIdImagesResourceUidDetailUsageRouteImport } from "./@routes/_app/studio/$projectId/images/$resourceUid/detail/usage"
 import { Route as AppStudioProjectIdItemsItemUidDetailIndexRouteImport } from "./@routes/_app/studio/$projectId/items/$itemUid/detail/index"
@@ -335,11 +332,6 @@ const AppStudioProjectIdMaterialsRoute =
 const AppStudioProjectIdMusicRoute = AppStudioProjectIdMusicRouteImport.update({
   id: "/music",
   path: "/music",
-  getParentRoute: () => AppStudioProjectIdRoute,
-} as any)
-const AppStudioProjectIdNotesRoute = AppStudioProjectIdNotesRouteImport.update({
-  id: "/notes",
-  path: "/notes",
   getParentRoute: () => AppStudioProjectIdRoute,
 } as any)
 const AppStudioProjectIdPlaylistsRoute =
@@ -754,12 +746,6 @@ const AppStudioProjectIdArtworkResourceUidDetailDeleteRoute =
     path: "/delete",
     getParentRoute: () => AppStudioProjectIdArtworkResourceUidDetailRoute,
   } as any)
-const AppStudioProjectIdArtworkResourceUidDetailNotesRoute =
-  AppStudioProjectIdArtworkResourceUidDetailNotesRouteImport.update({
-    id: "/notes",
-    path: "/notes",
-    getParentRoute: () => AppStudioProjectIdArtworkResourceUidDetailRoute,
-  } as any)
 const AppStudioProjectIdArtworkResourceUidDetailOverviewRoute =
   AppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport.update({
     id: "/overview",
@@ -782,12 +768,6 @@ const AppStudioProjectIdImagesResourceUidDetailDeleteRoute =
   AppStudioProjectIdImagesResourceUidDetailDeleteRouteImport.update({
     id: "/delete",
     path: "/delete",
-    getParentRoute: () => AppStudioProjectIdImagesResourceUidDetailRoute,
-  } as any)
-const AppStudioProjectIdImagesResourceUidDetailNotesRoute =
-  AppStudioProjectIdImagesResourceUidDetailNotesRouteImport.update({
-    id: "/notes",
-    path: "/notes",
     getParentRoute: () => AppStudioProjectIdImagesResourceUidDetailRoute,
   } as any)
 const AppStudioProjectIdImagesResourceUidDetailOverviewRoute =
@@ -869,7 +849,6 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/items": typeof AppStudioProjectIdItemsRouteWithChildren
   "/studio/$projectId/materials": typeof AppStudioProjectIdMaterialsRouteWithChildren
   "/studio/$projectId/music": typeof AppStudioProjectIdMusicRouteWithChildren
-  "/studio/$projectId/notes": typeof AppStudioProjectIdNotesRoute
   "/studio/$projectId/playlists": typeof AppStudioProjectIdPlaylistsRouteWithChildren
   "/studio/$projectId/project": typeof AppStudioProjectIdProjectRouteWithChildren
   "/studio/$projectId/sfx": typeof AppStudioProjectIdSfxRouteWithChildren
@@ -940,11 +919,9 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/project/detail/": typeof AppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form/": typeof AppStudioProjectIdProjectFormIndexRoute
   "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/notes": typeof AppStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppStudioProjectIdArtworkResourceUidDetailUsageRoute
   "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/studio/$projectId/images/$resourceUid/detail/notes": typeof AppStudioProjectIdImagesResourceUidDetailNotesRoute
   "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppStudioProjectIdItemsItemUidDetailSectionIdRoute
@@ -979,7 +956,6 @@ export interface FileRoutesByTo {
   "/studio/$projectId/build": typeof AppStudioProjectIdBuildRoute
   "/studio/$projectId/export": typeof AppStudioProjectIdExportRoute
   "/studio/$projectId/items": typeof AppStudioProjectIdItemsRouteWithChildren
-  "/studio/$projectId/notes": typeof AppStudioProjectIdNotesRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/studio/resources/import": typeof ApiStudioResourcesImportRoute
@@ -1041,11 +1017,9 @@ export interface FileRoutesByTo {
   "/studio/$projectId/project/detail": typeof AppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form": typeof AppStudioProjectIdProjectFormIndexRoute
   "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/studio/$projectId/artwork/$resourceUid/detail/notes": typeof AppStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppStudioProjectIdArtworkResourceUidDetailUsageRoute
   "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/studio/$projectId/images/$resourceUid/detail/notes": typeof AppStudioProjectIdImagesResourceUidDetailNotesRoute
   "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppStudioProjectIdItemsItemUidDetailSectionIdRoute
@@ -1095,7 +1069,6 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/items": typeof AppStudioProjectIdItemsRouteWithChildren
   "/_app/studio/$projectId/materials": typeof AppStudioProjectIdMaterialsRouteWithChildren
   "/_app/studio/$projectId/music": typeof AppStudioProjectIdMusicRouteWithChildren
-  "/_app/studio/$projectId/notes": typeof AppStudioProjectIdNotesRoute
   "/_app/studio/$projectId/playlists": typeof AppStudioProjectIdPlaylistsRouteWithChildren
   "/_app/studio/$projectId/project": typeof AppStudioProjectIdProjectRouteWithChildren
   "/_app/studio/$projectId/sfx": typeof AppStudioProjectIdSfxRouteWithChildren
@@ -1166,11 +1139,9 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/project/detail/": typeof AppStudioProjectIdProjectDetailIndexRoute
   "/_app/studio/$projectId/project/form/": typeof AppStudioProjectIdProjectFormIndexRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  "/_app/studio/$projectId/artwork/$resourceUid/detail/notes": typeof AppStudioProjectIdArtworkResourceUidDetailNotesRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppStudioProjectIdArtworkResourceUidDetailUsageRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/delete": typeof AppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  "/_app/studio/$projectId/images/$resourceUid/detail/notes": typeof AppStudioProjectIdImagesResourceUidDetailNotesRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/overview": typeof AppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/usage": typeof AppStudioProjectIdImagesResourceUidDetailUsageRoute
   "/_app/studio/$projectId/items/$itemUid/detail/$sectionId": typeof AppStudioProjectIdItemsItemUidDetailSectionIdRoute
@@ -1219,7 +1190,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/items"
     | "/studio/$projectId/materials"
     | "/studio/$projectId/music"
-    | "/studio/$projectId/notes"
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
     | "/studio/$projectId/sfx"
@@ -1290,11 +1260,9 @@ export interface FileRouteTypes {
     | "/studio/$projectId/project/detail/"
     | "/studio/$projectId/project/form/"
     | "/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio/$projectId/artwork/$resourceUid/detail/usage"
     | "/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/studio/$projectId/images/$resourceUid/detail/notes"
     | "/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio/$projectId/items/$itemUid/detail/$sectionId"
@@ -1329,7 +1297,6 @@ export interface FileRouteTypes {
     | "/studio/$projectId/build"
     | "/studio/$projectId/export"
     | "/studio/$projectId/items"
-    | "/studio/$projectId/notes"
     | "/api/artworks/$id/preview"
     | "/api/board/screenshots/$image"
     | "/api/studio/resources/import"
@@ -1391,11 +1358,9 @@ export interface FileRouteTypes {
     | "/studio/$projectId/project/detail"
     | "/studio/$projectId/project/form"
     | "/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio/$projectId/artwork/$resourceUid/detail/usage"
     | "/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/studio/$projectId/images/$resourceUid/detail/notes"
     | "/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio/$projectId/images/$resourceUid/detail/usage"
     | "/studio/$projectId/items/$itemUid/detail/$sectionId"
@@ -1444,7 +1409,6 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/items"
     | "/_app/studio/$projectId/materials"
     | "/_app/studio/$projectId/music"
-    | "/_app/studio/$projectId/notes"
     | "/_app/studio/$projectId/playlists"
     | "/_app/studio/$projectId/project"
     | "/_app/studio/$projectId/sfx"
@@ -1515,11 +1479,9 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/project/detail/"
     | "/_app/studio/$projectId/project/form/"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
-    | "/_app/studio/$projectId/artwork/$resourceUid/detail/notes"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
     | "/_app/studio/$projectId/images/$resourceUid/detail/delete"
-    | "/_app/studio/$projectId/images/$resourceUid/detail/notes"
     | "/_app/studio/$projectId/images/$resourceUid/detail/overview"
     | "/_app/studio/$projectId/images/$resourceUid/detail/usage"
     | "/_app/studio/$projectId/items/$itemUid/detail/$sectionId"
@@ -1822,13 +1784,6 @@ declare module "@tanstack/react-router" {
       path: "/music"
       fullPath: "/studio/$projectId/music"
       preLoaderRoute: typeof AppStudioProjectIdMusicRouteImport
-      parentRoute: typeof AppStudioProjectIdRoute
-    }
-    "/_app/studio/$projectId/notes": {
-      id: "/_app/studio/$projectId/notes"
-      path: "/notes"
-      fullPath: "/studio/$projectId/notes"
-      preLoaderRoute: typeof AppStudioProjectIdNotesRouteImport
       parentRoute: typeof AppStudioProjectIdRoute
     }
     "/_app/studio/$projectId/playlists": {
@@ -2314,13 +2269,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport
       parentRoute: typeof AppStudioProjectIdArtworkResourceUidDetailRoute
     }
-    "/_app/studio/$projectId/artwork/$resourceUid/detail/notes": {
-      id: "/_app/studio/$projectId/artwork/$resourceUid/detail/notes"
-      path: "/notes"
-      fullPath: "/studio/$projectId/artwork/$resourceUid/detail/notes"
-      preLoaderRoute: typeof AppStudioProjectIdArtworkResourceUidDetailNotesRouteImport
-      parentRoute: typeof AppStudioProjectIdArtworkResourceUidDetailRoute
-    }
     "/_app/studio/$projectId/artwork/$resourceUid/detail/overview": {
       id: "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
       path: "/overview"
@@ -2347,13 +2295,6 @@ declare module "@tanstack/react-router" {
       path: "/delete"
       fullPath: "/studio/$projectId/images/$resourceUid/detail/delete"
       preLoaderRoute: typeof AppStudioProjectIdImagesResourceUidDetailDeleteRouteImport
-      parentRoute: typeof AppStudioProjectIdImagesResourceUidDetailRoute
-    }
-    "/_app/studio/$projectId/images/$resourceUid/detail/notes": {
-      id: "/_app/studio/$projectId/images/$resourceUid/detail/notes"
-      path: "/notes"
-      fullPath: "/studio/$projectId/images/$resourceUid/detail/notes"
-      preLoaderRoute: typeof AppStudioProjectIdImagesResourceUidDetailNotesRouteImport
       parentRoute: typeof AppStudioProjectIdImagesResourceUidDetailRoute
     }
     "/_app/studio/$projectId/images/$resourceUid/detail/overview": {
@@ -2447,7 +2388,6 @@ const AppLauncherRouteWithChildren = AppLauncherRoute._addFileChildren(
 
 interface AppStudioProjectIdArtworkResourceUidDetailRouteChildren {
   AppStudioProjectIdArtworkResourceUidDetailDeleteRoute: typeof AppStudioProjectIdArtworkResourceUidDetailDeleteRoute
-  AppStudioProjectIdArtworkResourceUidDetailNotesRoute: typeof AppStudioProjectIdArtworkResourceUidDetailNotesRoute
   AppStudioProjectIdArtworkResourceUidDetailOverviewRoute: typeof AppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   AppStudioProjectIdArtworkResourceUidDetailUsageRoute: typeof AppStudioProjectIdArtworkResourceUidDetailUsageRoute
   AppStudioProjectIdArtworkResourceUidDetailIndexRoute: typeof AppStudioProjectIdArtworkResourceUidDetailIndexRoute
@@ -2457,8 +2397,6 @@ const AppStudioProjectIdArtworkResourceUidDetailRouteChildren: AppStudioProjectI
   {
     AppStudioProjectIdArtworkResourceUidDetailDeleteRoute:
       AppStudioProjectIdArtworkResourceUidDetailDeleteRoute,
-    AppStudioProjectIdArtworkResourceUidDetailNotesRoute:
-      AppStudioProjectIdArtworkResourceUidDetailNotesRoute,
     AppStudioProjectIdArtworkResourceUidDetailOverviewRoute:
       AppStudioProjectIdArtworkResourceUidDetailOverviewRoute,
     AppStudioProjectIdArtworkResourceUidDetailUsageRoute:
@@ -2677,7 +2615,6 @@ const AppStudioProjectIdGroupsRouteWithChildren =
 
 interface AppStudioProjectIdImagesResourceUidDetailRouteChildren {
   AppStudioProjectIdImagesResourceUidDetailDeleteRoute: typeof AppStudioProjectIdImagesResourceUidDetailDeleteRoute
-  AppStudioProjectIdImagesResourceUidDetailNotesRoute: typeof AppStudioProjectIdImagesResourceUidDetailNotesRoute
   AppStudioProjectIdImagesResourceUidDetailOverviewRoute: typeof AppStudioProjectIdImagesResourceUidDetailOverviewRoute
   AppStudioProjectIdImagesResourceUidDetailUsageRoute: typeof AppStudioProjectIdImagesResourceUidDetailUsageRoute
   AppStudioProjectIdImagesResourceUidDetailIndexRoute: typeof AppStudioProjectIdImagesResourceUidDetailIndexRoute
@@ -2687,8 +2624,6 @@ const AppStudioProjectIdImagesResourceUidDetailRouteChildren: AppStudioProjectId
   {
     AppStudioProjectIdImagesResourceUidDetailDeleteRoute:
       AppStudioProjectIdImagesResourceUidDetailDeleteRoute,
-    AppStudioProjectIdImagesResourceUidDetailNotesRoute:
-      AppStudioProjectIdImagesResourceUidDetailNotesRoute,
     AppStudioProjectIdImagesResourceUidDetailOverviewRoute:
       AppStudioProjectIdImagesResourceUidDetailOverviewRoute,
     AppStudioProjectIdImagesResourceUidDetailUsageRoute:
@@ -3035,7 +2970,6 @@ interface AppStudioProjectIdRouteChildren {
   AppStudioProjectIdItemsRoute: typeof AppStudioProjectIdItemsRouteWithChildren
   AppStudioProjectIdMaterialsRoute: typeof AppStudioProjectIdMaterialsRouteWithChildren
   AppStudioProjectIdMusicRoute: typeof AppStudioProjectIdMusicRouteWithChildren
-  AppStudioProjectIdNotesRoute: typeof AppStudioProjectIdNotesRoute
   AppStudioProjectIdPlaylistsRoute: typeof AppStudioProjectIdPlaylistsRouteWithChildren
   AppStudioProjectIdProjectRoute: typeof AppStudioProjectIdProjectRouteWithChildren
   AppStudioProjectIdSfxRoute: typeof AppStudioProjectIdSfxRouteWithChildren
@@ -3058,7 +2992,6 @@ const AppStudioProjectIdRouteChildren: AppStudioProjectIdRouteChildren = {
   AppStudioProjectIdMaterialsRoute:
     AppStudioProjectIdMaterialsRouteWithChildren,
   AppStudioProjectIdMusicRoute: AppStudioProjectIdMusicRouteWithChildren,
-  AppStudioProjectIdNotesRoute: AppStudioProjectIdNotesRoute,
   AppStudioProjectIdPlaylistsRoute:
     AppStudioProjectIdPlaylistsRouteWithChildren,
   AppStudioProjectIdProjectRoute: AppStudioProjectIdProjectRouteWithChildren,

@@ -13,7 +13,7 @@ import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
 import type { TestStudioProjectTransport } from "~test/support/type/TestStudioProjectTransport";
-import { createFixtureFn } from "./ItemListView.shortcuts.test/fixture";
+import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {

@@ -1,3 +1,4 @@
+// long-file: 666 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -174,7 +175,6 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 							catalog: entry,
 							paths,
 							project,
-							notes: files.notes,
 							sources,
 							persistedResources: new Map(
 								project.resources.map(({ uid, type, version, pack }) => [

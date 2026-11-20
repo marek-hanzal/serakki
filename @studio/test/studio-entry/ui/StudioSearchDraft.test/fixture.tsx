@@ -14,10 +14,8 @@ interface CatalogProps {
 	readonly query: string;
 	readonly inputQuery?: string;
 	readonly filter?: string;
-	readonly view?: string;
 	readonly onQueryChangeFn: (value: string) => void;
 	readonly onFilterChangeFn?: (value: "unused") => void;
-	readonly onViewChangeFn?: (value: "with-note") => void;
 }
 
 // Real route factories bind the input; catalog algorithms have their owning lower-layer proofs.
@@ -32,9 +30,7 @@ function Catalog(props: CatalogProps) {
 			<button
 				data-ui="TestFilter"
 				type="button"
-				onClick={() =>
-					props.onFilterChangeFn?.("unused") ?? props.onViewChangeFn?.("with-note")
-				}
+				onClick={() => props.onFilterChangeFn?.("unused")}
 			>
 				Filter
 			</button>
@@ -51,7 +47,7 @@ vi.mock("~studio/artwork-authoring/ui/StudioArtworkManager", () => ({
 vi.mock("~studio/item-authoring/ui/List", () => ({
 	List: Catalog,
 }));
-// These tests own query admission; the Item filter lifecycle has its real-Shell suite.
+// These tests own query admission; the catalog filter lifecycle has its real-Shell suite.
 vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
 	useStudioShellNavigation: () => ({
 		enabled: true,
@@ -112,10 +108,8 @@ export const createFixtureFn = async (
 			search,
 		): {
 			query: string;
-			view: string;
 		} => ({
 			query: typeof search.query === "string" ? search.query : "",
-			view: typeof search.view === "string" ? search.view : "name",
 		}),
 		...createStudioProjectIdItemsListViewFn(`${routeId}/items/list`),
 	});
@@ -131,7 +125,7 @@ export const createFixtureFn = async (
 	});
 	const history = createMemoryHistory({
 		initialEntries: [
-			`/studio/one/${path}?query=initial&${family === "items" ? "view=name" : "filter=all"}`,
+			`/studio/one/${path}?query=initial${family === "items" ? "" : "&filter=all"}`,
 		],
 	});
 	const router = createRouter({

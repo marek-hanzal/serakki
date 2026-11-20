@@ -16,7 +16,6 @@ vi.mock("~studio/item-authoring/ui/List", () => ({
 		readonly query: string;
 		readonly inputQuery?: string;
 		readonly onQueryChangeFn: (value: string) => void;
-		readonly onViewChangeFn: (value: "with-note") => void;
 	}) => (
 		<>
 			<SearchInput
@@ -24,13 +23,6 @@ vi.mock("~studio/item-authoring/ui/List", () => ({
 				onValueChangeFn={props.onQueryChangeFn}
 			/>
 			<output>{props.query}</output>
-			<button
-				data-ui="TestFilter"
-				type="button"
-				onClick={() => props.onViewChangeFn("with-note")}
-			>
-				Filter
-			</button>
 		</>
 	),
 }));
@@ -62,16 +54,14 @@ export const createFixtureFn = async () => {
 			search,
 		): {
 			query: string;
-			view: string;
 		} => ({
 			query: typeof search.query === "string" ? search.query : "",
-			view: typeof search.view === "string" ? search.view : "name",
 		}),
 		...createStudioProjectIdItemsListViewFn("/studio-demo/studio/$projectId/items/list"),
 	});
 	const history = createMemoryHistory({
 		initialEntries: [
-			"/studio-demo/studio/one/items/list?query=initial&view=name",
+			"/studio-demo/studio/one/items/list?query=initial",
 		],
 	});
 	const router = createRouter({

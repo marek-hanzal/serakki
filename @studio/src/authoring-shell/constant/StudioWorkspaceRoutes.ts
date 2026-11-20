@@ -12,7 +12,6 @@ import {
 	LayoutGrid,
 	Music2,
 	ListMusic,
-	NotebookPen,
 	PackageCheck,
 	Download,
 	MousePointer2,
@@ -141,14 +140,6 @@ export const StudioWorkspaceRoutes = [
 		to: "./board",
 	},
 
-	{
-		id: "notes",
-		icon: NotebookPen,
-		label: "Notes",
-		matchTo: "./notes",
-		shortcut: "Mod+Shift+N",
-		to: "./notes",
-	},
 	{
 		id: "build",
 		icon: PackageCheck,

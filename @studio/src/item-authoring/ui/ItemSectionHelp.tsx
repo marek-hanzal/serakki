@@ -50,22 +50,12 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</>
 		),
 	},
-	notes: {
-		title: "Notes",
-		content: (
-			<Markdown>
-				{
-					"Write reminders and design ideas. You can use **Markdown** for headings, lists and links.\n\nA Note can be attached to several Items, images or audio files. It is the same Note in each place, so edits appear wherever it is attached.\n\nRemoving an attachment keeps the Note. Deleting the Note removes it everywhere. Notes stay in Studio; players do not see them in the built game."
-				}
-			</Markdown>
-		),
-	},
 	delete: {
 		title: "Delete item",
 		content: (
 			<Markdown>
 				{
-					"Check where this Item is used before deleting it. You can remove those uses yourself, or choose **Force delete** to remove the listed starting Items, recipe requirements and results as well. Review the confirmation before continuing.\n\nArtwork files and Notes stay in the project. Notes are simply unlinked from this Item."
+					"Check where this Item is used before deleting it. You can remove those uses yourself, or choose **Force delete** to remove the listed starting Items, recipe requirements and results as well. Review the confirmation before continuing.\n\nArtwork files stay in the project."
 				}
 			</Markdown>
 		),

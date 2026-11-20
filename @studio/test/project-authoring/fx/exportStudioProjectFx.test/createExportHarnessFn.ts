@@ -5,7 +5,6 @@ import { exportStudioProjectFx } from "~studio/project-authoring/fx/exportStudio
 import type { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import {
 	studioTestConfig,
@@ -19,7 +18,6 @@ export const ExportTestUids = {
 	hero: 7002,
 	music: 7003,
 	sfx: 7004,
-	note: 7005,
 	changedSpace: 7006,
 } as const;
 
@@ -105,34 +103,16 @@ export const createExportHarnessFn = () => {
 			},
 		],
 	};
-	const notes: readonly NoteSchema.Type[] = [
-		{
-			noteId: ExportTestUids.note,
-			projectId: project.projectId,
-			content: "Authoring plans",
-			itemUids: [
-				U.water,
-			],
-			resourceUids: [
-				ExportTestUids.hero,
-			],
-			createdAtMs: 1,
-			updatedAtMs: 1,
-		},
-	];
 	const fs = createDirectoryHarnessFn();
 	const state = Object.assign(fs.state, {
 		current: project,
-		notes,
 		awaitIdleFx: Effect.void,
 		released: false,
 	});
 	const identities: ProjectResourceUrls.Identity[] = [];
-	const listNotesFx = vi.fn(() => Effect.sync(() => state.notes));
 	const awaitIdleFx = vi.fn(() => state.awaitIdleFx);
 	const repository: ProjectRepository.Service = {
 		...UnusedStudioProjectRepository,
-		listNotesFx,
 		awaitIdleFx: Effect.suspend(awaitIdleFx),
 		readProjectFx: () => Effect.sync(() => state.current),
 		createProjectFx: () => Effect.die("Unexpected create"),
@@ -195,7 +175,6 @@ export const createExportHarnessFn = () => {
 		previous: fs.previous,
 		removals: fs.removals,
 		identities,
-		listNotesFx,
 		awaitIdleFx,
 		controller,
 		progress,

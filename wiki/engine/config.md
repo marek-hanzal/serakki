@@ -20,7 +20,7 @@ A world combines **[Items](../glossary.md#item)**, **[Spaces](../glossary.md#spa
 | [**Atmospheres**](../studio/atmospheres.md) | Set environment light, shadows, and the day/night cycle. |
 | [**Audio — Tracks / Playlists / SFX**](../studio/sound.md) | Build playlists and assign event sounds. |
 | [**Inventories and travel**](../studio/inventories.md) | Enter shared places or carry personal rooms inside Items. |
-| [**Explore / Notes / Export / Build**](../studio/inspect-and-build.md) | Inspect relationships, keep plans, and share editable or playable worlds. |
+| [**Explore / Export / Build**](../studio/inspect-and-build.md) | Inspect relationships and share editable or playable worlds. |
 
 ## Build outward from one interaction
 
@@ -30,7 +30,7 @@ A world combines **[Items](../glossary.md#item)**, **[Spaces](../glossary.md#spa
 4. Try it on the [Board](../studio/board.md).
 5. Add more choices only after that interaction works.
 
-An introduction can use **headings**, **lists**, **quotes**, and images to welcome the player. Studio [Notes](../glossary.md#notes) are for your own plans; they stay out of the built game.
+An introduction can use **headings**, **lists**, **quotes**, and images to welcome the player.
 
 [Read execution order, rollback, and retry rules before combining actions.](../studio/outcome-flow.md)
 

@@ -20,12 +20,6 @@ Diagnostics offers non-blocking advisories and text export. It reads accepted sa
 
 For pictures and audio, use the library entry’s **Usage** to find assignments before replacing or deleting it.
 
-## Keep design notes
-
-Use **[Notes](../glossary.md#notes)** for plans, unfinished puzzles, and art direction. A Note can attach to several [Items](../glossary.md#item) or resources; editing it updates that same Note everywhere. Removing an attachment keeps it. Deleting the Note removes it everywhere.
-
-Notes support Markdown and stay out of the playable build. Player instructions belong in the [Introduction or Item descriptions](project.md#welcome-the-player).
-
 While **desktop Studio** runs, an assistant can connect to the open project for inspection and authoring at `http://127.0.0.1:32310/api/mcp`. Check proposed interactions on the [Board](../glossary.md#board) just as you would with manual edits.
 
 ## Test a complete loop
@@ -40,8 +34,8 @@ While **desktop Studio** runs, an assistant can connect to the open project for 
 
 | Choose | Result | Give it to |
 | --- | --- | --- |
-| **[Export](../glossary.md#export)** | An editable project copy, including [Notes](../glossary.md#notes) and resources. | Another author, or keep it as a backup. |
-| **[Build](../glossary.md#build)** | A playable Serapack with its game resources. Notes are excluded. | Players. |
+| **[Export](../glossary.md#export)** | An editable project copy, including its resources. | Another author, or keep it as a backup. |
+| **[Build](../glossary.md#build)** | A playable Serapack with its game resources. | Players. |
 
 In desktop Studio, open **Build**, choose **Major / Minor / Suffix**, and run it. Resolve blocking validation errors and inspect diagnostics. Rebuild after edits when the result is marked stale. Use **Save as…** to save the playable output; **Install** is offered on supported native setups when available.
 

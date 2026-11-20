@@ -1,6 +1,6 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
-import { createFixtureFn } from "../ItemListView.shortcuts.test/fixture";
+import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 import { useParams } from "@tanstack/react-router";
 import { act } from "react";
 import { vi } from "vitest";

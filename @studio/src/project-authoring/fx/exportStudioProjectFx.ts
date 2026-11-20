@@ -8,7 +8,6 @@ import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
-import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 
 export namespace exportStudioProjectFx {
@@ -21,9 +20,9 @@ export namespace exportStudioProjectFx {
 	}
 }
 
-const readSnapshotKeyFn = (project: ProjectPayloadSchema.Type, notes: readonly NoteSchema.Type[]) =>
+const readSnapshotKeyFn = (project: ProjectPayloadSchema.Type) =>
 	JSON.stringify({
-		snapshot: serializeProjectSnapshotFn(project, notes),
+		snapshot: serializeProjectSnapshotFn(project),
 		resources: project.resources,
 	});
 
@@ -31,7 +30,7 @@ const readSnapshotKeyFn = (project: ProjectPayloadSchema.Type, notes: readonly N
  * Captures the complete authored source; the browser writer owns streaming and directory settlement.
  *
  * Export backs up unfinished work: it checks source shape, paths, lengths and snapshot consistency,
- * but gameplay errors never block it. It keeps every Note, original, visual pack and Music/SFX
+ * but gameplay errors never block it. It keeps every original, visual pack and Music/SFX
  * body (including unused tracks) at their typed paths with exact bytes, without compilation.
  * Runtime paths, media URLs, credentials, `.git`, prior `build/` output and unrelated files never
  * enter it. The result reopens in Studio; a Build Save as result imports into Game.
@@ -65,23 +64,21 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 			const current = yield* repository.readProjectFx(project.projectId);
 			if (current === null || current.revision !== project.revision)
 				return yield* Effect.fail(new Error("The project changed. Start a new export."));
-			const notes = yield* repository.listNotesFx(project.projectId);
 			const source = yield* Effect.try(() =>
-				ProjectSchema.parse(serializeProjectSnapshotFn(project, notes)),
+				ProjectSchema.parse(serializeProjectSnapshotFn(project)),
 			);
 			source.config = normalizeGameConfigFn(source.config);
-			const snapshotKey = readSnapshotKeyFn(project, notes);
+			const snapshotKey = readSnapshotKeyFn(project);
 			const assertCurrentFx = Effect.gen(function* () {
 				yield* Effect.try({
 					try: () => signal.throwIfAborted(),
 					catch: (cause) => cause,
 				});
 				const current = yield* repository.readProjectFx(project.projectId);
-				const currentNotes = yield* repository.listNotesFx(project.projectId);
 				if (
 					!isCurrentFn() ||
 					current === null ||
-					readSnapshotKeyFn(current, currentNotes) !== snapshotKey
+					readSnapshotKeyFn(current) !== snapshotKey
 				)
 					return yield* Effect.fail(
 						new Error("The project changed. Start a new export."),

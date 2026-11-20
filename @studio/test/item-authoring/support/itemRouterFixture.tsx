@@ -1,3 +1,4 @@
+// long-file: 269 lines; one real Studio router and runtime harness shared by the Item navigation, form and delete lifecycle tests.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
@@ -61,7 +62,6 @@ afterAll(() => RendererRuntime.dispose());
 export const createFixtureFn = async ({
 	initialPath = "/studio/view-a/items/list?query=water",
 	projectLoaderFn,
-	filterLoaderFn,
 	outsideLoaderFn,
 	detailViewFn,
 	formViewFn,
@@ -69,7 +69,6 @@ export const createFixtureFn = async ({
 }: {
 	readonly initialPath?: string;
 	readonly projectLoaderFn?: (projectId: string) => Promise<void> | undefined;
-	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly detailViewFn?: () => ReactNode;
 	readonly formViewFn?: () => ReactNode;
@@ -129,10 +128,6 @@ export const createFixtureFn = async ({
 		studio: {
 			awaitIdleFn,
 			refreshProjectFn,
-			listNotesFn: async () => ({
-				type: "success",
-				value: [],
-			}),
 			onProjectChangedFn: () => () => undefined,
 		},
 	});
@@ -171,10 +166,6 @@ export const createFixtureFn = async ({
 		path: "items/list",
 		validateSearch: createStudioProjectIdItemsListRouteFn(routeId).options.validateSearch,
 		...createStudioProjectIdItemsListViewFn(routeId),
-		loaderDeps: ({ search }) => ({
-			view: search.view,
-		}),
-		loader: ({ deps }) => filterLoaderFn?.(deps.view),
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
@@ -261,13 +252,6 @@ export const createFixtureFn = async ({
 		exitFn: () => buttonFn("StudioExit").click(),
 		refreshFn: () => buttonFn("StudioProjectRefresh").click(),
 		isPendingFn: () => buttonFn("StudioExit").disabled,
-		viewButtonFn: (view: "name" | "with-note") => {
-			const button = host.querySelector<HTMLButtonElement>(
-				`[data-ui="StudioItemView"][data-action="open section ${view}"]`,
-			);
-			if (button === null) throw new Error(`Missing ${view}.`);
-			return button;
-		},
 		navigateFn: (href: string) =>
 			act(async () => {
 				await router.navigate({

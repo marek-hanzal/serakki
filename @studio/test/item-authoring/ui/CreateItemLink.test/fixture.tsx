@@ -1,3 +1,4 @@
+// long-file: 367 lines; one real Studio router and runtime harness for the CreateItemLink tests.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -167,10 +168,6 @@ export const createFixtureFn = async ({
 		studio: {
 			awaitIdleFn,
 			refreshProjectFn,
-			listNotesFn: async () => ({
-				type: "success",
-				value: [],
-			}),
 			onProjectChangedFn: () => () => undefined,
 		},
 	});
@@ -224,9 +221,7 @@ export const createFixtureFn = async ({
 						component: () => (
 							<List
 								query=""
-								view="name"
 								onQueryChangeFn={() => undefined}
-								onViewChangeFn={() => undefined}
 							/>
 						),
 						loader: ({ params }) => sourceLoaderFn?.(params.projectId),

@@ -1,4 +1,4 @@
-// long-file: 268 lines; one Image library page: filters, empty states, import controls and the virtual card grid bind one manager controller.
+// long-file: 251 lines; one Image library page: filters, empty states, import controls and the virtual card grid bind one manager controller.
 import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
@@ -14,7 +14,6 @@ import {
 	SearchX,
 	BadgeCheck,
 	ImagePlus,
-	NotebookPen,
 	type LucideIcon,
 } from "lucide-react";
 import { memo, useCallback } from "react";
@@ -53,12 +52,6 @@ const imageFilters = [
 		label: "Unused",
 		value: "unused",
 		shortcut: "u",
-	},
-	{
-		icon: NotebookPen,
-		label: "With note",
-		value: "with-note",
-		shortcut: "w",
 	},
 ] as const;
 
@@ -127,11 +120,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 			title: "No images yet",
 			description: "Import images to start the library.",
 		};
-	} else if (
-		!controller.notesLoading &&
-		controller.notesError === undefined &&
-		controller.resources.length === 0
-	) {
+	} else if (controller.resources.length === 0) {
 		if (props.filter === "unused" && props.query.trim() === "") {
 			emptyState = {
 				icon: BadgeCheck,
@@ -204,7 +193,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 							content={
 								<Markdown>
 									{
-										"**Images are pictures that keep their original shape.** Use them for the Hero or illustrations in game text. For square Item pictures, use Artwork instead.\n\nImport a picture, then open it to rename or replace it, compare the original with the version included in the game, or add design Notes. **Usage** shows where it is used in your saved project.\n\n**Unused** finds Images that nothing in the saved project uses. **With note** finds entries with design notes attached. Remove or replace the uses listed in Usage before deleting an entry."
+										"**Images are pictures that keep their original shape.** Use them for the Hero or illustrations in game text. For square Item pictures, use Artwork instead.\n\nImport a picture, then open it to rename it, replace it or compare the original with the version included in the game. **Usage** shows where it is used in your saved project.\n\n**Unused** finds Images that nothing in the saved project uses. Remove or replace the uses listed in Usage before deleting an entry."
 									}
 								</Markdown>
 							}
@@ -231,12 +220,6 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 					<p className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 						{String(controller.importError)}
 					</p>
-				)}
-				{controller.notesLoading ? (
-					<p className="mb-3 text-sm text-muted">Loading notes…</p>
-				) : null}
-				{controller.notesError === undefined ? null : (
-					<p className="mb-3 text-sm text-error-foreground">Could not load notes.</p>
 				)}
 				{controller.importedCount === undefined ? null : (
 					<p className="mb-3 text-sm text-success">

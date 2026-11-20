@@ -1,16 +1,12 @@
-import { projectNotesUpdateFn } from "~studio/project-authoring/serverfn/projectNotesUpdateFn";
 import { projectItemsUpsertFn } from "~studio/project-authoring/serverfn/projectItemsUpsertFn";
 import { projectResourcesReplaceFn } from "~studio/project-authoring/serverfn/projectResourcesReplaceFn";
 import { projectConfigFn } from "~studio/project-authoring/serverfn/projectConfigFn";
 import { projectReadFn } from "~studio/project-authoring/serverfn/projectReadFn";
-import { projectNotesListFn } from "~studio/project-authoring/serverfn/projectNotesListFn";
 import { projectListFn } from "~studio/project-authoring/serverfn/projectListFn";
 import { projectResourcesDeleteFn } from "~studio/project-authoring/serverfn/projectResourcesDeleteFn";
 import { projectResourcesMetadataFn } from "~studio/project-authoring/serverfn/projectResourcesMetadataFn";
 import { projectResourcesOptimizeFn } from "~studio/project-authoring/serverfn/projectResourcesOptimizeFn";
 import { projectItemsDeleteFn } from "~studio/project-authoring/serverfn/projectItemsDeleteFn";
-import { projectNotesDeleteFn } from "~studio/project-authoring/serverfn/projectNotesDeleteFn";
-import { projectNotesCreateFn } from "~studio/project-authoring/serverfn/projectNotesCreateFn";
 import { projectDeleteFn } from "~studio/project-authoring/serverfn/projectDeleteFn";
 import { projectCreateFn } from "~studio/project-authoring/serverfn/projectCreateFn";
 import { projectIdleFn } from "~studio/project-authoring/serverfn/projectIdleFn";
@@ -25,7 +21,6 @@ import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import { ProjectPersistenceStatusSchema } from "~studio/project-authoring/schema/ProjectPersistenceStatusSchema";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 /** Creates the HTTP project capability; availability remains a separate host query. */
@@ -88,47 +83,6 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 							data: {
 								projectId,
 							},
-						}),
-					() => undefined,
-				),
-			),
-		createNoteFx: (request) =>
-			writeFx(
-				"create-note",
-				callFx(
-					"create-note",
-					() =>
-						projectNotesCreateFn({
-							fetch: connection.fetchFn,
-							data: {
-								...request,
-								itemUids: [
-									...request.itemUids,
-								],
-								resourceUids: [
-									...request.resourceUids,
-								],
-							},
-						}),
-					(value) => {
-						const note = NoteSchema.parse(value);
-						if (note.projectId !== request.projectId)
-							throw new Error(
-								"Studio note project identity does not match the request.",
-							);
-						return note;
-					},
-				),
-			),
-		deleteNoteFx: (request) =>
-			writeFx(
-				"delete-note",
-				callFx(
-					"delete-note",
-					() =>
-						projectNotesDeleteFn({
-							fetch: connection.fetchFn,
-							data: request,
 						}),
 					() => undefined,
 				),
@@ -217,23 +171,6 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				}),
 			(value) => ProjectCandidateSchema.array().parse(value),
 		),
-		listNotesFx: (projectId) =>
-			callFx(
-				"list-notes",
-				() =>
-					projectNotesListFn({
-						fetch: connection.fetchFn,
-						data: {
-							projectId,
-						},
-					}),
-				(value) => {
-					const notes = NoteSchema.array().parse(value);
-					if (notes.some((note) => note.projectId !== projectId))
-						throw new Error("Studio note stream identity does not match the request.");
-					return notes;
-				},
-			),
 		readProjectFx: (projectId) =>
 			callFx(
 				"read-project",
@@ -295,32 +232,6 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 							data: request,
 						}),
 					ProjectCommitPayloadSchema.parse,
-				),
-			),
-		updateNoteFx: (request) =>
-			writeFx(
-				"update-note",
-				callFx(
-					"update-note",
-					() =>
-						projectNotesUpdateFn({
-							fetch: connection.fetchFn,
-							data: {
-								...request,
-								itemUids: [
-									...request.itemUids,
-								],
-								resourceUids: [
-									...request.resourceUids,
-								],
-							},
-						}),
-					(value) => {
-						const note = NoteSchema.parse(value);
-						if (note.projectId !== request.projectId || note.noteId !== request.noteId)
-							throw new Error("Studio note identity does not match the request.");
-						return note;
-					},
 				),
 			),
 	} satisfies ProjectRepository.Service;

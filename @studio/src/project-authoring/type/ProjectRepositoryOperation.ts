@@ -3,14 +3,11 @@ export type ProjectRepositoryOperation =
 	| "build-project"
 	| "save-build-version"
 	| "create-project"
-	| "create-note"
 	| "dismiss-invalid-project"
 	| "delete-project"
 	| "delete-item"
 	| "delete-resource"
-	| "delete-note"
 	| "import-json-directory"
-	| "list-notes"
 	| "list-projects"
 	| "open-project-directory"
 	| "optimize-resource"
@@ -22,5 +19,4 @@ export type ProjectRepositoryOperation =
 	| "refresh-project"
 	| "save-resource-metadata"
 	| "upsert-item"
-	| "upsert-resource"
-	| "update-note";
+	| "upsert-resource";

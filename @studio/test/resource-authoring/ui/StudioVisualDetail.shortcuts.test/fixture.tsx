@@ -1,3 +1,4 @@
+// long-file: 277 lines; one real Studio router and runtime harness for the StudioVisualDetail shortcuts tests.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -49,9 +50,7 @@ const Detail = ({ type }: { readonly type: "artwork" | "image" }) => {
 			sectionTitle="Overview"
 			type={type}
 			resourceUid={resourceUid}
-			filter={
-				search.filter === "unused" || search.filter === "with-note" ? search.filter : "all"
-			}
+			filter={search.filter === "unused" ? search.filter : "all"}
 			query={search.query ?? ""}
 			help={{
 				title: "Overview",
@@ -189,10 +188,7 @@ export const createFixtureFn = async ({
 			},
 			component: () => <Detail type={segment === "artwork" ? "artwork" : "image"} />,
 			validateSearch: (search) => ({
-				filter:
-					search.filter === "unused" || search.filter === "with-note"
-						? search.filter
-						: "all",
+				filter: search.filter === "unused" ? search.filter : "all",
 				query: typeof search.query === "string" ? search.query : "",
 			}),
 		});
@@ -200,14 +196,12 @@ export const createFixtureFn = async ({
 			[
 				"overview",
 				"usage",
-				"notes",
 				"delete",
 			].map((path) =>
 				createRoute({
 					getParentRoute: () => detail,
 					path,
-					component: () =>
-						path === "notes" ? <textarea defaultValue="Notes draft" /> : null,
+					component: () => null,
 					loader: () => (path === "usage" ? usageLoaderFn?.() : undefined),
 				}),
 			),
@@ -270,15 +264,6 @@ export const createFixtureFn = async ({
 			act(async () => {
 				await router.navigate({
 					href,
-				});
-			}),
-		removeResourceFn: (uid: number) =>
-			act(async () => {
-				RendererAtomRegistry.set(StudioProjectAtom(project.projectId), {
-					replacement: {
-						...project,
-						resources: project.resources.filter((entry) => entry.uid !== uid),
-					},
 				});
 			}),
 		closeFn: async () => {

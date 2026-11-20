@@ -157,15 +157,6 @@
 				"additionalProperties": false
 			},
 			"description": "Inventory of the project’s typed media files and their metadata. Resource roles in config reference entries by UID."
-		},
-		"notes": {
-			"type": "object",
-			"propertyNames": {
-				"$ref": "urn:serakki:schema:project#/$defs/IdKeySchema"
-			},
-			"additionalProperties": {
-				"$ref": "urn:serakki:schema:project#/$defs/StudioProjectNoteFileSchema"
-			}
 		}
 	},
 	"required": [
@@ -173,13 +164,12 @@
 		"revision",
 		"version",
 		"config",
-		"resources",
-		"notes"
+		"resources"
 	],
 	"additionalProperties": false,
 	"$id": "urn:serakki:schema:project",
 	"title": "Serakki project authoring schema",
-	"description": "One complete authoring project with config, Notes and typed resource metadata.",
+	"description": "One complete authoring project with config and typed resource metadata.",
 	"$defs": {
 		"SerakkiVersionSchema": {
 			"type": "string",
@@ -3742,54 +3732,6 @@
 				}
 			],
 			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
-		},
-		"StudioProjectNoteFileSchema": {
-			"type": "object",
-			"properties": {
-				"content": {
-					"$ref": "urn:serakki:schema:project#/$defs/NoteContentSchema"
-				},
-				"itemUids": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					}
-				},
-				"resourceUids": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-					}
-				},
-				"createdAtMs": {
-					"$ref": "urn:serakki:schema:project#/$defs/NoteTimestampSchema"
-				},
-				"updatedAtMs": {
-					"$ref": "urn:serakki:schema:project#/$defs/NoteTimestampSchema"
-				}
-			},
-			"required": [
-				"content",
-				"createdAtMs",
-				"updatedAtMs"
-			],
-			"additionalProperties": false,
-			"description": "One Note body stored under its ID in project.json.notes."
-		},
-		"NoteContentSchema": {
-			"type": "string",
-			"minLength": 1,
-			"maxLength": 20000,
-			"description": "One non-empty project note written as Markdown."
-		},
-		"NoteTimestampSchema": {
-			"type": "integer",
-			"minimum": 0,
-			"maximum": 8640000000000000,
-			"description": "A non-negative whole millisecond timestamp within the JavaScript Date range.",
-			"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
 		}
 	}
 }

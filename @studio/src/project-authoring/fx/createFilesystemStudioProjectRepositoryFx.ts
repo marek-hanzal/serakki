@@ -1,3 +1,4 @@
+// long-file: 430 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
 import { Cause, Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 
@@ -52,25 +53,18 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 		{
 			readonly configToken: symbol;
 			readonly authoringToken: string;
-			readonly notes: createMemoryProjectRepositoryFx.Snapshot["notes"];
 		}
 	>();
 	const nextIdentityFx = yield* RuntimeIdentityFx;
 	const publicationPrefix = yield* nextIdentityFx;
 	let publicationSequence = 0;
-	const readPublicationTokensFx = ({
-		project,
-		notes,
-	}: createMemoryProjectRepositoryFx.Snapshot) =>
+	const readPublicationTokensFx = ({ project }: createMemoryProjectRepositoryFx.Snapshot) =>
 		Effect.sync(() => {
 			const previous = publicationTokens.get(project);
-			if (previous?.notes === notes) return previous;
-			const authoringToken = `${publicationPrefix}:${++publicationSequence}`;
+			if (previous !== undefined) return previous;
 			const tokens = {
-				// Graph reads configuration; Note edits preserve their existing pins.
-				configToken: previous?.configToken ?? Symbol(),
-				authoringToken,
-				notes,
+				configToken: Symbol(),
+				authoringToken: `${publicationPrefix}:${++publicationSequence}`,
 			};
 			publicationTokens.set(project, tokens);
 			return tokens;
@@ -252,8 +246,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 							readPersistenceStatusFx: autosave.readStatusFx,
 							readProjectFx: (projectId) =>
 								withPublicationPermitFx(core.readProjectFx(projectId)),
-							listNotesFx: (projectId) =>
-								withPublicationPermitFx(core.listNotesFx(projectId)),
 							upsertItemFx: (props) =>
 								withPublicationPermitFx(core.upsertItemFx(props)),
 							deleteItemFx: (props) =>
@@ -264,12 +256,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								withPublicationPermitFx(core.deleteResourcesFx(props)),
 							deleteResourceFx: (props) =>
 								withPublicationPermitFx(core.deleteResourceFx(props)),
-							createNoteFx: (props) =>
-								withPublicationPermitFx(core.createNoteFx(props)),
-							updateNoteFx: (props) =>
-								withPublicationPermitFx(core.updateNoteFx(props)),
-							deleteNoteFx: (props) =>
-								withPublicationPermitFx(core.deleteNoteFx(props)),
 							replaceConfigFx: (props) =>
 								withPublicationPermitFx(
 									Effect.gen(function* () {
@@ -287,7 +273,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										return commit;
 									}),
 								),
-							readProjectSnapshotFx: (projectId, knownToken, includeNotes) =>
+							readProjectSnapshotFx: (projectId, knownToken) =>
 								withPublicationPermitFx(
 									Effect.gen(function* () {
 										const snapshot = yield* core.readSnapshotFx(projectId);
@@ -295,7 +281,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 										if (snapshot === null || state === undefined) return null;
 										const { configToken: token, authoringToken } =
 											yield* readPublicationTokensFx(snapshot);
-										return !includeNotes && token === knownToken
+										return token === knownToken
 											? {
 													status: "unchanged" as const,
 													token,
@@ -305,13 +291,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 													token,
 													project: cloneProjectFn(snapshot.project),
 													authoringToken,
-													...(includeNotes
-														? {
-																notes: structuredClone(
-																	snapshot.notes,
-																),
-															}
-														: {}),
 													root: state.paths.root,
 												};
 									}),

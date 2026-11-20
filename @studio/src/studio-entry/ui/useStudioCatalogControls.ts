@@ -1,10 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import { useStudioCatalogNavigation } from "~studio/studio-entry/ui/useStudioCatalogNavigation";
 import { useStudioSearchDraft } from "~studio/studio-entry/ui/useStudioSearchDraft";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
-import type { selectItemCollectionFn } from "~studio/item-authoring/fn/selectItemCollectionFn";
 
 export namespace useStudioCatalogControls {
 	export interface Props {
@@ -14,8 +13,7 @@ export namespace useStudioCatalogControls {
 	}
 
 	export interface SearchChange {
-		readonly filter?: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
-		readonly view?: selectItemCollectionFn.View;
+		readonly filter?: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 	}
 
 	export interface Output {

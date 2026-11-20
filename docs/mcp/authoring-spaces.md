@@ -38,7 +38,7 @@ const removed = await edit_space_cells({ input: JSON.stringify({
 if (removed.isError) throw new Error('Source removal failed; reread before continuing');
 await edit_space_cells({ input: JSON.stringify({
   token: removed.structuredContent.token, spaceUid: startSpaceUid,
-  changes: [{ type: 'place', x: 4, y: 3, itemUid: noteUid }]
+  changes: [{ type: 'place', x: 4, y: 3, itemUid: letterUid }]
 }) });
 ```
 

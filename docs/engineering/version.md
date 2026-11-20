@@ -35,7 +35,7 @@ Owners: [`SerakkiAppVersion`](../../@game/src/application-version/constant/Serak
 
 - The Serakki release version is the only application-format version; never add `format`, `formatVersion`, namespaces, duplicated path identities or fixed-value metadata.
 - `$schema` and schema `$id` are JSON Schema identity, not format versions; public schemas use stable explicit IDs.
-- A path owns filename/directory identity: item UID/type, note ID, version ID, package/save namespace, resource ID/kind.
+- A path owns filename/directory identity: item UID/type, version ID, package/save namespace, resource ID/kind.
 - A payload owns domain data and provenance that cannot be safely reconstructed.
 - A manifest stores lengths and hashes only where byte slicing or integrity requires them.
 - An external field is valid only when its owner and a reader that cannot derive it are both clear.

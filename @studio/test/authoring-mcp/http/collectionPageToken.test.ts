@@ -72,14 +72,6 @@ it("rejects foreign collection pages and expires a pinned page after write or sa
 			name: "atmosphere_collection",
 			arguments: filters,
 		},
-		{
-			name: "note_collection",
-			arguments: {
-				...filters,
-				itemUid: U.water,
-				resourceUid: U.waterArtwork,
-			},
-		},
 	];
 	const call = {
 		name: P.string,

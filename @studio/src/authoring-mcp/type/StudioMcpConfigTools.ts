@@ -1,6 +1,5 @@
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { Effect } from "effect";
-import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
@@ -9,15 +8,6 @@ export interface StudioMcpConfigTools {
 	readonly server: McpServer;
 	readonly readProjectFx: () => Effect.Effect<
 		ProjectPayloadSchema.Type & {
-			readonly token: string;
-		},
-		unknown,
-		ProjectRepository
-	>;
-	readonly readNotesFx: () => Effect.Effect<
-		{
-			readonly project: ProjectPayloadSchema.Type;
-			readonly notes: readonly NoteSchema.Type[];
 			readonly token: string;
 		},
 		unknown,

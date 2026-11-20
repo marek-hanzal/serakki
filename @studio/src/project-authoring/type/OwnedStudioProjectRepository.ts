@@ -16,7 +16,6 @@ export interface OwnedStudioProjectRepository
 	readonly readProjectSnapshotFx: (
 		projectId: string,
 		knownToken?: symbol,
-		includeNotes?: boolean,
 	) => Effect.Effect<ProjectSnapshotRead | null, ProjectRepositoryError>;
 	/** Checks the current open publication and returns the token of the accepted write. */
 	readonly writeProjectSnapshotFx: <Value, Failure, Requirements>(props: {

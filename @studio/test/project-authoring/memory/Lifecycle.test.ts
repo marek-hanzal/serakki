@@ -17,7 +17,7 @@ const creation = {
 	resources: studioTestPayload.resources,
 };
 
-it("renames project identity, notes and resource admission together while rejecting occupied identities without publication", async () => {
+it("renames project identity and resource admission together while rejecting occupied identities without publication", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
@@ -36,21 +36,8 @@ it("renames project identity, notes and resource admission together while reject
 			},
 		}),
 	);
-	const note = await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: project.projectId,
-			content: "Same world",
-			itemUids: [
-				StudioTestUids.water,
-			],
-			resourceUids: [
-				StudioTestUids.hero,
-			],
-		}),
-	);
-	// The Note has reserved a project UID; rejection must preserve this accepted snapshot.
 	const beforeRename = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	if (beforeRename === null) throw new Error("The Note's Project must remain open.");
+	if (beforeRename === null) throw new Error("The Project must remain open.");
 	const snapshot = repository.readResourcesFn();
 	await expect(
 		Effect.runPromise(
@@ -86,12 +73,6 @@ it("renames project identity, notes and resource admission together while reject
 	);
 	expect(renamed.previousRevision).toBe(project.revision);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toBeNull();
-	expect(await Effect.runPromise(repository.listNotesFx("renamed"))).toEqual([
-		{
-			...note,
-			projectId: "renamed",
-		},
-	]);
 	expect(
 		repository
 			.readResourcesFn()

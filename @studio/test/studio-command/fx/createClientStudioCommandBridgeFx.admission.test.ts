@@ -86,7 +86,7 @@ it.each([
 						}),
 						createRoute({
 							getParentRoute: () => studio,
-							path: "notes",
+							path: "export",
 						}),
 					]),
 				]),
@@ -137,7 +137,7 @@ it.each([
 				);
 			} else {
 				await router.navigate({
-					href: `/studio/${project.projectId}/notes`,
+					href: `/studio/${project.projectId}/export`,
 				});
 				await router.navigate({
 					href: `/studio/${project.projectId}/board`,

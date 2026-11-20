@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createFixtureFn } from "~test/item-authoring/ui/ItemListView.shortcuts.test/fixture";
+import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";

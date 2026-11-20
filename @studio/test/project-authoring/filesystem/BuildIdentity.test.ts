@@ -72,7 +72,7 @@ const setupFn = async () => {
 	};
 };
 
-it("reuses exact native builds across detached reads and Notes, then reads rebuilt same-marker bytes", async () => {
+it("reuses exact native builds across detached reads, then reads rebuilt same-marker bytes", async () => {
 	const { repository, project, readBuiltFx, replaceFromDiskFn, consumeFx, sourceReadFn } =
 		await setupFn();
 	const artifact = await Effect.runPromise(
@@ -86,14 +86,6 @@ it("reuses exact native builds across detached reads and Notes, then reads rebui
 	const reads = sourceReadFn.mock.calls.length;
 	expect(reads).toBeGreaterThan(0);
 	await Effect.runPromise(repository.readProjectFx(project.projectId));
-	await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: project.projectId,
-			content: "Note",
-			itemUids: [],
-			resourceUids: [],
-		}),
-	);
 	const reused = await Effect.runPromise(
 		repository.buildProjectFx({
 			projectId: project.projectId,

@@ -36,8 +36,8 @@ Hint: STUDIO_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP 
 - Request limits: 1 MiB body, 10,000 argument members, 100,000 elements and depth 64 inside `input`. Split large changes; an oversized request returns HTTP 413 and a rejected call never writes.
 - Invalid input returns `INVALID_JSON` or `INVALID_TOOL_INPUT` with `issues[{ path, message }]` (at most 20, plus `omittedIssues`); fix the listed paths and resend with the same token.
 - Writes replace each supplied value completely. Read first, keep unchanged peers, then write.
-- Large create/edit payloads are a JSON string in `input`; Board, Note and simple guarded tools take direct arguments.
-- Every saved authoring write resets an open Board's runtime. Note writes do not.
+- Large create/edit payloads are a JSON string in `input`; Board and simple guarded tools take direct arguments.
+- Every saved authoring write resets an open Board's runtime.
 - For small logic changes use `item_section_read` + `edit_item_sections` (topic `authoring-logic`), not whole-Item patches.
 - An authored relationship proves a possibility, not runtime feasibility. Check Board capacity, Rules, materials and return routes, then prove it on the Board (topic `board`).
 - Design from the requested theme and player decisions. Examples show engine primitives, not content to copy.
@@ -55,7 +55,6 @@ Every definition UID is a JSON number, a positive u32 (1–4294967295). Strings 
 | Atmosphere (+ preset phases) | server (`create_atmosphere`) | receipt `atmosphereUid` |
 | Material | server (`create_materials`) | receipt `materialUids` |
 | Artwork | server (`artwork_import`) | receipt `artworkId` |
-| Note | server (`create_note`) | receipt `noteId` |
 | Production Line | you | unique across the whole project |
 | Interval, Interaction, Condition, Condition group | you | unique on that Item (groups across all its Conditions) |
 | Atmosphere phase you add | you | unique in that Atmosphere |

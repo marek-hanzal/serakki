@@ -5,7 +5,6 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import type { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";
 import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
-import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import { persistFilesystemProjectSnapshotFx } from "~studio/project-authoring/fx/persistFilesystemProjectSnapshotFx";
@@ -16,7 +15,6 @@ export namespace persistProjectFixtureFx {
 		readonly revision: ProjectSchema.Type["revision"];
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<ResourceSchema.Type>;
-		readonly notes?: ReadonlyArray<NoteSchema.Type>;
 	}
 }
 
@@ -61,7 +59,6 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 		filesystemWrite,
 		snapshot: {
 			project,
-			notes: next.notes ?? [],
 			sources: next.resources.map((resource) => ({
 				identity: {
 					projectId,

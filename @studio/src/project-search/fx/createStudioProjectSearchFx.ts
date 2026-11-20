@@ -27,7 +27,7 @@ const createCatalogSearchFx = <Value>(
 		};
 	});
 
-/** Owns only snapshot-local indexes; callers apply live Notes/identity filters to ranked results. */
+/** Owns only snapshot-local indexes; callers apply live identity filters to ranked results. */
 export const createStudioProjectSearchFx = Effect.fn("createStudioProjectSearchFx")(function* (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 ) {

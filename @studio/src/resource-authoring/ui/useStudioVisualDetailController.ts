@@ -1,11 +1,10 @@
 import type { z } from "zod";
-import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
-import { resolvePath, useRouter, useRouterState } from "@tanstack/react-router";
+import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/StudioArtworkDetailSections";
@@ -16,7 +15,7 @@ import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcu
 
 export namespace useStudioVisualDetailController {
 	export interface Props {
-		readonly filter: ArtworkCatalogFilterSchema.Type | ImageCatalogFilterSchema.Type;
+		readonly filter: ArtworkCollectionFilterSchema.Type | ImageCatalogFilterSchema.Type;
 		readonly query: string;
 		readonly resourceUid: number;
 		readonly type: "artwork" | "image";
@@ -25,7 +24,6 @@ export namespace useStudioVisualDetailController {
 	export interface Output {
 		readonly projectId: string;
 		readonly resource: z.infer<typeof ResourceProjectionSchema> | undefined;
-		readonly canEdit: boolean;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
 		readonly sections: ReadonlyArray<
 			StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
@@ -33,7 +31,7 @@ export namespace useStudioVisualDetailController {
 	}
 }
 
-/** Owns the routed visual lifetime; a retained Notes shell never grants canonical write admission. */
+/** Owns the routed visual lifetime and its section shortcuts for the canonical resource. */
 export const useStudioVisualDetailController = ({
 	filter,
 	query,
@@ -45,31 +43,14 @@ export const useStudioVisualDetailController = ({
 	const project = useStudioProject();
 	const router = useRouter();
 	const editActionRef = useStudioEditShortcut();
-	const canonicalResource = project.resources.find(
+	const resource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,
 	);
-	const retainedResource = useStudioRetainedSource(
-		JSON.stringify([
-			project.projectId,
-			type,
-			resourceUid,
-		]),
-		canonicalResource,
-	);
-	const notesActive = useRouterState({
-		select: (state) =>
-			state.matches.at(-1)?.fullPath ===
-			(type === "artwork"
-				? resolvePath(studioEntry, "./artwork/$resourceUid/detail/notes", "preserve")
-				: resolvePath(studioEntry, "./images/$resourceUid/detail/notes", "preserve")),
-	});
-	// Retain the Notes shell, while its controller blocks writes to a deleted scope.
-	const resource = canonicalResource ?? (notesActive ? retainedResource : undefined);
 	const sections: ReadonlyArray<
 		StudioArtworkDetailSections.Section | StudioImageDetailSections.Section
 	> = type === "artwork" ? StudioArtworkDetailSections : StudioImageDetailSections;
 	const navigation = useStudioShellNavigation();
-	const admitted = canonicalResource !== undefined && navigation.enabled;
+	const admitted = resource !== undefined && navigation.enabled;
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -136,7 +117,6 @@ export const useStudioVisualDetailController = ({
 	return {
 		projectId: project.projectId,
 		resource,
-		canEdit: canonicalResource !== undefined,
 		editActionRef,
 		sections,
 	};

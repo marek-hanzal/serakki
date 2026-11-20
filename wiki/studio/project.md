@@ -23,7 +23,7 @@ Write **Project → Introduction** as a short letter: what the player wants, how
 
 Save, then use **View** to inspect the letter and any missing pictures. Players see it on first entry; an existing acknowledged save skips it. Leave it empty to continue after the tutorial without a letter.
 
-[Item](../glossary.md#item) descriptions also support Markdown. Put your own design reminders in [Notes](inspect-and-build.md#keep-design-notes), which stay in Studio.
+[Item](../glossary.md#item) descriptions also support Markdown.
 
 ## Translate the world
 

@@ -88,20 +88,6 @@ export namespace TestRendererApi {
 			readonly upsertItemFn: (
 				request: TestStudioProjectTransport.UpsertItemRequest,
 			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Commit>>;
-			readonly listNotesFn: (
-				projectId: string,
-			) => Promise<
-				StudioProjectTransport.Result<ReadonlyArray<TestStudioProjectTransport.Note>>
-			>;
-			readonly createNoteFn: (
-				request: TestStudioProjectTransport.CreateNoteRequest,
-			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Note>>;
-			readonly updateNoteFn: (
-				request: TestStudioProjectTransport.UpdateNoteRequest,
-			) => Promise<StudioProjectTransport.Result<TestStudioProjectTransport.Note>>;
-			readonly deleteNoteFn: (
-				request: TestStudioProjectTransport.DeleteNoteRequest,
-			) => Promise<StudioProjectTransport.Result<void>>;
 		};
 		readonly studioMcp: {
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;

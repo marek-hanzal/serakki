@@ -7,17 +7,15 @@ import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 export const StudioOverviewCard = ({
 	action,
 	body,
-	dataUi = "StudioOverviewCard",
 	title,
 }: {
 	readonly action: ReactNode;
 	readonly body: ReactNode;
-	readonly dataUi?: string;
 	readonly title: string;
 }) => (
 	<section
 		className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
-		data-ui={dataUi}
+		data-ui="StudioOverviewCard"
 	>
 		<FormSectionDivider
 			title={title}

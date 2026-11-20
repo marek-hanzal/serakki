@@ -1,5 +1,6 @@
+// long-file: 481 lines; what one memory commit admits, rejects and publishes.
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -168,53 +169,6 @@ it("serializes competing revision writes, drains idle, and detaches the successf
 		),
 	).rejects.toThrow(`Item ${U.water} already exists.`);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
-	// Exercise the real Note owner: zero, definition/resource collisions and the just-published Note reroll.
-	const draws = [
-		0,
-		U.water,
-		U.hero,
-		4242,
-		4242,
-		4243,
-	];
-	const random = vi.spyOn(crypto, "getRandomValues").mockImplementation((array) => {
-		const word = draws.shift();
-		if (!(array instanceof Uint32Array) || word === undefined)
-			throw new Error("Unexpected UID entropy request");
-		array[0] = word;
-		return array;
-	});
-	try {
-		const firstNote = await Effect.runPromise(
-			repository.createNoteFx({
-				projectId: project.projectId,
-				content: "First",
-				itemUids: [],
-				resourceUids: [],
-			}),
-		);
-		const secondNote = await Effect.runPromise(
-			repository.createNoteFx({
-				projectId: project.projectId,
-				content: "Second",
-				itemUids: [],
-				resourceUids: [],
-			}),
-		);
-		expect([
-			firstNote.noteId,
-			secondNote.noteId,
-		]).toEqual([
-			4242,
-			4243,
-		]);
-		expect(draws).toEqual([]);
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
-			current,
-		);
-	} finally {
-		random.mockRestore();
-	}
 });
 
 it("rejects global line collisions and changed broken Space references while allowing unrelated unfinished drafts", async () => {
@@ -496,25 +450,13 @@ it("rejects global line collisions and changed broken Space references while all
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
 });
 
-it("applies authoritative force-delete cleanup and note reconciliation in one commit after guarded delete rejects", async () => {
+it("applies authoritative force-delete cleanup in one commit after guarded delete rejects", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
 		}),
 	);
 	const project = await Effect.runPromise(repository.createProjectFx(creation));
-	const note = await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: project.projectId,
-			content: "Linked item",
-			itemUids: [
-				U.water,
-			],
-			resourceUids: [
-				U.hero,
-			],
-		}),
-	);
 	await expect(
 		Effect.runPromise(
 			repository.deleteItemFx({
@@ -536,10 +478,4 @@ it("applies authoritative force-delete cleanup and note reconciliation in one co
 	);
 	expect(deleted.config.itemById.has(U.water)).toBe(false);
 	expect(deleted.config.spaces?.[0]?.board).toEqual([]);
-	const updated = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
-	expect(updated?.itemUids).toEqual([]);
-	expect(updated?.resourceUids).toEqual([
-		U.hero,
-	]);
-	expect(updated?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
 });

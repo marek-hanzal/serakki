@@ -1,4 +1,4 @@
-import { createFixtureFn } from "../ItemListView.shortcuts.test/fixture";
+import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 import { useParams, useSearch } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act } from "react";

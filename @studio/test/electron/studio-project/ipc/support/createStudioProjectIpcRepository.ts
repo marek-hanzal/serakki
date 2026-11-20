@@ -72,16 +72,6 @@ const studioProjectIpcBuild = {
 	),
 };
 
-const studioProjectIpcNote = {
-	noteId: 7001,
-	projectId: studioProjectIpcProject.projectId,
-	content: "A project note",
-	itemUids: [],
-	resourceUids: [],
-	createdAtMs: 4,
-	updatedAtMs: 4,
-};
-
 /** Creates one explicit repository spy for the studio-project IPC boundary. */
 export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository => ({
 	awaitIdleFx: Effect.void,
@@ -94,20 +84,6 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 	createProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	dismissInvalidProjectFx: vi.fn(() => Effect.void),
 	deleteProjectFx: vi.fn(() => Effect.void),
-	createNoteFx: vi.fn(({ projectId, content, itemUids, resourceUids }) =>
-		Effect.succeed({
-			...studioProjectIpcNote,
-			projectId,
-			content,
-			itemUids: [
-				...itemUids,
-			],
-			resourceUids: [
-				...resourceUids,
-			],
-		}),
-	),
-	deleteNoteFx: vi.fn(() => Effect.void),
 	deleteItemFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	saveResourceMetadataFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	deleteResourceFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
@@ -119,11 +95,6 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 			project: studioProjectIpcDescriptor,
 		},
 	]),
-	listNotesFx: vi.fn(() =>
-		Effect.succeed([
-			studioProjectIpcNote,
-		]),
-	),
 	openProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	readProjectFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	withProjectBuildPathFx: vi.fn((_request, useFx) =>
@@ -140,20 +111,5 @@ export const createStudioProjectIpcRepository = (): OwnedStudioProjectRepository
 	replaceResourceFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
 	upsertItemFx: vi.fn(() => Effect.succeed(studioProjectIpcCommit)),
 	upsertResourceFilesFx: vi.fn(() => Effect.succeed(studioProjectIpcProject)),
-	updateNoteFx: vi.fn(({ projectId, noteId, content, itemUids, resourceUids }) =>
-		Effect.succeed({
-			...studioProjectIpcNote,
-			projectId,
-			noteId,
-			content,
-			itemUids: [
-				...itemUids,
-			],
-			resourceUids: [
-				...resourceUids,
-			],
-			updatedAtMs: 5,
-		}),
-	),
 	closeFx: Effect.void,
 });

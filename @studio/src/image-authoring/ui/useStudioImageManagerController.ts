@@ -9,8 +9,6 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import { useStudioResourceImport } from "~studio/resource-authoring/ui/useStudioResourceImport";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 
-import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
-
 export namespace useStudioImageManagerController {
 	export interface Props {
 		readonly filter: ImageCatalogFilterSchema.Type;
@@ -24,8 +22,6 @@ export namespace useStudioImageManagerController {
 		readonly importDisabled: boolean;
 		readonly importedCount?: number;
 		readonly importPending: boolean;
-		readonly notesError?: unknown;
-		readonly notesLoading: boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openImportFn: () => void;
 		readonly resources: ReadonlyArray<z.infer<typeof ResourceProjectionSchema>>;
@@ -40,7 +36,6 @@ export const useStudioImageManagerController = ({
 }: useStudioImageManagerController.Props): useStudioImageManagerController.Output => {
 	const project = useStudioProject();
 	const search = useStudioProjectSearch();
-	const notes = useProjectNotes(project.projectId);
 	const resourceImport = useStudioResourceImport({
 		projectId: project.projectId,
 		type: "image",
@@ -56,12 +51,6 @@ export const useStudioImageManagerController = ({
 			project.config,
 		],
 	);
-	const notedResourceUids = useMemo(
-		() => new Set(notes.notes.flatMap((note) => note.resourceUids)),
-		[
-			notes.notes,
-		],
-	);
 	const rankedResources = useMemo(
 		() => search.searchImagesFn(query),
 		[
@@ -72,13 +61,10 @@ export const useStudioImageManagerController = ({
 	const resources = useMemo(() => {
 		return rankedResources.filter(
 			(resource) =>
-				filter === "all" ||
-				(filter === "unused" && !usedResourceUids.has(resource.uid)) ||
-				(filter === "with-note" && notedResourceUids.has(resource.uid)),
+				filter === "all" || (filter === "unused" && !usedResourceUids.has(resource.uid)),
 		);
 	}, [
 		filter,
-		notedResourceUids,
 		rankedResources,
 		usedResourceUids,
 	]);
@@ -90,8 +76,6 @@ export const useStudioImageManagerController = ({
 		importedCount: resourceImport.importedCount,
 		importPending: resourceImport.importPending,
 		importDisabled: resourceImport.importDisabled,
-		notesError: filter === "with-note" ? notes.error : undefined,
-		notesLoading: filter === "with-note" && notes.loading,
 		onFilesChangeFn: resourceImport.onFilesChangeFn,
 		openImportFn: resourceImport.openFilesImportFn,
 		resources,

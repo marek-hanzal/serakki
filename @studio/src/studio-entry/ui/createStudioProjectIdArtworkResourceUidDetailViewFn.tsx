@@ -21,7 +21,6 @@ export const createStudioProjectIdArtworkResourceUidDetailViewFn = createClientO
 						match<string | undefined>(matches.at(-1)?.routeId)
 							.returnType<keyof typeof StudioArtworkSectionHelp>()
 							.with(resolvePath(routeId, "./usage"), () => "usage")
-							.with(resolvePath(routeId, "./notes"), () => "notes")
 							.with(resolvePath(routeId, "./delete"), () => "delete")
 							.otherwise(() => "overview"),
 				});

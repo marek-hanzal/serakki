@@ -1,3 +1,4 @@
+// long-file: 289 lines; one real Studio router and runtime harness for the BuildPublication tests.
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -168,7 +169,7 @@ export const createFixtureFn = async (projectId: string) => {
 	});
 	const otherRoute = createRoute({
 		getParentRoute: () => studioRoute,
-		path: "notes",
+		path: "export",
 		component: () => null,
 	});
 	const router = createRouter({

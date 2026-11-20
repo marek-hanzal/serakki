@@ -3,7 +3,6 @@ import { Effect, FileSystem } from "effect";
 
 import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
 import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGameSourceFx";
-import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
@@ -93,14 +92,5 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		},
 		config,
 		resources,
-		notes: Object.entries(snapshot.notes)
-			.map(([noteId, body]) => ({
-				...body,
-				noteId: IdKeySchema.parse(noteId),
-				projectId: config.meta.id,
-			}))
-			.sort(
-				(left, right) => right.updatedAtMs - left.updatedAtMs || right.noteId - left.noteId,
-			),
 	};
 });

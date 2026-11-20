@@ -9,7 +9,7 @@ import {
 } from "./exportStudioProjectFx.test/createExportHarnessFn";
 
 describe("portable Studio source export", () => {
-	it("preserves originals, prepared siblings, unused audio and Notes even when the authored game cannot compile", async () => {
+	it("preserves originals, prepared siblings and unused audio even when the authored game cannot compile", async () => {
 		const fixture = createExportHarnessFn();
 		fixture.state.awaitIdleFx = Effect.never.pipe(Effect.uninterruptible);
 		await Effect.runPromise(fixture.runFx);
@@ -26,12 +26,6 @@ describe("portable Studio source export", () => {
 		expect(project.revision).toBe(fixture.project.revision);
 		expect(project.version).toEqual(fixture.project.version);
 		expect(project.config.resources.hero).toBe(E.missingHero);
-		expect(project.notes[E.note]).toMatchObject({
-			content: "Authoring plans",
-			resourceUids: [
-				E.hero,
-			],
-		});
 		const expectedBodies = new Map([
 			[
 				`image/${E.hero}.avif`,
@@ -97,7 +91,6 @@ describe("portable Studio source export", () => {
 		});
 		expect(serialized).not.toContain("signed-token");
 		expect(fixture.awaitIdleFx).not.toHaveBeenCalled();
-		expect(fixture.listNotesFx).toHaveBeenCalled();
 		expect(fixture.removals).not.toHaveBeenCalled();
 		expect(fixture.state.released).toBe(true);
 	});
@@ -105,7 +98,6 @@ describe("portable Studio source export", () => {
 	it.each([
 		"version",
 		"config",
-		"notes",
 	] as const)("rejects a same-revision %s change during manifest settlement", async (change) => {
 		const fixture = createExportHarnessFn();
 		fixture.state.onCloseFn = (file) => {
@@ -118,7 +110,7 @@ describe("portable Studio source export", () => {
 						minor: 0,
 					},
 				};
-			else if (change === "config")
+			else
 				fixture.state.current = {
 					...fixture.project,
 					config: {
@@ -129,12 +121,6 @@ describe("portable Studio source export", () => {
 						},
 					},
 				};
-			else
-				fixture.state.notes = fixture.state.notes.map((note) => ({
-					...note,
-					content: "Later plans",
-					updatedAtMs: 2,
-				}));
 		};
 		await expect(Effect.runPromise(fixture.runFx)).rejects.toThrow(/changed/i);
 		expect(fixture.events.at(-1)).toBe("close project.json");

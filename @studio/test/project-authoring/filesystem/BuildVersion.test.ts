@@ -16,7 +16,7 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem build version metadata", () => {
-	it("persists output version and Notes in one snapshot without advancing authoring revision", async () => {
+	it("persists output version in one snapshot without advancing authoring revision", async () => {
 		const native = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
@@ -29,14 +29,6 @@ describe("filesystem build version metadata", () => {
 			},
 		});
 		const project = await harness.createProject(repository);
-		const note = await Effect.runPromise(
-			repository.createNoteFx({
-				projectId: project.projectId,
-				content: "Keep",
-				itemUids: [],
-				resourceUids: [],
-			}),
-		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Missing root.");
 		await Effect.runPromise(repository.awaitIdleFx);
@@ -59,11 +51,6 @@ describe("filesystem build version metadata", () => {
 		expect(JSON.parse(await readFile(join(root, "project.json"), "utf8"))).toMatchObject({
 			version,
 			revision: project.revision,
-			notes: {
-				[note.noteId]: {
-					content: note.content,
-				},
-			},
 		});
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
@@ -71,9 +58,6 @@ describe("filesystem build version metadata", () => {
 			...project,
 			version,
 		});
-		expect(await Effect.runPromise(reopened.listNotesFx(project.projectId))).toEqual([
-			note,
-		]);
 	});
 	it("retains accepted memory state and retries output version after failed snapshot persistence", async () => {
 		const nodeFileSystem = await Effect.runPromise(

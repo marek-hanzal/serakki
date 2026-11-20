@@ -1,3 +1,4 @@
+// long-file: 360 lines; the memory core's resource lifecycle: source and pack replacement, metadata identity, deletion cleanup and recreation identity.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -197,7 +198,7 @@ it("preserves resource content identity across both metadata write paths and typ
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(edited);
 });
 
-it("cleans supported audio assignments, resource bodies and Note links in the same resource deletion commit", async () => {
+it("cleans supported audio assignments and resource bodies in the same resource deletion commit", async () => {
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
 			projects: [],
@@ -259,18 +260,6 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			},
 		}),
 	);
-	const note = await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: project.projectId,
-			content: "Sound direction",
-			itemUids: [],
-			resourceUids: [
-				U.hero,
-				2001,
-				2002,
-			],
-		}),
-	);
 	const silentMusic = await Effect.runPromise(
 		repository.deleteResourceFx({
 			projectId: project.projectId,
@@ -309,11 +298,6 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 		U.hero,
 		U.waterArtwork,
 	]);
-	const reconciled = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
-	expect(reconciled?.resourceUids).toEqual([
-		U.hero,
-	]);
-	expect(reconciled?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
 });
 
 it("gives a recreated project new content identities while old detached resource snapshots stay valid", async () => {

@@ -173,7 +173,7 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 					}
 				}
 				yield* persistSnapshotFx(
-					serializeProjectSnapshotFn(snapshot.project, snapshot.notes),
+					serializeProjectSnapshotFn(snapshot.project),
 					{
 						writeFx: (bytes) =>
 							Effect.gen(function* () {

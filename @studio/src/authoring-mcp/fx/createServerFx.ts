@@ -1,4 +1,4 @@
-// long-file: 650 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
+// long-file: 607 lines; one MCP server factory: listener-lifetime capabilities and the per-request server, which owns open-project targeting (its read/write capabilities, project and refresh_project) and wires the tool families.
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";
@@ -33,7 +33,6 @@ import { registerProjectConfigToolsFx } from "~studio/authoring-mcp/fx/registerP
 import { registerMaterialToolsFx } from "~studio/authoring-mcp/fx/registerMaterialToolsFx";
 import { createMcpEvidenceFx } from "~studio/authoring-mcp/fx/createMcpEvidenceFx";
 import { registerTranslationToolsFx } from "~studio/authoring-mcp/fx/registerTranslationToolsFx";
-import { registerNoteToolsFx } from "~studio/authoring-mcp/fx/registerNoteToolsFx";
 import { registerSpaceToolsFx } from "~studio/authoring-mcp/fx/registerSpaceToolsFx";
 import { registerAtmosphereToolsFx } from "~studio/authoring-mcp/fx/registerAtmosphereToolsFx";
 import { registerItemSectionToolsFx } from "~studio/authoring-mcp/fx/registerItemSectionToolsFx";
@@ -351,30 +350,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 										token: snapshot.authoringToken,
 									};
 								});
-							const readNotesFx: StudioMcpConfigTools["readNotesFx"] = () =>
-								Effect.gen(function* () {
-									const projectId =
-										yield* readCurrentProjectIdFx(readProjectContextFn);
-									const snapshot = yield* repository.readProjectSnapshotFx(
-										projectId,
-										undefined,
-										true,
-									);
-									if (
-										snapshot?.status !== "changed" ||
-										snapshot.notes === undefined
-									)
-										return yield* Effect.fail(
-											new Error(
-												`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
-											),
-										);
-									return {
-										project: snapshot.project,
-										notes: snapshot.notes,
-										token: snapshot.authoringToken,
-									};
-								});
 							const writeProjectFx: StudioMcpConfigTools["writeProjectFx"] = (
 								token,
 								writeFx,
@@ -484,7 +459,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
-									readNotesFx,
 									writeProjectFx,
 									repository,
 									runToolFn,
@@ -495,7 +469,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerSpaceToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
-									readNotesFx,
 									writeProjectFx,
 									repository,
 									runToolFn,
@@ -506,7 +479,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerAtmosphereToolsFx({
 									notifyProjectChangedFn,
 									readProjectFx,
-									readNotesFx,
 									writeProjectFx,
 									repository,
 									runToolFn,
@@ -604,26 +576,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 							);
 							yield* restoreFx(
-								registerNoteToolsFx({
-									notifyProjectChangedFn,
-									readNotesFx,
-									repository,
-									readProjectContextFn,
-									readProjectContextEpochFn,
-									runPromiseFn,
-									writeProjectFx,
-
-									runToolFn,
-									server,
-								}),
-							);
-							yield* restoreFx(
 								registerItemSectionToolsFx({
 									server,
 									recipeEdits,
 									readProjectContextEpochFn,
 									readProjectFx,
-									readNotesFx,
 									writeProjectFx,
 									repository,
 									runToolFn,

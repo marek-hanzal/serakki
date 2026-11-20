@@ -9402,35 +9402,5 @@
 			"type": "material",
 			"title": "Sky · Midnight Sparks"
 		}
-	],
-	"notes": {
-		"2360423993": {
-			"content": "# Jáchymov — záměr prototypu\n\nHlavní landing Board a počáteční scéna browser Studia v jediném projektu Serakki Web. Původní Ghost Inn a ostatní ukázky zůstávají jako samostatné Spaces. Jeden Board: nález stříbra → Štěpán Šlik založí Joachimsthal → město otevře doly → stavba mincovny → tolar → loď a obchod → dolar. Pouze současné Apply/Receive, Lines, Rules, Lifetime a Spaces, bez změny enginu.\n\nDřevo, kámen a ruda jsou obnovitelné, volné zásoby mají limity 3 / 2 / 2. Šlik přichází jednou. Získání dolaru atomicky přestaví současnou instanci Jáchymova podle koncové definice Space: modernější Jáchymov, původní tolar, bankovka a připomínky celé cesty. Staré identity, materiál a práce se zahodí; další výroba je vypnutá.",
-			"itemUids": [],
-			"resourceUids": [],
-			"createdAtMs": 1793052145167,
-			"updatedAtMs": 1793056170577
-		},
-		"417016923": {
-			"content": "# Průchod k dolaru\n\n1. Klikni na hory: ruda a Šlik.\n2. Šlik → vesnice; Joachimsthal → hory.\n3. Strom vydá dřevo, ložisko kámen.\n4. Dřevo → základy mincovny; kámen → dřevěná konstrukce.\n5. Klikni na mincovnu: sama si vezme rudu a vyrobí slitek.\n6. Slitek → mincovna: tolar a loděnice.\n7. Dřevo → loděnice: loď.\n8. Tolar → loď; naložená loď → oceán.\n9. Po přistání dej připlouvající loď do amerického přístavu.\n10. Koncový obraz: Jáchymov, původní tolar a zelený doláč. Výroba už neběží.\n\nVe Studiu použij Default, nebo v Manual posouvej Tick. Reset vrací původní stav.",
-			"itemUids": [],
-			"resourceUids": [],
-			"createdAtMs": 1793052145707,
-			"updatedAtMs": 1793053093950
-		},
-		"2552636712": {
-			"content": "# Ověření prototypu\n\nNativní Studio, vlastní port 32419 a oddělená data .out/jachymov/native. Engine sestaven z b1f7babbf. Přes MCP prošel celý řetězec od čistého startu do dolaru, opačný směr Apply/Receive bez spotřeby, jednorázový nález a limity zásob. Ověřeno i zrušení skutečně běžícího tavení: spotřebovaná ruda se nevrátí, důl dodá novou a další pokus normálně uspěje. Nezávislá strukturální revize nenašla P1/P2 ani softlock.\n\nNejde o napojení na landing, produkční publikaci ani ověření finální landing kompozice. Notes jsou pouze pro Studio a do Build se nepřibalují.",
-			"itemUids": [],
-			"resourceUids": [],
-			"createdAtMs": 1793052208780,
-			"updatedAtMs": 1793052208780
-		},
-		"3526421278": {
-			"content": "# Historie a záměrná zkratka\n\nMěsto je Joachimsthal; Joachimsthaler označuje minci. Těžiště je původ jména: Joachimsthaler → Thaler/Taler → nizozemské daalder a anglické dollar. Pozdější americký dolar navazuje bezprostředně na španělský stříbrný dolar. Plavba zhušťuje několik staletí obchodu; neprohlašuje, že konkrétní jáchymovská mince přímo založila americkou měnu. Finální zelená bankovka je úmyslné vizuální rozlišení od stříbrného tolaru. Uran je mimo rozsah.\n\nZdroje: https://www.mestojachymov.cz/mesto/historie-mesta/ ; https://www.cnb.cz/cs/cnb-news/tiskove-zpravy/Stribrna-mince-k-500.-vyroci-jachymovskych-tolaru ; https://www.bankofcanadamuseum.ca/collection/artefact/view/1966.0098.00973.000/german-states-joseph-ii-holy-roman-emperor-1-thaler-1768 ; https://www.usmint.gov/learn/coins-and-medals/circulating-coins/dollar-coins",
-			"itemUids": [],
-			"resourceUids": [],
-			"createdAtMs": 1793052146271,
-			"updatedAtMs": 1793052146271
-		}
-	}
+	]
 }

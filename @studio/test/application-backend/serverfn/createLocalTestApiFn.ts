@@ -34,10 +34,6 @@ import { projectResourcesMetadataFn } from "~studio/project-authoring/serverfn/p
 import { projectResourcesDeleteFn } from "~studio/project-authoring/serverfn/projectResourcesDeleteFn";
 import { projectResourcesReplaceFn } from "~studio/project-authoring/serverfn/projectResourcesReplaceFn";
 import { projectResourcesOptimizeFn } from "~studio/project-authoring/serverfn/projectResourcesOptimizeFn";
-import { projectNotesListFn } from "~studio/project-authoring/serverfn/projectNotesListFn";
-import { projectNotesCreateFn } from "~studio/project-authoring/serverfn/projectNotesCreateFn";
-import { projectNotesDeleteFn } from "~studio/project-authoring/serverfn/projectNotesDeleteFn";
-import { projectNotesUpdateFn } from "~studio/project-authoring/serverfn/projectNotesUpdateFn";
 import { projectDismissFn } from "~studio/project-authoring/serverfn/projectDismissFn";
 import { projectBuildFn } from "~studio/project-authoring/serverfn/projectBuildFn";
 import { projectBuildVersionFn } from "~studio/project-authoring/serverfn/projectBuildVersionFn";
@@ -61,10 +57,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/resources/delete": projectResourcesDeleteFn,
 	"/api/projects/resources/replace": projectResourcesReplaceFn,
 	"/api/projects/resources/optimize": projectResourcesOptimizeFn,
-	"/api/projects/notes/list": projectNotesListFn,
-	"/api/projects/notes/create": projectNotesCreateFn,
-	"/api/projects/notes/delete": projectNotesDeleteFn,
-	"/api/projects/notes/update": projectNotesUpdateFn,
 	"/api/projects/dismiss": projectDismissFn,
 	"/api/projects/build": projectBuildFn,
 	"/api/projects/build/version": projectBuildVersionFn,

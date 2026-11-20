@@ -3,7 +3,7 @@
 The map of the authored game contract: the completed Config aggregate, cross-schema rules, identity and references, canonical validation and the compile pipeline.
 
 - Zod schemas own field shapes, defaults, bounds and single-field meaning through `.describe()` / `.meta({ description })`. Read the linked schema; this document holds only rules a single schema cannot express.
-- [game.md](game.md) owns runtime gameplay behavior; [presentation.md](presentation.md) owns player presentation; [studio-project](../domains/studio-project.md) owns the portable project directory, Studio repository, Notes, Build, Export and Save as; [version.md](../engineering/version.md) owns compatibility, writer admission and the playable directory.
+- [game.md](game.md) owns runtime gameplay behavior; [presentation.md](presentation.md) owns player presentation; [studio-project](../domains/studio-project.md) owns the portable project directory, Studio repository, Build, Export and Save as; [version.md](../engineering/version.md) owns compatibility, writer admission and the playable directory.
 
 ## Owners
 
@@ -60,7 +60,7 @@ read one project.json + declared typed media
 - [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts) owns the compiled `pack.json`; its `config` adds required immutable `spaces[].topology` ([`CompiledGameConfigSchema`](../../@game/src/game-config/schema/CompiledGameConfigSchema.ts)).
 - [`compileSpaceTopologyFn`](../../@game/src/space/fn/compileSpaceTopologyFn.ts) owns topology tables. Cell indices are storage addresses, not identities. Topology holds no occupancy, target, path, predicate result or invalidation policy.
 - Authored serialization omits topology; [`prepareGameConfigFn`](../../@game/src/game-config/fn/prepareGameConfigFn.ts) prepares it once for authored Config and preserves already compiled tables.
-- Numeric UIDs name flat portable files directly. No filesystem path, URL, source-schema reference, Note, source fragment or sidecar enters the pack.
+- Numeric UIDs name flat portable files directly. No filesystem path, URL, source-schema reference, source fragment or sidecar enters the pack.
 - Completed config carries no application target; Game and Mini consume the same config.
 
 ### Build output
@@ -82,7 +82,7 @@ read one project.json + declared typed media
 
 ## Identity and references
 
-- Project-owned definitions, Conditions, Rule groups, Lines, Intervals, interactions, phases, resources and Notes use [`IdSchema`](../../@game/src/game-value/schema/IdSchema.ts) UIDs, unique across one project; references repeat them. Item and resource UIDs are separate identities drawn from the same pool.
+- Project-owned definitions, Conditions, Rule groups, Lines, Intervals, interactions, phases and resources use [`IdSchema`](../../@game/src/game-value/schema/IdSchema.ts) UIDs, unique across one project; references repeat them. Item and resource UIDs are separate identities drawn from the same pool.
 - New UIDs are random draws retried against the caller's known occupied set; each batch UID joins that set before the next draw. The project stores no allocation cursor, reservation or deleted-ID history.
 - Creating an Item refuses an existing Item UID instead of updating it. Validation rejects a definition UID that disagrees with its config key.
 - Item `uid` is the sole immutable definition identity, preserved through import/export and rebuilds. Studio does not expose identity editing. Copying a Production row assigns a fresh Line UID.
@@ -94,7 +94,7 @@ read one project.json + declared typed media
 
 - [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) owns `config.start.time` admission and normalization, shared by Config, Time Rules, Time Outcomes, commands and saves. [game.md](game.md#world-time) owns the clock.
 - `start.currentSpaceUid` must occur in `start.initialSpaceUids` before Build; see [Spaces](#spaces).
-- Optional `meta.introduction` is the author's Markdown letter, separate from Notes; [presentation.md](presentation.md#game-entry-and-tutorial) owns when it appears.
+- Optional `meta.introduction` is the author's Markdown letter; [presentation.md](presentation.md#game-entry-and-tutorial) owns when it appears.
 - Introduction and Item-description Markdown embed project visuals with `![Caption](artwork:UID)` and `![Caption](image:UID)`, including reference-style definitions. These references are decorative: missing or wrongly typed ones never block Save or Build.
 - Actual image references in the English introduction, Item descriptions and current source-matching translations participate in Usage and guarded deletion; code examples, ordinary links, unused definitions and stale translations do not. [`readMarkdownResourcesFn`](../../@game/src/game-config-resource/fn/readMarkdownResourcesFn.ts) owns extraction; the Markdown remains the sole reference source.
 

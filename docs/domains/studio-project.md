@@ -13,7 +13,6 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 | Whole-Config field ordering at serialization | [normalizeGameConfigFn](../../@game/src/game-config/fn/normalizeGameConfigFn.ts) |
 | Versioned media delivery | [handleStudioMediaFn](../../@studio/src/resource-delivery/handler/handleStudioMediaFn.ts) over Game's [serveResourceFx](../../@game/src/resource-delivery/fx/serveResourceFx.ts) |
 | Native import and directory dialogs | [registerStudioProjectIpcFx](../../@studio/main/studio-project/ipc/registerStudioProjectIpcFx.ts) |
-| Notes rules | [`NoteFileSchema`](../../@studio/src/project-note/schema/NoteFileSchema.ts), [`reconcileProjectNotesFn`](../../@studio/src/project-note/fn/reconcileProjectNotesFn.ts) |
 | Build admission and output rules | [BuildCommandAtoms](../../@studio/src/studio-build/atom/BuildCommandAtoms.ts), [createBuildOperationsFx](../../@studio/src/project-authoring/fx/createBuildOperationsFx.ts) |
 | Export and Save as | [exportStudioProjectFx](../../@studio/src/project-authoring/fx/exportStudioProjectFx.ts), [saveStudioBuildFx](../../@studio/src/studio-build/fx/saveStudioBuildFx.ts), shared [saveDirectoryFx](../../@studio/src/browser/fx/saveDirectoryFx.ts) |
 | Route execution retirement before Board release | [createDocumentRouteSessionFx](../../@studio/src/application-shell/fx/createDocumentRouteSessionFx.ts) |
@@ -31,25 +30,25 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 ## Repository and publication
 
 - UID rules belong to [authoring.md](../game/authoring.md#identity-and-references). Create-only Item writes refuse an existing UID under the write permit; UID generation publishes nothing.
-- Conditional snapshot reads use opaque tokens tied to accepted Project objects. Commits and Refresh replace those objects even at the same revision; authoring tokens also change on Notes-only writes and never enter project files.
+- Conditional snapshot reads use opaque tokens tied to accepted Project objects. Commits and Refresh replace those objects even at the same revision; authoring tokens never enter project files.
 - The canonical source root is captured with each changed snapshot under the same permit and stays outside portable payloads.
 - The memory core detaches every outward read and commit ([cloneProjectFn](../../@studio/src/project-authoring/fn/cloneProjectFn.ts), [projectCommitFn](../../@studio/src/project-authoring/fn/projectCommitFn.ts)); structural sharing never borrows a mutable form or transport input.
-- Item, config and resource deletion reconcile Note links and audio assignments in the common core within the same commit; a dirty Note stays visible when an external change removes it from the list.
+- Resource deletion removes supported audio assignments in the common core within the same commit.
 - Resource deletion has one batch owner: `deleteResourcesFx` checks the complete set and usages once and publishes one snapshot. Transport and MCP never loop independent writes.
 - Native targets share `studio.lock`. Invalid or unavailable external roots stay registered and visible until dismissed. Dismissal and external-project deletion preserve files; only managed-project deletion removes its tree.
 
 ## Autosave
 
-- Each accepted mutation enqueues a complete portable snapshot, including Notes and resource metadata; the desktop target is the native filesystem.
+- Each accepted mutation enqueues a complete portable snapshot, including resource metadata; the desktop target is the native filesystem.
 - Before each attempt the admitted project file must be accessible; an unavailable folder keeps the pending snapshot and error without recreating the source.
 - Ordinary saves publish accepted memory immediately; persistence status confirms the later target write.
 - Build, Install, Refresh and project exit drain pending persistence for that project; host retirement drains all projects.
 
 ## Refresh and drafts
 
-- Refresh drains admitted writes and source transfers, releases Board, rereads disk (source, resources, Notes), discards drafts and save errors, publishes the Project, then recreates Board, even at an unchanged revision. It never watches files, merges or undoes interrupted writes; a failed Refresh preserves drafts.
+- Refresh drains admitted writes and source transfers, releases Board, rereads disk (source and resources), discards drafts and save errors, publishes the Project, then recreates Board, even at an unchanged revision. It never watches files, merges or undoes interrupted writes; a failed Refresh preserves drafts.
 - Navigation and replacement check admission before and after draft decisions; identity rename holds that authority through its write and terminal navigation.
-- Item, Project, Space, playlist, Group, Counter, cursor, visual-resource, audio metadata and Notes drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
+- Item, Project, Space, playlist, Group, Counter, cursor, visual-resource and audio metadata drafts share [useStudioDraftSession](../../@studio/src/authoring-session/ui/useStudioDraftSession.ts).
 - Project drafts apply only changed fields to fresh config; other drafts replace their edited entry. Draft retention and conflict rules live on `useStudioDraftSession`.
 
 ## Portable project
@@ -67,8 +66,8 @@ music/<uid>.ogg
 sfx/<uid>.ogg
 ```
 
-- [`ProjectSchema`](../../@studio/src/game-config-source/schema/ProjectSchema.ts) owns `project.json` as the complete strict snapshot: writer stamp, revision, output `version`, `config`, resource inventory and Notes.
-- There are no separate game, Item, Note or resource-metadata JSON files; generated `schema.json` is tooling, not a project file. Only the current format is read.
+- [`ProjectSchema`](../../@studio/src/game-config-source/schema/ProjectSchema.ts) owns `project.json` as the complete strict snapshot: writer stamp, revision, output `version`, `config` and resource inventory.
+- There are no separate game, Item or resource-metadata JSON files; generated `schema.json` is tooling, not a project file. Only the current format is read.
 - Project identity derives from `config.meta.id`. Projects support ordinary files and directories only; symlinks anywhere, including a linked root, are unsupported.
 - Game never opens this private format; Build creates the separate compiled pack ([authoring.md](../game/authoring.md#compile-and-build)).
 
@@ -104,6 +103,6 @@ Their single-flow rules live in the owners listed above. Across them: Build drai
 
 ## Impact
 
-Likely affected: repository contracts, HTTP admission, invalidation/cancellation, catalog lifecycle, writes, authoring replacement, MCP mutations, Notes, Build, and source transfers.
+Likely affected: repository contracts, HTTP admission, invalidation/cancellation, catalog lifecycle, writes, authoring replacement, MCP mutations, Build, and source transfers.
 
 Explicit non-impact: engine rules, Tick, Graph meaning, Three.js, installed-game save format, and independent Game resource/session lifecycle.

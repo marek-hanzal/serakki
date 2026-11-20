@@ -19,9 +19,6 @@ import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import { ProductionDetail } from "~studio/item-authoring/ui/ProductionDetail";
 import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 import { useItemByUid } from "~studio/item-authoring/ui/useItemByUid";
-import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { ProjectNotes } from "~studio/project-note/ui/ProjectNotes";
-import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
 
 export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClientOnlyFn(
 	(
@@ -30,21 +27,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 			| "/studio-demo/studio/$projectId/items/$itemUid/detail/$sectionId"
 		>,
 	) => {
-		const ItemNotes = ({ itemUid }: { readonly itemUid: number }) => {
-			const project = useStudioProject();
-			const collection = useProjectNotes(project.projectId);
-			return (
-				<ProjectNotes
-					defaultResourceUids={[]}
-					collection={collection}
-					notes={collection.notes.filter((note) => note.itemUids.includes(itemUid))}
-					requiredCurrentItemUid={itemUid}
-					defaultItemUids={[
-						itemUid,
-					]}
-				/>
-			);
-		};
 		return {
 			component: () => {
 				const { projectId, itemUid, sectionId } = getRouteApi(routeId).useParams();
@@ -67,13 +49,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 				});
 				const item = useItemByUid(itemUid);
 				const section = readSectionIdFn(sectionId);
-				if (section === "notes")
-					return (
-						<ItemNotes
-							key={itemUid}
-							itemUid={itemUid}
-						/>
-					);
 				if (item === undefined) return <NotFound uid={itemUid} />;
 				return match(section)
 					.with("identity", () => {

@@ -50,7 +50,7 @@ Hint: delete_resources refresh_project resourceUids token Artwork Image Music SF
 
 - `delete_resources({ resourceUids, token })` deletes 1–4096 Artwork, Image, Music or SFX resources atomically; one blocked or missing UID rejects the whole batch.
 - Artwork and Image references block deletion: the error's `structuredContent.paths` lists up to 20 exact referencing paths. Clear them, then retry with a fresh token.
-- Music and SFX deletion automatically removes playlist memberships and SFX events. Note links are cleaned for every type.
+- Music and SFX deletion automatically removes playlist memberships and SFX events.
 - To prune, list `artwork_collection({ filter: "unused" })` (follow every page) and pass those UIDs to `delete_resources`.
 - Resource deletion never removes a Material. To remove one, clear its uses, then replace the `materials` section through `edit_project`.
 - Never delete resource files on disk; if files were changed externally, use `refresh_project` (`authoring-project`).

@@ -72,15 +72,6 @@ it("keeps authored collection and section links on their original publication", 
 				limit: 1,
 			},
 		},
-		{
-			name: "note_collection",
-			arguments: {
-				query: "Audit first",
-				itemUid: U.water,
-				resourceUid: U.waterArtwork,
-				limit: 1,
-			},
-		},
 	];
 	const collectionReads = await Promise.all(
 		collections.map(async ({ name, arguments: args }) => {

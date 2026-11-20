@@ -3,8 +3,6 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { ArrowRight } from "lucide-react";
 
 import { StudioOverviewCard } from "~studio/authoring-shell/ui/StudioOverviewCard";
-
-import { ProjectNotesOverview } from "~studio/project-note/ui/ProjectNotesOverview";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Presents project-wide content and artwork summaries. */
@@ -20,7 +18,6 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 			className="grid grid-cols-2 gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioProjectOverview"
 		>
-			<ProjectNotesOverview projectId={project.projectId} />
 			<StudioOverviewCard
 				body={`${itemCount} ${itemCount === 1 ? "item" : "items"}`}
 				action={

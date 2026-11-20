@@ -9,7 +9,6 @@ import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { NoteSchema } from "~studio/project-note/schema/NoteSchema";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 
 const callFx = <Value, Parsed>(
@@ -30,19 +29,15 @@ export const createTestProjectRepositoryFx = (
 	readApiFn: () => Pick<
 		TestRendererApi.Api["studio"],
 		| "awaitIdleFn"
-		| "createNoteFn"
 		| "createProjectFn"
 		| "deleteItemFn"
-		| "deleteNoteFn"
 		| "deleteProjectFn"
 		| "deleteResourceFn"
-		| "listNotesFn"
 		| "listProjectsFn"
 		| "readProjectFn"
 		| "replaceConfigFn"
 		| "replaceResourceFn"
 		| "saveResourceMetadataFn"
-		| "updateNoteFn"
 		| "upsertItemFn"
 	>,
 ) =>
@@ -82,31 +77,6 @@ export const createTestProjectRepositoryFx = (
 						() => undefined,
 					),
 				),
-			createNoteFx: (request) =>
-				writeFx(
-					"create-note",
-					callFx(
-						"create-note",
-						() => readApiFn().createNoteFn(request),
-						(value) => {
-							const note = NoteSchema.parse(value);
-							if (note.projectId !== request.projectId)
-								throw new Error(
-									"Studio note project identity does not match the request.",
-								);
-							return note;
-						},
-					),
-				),
-			deleteNoteFx: (request) =>
-				writeFx(
-					"delete-note",
-					callFx(
-						"delete-note",
-						() => readApiFn().deleteNoteFn(request),
-						() => undefined,
-					),
-				),
 			deleteItemFx: (request) =>
 				writeFx(
 					"delete-item",
@@ -141,19 +111,6 @@ export const createTestProjectRepositoryFx = (
 				() => readApiFn().listProjectsFn(),
 				(value) => ProjectCandidateSchema.array().parse(value),
 			),
-			listNotesFx: (projectId) =>
-				callFx(
-					"list-notes",
-					() => readApiFn().listNotesFn(projectId),
-					(value) => {
-						const notes = NoteSchema.array().parse(value);
-						if (notes.some((note) => note.projectId !== projectId))
-							throw new Error(
-								"Studio note stream identity does not match the request.",
-							);
-						return notes;
-					},
-				),
 			readProjectFx: (projectId) =>
 				callFx(
 					"read-project",
@@ -185,23 +142,6 @@ export const createTestProjectRepositoryFx = (
 						"upsert-item",
 						() => readApiFn().upsertItemFn(request),
 						ProjectCommitPayloadSchema.parse,
-					),
-				),
-			updateNoteFx: (request) =>
-				writeFx(
-					"update-note",
-					callFx(
-						"update-note",
-						() => readApiFn().updateNoteFn(request),
-						(value) => {
-							const note = NoteSchema.parse(value);
-							if (
-								note.projectId !== request.projectId ||
-								note.noteId !== request.noteId
-							)
-								throw new Error("Studio note identity does not match the request.");
-							return note;
-						},
 					),
 				),
 		} satisfies ProjectRepository.Service;

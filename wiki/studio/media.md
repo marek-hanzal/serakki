@@ -14,7 +14,7 @@
 3. For an [Item](../glossary.md#item)’s appearance, assign Artwork to a [Material](materials.md), then select that [Material](../glossary.md#material) in **Item → Visuals → Artwork**.
 4. For a welcome or About picture, select an Image under **Project → Images**.
 
-**Usage** shows where an entry is referenced. **Unused** helps find unassigned pictures; **[Notes](../glossary.md#notes)** can hold art direction. Resolve listed uses before deleting an entry.
+**Usage** shows where an entry is referenced. **Unused** helps find unassigned pictures. Resolve listed uses before deleting an entry.
 
 ## Generate matching artwork and maps
 
