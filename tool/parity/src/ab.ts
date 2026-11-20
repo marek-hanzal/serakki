@@ -172,6 +172,52 @@ const medianFn = (values: readonly number[]) => quantileFn(values, 0.5);
 const rows: string[] = [],
 	startup: string[] = [],
 	records: unknown[] = [];
+// The report is rewritten after every row, so a long run can be followed; only the last write follows the final input check.
+const writeReportFn = async (done: boolean) => {
+	const report = [
+		"# Engine A/B",
+		"",
+		...(done
+			? []
+			: [
+					`In progress: ${rows.length} of ${selected.length * workloads.length} rows.`,
+					"",
+				]),
+		`${cpus()[0]?.model}, ${cpus().length} CPUs; Node ${process.version}; ${repeats} pairs of fresh processes alternating AB and BA, ${options.warmup} warmup and ${options.measured} measured ticks each.`,
+		`Thermal: ${pmsetFn("therm").replaceAll("\n", "; ")}`,
+		`Source: ${head}${dirty.length === 0 ? "" : ` with ${dirty.length} changed paths (ab.json lists them)`}. Reference addon sha256 ${inputs.reference}, candidate addon ${inputs.candidate}, kernel bundle ${inputs.kernel}; frozen copies, ${done ? "verified unchanged at the end" : "verified when the run ends"}.`,
+		"",
+		`Milliseconds per tick, timed from the request encode to the decoded reply. \`tick\` advances one step, \`snapshot\` adds a snapshot, \`session\` adds the Game Worker's context, publication read and consume, a Board read every 10 ticks and a checkpoint every 300. ${options.facts ? "Both engines reply with every committed fact." : "The candidate runs as the Game does without diagnostics: its command replies carry no facts, while the reference always encodes them."} Speedup is reference ÷ candidate per pair; a verdict needs every pair to agree. Both engines end every run in the same canonical gameplay state.`,
+		"",
+		"| World | Workload | Reference median | Candidate median | Reference p95 | Candidate p95 | Speedup | Verdict |",
+		"| --- | --- | ---: | ---: | ---: | ---: | --- | --- |",
+		...rows,
+		"",
+		"Startup in milliseconds: module load, then constructor encode and create from the prepared configuration. RSS is the process's while the engine lives, then its peak.",
+		"",
+		"| World | Reference load | Candidate load | Reference create | Candidate create | Reference RSS MiB | Candidate RSS MiB | Reference peak MiB | Candidate peak MiB |",
+		"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+		...startup,
+		"",
+	].join("\n");
+	await writeFile(resolve(output, "ab-report.md"), report);
+	await writeFile(
+		resolve(output, "ab.json"),
+		JSON.stringify(
+			{
+				head,
+				dirty,
+				inputs,
+				facts: options.facts,
+				done,
+				records,
+			},
+			null,
+			2,
+		),
+	);
+};
+console.log(`Report: ${resolve(output, "ab-report.md")}`);
 for (const scenario of selected) {
 	const input = resolve(output, `${scenario.name}.input.json`),
 		prepared = resolve(output, `${scenario.name}.prepared.json`);
@@ -243,46 +289,13 @@ for (const scenario of selected) {
 			verdict,
 		});
 		console.log(rows.at(-1));
+		await writeReportFn(false);
 	}
 }
 assert.deepEqual(
 	await inputsFn(),
 	inputs,
-	"A measured input changed during the run; no report written.",
+	"A measured input changed during the run; the report stays in progress.",
 );
-const report = [
-	"# Engine A/B",
-	"",
-	`${cpus()[0]?.model}, ${cpus().length} CPUs; Node ${process.version}; ${repeats} pairs of fresh processes alternating AB and BA, ${options.warmup} warmup and ${options.measured} measured ticks each.`,
-	`Thermal: ${pmsetFn("therm").replaceAll("\n", "; ")}`,
-	`Source: ${head}${dirty.length === 0 ? "" : ` with ${dirty.length} changed paths (ab.json lists them)`}. Reference addon sha256 ${inputs.reference}, candidate addon ${inputs.candidate}, kernel bundle ${inputs.kernel}; frozen copies, verified unchanged at the end.`,
-	"",
-	`Milliseconds per tick, timed from the request encode to the decoded reply. \`tick\` advances one step, \`snapshot\` adds a snapshot, \`session\` adds the Game Worker's context, publication read and consume, a Board read every 10 ticks and a checkpoint every 300. ${options.facts ? "Both engines reply with every committed fact." : "The candidate runs as the Game does without diagnostics: its command replies carry no facts, while the reference always encodes them."} Speedup is reference ÷ candidate per pair; a verdict needs every pair to agree. Both engines end every run in the same canonical gameplay state.`,
-	"",
-	"| World | Workload | Reference median | Candidate median | Reference p95 | Candidate p95 | Speedup | Verdict |",
-	"| --- | --- | ---: | ---: | ---: | ---: | --- | --- |",
-	...rows,
-	"",
-	"Startup in milliseconds: module load, then constructor encode and create from the prepared configuration. RSS is the process's while the engine lives, then its peak.",
-	"",
-	"| World | Reference load | Candidate load | Reference create | Candidate create | Reference RSS MiB | Candidate RSS MiB | Reference peak MiB | Candidate peak MiB |",
-	"| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-	...startup,
-	"",
-].join("\n");
-await writeFile(resolve(output, "ab-report.md"), report);
-await writeFile(
-	resolve(output, "ab.json"),
-	JSON.stringify(
-		{
-			head,
-			dirty,
-			inputs,
-			facts: options.facts,
-			records,
-		},
-		null,
-		2,
-	),
-);
+await writeReportFn(true);
 console.log(`\nReport: ${resolve(output, "ab-report.md")}`);

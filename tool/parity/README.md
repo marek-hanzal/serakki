@@ -34,7 +34,8 @@ then runs every timing in a fresh [`src/abKernel.ts`](src/abKernel.ts) process,
 alternating the engines' order over an even number of pairs, and refuses battery
 power. Both engines must end every run in the same canonical gameplay state, and
 the frozen addons and kernel bundle must hash alike at the end. The report
-(`.out/ab/<timestamp>/ab-report.md`, with `ab.json`) records HEAD, changed paths
+(`.out/ab/<timestamp>/ab-report.md`, with `ab.json`), rewritten after every finished
+row so a long run can be followed, records HEAD, changed paths
 and those hashes, and gives milliseconds per tick from request encode to decoded
 reply, startup and RSS; it never touches [`benchmark/engine.md`](../../benchmark/engine.md).
 The candidate replies without facts, as the Game does without diagnostics, while
