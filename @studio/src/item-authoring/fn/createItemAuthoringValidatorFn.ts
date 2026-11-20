@@ -3,6 +3,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateLineContextsFn } from "~/game-config-validation/fn/validateLineContextsFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
 import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
@@ -76,6 +77,21 @@ export const createItemAuthoringValidatorFn = (
 					message: "Line UID is already owned by another Item.",
 				});
 		}
+		for (const issue of validateLineContextsFn({
+			config: {
+				itemById: new Map([
+					[
+						item.uid,
+						item,
+					],
+				]),
+			},
+			provenance,
+		}))
+			issues.push({
+				path: issue.path.slice(2),
+				message: issue.message,
+			});
 		const itemById = new Map(config.itemById);
 		itemById.set(item.uid, item);
 		for (const issue of validateConfigReferencesFn({

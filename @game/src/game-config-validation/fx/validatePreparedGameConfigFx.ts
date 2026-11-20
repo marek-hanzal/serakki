@@ -9,6 +9,7 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 import { validateConfigReferencesFn } from "../fn/validateConfigReferencesFn";
 import { validateItemLineUidsFn } from "../fn/validateItemLineUidsFn";
 import { validateItemReachabilityFn } from "../fn/validateItemReachabilityFn";
+import { validateLineContextsFn } from "../fn/validateLineContextsFn";
 import { validateOutcomePositionsFn } from "../fn/validateOutcomePositionsFn";
 import { validateStartStateFx } from "./validateStartStateFx";
 
@@ -60,6 +61,10 @@ export const validatePreparedGameConfigFx = Effect.fn("validatePreparedGameConfi
 			provenance,
 		}),
 		validateConfigReferencesFn({
+			config,
+			provenance,
+		}),
+		validateLineContextsFn({
 			config,
 			provenance,
 		}),

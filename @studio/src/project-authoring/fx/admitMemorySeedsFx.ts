@@ -5,7 +5,6 @@ import { cloneMemorySourceFn } from "~studio/project-authoring/fn/cloneMemorySou
 import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
-import { assertAtmosphereReferencesFx } from "~studio/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
@@ -57,7 +56,6 @@ export const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function
 				),
 			);
 		yield* assertItemIdentitiesFx(project.config, "create-project");
-		yield* assertAtmosphereReferencesFx(project.config, "create-project");
 		yield* assertMaterialReferencesFx(project.config, "create-project");
 		yield* assertConditionReferencesFx(project.config, "create-project");
 		yield* assertUniqueLineUidsFx(project.config, "create-project");

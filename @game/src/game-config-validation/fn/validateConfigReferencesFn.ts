@@ -1,3 +1,4 @@
+// long-file: 1061 lines; the one reference-integrity walker: every private helper checks one reference family for this walker alone and shares the selector, Counter and Item-local Condition checks, so a split would only export single-consumer details (G2, G9).
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -167,8 +168,8 @@ const validateLineReferencesFn = ({
 	line: ProductionLineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
-}) => {
-	const inputDiagnostics = line.input.flatMap(({ query }, inputIndex) =>
+}) =>
+	line.input.flatMap(({ query }, inputIndex) =>
 		validateSelectorReferenceFn({
 			config,
 			groups,
@@ -183,75 +184,6 @@ const validateLineReferencesFn = ({
 			source,
 		}),
 	);
-	inputDiagnostics.push(
-		...validateOutcomeContextFn({
-			plan: line.outcome,
-			path: [
-				...path,
-				"outcome",
-			],
-			source,
-			requiresOrdinaryContext: true,
-			targetSelfUse: false,
-		}),
-	);
-	return inputDiagnostics;
-};
-
-const validateOutcomeContextFn = ({
-	plan,
-	path,
-	source,
-	requiresOrdinaryContext,
-	targetSelfUse = false,
-}: {
-	readonly plan: OutcomePlanSchema.Type | undefined;
-	readonly path: DiagnosticPathSchema.Type;
-	readonly source?: string;
-	readonly requiresOrdinaryContext: boolean;
-	readonly targetSelfUse?: boolean;
-}): GameDiagnosticsSchema.Type => {
-	const diagnostics: GameDiagnosticsSchema.Type = [];
-	if (requiresOrdinaryContext || targetSelfUse) {
-		for (const [setIndex, set] of readOutcomeSetsFn(plan).entries())
-			for (const [rollIndex, roll] of readOutcomeRollsFn(set).entries())
-				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
-					if (
-						!isMatching(
-							{
-								type: "item",
-								destination: {
-									type: "inventory",
-									owner: "interaction-target",
-								},
-							},
-							outcome,
-						)
-					)
-						continue;
-					if (!requiresOrdinaryContext && outcome.subject !== "self") continue;
-					diagnostics.push({
-						code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
-						issueCode: "invalid-line-context",
-						severity: DiagnosticSeverityEnumSchema.enum.Error,
-						source,
-						path: [
-							...path,
-							...readOutcomeSetSourceFn(plan, setIndex),
-							...readOutcomeRollSourceFn(set, rollIndex),
-							"outcome",
-							outcomeIndex,
-							"destination",
-							"owner",
-						],
-						message: requiresOrdinaryContext
-							? "Inventory owner interaction-target requires an Apply/Receive action with an exact interaction target."
-							: "Drop Self into its own Inventory is invalid: Target-branch Self is already the interaction-target owner.",
-					});
-				}
-	}
-	return diagnostics;
-};
 
 const validateAvailableConditionReferenceFn = ({
 	label = "Outcome",
@@ -820,25 +752,12 @@ const validateItemOutcomeReferencesFn = ({
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const { line, outcome, path, interaction } of readItemOutcomeEntriesFn({
+	for (const { outcome, path, interaction } of readItemOutcomeEntriesFn({
 		itemUid,
 		item,
 	})) {
-		if (line === undefined)
-			diagnostics.push(
-				...validateOutcomeContextFn({
-					plan: outcome,
-					path: [
-						...path,
-					],
-					source,
-					requiresOrdinaryContext: interaction === undefined,
-					targetSelfUse: interaction?.branch === "receiver",
-				}),
-			);
 		const selfItems = match({
 			interaction,
-			line,
 		})
 			.with(
 				{
@@ -947,13 +866,33 @@ export const validateConfigReferencesFn = ({
 	);
 	const materialUids = new Set(config.materials.map(({ uid }) => uid));
 	for (const usage of readMaterialUsagesFn(config)) {
-		if (usage.kind !== "atmosphere" || materialUids.has(usage.materialUid)) continue;
+		if (materialUids.has(usage.materialUid)) continue;
+		const owner = match(usage)
+			.with(
+				{
+					kind: "item",
+				},
+				({ ownerUid }) => ({
+					label: "Item",
+					source: provenance.itemSourceById.get(ownerUid),
+				}),
+			)
+			.with(
+				{
+					kind: "atmosphere",
+				},
+				() => ({
+					label: "Atmosphere",
+					source: provenance.atmospheres,
+				}),
+			)
+			.exhaustive();
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
 			path: usage.path,
-			source: provenance.atmospheres,
-			message: `Atmosphere ${usage.title} references missing Material ${usage.materialUid}.`,
+			source: owner.source,
+			message: `${owner.label} ${usage.title} references missing Material ${usage.materialUid}.`,
 			reference: DiagnosticRecordEntityEnumSchema.enum.Material,
 			referenceId: usage.materialUid,
 		});
@@ -1040,40 +979,6 @@ export const validateConfigReferencesFn = ({
 
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
-		const artworkMaterials = [
-			{
-				materialUid: item.artwork.materialUid,
-				path: [
-					"artwork",
-					"materialUid",
-				],
-			},
-			...(item.artwork.alternatives ?? []).map((alternative, index) => ({
-				materialUid: alternative.materialUid,
-				path: [
-					"artwork",
-					"alternatives",
-					index,
-					"materialUid",
-				],
-			})),
-		];
-		for (const { materialUid, path } of artworkMaterials) {
-			if (materialUids.has(materialUid)) continue;
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path: [
-					"items",
-					String(itemUid),
-					...path,
-				],
-				source,
-				message: `Item ${item.title} references missing Material ${materialUid}.`,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Material,
-				referenceId: materialUid,
-			});
-		}
 		diagnostics.push(
 			...validateItemLogicReferencesFn({
 				config,

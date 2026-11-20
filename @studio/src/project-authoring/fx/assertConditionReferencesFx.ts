@@ -6,6 +6,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateLineContextsFn } from "~/game-config-validation/fn/validateLineContextsFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 
@@ -14,20 +15,14 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 	config: GameConfig,
 	operation: ProjectRepositoryOperation,
 ) {
-	const diagnostics = validateConfigReferencesFn({
+	const provenance = {
+		itemSourceById: new Map<number, string>(),
+	};
+	const references = validateConfigReferencesFn({
 		config,
-		provenance: {
-			itemSourceById: new Map(),
-		},
+		provenance,
 	}).filter((issue) =>
 		match(issue)
-			.with(
-				{
-					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
-					issueCode: "invalid-line-context",
-				},
-				() => true,
-			)
 			.with(
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -91,6 +86,13 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 			)
 			.otherwise(() => false),
 	);
+	const diagnostics = [
+		...references,
+		...validateLineContextsFn({
+			config,
+			provenance,
+		}),
+	];
 	const first = diagnostics[0];
 	if (first === undefined) return;
 	return yield* Effect.fail(

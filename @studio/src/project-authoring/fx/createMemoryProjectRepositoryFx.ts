@@ -1,4 +1,4 @@
-// long-file: 504 lines; one canonical memory store: the state map, permit, identity allocator and commit/publish path, and the whole-project lifecycle that creates, replaces, versions, reads and retires entire states.
+// long-file: 502 lines; one canonical memory store: the state map, permit, identity allocator and commit/publish path, and the whole-project lifecycle that creates, replaces, versions, reads and retires entire states.
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
 import { Clock, Effect, Result, type Scope, Semaphore } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -16,7 +16,6 @@ import { admitMemorySeedsFx } from "~studio/project-authoring/fx/admitMemorySeed
 import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
 import { assertResourceIdentitiesFx } from "~studio/project-authoring/fx/assertResourceIdentitiesFx";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
-import { assertAtmosphereReferencesFx } from "~studio/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 import { createMemoryConfigOperationsFx } from "~studio/project-authoring/fx/createMemoryConfigOperationsFx";
@@ -301,7 +300,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							),
 						);
 					yield* assertItemIdentitiesFx(admitted.config, "create-project");
-					yield* assertAtmosphereReferencesFx(admitted.config, "create-project");
 					yield* assertMaterialReferencesFx(admitted.config, "create-project");
 					yield* assertConditionReferencesFx(admitted.config, "create-project");
 					yield* assertUniqueLineUidsFx(admitted.config, "create-project");

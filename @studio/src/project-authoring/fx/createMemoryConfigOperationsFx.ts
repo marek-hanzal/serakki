@@ -5,7 +5,6 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { prepareProjectConfigFn } from "~studio/project-authoring/fn/prepareProjectConfigFn";
 import { projectCommitFn } from "~studio/project-authoring/fn/projectCommitFn";
 import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
-import { assertAtmosphereReferencesFx } from "~studio/project-authoring/fx/assertAtmosphereReferencesFx";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
@@ -81,7 +80,6 @@ export const createMemoryConfigOperationsFx = ({
 				const state = yield* readStateFx(projectId, "replace-config");
 				yield* assertRevisionFx(state, expectedRevision, "replace-config");
 				yield* assertItemIdentitiesFx(config, "replace-config");
-				yield* assertAtmosphereReferencesFx(config, "replace-config");
 				yield* assertMaterialReferencesFx(config, "replace-config");
 				yield* assertConditionReferencesFx(config, "replace-config");
 				yield* assertUniqueLineUidsFx(config, "replace-config");

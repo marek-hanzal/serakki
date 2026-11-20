@@ -1,4 +1,4 @@
-// long-file: 1086 lines; validateConfigReferencesFn diagnostics: each scenario pins one reference family or Line-context rule at its authored paths; the bulk is literal config fixtures.
+// long-file: 1033 lines; validateConfigReferencesFn diagnostics: each scenario pins one reference family at its authored paths; the bulk is literal config fixtures.
 import { describe, expect, it } from "vitest";
 
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
@@ -1028,59 +1028,6 @@ describe("validateConfigReferencesFn", () => {
 		).toEqual([
 			expect.stringContaining("Item Bakery"),
 			expect.stringContaining("Item Customer"),
-		]);
-	});
-
-	it("rejects Target-branch Self entering its own Inventory while admitting Dragged transport", () => {
-		const transport = {
-			type: "sequence",
-			outcome: [
-				{
-					type: "item",
-					subject: "self",
-					placement: "drop",
-					destination: {
-						type: "inventory",
-						owner: "interaction-target",
-						spaceUid: ValidationTestUids.initialSpace,
-					},
-				},
-			],
-		};
-		const contexts = validateItems({
-			[Uids.water]: {
-				...createSimpleItem({
-					uid: Uids.water,
-				}),
-				interactions: [
-					{
-						uid: Uids.interaction,
-						on: "apply",
-						selector: {
-							type: "item",
-							itemUid: Uids.water,
-						},
-						dragged: transport,
-						receiver: transport,
-					},
-				],
-			},
-		}).filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.ConfigSchema);
-		expect(contexts).toEqual([
-			expect.objectContaining({
-				issueCode: "invalid-line-context",
-				path: [
-					"items",
-					String(Uids.water),
-					"interactions",
-					0,
-					"receiver",
-					"outcome",
-					0,
-					"destination",
-					"owner",
-				],
-			}),
 		]);
 	});
 });
