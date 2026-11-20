@@ -61,16 +61,12 @@ namespace {
                 std::memcmp(output.view().data(), empty.data(), empty.size()) == 0,
             "SKB2 compact reply lost fixed field widths, little endian order or safe53 exactness"
         );
-        const auto retained = std::string(output.view());
-        output.complete();
-        const auto completed = output.last_completed();
         output.clear();
         writer.reply(0, 0, published, arena, world.read(), result, nullptr, -0.0);
         require(
             output.view().size() == 36 && output.view()[5] == 1 &&
-                static_cast<unsigned char>(output.view().back()) == 0x80 &&
-                completed.bytes == retained.size(),
-            "Binary reply normalized signed zero or invalidated the completed output boundary"
+                static_cast<unsigned char>(output.view().back()) == 0x80,
+            "Binary reply normalized signed zero"
         );
 
         CapturedItem captured{last_identity,
@@ -102,8 +98,7 @@ namespace {
         writer.reply(0, 0, published, arena, world.read(), result, &failure);
         require(
             output.view()[26] == 1 && output.view()[27] == 6 &&
-                output.view().find("Internal interaction diagnostic") == std::string_view::npos &&
-                retained.size() == empty.size(),
+                output.view().find("Internal interaction diagnostic") == std::string_view::npos,
             "Compact refusal lost its counted object or exposed internal text"
         );
         std::string payload("SKB2\0", 5);
@@ -185,8 +180,6 @@ namespace {
             "Generic values lost JS key order, signed zero, safe53, UTF-8/BOM/NUL or own prototype "
             "key"
         );
-        output.complete();
-        const auto completed = output.last_completed();
         output.clear();
         writer.begin_value();
         writer.object(2);
@@ -195,9 +188,8 @@ namespace {
         writer.text("same");
         writer.integer_value(2);
         require(
-            read_fixture(output.view()).at("same") == 2 && completed.bytes == retained.size() &&
-                read_fixture(retained) == decoded,
-            "Duplicate-key last-wins semantics or completed byte ownership changed"
+            read_fixture(output.view()).at("same") == 2 && read_fixture(retained) == decoded,
+            "Duplicate-key last-wins semantics or retained byte ownership changed"
         );
         output.clear();
         writer.begin_value();
@@ -212,10 +204,7 @@ namespace {
         }
         require(entry.is_null(), "Deep generic traversal lost its leaf");
         output.release();
-        require(
-            output.view().empty() && output.last_completed().bytes == 0,
-            "Wire release retained a completed response"
-        );
+        require(output.view().empty(), "Wire release retained a response");
     }
 
     void malformed_values() {
@@ -299,11 +288,10 @@ namespace {
         }();
         const auto rejects_operation = [&](Fixture op, FailureWireCode code) {
             engine->execute(FixtureInput({{"op", op}, {"payload", Fixture::object()}}));
-            bytes.clear();
-            engine->append_diagnostics(writer);
-            const auto last = read_fixture(bytes.view()).at("lastCommand");
+            const auto last = engine->last_command();
             require(
-                last.at("sequence") == 0 && last.at("error").at("code") == std::to_underlying(code),
+                last.sequence == 0 && last.failure &&
+                    last.failure->wire_code() == std::to_underlying(code),
                 "An invalid command code was accepted or returned the wrong failure"
             );
         };
@@ -326,12 +314,6 @@ namespace {
             snapshot.at("sequence") == 1 && snapshot.at("state").at("entrySeen") == true &&
                 snapshot.at("random") == Fixture::array({1, 2, 3, 4}),
             "Binary constructor/command ingress or direct typed snapshot changed engine semantics"
-        );
-        bytes.clear();
-        engine->append_diagnostics(writer);
-        require(
-            read_fixture(bytes.view()).contains("storage"),
-            "Diagnostics did not use the generic SKB2 value"
         );
     }
 } // namespace

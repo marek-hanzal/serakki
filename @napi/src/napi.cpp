@@ -231,9 +231,6 @@ namespace {
             env,
             napi_create_typedarray(env, napi_uint8_array, view.size(), backing, 0, &result)
         );
-        // Completion describes a response that actually acquired independent JS
-        // ownership. No returned view borrows later producer capacity or World data.
-        output.complete();
         return result;
     }
 
@@ -322,16 +319,6 @@ namespace {
         });
     }
 
-    napi_value NAPI_CDECL diagnostics(napi_env env, napi_callback_info info) noexcept {
-        return protect(env, [&] {
-            const Arguments arguments(env, info);
-            auto &native = session(env, arguments.receiver);
-            native.bytes.clear();
-            native.require_engine().append_diagnostics(native.binary);
-            return copy_reply(env, native.bytes);
-        });
-    }
-
     napi_value NAPI_CDECL free_session(napi_env env, napi_callback_info info) noexcept {
         return protect(env, [&] {
             const Arguments arguments(env, info);
@@ -356,7 +343,7 @@ namespace {
 
     napi_value register_addon(napi_env env, napi_value exports) noexcept {
         return protect(env, [&] {
-            constexpr std::array<napi_property_descriptor, 7> methods{{
+            constexpr std::array<napi_property_descriptor, 6> methods{{
                 {"command",
                  nullptr,
                  command,
@@ -377,14 +364,6 @@ namespace {
                 {"snapshot",
                  nullptr,
                  snapshot,
-                 nullptr,
-                 nullptr,
-                 nullptr,
-                 napi_default_method,
-                 nullptr},
-                {"diagnostics",
-                 nullptr,
-                 diagnostics,
                  nullptr,
                  nullptr,
                  nullptr,

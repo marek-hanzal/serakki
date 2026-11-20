@@ -75,10 +75,6 @@ namespace serakki {
         void value_job(const PaidJob &value);
         void failure(const Failure &error);
 
-        [[nodiscard]] WireBytesStatistics last_completed() const {
-            return output_.last_completed();
-        }
-
         void reply(
             std::uint64_t sequence,
             Identity cursor,

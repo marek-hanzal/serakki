@@ -32,8 +32,20 @@ namespace serakki {
         void append_snapshot(BinaryReplyWriter &output, CheckpointMode mode = CheckpointMode::exact) const;
         void append_query(WireValue request, BinaryReplyWriter &output);
         void append_control(WireValue request, BinaryReplyWriter &output);
-        void append_diagnostics(BinaryReplyWriter &output) const;
         void append_world_inspection(BinaryReplyWriter &output) const;
+
+        // Native tests observe the latest command settlement without decoding its
+        // compact reply; hosts never expose it.
+        struct LastCommand {
+            std::uint64_t sequence = 0;
+            Identity cursor = 0;
+            std::size_t events = 0;
+            const Failure *failure = nullptr;
+        };
+
+        [[nodiscard]] LastCommand last_command() const noexcept {
+            return {sequence_, issuer_.cursor(), published_.size(), failure_ ? &*failure_ : nullptr};
+        }
 
       private:
         Engine(
@@ -86,15 +98,5 @@ namespace serakki {
         bool simple_mode_ = false, candidate_simple_mode_ = false;
         std::optional<std::uint64_t> retire_ui_;
         std::optional<GameView::Interaction> start_ui_;
-
-        struct CommandTrace {
-            std::uint64_t sequence = 0, elapsed_ns = 0;
-            Identity cursor = 0;
-            bool failed = false;
-        };
-
-        std::uint8_t profile_level_ = 0;
-        std::uint64_t profile_calls_ = 0, profile_elapsed_ns_ = 0, profile_maximum_ns_ = 0;
-        std::vector<CommandTrace> profile_trace_;
     };
 } // namespace serakki

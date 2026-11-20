@@ -120,16 +120,26 @@ namespace {
         return read_fixture(bytes.view());
     }
 
-    Fixture diagnostics(Engine &engine) {
-        WireBytes bytes;
-        BinaryReplyWriter writer(bytes);
-        engine.append_diagnostics(writer);
-        return read_fixture(bytes.view());
+    Fixture last_command(const Engine &engine) {
+        const auto last = engine.last_command();
+        Fixture error = nullptr;
+        if (last.failure) {
+            WireBytes bytes;
+            BinaryReplyWriter writer(bytes);
+            writer.begin_value();
+            writer.failure(*last.failure);
+            error = read_fixture(bytes.view());
+        }
+        return {{"sequence", last.sequence},
+                {"identityCursor", last.cursor},
+                {"failed", last.failure != nullptr},
+                {"events", last.events},
+                {"error", error}};
     }
 
     Fixture command(Engine &engine, skb2::Command op, const Fixture &payload = Fixture::object()) {
         engine.execute(FixtureInput({{"op", std::to_underlying(op)}, {"payload", payload}}));
-        return diagnostics(engine).at("lastCommand");
+        return last_command(engine);
     }
 
     Fixture control(Engine &engine, skb2::Control op, const Fixture &payload) {
@@ -307,7 +317,7 @@ namespace {
             "Native publication/context dropped numerical Board, Detail or O(1) population facts."
         );
         const auto before = snapshot(*engine);
-        const auto diagnostic = diagnostics(*engine).at("lastCommand");
+        const auto diagnostic = last_command(*engine);
         static_cast<void>(
             query(*engine, skb2::Query::studio_production_status, {{"ownerItemId", item.at("id")}})
         );
@@ -334,7 +344,7 @@ namespace {
         static_cast<void>(query(*engine, skb2::Query::checkpoint_validate, {{"checkpoint", before}}));
         static_cast<void>(query(*engine, skb2::Query::studio_board_text));
         require(
-            snapshot(*engine) == before && diagnostics(*engine).at("lastCommand") == diagnostic,
+            snapshot(*engine) == before && last_command(*engine) == diagnostic,
             "Queries changed checkpoint, RNG, cursor, sequence or the previous command witness."
         );
         const auto consume = [&](const Fixture &frame) {
@@ -421,7 +431,7 @@ namespace {
             {{"interactionId", 7}, {"targetRevision", 1}, {"target", target(receiver)}}
         ));
         const auto held = snapshot(*engine);
-        const auto before_reply = diagnostics(*engine).at("lastCommand");
+        const auto before_reply = last_command(*engine);
         const auto frame = publication(*engine);
         Fixture candidates = Fixture::array();
         for (const auto &item : state.at("state").at("items"))
@@ -433,7 +443,7 @@ namespace {
                 frame.at("view").at("interaction").at("assistance").at("candidateItemIds") ==
                     candidates &&
                 candidates.size() == 2 && snapshot(*engine) == held &&
-                diagnostics(*engine).at("lastCommand") == before_reply,
+                last_command(*engine) == before_reply,
             "Preview executed an Outcome, released its matching hold or burned identities/RNG."
         );
         const auto failed = command(

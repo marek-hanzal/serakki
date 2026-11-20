@@ -7,7 +7,6 @@
 #include "world_admission/service/world_admission.hpp"
 #include <algorithm>
 #include <bit>
-#include <chrono>
 #include <cmath>
 #include <limits>
 #include <tuple>
@@ -316,30 +315,11 @@ namespace serakki {
     }
 
     std::unique_ptr<Engine> Engine::create(WireValue input) try {
-        keys(input, {"config", "preferences", "initial", "diagnostics"});
+        keys(input, {"config", "preferences", "initial"});
         const auto &preferences = field(input, "preferences");
         keys(preferences, {"simpleMode", "cheats"});
         const auto simple = flag(field(preferences, "simpleMode"));
         const auto cheats = flag(field(preferences, "cheats"));
-        std::uint8_t profile = 0;
-        std::size_t capacity = 0;
-        if (const auto options = input.find("diagnostics"); options) {
-            keys(*options, {"profile", "traceCapacity"});
-            const auto level = text(field(*options, "profile"));
-            if (level == "aggregate")
-                profile = 1;
-            else if (level == "trace")
-                profile = 2;
-            else if (level != "off")
-                malformed("Unknown profile level.");
-            if (options->contains("traceCapacity")) {
-                const auto requested = integer(options->at("traceCapacity"));
-                // Admitted before conversion so wide integers cannot wrap on wasm32.
-                if (requested > 1048576)
-                    malformed("Profile trace capacity exceeds the admitted limit.");
-                capacity = static_cast<std::size_t>(requested);
-            }
-        }
         const auto &initial = field(input, "initial");
         const auto kind = text(field(initial, "kind"));
         auto catalog = std::make_unique<Catalog>(field(input, "config"));
@@ -365,10 +345,7 @@ namespace serakki {
             static_cast<void>(Random(words));
             engine.reset(new Engine(std::move(catalog), words, 0, 0, cheats));
         }
-        engine->profile_level_ = profile;
         engine->simple_mode_ = simple;
-        if (profile == 2)
-            engine->profile_trace_.resize(capacity);
         return engine;
     } catch (const CatalogAdmissionError &error) {
         throw Failure(
@@ -391,9 +368,6 @@ namespace serakki {
         candidate_simple_mode_ = simple_mode_;
         retire_ui_.reset();
         start_ui_.reset();
-        const bool profiling = profile_level_ != 0;
-        const auto began =
-            profiling ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
         try {
             keys(request, {"op", "payload", "measure"});
             if (request.contains("measure"))
@@ -460,19 +434,6 @@ namespace serakki {
         }
         if (retire_ui_)
             cleanup_interaction(*retire_ui_);
-        if (profiling) {
-            const auto elapsed =
-                static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
-                                               std::chrono::steady_clock::now() - began
-                )
-                                               .count());
-            ++profile_calls_;
-            profile_elapsed_ns_ += elapsed;
-            profile_maximum_ns_ = std::max(profile_maximum_ns_, elapsed);
-            if (!profile_trace_.empty())
-                profile_trace_[(profile_calls_ - 1) % profile_trace_.size()] =
-                    {sequence_, elapsed, issuer_.cursor(), failure_.has_value()};
-        }
     }
 
     void Engine::cleanup_interaction(std::uint64_t id) {
@@ -1374,71 +1335,5 @@ namespace serakki {
             output.text("worldIntegrityError");
             output.failure(*integrity_error);
         }
-    }
-
-    void Engine::append_diagnostics(BinaryReplyWriter &output) const {
-        const auto memory = world_.memory().diagnostics();
-        const auto read = world_.read();
-        output.begin_value();
-        output.object(8);
-        output.field("engine", "engine");
-        output.text("storage");
-        output.object(3);
-        output.field("items", read.item_count());
-        output.field("spaces", read.room_count());
-        output.field("jobs", read.job_count());
-        output.text("lastCommand");
-        output.object(5);
-        output.field("sequence", sequence_);
-        output.field("identityCursor", issuer_.cursor());
-        output.field("failed", failure_.has_value());
-        output.field("events", published_.size());
-        output.text("error");
-        if (failure_)
-            output.failure(*failure_);
-        else
-            output.null_value();
-        output.text("pages");
-        output.object(6);
-        output.field("current", memory.current_pages);
-        output.field("live", memory.live_pages);
-        output.field("peakLive", memory.peak_live_pages);
-        output.field("clones", memory.page_clones);
-        output.field("allocationRequests", memory.allocation_requests);
-        output.field("guardLanes", memory.guard_lanes);
-        output.text("operations");
-        output.array(1);
-        output.object(5);
-        output.field("operation", "command");
-        output.field("calls", profile_calls_);
-        output.field("elapsedNs", profile_elapsed_ns_);
-        output.field("maximumNs", profile_maximum_ns_);
-        output.field("workUnits", profile_calls_);
-        const auto count = std::min<std::uint64_t>(profile_calls_, profile_trace_.size());
-        output.text("records");
-        output.array(static_cast<std::size_t>(count));
-        for (std::uint64_t i = 0; i < count; ++i) {
-            const auto index = profile_calls_ <= profile_trace_.size()
-                                   ? i
-                                   : (profile_calls_ + i) % profile_trace_.size();
-            const auto &record = profile_trace_[static_cast<std::size_t>(index)];
-            output.object(4);
-            output.field("sequence", record.sequence);
-            output.field("identityCursor", record.cursor);
-            output.field("elapsedNs", record.elapsed_ns);
-            output.field("failed", record.failed);
-        }
-        output.field(
-            "overwrittenRecords",
-            profile_trace_.empty() || profile_calls_ <= profile_trace_.size()
-                ? 0
-                : profile_calls_ - profile_trace_.size()
-        );
-        const auto last = output.last_completed();
-        output.text("output");
-        output.object(3);
-        output.field("lastCompletedBytes", last.bytes);
-        output.field("lastCompletedCapacity", last.capacity);
-        output.field("lastCompletedGrowths", last.growths);
     }
 } // namespace serakki

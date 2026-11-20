@@ -31,7 +31,6 @@ describe("C++ execution bootstrap lifecycle", () => {
 					command: (input) => engine.command(input),
 					control: (input) => engine.control(input),
 					snapshot: () => engine.snapshot(),
-					diagnostics: () => engine.diagnostics(),
 					inspectWorld: () => engine.inspectWorld(),
 					query: () => {
 						throw failure;

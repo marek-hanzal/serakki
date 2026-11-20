@@ -117,23 +117,6 @@ namespace {
 // Checkpoint admission preserves exact optional receipts and error precedence.
 // Wide coordinates are checked before the trusted grid reads them.
 void run_admission_tests() {
-    // A safe-53 wire number must not wrap through wasm32 size_t into an
-    // accepted, differently sized profiling allocation.
-    for (const auto capacity : {UINT64_C(1048577), UINT64_C(4294967296), UINT64_C(4294967297)}) {
-        bool refused = false;
-        try {
-            static_cast<void>(Engine::create(FixtureInput(
-                {{"config", authored()},
-                 {"preferences", {{"simpleMode", false}, {"cheats", false}}},
-                 {"initial", {{"kind", "new"}, {"random", Fixture::array({1, 2, 3, 4})}}},
-                 {"diagnostics", {{"profile", "trace"}, {"traceCapacity", capacity}}}}
-            )));
-        } catch (const Failure &failure) {
-            refused =
-                failure.wire_code() == static_cast<std::uint32_t>(FailureWireCode::invalid_message);
-        }
-        require(refused, "Profile capacity admission must precede platform-sized conversion");
-    }
     const Catalog catalog{FixtureInput(authored())};
     auto unseen_source = checkpoint();
     unseen_source["state"].erase("entrySeen");

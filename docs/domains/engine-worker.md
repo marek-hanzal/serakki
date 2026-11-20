@@ -21,7 +21,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 This map is the single owner of SKB2 rules.
 
-- Configuration, constructor input, commands, replies, snapshots, diagnostics and inspection all use SKB2 (`serakki-binary-2`); there is no other format. Kind 0 holds tagged values; kind 1 holds the compact command receipt.
+- Configuration, constructor input, commands, replies, snapshots and inspection all use SKB2 (`serakki-binary-2`); there is no other format. Kind 0 holds tagged values; kind 1 holds the compact command receipt.
 - Readers validate complete consumption, lengths, tags and UTF-8; malformed bytes fail their single codec and no partial reply escapes.
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command receipts.
 - `snapshot()` keeps live holds; `checkpoint.save` omits transient holds. Both preserve the World.

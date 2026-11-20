@@ -14,7 +14,7 @@
 // Imports are exactly seven `wasi_snapshot_preview1` functions (`environ_get`,
 // `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`,
 // `proc_exit`): no filesystem, network, randomness, threads or simulation imports;
-// the clock serves profiling only.
+// the clock serves only the `measure` command timing.
 #include "game_error/error/failure.hpp"
 #include "session/service/engine.hpp"
 #include "wire/schema/skb2.hpp"
@@ -86,15 +86,12 @@ namespace {
         session.begin();
         try {
             operation();
-            if (!session.bytes.view().empty())
-                session.bytes.complete();
             return 0;
         } catch (const serakki::Failure &failure) {
             try {
                 session.bytes.clear();
                 session.writer.begin_value();
                 session.writer.failure(failure);
-                session.bytes.complete();
             } catch (const std::bad_alloc &) {
                 session.error(FailureWireCode::native_resource_failure);
             } catch (...) {
@@ -149,7 +146,7 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
 }
 
 // Runs one finite operation on the reserved input: 1 command, 2 query, 3 control,
-// 4 snapshot, 5 diagnostics, 6 inspectWorld; 4-6 require input length zero.
+// 4 snapshot, 6 inspectWorld; 4 and 6 require input length zero.
 std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noexcept {
     return protect([&] {
         if (!session.engine || session.closed)
@@ -186,14 +183,11 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
             break;
         }
         case 4:
-        case 5:
         case 6:
             if (!input.empty())
                 throw serakki::Failure(serakki::FailureCode::message, "WASM read has no input.");
             if (operation == 4)
                 engine.append_snapshot(session.writer);
-            else if (operation == 5)
-                engine.append_diagnostics(session.writer);
             else
                 engine.append_world_inspection(session.writer);
             break;
