@@ -26,9 +26,6 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { registerGraphToolsFx } from "~studio/authoring-mcp/fx/registerGraphToolsFx";
-import { registerSqlToolsFx } from "~studio/authoring-mcp/fx/registerSqlToolsFx";
-import { createNodeProjectSqlFx } from "~studio/project-sql/fx/createNodeProjectSqlFx";
-import type { ProjectSql } from "~studio/project-sql/type/ProjectSql";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
 // Register the output-only receipt for schema discovery; no tool input imports it.
@@ -759,50 +756,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 				readProjectContextFn,
 				readProjectContextEpochFn,
 			);
-			const sql = yield* createNodeProjectSqlFx;
-			const sqlAdmission = yield* Semaphore.make(1);
-			let sqlSource:
-				| {
-						readonly token: symbol;
-						readonly source: ProjectSql.Source;
-				  }
-				| undefined;
-			const readSqlSourceFx = () =>
-				sqlAdmission.withPermits(1)(
-					Effect.gen(function* () {
-						const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
-						const previous =
-							sqlSource?.source.projectId === projectId ? sqlSource : undefined;
-						const next = yield* repository.readProjectSnapshotFx(
-							projectId,
-							previous?.token,
-						);
-						if (next === null)
-							return yield* Effect.fail(
-								new Error(
-									`The open Studio project ${readSingleLineValueFn(projectId)} no longer exists.`,
-								),
-							);
-						if (next.status === "unchanged") {
-							if (previous !== undefined && previous.token === next.token)
-								return previous.source;
-							return yield* Effect.die(
-								"An unchanged SQL source requires its known repository token.",
-							);
-						}
-						sqlSource = {
-							token: next.token,
-							source: {
-								projectId: next.project.projectId,
-								revision: next.project.revision,
-								config: next.project.config,
-							},
-						};
-						return sqlSource.source;
-					}),
-				);
-			const executeSqlFx = (command: ProjectSql.Command) =>
-				readSqlSourceFx().pipe(Effect.flatMap((source) => sql.executeFx(source, command)));
 			const knowledge = yield* createKnowledgeFx();
 			const admission = yield* Semaphore.make(1);
 			let accepted:
@@ -977,7 +930,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										},
 									},
 									instructions:
-										"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read complete JSON schemas through MCP resources using the schema ID named by the tool. Use schema for text, pointers or reference expansion. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input. For configuration analytics start with sql_schema.",
+										"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read complete JSON schemas through MCP resources using the schema ID named by the tool. Use schema for text, pointers or reference expansion. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input.",
 								},
 							);
 							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
@@ -2290,21 +2243,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 									runToolFn,
 								}),
 							);
-							yield* restoreFx(
-								registerSqlToolsFx({
-									server,
-									executeSqlFx,
-									runToolFn,
-								}),
-							);
 							return server;
 						}),
 					),
 			);
 			// The SDK's Promise factory shares the listener-owned runtime with tool callbacks.
 			return {
-				closeSqlFx: sql.closeFx,
-				closeSqlSyncFn: sql.closeSyncFn,
 				create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
 					runPromiseFn(createRequestServerFx(requestInfo), requestInfo?.signal),
 			} as const;

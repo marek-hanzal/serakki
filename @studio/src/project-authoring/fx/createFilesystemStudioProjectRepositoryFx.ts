@@ -67,7 +67,7 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 			if (previous?.notes === notes) return previous;
 			const authoringToken = `${publicationPrefix}:${++publicationSequence}`;
 			const tokens = {
-				// Graph and SQL read configuration; Note edits preserve their existing pins.
+				// Graph reads configuration; Note edits preserve their existing pins.
 				configToken: previous?.configToken ?? Symbol(),
 				authoringToken,
 				notes,

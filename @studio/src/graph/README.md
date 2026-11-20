@@ -210,11 +210,11 @@ The snapshot owns outgoing and incoming adjacency maps built once from canonical
 
 Tests use synthetic schema-valid projects, including compiler-validated pathological combinations. Graph facts and query results are asserted independently; MCP and worker tests protect surface equivalence, revision ownership and cancellation rather than repeat config parsing.
 
-Item `ui` and `trigger` are authored presentation/primary-activation metadata, retained in canonical Item JSON and SQL. They create no relationship or synthetic Line operation; Action requires one Production recipe; graph operations retain each exact authored recipe identity.
+Item `ui` and `trigger` are authored presentation/primary-activation metadata, retained in canonical Item JSON. They create no relationship or synthetic Line operation; Action requires one Production recipe; graph operations retain each exact authored recipe identity.
 
 Order uses `order-outcome` as an authored reference to the exact target Item definition, retaining its Production UID and complete set/roll/leaf provenance. Self follows the concrete operation's actual subject namespaces; unknown incoming subjects have no invented endpoint. Compact MCP discovery retains Production UID, target type and query reach as readable scalar facts. Order remains command behavior and a reference participant, never an Item producer or acquisition-flow output.
 
-Atmosphere backgrounds contribute `background-material` reference edges to `material:<exact UID>` nodes, one per authored timeline assignment, including hidden appearances. Exact config paths retain timeline provenance; missing Materials remain missing nodes. These visual Material references are not Line input materials, operations, supply or gameplay light. Studio Material usage/deletion reads the same authored assignments; SQL's existing `materials` and full Atmosphere JSON retain their canonical values without a second table.
+Atmosphere backgrounds contribute `background-material` reference edges to `material:<exact UID>` nodes, one per authored timeline assignment, including hidden appearances. Exact config paths retain timeline provenance; missing Materials remain missing nodes. These visual Material references are not Line input materials, operations, supply or gameplay light. Studio Material usage/deletion reads the same authored assignments.
 
 Positioned Item spawn contributes an `item-space` reference at `target.spaceUid`, independently of the created Item's output edge. Compact discovery retains the exact Space UID and coordinates. The address has no Item selector and Graph does not infer an occupant, Apply/Receive success or extra acquisition output.
 

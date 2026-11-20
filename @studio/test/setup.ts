@@ -8,13 +8,6 @@ vi.mock("~studio/image-processing/worker/NodeImageWorkerUrl", () => ({
 	),
 }));
 
-vi.mock("~studio/project-sql/worker/NodeProjectSqlWorkerUrl", () => ({
-	NodeProjectSqlWorkerUrl: new URL(
-		"../.out/desktop/build/main/projectSql.worker.mjs",
-		import.meta.url,
-	),
-}));
-
 // Product fixtures select their own Worker transport, independent of browser composition.
 vi.mock("~/game-worker/context/GameWorkerTransportFx", async () => {
 	const { Context, Effect } = await import("effect");

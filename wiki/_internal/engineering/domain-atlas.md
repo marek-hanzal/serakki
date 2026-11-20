@@ -132,7 +132,6 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, Node workers and SQL discovery | [`src/project-sql/README.md`](../../../@studio/src/project-sql/README.md) |
 | `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../@game/src/space/schema/SpaceSchema.ts), [`WorldRead::find_address`](../../../@engine/src/world/service/world.hpp) |
 | `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../@game/src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../@studio/src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [config.md](../engine/config.md#authoring-semantics) |
 | `counter-authoring` | Primary Counter catalogue, per-UID revision-pinned Edit/Delete and saved detail with shared Graph usage | [`StudioCounters`](../../../@studio/src/counter-authoring/ui/StudioCounters.tsx), [`useStudioCounterFormController`](../../../@studio/src/counter-authoring/ui/useStudioCounterFormController.ts), [config.md](../engine/config.md#item-counters) |

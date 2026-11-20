@@ -41,8 +41,7 @@ Node image loading belongs to `test/engine-worker/support/`; production loads
 the engine through the browser Worker. Node platform services are test dependencies.
 
 The browser Studio exposes only its supported workspaces. Desktop MCP and Build
-have no Web routes or view bundles; SQL analytics and SQLite WASM remain with
-Studio's native MCP host. Nitro is a development dependency for Vite, local serving
+have no Web routes or view bundles. Nitro is a development dependency for Vite, local serving
 and prerendering; publication ships only the generated client tree.
 
 Canonical inputs remain in their owners: `@cli/`, `@game/`, `@studio/`, `@napi/`, `@wasm/` and `@engine/`, public

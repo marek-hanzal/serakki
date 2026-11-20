@@ -25,16 +25,12 @@ export default defineConfig({
 				external: [
 					"fflate",
 					/^@jsquash\//,
-					"@sqlite.org/sqlite-wasm",
 				],
 				input: {
 					index: resolve("main/index.ts"),
 					"game-engine": resolve("utility/game-engine.ts"),
 					"imageProcessing.worker": resolve(
 						"src/image-processing/worker/image.worker.ts",
-					),
-					"projectSql.worker": resolve(
-						"src/project-sql/worker/projectSql.node.worker.ts",
 					),
 				},
 				output: {

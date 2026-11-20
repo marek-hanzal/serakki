@@ -251,13 +251,13 @@ Its sequence is `renderer → CLI build-<platform> → electron-<platform> → p
 `mise -C @studio run build` completes macOS then Windows sequentially. The shared
 lock also covers these flows. Studio emits `Serakki Studio.app` under
 `.out/desktop/release/mac-arm64/`, or `serakki-studio-x64.exe` and `win-unpacked/`.
-It stages the engine and its own image/SQL workers. Its low-level `renderer`,
+It stages the engine and its own image worker. Its low-level `renderer`,
 `electron-*`, `package-*`, `preview-macos` and checks retain the same phase
 boundaries as Game.
 
 Studio's `test` task prepares `electron-macos` first and retains the desktop
-output lock through Vitest. Node image and SQL tests use those emitted `.mjs`
-workers; no TypeScript runtime loader participates. This compiles main/preload
+output lock through Vitest. Node image tests use the emitted `.mjs`
+worker; no TypeScript runtime loader participates. This compiles main/preload
 and workers but does not package the application.
 
 Studio defaults to `~/.serakki-studio` and port 32310; Game uses `~/.serakki` and

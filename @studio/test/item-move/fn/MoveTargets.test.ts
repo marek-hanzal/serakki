@@ -11,9 +11,8 @@ import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlocke
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
-import { createProjectSqlFx } from "~studio/project-sql/fx/createProjectSqlFx";
 
-it("keeps Production and Interval Move targets distinct from Self through admission, deletion, Graph and SQL", async () => {
+it("keeps Production and Interval Move targets distinct from Self through admission, deletion and Graph", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
 		OutcomePlanSchema.parse({
 			type: "roll-set",
@@ -188,61 +187,4 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 			forceDeletable: false,
 		}),
 	);
-	const sql = await Effect.runPromise(createProjectSqlFx());
-	try {
-		await Effect.runPromise(
-			sql.handleFx({
-				requestId: 1,
-				kind: "publish",
-				source: {
-					projectId: "movement",
-					revision: 1,
-					config,
-				},
-			}),
-		);
-		const rows = await Effect.runPromise(
-			sql.handleFx({
-				requestId: 2,
-				kind: "query",
-				format: "jsonl",
-				params: [],
-				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_uid,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(CASE WHEN g.kind='interval' THEN json_array(o.owner_item_uid) ELSE json_extract(g.json,'$.selfItemUids') END) s WHERE o.type='move' ORDER BY s.value",
-			}),
-		);
-		expect(
-			rows
-				.trim()
-				.split("\n")
-				.map((row) => JSON.parse(row)),
-		).toEqual([
-			{
-				subject_item_uid: 101,
-				move_selector_type: "item",
-				move_item_uid: 102,
-				move_group_uid: null,
-				operation_source: JSON.stringify([
-					"items",
-					101,
-					"production",
-					"lines",
-					0,
-				]),
-			},
-			{
-				subject_item_uid: 103,
-				move_selector_type: "group",
-				move_item_uid: null,
-				move_group_uid: 7101,
-				operation_source: JSON.stringify([
-					"items",
-					103,
-					"interval",
-					0,
-				]),
-			},
-		]);
-	} finally {
-		await Effect.runPromise(sql.closeFx);
-	}
 });

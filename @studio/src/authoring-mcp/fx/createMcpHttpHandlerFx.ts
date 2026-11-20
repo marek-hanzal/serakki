@@ -200,8 +200,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 }: createMcpHttpHandlerFx.Props) {
 	const image = yield* EngineImage;
 	let mcpHandler: McpHttpHandler | undefined;
-	let closeSqlFx: Effect.Effect<void> = Effect.void;
-	let closeSqlSyncFn: (() => void) | undefined;
 	let nodeHandlerFn: NodeMcpHandler | undefined;
 	let artworkImageHandlerFn: NodeMcpHandler | undefined;
 	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
@@ -277,7 +275,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			await (currentHandler?.close() ?? Promise.resolve());
 		},
 		catch: (cause) => cause,
-	}).pipe(Effect.ensuring(Effect.suspend(() => closeSqlFx)));
+	});
 	const ensureStartedFx = Effect.gen(function* () {
 		if (nodeHandlerFn !== undefined) return;
 		if (studio.type === "unavailable") return yield* Effect.fail(new Error(studio.message));
@@ -327,8 +325,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		const handler = createMcpHandler(factory.create, {
 			maxRequestBodySize: McpInputLimits.requestBodyBytes,
 		});
-		closeSqlFx = factory.closeSqlFx;
-		closeSqlSyncFn = factory.closeSqlSyncFn;
 		const observedHandler =
 			writeMcpLogFx === undefined
 				? handler
@@ -549,7 +545,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		clearBoardScreenshotsFn: () => boardScreenshots.clear(),
 		closeFx,
 		closeSyncFn: () => {
-			closeSqlSyncFn?.();
 			void mcpHandler
 				?.close()
 				.catch((error) =>
