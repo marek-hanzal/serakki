@@ -1,4 +1,4 @@
-// long-file: 384 lines; canonical World declaration holds the semantic reads and writers with their storage and undo journal.
+// long-file: 388 lines; canonical World declaration holds the semantic reads and writers with their storage and undo journal.
 #pragma once
 
 #include "config/config.hpp"
@@ -10,12 +10,16 @@
 #include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
+#include "config/config_types.hpp"
+#include "kernel/small_vec.hpp"
 
 #include <cstdint>
 #include <limits>
 #include <optional>
 #include <span>
 #include <vector>
+#include <cstddef>
+#include <utility>
 
 namespace neon {
 

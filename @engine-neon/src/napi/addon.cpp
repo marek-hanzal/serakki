@@ -1,4 +1,4 @@
-// long-file: 303 lines; Node-API addon boundary for serakki-engine-neon speaking SKB2.
+// long-file: 306 lines; Node-API addon boundary for serakki-engine-neon speaking SKB2.
 #define NAPI_VERSION 8
 #include <node_api.h>
 
@@ -16,6 +16,9 @@
 #include <optional>
 #include <stdexcept>
 #include <string_view>
+#include <cstdint>
+#include <ratio>
+#include <span>
 
 namespace {
 

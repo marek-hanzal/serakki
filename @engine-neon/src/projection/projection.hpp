@@ -1,18 +1,24 @@
 #pragma once
 
-#include "condition/condition.hpp"
-#include "config/config.hpp"
 #include "movement/movement.hpp"
 #include "production/material_allocator.hpp"
-#include "protocol/skb2_writer.hpp"
 #include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "error/failure.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
+class ConditionEvaluator;
+class Config;
+class Skb2Writer;
+class World;
+struct DefRef;
+struct ItemDef;
+struct RecipeDef;
 
 struct BoardActorView {
     Identity id = 0;

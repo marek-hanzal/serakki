@@ -1,7 +1,14 @@
 #include "world/world.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/timing_wheel.hpp"
+#include "kernel/types.hpp"
+#include "world/undo_journal.hpp"
+#include "world/world_types.hpp"
 
-#include <algorithm>
-#include <cstring>
+#include <cstdint>
+#include <vector>
 
 namespace neon {
 

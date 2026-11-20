@@ -5,7 +5,7 @@
 
 #include <cstdint>
 #include <exception>
-#include <initializer_list>
+#include <initializer_list> // IWYU pragma: keep
 #include <optional>
 #include <string>
 #include <utility>

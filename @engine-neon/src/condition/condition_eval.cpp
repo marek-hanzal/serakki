@@ -1,10 +1,25 @@
-// long-file: 386 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, bitboard population checks, and blocking witness selection.
+// long-file: 401 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/types.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <array>
 #include <stdexcept>
 #include <utility>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <variant>
+#include <vector>
 
 namespace neon {
 

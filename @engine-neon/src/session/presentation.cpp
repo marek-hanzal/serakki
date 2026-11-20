@@ -1,13 +1,20 @@
-// long-file: 540 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and view witness diffing.
+// long-file: 547 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and view witness diffing.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/flat_map.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <array>
-#include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <cstddef>
+#include <string>
 
 namespace neon {
 

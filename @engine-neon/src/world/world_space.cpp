@@ -1,11 +1,25 @@
-// long-file: 542 lines; Space lifecycle, spatial grid and cell_defs mirror, O(1) population counters, Atmosphere transitions, and history settlement.
+// long-file: 556 lines; Space lifecycle, spatial grid and cell_defs mirror, O(1) population counters, Atmosphere transitions, and history settlement.
 #include "world/world.hpp"
-
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/types.hpp"
+#include "world/receipts.hpp"
+#include "world/undo_journal.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace neon {
 

@@ -1,10 +1,26 @@
-// long-file: 550 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
+// long-file: 566 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
 #include "config/config_builder.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/types.hpp"
+#include "protocol/skb2_reader.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <stdexcept>
+#include <cstdint>
+#include <exception>
+#include <expected>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace neon {
 

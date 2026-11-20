@@ -1,13 +1,11 @@
 #pragma once
 
-#include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/world_types.hpp"
 
 #include <cstdint>
-#include <vector>
 
 namespace neon {
 

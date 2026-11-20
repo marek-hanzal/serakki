@@ -1,17 +1,21 @@
 #pragma once
 
 #include "projection/projection.hpp"
-#include "protocol/skb2_writer.hpp"
 #include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <variant>
 #include <vector>
+#include <string_view>
+#include <utility>
 
 namespace neon {
+class Skb2Writer;
+class World;
 
 class Presentation {
   public:

@@ -1,17 +1,19 @@
 #pragma once
 
-#include "condition/condition.hpp"
-#include "config/config.hpp"
-#include "kernel/random.hpp"
-#include "outcome/executor.hpp"
-#include "outcome/planner.hpp"
-#include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
 
 #include <cstdint>
 #include <vector>
 
 namespace neon {
+class ConditionEvaluator;
+class Config;
+class OutcomeExecutor;
+class OutcomePlanner;
+class Random;
+class ReceiptArena;
+class World;
 
 class Simulation {
   public:

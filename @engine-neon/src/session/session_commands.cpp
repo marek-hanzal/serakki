@@ -1,14 +1,41 @@
-// long-file: 650 lines; cohesive command router for all 25 SKB2 gameplay, UI, cheat, and Studio commands.
+// long-file: 677 lines; cohesive command router for all 25 SKB2 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
-
 #include "error/failure.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "outcome/outcome_types.hpp"
+#include "production/production.hpp"
+#include "projection/projection.hpp"
+#include "protocol/skb2.hpp"
+#include "protocol/skb2_reader.hpp"
+#include "session/presentation.hpp"
+#include "simulation/simulation.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
+#include <initializer_list> // IWYU pragma: keep
 #include <stdexcept>
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace neon {
+class Random;
 
 namespace {
 

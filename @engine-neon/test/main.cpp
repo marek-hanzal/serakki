@@ -1,6 +1,5 @@
-// long-file: 314 lines; the synthetic World fixture exercises transactions through both World and Session.
+// long-file: 329 lines; the synthetic World fixture exercises transactions through both World and Session.
 #include "check.hpp"
-
 #include "admission/admission.hpp"
 #include "config/config.hpp"
 #include "kernel/clock.hpp"
@@ -12,11 +11,27 @@
 #include "protocol/skb2_writer.hpp"
 #include "session/session.hpp"
 #include "world/world.hpp"
+#include "condition/condition.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "outcome/outcome_types.hpp"
+#include "outcome/planner.hpp"
+#include "production/material_allocator.hpp"
+#include "production/production.hpp"
+#include "world/receipts.hpp"
+#include "world/world_types.hpp"
 
 #include <cstdio>
 #include <cstring>
 #include <string_view>
 #include <vector>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
 
 using namespace neon;
 

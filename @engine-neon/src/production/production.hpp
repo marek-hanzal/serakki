@@ -1,16 +1,19 @@
 #pragma once
 
-#include "condition/condition.hpp"
-#include "config/config.hpp"
 #include "error/failure.hpp"
-#include "production/material_allocator.hpp"
-#include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
 #include <expected>
+#include <cstddef>
 
 namespace neon {
+class ConditionEvaluator;
+class Config;
+class MaterialAllocator;
+class ReceiptArena;
+class World;
+struct EvalFrame;
 
 enum class StartBlock : std::uint8_t { held, busy, available, run_while, shortage };
 

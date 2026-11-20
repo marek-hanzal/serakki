@@ -1,10 +1,22 @@
-// long-file: 618 lines; Item SoA lifecycle, recursive inventory cleanup, relocation, swap, hold, revision, and inline counters.
+// long-file: 630 lines; Item SoA lifecycle, recursive inventory cleanup, relocation, swap, hold, revision, and inline counters.
 #include "world/world.hpp"
-
-#include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/small_vec.hpp"
+#include "kernel/types.hpp"
+#include "world/receipts.hpp"
+#include "world/undo_journal.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
-#include <stdexcept>
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <utility>
+#include <vector>
 
 namespace neon {
 

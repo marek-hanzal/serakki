@@ -1,17 +1,32 @@
-// long-file: 579 lines; cohesive checkpoint admission, validation, hydration, and independent live-world invariant checker.
+// long-file: 594 lines; cohesive checkpoint admission, validation, hydration, and independent live-world invariant checker.
 #include "admission/admission.hpp"
 
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/world_issue.hpp"
+#include "kernel/counter.hpp"
+#include "protocol/skb2_reader.hpp"
+#include "world/receipts.hpp"
+#include "world/undo_journal.hpp"
+#include "world/world.hpp"
 
 #include <algorithm>
 #include <charconv>
 #include <cmath>
-#include <initializer_list>
+#include <initializer_list> // IWYU pragma: keep
 #include <limits>
 #include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
+#include <cstddef>
+#include <functional>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+#include <vector>
 
 namespace neon {
 

@@ -1,12 +1,20 @@
-// long-file: 397 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
+// long-file: 405 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
 #include "movement/movement.hpp"
-
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/random.hpp"
+#include "kernel/types.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <limits>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <vector>
 
 namespace neon {
 

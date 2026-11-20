@@ -1,15 +1,19 @@
 #pragma once
 
-#include "config/config.hpp"
 #include "kernel/random.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "world/world.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/types.hpp"
+#include "world/receipts.hpp"
+#include "world/world_types.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
 
 namespace neon {
+class Config;
+class Skb2Val;
+class World;
 
 struct SpaceImage {
     Identity id = 0;

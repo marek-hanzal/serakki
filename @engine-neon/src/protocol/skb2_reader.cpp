@@ -1,9 +1,13 @@
-// long-file: 282 lines; iterative zero-copy arena-backed SKB2 parser with UTF-8 validation.
+// long-file: 286 lines; iterative zero-copy arena-backed SKB2 parser with UTF-8 validation.
 #include "protocol/skb2_reader.hpp"
+
+#include "error/failure.hpp"
 
 #include <bit>
 #include <cmath>
 #include <cstring>
+#include <string>
+#include <utility>
 
 namespace neon {
 

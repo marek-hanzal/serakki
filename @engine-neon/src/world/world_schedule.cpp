@@ -1,9 +1,18 @@
 #include "world/world.hpp"
-
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/small_vec.hpp"
+#include "kernel/timing_wheel.hpp"
+#include "kernel/types.hpp"
+#include "world/undo_journal.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
-#include <limits>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace neon {
 

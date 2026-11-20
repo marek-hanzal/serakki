@@ -1,9 +1,27 @@
 #include "simulation/simulation.hpp"
 
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "kernel/counter.hpp"
+#include "outcome/executor.hpp"
+#include "outcome/planner.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
+
 #include <algorithm>
 #include <stdexcept>
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <span>
+#include <utility>
+#include <variant>
 
 namespace neon {
+class Random;
 
 void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj) {
     const Slot live = world.find_job(rj.id);

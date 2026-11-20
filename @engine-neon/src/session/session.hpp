@@ -1,6 +1,5 @@
 #pragma once
 
-#include "admission/admission.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "kernel/random.hpp"
@@ -11,20 +10,24 @@
 #include "production/production.hpp"
 #include "projection/projection.hpp"
 #include "protocol/skb2.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
+#include "error/failure.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
 #include <memory>
 #include <optional>
 #include <variant>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
+class Skb2Val;
+class Skb2Writer;
+struct AdmittedCheckpoint;
 
 struct AdvanceResult {
     std::uint64_t steps = 0;

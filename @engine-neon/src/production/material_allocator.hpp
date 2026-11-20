@@ -1,14 +1,18 @@
 #pragma once
 
-#include "config/config.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
+class Config;
+class World;
+struct MaterialReq;
+struct RecipeDef;
 
 class MaterialAllocator {
   public:

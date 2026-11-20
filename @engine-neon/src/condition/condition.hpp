@@ -1,14 +1,17 @@
 #pragma once
 
-#include "config/config.hpp"
 #include "error/failure.hpp"
-#include "world/world.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
+class Config;
+class World;
 
 struct EvalFrame {
     World &world;

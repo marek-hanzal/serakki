@@ -1,6 +1,5 @@
 #pragma once
 
-#include "config/config_types.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 
@@ -8,6 +7,9 @@
 #include <optional>
 #include <variant>
 #include <vector>
+#include <cstddef>
+#include <type_traits>
+#include <utility>
 
 namespace neon {
 

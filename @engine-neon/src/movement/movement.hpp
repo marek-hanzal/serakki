@@ -1,13 +1,11 @@
-// long-file: 264 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 267 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
-#include "condition/condition.hpp"
-#include "config/config.hpp"
-#include "kernel/random.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb2.hpp"
 #include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
 
 #include <array>
 #include <cstdint>
@@ -16,11 +14,16 @@
 #include <span>
 #include <variant>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
 
 class OutcomePlanner;
 class OutcomeExecutor;
+class ConditionEvaluator;
+class Config;
+class Random;
+class World;
 
 struct ReceiveCommand {
     Identity source = 0;

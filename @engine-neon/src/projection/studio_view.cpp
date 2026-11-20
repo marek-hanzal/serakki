@@ -1,12 +1,26 @@
-// long-file: 290 lines; Studio query projections (instances, productionStatus, boardText, inspectState).
+// long-file: 304 lines; Studio query projections (instances, productionStatus, boardText, inspectState).
 #include "projection/projection.hpp"
-
 #include "error/failure.hpp"
 #include "protocol/world_writer.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "production/material_allocator.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <stdexcept>
 #include <unordered_set>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 namespace neon {
 

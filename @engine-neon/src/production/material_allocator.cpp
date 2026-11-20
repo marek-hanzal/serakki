@@ -1,7 +1,11 @@
-// long-file: 299 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 308 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
 
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -9,6 +13,11 @@
 #include <numeric>
 #include <stdexcept>
 #include <tuple>
+#include <array>
+#include <compare>
+#include <string>
+// The integer std::abs overload comes from <cstdlib>.
+// IWYU pragma: no_include <cmath>
 
 namespace neon {
 

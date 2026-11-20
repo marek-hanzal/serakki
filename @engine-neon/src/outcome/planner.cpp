@@ -1,13 +1,25 @@
-// long-file: 410 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 422 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/random.hpp"
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
+#include "world/world.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
 #include <tuple>
 #include <type_traits>
+#include <compare>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
+#include <variant>
 
 namespace neon {
 

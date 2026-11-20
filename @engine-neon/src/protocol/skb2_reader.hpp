@@ -1,9 +1,7 @@
 #pragma once
 
-#include "error/failure.hpp"
 #include "protocol/skb2.hpp"
 
-#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string_view>

@@ -1,13 +1,13 @@
 #pragma once
 
-#include "protocol/skb2_writer.hpp"
 #include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
 
 #include <cstdint>
-#include <span>
 
 namespace neon {
+class Skb2Writer;
+class World;
 
 void write_captured_item_val(Skb2Writer &w, const CapturedItem &item);
 void write_captured_item_bin(Skb2Writer &w, const CapturedItem &item);

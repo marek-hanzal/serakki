@@ -1,11 +1,27 @@
-// long-file: 300 lines; Detail projection, production line status evaluation, and blocking hint synthesis.
+// long-file: 316 lines; Detail projection, production line status evaluation, and blocking hint synthesis.
 #include "projection/projection.hpp"
-
 #include "error/failure.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "production/material_allocator.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <stdexcept>
 #include <utility>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace neon {
 

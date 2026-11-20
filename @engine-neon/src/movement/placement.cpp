@@ -1,9 +1,25 @@
 #include "movement/movement.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/random.hpp"
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <bit>
 #include <cmath>
 #include <tuple>
+#include <array>
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <expected>
+#include <span>
+#include <string>
+#include <vector>
 
 namespace neon {
 

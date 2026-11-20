@@ -2,14 +2,16 @@
 
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
-#include "protocol/skb2_reader.hpp"
+#include "kernel/types.hpp"
 
 #include <algorithm>
 #include <cstdint>
 #include <span>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
+class Skb2Val;
 
 class Config {
   public:

@@ -1,14 +1,15 @@
-// long-file: 584 lines; World transaction journal (32B algebraic involution undo), header writers, and bitboard O(1) population queries.
+// long-file: 585 lines; World transaction journal (32B algebraic involution undo), header writers, and bitboard O(1) population queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
+#include "world/undo_journal.hpp"
 
 #include <algorithm>
 #include <bit>
-#include <cmath>
 #include <cstdlib>
-#include <stdexcept>
 #include <utility>
+#include <array>
+#include <string>
 
 namespace neon {
 

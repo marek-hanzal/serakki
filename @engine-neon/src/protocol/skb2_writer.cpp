@@ -1,15 +1,21 @@
-// long-file: 281 lines; reusable byte-buffer SKB2 encoder for values, command replies, and typed failures.
+// long-file: 287 lines; reusable byte-buffer SKB2 encoder for values, command replies, and typed failures.
 #include "protocol/skb2_writer.hpp"
 
-#include "protocol/skb2_reader.hpp"
+#include "error/failure.hpp"
+#include "error/world_issue.hpp"
+#include "kernel/counter.hpp"
+#include "protocol/skb2.hpp"
 
 #include <array>
 #include <bit>
 #include <charconv>
 #include <cmath>
-#include <limits>
 #include <stdexcept>
 #include <utility>
+#include <string>
+#include <system_error>
+#include <type_traits>
+#include <variant>
 
 namespace neon {
 

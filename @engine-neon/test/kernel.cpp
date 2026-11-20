@@ -1,5 +1,4 @@
 #include "check.hpp"
-
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
@@ -7,9 +6,15 @@
 #include "kernel/timing_wheel.hpp"
 #include "protocol/skb2_reader.hpp"
 #include "protocol/skb2_writer.hpp"
+#include "kernel/types.hpp"
 
 #include <string_view>
 #include <vector>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
 
 using namespace neon;
 

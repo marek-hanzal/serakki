@@ -1,11 +1,11 @@
 #pragma once
 
 #include "condition/condition.hpp"
-#include "config/config.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
+#include "config/config_types.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -13,6 +13,7 @@
 #include <string>
 #include <variant>
 #include <vector>
+#include <cstddef>
 
 namespace neon {
 

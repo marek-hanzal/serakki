@@ -1,8 +1,23 @@
-// long-file: 277 lines; cohesive SKB2 serialization of World state, items, jobs, and binary receipt events.
+// long-file: 292 lines; cohesive SKB2 serialization of World state, items, jobs, and binary receipt events.
 #include "protocol/world_writer.hpp"
+
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "protocol/skb2.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <stdexcept>
 #include <type_traits>
+#include <cstddef>
+#include <optional>
+#include <span>
+#include <string_view>
+#include <variant>
+#include <vector>
 
 namespace neon {
 

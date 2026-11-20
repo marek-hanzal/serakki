@@ -1,14 +1,15 @@
 #pragma once
 
-#include "condition/condition.hpp"
-#include "config/config.hpp"
-#include "kernel/random.hpp"
-#include "outcome/outcome_types.hpp"
-
 #include <cstdint>
 #include <vector>
 
 namespace neon {
+class ConditionEvaluator;
+class Config;
+class Random;
+struct ChoiceBranch;
+struct OutcomeFrame;
+struct SelectedPlan;
 
 class OutcomePlanner {
   public:

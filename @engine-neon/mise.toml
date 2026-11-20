@@ -34,6 +34,26 @@ run = [
   "xmake test --output-on-failure",
 ]
 
+[tasks.iwyu]
+description = "Check direct C++ includes"
+dir = "{{ config_root }}"
+lock = "serakki-neon-iwyu"
+shell = "bash -o errexit -o pipefail -c"
+usage = 'flag "--fix" help="Apply the include changes"'
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/config/iwyu"
+run = [
+  "xmake config --yes --mode=release --builddir=.out/iwyu/build",
+  "xmake project --kind=compile_commands --lsp=clangd .out/iwyu",
+  "iwyu_tool.py -p .out/iwyu -j 4 src test -- -Xiwyu '--check_also=src/*.hpp' -Xiwyu '--check_also=test/*.hpp' -Xiwyu --mapping_file=iwyu.imp > .out/iwyu/suggestions.txt",
+  # Keep node_api.h beside NAPI_VERSION and fail on fixer errors reported only on stdout.
+  """
+  fix_includes.py --nosafe_headers --nocomments --noreorder --quoted_includes_first \
+    --always_first_include=node_api.h --only_re='^(src|test)/' \
+    {% if not usage.fix | default(value=false) %}--dry_run{% endif %} < .out/iwyu/suggestions.txt |
+    awk '{ print } /^ERROR:/ { failed = 1 } END { exit (failed ? 1 : 0) }'
+  """,
+]
+
 [tasks.parity]
 dir = "{{ config_root }}/.."
 depends = ["build"]

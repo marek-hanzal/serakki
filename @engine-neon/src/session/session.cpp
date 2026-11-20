@@ -1,14 +1,26 @@
-// long-file: 476 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB2 command-reply serialization.
+// long-file: 488 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB2 command-reply serialization.
 #include "session/session.hpp"
 
 #include "error/failure.hpp"
 #include "protocol/world_writer.hpp"
+#include "admission/admission.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "protocol/skb2_reader.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <initializer_list> // IWYU pragma: keep
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <array>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace neon {
 

@@ -1,9 +1,21 @@
 #include "projection/projection.hpp"
-
 #include "error/failure.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "production/material_allocator.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
-#include <utility>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
 
 namespace neon {
 

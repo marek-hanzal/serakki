@@ -1,7 +1,19 @@
 #include "production/production.hpp"
 
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "production/material_allocator.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
+
 #include <stdexcept>
 #include <utility>
+#include <optional>
+#include <span>
+#include <string>
+#include <vector>
 
 namespace neon {
 

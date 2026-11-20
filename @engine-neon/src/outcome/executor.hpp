@@ -1,19 +1,21 @@
 #pragma once
 
-#include "config/config.hpp"
-#include "kernel/random.hpp"
-#include "movement/movement.hpp"
 #include "outcome/outcome_types.hpp"
-#include "outcome/planner.hpp"
-#include "production/production.hpp"
-#include "world/receipts.hpp"
-#include "world/world.hpp"
+#include "kernel/types.hpp"
+#include "world/world_types.hpp"
 
 #include <cstdint>
-#include <optional>
 #include <vector>
 
 namespace neon {
+class Config;
+class MovementService;
+class OutcomePlanner;
+class PlacementPlanner;
+class ProductionService;
+class Random;
+class ReceiptArena;
+class World;
 
 class OutcomeExecutor {
   public:

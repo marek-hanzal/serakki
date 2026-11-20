@@ -1,15 +1,30 @@
-// long-file: 473 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+// long-file: 488 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
 #include "movement/movement.hpp"
-
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/types.hpp"
+#include "outcome/outcome_types.hpp"
+#include "protocol/skb2.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <array>
-#include <stdexcept>
 #include <type_traits>
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <optional>
+#include <string>
+#include <utility>
+#include <variant>
 
 namespace neon {
+class Random;
 
 namespace {
 

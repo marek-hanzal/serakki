@@ -1,19 +1,17 @@
 #pragma once
 
-#include "error/failure.hpp"
-#include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb2.hpp"
 
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
 
 namespace neon {
+class Failure;
+struct CounterState;
 
 class Skb2Writer {
   public:

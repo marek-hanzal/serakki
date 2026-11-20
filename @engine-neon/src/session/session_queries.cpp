@@ -1,13 +1,33 @@
-// long-file: 356 lines; cohesive SKB2 query, control, and world integrity inspection router.
+// long-file: 376 lines; cohesive SKB2 query, control, and world integrity inspection router.
 #include "session/session.hpp"
-
 #include "error/failure.hpp"
 #include "protocol/world_writer.hpp"
+#include "admission/admission.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/random.hpp"
+#include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "projection/projection.hpp"
+#include "protocol/skb2.hpp"
+#include "protocol/skb2_reader.hpp"
+#include "protocol/skb2_writer.hpp"
+#include "session/presentation.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <limits>
+#include <initializer_list> // IWYU pragma: keep
 #include <stdexcept>
+#include <cstdint>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
 
 namespace neon {
 

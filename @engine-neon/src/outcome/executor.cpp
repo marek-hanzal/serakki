@@ -1,12 +1,28 @@
-// long-file: 453 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 469 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
+#include "condition/condition.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/counter.hpp"
+#include "movement/movement.hpp"
+#include "outcome/planner.hpp"
+#include "production/production.hpp"
+#include "world/receipts.hpp"
+#include "world/world.hpp"
 
 #include <stdexcept>
 #include <type_traits>
+#include <expected>
+#include <optional>
+#include <span>
+#include <string>
+#include <utility>
+#include <variant>
 
 namespace neon {
+class Random;
 
 namespace {
 

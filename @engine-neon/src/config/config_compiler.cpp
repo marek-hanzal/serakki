@@ -1,8 +1,31 @@
-// long-file: 522 lines; cohesive one-pass Config lowering from SKB2 CoreGameConfig into immutable dense tables.
+// long-file: 545 lines; cohesive one-pass Config lowering from SKB2 CoreGameConfig into immutable dense tables.
 #include "config/config_builder.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "error/failure.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/flat_map.hpp"
+#include "kernel/types.hpp"
+#include "protocol/skb2_reader.hpp"
 
 #include <algorithm>
 #include <stdexcept>
+#include <array>
+#include <charconv>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <expected>
+#include <functional>
+#include <limits>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace neon {
 
