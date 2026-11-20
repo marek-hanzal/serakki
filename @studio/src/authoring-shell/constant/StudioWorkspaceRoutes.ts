@@ -50,7 +50,7 @@ export const StudioWorkspaceRoutes = [
 		icon: Gauge,
 		label: "Counters",
 		matchTo: "./counters",
-		shortcut: "Mod+Shift+K",
+		shortcut: "Mod+Alt+K",
 		to: "./counters",
 	},
 	{
