@@ -118,13 +118,6 @@ export const createItemAuthoringValidatorFn = (
 						P.number,
 						"conditionUid",
 					],
-					[
-						"spaces",
-						P.number,
-						"interval",
-						P.number,
-						...P.array(),
-					],
 				),
 				issue.path,
 			);

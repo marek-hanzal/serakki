@@ -1,6 +1,9 @@
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -31,25 +34,44 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 			itemSourceById: new Map(),
 		},
 	})) {
-		if (issue.code !== "config:missing-reference" || issue.reference !== "playlist") continue;
-		if (
-			!removed.has(issue.referenceId) &&
-			!(
-				defaultChanged &&
-				issue.path[0] === "music" &&
-				issue.path[1] === "defaultPlaylistUid"
-			) &&
-			!(
-				issue.path[0] === "items" &&
-				typeof issue.path[1] === "string" &&
-				changed.has(Number(issue.path[1]))
+		const reference = match(issue)
+			.with(
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
+				},
+				({ path, referenceId }) => ({
+					path,
+					playlistUid: referenceId,
+				}),
 			)
-		)
-			continue;
+			.otherwise(() => undefined);
+		if (reference === undefined) continue;
+		const introduced =
+			removed.has(reference.playlistUid) ||
+			match(reference.path)
+				.with(
+					[
+						"music",
+						"defaultPlaylistUid",
+						...P.array(),
+					],
+					() => defaultChanged,
+				)
+				.with(
+					[
+						"items",
+						P.string,
+						...P.array(),
+					],
+					([, itemUid]) => changed.has(Number(itemUid)),
+				)
+				.otherwise(() => false);
+		if (!introduced) continue;
 		return yield* Effect.fail(
 			new ProjectRepositoryError({
 				operation,
-				message: `${formatDiagnosticPathFn(issue.path)}: playlist ${issue.referenceId} does not exist. Select an existing playlist.`,
+				message: `${formatDiagnosticPathFn(reference.path)}: playlist ${reference.playlistUid} does not exist. Select an existing playlist.`,
 			}),
 		);
 	}
