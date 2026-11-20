@@ -101,6 +101,7 @@ namespace serakki::inline next {
         auto after = board_order_[space].tail;
         while (after != no_row && item_order_key_[after] > key)
             after = board_links_[after].previous;
+        count_member(row, true);
         if (after == board_order_[space].tail) {
             append(board_links_, board_order_, space, row);
             return;
@@ -117,10 +118,27 @@ namespace serakki::inline next {
         journal_.set(board_order_, space, list);
     }
 
+    void World::leave_board(std::uint32_t row) {
+        count_member(row, false);
+        unlink(board_links_, board_order_, item_core_[row].space, row);
+    }
+
+    void World::count_member(std::uint32_t row, bool joined) {
+        const auto core = item_core_[row];
+        const auto step = joined ? 1u : ~0u;
+        const auto definitions = static_cast<std::uint32_t>(config_.items().size());
+        const auto cell = core.space * definitions + core.definition;
+        journal_.set(space_definition_population_, cell, space_definition_population_[cell] + step);
+        for (const auto group : config_.items()[core.definition].groups) {
+            const auto slot = core.space * config_.group_count() + group;
+            journal_.set(space_group_population_, slot, space_group_population_[slot] + step);
+        }
+    }
+
     void World::retire_item(std::uint32_t row) {
         const auto core = item_core_[row];
         occupy(row, false);
-        unlink(board_links_, board_order_, core.space, row);
+        leave_board(row);
         unlink(item_links_, items_order_, 0, row);
         index_.erase(core.id);
         journal_.set(definition_population_, core.definition, definition_population_[core.definition] - 1);
@@ -142,7 +160,7 @@ namespace serakki::inline next {
         auto cell = item_cell_[row];
         const bool moved = core.space != space;
         if (moved)
-            unlink(board_links_, board_order_, core.space, row);
+            leave_board(row);
         core.space = space;
         cell.x = x;
         cell.y = y;

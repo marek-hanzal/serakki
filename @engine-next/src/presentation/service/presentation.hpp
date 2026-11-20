@@ -73,10 +73,17 @@ namespace serakki::inline next {
             std::vector<Fact> facts;
         };
 
+        // The current Space a command started in and its active definition (0 when none).
+        struct Found {
+            Identity current = 0;
+            Uid definition = 0;
+        };
+
         // A command's contribution from the World it started from, the World it
         // commits and its published facts, read before it commits; it fails when
-        // a presentation counter would exhaust.
-        [[nodiscard]] std::expected<Delta, Failure> prepare(const WorldRead &before, const WorldRead &after,
+        // a presentation counter would exhaust. `before` is read only for Items a
+        // recorded fact locates where the command found them.
+        [[nodiscard]] std::expected<Delta, Failure> prepare(const WorldRead &before, Found found, const WorldRead &after,
                                                             std::span<const Event> published,
                                                             std::span<const Receipt> receipts, std::uint64_t sequence,
                                                             std::uint64_t steps) const;

@@ -217,6 +217,8 @@ namespace serakki::inline next {
         Column<std::uint32_t> grid_;
         Column<std::uint64_t> occupancy_;
         Column<std::uint32_t> definition_population_, group_population_;
+        // Board members by Space row and definition, and by Space row and declared Group.
+        Column<std::uint32_t> space_definition_population_, space_group_population_;
 
         template <class T> void update(Column<T> &column, std::uint32_t row, const T &value) {
             if (!(column[row] == value))
@@ -227,6 +229,9 @@ namespace serakki::inline next {
         void occupy(std::uint32_t row, bool taken);
         // Links an Item into its Board's members at its order key.
         void join_board(std::uint32_t row);
+        // Takes an Item off its Board's member list.
+        void leave_board(std::uint32_t row);
+        void count_member(std::uint32_t row, bool joined);
         // Allocates an Item row with Counter and timer runs of the given lengths at the pool ends.
         std::uint32_t place_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
                                  std::uint32_t counters, std::uint32_t timers);

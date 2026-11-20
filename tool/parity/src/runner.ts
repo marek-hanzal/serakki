@@ -1,13 +1,12 @@
-// long-file: 276 lines; one linear CLI flow: options, scenario selection, kernel build, parallel scenario processes and the report.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { build } from "vite";
 import { z } from "zod";
 import { Effect } from "effect";
+import { buildParityKernelFx } from "~parity/fx/buildParityKernelFx";
 import { createParityScenariosFx } from "~parity/fx/createParityScenariosFx";
 import type { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 
@@ -103,41 +102,7 @@ const selected = (
 	);
 assert.ok(selected.length > 0, "No parity scenario matches the selection.");
 
-await build({
-	envDir: false,
-	publicDir: false,
-	resolve: {
-		dedupe: [
-			"effect",
-			"ts-pattern",
-			"zod",
-		],
-		alias: {
-			"~": resolve(root, "@game/src"),
-			"~benchmark": resolve(root, "tool/benchmark/src"),
-			"~parity": resolve(directory, "src"),
-			"~protocol": resolve(directory, ".out/protocol"),
-		},
-	},
-	ssr: {
-		noExternal: true,
-	},
-	configFile: false,
-	root: directory,
-	logLevel: "warn",
-	build: {
-		target: "node26",
-		rolldownOptions: {
-			output: {
-				entryFileNames: "[name].mjs",
-				codeSplitting: false,
-			},
-		},
-		ssr: resolve(directory, "src/kernel.ts"),
-		outDir: resolve(output, "build"),
-		sourcemap: true,
-	},
-});
+await Effect.runPromise(buildParityKernelFx("src/kernel.ts", resolve(output, "build")));
 const kernel = resolve(output, "build/kernel.mjs");
 
 const parts = [

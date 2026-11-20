@@ -1,4 +1,4 @@
-// long-file: 315 lines; one owner: Condition evaluation, whose probes, rules and witness selection share one precedence.
+// long-file: 328 lines; one owner: Condition evaluation, whose probes, rules and witness selection share one precedence.
 #include "condition/fn/evaluate_condition.hpp"
 
 #include "failure/constant/failure_code.hpp"
@@ -172,10 +172,23 @@ namespace serakki::inline next {
                 if (rule.reach == Reach::self)
                     return centre ? 1 : 0;
                 if (rule.reach == Reach::board || rule.reach == Reach::away) {
+                    const auto scan = [&] {
+                        std::uint64_t total = 0;
+                        for (std::uint32_t line = 0; line < 64; ++line)
+                            for (auto bits = population_.occupied_line(room, line); bits != 0; bits &= bits - 1)
+                                total += selects(selector, population_.occupant(room, std::countr_zero(bits), line)) ? 1 : 0;
+                        return total;
+                    };
                     std::uint64_t total = 0;
-                    for (std::uint32_t line = 0; line < 64; ++line)
-                        for (auto bits = population_.occupied_line(room, line); bits != 0; bits &= bits - 1)
-                            total += selects(selector, population_.occupant(room, std::countr_zero(bits), line)) ? 1 : 0;
+                    // A settled Board holds every member in its own grid cell, so its
+                    // populations count what a scan of its occupants would.
+                    if (population_.settled(room)) {
+                        total = selector.kind == Selector::Kind::any    ? population_.member_count(room)
+                                : selector.kind == Selector::Kind::item ? population_.member_population(room, selector.slot)
+                                                                        : population_.member_group_population(room, selector.slot);
+                        SK_ASSERT(total == scan());
+                    } else
+                        total = scan();
                     return rule.reach == Reach::away && centre ? total - 1 : total;
                 }
                 const std::uint32_t inner = rule.reach == Reach::two ? 2 : 1, outer = rule.reach == Reach::adjacent ? 1 : 2;

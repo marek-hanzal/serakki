@@ -1,3 +1,4 @@
+// long-file: 583 lines; one linear CLI flow: fingerprinted inputs, the kernel build, sequential measurement processes and report publication share one frozen input set.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -11,7 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineBenchmarkScenarios } from "~benchmark/constant/EngineBenchmarkScenarios";
 import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
 import { UltraConditionEngineBenchmarkScenario } from "~benchmark/constant/UltraConditionEngineBenchmarkScenario";
-import { createEngineBenchmarkConfigFn } from "~benchmark/fn/createEngineBenchmarkConfigFn";
+import { createEngineBenchmarkInputFn } from "~benchmark/fn/createEngineBenchmarkInputFn";
 import { EngineBenchmarkResultSchema } from "~benchmark/schema/EngineBenchmarkResultSchema";
 import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkScenario";
 
@@ -338,40 +339,9 @@ const inputs: {
 }[] = [];
 const worlds = new Map<string, string>();
 for (const scenario of cases) {
-	const generated = createEngineBenchmarkConfigFn(template, scenario);
-	if (!generated.ok) throw new Error(generated.diagnostic);
-	const config = GameConfigSchema.parse(generated.config);
 	const authored = resolve(output, `${scenario.name}.authored.json`);
 	const prepared = resolve(output, `${scenario.name}.input.json`);
-	await writeFile(
-		authored,
-		JSON.stringify({
-			name: scenario.name,
-			description: scenario.description,
-			current: scenario.current,
-			...(scenario.conditionStress
-				? {
-						conditionStress: true,
-					}
-				: {}),
-			...(scenario.ultra
-				? {
-						ultra: true,
-					}
-				: {}),
-			hubUids: config.spaces
-				.filter(
-					(_, index) => scenario.rooms[index].fill >= 0.75 && scenario.rooms[index].activity >= 0.5,
-				)
-				.map(({ uid }) => uid),
-			config,
-			...(scenario.gameplay === undefined
-				? {}
-				: {
-						gameplay: scenario.gameplay,
-					}),
-		}),
-	);
+	await writeFile(authored, JSON.stringify(createEngineBenchmarkInputFn(template, scenario)));
 	console.error(`Preparing native checkpoint: ${scenario.name}`);
 	await runFn("prepare", authored, prepared);
 	const preparedBytes = await readFile(prepared, "utf8");

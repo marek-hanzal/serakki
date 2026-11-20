@@ -1,4 +1,4 @@
-// long-file: 380 lines; one owner: the presentation state machine, whose command contribution, controls and publication read share its epochs, subject, notice and pending facts.
+// long-file: 378 lines; one owner: the presentation state machine, whose command contribution, controls and publication read share its epochs, subject, notice and pending facts.
 #include "presentation/service/presentation.hpp"
 
 #include "failure/constant/failure_code.hpp"
@@ -61,7 +61,8 @@ namespace serakki::inline next {
         };
     } // namespace
 
-    std::expected<Presentation::Delta, Failure> Presentation::prepare(const WorldRead &before, const WorldRead &after,
+    std::expected<Presentation::Delta, Failure> Presentation::prepare(const WorldRead &before, Found found,
+                                                                      const WorldRead &after,
                                                                       std::span<const Event> published,
                                                                       std::span<const Receipt> receipts,
                                                                       std::uint64_t sequence,
@@ -94,8 +95,8 @@ namespace serakki::inline next {
         for (const auto &event : published)
             if ((navigation = std::get_if<CurrentSpaceChanged>(&event)))
                 break;
-        delta.board_retired = before.places().current != current ||
-                              current_definition(before) != current_definition(after) || board_reset;
+        delta.board_retired =
+            found.current != current || found.definition != current_definition(after) || board_reset;
         delta.reset = delta.board_retired;
         if (observation_ && sequence > observed_after_ && (navigation || rebuilt)) {
             if (navigation) {

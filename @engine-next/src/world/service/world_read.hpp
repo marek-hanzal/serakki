@@ -1,3 +1,4 @@
+// long-file: 253 lines; one owner: every gameplay read of the World, each a journaled cell read live or as of a snapshot.
 #pragma once
 
 #include "identity/schema/location.hpp"
@@ -203,6 +204,22 @@ namespace serakki::inline next {
         [[nodiscard]] std::uint32_t group_population(std::uint32_t group) const noexcept {
             return get(world_->group_population_, group);
         }
+        // Members of one Board: all of them, of one definition or of one declared Group.
+        [[nodiscard]] std::uint32_t member_count(std::uint32_t space) const noexcept {
+            return get(world_->board_order_, space).count;
+        }
+        [[nodiscard]] std::uint32_t member_population(std::uint32_t space, std::uint32_t definition) const noexcept {
+            return get(world_->space_definition_population_,
+                       space * static_cast<std::uint32_t>(config().items().size()) + definition);
+        }
+        [[nodiscard]] std::uint32_t member_group_population(std::uint32_t space, std::uint32_t group) const noexcept {
+            return get(world_->space_group_population_, space * config().group_count() + group);
+        }
+        // Whether a Board's grid holds each member in its own cell: false only for an
+        // initial Board before world admission.
+        [[nodiscard]] bool settled(std::uint32_t space) const noexcept {
+            return get(world_->unsettled_, space) == 0;
+        }
         // The active definition of a Space instance, or 0 when none is initialized.
         [[nodiscard]] Uid space_definition(Identity space) const noexcept;
         // The root Space instance created from a definition, or 0.
@@ -218,7 +235,7 @@ namespace serakki::inline next {
         [[nodiscard]] std::uint64_t scanned_line(std::uint32_t space, std::uint32_t y) const noexcept;
 
         template <class T> [[nodiscard]] T get(const Column<T> &column, std::uint32_t row) const noexcept {
-            return snapshot_ ? snapshot_->read(column, row) : column[row];
+            return !snapshot_ || snapshot_->current() ? column[row] : snapshot_->read(column, row);
         }
         [[nodiscard]] std::uint32_t row(Identity id, IdentityRole role) const noexcept {
             const auto entry = world_->index_.find(id, snapshot_);

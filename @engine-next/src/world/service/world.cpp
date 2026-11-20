@@ -12,7 +12,8 @@ namespace serakki::inline next {
           board_links_(journal), unsettled_(journal), counters_(journal), timers_(journal),
           spaces_(journal), space_links_(journal), owned_links_(journal), root_spaces_(journal), atmospheres_(journal),
           atmosphere_links_(journal), job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal),
-          occupancy_(journal), definition_population_(journal), group_population_(journal) {
+          occupancy_(journal), definition_population_(journal), group_population_(journal),
+          space_definition_population_(journal), space_group_population_(journal) {
         definition_population_.reserve(config.items().size());
         group_population_.reserve(config.group_count());
         root_spaces_.reserve(config.spaces().size());
@@ -100,6 +101,8 @@ namespace serakki::inline next {
             // The grid bound keeps every Board cell index within u32.
             grid_.reserve(std::uint64_t{pools.space_rows} * 4096);
             occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
+            space_definition_population_.reserve(std::uint64_t{pools.space_rows} * config_.items().size());
+            space_group_population_.reserve(std::uint64_t{pools.space_rows} * config_.group_count());
         }
         journal_.set(spaces_, row, space);
         journal_.set(board_order_, row, Order{});

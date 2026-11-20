@@ -1,3 +1,4 @@
+// long-file: 254 lines; one owner: the undo log, whose columns, two record tiers and snapshots share one record layout and its dirty bits.
 #pragma once
 
 #include "invariant/fn/fatal.hpp"
@@ -169,9 +170,21 @@ namespace serakki::inline next {
             : journal_(journal), records_(&journal.command_), epoch_(journal.settled_) {
         }
 
-        template <class T> [[nodiscard]] T read(const Column<T> &column, std::uint32_t row) const {
+        // Nothing recorded since the mark: the columns still hold the snapshot.
+        [[nodiscard]] bool current() const noexcept {
             SK_ASSERT(operation() ? journal_.open_ != 0 && mark_ <= journal_.operation_.size()
                                   : epoch_ == journal_.settled_);
+            return records_->size() == mark_;
+        }
+
+        template <class T> [[nodiscard]] T read(const Column<T> &column, std::uint32_t row) const {
+            if (current()) [[likely]]
+                return column[row];
+            return overlaid(column, row);
+        }
+
+      private:
+        template <class T> [[gnu::noinline]] T overlaid(const Column<T> &column, std::uint32_t row) const {
             fold();
             if (const auto found = overlay_.find(key(column.id_, row)); found != overlay_.end()) {
                 T value;
@@ -181,7 +194,6 @@ namespace serakki::inline next {
             return column[row];
         }
 
-      private:
         static std::uint64_t key(std::uint16_t column, std::uint32_t row) noexcept {
             return std::uint64_t{column} << 32 | row;
         }

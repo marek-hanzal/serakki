@@ -1,6 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { Effect } from "effect";
-import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
@@ -8,7 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createBenchmarkParityScriptFn } from "~parity/fn/createBenchmarkParityScriptFn";
 import { createPlayerParityScriptFn } from "~parity/fn/createPlayerParityScriptFn";
 import { createParityEngineFn } from "~parity/fn/createParityEngineFn";
-import { loadSkb3ParityBindingFx } from "~parity/fx/loadSkb3ParityBindingFx";
+import { loadParityBindingFx } from "~parity/fx/loadParityBindingFx";
 import { runParityLockstepFx } from "~parity/fx/runParityLockstepFx";
 import { shiftParityIdentitiesFn } from "~parity/fn/shiftParityIdentitiesFn";
 import { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
@@ -20,16 +19,7 @@ import type { ParityScript } from "~parity/type/ParityScript";
 const [scenarioPath, resultPath, referenceSpec, candidateSpec] = process.argv.slice(2);
 
 const loadEngineFx = (spec: string) =>
-	Effect.gen(function* () {
-		const separator = spec.indexOf(":");
-		const [kind, path] = [
-			spec.slice(0, separator),
-			spec.slice(separator + 1),
-		];
-		if (kind === "skb2") return createParityEngineFn(yield* loadNativeGameEngineFx(path));
-		if (kind === "skb3") return createParityEngineFn(yield* loadSkb3ParityBindingFx(path));
-		return yield* Effect.fail(new Error(`Unknown engine spec: ${spec}`));
-	});
+	loadParityBindingFx(spec).pipe(Effect.map(createParityEngineFn));
 
 const scenario = ParityScenarioSchema.parse(JSON.parse(await readFile(scenarioPath, "utf8")));
 const { kind, value } = scenario.config;

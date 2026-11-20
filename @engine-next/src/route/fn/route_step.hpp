@@ -8,23 +8,17 @@
 #include <optional>
 
 namespace serakki::inline next {
-    // One Board as a mover sees it: enabled cells, occupied cells (the mover's
-    // own cleared) and the endpoints it may contact, by cell index y * 64 + x.
+    // One Board as a mover sees it, one bit per cell: enabled cells, occupied
+    // cells (the mover's own cleared) and the endpoints it may contact.
     struct RouteBoard {
-        static constexpr std::uint32_t none = ~std::uint32_t{0};
-        std::array<std::uint64_t, 64> enabled{}, occupied{};
-        std::array<std::uint32_t, 4096> endpoint;
+        std::array<std::uint64_t, 64> enabled{}, occupied{}, endpoints{};
         Position origin;
-
-        RouteBoard() {
-            endpoint.fill(none);
-        }
     };
 
-    // The cell a mover steps to, and the endpoint it contacts when the step reaches one.
+    // The cell a mover steps to; a contact step reaches the endpoint on that cell.
     struct RouteStep {
         Position cell;
-        std::uint32_t contact = RouteBoard::none;
+        bool contact = false;
     };
 
     // The first step toward the nearest reachable endpoint: breadth first over

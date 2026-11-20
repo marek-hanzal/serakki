@@ -1,4 +1,4 @@
-// long-file: 343 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
+// long-file: 344 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
 #include "session/service/session.hpp"
 
 #include <algorithm>
@@ -41,6 +41,7 @@ namespace serakki::inline next {
 
     template <class Result, class Operation> Settlement<Result> Session::transact(Operation operation, bool history) {
         const auto original = world_.read().places().current;
+        const Presentation::Found found{original, world_.read().space_definition(original)};
         const auto base = issuer_.cursor();
         staged_ = preferences_;
         candidate_ = random_.fork();
@@ -80,9 +81,9 @@ namespace serakki::inline next {
         std::optional<Presentation::Delta> delta;
         if (outcome) {
             // The presentation compares the World this command found with the one it commits.
-            const Snapshot found(journal_);
+            const Snapshot started(journal_);
             auto prepared = presentation_.prepare(
-                world_.read(found), world_.read(), events,
+                world_.read(started), found, world_.read(), events,
                 read_only_ ? std::span<const Receipt>{} : receipts_.receipts(), sequence_ + (changed ? 1 : 0), steps_
             );
             if (prepared)

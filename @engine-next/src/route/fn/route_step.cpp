@@ -51,11 +51,10 @@ namespace serakki::inline next {
                         return;
                     const auto fx = origin ? nx : node.first_x, fy = origin ? ny : node.first_y;
                     const auto cell = index(nx, ny);
-                    if (board.endpoint[cell] != RouteBoard::none) {
+                    if (test(board.endpoints, nx, ny)) {
                         if (!selected || cell < target) {
                             target = cell;
-                            selected = RouteStep{{static_cast<std::uint32_t>(fx), static_cast<std::uint32_t>(fy)},
-                                                 first ? board.endpoint[cell] : RouteBoard::none};
+                            selected = RouteStep{{static_cast<std::uint32_t>(fx), static_cast<std::uint32_t>(fy)}, first};
                         }
                         return;
                     }
@@ -73,17 +72,18 @@ namespace serakki::inline next {
     }
 
     std::optional<RouteStep> route_wander(const RouteBoard &board, Random &random) {
-        std::vector<RouteStep> choices;
+        std::array<RouteStep, 8> choices;
+        std::size_t count = 0;
         const auto ox = static_cast<std::int32_t>(board.origin.x), oy = static_cast<std::int32_t>(board.origin.y);
         neighbours(board, ox, oy, [&](std::int32_t nx, std::int32_t ny) {
             const Position cell{static_cast<std::uint32_t>(nx), static_cast<std::uint32_t>(ny)};
-            if (const auto contact = board.endpoint[index(nx, ny)]; contact != RouteBoard::none)
-                choices.push_back({cell, contact});
+            if (test(board.endpoints, nx, ny))
+                choices[count++] = {cell, true};
             else if (free(board, nx, ny))
-                choices.push_back({cell});
+                choices[count++] = {cell};
         });
-        if (choices.empty())
+        if (count == 0)
             return std::nullopt;
-        return choices[random.pick(choices.size())];
+        return choices[random.pick(count)];
     }
 } // namespace serakki::inline next

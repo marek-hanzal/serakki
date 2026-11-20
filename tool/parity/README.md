@@ -13,6 +13,7 @@ mise -C tool/parity run run -- [--only <prefix,…>] [--candidate <spec>] [--tic
 mise -C tool/parity run checked -- [same options]
 mise -C tool/parity run coverage -- [same options]
 mise -C tool/parity run harvest
+mise -C tool/parity run ab -- [--only <prefix,…>] [--repeats N] [--workloads tick,snapshot,session] [--warmup N] [--measured N]
 ```
 
 `run` builds the reference [Node-API addon](../../@napi/mise.toml), the
@@ -26,6 +27,14 @@ deterministic) or `skb3:<addon path>`, or `--candidate next` for the `@engine-ne
 round trip and a start; `--skip-views` leaves the player's views out of the comparison.
 `coverage` repeats the run on an instrumented reference addon and writes the
 llvm-cov summary and HTML under `.out/coverage/`.
+`ab` times the reference against the `@engine-next` addon on the
+[benchmark worlds](../benchmark/README.md): [`src/ab.ts`](src/ab.ts) prepares each
+world's checkpoint once with the reference, then runs every timing in a fresh
+[`src/abKernel.ts`](src/abKernel.ts) process, alternating the engines' order per
+pair, and refuses battery power. Both engines must end every run in the same
+canonical gameplay state. The report (`.out/ab/<timestamp>/ab-report.md`) gives
+whole-call milliseconds per tick (request encode, engine, reply decode) and
+startup; it never touches [`benchmark/engine.md`](../../benchmark/engine.md).
 
 - [`src/runner.ts`](src/runner.ts) builds the kernel and runs each scenario in its
   own process, so an engine crash is reported instead of ending the run.

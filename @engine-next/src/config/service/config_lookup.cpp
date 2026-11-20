@@ -32,7 +32,7 @@ namespace serakki::inline next {
             [&](const auto &entry) {
                 using Entry = std::remove_cvref_t<decltype(entry)>;
                 if constexpr (std::is_same_v<Entry, config::ItemSelector>)
-                    return find(items_index_, entry.item_uid) == item;
+                    return items_[item].uid == entry.item_uid;
                 else if constexpr (std::is_same_v<Entry, config::GroupSelector>)
                     return items_[item].source->groups && std::ranges::contains(*items_[item].source->groups, entry.group_uid);
                 else
