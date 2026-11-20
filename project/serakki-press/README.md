@@ -7,7 +7,7 @@ inheritance or synchronization with the other projects.
 
 The PR sets are independently arranged adaptations, **not a current real Mini
 playthrough**. The scenes use the current engine's gameplay clocks, movement and
-cross-space outcomes. Click-driven Items use `trigger: default-production`.
+cross-space outcomes.
 The Archaeologist and Present Time Selector have explicit Press Defaults for
 Trace The Western Observatory and Turn To The Past.
 

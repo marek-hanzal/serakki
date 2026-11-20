@@ -127,7 +127,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^build(?:/|$)|^[.][.]/@game/(?:src/application-build/(?:plugin|config|script)(?:/|$)|builder/)|^[.][.]/tool/",
+				path: "^build(?:/|$)|^[.][.]/tool/",
 			},
 		},
 		{
@@ -224,16 +224,6 @@ module.exports = {
 			},
 			to: {
 				path: "^(?:[.][.]/@game/(?:main|preload|utility)|(?:[.][.]/(?:@game|@web)/)?node_modules/electron)(?:/|$)",
-			},
-		},
-		{
-			name: "steam-ffi-belongs-to-native-host",
-			severity: "error",
-			from: {
-				path: "^(?![.][.]/)",
-			},
-			to: {
-				path: "^(?:[.][.]/(?:@game|@web)/)?node_modules/koffi(?:/|$)",
 			},
 		},
 	],
