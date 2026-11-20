@@ -1,6 +1,6 @@
 # Studio persistence map
 
-Desktop runs one backend-process in-memory Project Repository shared by UI, MCP and live CLI. The public Studio demo runs the same repository in memory inside its own document. Accepted memory snapshots are canonical; renderer Atoms, drafts, URLs, Build descriptors and Board state are projections. The desktop repository persists `project.json` and declared typed media. Demo Export uses the same portable layout. [config.md](../../../wiki/_internal/engine/config.md) owns layout and [version.md](../../../wiki/_internal/engineering/version.md) compatibility.
+Desktop runs one backend-process in-memory Project Repository shared by UI, MCP and live CLI. The public Studio demo runs the same repository in memory inside its own document. Accepted memory snapshots are canonical; renderer Atoms, drafts, URLs, Build descriptors and Board state are projections. The desktop repository persists `project.json` and declared typed media. Demo Export uses the same portable layout. This README owns the [portable project layout](#portable-project); the [Game Config contract](../../../@game/src/game-config/README.md) owns authored semantics and [version.md](../../../wiki/_internal/engineering/version.md) compatibility.
 
 ## Public owners
 
@@ -47,7 +47,7 @@ MCP Board/Refresh retains the shared Save / Discard / Cancel decision, project/n
 
 ## Repository and publication
 
-Authored definitions, resources and Notes use random positive u32 UIDs, unique across their project. External project, transport and publication identities remain opaque strings. UID generation excludes currently known occupied values and the same batch's new values. Each caller owns that temporary occupied set; no reservation request, persisted cursor or deleted-UID history exists. Deleted identities may be drawn again. Studio drafts use their current Project projection; direct new-entity entry can perform an ordinary Project read. Repository commits validate canonical ownership, and create-only Item writes refuse an existing Item UID under the write permit. UID generation itself publishes no Project and writes no files.
+UID rules: [game-config README](../../../@game/src/game-config/README.md#identity-and-references). External project, transport and publication identities remain opaque strings. Studio drafts use their current Project projection; direct new-entity entry can perform an ordinary Project read. Repository commits validate canonical ownership, and create-only Item writes refuse an existing Item UID under the write permit. UID generation itself publishes no Project and writes no files.
 
 The filesystem factory captures FileSystem and Path and keeps only catalog, paths and persisted-media identities. The shared memory core owns authored state and mutation serialization. Native operations combine host metadata with that exact snapshot rather than retaining a second Project. Conditional snapshot reads use opaque tokens tied to accepted Project objects; changed results capture the canonical source root alongside the detached Project under the same operation permit. MCP `project()` exposes that root as native discovery metadata, outside portable payloads. Commits and Refresh replace those objects even at the same revision. Authoring tokens also account for Notes-only writes and travel in MCP and authorized live CLI requests and responses. Tokens stay outside project files.
 
@@ -63,11 +63,76 @@ Refresh drains admitted writes and source transfers, releases Board, rereads dis
 
 Dirty conflicts keep the original draft token. Retry asks against freshly read source; another race requires another confirmation. Failed Refresh preserves drafts. Notes retain dirty text/links when their row disappears from a collection without recreating deleted canonical Notes.
 
+## Portable project
+
+A project is one directly versionable directory:
+
+```text
+project.json
+artwork/<uid>.avif
+artwork/<uid>.pack.avif
+image/<uid>.avif
+image/<uid>.pack.avif
+material/<uid>.bin
+music/<uid>.ogg
+sfx/<uid>.ogg
+```
+
+- [`ProjectSchema`](../../src/game-config-source/schema/ProjectSchema.ts) owns `project.json` as the complete strict snapshot: writer stamp, revision, output `version`, `config`, resource inventory and Notes.
+- There are no separate game, Item, Note or resource-metadata JSON files; generated `schema.json` is tooling, not a project file. Only the current format is read.
+- Project identity derives from `config.meta.id`.
+- Projects support ordinary files and directories only; symlinks anywhere, including a linked root, are unsupported.
+- Game never opens this private format; Build creates the separate compiled pack ([Game Config contract](../../../@game/src/game-config/README.md#compile-and-build)).
+
+### One writer and external edits
+
+- A desktop project has one writer. Prefer Studio, MCP and supported CLI imports.
+- For external file edits: stop Studio/MCP/CLI writes, finish the changes, then explicitly Refresh (Studio or MCP `refresh_project`). Closing and reopening alone may reuse process-owned state.
+- Refresh rereads source, resources and Notes, discards drafts and save errors, and resets Board even at an unchanged revision. It never watches files, merges or undoes interrupted writes.
+- External edits must preserve `meta.id`.
+- CLI Artwork/Image import is the supported exception: it uses the running Studio's authenticated live endpoint and shared repository permit, commits through that repository and publishes to the mounted Studio and MCP without hard Refresh or discarding drafts, whether or not MCP is enabled. Without discovery or a live process it imports standalone; a dispatched failure never falls back to a second writer.
+- Build, Install, Refresh and project exit drain pending persistence for the selected project; host retirement drains all projects.
+- A killed process can lose pending autosave work; there is no recovery copy or multi-writer synchronization.
+
+### Output version
+
+- `project.json.version` is `{ major, minor, suffix? }`, the last manually chosen game output version; [`VersionPartsSchema`](../../src/game-version/schema/VersionPartsSchema.ts) owns its shape. Fresh projects start at 1.0.
+- Build saves valid version settings before compiling, without changing authoring revision or Board; they persist on failure.
+- Authors decide compatibility; there is no content diff or automatic bump.
+
+### Notes
+
+- Notes live once by Note ID in `project.json.notes`: Markdown, ordering/freshness timestamps and optional unique `itemUids` and `resourceUids` (missing arrays normalize to `[]`).
+- A Note is globally unlinked only when both arrays are empty.
+- Create and edit validate links against the open project and are guarded by `expectedUpdatedAtMs`.
+- Item deletion strips its UID and resource deletion removes affected resource UIDs in the same commit, keeping the Note and advancing its freshness.
+- Timestamps are whole milliseconds up to `8640000000000000`; new freshness exceeds every existing timestamp, and exhaustion rejects before any change.
+- Notes are portable but do not change authoring revision and never enter Build output.
+- The live Studio Board is ephemeral; use Git to version the project.
+
+## Draft lifecycle
+
+- Item, Project, Space, playlist, Group, Counter, cursor, visual-resource, audio metadata and Notes drafts share one policy.
+- Pristine forms follow published source; dirty or pending forms keep local values and their original write token.
+- Known deletion disables Save and keeps unsaved values with an unavailable notice.
+- A revision conflict reads fresh source and asks Cancel / Save. Cancel keeps the draft and token; Save retries only against that confirmed snapshot.
+- Item, Space, playlists and Notes replace the edited entry; Project applies only its changed fields to fresh config. Missing identities are never recreated.
+- Failed writes keep the draft. Late completion from a discarded or replaced session never clears a new draft or navigates.
+- A dirty Note stays visible when an external change removes it from the current list; scoped disappearance differs from deletion.
+
+## Studio Board session
+
+- The Studio Board runs a temporary Game; it never writes the project or player preferences.
+- Its Space selector rebuilds the viewed instance from the selected definition, preserving instance identity.
+- Its time control retimes only the temporary Runtime, preserving timers and mode; it never edits `start.time`.
+- Its language select previews translations locally and resets on leaving the view.
+- Session Reset restores the saved project's startup configuration.
+
 ## Media and Build
 
 Resources retain filename UIDs, semantic types and runtime version tokens; portable titles live in the snapshot inventory. Import creates fresh UIDs; replacement preserves identity and type. Visuals require both `<uid>.avif` and `<uid>.pack.avif`; runtime `pack: { size, version }` metadata does not enter portable JSON. Source admission checks both paths and their portable aliases without decoding bodies. Source export and deletion include both. Ordinary JSON saves do not read unchanged media.
 
-Material Save prepares ordinary generated AVIF/f16 bytes in numeric `<uid>.bin` resources and `Material.baked` geometry before core publication through [prepareProjectMaterialsFx](../../src/project-authoring/fx/prepareProjectMaterialsFx.ts). A changed pixel recipe or source-pack version rebakes dependent Materials; uniform-only edits retain prepared files. Native preparation stages new bodies below the existing repository-owned staging root so the accepted revision can be served before autosave reaches the project tree. Failed/interrupted preparation leaves the previous accepted state active. `Material.baked.resources` maps prepared channels to generated resource UIDs. Rebaking preserves retained channels; removal retires the resource and a later addition receives a new UID. The channel owns decoding, so filenames contain no codec or channel semantics. Export and Build copy the existing files through their normal resource paths; neither generates pixels. These derived companions are best-effort like visual packs: runtime omits a missing prepared effect and keeps the base Artwork, without an extra manifest or provenance check.
+Material Save prepares ordinary generated AVIF/f16 bytes in numeric `<uid>.bin` resources and `Material.baked` geometry before core publication through [prepareProjectMaterialsFx](../../src/project-authoring/fx/prepareProjectMaterialsFx.ts). A changed pixel recipe or source-pack version rebakes dependent Materials; uniform-only edits retain prepared files. Native preparation stages new bodies below the existing repository-owned staging root so the accepted revision can be served before autosave reaches the project tree. Failed/interrupted preparation leaves the previous accepted state active. Rebaking preserves retained channels; removal retires the resource and a later addition receives a new UID. The channel owns decoding, so filenames contain no codec or channel semantics. Export and Build copy the existing files through their normal resource paths; neither generates pixels. Resource contract: [generated bake resources](../../../@game/src/game-config/README.md#generated-bake-resources).
 
 Desktop File imports use multipart uploads, bounded to 64 files. Desktop and CLI imports share the same jSquash PNG/WebP-to-lossless-AVIF processing owner, with two Effect workers and central termination on cancellation. The desktop backend stages prepared media and copies accepted content into one repository-owned staging directory. Runtime media can use these staged files before autosave finishes; retirement drains persistence before cleaning staging. Native paths do not cross data-client contracts. Manual Electron audio import decodes natively in the renderer and uses the scoped Effect RPC browser worker for silent-edge trimming and libopus encoding before upload. The native backend only admits prepared Ogg/Opus headers. CLI import accepts Artwork/Image only. Title-only edits enqueue the JSON without opening unchanged bodies.
 
@@ -79,9 +144,16 @@ Build saves the explicit output version without advancing authoring revision, fl
 
 The **Export** workspace runs one renderer source-export flow in Studio. Its browser picker precedes async preparation. [exportStudioProjectFx](../../src/project-authoring/fx/exportStudioProjectFx.ts) captures the accepted config, output version, every Note and all media identities. It preserves typed source paths, originals, prepared visual siblings and every audio body, with no compilation or gameplay-resource selection. Resource URL sessions pin native HTTP or the demo’s static/temporary sources; accepted staged/blob media needs no autosave durability wait. The operation checks portable shape, names, lengths and current snapshot/Notes before writing project.json last. Its modal owns progress and abort; retirement aborts the operation and cleanup finishes before settlement. Failed/aborted work removes only its own directory; failed cleanup remains visible as failure. Build Save as consumes prepared configuration and selected body versions through the same picker, progress/cancellation lifecycle and directory writer. It streams each body once while computing SHA-256, verifies known native media hashes, then writes pack.json with the actual hashes last. Project and selected-body freshness are checked through settlement; URL sessions outlive streams and cleanup. No native source-export or Save-as IPC remains.
 
+- Export backs up unfinished work: it checks source shape, paths, lengths and snapshot consistency, but gameplay semantic/reference errors never block it.
+- Export retains every Note, every original, each visual pack sibling and all Music/SFX, including unused tracks, under their typed paths and exact bytes.
+- Export and Save as write into one fresh child directory and never overwrite an existing destination; retry creates a new one.
+- Runtime paths, media URLs, credentials, `.git`, prior `build/` output and unrelated files never enter an Export.
+- Reopen an exported folder in Studio to continue editing; import a Save-as game directory in Game.
+- Build updates differing output files and removes stale ones; a failure can leave incomplete output, with no rollback.
+- Run one Build per project at a time; Build takes no project write lock and changes no authoring data or Board lifecycle.
+
 [BuildCommandAtoms](../../src/studio-build/atom/BuildCommandAtoms.ts) holds one write admission through version save, canonical source publication and compilation; Refresh drains that whole intent. The [Build controller](../../src/studio-build/ui/useStudioBuildController.ts) retains only authored version drafts until undo or canonical acknowledgement. Artifact presentation is pinned to its starting renderer revision, replacement generation and saved version; its actual compiled revision/version remain provenance of the built bytes. Reset clears only the settled renderer Build result and dismissed diagnostics, preserving saved output settings and native files. It refuses during an admitted Build or Save-as; the next Build starts a fresh result. Acknowledging a successful Save as uses that same Reset.
 
-Supported CLI imports use the authenticated live endpoint and shared repository/transfer permit. Missing discovery or a dead process permits standalone import; a dispatched failure never falls back to a second writer. No watcher or external-write merge exists: finish external changes and explicitly Refresh.
 
 ## Impact
 

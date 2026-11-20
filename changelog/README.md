@@ -45,6 +45,6 @@ or presentation-only cleanup. Fold changes into existing prose, delete stale
 claims, and remove empty sections and template comments.
 
 Before release, verify gameplay against [`game.md`](../wiki/_internal/engine/game.md), authoring
-against [`config.md`](../wiki/_internal/engine/config.md), and compatibility against
+against [Game Config](../@game/src/game-config/README.md), and compatibility against
 [`version.md`](../wiki/_internal/engineering/version.md). After release, the file is historical; subsequent
 work belongs to a new explicitly selected version.

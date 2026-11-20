@@ -34,7 +34,7 @@ in [@game/](@game/), the authoring application in [@studio/](@studio/README.md),
 | Products and included content | [`PRODUCT.md`](PRODUCT.md) |
 | Gameplay rules | [`game.md`](wiki/_internal/engine/game.md) |
 | C++ engine and host builds | [Engine](@engine/README.md), [Node-API](@napi/README.md), [WASM](@wasm/README.md) |
-| Game projects, Studio authoring, validation, and CLI import/build | [`config.md`](wiki/_internal/engine/config.md) |
+| Authoring contract, validation and pack format | [`@game/src/game-config/README.md`](@game/src/game-config/README.md) |
 | Runtime, Electron, persistence, security, and delivery | [`architecture.md`](wiki/_internal/engineering/architecture.md) |
 | Versions, saves, and playable game directories | [`version.md`](wiki/_internal/engineering/version.md) |
 | Application license and privacy information | [`EULA.md`](EULA.md), [`PRIVACY.md`](PRIVACY.md) |

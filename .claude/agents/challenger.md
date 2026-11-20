@@ -19,7 +19,7 @@ For the feature you are given, establish its real footprint from source, not fro
 - **Use:** where the authored content in `project/` actually uses it, and how often.
 - **Alternatives:** which existing primitives (lifecycle, Conditions, Outcomes, Counters, Lines, Move, placement) could express the same player-facing result.
 
-Use `git grep`, `wc -l` and reading; read `wiki/_internal/engine/game.md` or `config.md` only for the sections the feature owns. State numbers, not impressions.
+Use `git grep`, `wc -l` and reading; read `wiki/_internal/engine/game.md` or `@game/src/game-config/README.md` only for the sections the feature owns. State numbers, not impressions.
 
 ## 2. Interrogate
 

@@ -17,3 +17,12 @@ Conditions remain central `Item.conditions` definitions addressed by UID. They h
 - Field explanations and examples live in the inline information affordance (ⓘ); page-wide guidance lives in the page help (?). Explanatory copy placed directly in a form, including Rules, is a violation. Ordinary input labels and the short descriptions in selector options stay visible.
 - Reuse the established Studio controls, layout and interaction patterns, including grid controls, Floating UI popups and selects. Standard selector choices have an icon and a short description.
 - Nested values, schemas and sub-objects open in the next column under their owning field: `StudioFormDetailPanel` for a directly bound detail, `StudioCollectionPanel` for collection entries. A nested object such as Atmosphere Fog gets its own detail pane; inline expansion in the parent form is a violation. Reusable inner forms keep their standalone composition outside the column workspace.
+
+## Form validation and controls
+
+- Item and Project forms validate submit-first: after the first attempt, field and section feedback projects the same current validation result without reparsing the draft.
+- Published validation inputs trigger revalidation; a new config snapshot invalidates prepared Line ownership even when the revision marker is unchanged.
+- Save and repository admission remain separate validation boundaries; Save validates the complete definition before publication.
+- Back-arrow field controls clear a value and may leave a required field empty in the draft; bin controls remove collection entries or definitions.
+- Collection plus menus choose the Rule, Condition, roll or Outcome type before appending; the chosen type is not switched inside the entry detail. Available types follow the owning context.
+- The Rules editor limits added nesting to two levels, rejects empty groups on Save, and offers **Item exists**, **Exact item count** and **Item count range** as presentations of one `range` Rule.

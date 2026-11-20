@@ -5,7 +5,7 @@ These documents remain canonical repository contracts and the desktop MCP handbo
 | Purpose | Read |
 | --- | --- |
 | Gameplay semantics | [Game](engine/game.md) |
-| Authored project semantics | [Config](engine/config.md) |
+| Authored project semantics | [Game Config](../../@game/src/game-config/README.md) |
 | Architecture and wiki publication | [Architecture](engineering/architecture.md) |
 | Code rules | [Code grammar](engineering/code-grammar.md) |
 | Validation | [Testing](engineering/testing.md) |

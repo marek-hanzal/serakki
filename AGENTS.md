@@ -11,7 +11,8 @@ Serakki is an offline, data-driven economy game (Game) with an authoring app (St
 | Before adding, deleting or running tests | [`wiki/_internal/engineering/testing.md`](wiki/_internal/engineering/testing.md) |
 | Runtime, process and module boundaries | [`wiki/_internal/engineering/architecture.md`](wiki/_internal/engineering/architecture.md) |
 | Gameplay rules | [`wiki/_internal/engine/game.md`](wiki/_internal/engine/game.md) |
-| Project format, authoring and resources | [`wiki/_internal/engine/config.md`](wiki/_internal/engine/config.md) |
+| Player-facing Game UI behavior | [`wiki/_internal/engine/presentation.md`](wiki/_internal/engine/presentation.md) |
+| Authoring contract, validation and pack format | [`@game/src/game-config/README.md`](@game/src/game-config/README.md) |
 | Versions, saves, compatibility | [`wiki/_internal/engineering/version.md`](wiki/_internal/engineering/version.md) |
 | Builds, previews, packaging | [`wiki/_internal/engineering/development.md`](wiki/_internal/engineering/development.md) and the module README |
 | Backlog | GitHub Issues |
@@ -25,6 +26,7 @@ Read only the documents the task touches. Current source and executable evidence
 - Tasks live in each module's `mise.toml`; `mise -C <module> tasks ls` is authoritative and a task absent there does not exist. Do not add shell scripts or custom shell orchestration without discussing the concrete need with Marek first.
 - Generated diagnostics go under `.out/` (browser artifacts under `.out/playwright/`), overriding any tool or skill default. Never commit them.
 - Docs and comments describe only the current state. No history, decision provenance, dates of approval or "was/is/will be" narration; Git owns history. Comments explain ownership, invariants, temporal boundaries or why a simpler-looking design is wrong, never syntax.
+- The code is the primary documentation: a rule about one schema, function or constant lives at that owner (`.describe()`, JSDoc, clear names). Markdown holds only cross-cutting maps, invariants spanning owners, and setup or navigation.
 - Each fact has one owner. Link to it instead of restating it. Root and module READMEs cover introduction, setup and navigation only. A local domain README exists only for a dense island of peer owners; it links exact owners, distinguishes behavior, value-contract and type-only edges, and states likely impact and non-impact of changes.
 - `benchmark/engine.md` is the single tracked engine performance report. `benchmark/engine-template.json` is authored benchmark content. Raw benchmark data and runner builds go under `.out/`.
 - The CLI: `mise -C @cli run compile`, then `mise -C @cli run run -- --help` and the subcommand's help (for example `studio import --help`). Artwork and Image import go through the CLI; Music/SFX import is manual in Studio.

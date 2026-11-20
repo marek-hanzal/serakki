@@ -1,7 +1,7 @@
 # Production recipes and paid work
 
 [game.md](../../../wiki/_internal/engine/game.md) owns gameplay meaning;
-[config.md](../../../wiki/_internal/engine/config.md) owns authored values. C++ owns
+[Game Config](../game-config/README.md#production) owns authored values. C++ owns
 all live evaluation and mutation. Studio, Graph and UI consume authored contracts
 or semantic engine projections.
 

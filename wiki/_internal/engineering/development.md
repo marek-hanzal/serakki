@@ -355,13 +355,41 @@ own codecs/WASM, matching NAPI image and exact Node runtime. The resulting
 installed Node. Studio copies the matching executable to `resources/cli/` outside
 ASAR. Game/Web invoke `compile` plus `run` as build tooling, without shipping CLI.
 After an explicit compile, drill into its commands with `mise -C @cli run run -- <command> --help`. The CLI defaults to
-the current directory; authoring and resource import are documented in
-[`config.md`](../engine/config.md). Repository utilities run from source and are excluded
+the current directory; [CLI game and diagnostics commands](#cli-game-and-diagnostics-commands)
+lists the product commands. Repository utilities run from source and are excluded
 from shipped applications.
 `serakki-cli project stamp --root <directory> --serakki <release>` validates and
 updates writer stamps in that directory and its immediate project children,
 skipping invalid projects. The [CLI contract](../../../@cli/README.md) owns scope
 and publication; no repository-only version command remains.
+### CLI game and diagnostics commands
+
+```bash
+serakki-cli game schema [--output path]
+serakki-cli game validate [--project <directory>] [--silent]
+serakki-cli game build [--project <directory>] [--silent] [--skip-validation]
+serakki-cli game replay --incident <latest-directory> --until-fatal [--timeout-ms 10000]
+serakki-cli game replay --game <directory> --save <file> --until-fatal [--timeout-ms 10000]
+serakki-cli diagnostics slice --input <incident-or-jsonl-path> [--session-id <jsonl-session-id>] [--section all|summary|failure|history|runtime]
+serakki-cli studio import artwork --project-id <projectId> --file <path> [--file <path> ...]
+serakki-cli studio import image --project-id <projectId> --file <path> [--file <path> ...]
+serakki-cli studio replace artwork --project-id <projectId> --artwork-id <artworkId> --file <path> --token <token>
+```
+
+- `game validate` checks config, source structure, original/pack presence, inventory metadata and typed references without decoding media.
+- `game build` validates by default; `--skip-validation` skips semantic/reference checks but keeps source parsing and required body checks. The caller owns using already validated source.
+- `--silent` hides warnings and keeps errors and ordinary output.
+- `studio import` requires the saved project ID (`serakki-cli project list`) and an explicit `--file` per source; each import creates a fresh resource UID titled from its filename.
+- Replay opens a game directory and save, or an incident's captured `game.json` and `save.serasave`, and runs the shared native execution owner without touching installed saves or reading media.
+- Incident `game.json` is a diagnostic snapshot of the loaded config, gameplay version, writer and content hash; it is not a project or distribution format.
+- The replay report distinguishes fatal reproduction from timeout and compares initial/final checkpoint diagnostics with bounded semantic history.
+- `diagnostics slice` reads the fixed incident or `support.jsonl` and defaults to the latest failed session; `--session-id` applies to JSONL only; `--section runtime` reads the incident's runtime projection.
+- Incident publication: native admission serializes incident writers. A complete capture (`incident.md`, `failure.md`, `history.md`, `runtime-state.md`, captured configuration and save) is prepared in a scoped sibling directory before `latest` changes. Publication removes `.complete` before replacing any file and renames a fresh unique completion token into place last. CLI readers copy the full bundle and require the same nonempty token before and after reading; unmarked captures are not admitted.
+- Preparation failure keeps the previous capture; failed or interrupted publication leaves no incident until the next success. This is not a rollback or power-loss durability guarantee.
+- Item references in incidents keep runtime ID and definition UID where resolvable; truncation and malformed input stay explicit without physical source paths.
+- Slicing a live log rejects a capture whose file set, identity, size or modification time changed during the read; rerun or use an exported snapshot.
+- Bundled staging layout: [game-catalog](../../../@game/src/game-catalog/README.md). Native catalog registration accepts only Build output roots, never a Studio project.
+
 For directing an already open Studio project, run
 `serakki-cli studio play --file /absolute/path/to/scene.jsonl`. There is no
 `--project` selection or application launch. Optional global `--data` chooses the

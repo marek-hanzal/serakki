@@ -1,373 +1,726 @@
 # Serakki gameplay contract
 
-This document owns implemented gameplay meaning. [`config.md`](config.md) owns authoring syntax; [`architecture.md`](../engineering/architecture.md) owns execution and lifecycle; source and focused tests prove the current implementation.
+This document owns the gameplay rules the engine executes.
+
+- [`game-config` README](../../../@game/src/game-config/README.md) owns authoring syntax and the project format.
+- Zod schemas under `@game/src/<domain>/schema` own field shapes and bounds.
+- [`@engine/README.md`](../../../@engine/README.md) owns engine internals; [`architecture.md`](../engineering/architecture.md) owns execution and lifecycle.
+- [`presentation.md`](presentation.md) owns player-facing presentation and application behavior.
+- Source and focused tests prove the current implementation.
 
 ## Contents
 
 - [World and item locations](#world-and-item-locations)
+  - [Space instances](#space-instances)
+  - [Board cells](#board-cells)
   - [Board mask](#board-mask)
   - [Space reset](#space-reset)
+  - [Queries and reach](#queries-and-reach)
+  - [In Space and Pattern Rules](#in-space-and-pattern-rules)
 - [Production starts and paid work](#production-starts-and-paid-work)
+  - [Lines](#lines)
+  - [Start](#start)
+  - [Completion](#completion)
+  - [Cancellation](#cancellation)
+  - [Waiting and orders](#waiting-and-orders)
+  - [Player commands and Item triggers](#player-commands-and-item-triggers)
 - [Space outcomes](#space-outcomes)
+  - [Atmosphere selection](#atmosphere-selection)
+  - [Navigation and Previous Space](#navigation-and-previous-space)
   - [Item-owned Inventory spaces](#item-owned-inventory-spaces)
+  - [Inventory destruction and forced return](#inventory-destruction-and-forced-return)
+  - [Space definitions](#space-definitions)
 - [Counters](#counters)
 - [Tick, jobs, and Item intervals](#tick-jobs-and-item-intervals)
+  - [Fixed steps and cadence](#fixed-steps-and-cadence)
+  - [Step phases](#step-phases)
+  - [Identities and order](#identities-and-order)
+  - [World time](#world-time)
+  - [Atmosphere state and phase Rule](#atmosphere-state-and-phase-rule)
+  - [Time outcome](#time-outcome)
+  - [Jobs](#jobs)
+  - [Conditions](#conditions)
+  - [Item intervals](#item-intervals)
 - [Scheduled Outcomes](#scheduled-outcomes)
-  - [Line triggers and authoring](#line-triggers-and-authoring)
-  - [Item Detail and Board clicks](#item-detail-and-board-clicks)
   - [Explicit Item removal](#explicit-item-removal)
 - [Material ownership](#material-ownership)
+  - [Reusable tools](#reusable-tools)
 - [Outcomes and randomness](#outcomes-and-randomness)
+  - [Result plans and rolls](#result-plans-and-rolls)
+  - [Order](#order)
   - [Ordered application and Move](#ordered-application-and-move)
+  - [Identity holds](#identity-holds)
+  - [Move routing](#move-routing)
+  - [Gameplay randomness](#gameplay-randomness)
+  - [Playlist selection](#playlist-selection)
 - [Placement and interactions](#placement-and-interactions)
+  - [Placement policy](#placement-policy)
+  - [Drop subjects and destinations](#drop-subjects-and-destinations)
   - [Apply / Receive](#apply--receive)
-- [Audio](#audio)
-- [Game entry and tutorial](#game-entry-and-tutorial)
-- [Cheats, save, and presentation](#cheats-save-and-presentation)
+  - [Replace and retired Self](#replace-and-retired-self)
+- [Committed facts](#committed-facts)
+- [Cheats and Speed up](#cheats-and-speed-up)
+- [State and hydration](#state-and-hydration)
 
 ## World and item locations
 
-A Space definition owns an immutable UID, title, enclosing dimensions, authored Board mask, initial Board content and required Atmosphere. Definitions have no global/local/Inventory mode. The consuming operation selects either the shared global instance of that definition in this Game or the instance owned by one exact runtime Item identity and that definition UID.
+### Space instances
 
-A Board cell is `instance + x + y`; equal coordinates in different instances never interact. `currentSpace` selects presentation. **Tick processes every initialized instance, including Item-owned Inventories, once per fixed step.** Every living Item occupies one Board cell, represented in Runtime, State and event/wire values as `{ space, position: { x, y } }`. `space` is the exact Space instance ID, including for Item-owned Inventories. Ordinary placement into an occupied destination rejects atomically. Input storage, delivery, reserved material and off-Board ownership locations do not exist.
+- A Space definition owns an immutable UID, title, enclosing dimensions, authored Board mask, initial Board content and required Atmosphere.
+- Definitions have no global/local/Inventory mode. The consuming operation selects either the shared global instance of the definition or the instance owned by one exact runtime Item identity and that definition UID.
+- Gameplay logic belongs to Items; actions use their actual Item and physical origin.
+- Runtime instance IDs are positive exact session integers.
+- Runtime and saves keep one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows; `ownerId: 0` denotes a global room.
+- [`WorldRead::find_address`](../../../@engine/src/world/service/world.cpp) looks up the exact owner and creating-definition pair.
+- Reset preserves that pair and the instance ID while replacing `activeDef`.
+- Geometry comes from the active definition in the loaded configuration.
+- `currentSpace` selects presentation only.
+- New-game start initializes `start.initialSpaceUids` in order against one evolving candidate Runtime and selects `start.currentSpaceUid`. Those global instances simulate from startup, before the player visits them.
+- Entry, transport and placement initialize a valid global destination on first admitted use, inside that operation's unpublished draft. Inventory creation is lazy too.
+- Initialization completes before entry or transport; a failure publishes none of the candidate.
+- Ordinary re-entry never reapplies initial content.
+- An initialized instance with no Items is valid. An undefined instance has no fallback dimensions or Atmosphere.
 
-New-game start initializes the explicit `start.initialSpaceUids` in order against one evolving candidate Runtime and selects `start.currentSpaceUid`. This preserves simulation from startup for those global instances, even before the player visits. Entry, transport and placement initialize a valid global destination on first admitted use in that operation's unpublished draft. Inventory creation is also lazy. Initialization completes before entry or transport; failure publishes none of the candidate. Ordinary re-entry never reapplies initial content. An initialized instance with no Items is valid; an undefined instance has no fallback dimensions or Atmosphere.
+### Board cells
 
-Runtime instance IDs are positive exact session integers. Runtime and saves retain one canonical `spaces[]` registry of `{ id, ownerId, creatingDef, activeDef }` rows; `ownerId: 0` denotes a global room. [`WorldRead::find_address`](../../../@engine/src/world/service/world.cpp) looks up the exact owner and creating definition pair. Reset preserves that pair and ID while replacing `activeDef`. **Geometry comes from that active definition in the loaded configuration.** Hydration preserves contents and rejects occupants outside its usable cells. It never relocates or deletes saved Items to fit changed geometry. Version compatibility is owned by [version.md](../engineering/version.md).
+- A Board cell is `instance + x + y`. Equal coordinates in different instances never interact.
+- Every living Item occupies exactly one Board cell, written in Runtime, State and event/wire values as `{ space, position: { x, y } }`.
+- `space` is the exact instance ID, including for Item-owned Inventories.
+- Ordinary placement into an occupied destination rejects atomically.
+- Every runtime Item is one instance. Each start entry creates one identity in its exact cell; authored input and outcome quantities count separate instances.
+- Schedules and Production ownership stay attached to the identity.
+- Invariant: there is no input storage, delivery, reserved material or off-Board ownership location.
 
 ### Board mask
 
-Each definition's `mask` lists disabled zero-based cells; `[]` is the full width × height rectangle. Width and height retain the enclosing coordinate system and camera bounds. Disabled cells are absent gameplay surface, including internal holes. At least one usable cell is required. Coordinates must be distinct and inside the dimensions; initial Items must occupy usable cells.
-
-All placement, movement, swaps, spawn searches and capacity use the same instance-aware geometry. Global and Item-owned instances share the active definition's shape while retaining independent occupancy and work. Nearest searches may start outside the usable shape, but only enabled cells are candidates; random origins are selected from enabled cells in row-major order. Capacity failures retain ordinary atomic rollback and blocked-work retry.
-
-The receiving-surface rendering mask clips Board ground, ambient and local illumination and relevant Board effects. Excluded cells stay transparent; enabled empty cells still receive light. This shape adds neither walls nor pathfinding: light may reach another enabled region across a hole, and existing hop travel remains unchanged. Canonical validity determines pointer targets independently of rendered pixels.
+- `mask` lists disabled zero-based cells; `[]` is the full width × height rectangle.
+- Width and height keep the enclosing coordinate system and camera bounds.
+- Disabled cells, including internal holes, are absent gameplay surface.
+- At least one usable cell is required. Mask coordinates are distinct and inside the dimensions. Initial Items occupy usable cells.
+- Placement, movement, swaps, spawn searches and capacity all use the same instance-aware geometry.
+- Global and Item-owned instances share the active definition's shape and keep independent occupancy and work.
+- Nearest searches may start outside the usable shape; only enabled cells are candidates.
+- Random origins are selected from enabled cells in row-major order.
+- Capacity failures keep ordinary atomic rollback and blocked-work retry.
+- Mask rendering belongs to [presentation.md](presentation.md#board-rendering).
 
 ### Space reset
 
-An explicit Space reset replaces **exactly one instance, atomically**. Its Items, jobs, selected lines and schedules are discarded without refunds or completion or timer outputs. Fresh Item identities are created from the selected Space definition. Rooms owned by discarded identities are recursively destroyed too.
+- An explicit Space reset replaces exactly one instance, atomically.
+- Its Items, Jobs, selected Lines and schedules are discarded without refunds, completion Outcomes or timer outputs.
+- Fresh Item identities are created from the selected Space definition. Initialization reuses the same concrete Board operations; ordinary navigation is never destructive.
+- Rooms owned by discarded identities are destroyed recursively.
+- Reset preserves the target instance's stable identity and Inventory binding; its active definition may change.
+- A viewed instance that survives the commit stays viewed; this is not evacuation. Returning through the original portal reaches the rebuilt room. The rebuild notice belongs to [presentation.md](presentation.md#space-change-notices).
+- Other surviving instances keep their exact state.
+- Reset clears the target's Atmosphere override.
+- A committed reset publishes its instance and active definition UID.
+- A `space-reset` Outcome chooses the rebuilding `spaceUid` and an optional global `targetSpaceUid`.
+- Omitted `targetSpaceUid` targets the captured Outcome origin instance, independently of the viewed room.
+- A named target must already have an initialized global row. A missing row rejects the attempt; reset never creates the row or issues its identity.
+- Outcomes keep authored order: a later reset discards earlier outputs in that instance; later outputs use the resulting Board.
+- Cleanup obligations of destroyed identities are dropped, never resurrected.
 
-Reset preserves the target instance's stable identity and Inventory binding, while its active definition may change. If that identity is viewed and survives the commit, the player stays there and receives a brief rebuild notice; this is not evacuation. Returning through the original portal therefore reaches the rebuilt room. Other surviving instances retain their exact state. Reset clears the target's Atmosphere override.
+### Queries and reach
 
-A `space-reset` outcome chooses the rebuilding `spaceUid` and optional global `targetSpaceUid`; omission targets the captured outcome origin instance, independently of the viewed room. A named target must already have an initialized global row. A missing row rejects the attempt; reset never creates it or issues its identity. Outcomes retain authored order: earlier outputs in that instance are discarded by a later reset; later outputs use the resulting board. Cleanup obligations for destroyed identities are dropped, never resurrected. Initialization reuses the same concrete Board operations without making ordinary navigation destructive.
+- Queries select one exact Item definition or one authored Group UID from the project catalogue.
+- Group membership belongs only to Item definitions and applies to each runtime instance; it adds no runtime state.
+- A catalogue Group with no members is valid and matches nothing. Removing the last member keeps the Group identity.
+- Matching a Group changes no physical visibility, sleep, reach or material-eligibility rule.
+- Each live identity is counted once.
+- Separate Condition facts may have separate witnesses; two Group queries do not require a shared matching instance.
+- Output and replacement definitions are always exact Item references.
+- Board-relative queries and interaction admission stay in their exact origin instance.
+- Item Outcomes may place into another global Space while rules keep the captured origin. Items have no authored storage scope.
+- Queries have one `distance`:
+  - `any` matches every cell in the origin's Board, including the origin.
+  - `self` matches the origin.
+  - `close` matches distance one.
+  - `near-close` matches one or two.
+  - `near` matches exactly two.
+  - `far` matches every positive distance in the origin's Board, excluding the origin.
+  - `spaces` is rule-only and matches every live identity across all Spaces, including Item-owned Inventories and the origin itself.
+- Board distance is Chebyshev: a diagonal costs one.
+- Query callers supply a Board origin. Board distances stay in that Space; `spaces` observes the complete pinned Runtime.
+- Rule conditions count each matching live Board identity once at its actual cell, including busy Items.
+- Consumed identities and their destroyed Inventories are absent from subsequent operation snapshots; earlier pinned observations stay unchanged.
+- Independent live Inventory rooms keep their own query-visible contents.
+- `spaces` cannot be evaded by moving a live Item to another Space or Inventory.
+- Time and Atmosphere Rules in [reusable logic](../../../@game/src/game-config/README.md#reusable-logic) drive Line availability and visibility through named Conditions against one canonical Runtime snapshot; bindings to other consumers stay explicit.
+- Conditions never compare numeric incident light. An active lamp requirement uses an authored lit Item/Group query with explicit reach.
 
-Board-relative queries and interaction admission remain in their exact origin instance. Item outcomes may select another global Space definition for placement while rules retain the captured origin. Items have no authored storage scope.
+### In Space and Pattern Rules
 
-Queries select either one exact Item definition or one authored Group UID from the project catalogue. Group membership belongs only to Item definitions and applies to each of their runtime instances; it adds no runtime state. A catalogue Group with no members is valid and matches nothing. Removing the last member does not remove the Group identity. Matching a group changes no physical visibility, sleep, reach or material-eligibility rule below. Each live identity is counted once. Separate Condition facts may have separate witnesses; two group queries do not require a shared matching instance. Counter Rules and Outcomes use exact Self; Counter UIDs reference the project Counter catalogue. Output and replacement definitions always remain exact Item references.
-
-Queries have one `distance`; rules additionally support global `spaces` reach:
-
-- `any` matches every cell in the origin's Board space, including the origin;
-- `self` matches the origin;
-- `close` matches distance one;
-- `near-close` matches one or two;
-- `near` matches exactly two;
-- `far` matches every positive distance in the origin's Board space.
-- `spaces` is rule-only and matches every live identity across all Spaces, including item-owned Inventories and the origin itself.
-
-Query callers supply a Board origin; **Board distances stay in that space**, while `spaces` observes the complete pinned Runtime. Rule conditions count each matching live Board identity once at its actual cell, including busy Items. Consumed identities and their destroyed Inventories are absent from subsequent operation snapshots, while earlier pinned observations remain unchanged. Independent live Inventory rooms retain their own query-visible Board contents. `spaces` cannot be evaded by moving a live Item to another Space or Inventory. `any` includes the origin Item; `far` excludes that cell.
-
-An **In Space** Rule matches the active definition UID of the operation's captured Board origin instance. Every global or Item-bound instance using that definition matches, regardless of the viewed room. The Rule needs no Self Item, but authoring belongs to Item-owned Conditions. Interaction branches use their own Condition origin rather than the placement anchor. Pre-effect `contextRuntime`, when supplied, owns the admitted instance mapping and geometry; ordinary facts otherwise use the pinned Runtime. Reset can change the answer while preserving the instance key. Missing required context is an error. Ordinary NOT and hints apply, and moving ongoing Production between definitions uses normal live pause/resume without reset, refund, extra trigger or Tick phase.
-
-A **Pattern** Rule checks a fixed 3×3 neighborhood relative to the supplied origin. Its center is the origin; up to eight unique signed neighbor offsets require one selected Item/Group, any Item via the Any selector (`{ type: "any" }`), or no Item (`empty`). Every configured requirement must hold; unconfigured cells are ignored. Only actual Board occupants in the same exact Space instance count. Empty succeeds outside the usable Board or in a mask hole, while positive requirements fail there. All observations use the pinned Runtime population, including when a later context admits an origin after geometry changes. Pattern has ordinary whole-Rule NOT and hints, with no per-cell inversion, rotation or mirroring. It reads facts when its owning Condition is evaluated and creates no separate watcher or Tick phase.
-
-Material selection is separate from ordinary Conditions: it excludes its exact consumer identity. An Item owning running, paused or ready paid work remains eligible; consumption aborts that Job without refund or completion Outcomes. Within each input, eligible candidates use the same Chebyshev distance as Board query reach (diagonals cost one), then Board y, x and stable Item ID. Inputs matching overlapping Any/Group/Item selectors allocate every runtime identity to at most one input. Each input requires its exact positive quantity; deterministic reassignment avoids a greedy allocation stranding a satisfiable input. Availability alone never claims an Item.
-
-Every runtime item represents one instance. Each start entry creates one identity in its exact cell; authored input and outcome quantities count separate instances. Schedules and production ownership stay attached to that identity.
+- **In Space** matches the active definition UID of the operation's captured Board origin instance.
+  - Every global or Item-bound instance using that definition matches, regardless of the viewed room.
+  - It needs no Self Item; authoring belongs to Item-owned Conditions.
+  - Interaction branches use their own Condition origin, not the placement anchor.
+  - A supplied pre-effect `contextRuntime` owns the admitted instance mapping and geometry; other facts use the pinned Runtime.
+  - Reset can change the answer while keeping the instance key.
+  - Missing required context is an error.
+  - Ordinary NOT and hints apply.
+  - Ongoing Production whose owner moves between definitions uses normal live pause/resume, without reset, refund, extra trigger or Tick phase.
+- **Pattern** checks a fixed 3×3 neighborhood centered on the supplied origin.
+  - Up to eight unique signed neighbor offsets each require one selected Item/Group, any Item (`{ type: "any" }`) or no Item (`empty`).
+  - Every configured requirement must hold; unconfigured cells are ignored.
+  - Only actual Board occupants in the same exact instance count.
+  - `empty` succeeds outside the usable Board or in a mask hole; positive requirements fail there.
+  - Observations use the pinned Runtime population, including when a later context admits an origin after geometry changes.
+  - Whole-Rule NOT and hints apply; there is no per-cell inversion, rotation or mirroring.
+  - It reads facts when its owning Condition is evaluated and creates no watcher or Tick phase.
 
 ## Production starts and paid work
 
-A Line is a Production-owned recipe with an immutable project-unique `uid`, presentation, inputs, fixed work time and a required Outcome plan. Production owns its availability and paid Job lifecycle. Its title is presentation only. Studio creation and copying assign fresh definition UIDs; editing and reordering retain them.
+### Lines
 
-Optional `production` owns timed Lines in `production.lines`. Each row carries its recipe fields, fixed `runtimeMs`, `ui`, optional Artwork and Available/Run while/Visible Conditions. Production starts address one exact recipe UID. Action presentation or activation requires exactly one owned recipe and never chooses a fallback. Material inputs require an exact positive integer quantity per run; Outcome quantities remain positive and finite.
+- A Line is a Production-owned recipe with an immutable project-unique `uid`, presentation, inputs, fixed work time and a required Outcome plan.
+- Production owns availability and the paid Job lifecycle. The title is presentation only.
+- Studio creation and copying assign fresh UIDs; editing and reordering keep them.
+- `production.lines` rows carry recipe fields, fixed `runtimeMs`, `ui`, optional Artwork and Available / Run while / Visible Conditions.
+- Material inputs require an exact positive integer quantity per run; Outcome quantities are positive and finite.
+- `runtimeMs` is one fixed nonnegative whole-millisecond duration. No Condition changes its speed or work budget.
+- Production starts address one exact recipe UID. Jobs keep it as `productionUid`.
+- A Game session uses one immutable configuration.
+- Invariant: there is no runtime recipe redirection, detached Job or captured recipe copy.
 
-**Start is immediate and all-or-nothing.** A manual command or Order can start work only while the exact owner is idle, Available and Run while pass, the complete disjoint material cohort is present. A refused start changes no Items, Counters, Jobs or gameplay randomness and retains no future request. Runtime and State have no pending Production queue or capacity setting. Each Item owns at most one active Job.
+### Start
 
-Start permanently destroys the selected material roots and their Inventories, and creates already-paid work atomically. Any failure abandons the complete unpublished candidate, including destruction. No material identity, claim or payment journal is retained. A paid Job never pays again on completion or retry; cancellation discards work without refunding it.
+- Start is immediate and all-or-nothing.
+- A manual command or Order starts work only when the exact owner is idle, Available and Run while pass, and the complete disjoint material cohort is present.
+- A refused start changes no Items, Counters, Jobs or gameplay randomness and keeps no future request.
+- Each Item owns at most one active Job.
+- Start permanently destroys the selected material roots and their Inventories and creates already-paid work atomically.
+- Start copies `runtimeMs` into the Job's `durationMs` and `remainingMs`.
+- Start pays and creates work without attempting its Outcomes.
+- Any failure abandons the complete unpublished candidate, including destruction.
+- No material identity, claim or payment journal is retained.
+- Rejected starts carry the exact busy owner ID and blocking Job IDs in their typed error. This is a rejection-time diagnostic, never retained intent or saved state.
+- Invariant: Runtime and State have no pending Production queue or capacity setting.
 
-Every Job completes only during Tick, including zero duration. Start pays and creates work without attempting its Outcomes. A zero-duration Job is immediately ready but joins only a later eligible step-start cohort. Tick freezes Run while for the step-start Job cohort before any completion, including Jobs at zero remaining time; a false gate pauses paid work. Output Conditions see the completion snapshot. A blocked output retains that already-paid ready Job for later retry. Paid inputs are never required again.
+### Completion
 
-Portals, Inventory entry/exit and other Production transitions intentionally use this same boundary. Every initialized Space is eligible in every fixed step, independently of presentation. Paused/manual simulation does not complete a Job until explicitly advanced. Delay is an accepted tradeoff for one lifecycle, not a reason to introduce an instant-only transition path.
+- Every Job completes only during Tick, including zero duration.
+- A zero-duration Job is immediately ready but joins only a later eligible step-start cohort.
+- Tick freezes Run while for the step-start Job cohort before any completion, including Jobs at zero remaining time; a false gate pauses paid work.
+- Output Conditions see the completion snapshot.
+- A blocked output keeps the already-paid ready Job for later retry.
+- A paid Job never pays again on completion or retry.
+- Portals, Inventory entry/exit and other Production transitions use this same boundary. Every initialized Space is eligible in every fixed step, independently of presentation.
+- Paused or manual simulation does not complete a Job until explicitly advanced.
+- Invariant: delay is accepted for one lifecycle; there is no instant-only transition path.
 
-Waiting belongs to authored world behavior: an Interval may try Order at each pulse, and its refused attempt leaves no request. A physical order can be a consumed material input or initiate work through its own Interval: accepted Order and removal of that ticket form one atomic plan. Multi-use orders may instead spend a meaningful Units Counter. Apply/Receive can likewise change each participant’s Self Counter and start the Target’s Production atomically.
+### Cancellation
+
+- Active-job cancellation acts on an exact Job of an interactive owner.
+- Cancellation discards the paid Job without refunds or Line Outcome.
+- Material identities were destroyed at start; completion and cancellation neither remove them again nor restore them.
+- No return placement is required.
+- A stale Job identity is a no-op.
+- Forced owner removal discards active work through ordinary cleanup.
+- After commit, cancellation is independent of whatever started the Job.
+
+### Waiting and orders
+
+- Waiting is authored world behavior: an Interval may try Order at each pulse; a refused attempt leaves no request.
+- A physical order ticket can be a consumed material input, or can initiate work through its own Interval; accepted Order and removal of that ticket form one atomic plan.
+- Multi-use orders may instead spend a meaningful Units Counter.
+- Apply/Receive can change each participant's Self Counter and start the Target's Production atomically.
+
+### Player commands and Item triggers
+
+- `ui` chooses presentation: `"detail"` shows only Item information, `"action"` exposes the sole Production recipe, `"production"` offers explicit recipe selection.
+- Action presentation or Action activation requires exactly one Production recipe; canonical admission rejects zero or multiple recipes and never chooses a fallback.
+- `ui` modes never enable, disable or dispatch gameplay. Timers, Conditions and interaction keep their own owners.
+- `trigger: "open"` opens the authored UI.
+- `trigger: "action"` immediately attempts the sole recipe through canonical Production start. A hidden recipe, busy owner, unmet Available/Run while or incomplete inputs opens the authored UI instead.
+- Modifier and middle clicks follow the same trigger. Drag, drop and interaction keep their own paths.
+- Player production commands are admitted by the same engine rules regardless of presentation mode.
+- Player commands capture owner identity, definition UID and exact Board cell, then recheck that semantic reference inside the original write lock.
+- Counter, progress and material changes do not invalidate an otherwise unchanged owner; readiness is checked live.
+- Fallback Open rechecks the same live Board owner before presentation.
+- Strict tool commands keep explicit revision comparison.
+- Retirement, invariant failures and defects never open a replacement or pass as ordinary rejection.
+- Hiding an Action recipe keeps active work.
+- Invariant: there is no authored favorite, saved selection or alternate-recipe fallback.
+- Item Detail and Board presentation belong to [presentation.md](presentation.md#item-detail).
 
 ## Space outcomes
 
-An `atmosphere` Outcome selects one existing Atmosphere for the operation's captured physical-origin **instance**. The target is captured before application, independently of currently viewed Space, navigation, Item replacement and the separate placement anchor. It never initializes a room or changes Config. Global and Item-owned instances of the same definition retain independent selections.
+### Atmosphere selection
 
-The selection authors a duration of **0–1440 game minutes**. Zero switches immediately; nonzero changes use one fixed left-to-right front with a soft edge covering half the Board width. Repeating the selected target is a no-op, preserving progress even when the new duration is zero. A different selection treats the previous change as completed and starts from its target Atmosphere UID; a visible jump is allowed. Ordered selections apply this same rule in sequence; a later failure rolls back every selection and effect. Source and target cycles continue reading the canonical clock. Accepted simulation steps alone advance the transition; assignment does not advance time, Jobs or schedules. The existing `atmosphereBySpace` transition retains only `fromAtmosphereUid`, `elapsed` and `duration`, shared by engine and renderer. There are no queued fronts or captured source mixtures.
+- An `atmosphere` Outcome selects one existing Atmosphere for the operation's captured physical-origin instance.
+- The target is captured before application, independently of the viewed Space, navigation, Item replacement and the placement anchor.
+- It never initializes a room or changes Config.
+- Global and Item-owned instances of the same definition keep independent selections.
+- Duration is 0–1440 game minutes. Zero switches immediately.
+- A nonzero change uses one fixed left-to-right front with a soft edge covering half the Board width.
+- Repeating the selected target is a no-op and keeps progress, even with a zero duration.
+- A different selection treats the previous change as completed and starts from its target Atmosphere UID; a visible jump is allowed.
+- Ordered selections apply this rule in sequence; a later failure rolls back every selection and effect.
+- Source and target daily cycles keep reading the canonical clock.
+- Only accepted simulation steps advance the transition; assignment advances no time, Jobs or schedules.
+- `atmosphereBySpace` keeps only the override UID, `fromAtmosphereUid`, `elapsed` and `duration`, shared by engine and renderer.
+- Exit/re-entry and save/load keep the target and in-flight source/progress, independently of the initiating Item.
+- Reset clears the override and keeps the instance key; a later assignment from an Item roll can affect the rebuilt instance, including after active-definition replacement.
+- Inventory destruction removes its selection and transition state. Later captured work skips the dead instance without recreating it; a new owner never inherits that state.
+- Conditions stay pinned to their operation snapshot; later operations observe the result in their ordinary phases.
+- Invariant: there are no queued fronts or captured source mixtures.
 
-Exit/re-entry and save/load retain the target and in-flight source/progress independently of the initiating Item. Reset clears the override while preserving the stable instance key: an Item roll's later assignment can affect that same rebuilt instance, including after active-definition replacement. Inventory destruction removes exact selection/transition state; later captured work skips the dead instance without recreating it, and a new owner cannot inherit that state. Conditions remain pinned to their existing operation snapshot; later operations observe the result only in their ordinary phases.
+### Navigation and Previous Space
 
-Navigation uses `SpaceDestinationSchema`: `{ type: "space", spaceUid }`, `"previous"`, or `{ type: "inventory", spaceUid }`. Item transport independently uses Drop Self with `DropDestinationSchema`, including an explicit Inventory owner. Both select the same Space catalogue. Stable UIDs own links; titles are display labels. A global reference always resolves the same shared instance; Inventory resolves the exact owning Item ID plus creating Space UID. There are no authored numeric addresses or reserved allocation ranges.
-
-Runtime and saves retain one optional `previousSpace`: the exact instance last left by committed navigation. A new game has no history.
-
-A command records only its final change from its original current space. Each complete fixed simulation step uses the same history boundary: elapsed replay settles history between steps under one lock, then publishes the final Runtime once. Draft hops, same-space outcomes and net-zero round trips within one boundary leave history unchanged; rejected transactions publish none of their steps. Destruction clears references to deleted rooms, and a deleted original current room is never recorded as previous.
-
-> A → B → A therefore leaves B as the previous space; **this is not a history stack.**
-
-Previous Space outcomes resolve against settled history in the operation snapshot, using ordinary rules and rolls. Without history they resolve to no outcome; other results settle normally and no replacement draw occurs. Receiver-owned transport resolves the same destination before moving the incoming item, without moving the player or updating history. Missing history rejects and rolls back the complete transport attempt, including earlier inputs/Outcomes in authored order; it never falls back to Swap.
+- Navigation uses `SpaceDestinationSchema`: `{ type: "space", spaceUid }`, `"previous"` or `{ type: "inventory", spaceUid }`.
+- Item transport independently uses Drop Self with `DropDestinationSchema`, including an explicit Inventory owner.
+- Both select from the same Space catalogue. Stable UIDs own links; titles are labels.
+- A global reference always resolves the same shared instance. Inventory resolves the exact owning Item ID plus creating Space UID.
+- Invariant: there are no authored numeric addresses or reserved allocation ranges.
+- Navigation is an ordinary `space` Outcome.
+- Portals use a sole zero-duration Action recipe with the same start, payment, rules and Tick completion as every other Line. Travel, Inventory entry and exit wait for that eligible Tick.
+- Every successfully resolved Space Outcome selects its authored Space, including Outcomes from automated Production, interaction and Interval actions.
+- Authored order and lifecycle settlement order decide precedence: the last successful Space Outcome wins.
+- A transaction publishes only the final transition from its original Space.
+- An ordinary placement failure rolls back the whole operation, including navigation.
+- Item transport is authored independently as a receiver-owned interaction binding.
+- Runtime and saves keep one optional `previousSpace`: the exact instance last left by committed navigation. A new game has no history.
+- A command records only its final change from its original current Space.
+- Each complete fixed step uses the same history boundary: elapsed replay settles history between steps under one lock and publishes the final Runtime once.
+- Draft hops, same-space Outcomes and net-zero round trips within one boundary leave history unchanged.
+- Rejected transactions publish none of their steps.
+- Destruction clears references to deleted rooms; a deleted original current room is never recorded as previous.
+- A → B → A leaves B as previous. **This is not a history stack.**
+- Previous Space Outcomes resolve against settled history in the operation snapshot, with ordinary rules and rolls.
+- Without history, a Previous Space Outcome resolves to no Outcome; other results settle normally and no replacement draw occurs.
+- Receiver-owned transport resolves Previous before moving the incoming Item, without moving the player or updating history. Missing history rejects and rolls back the whole transport attempt, including earlier inputs and Outcomes; it never falls back to Swap.
 
 ### Item-owned Inventory spaces
 
-Inventory is a Space instance owned by one exact live runtime Item: the definition owner for outcomes and receiver for transport. The first successful interaction initializes it in the unpublished draft. Spawning an owner does not create its rooms; self-referencing definitions remain lazy.
+- An Inventory is a Space instance owned by one exact live runtime Item: the definition owner for Outcomes, the receiver for transport.
+- The first successful interaction initializes it in the unpublished draft.
+- Spawning an owner creates no rooms; self-referencing definitions stay lazy.
+- Navigation and receiver transport selecting the same Space UID on the same owner reuse one room without resetting it.
+- Different owners or creating Space UIDs select different rows.
+- The canonical Space row owns the binding; Items keep no Inventory map.
+- The same definition may also have a separate global instance.
+- Creation, movement, Outcomes, bindings and history commit atomically. A failed operation leaves no room or binding.
+- Preserving the Item ID preserves its rooms, across Board movement and save/load.
 
-Outcome navigation and receiver transport selecting the same Space UID on the same owner reuse one room without resetting it. Different owners or creating Space UIDs select different rows. The canonical Space row owns this binding; Items retain no Inventory map. The same definition may also have a separate global instance.
+### Inventory destruction and forced return
 
-Creation, movement, outcomes, bindings and history commit atomically. **Preserving the Item ID preserves its rooms**, across Board movement and save/load. A failed operation leaves no initialized room or binding behind.
-
-**Destroying the owner immediately destroys all its Inventory instances**, complete contents and work, recursively including nested owned rooms. No interior refunds, completion or timer Outcomes run. Captured work cannot continue after destruction, and stale history or later outcomes cannot recreate a destroyed instance.
-
-
-If the viewed Space disappears, destruction immediately selects the exact existing global instance created by `start.currentSpaceUid`, the project home. Surviving Previous never participates in this forced return; ordinary Previous navigation is unchanged. The author must keep home a safe place. The engine validates the destination through normal Runtime admission, without assessing gameplay safety or searching for alternatives. Home retains its current active definition and contents after a reset: a village rebuilt as ruins remains those existing ruins, with no initialization or definition-based substitute. A timer action cannot create an Inventory after its owner has died; that result is skipped. Outcomes anchored in a Space already destroyed by the settlement cannot recreate it. The final destruction rules also apply when owner removal follows Inventory creation in the same operation. Visiting never delays or prevents destruction, preserves lost contents or grants refunds. Replace removes the old owner and its rooms; the fresh successor is never an evacuation destination. Material changes preserve identity and produce no evacuation or rebuild notice.
-
-The destruction operation captures the active definition of the lost viewed room in the existing transient transition facts. Only destruction of the previously published view explains the final committed navigation. The standard Board transition and a brief non-blocking message name that lost room and the actual final destination; later explicit navigation Outcomes retain their authored precedence, so the message claims home only when the final instance is home. Nested/simultaneous destruction produces one explanation, offscreen destruction none. Reset feedback likewise refers only to the surviving viewed instance and its final active definition. Rollback, subscription replay and save/load publish no historical notices. Engine commits never wait for acknowledgement; existing Board admission and Detail retirement prevent controls from acting on destroyed identities.
-
-Navigation is an ordinary `space` outcome. Portals use a sole zero-duration Action recipe and the same start, input payment, rules and Tick completion lifecycle as every other line. Travel, Inventory entry and exit deliberately wait for that eligible Tick; there is no instant-transition exception. Player activation uses this ordinary line lifecycle. Item transport is authored independently as a receiver-owned interaction binding.
-
-Every successfully resolved Space outcome selects its authored space, including outcomes from automated production, interaction and Interval actions. Authored order and existing lifecycle settlement order determine precedence: the last successful Space outcome wins. A transaction publishes only the final transition from its original space. Item Drop uses the caller's captured placement anchor regardless of navigation, unless an explicit Drop destination selects another Board. Conditions use the caller's separate captured Condition origin; in interaction it belongs to that branch's participant. The authored owner selects only local definitions. An ordinary placement failure rolls back the whole operation, including navigation.
-
-An otherwise eligible occupied-target drop first uses the dragged Item’s first matching Apply, then the target’s first matching Receive, otherwise swap; a selected interaction rejection never falls through. Production inputs never accept dragged items. A successful swap emits one `item:swapped` event for both items, with their identities and original locations, instead of separate placement events. Rejected Board drops use the shared `item-drop:rejected` presentation SFX; ignored drops and cancelled gestures stay silent.
-
-## Counters
-
-The project Counter catalogue owns stable UIDs and names only. Each Item's Initial Counters define the new instance's starting values and fixed minimum/maximum bounds. Every live Board instance, including inside an Inventory, owns its actual Counter set, current values and effective bounds. Save/load preserves that actual set and its bounds; it never reapplies Initial Counters. An instance may carry a Counter not initially declared by its Item.
-
-Counter Rules and Outcomes use exact Self: the executing Item or the actual Dragged/Target participant of an Apply/Receive branch. Item, Group and Any selectors all permit Counter uses on that one concrete participant. Every referenced Counter UID must exist in the project catalogue; its presence on a particular instance is a runtime fact.
-
-Before evaluating a Condition's AND, OR or NOT tree, every Counter whose numeric value it reads must be present on the captured Self. If any is absent, the entire Condition is false, including when its read appears in an otherwise successful OR branch or under NOT. The `has-counter` Rule tests presence only, is always evaluable for a valid Self and does not require the numeric prerequisite. Ordinary NOT can therefore detect absence with `NOT Has Health`. A Condition also containing a numeric Health read still requires Health before its boolean tree runs. Missing definitions, invalid references and missing Self context remain errors.
-
-Counter Outcomes apply signed deltas to exact Self with ordered saturation at that instance Counter's effective bounds. A missing Counter is a successful no-op, without creating it; other Outcomes continue. Each operation sees the previous operation's result, while Conditions keep their pinned snapshot. Later rejection rolls back the complete enclosing operation. Reaching zero has no implicit effect.
-
-Replace creates a fresh identity with the selected Item's Initial Counters and ordinary destructive cleanup. No Counter transfers automatically. A separate `counter-transfer` Outcome selects one catalogue Counter UID and copies its actual value and bounds from that plan's successfully replaced Self to the exact newly created successor. The replacement captures the source Counters immediately before removing Self, after earlier deltas. `Counter Health -5 → Replace → Transfer Counter Health` therefore transfers the reduced value, never the earlier pinned value. A matching target Counter is overwritten completely; no target declaration is required and no clipping against target defaults occurs. A missing source Counter leaves target defaults unchanged. A Transfer without a successful preceding Replace in that same plan, or whose exact successor is gone, is a no-op. Later dead Self operations still address the retired identity; an ineffective later Replace does not erase the earlier successful receipt. This local receipt never crosses participant branches, nested plans or later pulses and never enters Runtime or saves. All effects and cleanup commit atomically. No Job, Inventory, Interval phase, interaction sequence or hold transfers.
-
-Production inputs contain only consumed Board materials. To require Focus before starting and spend it on completion, bind a Counter Rule such as Focus ≥ 1 to Available and add a Self Counter −1 completion Outcome. Available checks without reserving or spending a value. The change commits with the complete output; cancellation and blocked output commit no completion delta. Intervals and other actions may change the value during work. A running Job does not recheck start-only Available; live Run while still controls continuation.
-
-Counter values change only through explicit actions. There is no implicit Counter phase, clamp sweep or bound feedback. UI projects committed values and actual effective bounds, with names from the catalogue. [config.md](config.md#item-counters) owns precision, references and authoring admission.
-
-## Tick, jobs, and Item intervals
-
-Simulation advances in canonical **100 ms fixed steps**. Automatic playback uses a local monotonic clock inside the engine worker. Every due wake advances at most one complete step, at normal speed and with Speed up enabled. The next cadence begins at that wake; a delayed wake discards all excess real time, including its fractional remainder. There is no automatic catch-up, offline progression or accumulated debt after a stall, sleep or screen lock. Computation time counts toward the target cadence, and every loop iteration yields a real host event-loop turn before another wake. Under load, playback slows down. Pause and resume both reset cadence; session-only observations are not persisted, and an attempted step is acknowledged once even when advancement fails.
-
-The installed Game Board opens Game Menu on system suspend or screen lock and stays paused until the player closes it. Game Menu pauses automatic Tick throughout entering, open and exiting phases. Leaving Board also pauses its exact session, including independent route navigation. Newly loaded, restored and reset installed sessions start paused until Board is ready. Playback resumes only after completed menu closure on Board or an actual return to Board; time spent on other pages is discarded. Studio resumes its original mode, including Manual. Explicit simulation controls remain independent of automatic pacing: Studio may advance a complete manual budget of up to 600,000 ms in one atomic transaction, replaying every requested fixed step.
-
-Every initialized Space instance, global or Inventory, earns one ordinary **100 ms** quantum in every fixed step, independently of the presented Board. Navigation does not change cadence, earn catch-up time or grant a second quantum. There is no background rotation, per-room clock or saved scheduling cursor. Explicit manual budgets replay the same all-room steps.
-
-The step-start Job and Item cohorts are frozen before autonomous work. Movement cannot earn an identity time twice, and new or replacement identities join the next step. Atmosphere transition progress covers only instances already initialized at step start. Queries continue reading the complete canonical Runtime; earlier settled operations are visible to later ones in the same step. Direct effects, nested interactions and destructive cleanup finish atomically across every affected room.
-
-Project-owned definition UIDs are globally unique positive u32 integers. Runtime Item, Job, revision, hold and Space identities share one monotonically increasing safe-integer session cursor. Issuance never rewinds on a rejected world write or recycles a removed identity. Identity values are not a universal traversal order. Hydration preserves admitted Item row order; the [native World](../../../@engine/src/world/service/world.hpp) retains that order for Item traversal and contact-routing ties. Operations with explicit numeric identity ordering, including conditional Job processing, keep that separate rule. Authored arrays retain their own order. Locale never participates in gameplay order.
-
-Each fixed step settles these phases sequentially over all initialized rooms, preserving one shared Runtime:
-
-1. Advance the canonical world clock by one ordinary quantum.
-2. Freeze active Job identities and their runnable decisions against that snapshot. Credit all runnable work, then complete ready Jobs in stable Job-ID order. Earlier completions may remove later Jobs, but cannot retroactively change the work they earned.
-3. Advance the scheduled identities present at step start: stable Item-ID order. For one owner, intervals run in authored array order. A replacement schedule starts earning time in the next step; an earlier attempt may cancel a later attempt by removing or replacing its owner.
-4. Advance Atmosphere transitions by one ordinary quantum, independently of clock assignments.
-5. Settle navigation history.
-
-Every admitted Outcome and nested interaction finishes inside its phase's unpublished draft. Finite schedule cohorts and the plan-local direct Move allowance bound a step. Orders only create paid work; their completion always belongs to a later eligible Tick. Paid timed work and blocked paid output remain canonical Jobs; unavailable new Production retains no pending state. Presentation never delays simulation settlement.
-
-Outcome Conditions for each start, completion and Interval pulse use that operation's pre-operation Runtime snapshot. Earlier lifecycle results in the same Tick are visible; partial changes within the current operation are not. A replay may include several complete fixed steps in one serialized transaction. Only its validated final Runtime and projected facts are published; failure or interruption publishes none of its partial steps.
-
-Space definitions select reusable authored Atmospheres. An instance normally uses its active definition's assignment. An [Atmosphere Outcome](#space-outcomes) can select another definition for its physical-origin instance with a timed spatial transition. Runtime and saves retain only the override UID, one transition source UID and elapsed/duration game minutes; definitions remain in Config. Space reset clears the override. The daily timeline provides zero ambient when empty and a constant appearance with one phase. Each additional phase defines an exact appearance and its incoming daily transition. A nonzero daily transition blends the whole scene, including Background, with one linear progress throughout the complete authored window. The appearance holds until the next visual transition starts. One environment display ceiling protects highlights throughout the cycle, and saturation grades visible color without changing physical light. Each source has its own surface saturation; incident linear luminance weights its contribution against ambient and other sources. Local sources retain their physical energy and range in every environment. Weather particles remain separate work. Time and Atmosphere Rules in [reusable logic](config.md#reusable-logic) drive Line availability and visibility through named Conditions evaluated against one canonical Runtime snapshot; bindings to other consumers remain explicit. Conditions do not compare numeric incident light. An active lamp requirement uses an authored lit Item/Group query with explicit reach.
-
-Atmosphere Background is decorative scenery behind the Board, including its mask holes. Each authored timeline phase can supply one appearance. Visibility, color, optional Material, repeating tile scale and illumination are independent of ground and Item light. It follows the timeline and environment-transition weights and a quarter-depth projection of the real camera, without another clock, playable cells, local Item lighting or gameplay emission. See [config.md](config.md) for the precise schema, tiling and coordinate contract.
-
-### World time
-
-Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories. Its unit is game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places. A complete 24-hour cycle takes 64 minutes of simulation. Every successful 100 ms fixed step first advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents cumulative boundary drift. This quantum precedes every operation that can apply an Outcome. Later explicit assignments therefore win, including assigning the original step-start value. Finalization never rewrites time. Each replayed step follows this same order, whether published separately or grouped under one lock. A failed or abandoned transaction advances no time.
-
-New worlds initialize from the required Serapack `start.time`; Studio creates projects at 720 (12:00). Save/load restores the admitted saved value instead of reapplying the configured start. Config, saves and explicit time inputs round to four decimal places before gameplay reads, with a rounded midnight wrapping to zero; [config.md](config.md) owns the shared TS/C++ admission rules. Runtime validation rejects noncanonical candidates without repairing them. Pause, route departure, sleep, screen lock and Speed up follow the same Tick policy as other simulation state. There is no wall-clock or offline progression, separate Space clock, or separately persisted time-of-day phase.
-
-Each Atmosphere samples its daily timeline at this clock. An incoming daily blend starts before its authored phase and changes the entire scene uniformly, including Background, throughout its full window, reaching the new appearance at the phase's time. Between windows, the last appearance holds. The `time` Rule reads the same canonical clock with an authored inclusive range, which can wrap midnight.
-
-The `atmosphere-phase` Rule observes the effective Atmosphere in the caller’s exact origin instance or an already initialized named global instance. Without `phaseUid`, it requires only that Atmosphere, even with no daily phases. With an explicit phase, it requires the last phase reached at the pinned world time: from that phase’s time inclusive until the next phase exclusive, cyclically across midnight. A sole phase lasts all day; an empty timeline has no phase. Daily visual blends never interrupt these phases. An Atmosphere change makes its stored target active immediately for either form, even during a visual handoff. Prepared Conditions retain their original observation; the next operation sees the new target. Visual illumination continues to follow the blend. Renderer interpolation and camera position do not affect the observation. Origin/Space environment use the admitted pre-effect context when supplied, and the clock remains pinned to the observation snapshot.
-
-A Time outcome (`type: "time"`, `time`) assigns an absolute daily value through the ordinary ordered Outcome grammar in Production, Intervals and direct interaction plans, with no cheat or developer gate. It changes only the shared Runtime clock; multiple applied assignments run in order and the last wins. Selecting the current value retains the exact Runtime and restarts no presentation. Later rejection rolls it back with the complete owning attempt. Assigning time neither earns nor removes Job work, Interval phase or accepted work, and never changes playback, pause, Speed up or Atmosphere-transition elapsed state. Atmosphere, Sun/Moon presentation and visual lighting observe the committed clock through their existing owners.
-
-Each operation resolves all of its Outcome gates and rolls from its pinned pre-operation snapshot, so an assignment never rerolls earlier results or changes later gates within that same operation, including nested interactions. Later lifecycle operations see earlier successful assignments in their own input snapshots. Ordinary commands and rendering observe only the final committed Runtime. An assignment outside Tick commits immediately; the next step first earns its ordinary quantum before any lifecycle snapshot.
-
-Cheat-only retiming atomically replaces a validated `time` without advancing Jobs, Item schedules or playback mode. Studio Board exposes this command through its temporary-session toolbar; saved project startup settings remain unchanged.
-
-Production Jobs persist captured duration and remaining work time. Terminal cause belongs to the Item's lifecycle, not a Job:
-
-```text
-durationMs
-remainingMs
-```
-
-Runnable jobs decrement by one step, clamped at zero; paused jobs do not. Completions settle in stable job-ID order. Work admitted during that boundary receives no retroactive time.
-
-Each Item owns named Conditions with a Rule or an ordered AND/OR tree. A Production's optional `available` Condition permits a new start only. Its independent optional `runWhile` Condition must pass at start and controls ongoing pause/resume. Missing references permit their respective phase. Both use the same pinned start facts before input payment; paid Jobs retain no gate results. Weighted Outcome alternatives independently own optional `available` Conditions, evaluated before selection. Each configured Apply/Receive branch may gate the whole interaction with its participant's Self and captured physical origin; failure rejects without fallback. Production's independent optional `visible` Condition controls display; absence shows it. Visibility never pauses admitted work. Conditions support NOT on both Rules and groups. A failed Condition selects the first authored blocking Rule `hint`, skipping silent blockers; successful Conditions expose no positive hint. A hidden Production displays no hint. Missing supplied references or required evaluation context remain errors.
-
-A Production's `runtimeMs` is one fixed nonnegative whole-millisecond duration. Atomic start copies it into the Job's `durationMs` and `remainingMs`; no Condition changes its speed or work budget. Save/load and blocked output retry retain that captured work. **Live Run while governs ongoing pause/resume**; already paid inputs are not rechecked. Visible remains presentation only.
-
-Item Detail offers exact active-job cancellation on an interactive owner. **Active-job cancellation** discards the paid Job without refunds or Line Outcome. Material identities were already destroyed at start; completion and cancellation neither remove them again nor restore them. No return placement is required; a stale Job identity is a no-op. Forced owner removal discards its active work through ordinary cleanup.
-
-Each Item owns an optional ordered `interval[]` collection. Every entry has an immutable owner-local `uid`, `intervalMs` of at least 100 ms, and a direct Outcome plan. Every interval is periodic. A phase ends through an explicit Remove, Replace or Space reset; intervals have no one-shot, repeat or enable flag.
-
-An exact Item identity owns `schedule[intervalUid] = { remainingMs }`. A fresh identity starts every interval at its full period. Hydration restores these clocks by UID without dispatch; definition reordering never reassigns clocks. Movement preserves them. Only identities present at both step boundaries earn time.
-
-Each due interval consumes one pulse and advances its phase before the atomic attempt. Unavailable or blocked work leaves no partial action changes and waits for its next period. Random draws made by an expected blocked attempt remain consumed inside an otherwise accepted Tick; failure of the whole outer write restores its world and random state.
-
-All due clocks on one owner advance before its actions run in authored interval order. Each attempt sees previous attempts' committed draft changes. Remove or Replace retires the old Item identity and stops its remaining due actions. A Space reset destroys affected Item owners through ordinary cleanup. A fresh successor earns no time from the retired cohort.
-
-## Scheduled Outcomes
-
-Each Item interval owns its period and one direct Outcome plan: an ordered sequence, ordered Chance rolls or weighted Outcome sets. Its optional Available Condition gates the complete plan before selection or rolls. Production alone owns Lines and input payments.
-
-A due pulse makes one atomic attempt against pinned facts. Unavailable or blocked work consumes the pulse and waits for the next period. A later pulse is a fresh attempt with no retained choice or retry request. The Interval itself owns no Job or input payment; an Order Outcome can synchronously start ordinary paid Production.
-
-At each pulse, Available reads the current operation snapshot once. Success and no-op leave a surviving owner periodic. One-time behavior follows from authored world state: consumption of an actual ticket, exhaustion of a meaningful Counter or an explicit phase transition. Pure appearance changes use conditional Material without replacing identity. Removing or replacing a working owner discards its paid Job; a consumable whose final paid run must finish places retirement in that Production’s completion Outcomes.
-
-Changes are observed by other owners at their ordinary pulses. Newly created owners enter only a later eligible step, and dependent chains may span several pulses or Ticks. There is no global stabilization pass or saved Condition observation state.
-
-Every `interval[].intervalMs` is at least 100 ms. Missing Intervals produce no saved schedule. Clocks advance while their exact owner remains alive in the selected simulation scope. Action availability never pauses a clock. Every interval UID belongs to the project-wide numeric UID namespace; JSON record keys use canonical decimal spelling.
-
-A direct timer resolves its Outcome plan against the pinned snapshot and settles it atomically. Its optional Available Condition is evaluated before any Outcome selection or rolls. The exact Item identity owns the attempt. A block consumes that pulse while rolling back the attempted changes.
-
-An empty Sequence is an intentional no-op and still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Speed up accelerates the whole simulation, including Interval pulses, Jobs and Intervals. Admission retains its normal simulation-time cadence.
+- Destroying the owner immediately destroys all its Inventory instances, their contents and work, recursively including nested owned rooms.
+- No interior refunds, completion or timer Outcomes run.
+- Captured work cannot continue after destruction; stale history or later Outcomes cannot recreate a destroyed instance.
+- A timer action cannot create an Inventory after its owner died; that result is skipped.
+- Outcomes anchored in a Space already destroyed by the settlement cannot recreate it.
+- These rules also apply when owner removal follows Inventory creation in the same operation.
+- If the viewed Space disappears, destruction immediately selects the exact existing global instance created by `start.currentSpaceUid`, the project home.
+  - Surviving Previous never participates in this forced return; ordinary Previous navigation is unchanged.
+  - Later explicit navigation Outcomes keep their authored precedence.
+  - The engine validates home through normal Runtime admission, without assessing safety or searching alternatives. The author must keep home safe.
+  - Home keeps its current active definition and contents after a reset, without initialization or substitution.
+- Visiting never delays or prevents destruction, preserves lost contents or grants refunds.
+- Replace removes the old owner and its rooms; the fresh successor is never an evacuation destination.
+- Material changes preserve identity and produce no evacuation or rebuild notice.
+- The destruction operation records the lost viewed room's active definition in transient transition facts for presentation; see [presentation.md](presentation.md#space-change-notices).
+- Engine commits never wait for presentation acknowledgement.
 
 ### Space definitions
 
-A Space definition owns its identity, title, geometry, initial Board and Atmosphere. Gameplay logic belongs to Items; actions use their actual Item and physical origin.
+- A Space definition owns identity, title, geometry, initial Board and Atmosphere. It owns no gameplay logic.
+- Initialized global and Item-owned instances keep independent contents, active definitions and Atmosphere state.
+- Reset rebuilds one exact instance and keeps its key; destruction retires contents through ordinary cleanup.
+- Invariant: no Space timer generation, phase or deferred executor exists.
 
-Initialized global and Item-owned Inventory instances retain independent contents, active definitions and Atmosphere state. Reset rebuilds one exact instance while preserving its key; destruction retires its contents through ordinary cleanup. No Space timer generation, phase or deferred executor is retained.
+## Counters
 
-### Line triggers and authoring
+- The project Counter catalogue owns stable UIDs and names only.
+- Each Item's Initial Counters define a new instance's starting values and fixed minimum/maximum bounds.
+- Every live Board instance, including inside an Inventory, owns its actual Counter set, values and effective bounds.
+- Save/load preserves the actual set and bounds; it never reapplies Initial Counters.
+- An instance may carry a Counter its Item does not declare initially.
+- Counter Rules and Outcomes use exact Self: the executing Item, or the actual Dragged/Target participant of an Apply/Receive branch.
+- Item, Group and Any selectors all permit Counter use on that one concrete participant.
+- Every referenced Counter UID must exist in the catalogue; presence on an instance is a runtime fact.
+- [game-config README](../../../@game/src/game-config/README.md#item-counters) owns precision, references and authoring admission.
 
-A Line is an embedded Production recipe. It owns inputs and a required Outcome plan; the Production row additionally owns its duration and presentation. Apply/Receive and Intervals own direct Outcome plans.
+**Condition reads**
 
-Studio authors each recipe under the capability that runs it. Removing a consumer removes its recipes. Save checks the owner’s Condition references. A Game session uses one immutable configuration. Jobs address their exact recipe by its authored UID in `productionUid`; there is no runtime recipe redirection, detached Job or captured recipe copy.
+- Before a Condition's AND/OR/NOT tree runs, every Counter whose numeric value it reads must be present on the captured Self.
+- If any is absent, the entire Condition is false, even when the read sits in an otherwise successful OR branch or under NOT.
+- `has-counter` tests presence only, is always evaluable for a valid Self and needs no numeric prerequisite. `NOT Has Health` detects absence.
+- A Condition that also reads Health numerically still requires Health before its tree runs.
+- Missing definitions, invalid references and missing Self context are errors.
 
-### Item Detail and Board clicks
+**Counter Outcomes**
 
-The Board camera supports pointer-anchored wheel/pinch zoom, right drag, WASD/arrow movement,
-edge navigation and `0` to fit. Both key sets work while dragging an Item and zooming, with a smooth
-acceleration and short coast after release; diagonals keep the same speed as straight movement.
-Keyboard screen travel slows when zoomed out and speeds up when zoomed in. Keyboard and external
-analog direction share the camera's movement owner. External analog intensity controls speed
-and preserves arbitrary direction with an immediate response independent of zoom. One external
-camera port controls simultaneous pan/zoom, exact Board-relative framing (percentages select the
-center of the view), whole-Board fit and release. Zero external input
-holds the view still; releasing it restores ordinary navigation. Held WASD/arrow keys take priority without resuming a stale external command afterward.
-Text editing and blocking overlays retire camera movement. The exact external canvas input
-contract belongs to [Game Scene](../../../@game/src/game-scene/README.md).
+- Counter Outcomes apply signed deltas to exact Self, saturating in order at that instance's effective bounds.
+- A missing Counter is a successful no-op; it is not created and other Outcomes continue.
+- Each operation sees the previous operation's result; Conditions keep their pinned snapshot.
+- Later rejection rolls back the complete enclosing operation.
+- Reaching zero has no implicit effect.
+- Values change only through explicit actions. There is no implicit Counter phase, clamp sweep or bound feedback.
 
-Board Items cast soft artwork-alpha silhouettes laid onto the Board in the isometric view around their visible foot. Every local source loses only its own light through its mask; overlapping silhouettes max-combine rather than darkening twice. Ambient and other sources fill that shadow. Sun/Moon shadows reduce only atmospheric ground light and soften and fade toward their tips. Competing illumination smoothly suppresses local shadows according to authored shadow capacity, independently of display exposure. Timeline phases author directional shadow angle and strength. During an incoming blend, the outgoing shadow fades as the incoming one gains strength at its own angle; matching angles share one shadow. The renderer interpolates committed time and command progress for at most 100 ms, never extrapolating past engine state. A paused world settles. Explicit clock changes use a separate 300 ms presentation handoff. Cosmetic hover/assistance/drop feedback does not change physical source energy or position. Shadows stay below artwork and do not affect hit geometry. The stylized lighting model retains two-dimensional source falloff and alpha silhouettes. Artwork uses flat or authored mini-PBR maps without inferred image geometry; upright cards and the floor use native isometric depth ordering. Held artwork always renders above other Items and returns to depth ordering on release. ACES Filmic supplies the final display response. Drop highlighting uses a muted one-pixel outline without a filled cell.
+**Replace and Transfer**
 
-Simple mode is one global player assistance choice in Settings → Game, initially disabled. Changing it applies to the current installed Game and subsequent Games. New worlds, Continue, Manual, Current, checkpoints and confirmed restart all use the current global choice; State neither stores nor overrides it. Studio Board, tutorial and authored public demos keep explicit isolated session inputs. During an admitted Item drag, the held identity, items whose definition UID matches one of its Apply selectors, and targets with a matching Receive selector remain fully readable; other Board items use 50% assistance opacity. Opacity changes blend from the current visible state and can reverse during the fade when a drag starts or ends. Reverse rules, ordinary Move/Swap and current execution requirements do not add targets. Normal drop admission still decides execution. Canonical changes refresh the hint without pointer movement; new and replaced faces receive it before their first visible frame, including arrival/travel. Drop, cancel, source removal, Space change and scene departure retire the hint.
+- Replace creates a fresh identity with the selected Item's Initial Counters. No Counter transfers automatically.
+- `counter-transfer` selects one catalogue Counter UID and copies its actual value and bounds from that plan's successfully replaced Self to the exact new successor.
+- Replace captures the source Counters immediately before removing Self, after earlier deltas. `Counter Health -5 → Replace → Transfer Counter Health` transfers the reduced value.
+- A matching target Counter is overwritten completely, with no target declaration and no clipping against target defaults.
+- A missing source Counter leaves target defaults unchanged.
+- Transfer without a successful preceding Replace in the same plan, or with a gone successor, is a no-op.
+- An ineffective later Replace does not erase an earlier successful receipt.
+- The receipt never crosses participant branches, nested plans or later pulses and never enters Runtime or saves.
+- No Job, Inventory, Interval phase, interaction sequence or hold transfers.
 
-The Board draws application-owned cursor artwork throughout the playable shell. The default arrow covers empty cells and non-interactive shell areas. For an Item with the Action trigger, the admitted sole recipe previews its action with the pointing hand. Open retains ordinary Grab under modifiers. Key changes refresh a stationary pointer, native pointer events synchronize held modifiers on entry, and blur clears the preview. The actual click intent stays captured at press; active drag and pan retain their priority. Enabled controls in Item Detail and Game Menu show the pointing hand; unavailable controls show the prohibition symbol. An accepted UI command awaiting settlement uses the hourglass, including saves, save-slot reads and Item controls. Pending intent takes precedence over a control disabled by that operation; unrelated unavailable controls retain the prohibition symbol. Running Board jobs also select Wait on hover. The renderer follows actual disabled/inert state and explicit control intent, including changes under a stationary pointer. A grabbable Board Item shows an open right hand. An idle Item with the Action trigger shows a pointing right hand while its sole recipe can currently start. A Board Item with a running job uses the hourglass before either idle hover cue, while its ordinary click and drag admission remain unchanged. Unavailable Action recipes fall back to the open hand while grabbing remains available. A short press keeps this hover appearance until actual drag admission. Metadata and camera changes refresh hover under a stationary pointer. Cursor selection follows the canonical Item under the pointer even while its artwork is settling; hover growth and input admission still wait for travel and pending-drop ownership. Overlays, pointer exit and teardown retire hover. The dismissible background around Item Detail and the Board cheat picker shows a return arrow for going back to the Board. Only the exact backdrop target uses it; panel contents retain their own cursor, and exiting Item Detail no longer offers return. A pending picker may still close while its admitted spawn completes independently. After a right-button drag crosses the camera's pan threshold, it crossfades to the centered move cross; release, cancellation, blocking and camera teardown restore the current gesture cursor. An admitted Item drag uses a right-hand pinch with its hotspot between the fingertips; release and cancellation publish the canonical hover target before clearing the drag cursor. Released drops then show Wait over the canvas until confirmation settles and restore canonical hover afterward; cancellation returns directly to the current hover without a Default interlude. Source removal, blocking and teardown also clear it immediately. While any released drop generation still awaits confirmation, only its canvas shows Wait; a new drag or pan can override it without waiting or changing admission. While dragging, the engine drop preview selects two large magic sparkles for interaction, circular exchange arrows for Swap, and a prohibition symbol for Reject. Ordinary Move and same-location drops keep the pinch. Edge navigation shows the direction of actual camera motion only while movement remains available; the stronger moving axis wins at corners, with horizontal ties. Priority is right-button Pan, Item drag/preview, the current DOM surface/control, edge navigation, Item hover, then Default. The opacity transition lasts 75 ms and does not delay input. The visible Wait artwork holds and flips by 180 degrees in a 2.4-second CSS cycle, including authored replacements, around its configured hotspot. Hidden or unselected Wait pauses; the soft shadow remains below the rotating artwork. Authored `cursors` slots independently override the pointer, pan, drag/drop and four edge-navigation built-ins, with their own image-relative hotspots. Settings provides one cursor size slider from 50 to 200% (24–96 CSS pixels), with 48 pixels as 100% and a passive preview. The global application preference survives restart independently of game saves and Serapacks. All images, artwork-relative hotspots, shadows and the Wait animation scale together and remain aligned to the same screen-space click point during the crossfade, independent of Board zoom. Custom cursor ownership covers only the Board and its overlays; other screens retain ordinary application cursors. Cursor presentation changes no hit geometry or command admission. The entire playable shell and its controls suppress native cursors; outside its viewport, ordinary application cursor presentation resumes.
+**Start gates on Counters**
 
-Item presentation and primary activation are separate required authored choices. `ui: "detail"` shows only Item information; `"action"` exposes its sole Production recipe and `"production"` offers explicit recipe selection. Either Action presentation or Action activation requires exactly one Production recipe; canonical admission rejects zero or multiple recipes. These UI modes never enable, disable or dispatch gameplay. Timers, Conditions and interaction keep their independent owners.
+- Production inputs contain only consumed Board materials.
+- To require Focus at start and spend it on completion, bind a Counter Rule such as Focus ≥ 1 to Available and add a Self Counter −1 completion Outcome.
+- Available checks without reserving or spending.
+- The completion delta commits with the complete output; cancellation and blocked output commit none.
+- Intervals and other actions may change the value during work. A running Job does not recheck start-only Available; live Run while still controls continuation.
 
-`ui: "action"` exposes only its sole visible recipe. `ItemDetailActionSimpleLine` shows Item facts and one named action below the description for a Simple recipe. A Detailed recipe additionally shows its inputs and description through `ItemDetailActionDetailedLine`. A hidden recipe leaves Item facts without a replacement action. A visible unavailable recipe retains its authored blocker hint. Its failed Available Condition supplies the first authored blocking hint, respecting primitive and group NOT. Both compositions project live Board input availability, without peer Lines, Stop or static duration. They retain the current active work display under the artwork. Production-use `ui: "default" | "simple"` remains independent: it chooses the input presentation within the selected Production interface, without changing requirements or engine admission.
+## Tick, jobs, and Item intervals
 
-The Action facts layout keeps its title, description, action and rule hint within the artwork's height. The description grows into the space left by the fixed title and controls, then scrolls with a visible native scrollbar. Every rule hint has a subtle separator above it, with or without an action button. The artwork shows Production progress only. Board and Action facts show Production progress only after its remaining duration first falls below its authored duration.
+### Fixed steps and cadence
 
-`production` shows item information followed by visible manual Lines in one scrollable detail, without tabs. The first physical Line and its end marker reserve their native height at the bottom; the introduction fills the remaining viewport with artwork and a description that scrolls only after reaching that space. Additional Lines extend the same vertical scroll. Scrolling the introduction away reveals a pinned artwork and title with its title. Production detail and its description keep scrolling with hidden scrollbars, so overflow does not change their available width. With no visible manual Lines, it centers item information vertically and expands its artwork into the available space, without an empty-state message. A long title-and-description block shares the artwork’s top and bottom bounds; excess text scrolls internally. The artwork and text bounds animate together when the first Line appears or the last Line leaves. The information moves smoothly between centered and production layouts as Lines disappear or reappear while Detail stays open. In both interfaces, the description has a maximum height and scrolls internally; the title and controls stay outside that scroll. Both interfaces use the available modal width and height inside their displayed parent; production rows span the detail width, and overflowing content scrolls instead of shrinking to fit all Lines. Website frame scaling belongs only to the website and must never change the native Game or Studio layout. A gone item retains its artwork and facts but shows no input panel, progress, production lines, or action button. Engine production commands do not branch on the item's `ui`.
+- Simulation advances in canonical **100 ms fixed steps**.
+- Automatic playback uses a local monotonic clock in the engine worker.
+- Every due wake advances at most one complete step, at normal speed and with Speed up.
+- The next cadence starts at that wake. A delayed wake discards all excess real time, including its fractional remainder.
+- Computation time counts toward the target cadence. Every loop iteration yields a real host event-loop turn before another wake. Under load, playback slows down.
+- Pause and resume both reset cadence.
+- Session-only cadence observations are not persisted.
+- An attempted step is acknowledged once, even when advancement fails.
+- Explicit manual budgets are independent of automatic pacing: Studio may advance up to 600,000 ms in one atomic transaction, replaying every requested step.
+- A replay may include several complete steps in one serialized transaction. Only its validated final Runtime and projected facts are published; failure or interruption publishes none of its steps.
+- When automatic playback pauses and resumes is application behavior; see [presentation.md](presentation.md#game-menu-and-pause).
+- Invariant: no automatic catch-up, offline progression or accumulated debt after a stall, sleep or screen lock.
 
-Item Detail observes every committed change, regardless of its initiator. Same-identity transformations retain the target. When the viewed item is removed, Detail follows the item occupying its last Board cell in the same Space after that commit; an empty cell ends following and later arrivals never revive it. The exact terminal snapshot supplies Gone facts. Logical following and terminal retention happen before React rendering, including batched replacement chains. Identity, definition and Gone changes coalesce in fixed 200 ms windows; later changes never extend a window. React ViewTransition crossfades the complete visible Detail over 320 ms for every interface combination, including a consumed blueprint followed by its replacement building. The modal frame stays in place and native scrolling retains its ordinary preservation and clamping behavior. Only one live content tree is mounted; the browser owns outgoing pixels, and React coalesces subsequent visual handoffs without a queue of intermediate panels. The deadline retains its exact projection until React commits it; ordinary live values update immediately. Superseded controls become inert immediately and cannot submit against the replacement. Closing or retiring Detail cancels its pending window; React owns animation cancellation and falls back to an ordinary update where native transitions are unavailable. Space navigation and Board Space reset retain the closing behavior below.
+### Step phases
 
-`trigger: "open"` opens the authored UI. `trigger: "action"` immediately attempts its sole recipe through canonical Production start; a hidden recipe, busy owner, unmet Available/Run while or incomplete recipe opens the authored UI instead. Modifier and middle clicks follow that same trigger. Drag/drop/interaction retain their own paths.
+- Every initialized Space instance, global or Inventory, earns one ordinary **100 ms** quantum per fixed step, independently of the presented Board.
+- Navigation changes no cadence, earns no catch-up time and grants no second quantum.
+- Invariant: no background rotation, per-room clock or saved scheduling cursor.
+- The step-start Job and Item cohorts are frozen before autonomous work.
+- Movement cannot earn an identity time twice; new and replacement identities join the next step.
+- Atmosphere transition progress covers only instances initialized at step start.
+- Queries read the complete canonical Runtime; earlier settled operations are visible to later ones in the same step.
+- Direct effects, nested interactions and destructive cleanup finish atomically across every affected room.
+- Each step settles these phases in order over all rooms, on one shared Runtime:
+  1. Advance the world clock by one quantum.
+  2. Freeze active Job identities and their runnable decisions. Credit all runnable work, then complete ready Jobs in stable Job-ID order. Earlier completions may remove later Jobs but cannot retroactively change work they earned.
+  3. Advance scheduled identities present at step start in stable Item-ID order. Per owner, intervals run in authored array order. A replacement schedule earns time from the next step. An earlier attempt may cancel a later one by removing or replacing its owner.
+  4. Advance Atmosphere transitions by one quantum, independently of clock assignments.
+  5. Settle navigation history.
+- Every admitted Outcome and nested interaction finishes inside its phase's unpublished draft.
+- Finite schedule cohorts and the plan-local Move allowance bound a step.
+- Orders only create paid work; completion belongs to a later eligible Tick.
+- Paid timed work and blocked paid output stay canonical Jobs; unavailable new Production keeps no pending state.
+- Presentation never delays simulation settlement.
+- Outcome Conditions of each start, completion and Interval pulse use that operation's pre-operation snapshot: earlier lifecycle results in the same Tick are visible, partial changes within the operation are not.
 
-An accepted start creates paid work; later output blocks retain that Job. Player commands capture owner identity, definition UID and exact Board cell, then recheck that semantic reference inside the original write lock. Counter, progress and material changes do not invalidate an otherwise unchanged owner, but readiness is checked live. Fallback Open rechecks the same live Board owner before presentation. Strict tool commands retain explicit revision comparison. Retirement, invariant failures and defects do not open a replacement or disappear as ordinary rejection. Hiding an Action recipe retains active work. There is no authored favorite, saved selection or alternate-recipe fallback.
+### Identities and order
 
-Input thumbnails combine their amount or availability state and any displayed distance in one badge, separated by a centered dot. A full slot shows only a checkmark, retaining the badge's minimum width. Their artwork keeps its authored colors at every fill level; full slots retain a subtle opacity reduction.
+- Project-owned definition UIDs are globally unique positive u32 integers.
+- Runtime Item, Job, revision, hold and Space identities share one monotonically increasing safe-integer session cursor.
+- Issuance never rewinds on a rejected write and never recycles a removed identity.
+- Identity values are not a universal traversal order.
+- Hydration preserves admitted Item row order; the [native World](../../../@engine/src/world/service/world.hpp) keeps it for Item traversal and contact-routing ties.
+- Operations with explicit numeric identity order, including conditional Job processing, keep that rule.
+- Authored arrays keep their own order.
+- Locale never participates in gameplay order.
 
-Before start, either failed Available or Run while disables a Line; after payment, only Run while does. Losing start-only Available never disables paid work or its cancellation. An authored rule-disabled Line has an inert control surface in both interfaces: no start or work cancellation; no tooltips or hover feedback. Its whole surface presents the Blocked cursor. Its inputs retain their authored colors, dimmed. A disabled Line hides each entire input badge, including distance, quantity and status; an individual slot without available material still shows its badge. Missing material alone does not apply this rule-disabled presentation, but prevents starting work.
+### World time
 
-Explicitly opening Production Item Detail aligns its first visible Line below the pinned identity header, within the available scroll range, independently of active work. With no visible Lines its introduction stays visible. Automatic successors, transformations and Gone transitions retain the open Detail scroll position; shorter content naturally clamps it. Lines show active paid work and a start action. A separate Stop control cancels the displayed active Job without refunds or return placement. No pending count, fill or clear control exists.
+- Every Game owns one canonical `time` in Runtime and State, shared across all Spaces and Inventories.
+- Unit: game minutes since midnight, `[0, 1440)`, four decimal places.
+- A complete 24-hour cycle takes 64 minutes of simulation.
+- Every successful 100 ms step first advances time by 0.0375 game minutes, even in an empty world; decimal rounding prevents boundary drift.
+- This quantum precedes every operation that can apply an Outcome, so later explicit assignments win, including assigning the original step-start value.
+- Finalization never rewrites time.
+- Each replayed step follows the same order, whether published separately or grouped under one lock.
+- A failed or abandoned transaction advances no time.
+- New worlds initialize from the required Serapack `start.time`. Save/load restores the saved value and never reapplies the configured start.
+- Config, saves and explicit time inputs round to four decimals before gameplay reads; a rounded midnight wraps to zero. [game-config README](../../../@game/src/game-config/README.md#metadata-start-and-markdown) owns the shared TS/C++ admission.
+- Runtime validation rejects noncanonical candidates without repairing them.
+- Pause, route departure, sleep, screen lock and Speed up follow the ordinary Tick policy.
+- The `time` Rule reads the canonical clock with an authored inclusive range, which may wrap midnight.
+- Invariant: no wall-clock or offline progression, separate Space clock or separately persisted time-of-day phase.
 
-Action Detail exposes only the named start action, with Board input availability for a Detailed recipe. Full `production` Detail presents all visible manual Lines with explicit starts and complete Job controls.
+### Atmosphere state and phase Rule
 
-Detailed recipe artwork is a right-aligned thumbnail with the same size as its input icons. Detailed recipes place inputs and output in one inset row. The input strip starts at the left, fills the space up to the fixed output thumbnail and scrolls horizontally with hidden scrollbars and edge fades; long recipes do not wrap or widen Detail. A Line without artwork gives the strip the full inset width. It stays fully colored while idle, including when materials are missing or a rule disables the Line; active Jobs retain their color reveal. Clickable rows use an animated pink hover gradient when materials are available and a muted gray gradient when they are missing. This readiness projection reads the same current Board supply as start admission, without claiming it. Production detail marks a startable Line with a circular Play cue when its requirements are available and its owner has no active Job. Row activation and cues use canonical immediate start admission, including Conditions and complete material readiness. Pending or unavailable rows show neither cue. No UI mode adds a dedicated item-removal control; an authored Production may explicitly remove its owner. After a committed change of the current Space or an explicit rebuild of its Board, Item Detail disables its controls immediately and delays its exit animation until the Board transition has had time to settle, without returning focus to the previous Board; starting a Line alone leaves it open.
+- Space definitions select reusable authored Atmospheres. An instance uses its active definition's Atmosphere unless an [Atmosphere Outcome](#atmosphere-selection) overrides it.
+- Runtime and saves keep only the override UID, one transition source UID and elapsed/duration game minutes; definitions stay in Config.
+- Each Atmosphere samples its daily timeline at the canonical clock. Its visual rendering belongs to [presentation.md](presentation.md#atmosphere-rendering).
+- The `atmosphere-phase` Rule observes the effective Atmosphere in the caller's exact origin instance, or in an already initialized named global instance.
+- Without `phaseUid`, it requires only that Atmosphere, even with no daily phases.
+- With `phaseUid`, it requires the last phase reached at the pinned world time: from that phase's time inclusive until the next phase exclusive, cyclically across midnight.
+- A sole phase lasts all day; an empty timeline has no phase.
+- Daily visual blends never interrupt phases.
+- An Atmosphere change makes its target active immediately for both forms, even during a visual handoff.
+- Prepared Conditions keep their original observation; the next operation sees the new target.
+- Renderer interpolation and camera position never affect the observation.
+- Origin/Space environment use the admitted pre-effect context when supplied; the clock stays pinned to the observation snapshot.
 
-Player production commands are admitted by the same engine rules regardless of presentation mode. Only Production owns paid Jobs. Intervals settle direct Outcomes at each pulse and may attempt immediate Order starts.
+### Time outcome
+
+- A `time` Outcome assigns an absolute daily value in Production, Intervals and direct interaction plans, with no cheat or developer gate.
+- It changes only the shared Runtime clock. Multiple assignments run in order; the last wins.
+- Assigning the current value keeps the exact Runtime and restarts no presentation.
+- Later rejection rolls it back with the owning attempt.
+- It earns or removes no Job work, Interval phase or accepted work and never changes playback, pause, Speed up or Atmosphere-transition elapsed state.
+- Each operation resolves its gates and rolls from its pinned snapshot, so an assignment never rerolls earlier results or changes later gates in the same operation, including nested interactions.
+- Later lifecycle operations see earlier assignments in their own input snapshots.
+- Ordinary commands and rendering observe only the final committed Runtime.
+- An assignment outside Tick commits immediately; the next step first earns its ordinary quantum.
+- Cheat-only retiming atomically replaces a validated `time` without advancing Jobs, schedules or playback mode. Studio Board exposes it in its temporary-session toolbar; saved project startup settings stay unchanged.
+
+### Jobs
+
+- A Job persists captured `durationMs` and `remainingMs`.
+- Terminal cause belongs to the Item's lifecycle, not the Job.
+- Runnable Jobs decrement by one step, clamped at zero; paused Jobs do not.
+- Completions settle in stable Job-ID order.
+- Work admitted during a step boundary receives no retroactive time.
+- Save/load and blocked-output retry keep captured work.
+
+### Conditions
+
+- Each Item owns named Conditions: a Rule or an ordered AND/OR tree. NOT applies to Rules and groups.
+- Production `available` permits a new start only.
+- Production `runWhile` must pass at start and controls ongoing pause/resume. Already paid inputs are never rechecked.
+- Missing references permit their phase.
+- Available and Run while use the same pinned start facts before payment. Paid Jobs keep no gate results.
+- Production `visible` controls display only; absence shows the Line. Visibility never pauses admitted work.
+- Weighted Outcome alternatives own optional `available` Conditions, evaluated before selection.
+- Each configured Apply/Receive branch may gate the whole interaction with its participant's Self and captured physical origin; failure rejects without fallback.
+- A failed Condition selects the first authored blocking Rule `hint`, skipping silent blockers. Successful Conditions expose no positive hint. A hidden Production displays no hint.
+- Missing supplied references or required evaluation context are errors.
+
+### Item intervals
+
+- Each Item owns an optional ordered `interval[]`.
+- Each entry has an immutable `uid`, `intervalMs` ≥ 100 ms and a direct Outcome plan.
+- Interval UIDs belong to the project-wide numeric UID namespace; JSON record keys use canonical decimal spelling.
+- Every interval is periodic. A phase ends only through an explicit Remove, Replace or Space reset.
+- An exact Item identity owns `schedule[intervalUid] = { remainingMs }`.
+- A fresh identity starts every interval at its full period.
+- Hydration restores clocks by UID without dispatch; reordering definitions never reassigns clocks.
+- Movement preserves clocks.
+- Only identities present at both step boundaries earn time.
+- Clocks advance while their exact owner is alive in the simulation scope. Action availability never pauses a clock.
+- Missing intervals produce no saved schedule.
+- Sub-step phase remainder prevents rounding drift.
+- Speed up accelerates the whole simulation, including pulses and Jobs; admission keeps its normal simulation-time cadence.
+- Invariant: intervals have no one-shot, repeat, enable flag or player on/off state.
+
+## Scheduled Outcomes
+
+- Each interval owns its period and one direct Outcome plan: an ordered Sequence, ordered Chance rolls or weighted Outcome sets.
+- Its optional Available Condition reads the current operation snapshot once and gates the complete plan before selection or rolls.
+- Production alone owns Lines and input payments. The interval owns no Job or payment; an Order Outcome can synchronously start ordinary paid Production.
+- Each due interval consumes one pulse and advances its phase, then makes one atomic attempt against pinned facts, owned by the exact Item identity.
+- Unavailable or blocked work consumes the pulse, leaves no partial changes and waits for the next period.
+- A later pulse is a fresh attempt with no retained choice or retry request.
+- Random draws of an expected blocked attempt stay consumed inside an otherwise accepted Tick; failure of the whole outer write restores world and random state.
+- All due clocks on one owner advance before its actions run in authored order. Each attempt sees earlier attempts' draft changes.
+- Remove or Replace retires the owner and stops its remaining due actions. A successor earns no time from the retired cohort.
+- A Space reset destroys affected owners through ordinary cleanup.
+- Success and no-op leave a surviving owner periodic. An empty Sequence is an intentional no-op and ages its phase normally.
+- One-time behavior comes from authored world state: consuming a real ticket, exhausting a meaningful Counter or an explicit phase transition.
+- Pure appearance changes use conditional Material without replacing identity.
+- Removing or replacing a working owner discards its paid Job. A consumable whose final paid run must finish places retirement in that Production's completion Outcomes.
+- Other owners observe changes at their ordinary pulses. New owners enter only a later eligible step; dependent chains may span several pulses or Ticks.
+- Invariant: no global stabilization pass or saved Condition observation state.
 
 ### Explicit Item removal
 
-A `remove` Outcome removes the exact operation owner. A player can run a Production whose Line clears its own obstacle; the same Outcome can be used by Interval. No timer implicitly removes an Item.
-
-Removal cancels that owner's active Production without refunding paid inputs and frees its cell. It destroys the owner's Inventory state through canonical identity cleanup. A missing owner is a no-op. No material-return capacity is required; no partial removal, output or events are published.
-
-Removal inside another operation is destructive cleanup and dispatches no authored timer actions. An explicit `remove` followed by an Item Drop is two ordered Outcomes: placement uses the captured origin after the owner's cell is freed. Replace instead claims that exact released cell for a fresh successor; it never relocates the successor nearby.
-
-Unexpected failures always abort the owning transaction.
+- A `remove` Outcome removes the exact operation owner. A Production Line may clear its own obstacle; an Interval may use the same Outcome.
+- Removal cancels the owner's active Production without refunding paid inputs and frees its cell.
+- It destroys the owner's Inventory state through canonical identity cleanup.
+- A missing owner is a no-op.
+- No material-return capacity is required; no partial removal, output or events are published.
+- Removal inside another operation is destructive cleanup and dispatches no authored timer actions.
+- `remove` followed by Item Drop is two ordered Outcomes: placement uses the captured origin after the owner's cell is freed.
+- Replace instead claims the exact released cell for a fresh successor; it never relocates the successor nearby.
+- Unexpected failures always abort the owning transaction.
+- Invariant: no timer implicitly removes an Item.
 
 ## Material ownership
 
-Material input is exactly `{ type: "materials", query, quantity }`. Its query contains an Item, Group or explicit Any selector and one Board distance: `any`, `self`, `close`, `near-close`, `near` or `far`. Material selection excludes the exact consumer identity; an existing Job does not protect a source from consumption. Separate inputs require disjoint identities and their complete positive quantities. Another instance of the consumer's own definition and reciprocal definition relationships are valid; the compiler does not infer runtime liveness from that authored graph.
+- A material input is exactly `{ type: "materials", query, quantity }`.
+- Its query has an Item, Group or explicit Any selector and one Board distance: `any`, `self`, `close`, `near-close`, `near` or `far`.
+- Selection excludes the exact consumer identity. An Item owning running, paused or ready paid work stays eligible; consuming it aborts that Job without refund or completion Outcomes.
+- Within each input, candidates sort by Chebyshev distance, then Board y, x and stable Item ID.
+- Overlapping Any/Group/Item selectors allocate each identity to at most one input.
+- Each input requires its exact positive quantity. Deterministic reassignment prevents a greedy allocation from stranding a satisfiable input.
+- Availability alone never claims an Item.
+- Another instance of the consumer's own definition and reciprocal definition relationships are valid; the compiler infers no runtime liveness from the authored graph.
+- Every material input is permanently consumptive.
+- Successful start destroys the complete selected cohort and all its owned Inventories with contents and work, atomically with Job creation.
+- Any Job owned by a consumed Item is aborted without refund or result, including paused work and blocked ready output.
+- Consumption dispatches no authored completion or timer actions.
+- The Job represents already-paid work, with no live consumed cohort, retained input plan, consumption receipt or refund state.
+- Failure publishes no partial payment or destruction.
+- Completion, output retry and cancellation never consume or charge again.
+- Surviving identities stay on their Boards with ordinary timers and query visibility.
+- Consumed identities cannot age, spoil, run intervals or count in subsequent Conditions.
+- Start Conditions keep the pre-start view; later operations observe consumed absence without rewriting earlier pinned gates.
 
-Every material input is permanently consumptive. Successful Production start destroys the complete selected Board cohort and all its owned Inventories with their contents and work, atomically with Job creation. Any Job owned by a consumed Item is aborted without refund or result, including paused work and blocked ready output. Consumption dispatches no authored completion or timer actions. The Job represents already-paid work, with no live consumed cohort, retained input plan, consumption receipt or refund state. Failure publishes no partial payment or destruction. Completion, output retry and cancellation never consume or charge again.
+### Reusable tools
 
-Reusable tools are **ordinary query Rules in the consumer's Run while Condition**, not inputs or reservations. A Range Rule with `min: quantity` expresses presence at its explicit distance. Conditions use ordinary Board populations, including busy tools, and independent Rules may share the same witness. One pickaxe can therefore serve two mines simultaneously. A running Production keeps evaluating live Run while: loss of the tool pauses work, and any matching replacement resumes it. No exact tool identity is captured. A tool may itself be consumed by another action; that changes subsequent live Conditions normally.
-
-Material queries and tool Conditions deliberately have different eligibility: Conditions include the origin when their distance does and do not inherit material self-exclusion. Use `far` rather than `any` when an owner-matching selector must exclude the origin. Several tool Conditions do not imply disjoint witnesses. These are normal Condition semantics, not parity with an exclusive resource claim.
-
-All surviving identities remain on their Boards, with ordinary timers and query visibility. Consumed identities cannot age, spoil, run intervals or count in subsequent Conditions during the Job. Start Conditions retain the pre-start view; subsequent operations observe consumed absence without rewriting earlier pinned gates. Item Detail material thumbnails project current Board availability and offer no storage, delivery or withdrawal action.
+- Reusable tools are ordinary query Rules in the consumer's Run while Condition, never inputs or reservations.
+- A Range Rule with `min: quantity` expresses presence at its explicit distance.
+- Conditions use ordinary Board populations, including busy tools; independent Rules may share a witness. One pickaxe can serve two mines at once.
+- A running Production keeps evaluating live Run while: losing the tool pauses work and any matching replacement resumes it. No exact tool identity is captured.
+- A tool may itself be consumed elsewhere; subsequent live Conditions change normally.
+- Conditions include the origin when their distance does and do not inherit material self-exclusion. Use `far` instead of `any` when an owner-matching selector must exclude the origin.
+- Several tool Conditions do not imply disjoint witnesses.
 
 ## Outcomes and randomness
 
-Item counts have no global per-definition cap or future-outcome reservation. Authored query conditions control production availability; outcome settlement still requires enough compatible placement space.
+- Item counts have no global per-definition cap or future-Outcome reservation.
+- Authored query Conditions control availability; settlement still requires enough placement space.
 
-Every Production recipe has an explicit result plan; an empty Sequence completes without effects. A Line result is a direct ordered Sequence (`type: "sequence", outcome[]`), ordered rolls (`type: "roll", roll[]`), or weighted alternatives (`type: "roll-set", sets[]`). Each weighted alternative and each leaf can carry its own `available` Condition UID. A direct timer can gate its entire Outcome plan with its own `available` Condition. Sequences execute their selected leaves directly. Missing availability passes without evaluating a Condition. Supplied Conditions use the caller's captured Condition origin and pinned Runtime snapshot before selection. The authored owner supplies local definitions; interaction supplies a distinct origin for each participant. Exactly one eligible weighted set is selected. No available set emits nothing and consumes no selection or quantity randomness; one available set needs no selection randomness.
+### Result plans and rolls
 
-Every roll is `{ chance, outcome }` and resolves in authored order. `chance` is 0–1, defaulting to 1. At 1 it passes without drawing randomness; lower values share one probability check across the whole outcome group. Separate rolls are independent. *There is no nested weighted selection or repeated draw.* A Sequence enters the same pinned resolution/application boundary as one certain group without an authored Roll. Outcomes evaluate a supplied optional available Condition after selection and chance resolution; rejected outcomes are discarded without replacing the set or rerolling. All selected results resolve before application, with the same outer transaction, exact Self, ordered effects and direct Move allowance across every form.
-
-A nested interaction validates its captured origin and exact subject against its own pre-effect input, which may contain a newly created Inventory or Item absent from the outer snapshot. Its queries still observe the outer pinned snapshot. Atmosphere identity uses the captured Space context with the pinned world clock; validating context never publishes or merges the two Runtime values.
+- Every Production recipe has an explicit result plan; an empty Sequence completes without effects.
+- A plan is an ordered Sequence (`type: "sequence", outcome[]`), ordered rolls (`type: "roll", roll[]`) or weighted alternatives (`type: "roll-set", sets[]`).
+- Each weighted alternative and each leaf may carry its own `available` Condition UID. A direct timer may gate its whole plan with `available`.
+- Missing availability passes without evaluating a Condition.
+- Supplied Conditions use the caller's captured Condition origin and pinned snapshot before selection.
+- The authored owner supplies local definitions; interaction supplies a distinct origin per participant.
+- Exactly one eligible weighted set is selected. With no available set, nothing is emitted and no selection or quantity randomness is consumed. One available set needs no selection randomness.
+- Every roll is `{ chance, outcome }` and resolves in authored order.
+- `chance` is 0–1, default 1. At 1 it passes without drawing; lower values share one probability check across the whole group.
+- Separate rolls are independent.
+- A Sequence uses the same pinned resolution/application boundary as one certain group.
+- Leaf `available` is evaluated after selection and chance; a rejected leaf is discarded without replacing the set or rerolling.
+- All selected results resolve before application, with one outer transaction, exact Self, ordered effects and one Move allowance across every form.
+- A nested interaction validates its captured origin and exact subject against its own pre-effect input, which may contain an Inventory or Item absent from the outer snapshot. Its queries still observe the outer pinned snapshot.
+- Atmosphere identity uses the captured Space context with the pinned clock; validating context never publishes or merges the two Runtime values.
+- Invariant: no nested weighted selection or repeated draw.
 
 ### Order
 
-Order immediately starts one exact Production recipe on one real Item instance. Self captures the caller's actual Item subject and namespace; Query selects one exact Item definition in Board reach from the captured physical origin. Candidates use the operation's pinned population, sorted by Chebyshev distance (a diagonal costs one step, as in material selection and query reach), then Board y, x and stable Item ID. Application skips removed or changed-definition identities without substituting successors. A later Interval pulse resolves fresh candidates from its current Runtime.
-
-Each candidate uses the same canonical immediate start as a player. The first idle candidate with passing Available and Run while Conditions and complete inputs starts and ends the search. Busy owners, unavailable Conditions and missing material continue to the next candidate. Invalid authored references and engine defects retain their error channel. Rejected candidates publish no identity, payment, work or facts. Retired Self makes Self Order a no-op. If nobody can start, Order blocks the complete owning attempt under the caller's normal wait/skip policy.
-
-Target existence, idle status and input payment read the unpublished draft, including earlier sibling Outcomes and input consumption. Condition facts remain pinned to the outer attempt, with each target's exact subject and origin captured during resolution. Query candidates use the outer snapshot for their Space environment as well. A nested Self retains its actual pre-effect context independently of the author and outer population. Successful start pays once and creates a Job; output always waits for a later eligible Tick, including zero duration. Earlier Orders cannot provide their outputs to later siblings in the same attempt. A blocked output keeps paid work. No request or deferred dispatch pass exists.
-
-Start and the caller's other Outcomes commit together. A later sibling block rolls the provisional start and payment back without searching another candidate or backtracking across the table. After commit, cancellation is independent and does not undo caller Outcomes. Order calls ordinary Production start directly and consumes no Move allowance. It cannot synchronously recurse through another Job’s output. At Tick, completion follows the frozen cohort and stable Job ID order; new work created during that step waits for a later eligible step.
+- Order immediately starts one exact Production recipe on one real Item instance.
+- Self captures the caller's actual Item subject and namespace. Query selects one exact Item definition in Board reach from the captured physical origin.
+- Candidates use the pinned population, sorted by Chebyshev distance, then Board y, x and stable Item ID.
+- Application skips removed or changed-definition identities without substituting successors.
+- Each candidate uses the player's canonical immediate start. The first idle candidate with passing Available and Run while and complete inputs starts and ends the search.
+- Busy owners, unavailable Conditions and missing material continue to the next candidate.
+- Invalid authored references and engine defects keep their error channel.
+- Rejected candidates publish no identity, payment, work or facts.
+- Retired Self makes Self Order a no-op.
+- If nobody can start, Order blocks the whole owning attempt under the caller's normal wait/skip policy.
+- Target existence, idle status and payment read the unpublished draft, including earlier sibling Outcomes and input consumption.
+- Condition facts stay pinned to the outer attempt, with each target's subject and origin captured during resolution. Query candidates use the outer snapshot for their Space environment.
+- A nested Self keeps its actual pre-effect context independently of the author and outer population.
+- Successful start pays once and creates a Job; output waits for a later eligible Tick, including zero duration.
+- Earlier Orders cannot provide outputs to later siblings in the same attempt.
+- Start and the caller's other Outcomes commit together. A later sibling block rolls back the start and payment without trying another candidate or backtracking.
+- Order consumes no Move allowance and cannot synchronously recurse through another Job's output.
+- A later Interval pulse resolves fresh candidates from its current Runtime.
+- Invariant: no request or deferred dispatch pass exists.
 
 ### Ordered application and Move
 
-An Item interaction may acquire a transient hold for one exact runtime identity, definition UID and Board cell, independently of the displayed Space. The Item stays in its original cell and blocks it. The canonical `itemHoldId` makes that identity unavailable for gameplay actions: material payment, Production start/cancellation/completion, both Apply/Receive participants, Swap, Move, Self Drop, Counter changes, Remove/Replace and creation of its Inventory bindings. Candidate searches exclude held identities from materials, Order admission and actionable Move targets/contacts; Move still routes around their occupied cells. A chosen mandatory action on a held identity rejects the whole atomic attempt, including earlier siblings, rather than silently skipping its effect. Direct semantic, exact and MCP commands have the same admission. No operation waits for release under the Runtime write lock.
+- The selected Sequence or rolls resolve completely **before any Outcome is applied**, including:
+  - concrete Item quantities;
+  - Move's exact Self and authored target selector;
+  - named or Previous Space destinations;
+  - owner and Space-definition identities for Inventory;
+  - exact target instance plus rebuilding Space UID for each Space reset.
+- Rolls resolve in authored order: one chance check gates its group, then that group's accepted leaves and quantity draws resolve before the next check.
+- Omitted Space reset `targetSpaceUid` resolves to the captured Outcome origin.
+- Inventory allocation waits until application, when the exact owner must still exist.
+- The prepared result carries one origin, one placement anchor and one ordered list of resolved Outcomes. Probability groups add no separate settlement boundary.
+- One application boundary applies Item placement, Move, Remove, navigation, Space reset, Order, Time, Atmosphere and Playlist in authored order inside the owning attempt.
+- Independent operations and Tick phases keep their own boundaries.
+- Every Outcome variant may carry one optional local available Condition.
+- Last applied navigation, Time, Atmosphere or Playlist selection wins; later rejection rolls back the owning attempt.
+- Application keeps live ownership from before its settlement effects, independently of the pinned Condition snapshot.
+- If an Inventory created earlier in the same transaction is destroyed, later Outcomes anchored there are skipped instead of recreating its address as an ordinary Space.
+- Conditions are never re-evaluated against the intermediate draft.
+- Item Drop selects Item creation or Self relocation plus a placement strategy/destination.
+- Move advances actual Self toward its own optional target selector; omission means Wander.
+- Move's owning plan, Outcome set and the Move Outcome may each own one optional available Condition against the pinned snapshot. Routing reads the evolving draft only when that Move is reached.
+- Move is available only in Production and Intervals. Apply/Receive branches exclude Move in every form, so a contact cannot synchronously start another Move.
 
-Holding changes action eligibility, never read observation. Range (including global Spaces), Pattern, geometry, occupancy, lighting and ordinary Conditions still observe the identity at its canonical location. Holding an exclusive civilization witness cannot make it disappear from Conditions. The hold does not propagate to the contents of its existing Inventories. Job time and Interval phases continue under ordinary simulation scope and Run while rules. Paid completion waits while its owner is held, even for empty/global-only output; no payment repeats. A held owner's Interval consumes each due pulse without performing its plan, including pure Counter/global effects, and never catches up on release. Other owners continue normally.
+### Identity holds
 
-Space lifetime has priority over identity holds: resetting its containing Board or destroying a containing Inventory through ancestor removal/consumption destroys the Item, its hold and its work normally. The hold neither protects an ancestor nor leaves a survivor in a missing Space. Worker observation invalidates the gesture; cleanup of the retired token is harmless. Existing room contents and autonomous work are not frozen merely because their owner is held.
+- An Item interaction may acquire a transient hold on one exact runtime identity, definition UID and Board cell, independently of the displayed Space.
+- The held Item stays in its cell and blocks it.
+- `itemHoldId` makes the identity unavailable for gameplay actions: material payment, Production start/cancellation/completion, both Apply/Receive participants, Swap, Move, Self Drop, Counter changes, Remove/Replace and creation of its Inventory bindings.
+- Candidate searches exclude held identities from materials, Order admission and actionable Move targets/contacts. Move still routes around their occupied cells.
+- A chosen mandatory action on a held identity rejects the whole attempt, including earlier siblings; it is never silently skipped.
+- Direct semantic, exact and MCP commands share this admission.
+- No operation waits for release under the Runtime write lock.
+- Holding never changes read observation: Range (including `spaces`), Pattern, geometry, occupancy, lighting and Conditions still see the identity at its canonical location.
+- The hold does not propagate to contents of its Inventories; room contents and autonomous work are not frozen.
+- Job time and Interval phases continue under ordinary scope and Run while.
+- Paid completion waits while its owner is held, even for empty or global-only output; no payment repeats.
+- A held owner's Interval consumes each due pulse without performing its plan, including pure Counter or global effects, and never catches up on release.
+- Space lifetime wins over holds: resetting the containing Board or destroying a containing Inventory through ancestor removal/consumption destroys the Item, its hold and its work normally.
+- Execution validates source and captured target in one canonical write.
+- Only the exact hold token may release its source before the owning drop applies; foreign or stale tokens cannot clear a successor.
+- Ignored or rejected owned drops release the hold and discard attempted gameplay.
+- Cancellation, route/input retirement and execution failure retire the gesture and release its token.
+- Session loss, fatal error, close or disposal retire interaction ownership; a frozen or disposed world admits no further gameplay and teardown never waits for a release.
+- Semantic intent tolerates passive revisions; exact tools keep revision comparison.
+- Direct execution needs no gesture but cannot act on another holder's Item.
+- A Worker observation that invalidates the gesture retires it; cleaning up the retired token is harmless.
+- Hold bookkeeping changes neither location nor gameplay revision, has no authoring field and never enters saves.
 
-Execution validates the source and captured target in one canonical write. Only the exact hold token may release its source before the owning drop applies; foreign or stale tokens cannot clear a successor. Ignored/rejected owned drops release that hold while discarding attempted gameplay. Cancellation, route/input retirement and execution failure retire the gesture and release its token. Session loss/fatal/close/disposal retire interaction ownership; an already frozen or disposed world admits no further gameplay and terminal teardown never waits for a gameplay release. Semantic intent tolerates passive revisions; exact tools retain revision comparison. Direct execution needs no gesture, but cannot act on another holder's Item. Hold bookkeeping changes neither location nor gameplay revision, has no authoring field and never enters saves.
+### Move routing
 
-The selected Sequence or rolls resolve completely **before any Outcome is applied**, including concrete Item quantities, Move exact Self and authored target selector, named or previous Space destinations, owner/Space-definition identities for Inventory, and the exact target instance plus rebuilding Space UID for every Space reset outcome. Rolls resolve in authored order: one chance check gates its complete group, then that group's accepted leaves and quantity draws resolve before the next chance check. An omitted Space reset `targetSpaceUid` resolves to the captured outcome origin. Inventory allocation waits until its application, when the exact owner must still exist. The prepared result carries one origin and placement anchor with one ordered list of resolved Outcomes; probability groups introduce no separate post-resolution settlement boundary. One shared application boundary applies Item placement, Move, Remove, Space navigation, Space reset, Order, Time assignment, Atmosphere selection and Playlist selection in authored order inside the complete owning attempt. Independent operations and Tick phases retain their own boundaries.
+- Retired exact Self makes Move a no-op.
+- Every Move finds a concrete matching Item again from the live draft. Move keeps no selector, target or route in Runtime or State.
+- Wander chooses uniformly among legal neighboring empty cells and occupied neighbors with a structurally matching Apply/Receive rule.
+- A targeted Move runs one breadth-first search to every selector-matching identity in the exact current Space instance.
+  - Eight neighbors cost one step each. A diagonal requires both orthogonal side cells to be enabled and unclaimed.
+  - Active geometry, disabled cells, holes and occupants apply. Non-target occupants are obstacles.
+  - Targets are endpoints, never transit cells.
+  - The nearest reachable target wins, with row-major target and first-step ties.
+  - An unreachable nearer match never hides a reachable farther one.
+  - The matched definition may equal Self's; only the exact Self instance is excluded.
+- Each invocation advances at most one cell or attempts one canonical directional Apply/Receive contact.
+- No matching contact rule, no legal route or a rejected selected interaction blocks the entire attempt; no alternate destination or rule is tried.
+- A target without an interaction is approached and then waited beside.
+- Empty movement preserves identity and state.
+- Busy participants, full transport destinations and output rejection keep ordinary interaction admission and rollback.
+- A blocked Move discards every sibling Outcome and world change in the owning attempt. A paid Job stays ready without charging again; an Interval consumes its pulse.
+- Targeted Move draws no randomness. Wander draws once, only when choosing among at least two steps. Dead, held and allowance-exhausted non-admissions draw nothing.
+- Move shares the outer write's random stream; there are no Move tickets or private substreams.
+- **Move work bound:** each resolved Production or Interval plan admits at most 128 living, unheld Move evaluations across its selected Sequence or rolls. A standalone Move is one evaluation.
+- Once exhausted, further Moves in that plan do nothing; remaining Outcomes still settle in order.
+- The allowance is never persisted or shared with a later plan. Rejection or interruption discards it, so retries start fresh.
+- The bound is a deterministic work bound, not a wall-time timeout or a population cap.
 
-Item Drop explicitly selects Item creation or Self relocation and a placement strategy/destination. Move advances actual Self using its own optional target selector; omission means Wander. Its owning Production or direct plan, Outcome set and Move Outcome may each own one optional available Condition evaluated against the pinned operation snapshot. Routing reads the evolving draft only when that Move is reached. Space outcomes own player navigation; Space reset owns the rebuilding definition and optional global target; Playlist selects one required playlist UID; Time assigns the shared clock. Every variant may carry one optional local available Condition. Last applied navigation, Time, Atmosphere or Playlist selection wins, and later rejection rolls back the owning attempt.
+### Gameplay randomness
 
-Retired exact Self is a no-op. Every Move uses its own authored target selector or Wander and finds a concrete matching Item again from the live draft. Move retains no selector, concrete target or route.
+- Gameplay randomness is one persisted xoshiro128** 1.1 stream: four u32 words with a nonzero combined state.
+- The host seeds it once per new session; a checkpoint restores the exact words.
+- Each outer canonical write owns one candidate stream shared by its nested operations.
+- Complete rejection or interruption discards the candidate. An accepted write keeps all draws, including expected blocked nested attempts.
+- An accepted draw-only write advances publication sequence. Operations without draws leave the stream unchanged.
+- A retried interaction draws from the current committed stream, so intervening operations may change its choice.
+- Audio selection and playback never alter gameplay randomness.
+- Invariant: no per-Item, per-Job, interaction or interval seed derivations.
 
-A targetless Move chooses uniformly among legal neighboring empty cells and occupied neighbors with a structurally matching Apply/Receive rule. A targeted Move runs one breadth-first search across every selector-matching Board identity in the exact current Space instance. Eight neighbors cost one step each; a diagonal requires both orthogonal side cells to be enabled and unclaimed. Active geometry, disabled cells, holes, occupants apply. Non-target occupants are obstacles. Targets are endpoints, never transit cells. The nearest reachable target wins, with row-major target and first-step ties; traversal draws no randomness and stores no route or target. An unreachable nearer match does not hide a reachable farther one. The matched definition may equal Self's definition; only the exact Self instance is excluded.
+### Playlist selection
 
-Each invocation advances at most one neighboring cell or attempts one canonical directional Apply/Receive contact. No matching contact rule, no legal route or a rejected selected interaction blocks the entire attempt; no alternate destination or rule is tried. A target without an interaction is approached and then waited beside. Empty movement preserves identity and state. Busy participants, full transport destinations and authored output rejection retain ordinary interaction admission and rollback.
-
-A blocked Move discards every sibling Outcome and world change in the owning attempt. A paid Job remains ready without charging again. An Interval consumes its pulse and tries again at the next period.
-
-Move shares the outer write’s gameplay random stream. Targeted movement draws nothing; wandering draws once only when choosing among at least two eligible steps. Dead, held and allowance-exhausted non-admissions draw nothing. There are no Move tickets or private substreams.
-
-Every successful Move records `item:moved` with its selected source and destination cells. An empty-cell Move also records `item:placed`; publication retains placement only when the exact Item still occupies that cell at the end of the committed batch. An occupied-cell Move records `item:interacted` so both Move and interaction SFX remain assignable. Move is available only in Production and Intervals. Contact may run Apply/Receive, whose participant branches exclude Move in every Sequence, roll and weighted alternative. A contact cannot synchronously start another Move. Other Outcomes and each participant’s exact Self retain their ordinary semantics.
-
-Existing lifecycle settlement and pinned rule snapshots remain authoritative. Outcome application also retains the live ownership from before its settlement effects, independently of the pinned condition snapshot. If an Inventory created earlier in the same transaction is destroyed, later outcomes anchored there are skipped rather than recreating its address as an ordinary Space. Conditions are not re-evaluated against the intermediate draft.
-
-> **Move work bound:** Each resolved Production or Interval plan admits at most 128 living, unheld Move evaluations across its selected Sequence or rolls. A standalone Move is one evaluation. Contact branches contain no Move and share no allowance.
-
-Once exhausted, further Moves in that plan do nothing; remaining Outcomes still settle in order. The allowance is never persisted or shared with a later independent plan. Rejection or interruption discards the draft and its allowance, so retries start fresh. This deterministic work bound is not a wall-time timeout or a cap on the live item population.
-
-Gameplay randomness is one persisted xoshiro128** 1.1 stream with four u32 words and a nonzero combined state. The host seeds it once for a new session; a checkpoint restores the exact words. Each outer canonical write owns one candidate stream shared by its nested operations. Complete rejection or interruption discards that candidate; an accepted write retains all draws, including expected blocked nested attempts. An accepted draw-only write advances publication sequence. Operations without draws leave the stream unchanged. There are no per-Item, per-Job, interaction or interval seed derivations.
-
-A checkpoint retains publication sequence, the outside-rollback identity cursor, gameplay random state and canonical world state. Item revisions survive restore. Interactions retain no separate random cursor; a retry starts from the currently committed world stream, so intervening accepted operations may change its choice.
+- Runtime and State own optional `currentPlaylistUid`. Omission means silence.
+- Only new Runtime construction reads `music.defaultPlaylistUid`; hydration restores the saved selection exactly.
+- A Playlist Outcome requires an actual playlist UID and changes the selection when its owning operation commits, independently of the requesting Item.
+- The selection survives save/load until another Playlist Outcome changes it.
+- Missing active playlist references reject save admission (config-side checks: [game-config README](../../../@game/src/game-config/README.md#music-and-playlists)).
+- Playback belongs to [presentation.md](presentation.md#music).
 
 ## Placement and interactions
 
-One Board placement policy serves ordinary drops, Line outcomes and existing-identity relocation:
+### Placement policy
+
+One Board placement policy serves ordinary drops, Line Outcomes and existing-identity relocation:
 
 ```text
 apply Board placement strategy
@@ -376,112 +729,138 @@ apply Board placement strategy
 → require the complete quantity
 ```
 
-Initial placement uses exact authored Board cells. Drop defaults to its captured placement anchor. Explicit global/Inventory/Previous destinations without coordinates use the center of the actual destination geometry as the nearest-free search origin; a positioned Item Drop uses its explicit global Space and coordinates from `target`. An occupied origin searches nearest empty cells. Current destination geometry and the evolving draft govern capacity. Random chooses an enabled origin, including occupied cells, then runs the same nearest-empty search separately for each identity. Existing-item relocation preserves identity and frees its own current cell before planning. Placement never navigates and never falls back to another Board; insufficient capacity rolls back the owner.
+- Initial placement uses exact authored cells.
+- Drop uses its captured placement anchor regardless of navigation, unless an explicit destination selects another Board.
+- Conditions use the separate captured Condition origin; in an interaction it belongs to that branch's participant.
+- Explicit global/Inventory/Previous destinations without coordinates start the nearest-free search at the center of the actual destination geometry.
+- An occupied origin searches nearest empty cells, ranked by Manhattan distance, then Board y, x.
+- Current destination geometry and the evolving draft decide capacity.
+- Random chooses an enabled origin, including occupied cells, then runs the nearest-empty search separately for each identity.
+- Existing-identity relocation preserves identity and frees its own cell before planning.
+- Placement never navigates and never falls back to another Board. Insufficient capacity rolls back the owner; a paid Job stays ready and retries on a later eligible step.
+- A positioned Item Drop uses explicit coordinates in a global Space as its anchor. Application initializes a missing destination through ordinary Space admission. Initialization and placement roll back together.
+- Only Item creation with ordinary Drop supports a coordinate target.
+- Spawning never selects or executes Apply/Receive. An ordinary arrival never triggers Receive; manual contact or Move may.
+- The placed cohort is ordinary Items with their own Initial Counters and schedules. Fresh schedules earn time from a later eligible step.
+- Placement emits ordinary spawn facts and adds no interaction event, recursive contact, Tick phase or saved target state.
+- Invariant: no portal search, portal RNG or return anchor is identified by receivers, Lines, rolls or Outcomes.
 
-A positioned Item Drop uses explicit coordinates in a global Space as its placement anchor. Application initializes a missing destination through ordinary Space admission and places the complete quantity into nearest empty cells. Spawning never selects or executes Apply/Receive. Initialization and placement roll back together with a capacity failure or later sibling rejection. Only Item creation with ordinary Drop supports a coordinate target; Self relocation, Random and Inventory destination ownership retain their existing contracts.
+### Drop subjects and destinations
 
-The entire cohort remains ordinary Items, with their own initial Counters and schedules. Other consumers observe their presence through ordinary Conditions at their next operation snapshot. Fresh schedules begin earning time in a later eligible step. Placement emits ordinary spawn facts and adds no interaction event, recursive contact, extra Tick phase or saved target state.
+- Drop and Drop Random select `subject: "item"` (spawn `itemUid` in `quantity`) or `subject: "self"` (relocate one existing identity, with no Item UID or quantity).
+- Self relocation preserves Counters, schedule phase, owned rooms and work. Production and Intervals use the same operation.
+- Missing or non-Board Self is a no-op; it never moves a successor or resurrects a removed identity.
+- Without explicit relocation, a surviving source stays at its original cell.
+- Self temporarily frees only its own cell. Capacity is required for the full spawn or the one identity.
+- Destinations:
+  - omitted: the placement anchor;
+  - `{ type: "space", spaceUid }`: a global Board;
+  - `"previous"`: settled navigation history;
+  - `{ type: "parent" }`: the parent Board of the physical Inventory origin;
+  - `{ type: "inventory", spaceUid, owner: "self" | "interaction-target" }`.
+- `interaction-target` is available only in an interaction.
+- Self cannot enter its own Inventory, so a Target Self cannot enter the receiver's Inventory either.
+- Canonical admission rejects explicit invalid uses. Runtime relocation checks the resolved exact room owner, including Previous; a forbidden self-owned destination is an expected typed block.
+- Commit and hydration reject a Board identity contained in its own Inventory.
+- Missing history or owner, or full Self placement, is an expected typed rejection and rolls back the whole attempt.
+- Item transport never navigates the player or rewrites history.
+- Ordinary Item Drop may create new Items in its Self-owned Inventory.
+- `parent` (Item Drop and Drop Self):
+  - The physical origin must be an Item-owned Inventory.
+  - On application the exact live owner's current Board and cell become the nearest-empty anchor; Random keeps random placement.
+  - It exits one level, including from nested Inventories, and follows owner relocation without changing navigation or Previous.
+  - A non-Inventory origin or missing owner raises `DropDestinationUnavailableError` with `missing-owner`.
+  - No return history or saved origin snapshot exists.
+- A full receiver Self-transport destination blocks the selected attempt. Ordinary authored output overflow also blocks.
 
 ### Apply / Receive
 
-Apply and Receive bind the exact Dragged Item and Target Item. Item `interactions` contains ordered rules with explicit `on: "apply" | "receive"` and `selector: { type: "item", itemUid } | { type: "group", group } | { type: "any" }`. Apply belongs to the dragged Item and selects the target; Receive belongs to the target and selects the incoming Item. The first matching Apply wins before the first matching Receive. **Apply Any deliberately shadows every Receive rule.** Both directions may have multiple rules. A selected rejection never tries another rule, the other direction or Swap. With no selector match, the caller keeps its own policy: player drop swaps and Move retains its candidate/admission behavior.
+- Apply and Receive bind the exact Dragged Item and Target Item.
+- Item `interactions` holds ordered rules with `on: "apply" | "receive"` and `selector: { type: "item", itemUid } | { type: "group", group } | { type: "any" }`.
+- Apply belongs to the dragged Item and selects the target; Receive belongs to the target and selects the incoming Item.
+- The first matching Apply wins before the first matching Receive. **Apply Any shadows every Receive rule.**
+- A selected rejection never tries another rule, the other direction or Swap.
+- With no selector match, the caller keeps its own policy: a player drop swaps; Move keeps its candidate/admission behavior.
+- Production inputs never accept dragged Items.
+- Each binding has an immutable local `uid` and optional `dragged` and `receiver` actions, each a direct Outcome plan (Sequence, rolls or weighted sets).
+- An absent action is neutral success.
+- Conditions resolve on the binding author.
+- The `receiver` branch uses the target as Self; the `dragged` branch uses the incoming Item.
+- Dragged Conditions use the source's captured physical location; Target Conditions use the receiver's.
+- Both observe one pinned pre-interaction world, including during a gesture.
+- Placement uses the separately captured pre-interaction Target location, even after target removal.
+- Nested interactions keep the outer pinned queries, with an explicit pre-effect subject snapshot for the current Self Counter namespace and values.
+- A branch's optional Available Condition uses the participant as Self and rejects the whole interaction when false.
+- Both plans and their random choices resolve against the same pinned facts before mutation.
+- The definition owner applies its branch first: Apply runs Dragged then Target; Receive runs Target then Dragged.
+- Consequently, a consumed-source Apply runs Dragged Remove before Target effects, and a surviving tool's Dragged Drop Self also runs first, so nearby placements can differ from target-first authoring.
+- Outcomes make every change explicitly. A valid no-op or missed Chance can settle successfully. A Counter change outside a probabilistic group applies on a miss.
+- Checks, effects, placement, cleanup and publication are one transaction.
+- Before each configured branch, its exact captured subject must still be a Board identity with the same definition. An earlier branch destroying or replacing it rejects the whole interaction; mandatory work is never skipped or rebound.
+- A Board relocation preserves identity and stays valid.
+- The direct plan creates no Job, delivery or implicit change; an Order leaf may start ordinary paid work.
+- Apply and Receive admit busy participants. A Job blocks only another Production start on its owner; interactions may change its Counters, relocate it or destroy it. A surviving identity keeps its paid work.
+- Successful settlement renews the surviving binding owner's revision.
+- Rejected interactions carry the interaction UID, branch and either the deciding Condition result or the changed subject ID. These are rejection-time diagnostics only.
 
-Each binding has an immutable local `uid` and optional actions `dragged` and `receiver`. Each action is a direct Outcome plan with sequence, roll or weighted-set form. Conditions resolve on the binding author. The `receiver` branch uses the target participant as Self. The `dragged` branch uses the incoming participant. Dragged Conditions use the source's captured physical location; Target Conditions use the receiver's. Both observe one pinned pre-interaction world, including during a gesture. Placement instead uses the separately captured pre-interaction Target location, even after target removal. Nested interactions keep the outer pinned queries, with an explicit pre-effect subject snapshot for its current Self Counter namespace and values.
+### Replace and retired Self
 
-An absent action is neutral success. Each configured branch owns a direct Outcome plan with an ordered sequence, ordered Chance rolls or weighted Outcome sets. Its optional Available Condition uses the participant as Self and rejects the whole interaction when false. Resolve both plans and their random choices against the same pinned facts before mutation. The definition owner applies its branch first: Apply processes Dragged then Target, Receive processes Target then Dragged. Outcomes make every change explicitly. A valid no-op or a missed Chance roll can settle successfully. A Counter change outside a probabilistic group still applies on a miss.
+- Replace (`type: "replace", itemUid`) permanently removes exact Board Self through ordinary Remove cleanup, then creates a fresh identity in its exact captured cell, including same-definition replacement.
+- Old work and owned rooms are discarded without refunds.
+- The successor initializes its own revision, Initial Counters and schedule, without transferring sequences, rooms, hold or other state. Only an explicit Transfer Counter may copy selected Counters (see [Counters](#counters)).
+- Replace needs no extra slot or material-return capacity and never moves nearby.
+- Cleanup, placement, later Outcomes and facts commit atomically; a block restores the original state.
+- Missing Self does nothing. Replace never triggers Apply/Receive merely by creating an identity.
+- Self stays the captured original ID for the whole selected Outcome table, across rolls.
+- After Replace or Remove retires it, later Self operations do nothing, including Self Order and Self-owned Inventory operations. Replace → Move/Remove/Replace cannot affect the successor.
+- Query selections, active work, the other participant and independent/nested flows keep their own IDs.
+- Definitions, pinned Conditions, rolls, physical origin and placement anchor stay captured; Item Drop and other Outcomes continue from those anchors.
+- Invariant: no successor registry or implicit rebinding exists.
 
-All checks, effects, placement, cleanup and publication are one transaction. Before applying each configured branch, its exact captured subject must still be a Board identity with the same definition. An earlier branch destroying or replacing that subject rejects the entire interaction; mandatory work is never silently skipped or rebound. A mere Board relocation preserves identity and remains valid. The direct interaction plan creates no Job, delivery or implicit change; an Order leaf may start ordinary paid work. Remove, Replace and Drop own their ordinary semantics. Every branch form excludes Move, so contact settlement cannot synchronously start another Move.
+## Committed facts
 
-Drop and Drop Random explicitly select `subject: "item"` (spawn `itemUid` in `quantity`) or `subject: "self"` (relocate one existing identity, with no Item UID or quantity). Self preserves Counters, schedule phase, inputs, owned rooms and work. Production and Intervals use the same operation. Missing or non-Board Self is a no-op; it never moves a successor or resurrects a removed identity. Without explicit relocation, a surviving source stays at its original canonical cell, and interaction completion uses the committed result.
+- [`src/game-event`](../../../@game/src/game-event) owns strict transient facts projected from already-applied transition results.
+- Event-only commits do not mutate Runtime.
+- Transition subscribers observe current-plus-tail; event subscribers discard that current replay.
+- Slow or failing callbacks cannot delay or roll back Runtime, Tick, save, the triggering commit or another subscriber; afterward the fatal session fail-stop applies.
+- Rejected drafts publish no facts.
+- Each fact keeps its physical Space at emission, before later movement, removal or ownership changes in the same replay. Owner-based facts capture it explicitly; Board-location facts carry it.
+- A successful Swap emits one `item:swapped` with both identities and original locations, instead of separate placement events.
+- A successful Move records `item:moved` with source and destination cells.
+  - An empty-cell Move also records `item:placed`; publication keeps it only when the Item still occupies that cell at the end of the committed batch.
+  - An occupied-cell Move records `item:interacted`.
+- `item:interacted` reports `interactionUid`, `on` and the captured actor identities; it makes no claim that any mutation occurred.
+- Replace emits the actual old removal and new birth; presentation never treats them as one surviving identity.
+- An explicit Remove reports `removed` lifecycle settlement, independently of a later Drop, including in direct interaction plans.
+- Material consumption is input cleanup and reports no disappearance.
+- Central publication suppresses birth and removal of an identity created and retired entirely between the transaction's endpoint snapshots.
+- Timer pulses have no public event.
+- Invariant: gameplay truth is never reconstructed from UI or events.
 
-Drop destinations are omitted for the placement anchor, `{ type: "space", spaceUid }` for a global Board, `"previous"` for settled navigation history, `{ type: "parent" }` for the physical Inventory origin’s parent Board, or `{ type: "inventory", spaceUid, owner: "self" | "interaction-target" }`. Inventory owner is explicit: `interaction-target` is available only in interaction. Self cannot enter its own Inventory; a Target Self therefore cannot enter the receiver's Inventory either. Canonical authored admission rejects explicit invalid uses. Runtime relocation checks the resolved exact room owner, including Previous; a forbidden self-owned destination is an expected typed block. Commit and hydration also reject a Board identity contained in its own Inventory. Missing history/owner or full Self placement is an expected typed rejection and rolls back the whole attempt; Item transport never navigates the player or rewrites history. Ordinary Item Drop may create new items in its Self-owned Inventory.
+## Cheats and Speed up
 
-Item Drop and Drop Self also accept `destination: { type: "parent" }`. The physical origin must be an Item-owned Inventory instance. On application, its exact live owner supplies the current Board and cell as the nearest-empty placement anchor (Random keeps its ordinary random placement). This exits one level, including nested Inventories, and follows owner relocation without changing player navigation or Previous. A non-Inventory origin or missing owner is a `DropDestinationUnavailableError` with `missing-owner`; capacity uses ordinary atomic blocking and retry. No return history or saved origin snapshot is added.
+- Cheat permission is one global player preference ([presentation.md](presentation.md#player-settings)). The Worker receives it explicitly; engine commands and Tick enforce it.
+- Enabling it permanently marks the loaded save with `cheats.everEnabled`; that receipt never grants permission.
+- New and restored Games use the current global permission. A fresh Studio Board supplies its own enabled permission with default timing.
+- Speed up is a per-save option, effective only while permission is ON. It uses the fixed shared `GameplaySpeedUpMultiplier`, passed by Game and Studio composition into the session and Tick.
+- Tick still requests one unchanged 100 ms step, at a wall-time cadence derived from the multiplier. Excess wall time is discarded as at normal speed; the multiplier is a target under load.
+- Switching Speed up advances or settles nothing by itself.
+- The multiplier is not player-configurable; domain timers never read it.
+- Cheat removal of an Item uses the same destructive cleanup as Remove: root work aborts, owned Inventories and their work disappear, nothing is refunded and no completion Outcomes run.
+- Cheat removal validates the accepted identity, definition and Board cell under the canonical write lock, so a Counter update during transport does not defeat it. Tool removal keeps exact revision admission.
+- The cheat Item picker spawns with ordinary Drop semantics at a captured Space instance and Board cell; occupied or masked anchors and off-Board centers use the nearest-free search. A full Board rejects atomically. Explicit Studio `spawn_item` coordinates use the same Drop semantics.
 
-Local placement searches nearest empty cells from the captured anchor. An explicit global/Inventory/Previous destination without coordinates starts at its actual geometry center. Receiver definitions, Lines, rolls and Outcomes never identify a return anchor; no portal search or portal RNG exists. An ordinary arrival does not trigger Receive; manual contact or Move may do that. Random preserves the canonical algorithm: choose a fresh enabled Board origin, including occupied cells, then search nearest empty cells. Self temporarily frees only its own cell. Capacity is required for the full ordinary spawn or one existing identity. A full receiver Self-transport destination blocks the selected Move attempt and rolls back its effects. A paid Production Job stays ready and retries on a later eligible step. Ordinary authored output overflow also blocks.
+## State and hydration
 
-Rejected Production starts retain the exact busy owner ID and blocking Job IDs in their typed error. Rejected interactions retain the interaction UID, branch and either the deciding Condition result or the changed subject ID. These are rejection-time diagnostic values, never retained execution intent or saved state.
-
-Apply and Receive admit busy participants. A Job blocks only another Production start on its owner; direct interactions may change its Counters, relocate it or destroy it. A surviving identity retains its paid work. Explicit cheat removal uses the same destructive cleanup as Remove: root work aborts, owned Inventories and their work disappear, and no paid inputs are refunded or completion Outcomes run. Replace (`type: "replace", itemUid`) permanently removes exact Board Self through ordinary Remove cleanup, then creates a fresh identity in its exact captured cell, including same-definition replacement. Old work and owned Inventory rooms are discarded without refunding paid inputs. The successor initializes its own revision, Initial Counters and schedule without transferring sequences, rooms, movement hold or other state. Only a subsequent explicit Transfer Counter in that same plan may copy selected Counter values and bounds from the retired Self. It needs no additional replacement slot or material-return capacity and never silently moves nearby. Cleanup, exact placement, later Outcomes and facts commit atomically; a block restores the complete original state. Missing Self does nothing. Like Drop, Replace does not trigger Apply/Receive merely by creating an identity.
-
-Self remains the captured original exact ID for the whole selected Outcome table, across rolls. After Replace or Remove retires it, later Self operations do nothing, including Self Order and Self-owned Inventory operations. Replace → Move/Remove/Replace cannot affect the successor. Query selections, active work, the other interaction participant and independent/nested flows keep their own exact IDs. Authored definitions, pinned Conditions, rolls, physical origin and placement anchor remain captured; ordinary Item Drop and other Outcomes continue from those anchors. No successor registry or implicit rebinding exists. Replace emits the actual old removal and new birth through ordinary committed facts; presentation never treats them as one surviving identity.
-
-Owner-first execution is fixed by direction. Consumed-source Apply runs Dragged Remove before Target effects. A surviving tool’s explicit Dragged Drop Self also runs before Target effects, so nearby placements can differ from target-first authoring. `item:interacted` reports `interactionUid` and `on`, plus the captured actor identities; it makes no claim that any particular mutation or output occurred. Successful settlement renews the surviving binding owner’s revision. Its random draws follow the shared outer-write rule.
-
-## Audio
-
-`music.playlists` is the single collection of named playlists keyed by immutable UID. Each playlist selects exact Music resource UIDs. All selected tracks are packaged, including playlists that are not the default. Optional `music.defaultPlaylistUid` selects one playlist for new games; omission starts in silence and never selects the first playlist. Music configuration itself may be absent.
-
-Native application entry starts the designated default Serapack's optional default playlist after launcher sound preferences and package media are ready. Missing defaults, empty playlists and audio failures remain silent without blocking startup. The document's `PackageAudio` owns one independently leased package mixer across launcher pages, tutorial, letter and installed Game presentation. The same package ID and content hash retain the actual media elements, track position and shuffle state. Selecting another Serapack or entering Studio retires the old mixer before replacement; opening My Games alone does not select another pack. Returning to the launcher with the same package retains the current background selection. A newly attached Game applies its canonical saved playlist before first unlock, or through the existing crossfade if the mixer is already playing. Retiring that Game stops its SFX and revokes its controls without closing package background playback. Autoplay denial retries on permitted pointer/key input and never marks the Music resource as damaged.
-
-The canonical Runtime and saved State own optional `currentPlaylistUid`. Omission means silence; a UID selects that exact playlist. Only new Runtime construction reads `defaultPlaylistUid`; save hydration restores the saved selection exactly and never reapplies the default. A Playlist outcome requires an actual playlist UID and changes this value when its owning operation commits, independently of the Item that requested it. The selection survives save/load and stays active until another Playlist outcome changes it. Missing default or Outcome references reject config admission; missing active references reject save admission. An empty selected playlist produces silence.
-
-The audio mixer observes the committed selection, including the saved selection before initial unlock. Opening, changing or closing Item Detail leaves that selection and playback unchanged. A change draws a random track from the new pool and uses the ordinary two-slot crossfade. A handoff already fading finishes before applying the latest selection; superseded pending loads cannot take over the mixer. Selecting the same playlist leaves the current track and position intact. Audio selection and playback failures never alter gameplay randomness or roll back the committed command.
-
-SFX use their independent bounded voice mixer. Zero master or SFX volume skips new SFX loads and playback without queuing them for unmute. Music continues at zero gain so unmuting does not restart it. Each event retains one assigned SFX; per-cue variation is intentionally excluded. Sound-preference read failure logs a diagnostic and uses the default application mix without blocking startup or writing that fallback to storage.
-
-Item UI and trigger do not suppress the committed Job/audio family: started, completed and aborted all follow the existing event cues. Sound authoring uses this global event-to-SFX map; Item UI and Trigger do not mute committed event sounds.
-
-Within one committed batch, `item:moved` owns that identity's relocation sound: its surviving `item:placed` events remain available to presentation without additional placement SFX, including a Move-triggered interaction return. Placements of other identities and Move-triggered interactions retain their sounds.
-
-Committed gameplay SFX play only for facts rooted in the currently presented Space at that commit. Each fact retains its physical Space at emission, before later movement, removal or ownership changes in the same replay. Owner-based facts capture this Space explicitly; Board-location facts already carry it. Audio never reconstructs event history from the two endpoint snapshots. Hidden Spaces continue simulating silently. Space navigation itself remains audible, and direct presentation SFX still follow visible player interaction.
-
-Live navigation within the current Board observation emits one sound even when its frame resets visual history. Navigations coalesced before publication produce one cue. Initial loading, reopening Board and resync snapshots stay silent; a newer unpublished live navigation follows the resync snapshot rather than being lost or replaying an earlier cue.
-
-Committed lifecycle events remain composable audio facts. Timer pulses have no separate public event. Central publication suppresses birth and removal for an identity created and retired entirely between the transaction’s endpoint snapshots. Explicit Remove or Replace determines the visible lifecycle result.
-
-An explicit Remove reports `removed` lifecycle settlement and visible disappearance independently of a later Drop Outcome, including in direct interaction plans. Material Consume remains input cleanup and does not manufacture disappearance. Audio observes only final committed facts; rejected drafts publish none of these events.
-
-## Game entry and tutorial
-
-Serakki and Mini share a five-page player tutorial: directional Item interactions, an independently moving character, production through the ordinary Item detail, travel between Boards through portals, and continued life in places outside the player's current Space. The fifth page explains that movement, production and growth retain the same pace in other initialized rooms, that pausing stops the whole world, and that day/night uses one shared clock. It has no practice session. The first four pages' embedded Boards use real gameplay sessions, Items, controls and default cursors. The practice configuration is checked by TypeScript against the canonical completed config types; it is not untyped data admitted only by a runtime parse. These disposable sessions cannot read or write the selected Serapack's saves and never acquire its installed Game resource.
-
-Entry has two independent acknowledgements. The player's application preference `tutorialSeen` controls the five tutorial pages for a new game; Settings → Game exposes it as **Tutorial completed** and lets the player change it in either direction. Its changes save automatically. The exact save's monotonic `entrySeen` acknowledges the whole entry, including the authored letter. A save with `entrySeen=true` goes straight to gameplay regardless of the global preference; Settings cannot clear that save's acknowledgement. To replay entry, start a new game, with Tutorial completed unchecked if practice should also appear. Serakki and Mini share the global preference within the same player-preferences store; native system and Steam player roots retain their existing scopes.
-
-Only the first successfully prepared real Board commits `entrySeen`, updates the global preference and flushes the ordinary save owner. Finishing practice, Skip, reaching the letter, failed loading and departure before Board readiness do not acknowledge entry. Main Menu remains available throughout the tutorial and letter; returning through it does not start the selected game. Board remounts and loading an acknowledged save never overwrite a manual global reset. A failed global preference receipt is diagnosed without invalidating gameplay; a failed actual save follows the existing Game save-failure policy.
-
-The selected Serapack's nonblank `meta.introduction` is the final entry screen, rendered as scrollable Markdown with its authored translations. It appears only for a new or unacknowledged save, including a hard reset. Skip goes to this letter rather than acknowledging it. Ordinary scene remounts, Space changes and restoring an acknowledged save do not repeat it. An absent or whitespace-only introduction adds no empty letter screen.
-
-The letter resolves `artwork:UID` and `image:UID` image sources through the selected package's scoped static media. Artwork occupies a square; Images preserve their original proportions within the letter's bounds. Missing or wrongly typed images display their caption or reference without preventing entry. These decorations acquire no selected-game Runtime or save writer.
-
-For an unacknowledged save, entry owns only static package presentation and isolated practice sessions before **Enter world**. A read-only save admission can bypass entry for an acknowledged Current; it does not create a session or authorize recovery/deletion. A New Game intent ignores the previous save's acknowledgement. Entry creates no selected-game session, Board or save writer, so reading time cannot advance that game. Enter admits the ordinary installed-game load once; a fresh state initializes its world during bootstrap, while an existing save hydrates its saved state. Without a letter, finishing or skipping practice enters directly; when practice is globally completed, a package without a letter starts directly. Leaving entry retires its media leases and practice sessions. The Studio's live Board does not mount this player entry flow.
-
-## Cheats, save, and presentation
-
-Cheats has one global ON/OFF preference in Settings → Game, applying to the current and subsequent installed Games independently of saves. The Worker receives that permission explicitly; engine commands and Tick enforce it. Enabling it permanently marks the loaded save with `cheats.everEnabled`; that historical receipt never grants active permission. Speed up remains a per-save option and takes effect only while the global permission is ON. New and restored Games use the current global permission. A fresh Studio Board supplies its own enabled permission with Default authored timing.
-
-The cheat Item picker in Game and Studio Board captures the current viewport center on confirmation and uses its Board cell as the ordinary Drop anchor. Occupied or masked anchors search the nearest free enabled cell with the existing Manhattan/row/column order; a center outside the Board uses the same best-effort search. A full Board rejects atomically. Camera projection stays in the renderer; the command carries only the captured Space instance and placement origin. Scene transition or retirement admits no picker spawn. Explicit Studio `spawn_item` coordinates use the same ordinary Drop semantics.
-
-With cheats enabled, Backspace or Delete removes the actively dragged Item through the Cheat
-command. Removal validates the accepted identity, definition and Board cell under its canonical write lock, so a Counter update during transport does not defeat Delete. Tool removal retains exact revision admission. Text editing, Ctrl/Alt/Meta, key repeat and an ordinary press do not admit removal.
-
-Speed up uses the fixed shared `GameplaySpeedUpMultiplier`, passed by Game and Studio composition into the session and Tick. Tick requests one unchanged 100 ms simulation step at a wall-time cadence derived from the multiplier. Each due wake advances at most one step; when computation or the host falls behind, all excess wall time is discarded rather than accumulated into catch-up bursts, at normal and accelerated speed. The next wake accounts for computation time and always yields to the host.
-
-The configured acceleration is a target under load; both automatic modes discard delayed wall time, while explicit simulation budgets still replay completely. Switching the option does not advance or settle gameplay by itself. The multiplier is not player-configurable; individual domain timers do not read the shared constant.
-
-**Hard reset** is renderer lifecycle: discard the exact Game without final save, clear its complete save set (Current, Manual, and all checkpoints), then acquire a fresh Game. It is not an authored item command.
-
-Serializable State contains canonical world time, Board Items with their optional Inventory bindings, Jobs, current space, optional previous space, cheat provenance and the Speed up option—not wall-clock timestamps, wall-time Tick observations, transient events, or UI state. Hydration strictly validates the current shape and invariants. Matching-major compatibility is defined only by [`version.md`](../engineering/version.md).
-
-Hydration and Runtime commits require every current/previous instance and Board location to resolve an initialized instance with a valid active Space definition. Global instance keys also resolve their creating definition; Inventory bindings additionally require the exact live owner and derived instance key. Empty initialized rooms are admitted. Missing definitions, missing instances and stale ownership reject admission; no numeric or undefined-room fallback exists.
-
-[`src/game-event`](../../../@game/src/game-event) owns strict transient facts projected from already-applied transition results. Event-only commits do not mutate Runtime. Transition subscribers observe current-plus-tail, while event subscribers discard that current replay. Slow presentation callbacks cannot delay Runtime, Tick, save, or another subscriber. A failing callback cannot roll back or stall its triggering commit or peer delivery; afterward, the existing fatal session fail-stop applies.
-
-Committed gameplay feedback may trail canonical Runtime and may redirect, shorten, collapse, or skip choreography. It never determines readiness, validity, placement, Job state, Tick progress, save, or event publication; a new subscriber never receives old events merely because another surface is still animating them. Explicit Game Menu playback pause is separate from this feedback choreography.
-
-Move presentation retains each source's active contact and newest pending contact, releasing superseded visual dependencies. A removed target may remain visible until an incoming Move reaches it. Material consumption commits immediately with Production start. Its departing visual can slide toward the exact consumer on the same visible Board when contact and replacement feedback do not take precedence. Cancellation and geometry rebase explicitly retire pending visual ownership; obsolete callbacks cannot revive a retired actor or complete a newer flight. Feedback follows causal contact order without mutually waiting on later contacts.
-
-Do not add pending Production queues, wall-clock job timestamps, partial outcome, off-Board storage, or gameplay truth reconstructed from UI/events without an explicit new product design.
-
-Production jobs never dim item artwork. On the Board, timed jobs project production progress; zero-duration Jobs show no transient progress indicator.
-
-
-Installed games keep Current, a separate Manual save, and independent 5-minute, 30-minute and 4-hour checkpoints. Current autosaves changed gameplay every five minutes and flushes immediately on ordinary session finalization; explicit Game Menu Save writes only Manual immediately. On the local desktop/headless backend, opening a new Game or Studio tab replaces the previous application session; its unsaved progress is discarded without a final save. The local renderer may notice this on its next backend request, while the backend immediately rejects writes from the obsolete session. Checkpoint intervals use real elapsed time and persisted snapshot timestamps, unaffected by Speed up. Each missing checkpoint is initialized on the first successful Current save; only due checkpoints are replaced on later saves, including after restart or a long gap. These are refresh intervals, not exact historical ages.
-
-Game Menu Settings and Cheats open local cards above the retained, inert menu. The Board route and exact Game remain mounted; gameplay stays paused until the whole menu finishes closing. Game/Sound tabs and admitted native development controls reuse the same settings model and presentation as launcher Settings. Back and Escape close only the active card and return focus to its own menu button. Each card retains its synchronous menu action claim, so lower menu commands and F5/F9 cannot run behind it. Preference commands keep their existing acceptance and persistence owners across card closure. Cheats keeps its exact-save Speed up mutation owner and synchronously refuses Back while a mutation is pending, including before React renders that pending state. Availability revocation waits for accepted mutations before closing only the card. Neither card adds history or unmounts the Board. Launcher Settings remains independently routed.
-
-Game Menu Load opens a dedicated card view inside the same paused menu. It lists every slot, including unavailable ones, with both the relative age and exact local saved-at time of each available save. Back, Escape and clicking its background return to Game Menu without resuming gameplay; the hidden menu cannot receive input. Each opening reads fresh slot metadata, and a recoverable read failure offers Retry without discarding the live session. Closing or replacing Game retires the previous read. F5 and F9 retain the existing save and quick-load command admission while the selector is open. Loading validates the selected save against the installed game's compatibility and runtime rules before discarding the live session. It restores the pinned selected snapshot as Current without first saving the abandoned world or rotating checkpoints. Normal startup still uses Current, with no silent fallback. Studio Board sessions remain ephemeral.
-
-In the installed game, F5 writes Manual and F9 loads Manual through the same menu command and restore lifecycle. Held-key repeats and overlapping save/load actions are ignored. Missing Manual is reported without leaving the current game.
-
-Explicitly rebuilding a Space publishes its committed instance and active definition UID. Presentation uses the ordinary whole-Board Space transition without delaying or replaying engine work.
+- [`StateSchema`](../../../@game/src/game-persistence/schema/StateSchema.ts) owns the serializable State shape; [`CheckpointSchema`](../../../@game/src/game-persistence/schema/CheckpointSchema.ts) adds publication sequence, identity cursor and gameplay random state.
+- State holds the canonical world state; its fields are owned by [`StateSchema`](../../../@game/src/game-persistence/schema/StateSchema.ts).
+- State never holds wall-clock timestamps, wall-time Tick observations, transient events or UI state.
+- Item revisions survive restore.
+- Hydration strictly validates the current shape and invariants. Compatibility belongs to [`version.md`](../engineering/version.md).
+- Hydration and commits require every current/previous instance and Board location to resolve an initialized instance with a valid active Space definition.
+- Global instance keys also resolve their creating definition. Inventory bindings require the exact live owner and derived instance key.
+- Empty initialized rooms are admitted.
+- Hydration rejects occupants outside usable cells; it never relocates or deletes saved Items to fit changed geometry.
+- Missing definitions, missing instances and stale ownership reject admission.
+- Invariant: no numeric or undefined-room fallback exists.
+- Invariant: no pending Production queue, wall-clock Job timestamp, partial Outcome or off-Board storage without an explicit new product design.
