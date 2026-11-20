@@ -22,3 +22,7 @@ WASI_SDK_PATH = {value = "{{ tools['github:WebAssembly/wasi-sdk'].path }}", tool
 [tasks.build]
 dir = "{{ config_root }}"
 run = ["xmake config --yes --plat=wasm --arch=wasm32 --builddir=.out/release --mode=release", "xmake build serakki-engine"]
+
+[tasks.clangd]
+dir = "{{ config_root }}"
+run = ["xmake config --yes --plat=wasm --arch=wasm32 --mode=release --builddir=.out/release", "xmake project --kind=compile_commands --lsp=clangd .out/clangd"]

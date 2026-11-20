@@ -2,9 +2,10 @@
 
 Working content for the two Steam pages. **Store content stays in draft; do not
 publish it, submit for review, enable Coming Soon, release the game or change
-pricing without explicit owner approval.** Mini build delivery to Steam **test**
-is separately authorized and integrated into [`argc game release`](../wiki/_internal/engineering/development.md#release);
-its explicit `--live` flag selects `default` through Publisher API instead.
+pricing without explicit owner approval.** Steam upload and branch activation
+are separate delivery operations. Current module builds produce local artifacts;
+[release preparation](../wiki/_internal/engineering/development.md#release-preparation)
+and Steam delivery automation are not restored.
 
 The goal is a complete, polished presentation, including useful optional assets.
 The tables below are a production brief, not a claim that the files exist.

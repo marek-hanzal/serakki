@@ -17,29 +17,16 @@ requiring a release number. Use `##` headings; the page supplies its own `Change
 Versioned files below remain the detailed, historical release records.
 
 Each `<ref>.md` is the cumulative, English source for one release. Use the complete
-tag as its filename, for example `v0.5.3.md`. Run
-`argc release 0.5.3` from clean
-`main` on an Apple Silicon Mac. If the file is missing, the command copies
-`TEMPLATE.md`, opens `$EDITOR` and asks `Y/n`. Cancellation retains that draft
-without version/tag changes. Existing changelogs must already be committed.
+tag as its filename, for example `v0.5.3.md`. Create it manually from
+[`TEMPLATE.md`](TEMPLATE.md) only for an explicitly chosen version, and commit the
+finished text with that release. Do not repeat the product name/version as a
+Markdown headline.
 
-Release writes package/lock versions and every tracked project's Serakki writer
-stamp, then commits those files and the changelog using its unchanged text. An
-unchanged retry adds no commit. It creates or verifies the local immutable tag,
-then builds all four primary Serakki/Mini installers into `.out/release/`. It
-previews and uploads the same Mini payloads to Steam `test` by default, or to
-`default` with `--live`, with the version and
-source SHA attached to the build description. Its success means both the complete
-artifact set and that Mini delivery succeeded. Failed builds or uploads retain
-the local commit/tag for retry. The command performs no push, Actions dispatch,
-Store publication, Coming Soon, Valve review or the initial game release; full
-Serakki Steam delivery stays separate. Live delivery requires local publisher
-credentials, requests any Valve mobile confirmation and verifies the exact new
-BuildID on `default` before success. See the
-[release flow](../wiki/_internal/engineering/development.md#release) for SDK/login setup and evidence limits.
-Do not repeat the product name/version as a Markdown headline.
+Current module build tasks produce local artifacts; they do not prepare versions,
+commit, tag or upload to Steam. Release automation is not restored. The
+[release preparation contract](../wiki/_internal/engineering/development.md#release-preparation)
+owns the remaining delivery steps and evidence limits.
 
-Create it from `TEMPLATE.md` only for an explicitly chosen version.
 Record material capability, gameplay semantics, compatibility, delivery, and
 data-safety changes; omit implementation-only work.
 

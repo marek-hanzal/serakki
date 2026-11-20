@@ -16,6 +16,10 @@ run = [{ task = "build-macos" }, { task = "build-win" }]
 dir = "{{ config_root }}"
 run = ["xmake config --yes --mode=release --builddir=.out/release", "xmake build serakki-engine"]
 
+[tasks.clangd]
+dir = "{{ config_root }}"
+run = ["xmake config --yes --plat=macosx --arch=arm64 --mode=release --builddir=.out/release", "xmake project --kind=compile_commands --lsp=clangd .out/clangd"]
+
 [tasks.build-win]
 dir = "{{ config_root }}"
 tools."github:llvm/llvm-project" = { version = "llvmorg-23.1.5", asset_pattern = "LLVM-23.1.5-macOS-ARM64.tar.xz", bin_path = "bin", checksum = "sha256:aba592b4a15e8f90c634c5367b51ec8418b8bcd2829865db331a17dc9418dcff" }

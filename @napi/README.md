@@ -19,6 +19,11 @@ xmake's built-in `nodejs.module` rule and pinned Node-API headers. Xmake builds
 the engine dependency, then links `serakki-engine.node` under
 `.out/release/macosx/arm64/release/`. Generated configuration also stays in `.out/`.
 
+`mise run clangd` exports the Mac compilation database through xmake to
+`.out/clangd/compile_commands.json`. The local [`.clangd`](.clangd) uses it for
+the binding; the engine owns its own editor database. From the repository root,
+run `mise -C @napi run clangd`.
+
 The build uses the engine's native Xcode toolchain and targets macOS 14 or later.
 The addon keeps the stable Node-API 8 boundary; it does not use the Node or V8
 C++ ABI.

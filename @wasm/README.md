@@ -14,6 +14,14 @@ mise run build
 ```
 
 From the repository root, use `mise -C @wasm run build`.
+
+`mise run clangd` exports this target's WASI compilation database through xmake
+to `.out/clangd/compile_commands.json`. The local [`.clangd`](.clangd) selects it
+for the reactor; the engine owns its native editor database. From the repository
+root, run `mise -C @wasm run clangd`.
+Start the editor's clangd with `--query-driver=**/wasi-sdk-*/bin/clang*` so it can
+ask the selected SDK for its exception-enabled C++ include paths. Driver execution
+is a clangd launch permission and cannot be granted by the workspace `.clangd`.
 [`mise.toml`](mise.toml) pins xmake and WASI SDK 34.0.
 [`xmake.lua`](xmake.lua) uses xmake's built-in `wasi` toolchain to compile the
 canonical engine sources and the bridge into

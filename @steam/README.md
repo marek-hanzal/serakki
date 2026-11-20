@@ -24,6 +24,11 @@ rule, pinned Node-API headers and the system Cocoa/Metal frameworks. It targets
 macOS 14 or later and emits `.out/release/macosx/arm64/release/serakki-steam.node`.
 Generated configuration also stays under `.out/`.
 
+`mise run clangd` exports the Mac compilation database through xmake to
+`.out/clangd/compile_commands.json`, covering C++ and Objective-C. The local
+[`.clangd`](.clangd) selects it for editor indexing. From the repository root,
+run `mise -C @steam run clangd`.
+
 `mise run build-win` cross-compiles Windows x64 from the same Apple Silicon Mac.
 Steam owns its pinned LLVM 23.1.5 and `sdk-win` task: xwin 0.6.5 prepares Windows
 SDK 10.0.22621 and MSVC CRT 14.44.17.14 in `.out/windows-sdk/`, with downloads

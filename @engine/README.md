@@ -32,6 +32,12 @@ Release artifacts go under `.out/release/`. AddressSanitizer and
 UndefinedBehaviorSanitizer use a separate debug build under `.out/sanitize/`.
 Both configurations keep their generated state under `.out/`.
 
+`mise run clangd` configures the native Mac target and uses xmake's built-in
+exporter to write `.out/clangd/compile_commands.json`, including the engine tests.
+The local [`.clangd`](.clangd) selects it for editor indexing. Run
+`mise -C @engine run clangd` from the repository root; regenerate after changing
+sources, dependencies or compiler flags.
+
 To cross-compile Windows x64 on the same Apple Silicon Mac, run
 `mise run build-win` (or `mise -C @engine run build-win` from the root).
 Its task pins LLVM 23.1.5 and delegates SDK preparation to `sdk-win`, which

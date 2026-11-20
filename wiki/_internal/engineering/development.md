@@ -92,6 +92,12 @@ measures the current Node-API build on the synthetic matrix. Benchmark tooling
 and setup belong to [`tool/benchmark`](../../../tool/benchmark/README.md).
 Native profiler restoration remains a separate step.
 
+Engine, Node-API, WASM and Steam each own a local `.clangd`. Run
+`mise -C <module> run clangd` to generate that module's
+`.out/clangd/compile_commands.json` with xmake's built-in exporter. Native modules
+index the Mac target; WASM indexes its WASI target. Regenerate after changing
+sources, dependencies or compiler flags. No root compilation database is shared.
+
 Desktop Game, Studio, the product CLI and product tests use Node-API on macOS
 arm64 or Windows x64. Electron runs live Worlds in its utility process. The CLI
 and validation use the same binding in the executing Node process. Each session

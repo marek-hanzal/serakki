@@ -62,13 +62,10 @@ Steam's configured-build and five-minute app-playtime checklist rows are now
 checked; this aggregate app playtime is not proof of this build's installation
 or runtime behavior. The actual Windows payload's static dependency scan identified no
 required VC++, .NET or legacy DirectX redistributable; installation/runtime proof
-is still separate. The source/export/build and signing work is owned by the
-integration and signing chats. Subsequent `argc game release` runs now preview/upload
-Mini to **test** using the same packaging outputs; the canonical AppBuild fixes
-SetLive test. Explicit `--live` instead uploads a derived input with SetLive empty
-and uses Publisher API to activate/verify the fresh BuildID on `default`, leaving
-`test` unchanged. Both modes package identically; only live mode needs the local
-publisher credential. The first 0.6.0 upload used a separate frozen input under `.out/`.
+is still separate. Current module builds produce local installers and
+unpacked application trees. Steam payload staging, upload and branch activation
+automation are not restored; [release preparation](../../wiki/_internal/engineering/development.md#release-preparation)
+owns that boundary. The first 0.6.0 upload used a separate frozen input under `.out/`.
 No Coming Soon, review submission or game release was performed.
 
 ## Art and capture brief
@@ -81,9 +78,9 @@ fantasy scenery that implies a different kind of game.
 
 Existing sources:
 
-- [Mini logo/hero](../../project/serakki-mini/image/z4meqyk32iy2mivhfrr00h2s.avif): 1550 × 1014, transparent illustrated branding; reference for the title treatment.
-- [Mini icon](../../project/serakki-mini/artwork/droxjgcidk1lnnvodlwuog11.avif): 1254 × 1254; reference for edition-specific icons.
-- [Scenario notes](../../project/serakki-mini/scenarios/README.md): navigation aid for planning captures; those development snapshots are not a played save.
+- [Mini logo/hero](../../project/serakki-mini/image/131890638.avif): portable project branding derived from the editorial wordmark.
+- [Mini icon](../../project/serakki-mini/artwork/794117446.avif): reference for edition-specific icons.
+- [Press scenes](../../project/serakki-press/README.md): capture layouts and directing Notes; these PR adaptations are not a played Mini save.
 
 Capture targets, in page order:
 
