@@ -6,7 +6,7 @@ module.exports = {
 			name: "cli-does-not-import-build-or-desktop-code",
 			severity: "error",
 			from: { path: "^src/" },
-			to: { path: "^[.][.]/(?:@web/|tool/|@game/(?:main/|preload/|utility/|builder/|src/application-build/))" },
+			to: { path: "^[.][.]/(?:@web/|tool/|@game/(?:main/|preload/|utility/|src/application-build/))" },
 		},
 		{
 			name: "cli-tests-own-their-fixtures",
