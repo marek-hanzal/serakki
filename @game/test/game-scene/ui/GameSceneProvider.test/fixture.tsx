@@ -1,45 +1,26 @@
-import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { Effect, Layer, SubscriptionRef } from "effect";
+import { Effect, Layer } from "effect";
 import type { Texture } from "three/webgpu";
 import { StrictMode, act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRuntimeContext";
 import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
-import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
-import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
+import { syntheticGameConfig } from "~test/game-config/support/syntheticConfig";
+import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const config = prepareGameConfigFn(createTickFailureTestConfig());
-export const project: ProjectPayloadSchema.Type = {
-	projectId: config.meta.id,
-	title: config.meta.title,
-	version: {
-		major: 1,
-		minor: 0,
-	},
-	createdAtMs: 1,
-	updatedAtMs: 1,
-	revision: 1,
-	config,
-	resources: [],
-};
-export const resources: StudioBoardGameResource.Resource[] = [];
+const config = prepareGameConfigFn(syntheticGameConfig);
+const resources: GameEngineResource[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
-let owner: StudioBoardGameResource;
 const retiredBitmaps = new WeakSet<object>();
 export const retireBitmapFn = (bitmap: ImageBitmap) => {
 	retiredBitmaps.add(bitmap);
@@ -50,30 +31,8 @@ export const isTextureReleasedFn = (texture: Texture) => {
 };
 export const releaseBitmap = vi.fn<(bitmap: ImageBitmap) => void>();
 
-beforeAll(async () => {
-	Effect.runSync(
-		RendererRuntime.installFx(
-			StudioSessionLayer.pipe(
-				Layer.provideMerge(
-					Layer.mergeAll(
-						Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
-						Layer.succeed(ProjectResourceUrls, {
-							openSessionFx: () =>
-								Effect.succeed({
-									readUrlFn: ({ resourceUid }) => `memory:${resourceUid}`,
-								}),
-						}),
-						Layer.succeed(ApplicationDiagnostics, {
-							writeApplicationLogFx: () => Effect.void,
-							writeDiagnosticRecordFx: () => Effect.void,
-						}),
-					),
-				),
-			),
-		),
-	);
-	owner = await RendererRuntime.runPromise(StudioBoardGameResource);
-});
+// Capabilities need no host service; shutdown is the runtime's own Scope closure.
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 beforeEach(() => {
 	releaseBitmap.mockReset().mockImplementation(retireBitmapFn);
 	// Texture and cache ownership stay real. The browser supplies the bitmap and its release.
@@ -90,24 +49,28 @@ afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
-	await Effect.runPromiseExit(owner.releaseCurrentFx);
 	for (const resource of resources.splice(0))
 		await Effect.runPromiseExit(resource.game.disposeWithoutSaveFx);
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 });
-afterAll(async () => {
-	await Effect.runPromiseExit(RendererRuntime.disposeEffect);
-	RendererAtomRegistry.dispose();
-});
+afterAll(() => RendererRuntime.dispose());
 
-export const readOwnerFn = () => owner;
-export const acquireBoardFn = async () => {
-	await Effect.runPromise(owner.syncFx(project));
-	const state = SubscriptionRef.getUnsafe(owner.state);
-	if (state.type !== "ready") throw new Error("Canonical Board missing.");
-	await Effect.runPromise(owner.setModeFx("manual", state.resource.game));
-	return state.resource;
+/** A real Game resource over a scripted Worker client: presentation and failure ownership stay canonical. */
+export const createResourceFn = () => {
+	const { client } = createGameWorkerClientFixture();
+	const resource = Effect.runSync(
+		createGameEngineResourceFx({
+			...client,
+			config,
+			resources: [],
+			getResourceUrlFn: (uid) => String(uid),
+			disposeFx: Effect.promise(() => client.closeFn("flush")),
+			disposeWithoutSaveFx: Effect.promise(() => client.closeFn("discard")),
+		}),
+	);
+	resources.push(resource);
+	return resource;
 };
 
 export const createSurfaceFn = () => {

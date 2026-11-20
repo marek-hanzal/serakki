@@ -1,17 +1,18 @@
-import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGameSourceFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	createRootSource,
 	createSimpleItem,
+	prepareRootSource,
+	ValidationTestUids,
 } from "~test/game-config-validation/support/gameValidationTestSource";
+import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 
 const Uids = {
 	charge: 601,
@@ -24,6 +25,17 @@ const Uids = {
 	target: 102,
 	targets: 701,
 } as const;
+
+/** The complete semantic admission, including the native start, on one parsed authored snapshot. */
+const admit = (value: unknown) =>
+	Effect.runPromise(
+		validatePreparedGameConfigFx(
+			prepareRootSource({
+				path: "/game/project.json",
+				value: GameConfigSchema.parse(value),
+			}),
+		).pipe(Effect.provide(TestEngineImageLayer)),
+	);
 
 it("admits catalogue Counters for broad interaction participants and rejects unknown identities before publication", async () => {
 	const counter = {
@@ -55,6 +67,12 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 			},
 		],
 	});
+	const groups = [
+		{
+			uid: Uids.targets,
+			title: "Targets",
+		},
+	];
 	for (const on of [
 		"apply",
 		"receive",
@@ -120,13 +138,8 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				counter,
 			],
 		});
-		const source = createRootSource({
-			groups: [
-				{
-					uid: Uids.targets,
-					title: "Targets",
-				},
-			],
+		const { value } = createRootSource({
+			groups,
 			counters: [
 				{
 					uid: Uids.charge,
@@ -141,32 +154,47 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				[Uids.owner]: owner,
 				[Uids.target]: target,
 			},
-		});
-		const explicit = await Effect.runPromise(
-			compileGameSourceFx(source).pipe(Effect.provide(TestEngineImageLayer)),
-		);
-		expect(explicit.diagnostics).toEqual([]);
-		const unknown = await Effect.runPromise(
-			compileGameSourceFx({
-				...source,
-				value: {
-					...source.value,
-					counters: [
+			// Both participants start on the Board, so the admitted config has no Item warnings either.
+			spaces: [
+				{
+					atmosphereUid: ValidationTestUids.defaultAtmosphere,
+					mask: [],
+					uid: ValidationTestUids.initialSpace,
+					title: "Initial",
+					width: 3,
+					height: 3,
+					board: [
 						{
-							uid: Uids.unbound,
-							title: "Unbound",
+							x: 0,
+							y: 0,
+							itemUid: Uids.owner,
+						},
+						{
+							x: 1,
+							y: 0,
+							itemUid: Uids.target,
 						},
 					],
 				},
-			}).pipe(Effect.provide(TestEngineImageLayer)),
-		);
+			],
+		});
+		expect(await admit(value)).toEqual([]);
 		expect(
-			unknown.diagnostics.some(
-				(diagnostic) =>
-					diagnostic.code === "config:missing-reference" &&
-					diagnostic.referenceId === Uids.charge,
-			),
-		).toBe(true);
+			await admit({
+				...value,
+				counters: [
+					{
+						uid: Uids.unbound,
+						title: "Unbound",
+					},
+				],
+			}),
+		).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+				referenceId: Uids.charge,
+			}),
+		);
 		for (const selector of [
 			{
 				type: "group",
@@ -180,70 +208,40 @@ it("admits catalogue Counters for broad interaction participants and rejects unk
 				...owner.interactions![0],
 				selector,
 			};
-			const value = {
-				...source.value,
-				items: {
-					[Uids.owner]: {
-						...owner,
-						interactions: [
-							interaction,
-						],
+			expect(
+				await admit({
+					...value,
+					items: {
+						[Uids.owner]: {
+							...owner,
+							interactions: [
+								interaction,
+							],
+						},
+						[Uids.target]: target,
 					},
-					[Uids.target]: target,
-				},
-				groups: [
-					{
-						uid: Uids.targets,
-						title: "Targets",
-					},
-				],
-			} satisfies GameConfigSchema.Type;
-			const compiled = await Effect.runPromise(
-				compileGameSourceFx({
-					...source,
-					value,
-				}).pipe(Effect.provide(TestEngineImageLayer)),
-			);
-			expect(compiled.diagnostics).toEqual([]);
-			const references = validateConfigReferencesFn({
-				config: prepareGameConfigFn(value),
-				provenance: prepareGameSourceProvenanceFn({
-					items: {},
 				}),
-			});
-			expect(references).toEqual([]);
-			const ownOnly = {
-				...value,
-				items: {
-					...value.items,
-					[Uids.owner]: {
-						...owner,
-						interactions: [
-							{
-								...interaction,
-								[other]: {
-									type: "sequence" as const,
-									outcome: [],
+			).toEqual([]);
+			expect(
+				await admit({
+					...value,
+					items: {
+						[Uids.owner]: {
+							...owner,
+							interactions: [
+								{
+									...interaction,
+									[other]: {
+										type: "sequence",
+										outcome: [],
+									},
 								},
-							},
-						],
+							],
+						},
+						[Uids.target]: target,
 					},
-				},
-				groups: [
-					{
-						uid: Uids.targets,
-						title: "Targets",
-					},
-				],
-			} satisfies GameConfigSchema.Type;
-			expect(GameConfigSchema.safeParse(ownOnly).success).toBe(true);
-			const accepted = await Effect.runPromise(
-				compileGameSourceFx({
-					...source,
-					value: ownOnly,
-				}).pipe(Effect.provide(TestEngineImageLayer)),
-			);
-			expect(accepted.diagnostics).toEqual([]);
+				}),
+			).toEqual([]);
 		}
 	}
 });

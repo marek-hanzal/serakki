@@ -9,6 +9,8 @@ import type { StartSchema } from "~/game-start/schema/StartSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 
 export const ValidationTestUids = {
 	initialSpace: 201,
@@ -66,6 +68,20 @@ export const createLine = ({
 		description: title,
 		input,
 		outcome,
+	});
+
+export const createProducerItem = ({
+	lines,
+	...item
+}: ItemProps & {
+	readonly lines: ReadonlyArray<ProductionLineSchema.Type>;
+}) =>
+	ItemSchema.parse({
+		...createItemBase(item),
+		ui: "production",
+		production: {
+			lines,
+		},
 	});
 
 export const createOutput = (
@@ -164,5 +180,18 @@ export const createRootSource = ({
 		start,
 		spaces,
 		items,
+	}),
+});
+
+/** Prepares one validator snapshot whose authored Items all come from the fixture's single source file. */
+export const prepareRootSource = ({ path, value }: ReturnType<typeof createRootSource>) => ({
+	config: prepareGameConfigFn(value),
+	provenance: prepareGameSourceProvenanceFn({
+		items: Object.fromEntries(
+			Object.keys(value.items).map((itemUid) => [
+				itemUid,
+				path,
+			]),
+		),
 	}),
 });

@@ -5,7 +5,6 @@ import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareP
 import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { encodeGameConfigJsonFn } from "~studio/game-config/fn/encodeGameConfigJsonFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import {
@@ -86,7 +85,7 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(committed)).resources).toEqual(
 		prepared.resources,
 	);
-	const canonical = encodeGameConfigJsonFn(prepared.config);
+	const canonical = JSON.stringify(serializeGameConfigFn(prepared.config));
 	const current = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: prepared.projectId,
@@ -94,9 +93,9 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 			item: requireConfigItem(prepared.config, U.water),
 		}),
 	);
-	expect(encodeGameConfigJsonFn(current.config)).toBe(canonical);
+	expect(JSON.stringify(serializeGameConfigFn(current.config))).toBe(canonical);
 	const restored = ProjectCommitPayloadSchema.parse(serializeProjectFn(current));
-	expect(encodeGameConfigJsonFn(restored.config)).toBe(canonical);
+	expect(JSON.stringify(serializeGameConfigFn(restored.config))).toBe(canonical);
 	const tinted = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: current.projectId,

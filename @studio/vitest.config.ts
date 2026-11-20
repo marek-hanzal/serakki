@@ -35,7 +35,6 @@ export default defineConfig({
 				"motion/react",
 				"@floating-ui/react",
 				"@tanstack/react-virtual",
-				"three",
 			].map((name) => ({
 				find: new RegExp(`^${name}$`),
 				replacement: fileURLToPath(import.meta.resolve(name)),

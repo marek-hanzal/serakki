@@ -25,7 +25,7 @@ interface ItemProps {
 	readonly conditions?: ItemSchema.Type["conditions"];
 }
 
-export const createItemBase = ({
+const createItemBase = ({
 	uid,
 	title = "Test Item",
 	materialUid = ValidationTestUids.sharedMaterial,

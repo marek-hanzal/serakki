@@ -2,20 +2,22 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { encodeGameConfigJsonFn } from "~studio/game-config/fn/encodeGameConfigJsonFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
-	StudioTestUids,
-	studioTestConfig,
-} from "~test/project-authoring/support/studioTestPayload";
+	SyntheticConfigUids,
+	syntheticGameConfig,
+} from "~test/game-config/support/syntheticConfig";
+
+const encodeFn = (config: Parameters<typeof serializeGameConfigFn>[0]) =>
+	JSON.stringify(serializeGameConfigFn(config));
 
 it("roundtrips a prepared catalog through canonical JSON without leaking mutable definitions", () => {
 	const source = GameConfigSchema.parse({
-		...studioTestConfig,
+		...syntheticGameConfig,
 		items: {
 			999999: {
-				...studioTestConfig.items[StudioTestUids.water],
+				...syntheticGameConfig.items[SyntheticConfigUids.water],
 				uid: 999999,
 			},
 		},
@@ -75,17 +77,17 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, numeric UIDs and
 		},
 	]) {
 		const source = GameConfigSchema.parse({
-			...studioTestConfig,
+			...syntheticGameConfig,
 			counters: [],
 			$schema: optional.$schema,
 			music: optional.music,
 			meta: {
-				...studioTestConfig.meta,
+				...syntheticGameConfig.meta,
 				introduction: optional.introduction,
 			},
 			items: Object.fromEntries(
 				[
-					StudioTestUids.water,
+					SyntheticConfigUids.water,
 					10,
 					999999,
 					2,
@@ -93,7 +95,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, numeric UIDs and
 				].map((uid, index) => [
 					uid,
 					{
-						...studioTestConfig.items[StudioTestUids.water],
+						...syntheticGameConfig.items[SyntheticConfigUids.water],
 						...timeConditions({
 							daytime: 40000 + index * 4,
 							daytimeRuleSet: 40001 + index * 4,
@@ -120,16 +122,15 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, numeric UIDs and
 		};
 		const before = structuredClone(config);
 		const serialized = serializeGameConfigFn(config);
-		const encoded = encodeGameConfigJsonFn(config);
+		const encoded = JSON.stringify(serialized);
 		expect(JSON.parse(encoded)).toEqual(JSON.parse(JSON.stringify(source)));
-		expect(encoded).toBe(JSON.stringify(serialized));
 		expect(serialized).toEqual(source);
 		expect(Object.hasOwn(serialized, "$schema")).toBe(true);
 		const order = [
 			"2",
 			"10",
 			"99",
-			String(StudioTestUids.water),
+			String(SyntheticConfigUids.water),
 			"999999",
 		];
 		expect(Object.keys(serialized.items)).toEqual(order);
@@ -173,7 +174,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, numeric UIDs and
 			materialUid,
 			...artwork,
 		};
-		expect(encodeGameConfigJsonFn(reordered)).toBe(encoded);
+		expect(encodeFn(reordered)).toBe(encoded);
 		const decoded = GameConfigSchema.parse(JSON.parse(encoded));
 		expect(Object.keys(decoded.items)).toEqual(order);
 		expect(prepareGameConfigFn(decoded).itemById.get(999999)?.uid).toBe(999999);
