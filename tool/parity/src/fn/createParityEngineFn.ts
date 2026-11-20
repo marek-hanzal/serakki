@@ -1,4 +1,4 @@
-// long-file: 601 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
+// long-file: 614 lines; one adapter: the Game Worker's protocol state over the reference engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb2 } from "~/engine-worker/constant/Skb2";
@@ -6,8 +6,7 @@ import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoard
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
-import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
-import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
+import type { ParityBinding } from "~parity/type/ParityBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -37,6 +36,20 @@ const contextSchema = z.object({
 	}),
 	population: z.unknown(),
 });
+// Command settlements as data: refusal shapes are protocol, compared canonically.
+const commandReplySchema = z.object({
+	events: z.array(z.unknown()),
+	outcome: z.discriminatedUnion("kind", [
+		z.object({
+			kind: z.literal("ok"),
+			result: z.unknown(),
+		}),
+		z.object({
+			kind: z.literal("error"),
+			error: z.unknown(),
+		}),
+	]),
+});
 // Board reads carry positional actor rows; the product binds them as for publications.
 const boardReadSchema = z.union([
 	z.strictObject({
@@ -49,7 +62,7 @@ const boardReadSchema = z.union([
 ]);
 type Origin = "board" | "detail" | "tool";
 
-const openFn = (binding: EngineBinding, world: ParityWorld) => {
+const openFn = (binding: ParityBinding, world: ParityWorld) => {
 	const readHostErrorFn = (cause: unknown): unknown => {
 		const parsed = hostErrorSchema.safeParse(cause);
 		if (!parsed.success) throw cause;
@@ -88,7 +101,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 	const observation = 1;
 
 	const commandFn = (op: keyof typeof Skb2.Command, payload: unknown): ParityOutcome => {
-		const reply = NativeCommandReplySchema.parse(
+		const reply = commandReplySchema.parse(
 			binding.decodeFn(
 				engine.command(
 					binding.encodeFn({
@@ -573,15 +586,15 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 };
 
 /**
- * Adapter over the SKB2 engine, the reference while it exists. It drives the
- * engine as `createEngineWorkerExecutionFx` and the Game Worker server do: the
+ * Adapter over an engine binding, the SKB2 reference or the SKB3 candidate. It
+ * drives the engine as `createEngineWorkerExecutionFx` and the Game Worker server do: the
  * Board is observed from bootstrap under one fixed observation revision, Detail
  * selection changes only the Detail, publications carry the last consumed Board
  * as their witness, origins pass the server's admission and a restored world
  * receives its session preferences before its Board is observed again.
  */
-export const createSkb2ParityEngineFn =
-	(binding: EngineBinding): ParityEngineFactory =>
+export const createParityEngineFn =
+	(binding: ParityBinding): ParityEngineFactory =>
 	(world) =>
 		Effect.acquireRelease(
 			Effect.sync(() => openFn(binding, world)),

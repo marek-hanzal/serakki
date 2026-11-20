@@ -21,6 +21,7 @@ npm.package_manager = "npm"
 
 [env]
 SERAKKI_PARITY_REFERENCE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+SERAKKI_PARITY_NEXT = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine-next.node"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -35,9 +36,17 @@ run = "mise -C ../../@game run install"
 dir = "{{ config_root }}"
 run = "mise -C ../../@napi run build-macos"
 
+# The candidate engine's addon and its generated SKB3 codec.
+[tasks.next]
+dir = "{{ config_root }}"
+run = [
+  "mise -C ../../@napi run build-next-macos",
+  "mise -C ../../@engine-next run protocol -- {{ config_root }}/.out/protocol",
+]
+
 [tasks.run]
 dir = "{{ config_root }}"
-depends = ["napi-macos"]
+depends = ["napi-macos", "next"]
 run = "tsx src/runner.ts"
 
 # Source coverage of the reference engine: an instrumented copy of the Node-API
@@ -82,6 +91,7 @@ run = "./node_modules/.bin/vitest run"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"
+depends = ["next"]
 run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"
 
 [tasks.lint]

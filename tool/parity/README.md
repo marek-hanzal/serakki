@@ -14,9 +14,11 @@ mise -C tool/parity run coverage -- [same options]
 mise -C tool/parity run harvest
 ```
 
-`run` builds the reference [Node-API addon](../../@napi/mise.toml) and compares it
-with the candidate spec (`skb2:<addon path>`; the reference itself by default,
-which proves the harness deterministic). Results, scenarios and reports stay under
+`run` builds the reference [Node-API addon](../../@napi/mise.toml), the
+[`@engine-next`](../../@engine-next/README.md) addon and its generated SKB3 codec
+(`next`, into `.out/protocol`), then compares the reference with the candidate spec:
+`skb2:<addon path>` (the reference itself by default, which proves the harness
+deterministic) or `skb3:<addon path>`, or `--candidate next` for the `@engine-next` addon. Results, scenarios and reports stay under
 `.out/<timestamp>/`; the process exits non-zero on any divergence or crash.
 `coverage` repeats the run on an instrumented reference addon and writes the
 llvm-cov summary and HTML under `.out/coverage/`.
@@ -31,8 +33,8 @@ llvm-cov summary and HTML under `.out/coverage/`.
   [`runParityLockstepFx`](src/fx/runParityLockstepFx.ts), which also tallies the
   gameplay coverage (outcomes, facts, refusals, results, observed views and hints).
 - [`ParityIntent`](src/type/ParityIntent.ts) is the engine-neutral gameplay
-  vocabulary. [`createSkb2ParityEngineFn`](src/fn/createSkb2ParityEngineFn.ts) drives
-  the reference engine exactly as the Game Worker does, including Board observation,
+  vocabulary. [`createParityEngineFn`](src/fn/createParityEngineFn.ts) drives
+  either engine exactly as the Game Worker does, including Board observation,
   publication witnesses and origin admission.
 - [`createParityIdentityFn`](src/fn/createParityIdentityFn.ts) pairs identities by
   first appearance ([`ParityIdentityKeys`](src/constant/ParityIdentityKeys.ts)) and

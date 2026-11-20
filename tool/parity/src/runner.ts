@@ -41,7 +41,11 @@ const { values: options } = parseArgs({
 const referenceAddon = process.env.SERAKKI_PARITY_REFERENCE;
 assert.ok(referenceAddon, "SERAKKI_PARITY_REFERENCE must identify the reference addon.");
 const referenceSpec = `skb2:${referenceAddon}`;
-const candidateSpec = options.candidate ?? referenceSpec;
+// `next` names the @engine-next addon the `next` task builds.
+const candidateSpec =
+	options.candidate === "next"
+		? `skb3:${process.env.SERAKKI_PARITY_NEXT}`
+		: (options.candidate ?? referenceSpec);
 const ticks = Number(options.ticks),
 	seeds = Number(options.seeds),
 	playerSteps = Number(options.steps),
@@ -81,6 +85,7 @@ await build({
 			"~": resolve(root, "@game/src"),
 			"~benchmark": resolve(root, "tool/benchmark/src"),
 			"~parity": resolve(directory, "src"),
+			"~protocol": resolve(directory, ".out/protocol"),
 		},
 	},
 	ssr: {

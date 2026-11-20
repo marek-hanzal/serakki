@@ -1,0 +1,40 @@
+#pragma once
+
+#include "wire/service/writer.hpp"
+
+#include <cstdint>
+#include <memory>
+#include <span>
+#include <string_view>
+
+namespace serakki::inline next {
+    // A whole SKB3 reply message, borrowed until the engine's next call. A
+    // non-zero `failure` means the call failed at the host level and the bytes
+    // hold the SKB3 failure message the host attaches to its error.
+    struct EngineReply {
+        std::uint32_t failure = 0;
+        std::span<const std::byte> bytes;
+    };
+
+    // The SKB3 byte boundary of one engine instance. Requests are validated here
+    // before anything reaches the trusted kernel.
+    class Engine {
+      public:
+        // Admits one constructor message. A refusal returns no engine and writes
+        // the failure into the host's `output`, described by `refusal`.
+        [[nodiscard]] static std::unique_ptr<Engine>
+        create(std::span<const std::byte> input, Writer &output, EngineReply &refusal);
+
+        [[nodiscard]] EngineReply command(std::span<const std::byte> input);
+        [[nodiscard]] EngineReply query(std::span<const std::byte> input);
+        [[nodiscard]] EngineReply control(std::span<const std::byte> input);
+        [[nodiscard]] EngineReply snapshot();
+        [[nodiscard]] EngineReply inspect();
+
+        // `serakki-binary-3:<layout hash>`, compared by the host's generated codec.
+        [[nodiscard]] static std::string_view wire_format();
+
+      private:
+        Writer output_;
+    };
+} // namespace serakki::inline next
