@@ -10,12 +10,15 @@
 #include <optional>
 
 namespace serakki::inline next {
-    // What one evaluation reads: the World, the Self Item (its row when the
-    // caller holds it, else found by `subject`), the origin cell spatial rules
-    // measure from, the Item definition whose Condition it is, and whether a
-    // failing result explains itself by its hinted rules.
+    // What one evaluation reads. Three reads of the World, which interactions take
+    // at different moments: the population (time, counts, patterns, the phase
+    // clock), the Self read (Counters and the Self identity) and the context
+    // (origin geometry, Space definitions, atmospheres). Then the Self Item (its
+    // row when the caller holds it, else found by `subject`), the origin cell
+    // spatial rules measure from, the Item definition whose Condition it is, and
+    // whether a failing result explains itself by its hinted rules.
     struct ConditionFacts {
-        WorldRead world;
+        WorldRead population, self_world, context;
         std::uint32_t self = no_row;
         Identity subject = 0;
         std::optional<Location> origin;

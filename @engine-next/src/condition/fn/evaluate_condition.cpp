@@ -17,7 +17,8 @@ namespace serakki::inline next {
         class Evaluation {
           public:
             Evaluation(const ConditionProgram &program, const ConditionFacts &facts)
-                : program_(program), facts_(facts), world_(facts.world), config_(facts.world.config()),
+                : program_(program), facts_(facts), population_(facts.population), self_world_(facts.self_world),
+                  context_(facts.context), config_(facts.population.config()),
                   self_(facts.self) {
             }
 
@@ -27,7 +28,7 @@ namespace serakki::inline next {
                         return std::unexpected{std::move(*failure)};
                 std::uint32_t missing = no_index;
                 for (const auto index : program_.prerequisites)
-                    if (!world_.counter(self_, program_.nodes[index].counter_uid)) {
+                    if (!self_world_.counter(self_, program_.nodes[index].counter_uid)) {
                         if (missing == no_index || (facts_.explain && !program_.nodes[missing].hint &&
                                                     program_.nodes[index].hint))
                             missing = index;
@@ -62,7 +63,7 @@ namespace serakki::inline next {
           private:
             const ConditionProgram &program_;
             const ConditionFacts &facts_;
-            WorldRead world_;
+            WorldRead population_, self_world_, context_;
             const Config &config_;
             std::uint32_t self_;
 
@@ -78,20 +79,25 @@ namespace serakki::inline next {
                 case ConditionProbe::Kind::origin: {
                     if (!facts_.origin)
                         return reject("missing-origin", probe.witness);
-                    const auto room = world_.space_row(facts_.origin->space);
+                    const auto room = context_.space_row(facts_.origin->space);
                     if (room == no_row) {
                         FailureFields fields;
                         if (facts_.origin->space != 0)
                             fields.space = facts_.origin->space;
                         return ReferencedFailure{space_not_found, std::move(fields)};
                     }
-                    if (!geometry(room).enabled_cell(facts_.origin->position.x, facts_.origin->position.y))
+                    if (!geometry(context_, room).enabled_cell(facts_.origin->position.x, facts_.origin->position.y))
                         return reject("invalid-origin", probe.witness);
                     return std::nullopt;
                 }
                 case ConditionProbe::Kind::counter:
-                    if (self_ == no_row && facts_.subject != 0)
-                        self_ = world_.item_row(facts_.subject);
+                    if (self_ == no_row && facts_.subject != 0) {
+                        self_ = population_.item_row(facts_.subject);
+                        if (self_ != no_row)
+                            self_world_ = population_;
+                        else if ((self_ = context_.item_row(facts_.subject)) != no_row)
+                            self_world_ = context_;
+                    }
                     if (self_ == no_row)
                         return reject("missing-subject", probe.witness, {.counter = probe.counter_uid});
                     if (config_.counter(probe.counter_uid) == absent_slot)
@@ -128,19 +134,19 @@ namespace serakki::inline next {
                 std::unreachable();
             }
 
-            const SpaceDefinition &geometry(std::uint32_t room) const {
-                return config_.spaces()[config_.space(world_.space(room).active)];
+            const SpaceDefinition &geometry(const WorldRead &read, std::uint32_t room) const {
+                return config_.spaces()[config_.space(read.space(room).active)];
             }
 
             // The occupant of an origin-relative cell, `no_row` off the Board or on a masked cell.
             std::uint32_t occupant(std::uint32_t room, const SpaceDefinition &space, std::int64_t x, std::int64_t y) const {
                 if (x < 0 || y < 0 || !space.enabled_cell(static_cast<std::uint64_t>(x), static_cast<std::uint64_t>(y)))
                     return no_row;
-                return world_.occupant(room, static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y));
+                return population_.occupant(room, static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y));
             }
 
             bool selects(const Selector &selector, std::uint32_t item) const {
-                return item != no_row && config_.selects(selector, world_.item_core(item).definition);
+                return item != no_row && config_.selects(selector, population_.item_core(item).definition);
             }
 
             std::uint64_t count(const ConditionNode &rule) const {
@@ -148,24 +154,24 @@ namespace serakki::inline next {
                 if (rule.reach == Reach::world) {
                     switch (selector.kind) {
                     case Selector::Kind::any:
-                        return world_.item_count();
+                        return population_.item_count();
                     case Selector::Kind::item:
-                        return world_.definition_population(selector.slot);
+                        return population_.definition_population(selector.slot);
                     case Selector::Kind::group:
-                        return world_.group_population(selector.slot);
+                        return population_.group_population(selector.slot);
                     }
                 }
                 const auto &origin = *facts_.origin;
-                const auto room = world_.space_row(origin.space);
+                const auto room = population_.space_row(origin.space);
                 const auto x = origin.position.x, y = origin.position.y;
-                const bool centre = selects(selector, world_.occupant(room, x, y));
+                const bool centre = selects(selector, population_.occupant(room, x, y));
                 if (rule.reach == Reach::self)
                     return centre ? 1 : 0;
                 if (rule.reach == Reach::board || rule.reach == Reach::away) {
                     std::uint64_t total = 0;
                     for (std::uint32_t line = 0; line < 64; ++line)
-                        for (auto bits = world_.occupied_line(room, line); bits != 0; bits &= bits - 1)
-                            total += selects(selector, world_.occupant(room, std::countr_zero(bits), line)) ? 1 : 0;
+                        for (auto bits = population_.occupied_line(room, line); bits != 0; bits &= bits - 1)
+                            total += selects(selector, population_.occupant(room, std::countr_zero(bits), line)) ? 1 : 0;
                     return rule.reach == Reach::away && centre ? total - 1 : total;
                 }
                 const std::uint32_t inner = rule.reach == Reach::two ? 2 : 1, outer = rule.reach == Reach::adjacent ? 1 : 2;
@@ -176,7 +182,7 @@ namespace serakki::inline next {
                          column <= std::min<std::int64_t>(63, std::int64_t{x} + outer); ++column) {
                         const auto distance = std::max(std::abs(column - x), std::abs(line - y));
                         if (distance >= inner &&
-                            selects(selector, world_.occupant(room, static_cast<std::uint32_t>(column),
+                            selects(selector, population_.occupant(room, static_cast<std::uint32_t>(column),
                                                               static_cast<std::uint32_t>(line))))
                             ++total;
                     }
@@ -186,14 +192,14 @@ namespace serakki::inline next {
             bool primitive(const ConditionNode &rule) const {
                 switch (rule.kind) {
                 case ConditionNode::Kind::has_counter:
-                    return world_.counter(self_, rule.counter_uid).has_value();
+                    return self_world_.counter(self_, rule.counter_uid).has_value();
                 case ConditionNode::Kind::counter: {
-                    const auto value = world_.counter(self_, rule.counter_uid)->value.units;
+                    const auto value = self_world_.counter(self_, rule.counter_uid)->value.units;
                     return (!rule.has_minimum || (rule.minimum_inclusive ? value >= rule.minimum : value > rule.minimum)) &&
                            (!rule.has_maximum || (rule.maximum_inclusive ? value <= rule.maximum : value < rule.maximum));
                 }
                 case ConditionNode::Kind::time: {
-                    const auto now = world_.clock().time.units;
+                    const auto now = population_.clock().time.units;
                     return rule.time_minimum <= rule.time_maximum
                                ? rule.time_minimum <= now && now <= rule.time_maximum
                                : now >= rule.time_minimum || now <= rule.time_maximum;
@@ -202,8 +208,11 @@ namespace serakki::inline next {
                     if (rule.cells_count == 0)
                         return false;
                     const auto &origin = *facts_.origin;
-                    const auto room = world_.space_row(origin.space);
-                    const auto &space = geometry(room);
+                    const auto room = population_.space_row(origin.space);
+                    if (room == no_row)
+                        return std::ranges::all_of(std::span(program_.cells).subspan(rule.cells_first, rule.cells_count),
+                                                   &PatternCell::empty);
+                    const auto &space = geometry(population_, room);
                     for (const auto &cell : std::span(program_.cells).subspan(rule.cells_first, rule.cells_count)) {
                         const auto item = occupant(room, space, std::int64_t{origin.position.x} + cell.dx,
                                                    std::int64_t{origin.position.y} + cell.dy);
@@ -220,7 +229,7 @@ namespace serakki::inline next {
                            (!rule.has_count_maximum || total <= rule.count_maximum);
                 }
                 case ConditionNode::Kind::in_space:
-                    return world_.space(world_.space_row(facts_.origin->space)).active == rule.space_uid;
+                    return context_.space(context_.space_row(facts_.origin->space)).active == rule.space_uid;
                 case ConditionNode::Kind::atmosphere_phase:
                     return phase(rule);
                 case ConditionNode::Kind::all:
@@ -231,12 +240,13 @@ namespace serakki::inline next {
             }
 
             bool phase(const ConditionNode &rule) const {
-                const auto room = rule.named_space ? world_.space_row(world_.root_space(rule.space_uid))
-                                                   : world_.space_row(facts_.origin->space);
+                const auto room = rule.named_space ? context_.space_row(context_.root_space(rule.space_uid))
+                                                   : context_.space_row(facts_.origin->space);
                 if (room == no_row)
                     return false;
-                const auto override = world_.atmosphere(room);
-                const auto atmosphere = override.atmosphere != 0 ? override.atmosphere : geometry(room).atmosphere_uid;
+                const auto override = context_.atmosphere(room);
+                const auto atmosphere =
+                    override.atmosphere != 0 ? override.atmosphere : geometry(context_, room).atmosphere_uid;
                 if (atmosphere != rule.atmosphere_uid)
                     return false;
                 if (rule.phase == no_index)
@@ -244,7 +254,7 @@ namespace serakki::inline next {
                 const auto &phases = config_.atmospheres()[rule.atmosphere].phases;
                 if (phases.empty())
                     return false;
-                const auto now = world_.clock().time.units;
+                const auto now = population_.clock().time.units;
                 auto active = static_cast<std::uint32_t>(phases.size() - 1);
                 for (auto index = static_cast<std::uint32_t>(phases.size()); index-- > 0;)
                     if (phases[index].time.units <= now) {
@@ -284,10 +294,9 @@ namespace serakki::inline next {
     } // namespace
 
     std::expected<ConditionResult, Failure> evaluate_condition(Uid condition, const ConditionFacts &facts) {
-        const auto world = facts.world;
-        const auto *program = world.config().condition(condition);
+        const auto *program = facts.population.config().condition(condition);
         // An unknown subject handle refuses before the Condition is looked up.
-        if (facts.self != no_row && world.item_core(facts.self).id != facts.subject) {
+        if (facts.self != no_row && facts.self_world.item_core(facts.self).id != facts.subject) {
             ConditionProgram missing;
             missing.uid = condition;
             return std::unexpected{Evaluation(missing, facts).reject("invalid-subject")};

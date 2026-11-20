@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <vector>
 
 namespace serakki::inline next {
     // Every gameplay read of the World, either live or as of an open savepoint
@@ -108,6 +109,18 @@ namespace serakki::inline next {
         [[nodiscard]] Identity item_hold(std::uint32_t row) const noexcept {
             return get(world_->item_hold_, row);
         }
+        // The Job an Item owns, or 0.
+        [[nodiscard]] Identity item_job(std::uint32_t row) const noexcept {
+            return get(world_->item_job_, row);
+        }
+        // Board order: Items of one Board ascend by order key.
+        [[nodiscard]] std::uint64_t item_order_key(std::uint32_t row) const noexcept {
+            return get(world_->item_order_key_, row);
+        }
+        // The Space instances an Item owns, in creation order.
+        [[nodiscard]] Rows owned_spaces(std::uint32_t item) const noexcept {
+            return {snapshot_, world_->owned_links_, get(world_->owned_spaces_, item).head};
+        }
         // An Item's Counters and timers in UID order.
         [[nodiscard]] std::uint32_t counter_count(std::uint32_t item) const noexcept {
             return get(world_->item_counters_, item).count;
@@ -166,6 +179,8 @@ namespace serakki::inline next {
         [[nodiscard]] Uid space_definition(Identity space) const noexcept;
         // The root Space instance created from a definition, or 0.
         [[nodiscard]] Identity root_space(Uid definition) const noexcept;
+        // The Item rows on one Board in Board order.
+        void board(std::uint32_t space, std::vector<std::uint32_t> &rows) const;
 
       private:
         const World *world_;

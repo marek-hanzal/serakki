@@ -86,24 +86,49 @@ namespace serakki::inline next {
 
         World(Journal &journal, const Config &config);
 
-        // Writers change only the cells whose value differs, so a command that
-        // changes nothing leaves the journal untouched.
+        // Writers change only the cells whose value differs where a value may
+        // repeat, so a command that changes nothing leaves the journal untouched.
+        // They keep the tables consistent and decide no gameplay.
         void update_clock(const Clock &clock);
         void update_places(const Places &places);
         void navigate(Identity space);
         // A navigation away from a Space that still exists makes it the previous Space.
         void settle_previous(Identity original);
-        // Appends rows at the end of their canonical order. An Item cell outside
-        // the 64×64 Board storage stays off the grid for world admission to refuse.
+
+        // Appends a Space instance to the global order, its owner's owned order and,
+        // without an owner, the root index of its creating definition.
         std::uint32_t append_space(const SpaceRow &space);
+        // Links an owned Space into its owner's owned order once the owner exists,
+        // as a restore does after importing Items.
+        void own_space(std::uint32_t row);
+        // Unlinks an emptied Space instance everywhere and drops its atmosphere override.
+        void retire_space(std::uint32_t row);
+        void activate_space(std::uint32_t row, Uid definition);
+        // Installs or replaces a Space's atmosphere override; atmosphere 0 removes it.
+        void set_atmosphere(std::uint32_t space, const AtmosphereCell &atmosphere);
+
+        // Appends an Item at the end of the global order with a fresh order key. A
+        // cell outside the 64×64 Board storage stays off the grid for world
+        // admission to refuse.
         std::uint32_t append_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
                                   std::span<const CounterCell> counters, std::span<const TimerCell> timers);
         // Appends a fresh Item of a definition with its default Counters and full interval periods.
         std::uint32_t birth(std::uint32_t definition, std::uint32_t space, std::uint8_t x, std::uint8_t y,
                             Identity id, Identity revision);
+        // Unlinks an Item from every table; its Job and owned Spaces are the caller's.
+        void retire_item(std::uint32_t row);
+        void relocate_item(std::uint32_t row, std::uint32_t space, std::uint8_t x, std::uint8_t y, Identity revision);
+        void revise_item(std::uint32_t row, Identity revision);
+        void hold_item(std::uint32_t row, Identity hold);
+        // Writes the value of an Item's Counter at its UID-order index.
+        void write_counter(std::uint32_t row, std::uint32_t index, CounterValue value);
+        // Writes a whole Counter, adding the membership in UID order when absent.
+        void put_counter(std::uint32_t row, const CounterCell &counter);
+        void write_timer(std::uint32_t row, std::uint32_t index, std::uint64_t deadline);
+
         std::uint32_t append_job(const JobCore &core, const JobClock &clock);
-        // Gives a Space row its atmosphere override, appended to the atmosphere order.
-        void append_atmosphere(std::uint32_t space, const AtmosphereCell &atmosphere);
+        void erase_job(std::uint32_t row);
+        void write_job_clock(std::uint32_t row, std::uint64_t clock);
 
         [[nodiscard]] const Config &config() const noexcept {
             return config_;
@@ -118,8 +143,13 @@ namespace serakki::inline next {
         struct Order {
             std::uint32_t head = no_row, tail = no_row, count = 0;
         };
+        // Rows ever allocated and the free row lists; pools of Counter and timer
+        // cells grow at their ends.
         struct Pools {
             std::uint32_t item_rows = 0, space_rows = 0, job_rows = 0, counter_cells = 0, timer_cells = 0;
+        };
+        struct Free {
+            std::uint32_t item = no_row, space = no_row, job = no_row;
         };
 
         Journal &journal_;
@@ -128,16 +158,23 @@ namespace serakki::inline next {
         Column<Clock> clock_;
         Column<Places> places_;
         Column<Pools> pools_;
+        Column<Free> free_;
+        // The next Item order key: Boards list their Items by it.
+        Column<std::uint64_t> order_cursor_;
         Column<Order> items_order_, spaces_order_, jobs_order_, atmospheres_order_;
         Column<ItemCore> item_core_;
         Column<ItemCell> item_cell_;
-        Column<Identity> item_revision_, item_hold_;
+        Column<Identity> item_revision_, item_hold_, item_job_;
+        Column<std::uint64_t> item_order_key_;
         Column<Links> item_links_;
         Column<Run> item_counters_, item_timers_;
+        Column<Order> owned_spaces_;
         Column<CounterCell> counters_;
         Column<TimerCell> timers_;
         Column<SpaceRow> spaces_;
-        Column<Links> space_links_;
+        Column<Links> space_links_, owned_links_;
+        // Root Space instance row + 1 per Space definition slot.
+        Column<std::uint32_t> root_spaces_;
         Column<AtmosphereCell> atmospheres_;
         Column<Links> atmosphere_links_;
         Column<JobCore> job_core_;
@@ -152,7 +189,9 @@ namespace serakki::inline next {
             if (!(column[row] == value))
                 journal_.set(column, row, value);
         }
-        void append(Column<Links> &links, Column<Order> &order, std::uint32_t row);
+        void append(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row);
+        void unlink(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row);
+        void occupy(std::uint32_t row, bool taken);
         // Allocates an Item row with Counter and timer runs of the given lengths at the pool ends.
         std::uint32_t place_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
                                  std::uint32_t counters, std::uint32_t timers);

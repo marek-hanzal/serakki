@@ -6,7 +6,7 @@
 #include "identity/service/identity_issuer.hpp"
 #include "journal/service/journal.hpp"
 #include "random/service/random.hpp"
-#include "receipt/schema/event.hpp"
+#include "receipt/service/receipt_log.hpp"
 #include "world/service/world.hpp"
 
 #include <cstdint>
@@ -80,7 +80,7 @@ namespace serakki::inline next {
         std::uint64_t sequence_ = 0;
         // A constructed world passes world admission before its first commit.
         bool admission_pending_ = false;
-        std::vector<Event> events_;
+        ReceiptLog receipts_;
         State image_;
     };
 } // namespace serakki::inline next

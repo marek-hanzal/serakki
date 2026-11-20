@@ -2,7 +2,7 @@
 
 #include "failure/schema/failure.hpp"
 #include "identity/service/identity_issuer.hpp"
-#include "receipt/schema/event.hpp"
+#include "receipt/service/receipt_log.hpp"
 #include "world/service/world_read.hpp"
 
 #include <expected>
@@ -17,5 +17,5 @@ namespace serakki::inline next {
     // surface here at first use; a refusal leaves partial writes for the command
     // to abort.
     [[nodiscard]] std::expected<std::monostate, Failure>
-    start_game(World &world, IdentityIssuer &issuer, std::vector<Event> &events);
+    start_game(World &world, IdentityIssuer &issuer, ReceiptLog &receipts);
 } // namespace serakki::inline next

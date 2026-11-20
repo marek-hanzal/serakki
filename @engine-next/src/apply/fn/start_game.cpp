@@ -30,7 +30,7 @@ namespace serakki::inline next {
         }
     } // namespace
 
-    std::expected<std::monostate, Failure> start_game(World &world, IdentityIssuer &issuer, std::vector<Event> &events) {
+    std::expected<std::monostate, Failure> start_game(World &world, IdentityIssuer &issuer, ReceiptLog &receipts) {
         const auto read = world.read();
         if (read.places().current != 0 || read.item_count() != 0 || read.space_count() != 0) {
             FailureFields fields;
@@ -42,7 +42,7 @@ namespace serakki::inline next {
             const auto space = initialize_space(world, definition, issuer);
             if (!space)
                 return std::unexpected{space.error()};
-            events.emplace_back(SpaceReset{*space, config.spaces()[definition].uid});
+            receipts.append({SpaceReset{*space, config.spaces()[definition].uid}});
         }
         world.navigate(read.root_space(config.startup().current_space_uid));
         return {};

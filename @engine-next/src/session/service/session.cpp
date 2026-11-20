@@ -3,6 +3,7 @@
 #include "apply/fn/start_game.hpp"
 #include "checkpoint/fn/admit_checkpoint.hpp"
 #include "checkpoint/fn/world_image.hpp"
+#include "receipt/fn/project_receipts.hpp"
 #include "world/service/world_read.hpp"
 #include "failure/constant/failure_code.hpp"
 #include "numeric/constant/safe_integer.hpp"
@@ -32,9 +33,10 @@ namespace serakki::inline next {
 
     template <class Result, class Operation> Settlement<Result> Session::transact(Operation operation) {
         const auto original = world_.read().places().current;
+        const auto base = issuer_.cursor();
         const bool admission = admission_pending_;
         staged_ = preferences_;
-        events_.clear();
+        receipts_.clear();
         std::expected<Result, Failure> outcome = operation();
         // An exhausted cursor refuses at issuance, before any later refusal.
         if (issuer_.exhausted())
@@ -48,24 +50,23 @@ namespace serakki::inline next {
             else
                 admission_pending_ = false;
         }
-        const auto current = world_.read().places().current;
-        if (outcome && current != original)
-            events_.emplace_back(CurrentSpaceChanged{original, current, {}});
-        const bool changed = outcome && (journal_.touched() || !events_.empty());
+        std::vector<Event> events;
+        if (outcome)
+            project_receipts(receipts_, world_.read(), base, original, events);
+        const bool changed = outcome && (journal_.touched() || !events.empty());
         if (changed && sequence_ == safe_integer)
             outcome = std::unexpected{BareFailure{invalid_runtime}};
         if (!outcome) {
             journal_.abort();
             issuer_.settle();
             admission_pending_ = admission;
-            events_.clear();
             return {{}, std::move(outcome)};
         }
         journal_.commit();
         if (changed)
             ++sequence_;
         preferences_ = staged_;
-        return {std::move(events_), std::move(outcome)};
+        return {std::move(events), std::move(outcome)};
     }
 
     Settlement<std::monostate> Session::set_preferences(SessionPreferences preferences) {
@@ -117,7 +118,7 @@ namespace serakki::inline next {
         return transact<std::monostate>([&] {
             // Starting initializes Spaces while none is current, which always owes world admission.
             admission_pending_ = true;
-            return next::start_game(world_, issuer_, events_);
+            return next::start_game(world_, issuer_, receipts_);
         });
     }
 

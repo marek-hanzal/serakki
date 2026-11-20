@@ -61,12 +61,15 @@ namespace serakki::inline next {
                 timers
             );
         }
+        for (const auto row : world.read().spaces())
+            if (read.space(row).owner != 0)
+                world.own_space(row);
         for (const auto &job : state.jobs)
             world.append_job({job.id, job.owner_item_id, job.production_uid}, {job.duration_ms, job.remaining_ms});
         if (state.atmosphere_by_space)
             for (const auto &[space, atmosphere] : state.atmosphere_by_space->entries) {
                 const auto &transition = atmosphere.transition;
-                world.append_atmosphere(
+                world.set_atmosphere(
                     read.space_row(space),
                     {atmosphere.atmosphere_uid, transition ? transition->from_atmosphere_uid : Uid{0},
                      transition ? transition->duration : 0, transition ? transition->elapsed : 0}

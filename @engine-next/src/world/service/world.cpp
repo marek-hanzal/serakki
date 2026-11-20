@@ -1,37 +1,56 @@
 #include "world/service/world.hpp"
 
-
 namespace serakki::inline next {
     World::World(Journal &journal, const Config &config)
         : journal_(journal), config_(config), index_(journal), clock_(journal), places_(journal), pools_(journal),
-          items_order_(journal), spaces_order_(journal), jobs_order_(journal), atmospheres_order_(journal),
-          item_core_(journal), item_cell_(journal), item_revision_(journal), item_hold_(journal),
-          item_links_(journal), item_counters_(journal), item_timers_(journal), counters_(journal), timers_(journal),
-          spaces_(journal), space_links_(journal), atmospheres_(journal), atmosphere_links_(journal),
-          job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal), occupancy_(journal),
-          definition_population_(journal), group_population_(journal) {
+          free_(journal), order_cursor_(journal), items_order_(journal), spaces_order_(journal), jobs_order_(journal),
+          atmospheres_order_(journal), item_core_(journal), item_cell_(journal), item_revision_(journal),
+          item_hold_(journal), item_job_(journal), item_order_key_(journal), item_links_(journal),
+          item_counters_(journal), item_timers_(journal), owned_spaces_(journal), counters_(journal), timers_(journal),
+          spaces_(journal), space_links_(journal), owned_links_(journal), root_spaces_(journal), atmospheres_(journal),
+          atmosphere_links_(journal), job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal),
+          occupancy_(journal), definition_population_(journal), group_population_(journal) {
         definition_population_.reserve(config.items().size());
         group_population_.reserve(config.group_count());
+        root_spaces_.reserve(config.spaces().size());
         for (auto *column : {&items_order_, &spaces_order_, &jobs_order_, &atmospheres_order_})
             column->reserve(1);
         clock_.reserve(1);
         places_.reserve(1);
         pools_.reserve(1);
+        free_.reserve(1);
+        order_cursor_.reserve(1);
         for (auto *column : {&items_order_, &spaces_order_, &jobs_order_, &atmospheres_order_})
             journal_.set(*column, 0, Order{});
+        journal_.set(free_, 0, Free{});
         journal_.commit();
     }
 
-    void World::append(Column<Links> &links, Column<Order> &order, std::uint32_t row) {
-        auto list = order[0];
-        journal_.set(links, row, Links{list.tail, no_row});
-        if (list.tail == no_row)
-            list.head = row;
+    void World::append(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row) {
+        auto entry = order[list];
+        journal_.set(links, row, Links{entry.tail, no_row});
+        if (entry.tail == no_row)
+            entry.head = row;
         else
-            journal_.set(links, list.tail, Links{links[list.tail].previous, row});
-        list.tail = row;
-        ++list.count;
-        journal_.set(order, 0, list);
+            journal_.set(links, entry.tail, Links{links[entry.tail].previous, row});
+        entry.tail = row;
+        ++entry.count;
+        journal_.set(order, list, entry);
+    }
+
+    void World::unlink(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row) {
+        const auto link = links[row];
+        auto entry = order[list];
+        if (link.previous == no_row)
+            entry.head = link.next;
+        else
+            journal_.set(links, link.previous, Links{links[link.previous].previous, link.next});
+        if (link.next == no_row)
+            entry.tail = link.previous;
+        else
+            journal_.set(links, link.next, Links{link.previous, links[link.next].next});
+        --entry.count;
+        journal_.set(order, list, entry);
     }
 
     void World::update_clock(const Clock &clock) {
@@ -54,103 +73,113 @@ namespace serakki::inline next {
     }
 
     std::uint32_t World::append_space(const SpaceRow &space) {
-        auto pools = pools_[0];
-        const auto row = pools.space_rows++;
-        journal_.set(pools_, 0, pools);
-        for (auto *column : {&space_links_, &atmosphere_links_})
-            column->reserve(pools.space_rows);
-        spaces_.reserve(pools.space_rows);
-        atmospheres_.reserve(pools.space_rows);
-        // The grid bound keeps every Board cell index within u32.
-        grid_.reserve(std::uint64_t{pools.space_rows} * 4096);
-        occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
-        journal_.set(spaces_, row, space);
-        append(space_links_, spaces_order_, row);
-        index_.insert(space.id, {IdentityRole::space, row});
-        return row;
-    }
-
-    std::uint32_t World::place_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
-                                    std::uint32_t counters, std::uint32_t timers) {
-        auto pools = pools_[0];
-        const auto row = pools.item_rows++;
-        for (auto *column : {&item_revision_, &item_hold_})
-            column->reserve(pools.item_rows);
-        for (auto *column : {&item_counters_, &item_timers_})
-            column->reserve(pools.item_rows);
-        item_core_.reserve(pools.item_rows);
-        item_cell_.reserve(pools.item_rows);
-        item_links_.reserve(pools.item_rows);
-        counters_.reserve(std::uint64_t{pools.counter_cells} + counters);
-        timers_.reserve(std::uint64_t{pools.timer_cells} + timers);
-        journal_.set(item_core_, row, core);
-        journal_.set(item_cell_, row, cell);
-        journal_.set(item_revision_, row, revision);
-        journal_.set(item_hold_, row, hold);
-        journal_.set(item_counters_, row, Run{pools.counter_cells, counters});
-        journal_.set(item_timers_, row, Run{pools.timer_cells, timers});
-        pools.counter_cells += counters;
-        pools.timer_cells += timers;
-        journal_.set(pools_, 0, pools);
-        append(item_links_, items_order_, row);
-        index_.insert(core.id, {IdentityRole::item, row});
-        journal_.set(definition_population_, core.definition, definition_population_[core.definition] + 1);
-        for (const auto group : config_.items()[core.definition].groups)
-            journal_.set(group_population_, group, group_population_[group] + 1);
-        if (cell.x < 64 && cell.y < 64) {
-            const auto line = core.space * 64 + cell.y;
-            journal_.set(grid_, line * 64 + cell.x, row + 1);
-            journal_.set(occupancy_, line, occupancy_[line] | std::uint64_t{1} << cell.x);
+        auto free = free_[0];
+        std::uint32_t row = free.space;
+        if (row != no_row) {
+            free.space = space_links_[row].next;
+            journal_.set(free_, 0, free);
+        } else {
+            auto pools = pools_[0];
+            row = pools.space_rows++;
+            journal_.set(pools_, 0, pools);
+            for (auto *column : {&space_links_, &owned_links_, &atmosphere_links_})
+                column->reserve(pools.space_rows);
+            spaces_.reserve(pools.space_rows);
+            atmospheres_.reserve(pools.space_rows);
+            // The grid bound keeps every Board cell index within u32.
+            grid_.reserve(std::uint64_t{pools.space_rows} * 4096);
+            occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
         }
+        journal_.set(spaces_, row, space);
+        append(space_links_, spaces_order_, 0, row);
+        index_.insert(space.id, {IdentityRole::space, row});
+        if (space.owner == 0) {
+            const auto definition = config_.space(space.creating);
+            if (definition != absent_slot)
+                journal_.set(root_spaces_, definition, row + 1);
+        } else if (index_.find(space.owner).role == IdentityRole::item)
+            own_space(row);
         return row;
     }
 
-    std::uint32_t World::append_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
-                                     std::span<const CounterCell> counters, std::span<const TimerCell> timers) {
-        const auto row = place_item(core, cell, revision, hold, static_cast<std::uint32_t>(counters.size()),
-                                    static_cast<std::uint32_t>(timers.size()));
-        auto counter = item_counters_[row].first;
-        for (const auto &value : counters)
-            journal_.set(counters_, counter++, value);
-        auto timer = item_timers_[row].first;
-        for (const auto &value : timers)
-            journal_.set(timers_, timer++, value);
-        return row;
+    void World::own_space(std::uint32_t row) {
+        append(owned_links_, owned_spaces_, index_.find(spaces_[row].owner).row, row);
     }
 
-    std::uint32_t World::birth(std::uint32_t definition, std::uint32_t space, std::uint8_t x, std::uint8_t y,
-                               Identity id, Identity revision) {
-        const auto &item = config_.items()[definition];
-        const auto counters = static_cast<std::uint32_t>(item.counters.size());
-        const auto timers = static_cast<std::uint32_t>(item.intervals.size());
-        const auto row =
-            place_item({id, definition, space}, {x, y, counters != 0, timers != 0}, revision, 0, counters, timers);
-        auto counter = item_counters_[row].first;
-        for (const auto &value : item.counters)
-            journal_.set(counters_, counter++, CounterCell{value.uid, value.value, value.bounds});
-        auto timer = item_timers_[row].first;
-        for (const auto &interval : item.intervals)
-            journal_.set(timers_, timer++, TimerCell{interval.uid, clock_[0].timeline + interval.period_ms});
-        return row;
+    void World::retire_space(std::uint32_t row) {
+        const auto space = spaces_[row];
+        set_atmosphere(row, {});
+        unlink(space_links_, spaces_order_, 0, row);
+        index_.erase(space.id);
+        if (space.owner == 0) {
+            if (const auto definition = config_.space(space.creating);
+                definition != absent_slot && root_spaces_[definition] == row + 1)
+                journal_.set(root_spaces_, definition, 0u);
+        } else if (const auto owner = index_.find(space.owner); owner.role == IdentityRole::item)
+            unlink(owned_links_, owned_spaces_, owner.row, row);
+        journal_.set(spaces_, row, SpaceRow{});
+        auto free = free_[0];
+        journal_.set(space_links_, row, Links{no_row, free.space});
+        free.space = row;
+        journal_.set(free_, 0, free);
+    }
+
+    void World::activate_space(std::uint32_t row, Uid definition) {
+        auto space = spaces_[row];
+        space.active = definition;
+        journal_.set(spaces_, row, space);
+    }
+
+    void World::set_atmosphere(std::uint32_t space, const AtmosphereCell &atmosphere) {
+        const auto previous = atmospheres_[space];
+        if (previous.atmosphere == 0 && atmosphere.atmosphere == 0)
+            return;
+        if (previous.atmosphere == 0)
+            append(atmosphere_links_, atmospheres_order_, 0, space);
+        else if (atmosphere.atmosphere == 0)
+            unlink(atmosphere_links_, atmospheres_order_, 0, space);
+        journal_.set(atmospheres_, space, atmosphere);
     }
 
     std::uint32_t World::append_job(const JobCore &core, const JobClock &clock) {
-        auto pools = pools_[0];
-        const auto row = pools.job_rows++;
-        journal_.set(pools_, 0, pools);
-        job_core_.reserve(pools.job_rows);
-        job_clock_.reserve(pools.job_rows);
-        job_links_.reserve(pools.job_rows);
+        auto free = free_[0];
+        std::uint32_t row = free.job;
+        if (row != no_row) {
+            free.job = job_links_[row].next;
+            journal_.set(free_, 0, free);
+        } else {
+            auto pools = pools_[0];
+            row = pools.job_rows++;
+            journal_.set(pools_, 0, pools);
+            job_core_.reserve(pools.job_rows);
+            job_clock_.reserve(pools.job_rows);
+            job_links_.reserve(pools.job_rows);
+        }
         journal_.set(job_core_, row, core);
         journal_.set(job_clock_, row, clock);
-        append(job_links_, jobs_order_, row);
+        append(job_links_, jobs_order_, 0, row);
         index_.insert(core.id, {IdentityRole::job, row});
+        if (const auto owner = index_.find(core.owner); owner.role == IdentityRole::item)
+            journal_.set(item_job_, owner.row, core.id);
         return row;
     }
 
-    void World::append_atmosphere(std::uint32_t space, const AtmosphereCell &atmosphere) {
-        journal_.set(atmospheres_, space, atmosphere);
-        append(atmosphere_links_, atmospheres_order_, space);
+    void World::erase_job(std::uint32_t row) {
+        const auto core = job_core_[row];
+        unlink(job_links_, jobs_order_, 0, row);
+        index_.erase(core.id);
+        if (const auto owner = index_.find(core.owner); owner.role == IdentityRole::item && item_job_[owner.row] == core.id)
+            journal_.set(item_job_, owner.row, Identity{0});
+        journal_.set(job_core_, row, JobCore{});
+        auto free = free_[0];
+        journal_.set(job_links_, row, Links{no_row, free.job});
+        free.job = row;
+        journal_.set(free_, 0, free);
     }
 
+    void World::write_job_clock(std::uint32_t row, std::uint64_t clock) {
+        auto entry = job_clock_[row];
+        entry.clock = clock;
+        journal_.set(job_clock_, row, entry);
+    }
 } // namespace serakki::inline next
