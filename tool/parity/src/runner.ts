@@ -1,4 +1,4 @@
-// long-file: 274 lines; one linear CLI flow: options, scenario selection, kernel build, parallel scenario processes and the report.
+// long-file: 276 lines; one linear CLI flow: options, scenario selection, kernel build, parallel scenario processes and the report.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -51,11 +51,13 @@ const { values: options } = parseArgs({
 const referenceAddon = process.env.SERAKKI_PARITY_REFERENCE;
 assert.ok(referenceAddon, "SERAKKI_PARITY_REFERENCE must identify the reference addon.");
 const referenceSpec = `skb2:${referenceAddon}`;
-// `next` names the @engine-next addon the `next` task builds.
+// `next` and `next-checked` name the @engine-next addons the `next` and `next-checked` tasks build.
 const candidateSpec =
 	options.candidate === "next"
 		? `skb3:${process.env.SERAKKI_PARITY_NEXT}`
-		: (options.candidate ?? referenceSpec);
+		: options.candidate === "next-checked"
+			? `skb3:${process.env.SERAKKI_PARITY_NEXT_CHECKED}`
+			: (options.candidate ?? referenceSpec);
 const ticks = Number(options.ticks),
 	seeds = Number(options.seeds),
 	playerSteps = Number(options.steps),

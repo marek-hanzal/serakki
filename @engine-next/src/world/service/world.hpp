@@ -117,6 +117,9 @@ namespace serakki::inline next {
         // Links an owned Space into its owner's owned order once the owner exists,
         // as a restore does after importing Items.
         void own_space(std::uint32_t row);
+        // Rebuilds a Board's grid from its members, the last in Board order
+        // winning a shared cell, after an initial Board was admitted.
+        void rebuild_grid(std::uint32_t space);
         // Unlinks an emptied Space instance everywhere and drops its atmosphere override.
         void retire_space(std::uint32_t row);
         void activate_space(std::uint32_t row, Uid definition);
@@ -186,6 +189,10 @@ namespace serakki::inline next {
         Column<Identity> item_revision_, item_hold_, item_job_;
         Column<std::uint64_t> item_order_key_;
         Column<Links> item_links_;
+        // Each Board's members in Board order: the authority on what a Space holds,
+        // even where an unadmitted initial Board stacks Items or leaves the grid.
+        Column<Order> board_order_;
+        Column<Links> board_links_;
         Column<Run> item_counters_, item_timers_;
         Column<Order> owned_spaces_;
         Column<CounterCell> counters_;
@@ -211,6 +218,8 @@ namespace serakki::inline next {
         void append(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row);
         void unlink(Column<Links> &links, Column<Order> &order, std::uint32_t list, std::uint32_t row);
         void occupy(std::uint32_t row, bool taken);
+        // Links an Item into its Board's members at its order key.
+        void join_board(std::uint32_t row);
         // Allocates an Item row with Counter and timer runs of the given lengths at the pool ends.
         std::uint32_t place_item(const ItemCore &core, ItemCell cell, Identity revision, Identity hold,
                                  std::uint32_t counters, std::uint32_t timers);

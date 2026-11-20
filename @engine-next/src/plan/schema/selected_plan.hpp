@@ -41,7 +41,6 @@ namespace serakki::inline next {
 
     struct SelectedCounter {
         Identity item = 0;
-        std::uint32_t row = no_row;
         Uid item_uid = 0, counter_uid = 0;
         CounterValue delta;
     };

@@ -49,8 +49,50 @@ namespace {
             }
         }
     }
+
+    // A snapshot finds what the index held when its savepoint opened, through
+    // later inserts, erases and rehashes.
+    void snapshot_model() {
+        auto &stream = random_stream();
+        for (int script = 0; script < 100; ++script) {
+            Journal journal;
+            IdentityIndex index(journal);
+            std::map<Identity, std::uint32_t> live;
+            Identity next = 1;
+            const auto mutate = [&](int steps) {
+                for (int step = 0; step < steps; ++step)
+                    if (stream() % 3 != 0 || live.empty()) {
+                        const auto id = next++;
+                        const auto row = static_cast<std::uint32_t>(stream() % 1000);
+                        index.insert(id, {IdentityRole::item, row});
+                        live[id] = row;
+                    } else {
+                        auto entry = live.begin();
+                        std::advance(entry, static_cast<long>(stream() % live.size()));
+                        index.erase(entry->first);
+                        live.erase(entry);
+                    }
+            };
+            mutate(static_cast<int>(stream() % 80));
+            journal.commit();
+            const auto mark = journal.open();
+            const Snapshot snapshot(journal, mark);
+            const auto then = live;
+            mutate(static_cast<int>(stream() % 200));
+            for (Identity id = 1; id < next; ++id) {
+                const auto found = index.find(id, &snapshot);
+                const auto expected = then.find(id);
+                require(expected == then.end() ? found.role == IdentityRole::none
+                                               : found.role == IdentityRole::item && found.row == expected->second,
+                        "A snapshot lookup differed from the index at its savepoint");
+            }
+            journal.rollback(mark);
+            journal.commit();
+        }
+    }
 } // namespace
 
 void run_identity_index_tests() {
     reference_model();
+    snapshot_model();
 }

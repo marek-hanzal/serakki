@@ -1,7 +1,5 @@
 #include "world/service/world_read.hpp"
 
-#include <algorithm>
-#include <bit>
 
 namespace serakki::inline next {
     std::optional<World::CounterCell> WorldRead::counter(std::uint32_t item, Uid uid) const noexcept {
@@ -35,9 +33,7 @@ namespace serakki::inline next {
 
     void WorldRead::board(std::uint32_t space, std::vector<std::uint32_t> &rows) const {
         rows.clear();
-        for (std::uint32_t line = 0; line < 64; ++line)
-            for (auto bits = occupied_line(space, line); bits != 0; bits &= bits - 1)
-                rows.push_back(occupant(space, static_cast<std::uint32_t>(std::countr_zero(bits)), line));
-        std::ranges::sort(rows, {}, [&](std::uint32_t row) { return item_order_key(row); });
+        for (const auto row : members(space))
+            rows.push_back(row);
     }
 } // namespace serakki::inline next

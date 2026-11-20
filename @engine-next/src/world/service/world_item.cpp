@@ -37,6 +37,7 @@ namespace serakki::inline next {
             item_cell_.reserve(pools.item_rows);
             item_order_key_.reserve(pools.item_rows);
             item_links_.reserve(pools.item_rows);
+            board_links_.reserve(pools.item_rows);
             owned_spaces_.reserve(pools.item_rows);
         }
         counters_.reserve(std::uint64_t{pools.counter_cells} + counters);
@@ -59,6 +60,7 @@ namespace serakki::inline next {
         journal_.set(definition_population_, core.definition, definition_population_[core.definition] + 1);
         for (const auto group : config_.items()[core.definition].groups)
             journal_.set(group_population_, group, group_population_[group] + 1);
+        join_board(row);
         occupy(row, true);
         return row;
     }
@@ -92,9 +94,33 @@ namespace serakki::inline next {
         return row;
     }
 
+    // Board order is order key order; a fresh key always joins at the tail.
+    void World::join_board(std::uint32_t row) {
+        const auto space = item_core_[row].space;
+        const auto key = item_order_key_[row];
+        auto after = board_order_[space].tail;
+        while (after != no_row && item_order_key_[after] > key)
+            after = board_links_[after].previous;
+        if (after == board_order_[space].tail) {
+            append(board_links_, board_order_, space, row);
+            return;
+        }
+        auto list = board_order_[space];
+        const auto before = after == no_row ? list.head : board_links_[after].next;
+        journal_.set(board_links_, row, Links{after, before});
+        journal_.set(board_links_, before, Links{row, board_links_[before].next});
+        if (after == no_row)
+            list.head = row;
+        else
+            journal_.set(board_links_, after, Links{board_links_[after].previous, row});
+        ++list.count;
+        journal_.set(board_order_, space, list);
+    }
+
     void World::retire_item(std::uint32_t row) {
         const auto core = item_core_[row];
         occupy(row, false);
+        unlink(board_links_, board_order_, core.space, row);
         unlink(item_links_, items_order_, 0, row);
         index_.erase(core.id);
         journal_.set(definition_population_, core.definition, definition_population_[core.definition] - 1);
@@ -114,12 +140,17 @@ namespace serakki::inline next {
         occupy(row, false);
         auto core = item_core_[row];
         auto cell = item_cell_[row];
+        const bool moved = core.space != space;
+        if (moved)
+            unlink(board_links_, board_order_, core.space, row);
         core.space = space;
         cell.x = x;
         cell.y = y;
         journal_.set(item_core_, row, core);
         journal_.set(item_cell_, row, cell);
         journal_.set(item_revision_, row, revision);
+        if (moved)
+            join_board(row);
         occupy(row, true);
     }
 

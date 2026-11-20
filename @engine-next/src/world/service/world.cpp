@@ -1,12 +1,15 @@
 #include "world/service/world.hpp"
 
+#include <bit>
+
 namespace serakki::inline next {
     World::World(Journal &journal, const Config &config)
         : journal_(journal), config_(config), index_(journal), clock_(journal), places_(journal), pools_(journal),
           free_(journal), order_cursor_(journal), items_order_(journal), spaces_order_(journal), jobs_order_(journal),
           atmospheres_order_(journal), item_core_(journal), item_cell_(journal), item_revision_(journal),
           item_hold_(journal), item_job_(journal), item_order_key_(journal), item_links_(journal),
-          item_counters_(journal), item_timers_(journal), owned_spaces_(journal), counters_(journal), timers_(journal),
+          item_counters_(journal), item_timers_(journal), owned_spaces_(journal), board_order_(journal),
+          board_links_(journal), counters_(journal), timers_(journal),
           spaces_(journal), space_links_(journal), owned_links_(journal), root_spaces_(journal), atmospheres_(journal),
           atmosphere_links_(journal), job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal),
           occupancy_(journal), definition_population_(journal), group_population_(journal) {
@@ -90,6 +93,7 @@ namespace serakki::inline next {
             journal_.set(pools_, 0, pools);
             for (auto *column : {&space_links_, &owned_links_, &atmosphere_links_})
                 column->reserve(pools.space_rows);
+            board_order_.reserve(pools.space_rows);
             spaces_.reserve(pools.space_rows);
             atmospheres_.reserve(pools.space_rows);
             // The grid bound keeps every Board cell index within u32.
@@ -97,6 +101,7 @@ namespace serakki::inline next {
             occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
         }
         journal_.set(spaces_, row, space);
+        journal_.set(board_order_, row, Order{});
         append(space_links_, spaces_order_, 0, row);
         index_.insert(space.id, {IdentityRole::space, row});
         if (space.owner == 0) {
@@ -113,6 +118,7 @@ namespace serakki::inline next {
     }
 
     void World::retire_space(std::uint32_t row) {
+        SK_ASSERT(board_order_[row].count == 0);
         const auto space = spaces_[row];
         set_atmosphere(row, {});
         unlink(space_links_, spaces_order_, 0, row);
@@ -128,6 +134,16 @@ namespace serakki::inline next {
         journal_.set(space_links_, row, Links{no_row, free.space});
         free.space = row;
         journal_.set(free_, 0, free);
+    }
+
+    void World::rebuild_grid(std::uint32_t space) {
+        for (std::uint32_t line = 0; line < 64; ++line) {
+            for (auto bits = occupancy_[space * 64 + line]; bits != 0; bits &= bits - 1)
+                journal_.set(grid_, (space * 64 + line) * 64 + static_cast<std::uint32_t>(std::countr_zero(bits)), 0u);
+            update(occupancy_, space * 64 + line, std::uint64_t{0});
+        }
+        for (auto row = board_order_[space].head; row != no_row; row = board_links_[row].next)
+            occupy(row, true);
     }
 
     void World::activate_space(std::uint32_t row, Uid definition) {

@@ -1,4 +1,4 @@
-// long-file: 400 lines; one owner: the effect loop and each effect's checks, writes and receipts, which share one plan order and one refusal policy.
+// long-file: 401 lines; one owner: the effect loop and each effect's checks, writes and receipts, which share one plan order and one refusal policy.
 #include "apply/fn/apply_plan.hpp"
 
 #include "apply/fn/effects.hpp"
@@ -238,9 +238,10 @@ namespace serakki::inline next {
                     return std::unexpected{Failure{BareFailure{invalid_runtime}}};
                 const auto space = read.item_core(row).space;
                 const auto &geometry = config.spaces()[config.space(read.space(space).active)];
-                const auto occupant = read.occupant(space, location.position.x, location.position.y);
-                if (!geometry.enabled_cell(location.position.x, location.position.y) ||
-                    (occupant != no_row && occupant != row))
+                if (!geometry.enabled_cell(location.position.x, location.position.y))
+                    return refused(refusal::full());
+                if (const auto occupant = read.occupant(space, location.position.x, location.position.y);
+                    occupant != no_row && occupant != row)
                     return refused(refusal::full());
                 Retired retired;
                 retire_tree(world_, row, retired);

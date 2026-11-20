@@ -22,6 +22,7 @@ npm.package_manager = "npm"
 [env]
 SERAKKI_PARITY_REFERENCE = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
 SERAKKI_PARITY_NEXT = "{{ config_root }}/../../@napi/.out/release/macosx/arm64/release/serakki-engine-next.node"
+SERAKKI_PARITY_NEXT_CHECKED = "{{ config_root }}/.out/checked/build/macosx/arm64/release/serakki-engine-next.node"
 
 [tasks.install]
 dir = "{{ config_root }}"
@@ -51,6 +52,20 @@ run = "tsx src/runner.ts"
 
 # Source coverage of the reference engine: an instrumented copy of the Node-API
 # addon, exercised by the parity scenarios and summarized by llvm-cov.
+# The next addon with internal invariant checks, built apart from the release addon.
+[tasks.next-checked]
+dir = "{{ config_root }}/../../@napi"
+env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/checked/config"
+run = [
+  "xmake config -P . --yes --mode=release --checked=y --builddir=$XMAKE_CONFIGDIR/../build",
+  "xmake build -P . serakki-engine-next",
+]
+
+[tasks.checked]
+dir = "{{ config_root }}"
+depends = ["napi-macos", "next", "next-checked"]
+run = "tsx src/runner.ts --candidate next-checked"
+
 [tasks.coverage-build]
 dir = "{{ config_root }}/../../@napi"
 env.XMAKE_CONFIGDIR = "{{ config_root }}/.out/coverage/config"

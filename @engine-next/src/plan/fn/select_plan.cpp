@@ -217,7 +217,7 @@ namespace serakki::inline next {
                 if (!delta)
                     return BareFailure{invalid_runtime};
                 plan_.effects.emplace_back(
-                    SelectedCounter{plan_.origin_item, plan_.origin_row, self_uid(), leaf.counter_uid, *delta}
+                    SelectedCounter{plan_.origin_item, self_uid(), leaf.counter_uid, *delta}
                 );
                 return std::nullopt;
             }

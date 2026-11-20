@@ -1,4 +1,4 @@
-// long-file: 325 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
+// long-file: 327 lines; one owner: the session's command transaction and the commands it wraps, which share its staged preferences, stream, lease and receipts.
 #include "session/service/session.hpp"
 
 #include <algorithm>
@@ -63,8 +63,12 @@ namespace serakki::inline next {
             export_state(world_, image_, true);
             if (auto refusal = admit_world(image_, *config_))
                 outcome = std::unexpected{std::move(*refusal)};
-            else
+            else {
                 world_.request_admission(false);
+                // An admitted initial Board holds one Item per cell: its grid follows its members again.
+                for (const auto row : world_.read().spaces())
+                    world_.rebuild_grid(row);
+            }
         }
         std::vector<Event> events;
         if (outcome && !read_only_)
@@ -141,9 +145,7 @@ namespace serakki::inline next {
     }
 
     Settlement<std::monostate> Session::start_game() {
-        return transact<std::monostate>([&] {
-            return next::start_game(world_, issuer_, receipts_);
-        });
+        return play<std::monostate>([&](ApplyContext &context) { return next::start_game(context); });
     }
 
     template <class Result, class Command> Settlement<Result> Session::play(Command command) {

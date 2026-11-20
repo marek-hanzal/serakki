@@ -1,4 +1,4 @@
-// long-file: 312 lines; one owner: Condition evaluation, whose probes, rules and witness selection share one precedence.
+// long-file: 315 lines; one owner: Condition evaluation, whose probes, rules and witness selection share one precedence.
 #include "condition/fn/evaluate_condition.hpp"
 
 #include "failure/constant/failure_code.hpp"
@@ -163,7 +163,10 @@ namespace serakki::inline next {
                     }
                 }
                 const auto &origin = *facts_.origin;
+                // The population may predate the origin's Space: then nothing is near it.
                 const auto room = population_.space_row(origin.space);
+                if (room == no_row)
+                    return 0;
                 const auto x = origin.position.x, y = origin.position.y;
                 const bool centre = selects(selector, population_.occupant(room, x, y));
                 if (rule.reach == Reach::self)

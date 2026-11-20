@@ -76,9 +76,6 @@ namespace serakki::inline next {
         [[nodiscard]] World::Places places() const noexcept {
             return get(world_->places_, 0);
         }
-        [[nodiscard]] const World::Step &step() const noexcept {
-            return world_->step_;
-        }
         // The timeline instant an Item's timers count down from: a step's start
         // until the Item's turn in that step has passed, else the timeline.
         [[nodiscard]] std::uint64_t timer_now(Identity item) const noexcept {
@@ -128,6 +125,10 @@ namespace serakki::inline next {
         // Board order: Items of one Board ascend by order key.
         [[nodiscard]] std::uint64_t item_order_key(std::uint32_t row) const noexcept {
             return get(world_->item_order_key_, row);
+        }
+        // The members of one Board in Board order.
+        [[nodiscard]] Rows members(std::uint32_t space) const noexcept {
+            return {snapshot_, world_->board_links_, get(world_->board_order_, space).head};
         }
         // The Space instances an Item owns, in creation order.
         [[nodiscard]] Rows owned_spaces(std::uint32_t item) const noexcept {
