@@ -13,7 +13,8 @@ namespace serakki::inline next {
           spaces_(journal), space_links_(journal), owned_links_(journal), root_spaces_(journal), atmospheres_(journal),
           atmosphere_links_(journal), job_core_(journal), job_clock_(journal), job_links_(journal), grid_(journal),
           occupancy_(journal), definition_population_(journal), group_population_(journal),
-          space_definition_population_(journal), space_group_population_(journal) {
+          space_definition_population_(journal), space_group_population_(journal), definition_lines_(journal),
+          held_lines_(journal) {
         definition_population_.reserve(config.items().size());
         group_population_.reserve(config.group_count());
         root_spaces_.reserve(config.spaces().size());
@@ -102,6 +103,8 @@ namespace serakki::inline next {
             grid_.reserve(std::uint64_t{pools.space_rows} * 4096);
             occupancy_.reserve(std::uint64_t{pools.space_rows} * 64);
             space_definition_population_.reserve(std::uint64_t{pools.space_rows} * config_.items().size());
+            definition_lines_.reserve(std::uint64_t{pools.space_rows} * config_.items().size() * 64);
+            held_lines_.reserve(std::uint64_t{pools.space_rows} * 64);
             space_group_population_.reserve(std::uint64_t{pools.space_rows} * config_.group_count());
         }
         journal_.set(spaces_, row, space);
@@ -147,10 +150,14 @@ namespace serakki::inline next {
 
     void World::rebuild_grid(std::uint32_t space) {
         update(unsettled_, space, std::uint8_t{0});
+        const auto definitions = static_cast<std::uint32_t>(config_.items().size());
         for (std::uint32_t line = 0; line < 64; ++line) {
             for (auto bits = occupancy_[space * 64 + line]; bits != 0; bits &= bits - 1)
                 journal_.set(grid_, (space * 64 + line) * 64 + static_cast<std::uint32_t>(std::countr_zero(bits)), 0u);
             update(occupancy_, space * 64 + line, std::uint64_t{0});
+            update(held_lines_, space * 64 + line, std::uint64_t{0});
+            for (std::uint32_t definition = 0; definition < definitions; ++definition)
+                update(definition_lines_, (space * definitions + definition) * 64 + line, std::uint64_t{0});
         }
         for (auto row = board_order_[space].head; row != no_row; row = board_links_[row].next)
             occupy(row, true);

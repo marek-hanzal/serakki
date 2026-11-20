@@ -1,4 +1,4 @@
-// long-file: 345 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
+// long-file: 347 lines; one owner: configuration compilation, whose single pass shares one ownership set and one refusal precedence.
 #include "config/service/config.hpp"
 
 #include "config/fn/lower_condition.hpp"
@@ -146,6 +146,8 @@ namespace serakki::inline next {
                         distinct.push_back(row);
                 }
                 definition.counters = std::move(distinct);
+                for (const auto uid : item.groups.value_or(std::vector<Uid>{}))
+                    config.authored_members_[uid].push_back(static_cast<std::uint32_t>(config.items_.size()));
                 config.items_index_.emplace(key, static_cast<std::uint32_t>(config.items_.size()));
                 config.items_.push_back(std::move(definition));
             }

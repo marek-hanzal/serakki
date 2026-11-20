@@ -135,6 +135,9 @@ namespace serakki::inline next {
         // and a missing Item definition matches nothing. Materials, Moves and
         // interaction rules select this way; Conditions select by declared Groups.
         [[nodiscard]] bool matches(const config::Selector &selector, std::uint32_t item) const;
+        // The definitions whose authored Groups list a Group UID, declared or not, in
+        // slot order: the definitions an authored Group selector matches.
+        [[nodiscard]] std::span<const std::uint32_t> authored_members(Uid group) const noexcept;
         // Whether an Item of a definition matches a compiled selector.
         [[nodiscard]] bool selects(const Selector &selector, std::uint32_t item) const noexcept {
             return selector.kind == Selector::Kind::any ||
@@ -181,5 +184,6 @@ namespace serakki::inline next {
         // Declared Counters, Groups and playlists map to their declaration ordinal.
         Index items_index_, spaces_index_, atmospheres_index_, counters_index_, groups_index_, playlists_index_,
             recipes_index_, conditions_index_;
+        boost::unordered_flat_map<Uid, std::vector<std::uint32_t>> authored_members_;
     };
 } // namespace serakki::inline next

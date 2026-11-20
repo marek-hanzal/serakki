@@ -219,6 +219,9 @@ namespace serakki::inline next {
         Column<std::uint32_t> definition_population_, group_population_;
         // Board members by Space row and definition, and by Space row and declared Group.
         Column<std::uint32_t> space_definition_population_, space_group_population_;
+        // Occupancy rows of each Space row by definition, and of its held Items; they
+        // follow the grid, so only a settled Board's rows are exact.
+        Column<std::uint64_t> definition_lines_, held_lines_;
 
         template <class T> void update(Column<T> &column, std::uint32_t row, const T &value) {
             if (!(column[row] == value))

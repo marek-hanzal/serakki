@@ -1,3 +1,4 @@
+// long-file: 258 lines; one owner: the World's Item writers, which keep the grid, Board lists, populations and occupancy rows consistent with each other.
 #include "world/service/world.hpp"
 
 namespace serakki::inline next {
@@ -10,12 +11,20 @@ namespace serakki::inline next {
             return;
         const auto line = core.space * 64 + cell.y;
         const auto bit = std::uint64_t{1} << cell.x;
+        const auto kind = (core.space * static_cast<std::uint32_t>(config_.items().size()) + core.definition) * 64 + cell.y;
+        const bool held = item_hold_[row] != 0;
         if (taken) {
             journal_.set(grid_, line * 64 + cell.x, row + 1);
             journal_.set(occupancy_, line, occupancy_[line] | bit);
+            journal_.set(definition_lines_, kind, definition_lines_[kind] | bit);
+            if (held)
+                journal_.set(held_lines_, line, held_lines_[line] | bit);
         } else if (grid_[line * 64 + cell.x] == row + 1) {
             journal_.set(grid_, line * 64 + cell.x, 0u);
             journal_.set(occupancy_, line, occupancy_[line] & ~bit);
+            journal_.set(definition_lines_, kind, definition_lines_[kind] & ~bit);
+            if (held)
+                journal_.set(held_lines_, line, held_lines_[line] & ~bit);
         }
     }
 
@@ -190,7 +199,14 @@ namespace serakki::inline next {
     }
 
     void World::hold_item(std::uint32_t row, Identity hold) {
+        const bool was = item_hold_[row] != 0;
         update(item_hold_, row, hold);
+        const auto cell = item_cell_[row];
+        if (was == (hold != 0) || cell.x >= 64 || cell.y >= 64)
+            return;
+        const auto line = item_core_[row].space * 64 + cell.y;
+        if (grid_[line * 64 + cell.x] == row + 1)
+            journal_.set(held_lines_, line, held_lines_[line] ^ (std::uint64_t{1} << cell.x));
     }
 
     void World::write_counter(std::uint32_t row, std::uint32_t index, CounterValue value) {

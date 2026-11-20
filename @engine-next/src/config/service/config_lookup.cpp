@@ -42,6 +42,11 @@ namespace serakki::inline next {
         );
     }
 
+    std::span<const std::uint32_t> Config::authored_members(Uid group) const noexcept {
+        const auto found = authored_members_.find(group);
+        return found == authored_members_.end() ? std::span<const std::uint32_t>{} : found->second;
+    }
+
     bool Config::in_group(std::uint32_t item, std::uint32_t group) const noexcept {
         return std::ranges::binary_search(items_[item].groups, group);
     }

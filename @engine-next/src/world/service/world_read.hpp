@@ -1,4 +1,4 @@
-// long-file: 253 lines; one owner: every gameplay read of the World, each a journaled cell read live or as of a snapshot.
+// long-file: 262 lines; one owner: every gameplay read of the World, each a journaled cell read live or as of a snapshot.
 #pragma once
 
 #include "identity/schema/location.hpp"
@@ -214,6 +214,15 @@ namespace serakki::inline next {
         }
         [[nodiscard]] std::uint32_t member_group_population(std::uint32_t space, std::uint32_t group) const noexcept {
             return get(world_->space_group_population_, space * config().group_count() + group);
+        }
+        // A settled Board's occupied cells of one definition, and of held Items, on one line.
+        [[nodiscard]] std::uint64_t definition_line(std::uint32_t space, std::uint32_t definition,
+                                                    std::uint32_t y) const noexcept {
+            return get(world_->definition_lines_,
+                       (space * static_cast<std::uint32_t>(config().items().size()) + definition) * 64 + y);
+        }
+        [[nodiscard]] std::uint64_t held_line(std::uint32_t space, std::uint32_t y) const noexcept {
+            return get(world_->held_lines_, space * 64 + y);
         }
         // Whether a Board's grid holds each member in its own cell: false only for an
         // initial Board before world admission.

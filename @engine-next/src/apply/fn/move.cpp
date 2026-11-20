@@ -69,14 +69,37 @@ namespace serakki::inline next {
                     verdict = config.matches(*move.target, definition) ? 1 : 2;
                 return verdict == 1 && subjects.item_hold(row) == 0;
             };
-            if (settled)
-                for (std::uint32_t line = 0; line < geometry.height; ++line)
-                    for (auto bits = board.occupied[line] & geometry.enabled[line]; bits != 0; bits &= bits - 1) {
-                        const auto x = static_cast<std::uint32_t>(std::countr_zero(bits));
-                        if (selected(subjects.occupant(room, x, line)))
-                            board.endpoints[line] |= std::uint64_t{1} << x;
-                    }
-            else
+            if (settled) {
+                // A settled Board keeps a row of cells per definition: the selector's
+                // rows, without held Items and the mover.
+                const auto &target = *move.target;
+                std::array<std::uint32_t, 1> named{};
+                std::span<const std::uint32_t> definitions;
+                if (const auto *item = std::get_if<config::ItemSelector>(&target)) {
+                    named[0] = config.item(item->item_uid);
+                    if (named[0] != absent_slot)
+                        definitions = named;
+                } else if (const auto *group = std::get_if<config::GroupSelector>(&target))
+                    definitions = config.authored_members(group->group_uid);
+                const bool any = std::holds_alternative<config::AnySelector>(target);
+                for (std::uint32_t line = 0; line < geometry.height; ++line) {
+                    std::uint64_t bits = any ? board.occupied[line] : 0;
+                    for (const auto definition : definitions)
+                        bits |= subjects.definition_line(room, definition, line);
+                    board.endpoints[line] = bits & geometry.enabled[line] & ~subjects.held_line(room, line);
+                }
+                board.endpoints[origin_cell.y] &= ~(std::uint64_t{1} << origin_cell.x);
+                SK_ASSERT((board.endpoints == [&] {
+                    std::array<std::uint64_t, 64> scanned{};
+                    for (std::uint32_t line = 0; line < geometry.height; ++line)
+                        for (auto bits = board.occupied[line] & geometry.enabled[line]; bits != 0; bits &= bits - 1) {
+                            const auto x = static_cast<std::uint32_t>(std::countr_zero(bits));
+                            if (selected(subjects.occupant(room, x, line)))
+                                scanned[line] |= std::uint64_t{1} << x;
+                        }
+                    return scanned;
+                }()));
+            } else
                 for (const auto row : subjects.members(room))
                     if (row != mover && selected(row))
                         mark(row);
