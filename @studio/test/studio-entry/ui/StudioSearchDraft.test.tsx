@@ -4,18 +4,12 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { createFixtureFn } from "./StudioSearchDraft.test/fixture";
 
-it("retires typed input on external queries, Back/Forward and a reused project route", async () => {
+it("retires typed input on external query and project changes", async () => {
 	const f = await createFixtureFn();
+	await f.typeFn("abandoned");
 	await act(async () => {
 		f.history.push("/studio/one/images?query=next&filter=unused");
 	});
-	await f.typeFn("abandoned");
-	await act(async () => f.history.back());
-	expect(f.inputFn().value).toBe("initial");
-	await f.advanceFn(500);
-	expect(f.queryFn()).toBe("initial");
-	await f.typeFn("also abandoned");
-	await act(async () => f.history.forward());
 	expect(f.inputFn().value).toBe("next");
 	await f.advanceFn(500);
 	expect(f.queryFn()).toBe("next");

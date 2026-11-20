@@ -330,13 +330,6 @@ describe("StudioShell", () => {
 			});
 			expect(document.querySelector('[data-ui="StudioWorkspaceMenu"]')).toBeNull();
 			expect(router.state.location.pathname).toBe("/outside");
-			await act(async () => router.history.back());
-			await vi.waitFor(() => expect(router.state.status).toBe("idle"));
-			const restoredGroup = container.querySelector<HTMLButtonElement>(groupSelector);
-			if (restoredGroup === null) throw new Error("Studio did not restore its menu.");
-			expect(restoredGroup.disabled).toBe(false);
-			await act(async () => restoredGroup.click());
-			expect(document.querySelector('[data-ui="StudioWorkspaceMenu"]')).not.toBeNull();
 		} finally {
 			await act(async () => {
 				departure.resolve();

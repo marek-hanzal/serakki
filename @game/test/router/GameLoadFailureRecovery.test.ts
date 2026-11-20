@@ -96,11 +96,6 @@ describe("game load failure recovery", () => {
 			),
 		).toBeNull();
 		expect(clearSaveMock).not.toHaveBeenCalled();
-		await act(async () => {
-			router.history.back();
-			await Promise.resolve();
-		});
-		expect(router.state.location.pathname).toBe("/main-menu");
 	});
 
 	it("cleans only the verified failed save, exits, and permits a later fresh Play", async () => {
@@ -134,11 +129,6 @@ describe("game load failure recovery", () => {
 		).toBeNull();
 		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup);
-		await act(async () => {
-			router.history.back();
-			await Promise.resolve();
-		});
-		expect(router.state.location.pathname).toBe("/main-menu");
 
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));

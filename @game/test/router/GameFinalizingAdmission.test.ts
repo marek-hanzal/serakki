@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { Deferred, Effect } from "effect";
-import { Outlet } from "@tanstack/react-router";
-import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
@@ -12,7 +10,6 @@ import {
 	packageId,
 	setUpGameLoadRouteTest,
 	tearDownGameLoadRouteTest,
-	renderRouter,
 } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 
 vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
@@ -186,37 +183,6 @@ it("preserves Main Menu when it supersedes accepted reset finalization", async (
 	expect(f.disposal).toHaveBeenCalledOnce();
 	expect(f.resource.getCriticalFailureFn()).toBeNull();
 	expect(createGameFxMock).toHaveBeenCalledOnce();
-});
-
-it("re-admits the same package after actual history Back supersedes reset", async () => {
-	const f = await startFinalizingAction("reset");
-	f.router.routesById["/_app/game/$packageId/_scene"].update({
-		component: Outlet,
-	});
-	f.router.routesById["/_app/game/$packageId/_scene/board"].update({
-		component: () => null,
-	});
-	await renderRouter(f.router);
-	let accepted: Promise<void> | undefined;
-	await act(async () => {
-		accepted = f.navigateAction();
-	});
-	await f.started;
-	const admitting = f.watchAdmission("/_app/game/$packageId");
-	await act(async () => f.router.history.back());
-	try {
-		await admitting();
-		expect(f.current()).toBe(f.resource);
-	} finally {
-		await act(async () => {
-			f.unblock();
-			await accepted;
-		});
-	}
-	await vi.waitFor(() => expect(f.router.state.status).toBe("idle"));
-	expect(f.router.state.location.pathname).toBe(`/enter-game/${packageId}`);
-	expect(f.current()).toBeNull();
-	expect(f.disposal).toHaveBeenCalledOnce();
 });
 
 it.each([

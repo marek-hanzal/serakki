@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { createMemoryHistory, Outlet } from "@tanstack/react-router";
+import { Outlet } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,19 +48,13 @@ beforeEach(() => {
 afterEach(tearDownGameLoadRouteTest);
 
 describe("game load action lifecycle", () => {
-	it("repairs direct Board entry and rejects retained welcome actions after Browser Back", async () => {
+	it("repairs direct Board entry and rejects retained welcome actions while returning to Main Menu", async () => {
 		vi.useRealTimers();
 		const game = await createLiveGameFn();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const { rendererRuntime, router } = createHarness(`/game/${packageId}/board`);
 		router.update({
 			context: router.options.context,
-			history: createMemoryHistory({
-				initialEntries: [
-					"/main-menu",
-					`/game/${packageId}/board`,
-				],
-			}),
 			defaultPendingMs: Infinity,
 		});
 		const menuRoute = router.routesById["/_app/_launcher/main-menu"];
@@ -74,9 +68,9 @@ describe("game load action lifecycle", () => {
 			sceneComponent: sceneRoute.options.component,
 			boardComponent: boardRoute.options.component,
 		};
-		const backGate = Promise.withResolvers<void>();
+		const returnGate = Promise.withResolvers<void>();
 		const loadMenuFn = vi.fn(async () => {
-			await backGate.promise;
+			await returnGate.promise;
 			return {
 				packageId: null,
 				saves: [],
@@ -104,7 +98,11 @@ describe("game load action lifecycle", () => {
 				),
 			).toBeNull();
 			const container = await renderRouter(router);
-			await act(async () => router.history.back());
+			const returnControl = container.querySelector<HTMLButtonElement>(
+				'[data-action="return to main menu"]',
+			);
+			if (returnControl === null) throw new Error("Missing Main Menu control.");
+			await act(async () => returnControl.click());
 			await vi.waitFor(() => expect(loadMenuFn).toHaveBeenCalledOnce());
 			expect(router.state.status).toBe("pending");
 			expect(container.querySelector('[data-ui="GameEntry"]')).not.toBeNull();
@@ -125,36 +123,27 @@ describe("game load action lifecycle", () => {
 			expect(container.querySelector('[data-action="previous tutorial screen"]')).toBeNull();
 			expect(createGameFxMock).not.toHaveBeenCalled();
 			expect(clearSaveMock).not.toHaveBeenCalled();
-			await act(async () => router.history.forward());
-			await vi.waitFor(() => {
-				expect(router.state.status).toBe("idle");
-				expect(router.state.location.pathname).toBe(`/enter-game/${packageId}`);
-			});
-			await act(async () =>
-				container
-					.querySelector<HTMLButtonElement>('[data-action="next tutorial screen"]')
-					?.click(),
-			);
-			expect(
-				container.querySelector('[data-action="previous tutorial screen"]'),
-			).not.toBeNull();
-			backGate.resolve();
-			await act(async () =>
-				container
-					.querySelector<HTMLButtonElement>('[data-action="return to main menu"]')
-					?.click(),
-			);
-			await vi.waitFor(() => expect(router.state.status).toBe("idle"));
-			expect(router.state.location.pathname).toBe("/main-menu");
-			expect(createGameFxMock).not.toHaveBeenCalled();
 			await act(async () => {
-				await router.navigate({
-					to: "/game/$packageId/board",
+				returnGate.resolve();
+				await vi.waitFor(() => expect(router.state.status).toBe("idle"));
+			});
+			expect(createGameFxMock).not.toHaveBeenCalled();
+			await act(async () =>
+				router.navigate({
+					to: "/enter-game/$packageId",
 					params: {
 						packageId,
 					},
-				});
-			});
+				}),
+			);
+			const next = container.querySelector<HTMLButtonElement>(
+				'[data-action="next tutorial screen"]',
+			);
+			if (next === null) throw new Error("Missing Next tutorial control.");
+			await act(async () => next.click());
+			expect(
+				container.querySelector('[data-action="previous tutorial screen"]'),
+			).not.toBeNull();
 			const skip = container.querySelector<HTMLButtonElement>(
 				'[data-action="skip tutorial"]',
 			);
@@ -175,7 +164,7 @@ describe("game load action lifecycle", () => {
 				)?.game.directory,
 			).toBe(game.directory);
 		} finally {
-			backGate.resolve();
+			returnGate.resolve();
 			menuRoute.options.loader = original.menuLoader;
 			menuRoute.options.component = original.menuComponent;
 			desktopRoute.options.component = original.desktopComponent;

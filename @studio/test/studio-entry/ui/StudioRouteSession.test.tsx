@@ -385,8 +385,12 @@ it("preserves the exact launcher project identity through browser history and re
 				.querySelector('[data-workspace-id="dashboard"]')
 				?.getAttribute("data-ui-current"),
 		).toBe("false");
+		const backLink = document.querySelector<HTMLAnchorElement>(
+			'[data-action="go back"]',
+		);
+		if (backLink === null) throw new Error("Missing Items Back link.");
 		await act(async () => {
-			first.router.history.back();
+			backLink.click();
 			await vi.waitFor(() => expect(window.location.pathname).toBe(dashboardPath));
 		});
 		await vi.waitFor(() =>
