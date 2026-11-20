@@ -1,3 +1,4 @@
+// long-file: 569 lines; one Item tool family: discovery, single and batch reads with their text projections, creation, patches and impact-guarded deletion.
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect, Order } from "effect";
 import { z } from "zod";
@@ -206,7 +207,11 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 
 	addCollectionFn("Initial Counters", "counters", item.counters?.length || undefined);
 	addCollectionFn("Conditions", "conditions", item.conditions.length || undefined);
-	addCollectionFn("Production", "production.lines", formatLineCountFn(item.production?.lines.length));
+	addCollectionFn(
+		"Production",
+		"production.lines",
+		formatLineCountFn(item.production?.lines.length),
+	);
 	addCollectionFn(
 		"Intervals",
 		"interval",
@@ -272,7 +277,7 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 					: [
 							"Description:",
 							...item.description
-								.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085  ]/u)
+								.split(/\r\n|[\r\n\v\f\u001c-\u001e\u0085\u2028\u2029]/u)
 								.map((line) => `  ${line}`),
 						]),
 			].join("\n");
@@ -445,7 +450,10 @@ export const registerItemToolsFx = Effect.fn("registerItemToolsFx")(function* ({
 								revision: project.revision,
 								project,
 							});
-							yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
+							yield* notifyProjectChangedFx(
+								notifyProjectChangedFn,
+								project.projectId,
+							);
 							return createItemMutationResultFn({
 								itemUids: decoded.items.map(({ itemUid }) => itemUid),
 								text: [

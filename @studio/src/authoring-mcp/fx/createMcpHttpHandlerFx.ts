@@ -1,11 +1,11 @@
-import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
-import { readArtworkDownloadPinFn } from "~studio/authoring-mcp/fn/readArtworkDownloadPinFn";
+// long-file: 438 lines; one MCP listener route owner: status, bounded SDK transport and Board screenshot publication.
+import { readArtworkImagePathFn } from "~studio/authoring-mcp/fn/readArtworkImagePathFn";
 import type { StudioMcpProjectExecution } from "~studio/authoring-mcp/type/StudioMcpProjectExecution";
 import type { StudioMcpRunPromiseFn } from "~studio/authoring-mcp/type/StudioMcpRunPromiseFn";
 import { createMcpDiagnosticHandlerFx } from "~studio/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "~studio/authoring-mcp/fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "~studio/authoring-mcp/fx/readArtworkAtlasFx";
-import { ArtworkAtlasInputSchema } from "~studio/authoring-mcp/schema/ArtworkAtlasInputSchema";
+import { createArtworkImageRouteFx } from "~studio/authoring-mcp/fx/createArtworkImageRouteFx";
 import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import { toNodeHandler } from "srvx/node";
@@ -68,10 +68,7 @@ const writeBadRequestFn = (response: ServerResponse) => {
 	response.end("Bad request");
 };
 
-const artworkPreviewPath = /^\/api\/artworks\/([^/]+)\/preview$/u;
-const artworkAtlasPath = /^\/api\/artworks\/atlas$/u;
 const boardScreenshotPath = /^\/api\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
-const maxConcurrentArtworkPreviews = 2;
 const maxStoredBoardScreenshots = 8;
 const maxBoardScreenshotBytes = 16 * 1024 * 1024;
 const pngSignature = Buffer.from([
@@ -100,88 +97,9 @@ type McpRoute = "mcp" | "artwork" | "board-screenshot";
 
 const readMcpRouteFn = (pathname: string): McpRoute | undefined => {
 	if (pathname === "/api/mcp") return "mcp";
-	if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) return "artwork";
+	if (readArtworkImagePathFn(pathname) !== undefined) return "artwork";
 	if (boardScreenshotPath.test(pathname)) return "board-screenshot";
 	return undefined;
-};
-
-type ArtworkImageRoute =
-	| {
-			readonly kind: "bad-request";
-	  }
-	| {
-			readonly kind: "not-found";
-	  }
-	| {
-			readonly kind: "preview";
-			readonly encodedId: string;
-			readonly url: URL;
-	  }
-	| {
-			readonly kind: "atlas";
-			readonly url: URL;
-	  };
-
-const readArtworkImageRouteFn = (request: IncomingMessage): ArtworkImageRoute => {
-	if ((request.url?.length ?? 0) > 8192)
-		return {
-			kind: "bad-request",
-		};
-	try {
-		const url = new URL(request.url ?? "/", "http://127.0.0.1");
-		if (request.method !== "GET")
-			return {
-				kind: "not-found",
-			};
-		const previewMatch = artworkPreviewPath.exec(url.pathname);
-		if (previewMatch !== null)
-			return {
-				kind: "preview",
-				encodedId: previewMatch[1]!,
-				url,
-			};
-		if (artworkAtlasPath.test(url.pathname))
-			return {
-				kind: "atlas",
-				url,
-			};
-		return {
-			kind: "not-found",
-		};
-	} catch {
-		return {
-			kind: "not-found",
-		};
-	}
-};
-
-const readArtworkAtlasInputFn = (
-	url: URL,
-):
-	| {
-			readonly kind: "bad-request";
-	  }
-	| {
-			readonly kind: "atlas";
-			readonly artworks: ArtworkAtlasInputSchema.Type["artworks"];
-	  } => {
-	const raw = url.searchParams.get("artworks");
-	if (raw === null || url.searchParams.getAll("artworks").length !== 1)
-		return {
-			kind: "bad-request",
-		};
-	try {
-		return {
-			kind: "atlas",
-			artworks: ArtworkAtlasInputSchema.parse({
-				artworks: JSON.parse(raw),
-			}).artworks,
-		};
-	} catch {
-		return {
-			kind: "bad-request",
-		};
-	}
 };
 
 /**
@@ -205,7 +123,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	let nodeHandlerFn: NodeMcpHandler | undefined;
 	let artworkImageHandlerFn: NodeMcpHandler | undefined;
 	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
-	let activeArtworkPreviews = 0;
 	const boardScreenshots = new Map<
 		string,
 		{
@@ -390,88 +307,55 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					response.destroy();
 				});
 		};
-		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) => {
-			const route = readArtworkImageRouteFn(request);
-			if (route.kind === "bad-request") return writeBadRequestFn(response);
-			if (route.kind === "not-found") return writeNotFoundFn(response);
-			const projectId = readProjectContextFn();
-			if (projectId === undefined) return writeNotFoundFn(response);
-			const pin = route.url.searchParams.get("pin");
-			const assertPinFx = Effect.gen(function* () {
-				if (pin === null) return;
-				const snapshot = yield* studio.repository.readProjectSnapshotFx(projectId);
-				if (
-					snapshot?.status !== "changed" ||
-					readArtworkDownloadPinFn(snapshot.authoringToken) !== pin
+		const readArtworkImageFn = yield* createArtworkImageRouteFx({
+			repository: studio.repository,
+			readProjectContextFn,
+			runPromiseFn,
+		});
+		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) =>
+			match(readArtworkImageFn(request))
+				.with(
+					{
+						kind: "bad-request",
+					},
+					() => writeBadRequestFn(response),
 				)
-					return yield* Effect.fail(new Error("Artwork download publication changed."));
-			});
-			const imageRequest =
-				route.kind === "atlas" ? readArtworkAtlasInputFn(route.url) : route;
-			if (imageRequest.kind === "bad-request") return writeBadRequestFn(response);
-			if (activeArtworkPreviews >= maxConcurrentArtworkPreviews) {
-				response.writeHead(429, {
-					"retry-after": "1",
-				});
-				return response.end();
-			}
-			activeArtworkPreviews += 1;
-			void (async () => {
-				try {
-					const image = await runPromiseFn<
-						{
-							readonly bytes: Buffer;
-						},
-						unknown
-					>(
-						Effect.gen(function* () {
-							yield* assertPinFx;
-							const rendered = yield* match(imageRequest)
-								.with(
-									{
-										kind: "preview",
-										encodedId: P.select(),
-									},
-									(encodedId) =>
-										Effect.try(() =>
-											IdKeySchema.parse(decodeURIComponent(encodedId)),
-										).pipe(
-											Effect.flatMap((artworkId) =>
-												readArtworkPreviewFx({
-													repository: studio.repository,
-													projectId,
-													artworkId,
-												}),
-											),
-										),
-								)
-								.with(
-									{
-										kind: "atlas",
-										artworks: P.select(),
-									},
-									(artworks) =>
-										readArtworkAtlasFx({
-											repository: studio.repository,
-											projectId,
-											artworks,
-										}),
-								)
-								.exhaustive();
-							yield* assertPinFx;
-							return rendered;
-						}),
-					);
-					if (readProjectContextFn() !== projectId) return writeNotFoundFn(response);
-					writePngFn(response, image.bytes);
-				} catch {
-					if (response.headersSent) response.destroy();
-					else writeNotFoundFn(response);
-				} finally {
-					activeArtworkPreviews -= 1;
-				}
-			})();
-		};
+				.with(
+					{
+						kind: "not-found",
+					},
+					() => writeNotFoundFn(response),
+				)
+				.with(
+					{
+						kind: "busy",
+					},
+					() => {
+						response.writeHead(429, {
+							"retry-after": "1",
+						});
+						response.end();
+					},
+				)
+				.with(
+					{
+						kind: "rendering",
+						bytes: P.select(),
+					},
+					(bytes) => {
+						void bytes
+							.then((png) =>
+								png === undefined
+									? writeNotFoundFn(response)
+									: writePngFn(response, png),
+							)
+							.catch(() => {
+								if (response.headersSent) response.destroy();
+								else writeNotFoundFn(response);
+							});
+					},
+				)
+				.exhaustive();
 		const boundBoardScreenshotHandlerFn: NodeMcpHandler = (request, response) => {
 			const match = boardScreenshotPath.exec(
 				new URL(request.url ?? "/", "http://127.0.0.1").pathname,
