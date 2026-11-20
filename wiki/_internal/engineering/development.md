@@ -24,16 +24,16 @@ are not installed. These repairs stay local to the packager's dependency tree.
 `global-agent` 4.1.7 preserves native Node HTTPS TLS options upstream, so it needs
 no local patch.
 
-The root [`mise.toml`](../../../mise.toml) contains only module-prefixed shortcuts,
-with no tools or environment. For example,
-`mise run game:build-macos -- --project ../project/serakki` forwards to Game's own
-task, and `mise run game:preview`,
-`mise run studio:preview`, `mise run web:build` and `mise run cli:run -- --help`
-delegate the same way. Desktop `preview` shortcuts select `preview-macos`.
+The root [`mise.toml`](../../../mise.toml) exposes common Game, Studio and Web
+builds, development, previews and Web deployment, plus one complete `check`.
+It declares no tools or environment. For example,
+`mise run game:build -- --project ../project/serakki` forwards to Game's own
+cross-platform build. `mise run game:preview`, `mise run studio:preview` and
+`mise run web:build` delegate the same way. Desktop `preview` shortcuts select `preview-macos`.
 Arguments retain the module task's meaning: Game project paths resolve from
 `@game/`, and preview's Electron arguments still need its additional `--`.
-
-
+Platform builds, editor setup, individual module checks and other specialized
+commands stay in their owning modules; use `mise -C <module> run <task>`.
 
 The Board renderer uses pinned Three.js WebGPU through its public node-material and render-pipeline
 APIs. It requires a WebGPU adapter and verifies the selected backend. On upgrade, exercise real
@@ -51,6 +51,11 @@ Validation runs locally. GitHub Actions are retired; no Actions cache or artifac
 supplies product inputs. Use the affected module's `test`, `typecheck`, `lint`,
 `deps`, `jscpd`, `knip` and aggregate `check` tasks where provided. Engine owns
 `test` and `test-sanitize`.
+
+For the complete existing local validation, run `mise run check` at the repository
+root. It runs Engine release tests and sanitizers, then the Game, Studio, Web,
+CLI and benchmark `check` tasks sequentially, preserving their full gates.
+Binding integration and WASM tests run through their existing consuming suites.
 
 Each JavaScript module owns its pinned Knip and `knip.jsonc`. The `knip` task first
 checks source, tests, build configuration and package dependencies, then checks
@@ -80,8 +85,8 @@ mise -C @web run check
 ```
 
 Select affected modules according to the change. Authored project validation
-belongs to the [CLI](../../../@cli/README.md); no repository-wide check or release
-command is currently restored. A Mac result establishes Mac behavior; Windows and
+belongs to the [CLI](../../../@cli/README.md). The root `check` delegates to the
+existing module gates; release orchestration remains separate. A Mac result establishes Mac behavior; Windows and
 Proton execution require their own evidence. [Testing](testing.md) owns scope and
 closing gates.
 
@@ -313,7 +318,7 @@ does not change its mode. Steam launch options may likewise combine `--steam
 
 Game, Studio, Web and CLI each own their Biome, Dependency Cruiser and TypeScript
 configuration. Run `mise -C <module> run lint`, `typecheck` or `deps`, or their
-aggregate `check`. There is no root dispatcher. Module-owned Grit rules stay with
+aggregate `check`. The root `check` invokes each complete module gate. Module-owned Grit rules stay with
 their Biome configuration.
 
 Game, Studio, Web, CLI and `tool/benchmark` each pin `npm:@biomejs/biome`

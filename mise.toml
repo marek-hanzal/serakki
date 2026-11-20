@@ -1,42 +1,24 @@
 [tasks]
 "game:build" = { dir = "{{ config_root }}", run = "mise -C @game run build --" }
-"game:build-macos" = { dir = "{{ config_root }}", run = "mise -C @game run build-macos --" }
-"game:build-win" = { dir = "{{ config_root }}", run = "mise -C @game run build-win --" }
 "game:preview" = { dir = "{{ config_root }}", run = "mise -C @game run preview-macos --" }
 "game:dev" = { dir = "{{ config_root }}", run = "mise -C @game run dev --" }
-"game:check" = { dir = "{{ config_root }}", run = "mise -C @game run check --" }
 "studio:build" = { dir = "{{ config_root }}", run = "mise -C @studio run build --" }
-"studio:build-macos" = { dir = "{{ config_root }}", run = "mise -C @studio run build-macos --" }
-"studio:build-win" = { dir = "{{ config_root }}", run = "mise -C @studio run build-win --" }
 "studio:preview" = { dir = "{{ config_root }}", run = "mise -C @studio run preview-macos --" }
 "studio:dev" = { dir = "{{ config_root }}", run = "mise -C @studio run dev --" }
-"studio:check" = { dir = "{{ config_root }}", run = "mise -C @studio run check --" }
 "web:build" = { dir = "{{ config_root }}", run = "mise -C @web run build --" }
 "web:preview" = { dir = "{{ config_root }}", run = "mise -C @web run preview --" }
 "web:dev" = { dir = "{{ config_root }}", run = "mise -C @web run dev --" }
-"web:check" = { dir = "{{ config_root }}", run = "mise -C @web run check --" }
 "web:deploy-dev" = { dir = "{{ config_root }}", run = "mise -C infra -E dev run deploy --" }
 "web:deploy-prod" = { dir = "{{ config_root }}", run = "mise -C infra -E prod run deploy --" }
-"cli:build" = { dir = "{{ config_root }}", run = "mise -C @cli run build --" }
-"cli:build-macos" = { dir = "{{ config_root }}", run = "mise -C @cli run build-macos --" }
-"cli:build-win" = { dir = "{{ config_root }}", run = "mise -C @cli run build-win --" }
-"cli:compile" = { dir = "{{ config_root }}", run = "mise -C @cli run compile --" }
-"cli:run" = { dir = "{{ config_root }}", run = "mise -C @cli run run --" }
-"cli:check" = { dir = "{{ config_root }}", run = "mise -C @cli run check --" }
-"engine:build" = { dir = "{{ config_root }}", run = "mise -C @engine run build --" }
-"engine:build-macos" = { dir = "{{ config_root }}", run = "mise -C @engine run build-macos --" }
-"engine:build-win" = { dir = "{{ config_root }}", run = "mise -C @engine run build-win --" }
-"engine:test" = { dir = "{{ config_root }}", run = "mise -C @engine run test --" }
-"engine:clangd" = { dir = "{{ config_root }}", run = "mise -C @engine run clangd --" }
-"napi:build" = { dir = "{{ config_root }}", run = "mise -C @napi run build --" }
-"napi:build-macos" = { dir = "{{ config_root }}", run = "mise -C @napi run build-macos --" }
-"napi:build-win" = { dir = "{{ config_root }}", run = "mise -C @napi run build-win --" }
-"napi:clangd" = { dir = "{{ config_root }}", run = "mise -C @napi run clangd --" }
-"wasm:build" = { dir = "{{ config_root }}", run = "mise -C @wasm run build --" }
-"wasm:clangd" = { dir = "{{ config_root }}", run = "mise -C @wasm run clangd --" }
-"steam:build" = { dir = "{{ config_root }}", run = "mise -C @steam run build --" }
-"steam:build-macos" = { dir = "{{ config_root }}", run = "mise -C @steam run build-macos --" }
-"steam:build-win" = { dir = "{{ config_root }}", run = "mise -C @steam run build-win --" }
-"steam:clangd" = { dir = "{{ config_root }}", run = "mise -C @steam run clangd --" }
-"benchmark:run" = { dir = "{{ config_root }}", run = "mise -C tool/benchmark run run --" }
-"benchmark:check" = { dir = "{{ config_root }}", run = "mise -C tool/benchmark run check --" }
+
+[tasks.check]
+dir = "{{ config_root }}"
+run = [
+  "mise -C @engine run test",
+  "mise -C @engine run test-sanitize",
+  "mise -C @game run check",
+  "mise -C @studio run check",
+  "mise -C @web run check",
+  "mise -C @cli run check",
+  "mise -C tool/benchmark run check",
+]
