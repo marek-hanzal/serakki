@@ -24,11 +24,13 @@ const readFn = (value: unknown, key: string): unknown =>
 /** Adds the reference engine's canonical outcome of one intent to the coverage. */
 export const tallyParityOutcomeFn = (
 	coverage: ParityCoverage,
-	intent: ParityIntent,
+	intent: ParityIntent | "create",
 	outcome: unknown,
 ) => {
+	const op = intent === "create" ? intent : intent.op;
 	const kind = String(readFn(outcome, "kind"));
-	countFn(coverage.outcomes, `${intent.op}:${kind}`);
+	countFn(coverage.outcomes, `${op}:${kind}`);
+	if (kind === "created") return;
 	if (kind === "accepted") {
 		const facts = readFn(outcome, "facts");
 		if (Array.isArray(facts))
@@ -38,10 +40,9 @@ export const tallyParityOutcomeFn = (
 		if (typeof resultKind === "number" || typeof resultKind === "string")
 			countFn(
 				coverage.results,
-				`${intent.op}:${resultKind}${readFn(value, "reason") === undefined ? "" : `:${String(readFn(value, "reason"))}`}`,
+				`${op}:${resultKind}${readFn(value, "reason") === undefined ? "" : `:${String(readFn(value, "reason"))}`}`,
 			);
-		else if (intent.op === "item.activate")
-			countFn(coverage.results, `${intent.op}:${String(value)}`);
+		else if (op === "item.activate") countFn(coverage.results, `${op}:${String(value)}`);
 		return;
 	}
 	const error = readFn(outcome, "error");

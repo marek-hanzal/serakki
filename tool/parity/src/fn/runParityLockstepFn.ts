@@ -79,6 +79,7 @@ export const runParityLockstepFn = ({
 					: entry,
 			),
 		);
+		tallyParityOutcomeFn(coverage, "create", creation[0]);
 		const createDivergence = findParityDivergenceFn(creation[0], creation[1]);
 		if (createDivergence || engines.length !== 2)
 			return {

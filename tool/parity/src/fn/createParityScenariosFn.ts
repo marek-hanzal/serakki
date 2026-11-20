@@ -9,6 +9,7 @@ import { EngineBenchmarkScenarios } from "~benchmark/constant/EngineBenchmarkSce
 import { UltraConditionEngineBenchmarkScenario } from "~benchmark/constant/UltraConditionEngineBenchmarkScenario";
 import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
 import { createEngineBenchmarkConfigFn } from "~benchmark/fn/createEngineBenchmarkConfigFn";
+import { mutateParityWorldFn } from "~parity/fn/mutateParityWorldFn";
 import type { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 
 const harvestedSchema = z.object({
@@ -83,7 +84,11 @@ export const createParityScenariosFn = async ({
 				},
 			});
 	};
-	const ticksFn = (name: string, config: ParityScenarioSchema.Type["config"], startProduction: boolean) =>
+	const ticksFn = (
+		name: string,
+		config: ParityScenarioSchema.Type["config"],
+		startProduction: boolean,
+	) =>
 		scenarios.push({
 			name,
 			config,
@@ -144,15 +149,21 @@ export const createParityScenariosFn = async ({
 			if (!decoded.ok) continue;
 			const world = harvestedSchema.safeParse(decoded.value);
 			if (!world.success) continue;
-			playersFn(
-				`harvest/${file.slice(0, 12)}`,
-				{
+			const harvested = {
+				config: {
 					kind: "core",
 					value: world.data.config,
 				},
-				Math.min(seeds, 2),
-				world.data,
-			);
+				preferences: world.data.preferences,
+				initial: world.data.initial,
+			} as const;
+			playersFn(`harvest/${file.slice(0, 12)}`, harvested.config, Math.min(seeds, 2), harvested);
+			const mutant = mutateParityWorldFn(harvested, Number.parseInt(file.slice(0, 8), 16));
+			if (mutant)
+				playersFn(`mutant/${file.slice(0, 12)}`, mutant.config, 1, {
+					preferences: harvested.preferences,
+					initial: mutant.initial,
+				});
 		}
 	return scenarios;
 };
