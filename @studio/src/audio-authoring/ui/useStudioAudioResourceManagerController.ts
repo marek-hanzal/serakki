@@ -6,7 +6,7 @@ import { useStudioAudioPreview } from "~studio/audio-authoring/ui/useStudioAudio
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioProjectSearch } from "~studio/authoring-session/ui/useStudioProjectSearch";
 import { useStudioResourceImport } from "~studio/resource-authoring/ui/useStudioResourceImport";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 export namespace useStudioAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";

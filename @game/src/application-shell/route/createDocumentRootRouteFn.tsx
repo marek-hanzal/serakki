@@ -2,7 +2,7 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanst
 import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import stylesheetUrl from "~/main.css?url";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (

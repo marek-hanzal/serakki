@@ -1,9 +1,9 @@
 import type { z } from "zod";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
@@ -34,7 +34,7 @@ export const QueryDetail = ({
 						</>
 					)}
 					{ConditionDistancePresentation[query.distance].label}
-					<StudioInfoTooltip
+					<InfoTooltip
 						content={
 							<Markdown>
 								{ConditionDistancePresentation[query.distance].description}

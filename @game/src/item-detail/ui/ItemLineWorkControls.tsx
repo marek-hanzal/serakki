@@ -4,10 +4,10 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import type { ReactNode } from "react";
 import { useItemLineCountdown } from "~/item-detail/ui/useItemLineCountdown";
 import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { Tooltip } from "~/ui/ui/Tooltip";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Tooltip } from "~/primitive/ui/Tooltip";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
 	readonly runtimeMs: number;

@@ -1,7 +1,7 @@
 import { routeTree } from "~studio/routeTree.gen";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
-import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";

@@ -1,7 +1,7 @@
 import { GitBranch } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuleSummary } from "~studio/rule/ui/RuleSummary";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 /** References inspect one saved definition; the registry has no catalogue page. */
 export const ItemLogicDetail = ({

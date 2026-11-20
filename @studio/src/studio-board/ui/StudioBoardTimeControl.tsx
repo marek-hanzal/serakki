@@ -2,8 +2,8 @@ import { Clock3, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { ActionMenu } from "~studio/ui/ui/ActionMenu";
-import { Button } from "~studio/ui/ui/Button";
+import { ActionMenu } from "~studio/studio-control/ui/ActionMenu";
+import { Button } from "~/primitive/ui/Button";
 
 interface StudioBoardTimeControlProps {
 	readonly disabled: boolean;

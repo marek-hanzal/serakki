@@ -7,7 +7,7 @@ import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioColl
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { TimerActionControl } from "./TimerActionControl";
 import { useLineAuthoring } from "./useLineAuthoring";

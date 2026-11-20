@@ -1,4 +1,5 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+// long-file: 311 lines; one paused-menu dialog: backdrop, motion and every action control bind one useGameMenuActions output and host its overlay panels.
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
 import {
@@ -18,15 +19,15 @@ import { motion } from "motion/react";
 
 import type { Game } from "~/installed-game/type/Game";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 import { useGameSaveMenuController } from "~/game-menu/ui/useGameSaveMenuController";
 import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const gameMenuBackdropViewTransitionName = "serakki-game-menu-backdrop";
 const gameMenuDialogViewTransitionName = "serakki-game-menu-dialog";

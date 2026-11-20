@@ -1,8 +1,8 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 
 import { useModelContext } from "~/application-settings/ui/useModelContext";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
 /** The same global choice is rendered in launcher and in-game Settings. */
 export const SettingsSimpleMode = ({ disabled }: { readonly disabled: boolean }) => {

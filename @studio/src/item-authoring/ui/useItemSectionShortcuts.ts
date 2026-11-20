@@ -1,5 +1,5 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 import { isMatching } from "ts-pattern";

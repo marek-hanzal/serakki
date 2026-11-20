@@ -3,9 +3,9 @@ import { useState } from "react";
 import { Tags } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 /** Explores the saved definition memberships without inventing runtime identities. */
 export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
@@ -30,7 +30,7 @@ export const GroupsDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 			className="grid gap-4"
 			data-ui="ItemGroupsDetail"
 		>
-			<StudioSelect
+			<Select
 				sortBy="label"
 				fill
 				label="Group"

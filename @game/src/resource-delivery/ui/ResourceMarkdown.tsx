@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { defaultUrlTransform } from "react-markdown";
 import { readMarkdownResourceFn } from "~/game-config-resource/fn/readMarkdownResourceFn";
-import { Markdown } from "~/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 export namespace ResourceMarkdown {
 	export interface Props {

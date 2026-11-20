@@ -1,3 +1,4 @@
+// long-file: 302 lines; one Pattern editor: the neighbor grid and the requirement picker share the selected cell and its expectation.
 import type { z } from "zod";
 import { Asterisk, Box, Eraser, MapPin, Plus, SquareDashed } from "lucide-react";
 import { useState } from "react";
@@ -16,8 +17,8 @@ import { PatternRuleHelp } from "~studio/rule/ui/PatternRuleHelp";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Button } from "~studio/ui/ui/Button";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Button } from "~/primitive/ui/Button";
 
 const cellRequirements = [
 	{

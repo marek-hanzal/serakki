@@ -1,34 +1,15 @@
-import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
-import { Effect, Option, SubscriptionRef } from "effect";
+import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
-import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
-import { readCheatAvailabilityFx } from "~/application-settings/fx/readCheatAvailabilityFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
-import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { readSoundSettingsFx } from "~/application-settings/fx/readSoundSettingsFx";
-
-/** Completes the cheat preference readiness gate exactly once. */
-const applyLauncherCheatAvailabilityHydrationFx = Effect.fn(
-	"applyLauncherCheatAvailabilityHydrationFx",
-)((available: boolean) =>
-	Effect.uninterruptible(
-		Effect.gen(function* () {
-			if (yield* Atom.get(LauncherCheatAvailabilityReadyAtom)) return;
-			yield* applyCheatAvailabilityFx(available);
-			yield* Atom.set(LauncherCheatAvailabilityReadyAtom, true);
-		}),
-	),
-);
 
 /** Publishes persisted mode once without overwriting later native window events. */
 const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHydrationFx")(
@@ -46,7 +27,8 @@ const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHyd
  * The authoritative launcher bootstrap AsyncResult.
  *
  * Required preferences publish as soon as their reads complete;
- * the final success still waits for every required bootstrap branch.
+ * the final success still waits for every required bootstrap branch,
+ * including the application's own catalog branch from the startup config.
  */
 export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 	const config = get(LauncherStartupConfigAtom);
@@ -54,10 +36,6 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
 	return Effect.gen(function* () {
-		const catalog = yield* GameDirectoryCatalog;
-		const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
-			Effect.tap(applyLauncherCheatAvailabilityHydrationFx),
-		);
 		const windowModeFx = Effect.serviceOption(WindowModePreferences).pipe(
 			Effect.flatMap((preferences) =>
 				Option.isSome(preferences)
@@ -68,23 +46,10 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		const soundFx = readSoundSettingsFx().pipe(
 			Effect.tap((sound) => Atom.set(SoundSettingsAtom, sound)),
 		);
-		const catalogFx = catalog.refreshFx.pipe(
-			Effect.andThen(SubscriptionRef.get(catalog.state)),
-			Effect.flatMap((state) =>
-				state.type === "ready"
-					? readDefaultPackageIdFx({
-							candidates: state.games,
-						})
-					: Effect.fail(
-							new Error("GameDirectory catalog did not publish a ready snapshot."),
-						),
-			),
-		);
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
-		return yield* Effect.all(
+		const { result } = yield* Effect.all(
 			{
-				defaultPackageId: catalogFx,
-				cheatsAvailable: cheatAvailabilityFx,
+				result: config.startupFx,
 				hero: Atom.getResult(LauncherHeroAtom, {
 					suspendOnWaiting: true,
 				}),
@@ -95,12 +60,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			{
 				concurrency: "unbounded",
 			},
-		).pipe(
-			Effect.map(
-				({ defaultPackageId }): LauncherStartup.Result => ({
-					defaultPackageId,
-				}),
-			),
 		);
+		return result;
 	});
 }).pipe(Atom.keepAlive);

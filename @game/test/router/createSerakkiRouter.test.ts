@@ -1,6 +1,6 @@
 import { routeTree } from "~/routeTree.gen";
 // @vitest-environment jsdom
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";

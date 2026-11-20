@@ -1,4 +1,5 @@
-import { sortOptionsByLabelFn } from "~studio/ui/fn/sortOptionsByLabelFn";
+// long-file: 396 lines; one search draft: query, debounced Fuse matches, result cursor, virtual menu scroll and committed choice share one open lifetime.
+import { sortOptionsByLabelFn } from "~/primitive/fn/sortOptionsByLabelFn";
 import { match } from "ts-pattern";
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import {
@@ -22,8 +23,8 @@ import {
 	type KeyboardEvent,
 } from "react";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
-import { useFuseSearch } from "~studio/ui/ui/useFuseSearch";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
+import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 
 export namespace useStudioSearchComboboxController {
 	export interface Props<Value extends string | number> {

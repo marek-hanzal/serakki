@@ -1,4 +1,4 @@
-import { RangeControl } from "~studio/ui/ui/RangeControl";
+import { RangeControl } from "~/primitive/ui/RangeControl";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
 /** Shared sound preferences rendered from the canonical settings model. */
 export const SettingsSound = () => {

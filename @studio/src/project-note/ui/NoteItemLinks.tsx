@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 
 interface NoteItemLinksProps {
 	readonly itemUids: ReadonlyArray<number>;

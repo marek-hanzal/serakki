@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { encodeRouteIdFn } from "~studio/application-shell/fn/encodeRouteIdFn";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 import type { readApplicationLaunchFx } from "./readApplicationLaunchFx";
 

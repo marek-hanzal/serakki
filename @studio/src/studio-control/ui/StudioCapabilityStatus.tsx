@@ -2,9 +2,9 @@ import type { LucideIcon } from "lucide-react";
 import { Power } from "lucide-react";
 import { useIsPresent } from "motion/react";
 
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 interface StudioCapabilityStatusProps {
 	readonly actionLabel: string;

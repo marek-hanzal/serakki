@@ -1,5 +1,6 @@
+// long-file: 412 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
 import { resolvePath } from "@tanstack/react-router";
-import { isMatching, match, P } from "ts-pattern";
+import { isMatching, P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -26,64 +27,11 @@ import { useAuthoringFormValidation } from "~studio/authoring-form/ui/useAuthori
 import { validateAuthoringFormFn } from "~studio/authoring-form/ui/validateAuthoringFormFn";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
 import { readProjectFormDestinationForPathFn } from "~studio/project-authoring/fn/readProjectFormDestinationForPathFn";
+import { readProjectFormValidationLocationFn } from "~studio/project-authoring/fn/readProjectFormValidationLocationFn";
 import { type ProjectFormDestination } from "~studio/project-authoring/type/ProjectFormDestination";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { focusStudioFieldFx } from "~studio/studio-control/fx/focusStudioFieldFx";
-
-const ProjectFormPathLabelBySegment = {
-	defaultSpaceSize: "Default Space size",
-	height: "Height",
-	hero: "Hero image",
-	start: "Initial layout",
-	title: "Title",
-	introduction: "Introduction",
-	width: "Width",
-} as const satisfies Partial<Record<string, string>>;
-
-const readProjectFormValidationLocationFn = (
-	path: ReadonlyArray<PropertyKey>,
-	values: ProjectFormSchema.Type,
-) => {
-	const [head, second, third] = path;
-	return match({
-		head,
-		second,
-		third,
-	})
-		.with(
-			{
-				head: "start",
-				second: "initialSpaceUids",
-				third: P.select(P.number),
-			},
-			(third) => {
-				const entry = values.start.initialSpaceUids[third];
-				return entry === undefined
-					? "Board"
-					: (values.spaces.find(({ uid }) => uid === entry)?.title ?? entry);
-			},
-		)
-		.with(
-			{
-				head: "spaces",
-				second: P.select(P.number),
-			},
-			(second) => values.spaces[second]?.title ?? "Spaces",
-		)
-		.otherwise(() => {
-			const labels = path.flatMap((segment) => {
-				if (typeof segment !== "string") return [];
-				const label: unknown = Reflect.get(ProjectFormPathLabelBySegment, segment);
-				return typeof label !== "string"
-					? []
-					: [
-							label,
-						];
-			});
-			return labels.length === 0 ? "Project" : labels.join(" → ");
-		});
-};
 
 const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveProjectConfigFx.Props, "projectId">) =>

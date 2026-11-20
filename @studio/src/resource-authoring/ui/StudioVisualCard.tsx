@@ -8,8 +8,8 @@ import { Image as ImageIcon } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { ArtworkCardLink } from "~studio/ui/ui/ArtworkCardLink";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 
 export const StudioVisualCard = ({
 	filter,

@@ -1,6 +1,6 @@
 import type { PropsWithChildren, ReactNode } from "react";
 
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
 interface StudioFormSectionProps extends PropsWithChildren {
 	readonly action?: ReactNode;
@@ -23,7 +23,7 @@ export const StudioFormSection = ({
 		className="grid min-w-0 gap-3"
 		data-ui="StudioFormSection"
 	>
-		<StudioFormSectionDivider
+		<FormSectionDivider
 			action={action}
 			description={description}
 			required={required}

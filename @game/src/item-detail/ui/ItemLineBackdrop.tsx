@@ -1,6 +1,6 @@
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 /** Shared visual identity for a production row; its owner supplies the exact work progress. */
 export const ItemLineBackdrop = ({

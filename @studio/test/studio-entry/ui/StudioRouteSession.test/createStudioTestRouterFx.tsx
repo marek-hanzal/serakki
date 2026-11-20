@@ -7,7 +7,7 @@ import { Route as StudioRoute } from "~studio/@routes/_app/studio";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
-import { Canvas } from "~studio/ui/ui/Canvas";
+import { Canvas } from "~/primitive/ui/Canvas";
 import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
 
 export namespace createStudioTestRouterFx {

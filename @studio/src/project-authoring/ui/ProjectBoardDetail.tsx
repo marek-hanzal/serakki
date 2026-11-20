@@ -3,7 +3,7 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { useProjectBoardDetailController } from "~studio/project-authoring/ui/useProjectBoardDetailController";
 

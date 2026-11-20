@@ -1,3 +1,4 @@
+// long-file: 287 lines; one occurrence origin resolver: every operation and structural edge kind maps to a single Studio destination with its location trail.
 import { AtmosphereDetailReference } from "~studio/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ArrowUpRight } from "lucide-react";
@@ -5,7 +6,7 @@ import { match, P } from "ts-pattern";
 import type { GraphEdge } from "~studio/graph/type/GraphEdge";
 import type { GraphOperation } from "~studio/graph/type/GraphOperation";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 
 /** An executable operation still keeps definition-authored inputs and outcomes at their own location. */

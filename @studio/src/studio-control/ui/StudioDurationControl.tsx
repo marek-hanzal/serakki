@@ -4,7 +4,7 @@ import type { StudioValueControlProps } from "~studio/studio-control/type/Studio
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 /** Bare numbers are seconds; colon notation has unbounded minutes and a seconds part below 60. */
 const readDurationInputFn = (text: string) => {

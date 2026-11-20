@@ -10,7 +10,7 @@ import { useAtmospherePreviewController } from "~studio/atmosphere-authoring/ui/
 import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 const Preview = (props: useAtmospherePreviewController.Props) => {
 	const { hostRef, failed } = useAtmospherePreviewController({

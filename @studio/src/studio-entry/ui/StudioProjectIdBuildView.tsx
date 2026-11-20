@@ -16,11 +16,11 @@ import { StudioBuildStatus } from "~studio/studio-build/ui/StudioBuildStatus";
 import { StudioBuildValidation } from "~studio/studio-build/ui/StudioBuildValidation";
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { formatByteSizeFn } from "~studio/ui/fn/formatByteSizeFn";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Markdown } from "~studio/ui/ui/Markdown";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Markdown } from "~/primitive/ui/Markdown";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 
 const StudioBuildContent = () => {
 	const entry = useStudioEntry();

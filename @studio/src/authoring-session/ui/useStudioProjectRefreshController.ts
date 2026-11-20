@@ -9,7 +9,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 const readErrorMessageFn = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);

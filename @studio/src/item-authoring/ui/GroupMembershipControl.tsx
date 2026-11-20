@@ -5,8 +5,8 @@ import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 /** This Item chooses existing Group identities; Group creation and peer membership have their own workspace. */
 export const GroupMembershipControl = ({

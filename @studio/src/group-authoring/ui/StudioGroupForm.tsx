@@ -1,5 +1,5 @@
 import { Trash2 } from "lucide-react";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
 import { StudioItemReferenceControl } from "~studio/authoring-form/ui/StudioItemReferenceControl";
 import { createClientOnlyFn } from "@tanstack/react-start";

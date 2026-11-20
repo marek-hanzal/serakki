@@ -1,6 +1,6 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 
 /** Forms use a half-width pane, either centered or paired with a right-hand detail. */
 export const StudioFormLayout = ({

@@ -1,15 +1,15 @@
+// long-file: 291 lines; one tutorial example family: all three variants share the practice provider stack and reset-by-remount policy; the default and portal variants also share the Preview frame.
 import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import { match } from "ts-pattern";
-import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import { useEffect, useState, type ReactNode } from "react";
-import { Cause, Effect, Exit } from "effect";
+import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createTutorialGameFx } from "~/game-onboarding/fx/createTutorialGameFx";
+import { usePracticeGame } from "~/game-onboarding/ui/usePracticeGame";
 import { usePracticeBoardController } from "~/game-onboarding/ui/usePracticeBoardController";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
+
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
@@ -18,9 +18,9 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
-import { Canvas } from "~/ui/ui/Canvas";
-import { PreviewStyle } from "~/ui/constant/PreviewStyle";
-import { LinkButton } from "~/ui/ui/LinkButton";
+import { Canvas } from "~/primitive/ui/Canvas";
+import { PreviewStyle } from "~/primitive/constant/PreviewStyle";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 const silentAudio: GameAudioControl = {
 	playSfxEventFn: () => undefined,
@@ -43,54 +43,23 @@ function PracticeBoard({ spaceUid }: PracticeBoardProps) {
 	);
 }
 
-function usePracticeGame(spaceUid: TutorialSpaceUid) {
-	const [result, setResultFn] = useState<
-		| {
-				readonly kind: "loading";
-		  }
-		| {
-				readonly kind: "ready";
-				readonly resource: GameEngineResource;
-		  }
-		| {
-				readonly kind: "failed";
-				readonly error: unknown;
-		  }
-	>({
-		kind: "loading",
-	});
-	useEffect(() => {
-		const controller = new AbortController();
-		void RendererRuntime.runPromiseExit(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const resource = yield* createTutorialGameFx(spaceUid);
-					if (controller.signal.aborted) return;
-					setResultFn({
-						kind: "ready",
-						resource,
-					});
-					yield* Effect.never;
-				}),
-			),
-			{
-				signal: controller.signal,
-			},
-		).then((exit) => {
-			if (Exit.isFailure(exit) && !controller.signal.aborted)
-				setResultFn({
-					kind: "failed",
-					error: exit.cause,
-				});
-			else if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
-				console.error("Tutorial failed to close.", exit.cause);
-		});
-		return () => controller.abort();
-	}, [
-		spaceUid,
-	]);
-	if (result.kind === "failed") throw result.error;
-	return result.kind === "ready" ? result.resource : undefined;
+/** One scoped practice Game's context: failure boundary, silent audio, pack translation and engine. */
+function PracticeGameProviders({
+	resource,
+	children,
+}: {
+	readonly resource: GameEngineResource;
+	readonly children: ReactNode;
+}) {
+	return (
+		<GameCriticalFailureBoundary resource={resource}>
+			<GameAudioContext value={silentAudio}>
+				<GamePackTranslationProvider config={resource.game.config}>
+					<GameEngineProvider game={resource.game}>{children}</GameEngineProvider>
+				</GamePackTranslationProvider>
+			</GameAudioContext>
+		</GameCriticalFailureBoundary>
+	);
 }
 
 function Practice({ spaceUid }: { readonly spaceUid: TutorialSpaceUid }) {
@@ -104,15 +73,9 @@ function Practice({ spaceUid }: { readonly spaceUid: TutorialSpaceUid }) {
 			</div>
 		);
 	return (
-		<GameCriticalFailureBoundary resource={resource}>
-			<GameAudioContext value={silentAudio}>
-				<GamePackTranslationProvider config={game.config}>
-					<GameEngineProvider game={game}>
-						<PracticeBoard spaceUid={spaceUid} />
-					</GameEngineProvider>
-				</GamePackTranslationProvider>
-			</GameAudioContext>
-		</GameCriticalFailureBoundary>
+		<PracticeGameProviders resource={resource}>
+			<PracticeBoard spaceUid={spaceUid} />
+		</PracticeGameProviders>
 	);
 }
 
@@ -268,18 +231,12 @@ function PortalPractice({ resetFn }: { readonly resetFn: () => void }) {
 			</div>
 		);
 	return (
-		<GameCriticalFailureBoundary resource={resource}>
-			<GameAudioContext value={silentAudio}>
-				<GamePackTranslationProvider config={game.config}>
-					<GameEngineProvider game={game}>
-						<PortalBoard
-							game={game}
-							resetFn={resetFn}
-						/>
-					</GameEngineProvider>
-				</GamePackTranslationProvider>
-			</GameAudioContext>
-		</GameCriticalFailureBoundary>
+		<PracticeGameProviders resource={resource}>
+			<PortalBoard
+				game={game}
+				resetFn={resetFn}
+			/>
+		</PracticeGameProviders>
 	);
 }
 

@@ -1,9 +1,9 @@
 import { Download, Languages, Upload } from "lucide-react";
 import { useRef } from "react";
 import { useProjectTranslationsController } from "~studio/project-authoring/ui/useProjectTranslationsController";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
-import { Button } from "~studio/ui/ui/Button";
-import { Status } from "~studio/ui/ui/Status";
+import { Select } from "~/primitive/ui/Select";
+import { Button } from "~/primitive/ui/Button";
+import { Status } from "~/primitive/ui/Status";
 
 interface ProjectTranslationsProps extends useProjectTranslationsController.Props {}
 
@@ -22,7 +22,7 @@ export const ProjectTranslations = ({ project }: ProjectTranslationsProps) => {
 			description="Export your game's English text, add translations in the file, then import it. Import replaces the translations for that file's language and keeps the other languages."
 			action={
 				<div className="grid gap-4">
-					<StudioSelect
+					<Select
 						label="Translation language"
 						size="control"
 						disabled={controller.pending}

@@ -2,7 +2,7 @@ import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { match } from "ts-pattern";
 
 import type { PackageGameEngine as Game } from "~/installed-game/type/PackageGameEngine";
-import { ModalStyle } from "~/ui/constant/ModalStyle";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { GameMenuDialog } from "~/game-menu/ui/GameMenuDialog";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";

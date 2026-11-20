@@ -1,5 +1,5 @@
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 /** Remains usable after the replaced renderer's router and runtime have been disposed. */
 export const SessionReplacedView = ({

@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";

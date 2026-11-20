@@ -1,5 +1,5 @@
 import { match, P } from "ts-pattern";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useStudioAddChoiceOptionsController } from "./useStudioAddChoiceOptionsController";
 
 interface StudioAddChoiceOptionsProps extends useStudioAddChoiceOptionsController.Props {}

@@ -1,3 +1,4 @@
+// long-file: 354 lines; one main-menu route composition: loader saves, catalog availability and navigation admission drive the launcher actions, footer and status lines, framed by the static community-links overlay.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { isMatching, match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
@@ -10,10 +11,10 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { useGames } from "~/game-selector/ui/useGames";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { useMainMenuNavigationController } from "~/launcher/ui/useMainMenuNavigationController";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";

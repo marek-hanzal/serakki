@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import type { useStudioSelectController } from "~studio/studio-control/ui/useStudioSelectController";
+import type { useSelectController } from "~/primitive/ui/useSelectController";
 import { readItemChainQueryFn } from "~studio/graph/fn/readItemChainQueryFn";
 import { useStudioGraphQuery } from "~studio/graph/ui/useStudioGraphQuery";
 import { type StudioGraphQueryState } from "~studio/graph/type/StudioGraphQueryState";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 export namespace useItemChainController {
 	export interface Props {
@@ -13,7 +13,7 @@ export namespace useItemChainController {
 		readonly depth: string;
 		readonly search: string;
 		readonly searchQuery: string;
-		readonly depthOptions: readonly useStudioSelectController.Option<string>[];
+		readonly depthOptions: readonly useSelectController.Option<string>[];
 		readonly state: StudioGraphQueryState;
 		readonly changeDepthFn: (depth: string) => void;
 		readonly changeSearchFn: (search: string) => void;

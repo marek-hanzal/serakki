@@ -17,8 +17,8 @@ import {
 } from "./GameLoadRouteLifecycle.test/fixture";
 
 let latestRetryFn: (() => void) | undefined;
-vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
+vi.mock("~/primitive/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/primitive/ui/PrimaryButton")>();
 	return {
 		...original,
 		PrimaryButton: (

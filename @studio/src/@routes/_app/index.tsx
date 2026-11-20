@@ -1,15 +1,15 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
-import { LauncherSplashCompletedAtom } from "~studio/launcher/atom/LauncherSplashCompletedAtom";
-import { LauncherScene } from "~studio/launcher/ui/LauncherScene";
-import { useStartupSplashLifecycle } from "~studio/launcher/ui/useStartupSplashLifecycle";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
+import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
+import { LauncherScene } from "~/launcher/ui/LauncherScene";
+import { useStartupSplashLifecycle } from "~/launcher/ui/useStartupSplashLifecycle";
 
 const readLauncherSplashCompletedFx = Effect.fn("readLauncherSplashCompletedFx")(() =>
 	Atom.get(LauncherSplashCompletedAtom),

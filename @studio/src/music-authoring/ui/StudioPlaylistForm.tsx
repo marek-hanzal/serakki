@@ -1,8 +1,9 @@
+// long-file: 429 lines; one playlist draft surface: view tabs, track selection, detail fields and delete blockers render inside one audio library bound to one playlist controller.
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Save, Star, StarOff, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -27,10 +28,10 @@ import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { useStudioDiscardShortcut } from "~studio/studio-control/ui/useStudioDiscardShortcut";
 import { useStudioSaveShortcut } from "~studio/studio-control/ui/useStudioSaveShortcut";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const PlaylistReferenceLink = ({
 	path,
@@ -215,7 +216,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						}
 						heading={
 							view === "detail" || view === "delete" ? null : (
-								<StudioFormSectionDivider
+								<FormSectionDivider
 									title={match(view)
 										.with("playlist", () => "Playlist tracks")
 										.with("unused", () => "Unused tracks")
@@ -343,7 +344,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 									className="grid w-full min-w-0 gap-6"
 									data-ui="StudioPlaylistDetail"
 								>
-									<StudioFormSectionDivider title="Playlist details" />
+									<FormSectionDivider title="Playlist details" />
 									<StudioFormCard>
 										<StudioTextControl
 											name="playlist-title"

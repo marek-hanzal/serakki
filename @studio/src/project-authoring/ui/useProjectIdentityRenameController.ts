@@ -1,3 +1,4 @@
+// long-file: 260 lines; one rename dialog session: open/cancel admission, the unsaved-change decision, the admitted namespace write and its terminal route share one owner lifetime.
 import { RegistryContext } from "@effect/atom-react";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
@@ -15,7 +16,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { renameProjectIdentityFx } from "~studio/project-authoring/fx/renameProjectIdentityFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useProjectIdentityRenameController {
 	export interface Props {

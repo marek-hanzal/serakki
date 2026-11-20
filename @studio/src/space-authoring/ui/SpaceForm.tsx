@@ -1,12 +1,13 @@
+// long-file: 294 lines; one Space form page: its sections, Board editing and page chrome bind one Space draft controller.
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~studio/studio-control/ui/StudioFormDetailPanel";
 import { Image, ArrowRight } from "lucide-react";
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 import { paintSpaceMaskFn } from "~studio/space-authoring/fn/paintSpaceMaskFn";
 import { readSpaceSaveBoardFn } from "~studio/space-authoring/fn/readSpaceSaveBoardFn";
 import { SpacePreview } from "~studio/space-authoring/ui/SpacePreview";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
@@ -22,7 +23,7 @@ import { useSpaceFormNavigation } from "~studio/space-authoring/ui/useSpaceFormN
 import { useSpaceFormController } from "~studio/space-authoring/ui/useSpaceFormController";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
 interface SpaceFormProps extends useSpaceFormNavigation.Props {
 	readonly newUid?: number;
@@ -66,7 +67,7 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 				},
 			})}
 		>
-			<StudioFormSectionDivider title={sectionTitle} />
+			<FormSectionDivider title={sectionTitle} />
 			<div className="flex min-w-0 min-h-0 flex-col gap-6">
 				{match(section)
 					.with("general", () => (

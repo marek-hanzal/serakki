@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
 /** Uses the same section header and content surface as authored item details. */
 export const StudioOverviewCard = ({
@@ -19,7 +19,7 @@ export const StudioOverviewCard = ({
 		className="grid min-w-0 grid-rows-[auto_1fr] gap-3"
 		data-ui={dataUi}
 	>
-		<StudioFormSectionDivider
+		<FormSectionDivider
 			title={title}
 			action={action}
 		/>

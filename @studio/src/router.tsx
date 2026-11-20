@@ -1,7 +1,7 @@
 import { routeTree } from "~studio/routeTree.gen";
 import type { Router } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Effect, Scope } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createSerakkiRouterFx } from "~studio/application-shell/fx/createSerakkiRouterFx";

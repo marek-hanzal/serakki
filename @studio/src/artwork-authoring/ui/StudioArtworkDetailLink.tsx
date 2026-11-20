@@ -3,7 +3,7 @@ import type { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 
 /** Opens one artwork while preserving an Artwork-list search scoped to that resource. */
 export const StudioArtworkDetailLink = ({

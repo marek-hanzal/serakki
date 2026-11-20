@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { useGameEngineErrorController } from "./useGameEngineErrorController";
 
 interface GameEngineErrorViewProps extends useGameEngineErrorController.Props {}

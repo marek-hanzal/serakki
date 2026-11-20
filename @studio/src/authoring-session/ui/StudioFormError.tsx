@@ -3,8 +3,8 @@ import { RefreshCw } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioProjectRefreshController } from "~studio/authoring-session/ui/useStudioProjectRefreshController";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { Button } from "~studio/ui/ui/Button";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { Button } from "~/primitive/ui/Button";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const ProjectConflictRecovery = () => {
 	const project = useStudioProject();

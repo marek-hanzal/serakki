@@ -6,8 +6,8 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioArtworkByUid } from "~studio/artwork-authoring/ui/useStudioArtworkByUid";
 import { CreateItemLink } from "~studio/item-authoring/ui/CreateItemLink";
 import { StudioVisualDetail } from "~studio/resource-authoring/ui/StudioVisualDetail";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 /** Artwork adds Item creation to the shared visual detail navigation. */
 export const StudioArtworkDetail = ({

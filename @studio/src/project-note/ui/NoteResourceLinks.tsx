@@ -6,8 +6,8 @@ import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourc
 import { StudioArtworkDetailLink } from "~studio/artwork-authoring/ui/StudioArtworkDetailLink";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { Button } from "~studio/ui/ui/Button";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { Button } from "~/primitive/ui/Button";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 
 interface NoteResourceLinksProps {
 	readonly resourceUids: ReadonlyArray<number>;

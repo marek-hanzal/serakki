@@ -1,6 +1,6 @@
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";

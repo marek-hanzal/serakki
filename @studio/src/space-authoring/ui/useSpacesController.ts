@@ -5,7 +5,7 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 export namespace useSpacesController {
 	export interface Output {

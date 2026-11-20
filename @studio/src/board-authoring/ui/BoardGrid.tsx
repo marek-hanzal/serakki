@@ -1,9 +1,10 @@
+// long-file: 419 lines; one Board grid: detail and edit modes share cell geometry, slot projection and Item content; edit adds its tool rail and drag preview over the same cells.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { match } from "ts-pattern";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { memo, useMemo } from "react";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { createPortal } from "react-dom";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Move, Paintbrush, Eraser, SquareMinus, SquarePlus, X } from "lucide-react";
@@ -17,8 +18,8 @@ import type { BoardGridPosition } from "~studio/board-authoring/type/BoardGridPo
 import { useBoardGridEditController } from "~studio/board-authoring/ui/useBoardGridEditController";
 import type { SizeSchema } from "~/item-location/schema/SizeSchema";
 import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { BoardGridSlotClassName } from "~studio/board-authoring/constant/BoardGridSlotClassName";
 
 interface BoardGridCommonProps extends SizeSchema.Type {

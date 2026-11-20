@@ -1,11 +1,11 @@
 import { ArrowRight, Check, LoaderCircle, X } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Overlay } from "~studio/ui/ui/Overlay";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Overlay } from "~studio/studio-control/ui/Overlay";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
 import { BrowserDirectoryPickerUnsupportedDialog } from "./BrowserDirectoryPickerUnsupportedDialog";
 import type { useDirectorySaveController } from "./useDirectorySaveController";
 

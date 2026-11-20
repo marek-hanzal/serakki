@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { match } from "ts-pattern";
 
 /** Both failed-bootstrap routes retain the exact displayed failure's retry consent. */

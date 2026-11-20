@@ -1,9 +1,9 @@
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { FileArchive, FolderOpen } from "lucide-react";
 import { useRootFatalErrorController } from "~/application-shell/ui/useRootFatalErrorController";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 interface RootFatalErrorViewProps extends useRootFatalErrorController.Props {}
 

@@ -1,8 +1,8 @@
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { ButtonLinkProps } from "~studio/ui/type/ButtonLinkProps";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import type { ButtonLinkProps } from "~/primitive/type/ButtonLinkProps";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 
 const rowClassName =
 	"ak-list-row flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";

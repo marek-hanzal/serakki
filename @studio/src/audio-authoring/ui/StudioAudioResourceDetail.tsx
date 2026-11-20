@@ -1,44 +1,37 @@
+// long-file: 302 lines; one routed audio detail: header, section tabs, preview player and the read-only view render from one detail controller projection; edit and delete own their sections.
 import type { z } from "zod";
-import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
-import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
-import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
 import { useStudioAudioResourceDetailController } from "~studio/audio-authoring/ui/useStudioAudioResourceDetailController";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match, P } from "ts-pattern";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { StudioAudioPreviewPlayer } from "~studio/audio-authoring/ui/StudioAudioPreviewPlayer";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 import { FileQuestion, Pencil } from "lucide-react";
 import { useMemo } from "react";
 
 import { useStudioAudioPreview } from "~studio/audio-authoring/ui/useStudioAudioPreview";
-import { useStudioResourceMetadataEditController } from "~studio/resource-authoring/ui/useStudioResourceMetadataEditController";
-import { useStudioAudioResourceDeleteController } from "~studio/audio-authoring/ui/useStudioAudioResourceDeleteController";
+import { StudioAudioResourceEdit } from "~studio/audio-authoring/ui/StudioAudioResourceEdit";
+import { StudioAudioResourceDelete } from "~studio/audio-authoring/ui/StudioAudioResourceDelete";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 
 import { SfxEventPresentation } from "~studio/sfx-authoring/constant/SfxEventPresentation";
-import { formatByteSizeFn } from "~studio/ui/fn/formatByteSizeFn";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { Status } from "~studio/ui/ui/Status";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
+import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Status } from "~/primitive/ui/Status";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 
 const StudioAudioPreview = ({
 	resource,
@@ -97,179 +90,6 @@ const StudioAudioResourceUsageFact = ({ resourceUid }: { readonly resourceUid: n
 			label="Usage"
 			value={labels.length === 0 ? "Unused" : labels.join(", ")}
 		/>
-	);
-};
-
-const StudioAudioResourceEdit = ({
-	resource,
-	type,
-}: {
-	readonly resource: z.infer<typeof ResourceProjectionSchema>;
-	readonly type: "music" | "sfx";
-}) => {
-	const studioEntry = useStudioEntry();
-
-	const project = useStudioProject();
-	const controller = useStudioResourceMetadataEditController({
-		resource,
-		type,
-	});
-	if (controller.missing && !controller.retainDraft)
-		return (
-			<StudioSectionPage
-				header={
-					<StudioSectionNavigation
-						leading={
-							<StudioHistoryBackButton
-								from={studioEntry}
-								to={type === "music" ? "./music" : "./sfx"}
-								params={{
-									projectId: project.projectId,
-								}}
-							/>
-						}
-						title={
-							<StudioSectionTitle
-								section={type === "music" ? "Track" : "SFX"}
-								name={resource.uid}
-							/>
-						}
-					/>
-				}
-			>
-				<Status
-					dataUi="StudioAudioResourceNotFound"
-					icon={FileQuestion}
-					title="Audio not found"
-				/>
-			</StudioSectionPage>
-		);
-	return (
-		<StudioFormSectionPage
-			confirmation={controller.confirmation}
-			discardFn={controller.discardFn}
-			error={controller.error}
-			saveEnabled={controller.dirty && controller.canSave}
-			saveFn={controller.saveFn}
-			saving={controller.saving}
-			title={
-				<StudioSectionTitle
-					section={type === "music" ? "Track" : "SFX"}
-					name={resource.title}
-				/>
-			}
-			leading={
-				<StudioHistoryBackButton
-					from={studioEntry}
-					to={
-						type === "music"
-							? "./music/$resourceUid/$sectionId"
-							: "./sfx/$resourceUid/$sectionId"
-					}
-					params={{
-						projectId: project.projectId,
-						resourceUid: resource.uid,
-						sectionId: "view",
-					}}
-				/>
-			}
-		>
-			<section
-				data-ui="StudioAudioResourceEdit"
-				className="grid w-full min-w-0 gap-6"
-			>
-				<StudioFormSectionDivider title={type === "music" ? "Edit track" : "Edit SFX"} />
-				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
-				<StudioTextControl
-					name="title"
-					label="Name"
-					value={controller.title}
-					onChangeFn={controller.setTitleFn}
-					error={controller.titleError}
-				/>
-			</section>
-		</StudioFormSectionPage>
-	);
-};
-
-const StudioAudioResourceDelete = ({
-	resource,
-	type,
-}: {
-	readonly resource: z.infer<typeof ResourceProjectionSchema>;
-	readonly type: "music" | "sfx";
-}) => {
-	const project = useStudioProject();
-	const usages = readGameResourceUsagesFn(project.config).filter(
-		(usage) => usage.resourceUid === resource.uid,
-	);
-	const assigned = usages.length > 0;
-	const controller = useStudioAudioResourceDeleteController({
-		resourceUid: resource.uid,
-		type,
-	});
-	const usageRows = assigned
-		? usages.map((usage) => (
-				<StudioReferenceRow
-					key={usage.path.join(".")}
-					title={usage.ownerLabel}
-					detail={
-						SfxEventPresentation.find(({ event }) => event === usage.roleLabel)
-							?.label ?? usage.roleLabel
-					}
-				/>
-			))
-		: undefined;
-	return (
-		<>
-			<StudioDeleteSection
-				entity={type === "music" ? "track" : "sound effect"}
-				dataUi="StudioAudioResourceDelete"
-				stateDataUi="StudioAudioDeleteState"
-				blockedCount={usages.length}
-				title={assigned ? "This audio is still in use" : undefined}
-				description={
-					assigned
-						? "Force delete also removes the assignments below."
-						: "Nothing in the saved project uses this audio."
-				}
-				action={
-					<DangerButton
-						data-action={assigned ? "force delete audio" : "delete audio"}
-						data-ui="StudioAudioDeleteOpen"
-						onClick={controller.openFn}
-					>
-						{assigned ? "Force delete…" : "Delete"}
-					</DangerButton>
-				}
-			>
-				{usageRows}
-			</StudioDeleteSection>
-			{controller.confirming ? (
-				<StudioDeleteDialog
-					actionName="audio"
-					confirmDataUi="StudioAudioDeleteConfirm"
-					confirmLabel={assigned ? "Force delete" : "Delete"}
-					dataUi="StudioAudioDeleteDialog"
-					error={controller.error}
-					force={assigned}
-					name={resource.title}
-					onCancelFn={controller.cancelFn}
-					onConfirmFn={() => void controller.confirmFn()}
-					pending={controller.deleting}
-					title={assigned ? "Force delete audio?" : "Delete audio?"}
-					warning={
-						assigned
-							? "This permanently deletes the audio and removes its assignments. This cannot be undone."
-							: undefined
-					}
-				>
-					{assigned ? (
-						<Scrollable className="ak-list mt-3 grid max-h-52">{usageRows}</Scrollable>
-					) : null}
-				</StudioDeleteDialog>
-			) : null}
-		</>
 	);
 };
 
@@ -423,7 +243,7 @@ export const StudioAudioResourceDetail = ({
 							data-ui="StudioAudioResourceView"
 							className="grid min-w-0 gap-[var(--ak-viewport-gap)]"
 						>
-							<StudioFormSectionDivider
+							<FormSectionDivider
 								title={type === "music" ? "Track details" : "SFX details"}
 							/>
 							<div className="grid grid-cols-2 items-start gap-[var(--ak-viewport-gap)]">
@@ -431,7 +251,7 @@ export const StudioAudioResourceDetail = ({
 									className="grid min-w-0 gap-3"
 									data-ui="StudioAudioResourceMetadata"
 								>
-									<StudioFormSectionDivider
+									<FormSectionDivider
 										title="Metadata"
 										variant="secondary"
 										action={

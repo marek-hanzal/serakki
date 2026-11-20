@@ -8,8 +8,8 @@ import { NoteContentMaxLength } from "~studio/project-note/constant/NoteContentM
 import { NoteLinkPickers } from "~studio/project-note/ui/NoteLinkPickers";
 import { NoteItemLinks } from "~studio/project-note/ui/NoteItemLinks";
 import { NoteResourceLinks } from "~studio/project-note/ui/NoteResourceLinks";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 /** One draft editor for note creation and edits; callers own persistence and draft state. */
 export const NoteForm = ({

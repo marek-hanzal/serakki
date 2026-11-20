@@ -1,3 +1,4 @@
+// long-file: 543 lines; one item Form session: draft baseline, save admission, invalid-section focus, capability seeding and unsaved-changes registration guard the same current Form and draft session.
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -26,7 +27,7 @@ import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCap
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { InteractionDraftDefault } from "~studio/item-authoring/ui/InteractionDraftDefault";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { readStudioFormValidationMessageFn as readSharedValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 

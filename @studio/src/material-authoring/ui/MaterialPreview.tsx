@@ -1,3 +1,4 @@
+// long-file: 294 lines; one Material preview: local preview lighting state, its controls and the map and result renders share one lifecycle.
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ImageOff, Lightbulb, Moon } from "lucide-react";
@@ -7,10 +8,10 @@ import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { PointLight } from "~/lighting/type/PointLight";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { ArtworkPreview } from "~studio/tile-rendering/ui/ArtworkPreview";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 
@@ -251,7 +252,7 @@ export const MaterialPreview = ({
 								label="Preview lighting"
 								description="Only affects this preview. Darkness removes both ambient and test light to isolate emission and bloom."
 							>
-								<StudioSelect
+								<Select
 									label="Preview lighting"
 									size="control"
 									value={mode}

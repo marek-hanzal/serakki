@@ -2,7 +2,7 @@ import { MaterialDetailReference } from "~studio/material-authoring/ui/MaterialD
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { ArtworkTilePreview } from "~studio/item-authoring/ui/ArtworkTilePreview";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 /** Presents the assigned Material and tile scale. */
 export const ArtworkDetail = ({

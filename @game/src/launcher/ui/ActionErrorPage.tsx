@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from "react";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 interface ActionErrorPageProps extends PropsWithChildren {
 	readonly description: string;

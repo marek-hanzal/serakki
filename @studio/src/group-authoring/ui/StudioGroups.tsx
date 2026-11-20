@@ -5,16 +5,16 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, Tags, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 
 const readGroupUidFn = (group: z.infer<typeof GroupSchema>) => group.uid;
 

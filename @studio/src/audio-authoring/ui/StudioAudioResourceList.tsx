@@ -7,10 +7,10 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioAudioResourceListController } from "~studio/audio-authoring/ui/useStudioAudioResourceListController";
 import type { useStudioAudioPreview } from "~studio/audio-authoring/ui/useStudioAudioPreview";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { formatByteSizeFn } from "~studio/ui/fn/formatByteSizeFn";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 export namespace StudioAudioResourceList {
 	export interface Selection {

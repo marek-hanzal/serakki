@@ -1,11 +1,11 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { Unlink } from "lucide-react";
 import { useMemo } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioResourceUsageRow } from "~studio/resource-authoring/ui/StudioResourceUsageRow";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 /** UID matching keeps even wrongly typed references visible in either visual library. */
 export const StudioVisualUsage = ({

@@ -1,14 +1,14 @@
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { FormSectionDivider } from "~/ui/ui/FormSectionDivider";
-import { Select } from "~/ui/ui/Select";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Select } from "~/primitive/ui/Select";
 import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";
 import { SettingsSimpleMode } from "~/application-settings/ui/SettingsSimpleMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { SettingsLanguage } from "~/application-settings/ui/SettingsLanguage";
 import { SettingsCursorSize } from "~/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 import { Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 const WindowModeOptions: ReadonlyArray<{

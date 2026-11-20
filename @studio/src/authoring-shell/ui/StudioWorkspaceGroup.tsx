@@ -4,13 +4,13 @@ import { ChevronRight } from "lucide-react";
 import { useCallback } from "react";
 import type { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWorkspaceGroups";
 import type { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
-import { useHoverMenuController } from "~studio/ui/ui/useHoverMenuController";
+import { useHoverMenuController } from "~studio/studio-control/ui/useHoverMenuController";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { workspaceTabClassName } from "~studio/ui/constant/workspaceTabClassName";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Button } from "~studio/ui/ui/Button";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { workspaceTabClassName } from "~studio/studio-control/constant/workspaceTabClassName";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Button } from "~/primitive/ui/Button";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 interface StudioWorkspaceGroupProps {
 	readonly group: StudioWorkspaceGroups.Group;

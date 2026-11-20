@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FactList } from "~studio/ui/ui/FactList";
+import { FactList } from "~studio/studio-control/ui/FactList";
 
 export const DetailFacts = ({
 	children,

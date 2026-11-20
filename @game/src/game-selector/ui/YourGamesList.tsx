@@ -1,23 +1,20 @@
+// long-file: 297 lines; one installed-games grid: catalog states, import-settlement row keys and the directory card's open and remove controls present one catalog state.
 import { useAtomValue } from "@effect/atom-react";
-import { LoaderCircle, PackageOpen, Play, Trash2 } from "lucide-react";
+import { PackageOpen, Play, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type MouseEvent, type ReactNode } from "react";
-import { match } from "ts-pattern";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import { GamePreview } from "~/game-selector/ui/GamePreview";
+import { catalogCardClassName } from "~/game-selector/constant/catalogCardClassName";
 
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { Status } from "~/ui/ui/Status";
-
-const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Status } from "~/primitive/ui/Status";
 
 export namespace YourGamesList {
 	export interface Navigation {
@@ -83,62 +80,6 @@ const CatalogOpenLink = ({
 		>
 			{children}
 		</LinkButtonLink>
-	);
-};
-
-const GamePreview = ({
-	iconUrl,
-	opening = false,
-	pending = false,
-}: {
-	readonly opening?: boolean;
-} & useGamePreviewController.Props) => {
-	const preview = useGamePreviewController({
-		iconUrl,
-		pending,
-	});
-	return (
-		<div
-			className="group/preview absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35"
-			{...readDataUiFn({
-				dataUi: "GamePreview",
-				state: {
-					opening,
-				},
-			})}
-		>
-			{match(preview)
-				.with(
-					{
-						status: "pending",
-					},
-					() => <PackageOpen className="size-16 text-subtle/40" />,
-				)
-				.with(
-					{
-						status: "image",
-					},
-					({ url, key, onFailureFn }) => (
-						<MediaImage
-							key={key}
-							src={url}
-							alt=""
-							className="size-full object-contain p-4 transition-[transform,opacity] duration-300 ease-out group-hover/game:scale-105 group-data-[ui-opening=true]/preview:opacity-60"
-							onFailureFn={onFailureFn}
-						/>
-					),
-				)
-				.with(
-					{
-						status: "fallback",
-					},
-					() => <Play className="size-14 text-accent" />,
-				)
-				.exhaustive()}
-			{opening ? (
-				<LoaderCircle className="pointer-events-none absolute size-8 animate-spin text-accent" />
-			) : null}
-		</div>
 	);
 };
 

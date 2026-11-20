@@ -1,11 +1,11 @@
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 import type { LucideIcon } from "lucide-react";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 export namespace StudioSectionShortcutNavigation {
 	export interface Option<Value extends string> {

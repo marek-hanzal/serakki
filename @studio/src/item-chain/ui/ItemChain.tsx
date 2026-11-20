@@ -1,6 +1,6 @@
 import { useItemChainController } from "~studio/item-chain/ui/useItemChainController";
 import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { ItemChainResult } from "~studio/item-chain/ui/ItemChainResult";
 import { ItemChainPaths } from "~studio/item-chain/ui/ItemChainPaths";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
@@ -36,7 +36,7 @@ export const ItemChain = ({
 						/>
 					</div>
 				)}
-				<StudioSelect
+				<Select
 					label="Depth"
 					size="control"
 					value={controller.depth}

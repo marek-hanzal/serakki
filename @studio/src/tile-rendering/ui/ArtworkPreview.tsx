@@ -1,6 +1,6 @@
 import { ImageOff } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useArtworkPreviewController } from "~studio/tile-rendering/ui/useArtworkPreviewController";
 
 interface ArtworkPreviewProps extends useArtworkPreviewController.Props {

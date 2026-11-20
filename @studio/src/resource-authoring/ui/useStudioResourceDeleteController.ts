@@ -15,7 +15,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { deleteStudioResourceFx } from "~studio/resource-authoring/fx/deleteStudioResourceFx";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioResourceDeleteController {
 	export interface Props {

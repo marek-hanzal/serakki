@@ -1,6 +1,6 @@
 import type { MouseEventHandler, PropsWithChildren, ReactNode } from "react";
-import { CursorClassName } from "~/ui/constant/CursorClassName";
-import type { CursorSemantic } from "~/ui/type/CursorSemantic";
+import { CursorClassName } from "~/primitive/constant/CursorClassName";
+import type { CursorSemantic } from "~/primitive/type/CursorSemantic";
 import { LauncherHero } from "~/launcher/ui/LauncherHero";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 

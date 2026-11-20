@@ -1,7 +1,7 @@
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { motion } from "motion/react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";

@@ -1,20 +1,20 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioMcp as StudioMcpCapability } from "~studio/authoring-mcp/service/StudioMcp";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { StudioMcpSections } from "./StudioMcpSections";
 import { StudioMcpServer } from "./StudioMcpServer";
 import { StudioMcpStatus } from "./StudioMcpStatus";

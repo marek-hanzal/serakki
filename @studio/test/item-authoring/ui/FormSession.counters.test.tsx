@@ -1,0 +1,261 @@
+// long-file: 261 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
+// @vitest-environment jsdom
+import {
+	item,
+	projectFn,
+	render,
+	selectCounterFn,
+	setFixtureItem,
+	state,
+	U,
+} from "./FormSession.test/fixture";
+import { act } from "react";
+import { describe, expect, it } from "vitest";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { ConditionsSection } from "~studio/item-authoring/ui/ConditionsSection";
+import { InteractionsSection } from "~studio/item-authoring/ui/InteractionsSection";
+import { ItemCountersControl } from "~studio/item-authoring/ui/ItemCountersControl";
+import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
+
+describe("item section form session", () => {
+	it("can remove initial equipment while keeping catalogue Counters available to a new Item Rule", async () => {
+		state.persisted = undefined;
+		state.project = {
+			...projectFn(),
+			config: {
+				...projectFn().config,
+				itemById: new Map(),
+				groups: [
+					{
+						uid: U.charged,
+						title: "charged items",
+					},
+				],
+			},
+		};
+		let session: ReturnType<typeof useFormSession>;
+		const Probe = () => {
+			session = useFormSession();
+			return <ItemCountersControl />;
+		};
+		const { container, renderSection } = await render(<Probe />, true);
+		const clickFn = async (selector: string) => {
+			const button = container.querySelector<HTMLButtonElement>(selector);
+			if (button === null) throw new Error(`Missing button ${selector}.`);
+			await act(async () => button.click());
+		};
+		await act(async () => {
+			session.form.setFieldValue("conditions", [
+				{
+					uid: U.stock,
+					title: "Stock",
+					root: {
+						type: "counter",
+						counterUid: 0,
+						min: 1,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
+					},
+				},
+			]);
+			session.form.setFieldValue("interval", [
+				{
+					uid: U.interval,
+					intervalMs: 100,
+					type: "sequence",
+					available: U.stock,
+					outcome: [
+						{
+							type: "remove",
+						},
+					],
+				},
+			]);
+		});
+
+		await clickFn('[data-action="open item initial counters"]');
+		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
+		await clickFn(`${countersPanel} [data-action="create collection entry"]`);
+		await clickFn('[data-action="choose owner charge"]');
+		expect(session!.form.state.values.counters).toHaveLength(1);
+		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+			counterUid: 0,
+		});
+		await clickFn(`${countersPanel} [data-action="remove collection entry"]`);
+		expect(session!.form.state.values.counters).toEqual([]);
+		await renderSection(<ConditionsSection />, "conditions");
+		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
+		await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
+		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+			counterUid: U.sharedCharge,
+		});
+		expect(session!.form.state.values.counters).toEqual([]);
+		expect(state.saveItem).not.toHaveBeenCalled();
+	});
+
+	it("binds catalogue Counters to a counterpart branch with Item and Group selectors", async () => {
+		const owner = ItemSchema.parse({
+			...item,
+			counters: [
+				{
+					uid: U.sharedCharge,
+					initial: 1,
+					min: 0,
+				},
+			],
+			conditions: [
+				{
+					uid: U.chargedCondition,
+					title: "Charged",
+					root: {
+						type: "counter",
+						counterUid: U.sharedCharge,
+						min: 1,
+					},
+				},
+			],
+			interactions: [
+				{
+					uid: U.applyCharge,
+					on: "apply",
+					selector: {
+						type: "item",
+						itemUid: U.target,
+					},
+					receiver: {
+						type: "sequence",
+						available: U.chargedCondition,
+						outcome: [
+							{
+								type: "counter",
+								counterUid: U.sharedCharge,
+								delta: -1,
+							},
+						],
+					},
+				},
+			],
+		});
+		const target = ItemSchema.parse({
+			...item,
+			uid: U.target,
+			conditions: [],
+			title: "Target",
+			groups: [
+				U.charged,
+			],
+			counters: [
+				{
+					uid: U.sharedCharge,
+					initial: 1,
+					min: 0,
+				},
+				{
+					uid: U.targetCharge,
+					initial: 1,
+					min: 0,
+				},
+			],
+		});
+		setFixtureItem(owner);
+		setFixtureItem(target);
+		setFixtureItem({
+			...target,
+			uid: U.peer,
+			title: "Peer",
+			counters: target.counters?.slice(0, 1),
+		});
+		state.persisted = owner;
+		state.saveItem.mockImplementation(async ({ item: saved }) => {
+			state.persisted = saved;
+			setFixtureItem(saved);
+			return saved;
+		});
+		let session: ReturnType<typeof useFormSession> | undefined;
+		const Probe = () => {
+			session = useFormSession();
+			return (
+				<InteractionsSection
+					direction="apply"
+					onSelectedIndexChangeFn={() => undefined}
+				/>
+			);
+		};
+		const { container, renderSection } = await render(<Probe />);
+		await renderSection(<Probe />, "apply", 0);
+		const clickFn = async (selector: string, text?: string) => {
+			const button = Array.from(
+				container.querySelectorAll<HTMLButtonElement>(selector),
+			).findLast((button) => text === undefined || button.textContent.includes(text));
+			if (button === undefined) throw new Error(`Missing counterpart control ${selector}.`);
+			await act(async () => button.click());
+		};
+		await clickFn('[data-ui-title="Apply"] [data-action^="edit apply"]');
+		await clickFn(
+			'[data-ui="StudioInteractionBranch"][data-branch="receiver"] [data-action="open line outcomes"]',
+		);
+		await clickFn('[data-ui-title="Outcomes"] [data-action^="edit outcome"]');
+		await selectCounterFn(container, "Target charge");
+		expect(session?.form.state.values.interactions?.[0].receiver).toMatchObject({
+			outcome: [
+				{
+					type: "counter",
+					counterUid: U.targetCharge,
+					delta: -1,
+				},
+			],
+		});
+		await clickFn('[data-action="edit condition available"]', "View rules");
+		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
+		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
+			"Owner charge",
+		);
+		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
+		expect(session?.form.state.values.conditions[0].root).toMatchObject({
+			counterUid: U.targetCharge,
+		});
+		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
+			"Target charge",
+		);
+		await act(async () =>
+			session?.form.setFieldValue("interactions", (rules) =>
+				rules?.map((rule) => ({
+					...rule,
+					selector: {
+						type: "group",
+						groupUid: U.charged,
+					},
+					receiver: {
+						type: "sequence",
+						available: rule.receiver?.available,
+						outcome: [
+							{
+								type: "counter",
+								counterUid: U.sharedCharge,
+								delta: -1,
+							},
+						],
+					},
+				})),
+			),
+		);
+		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
+		await act(async () => {
+			// Use a UID absent from the owner to exercise the dormant reference at Save.
+			session?.form.setFieldValue("conditions[0].root", {
+				type: "counter",
+				counterUid: U.targetCharge,
+				min: 1,
+				minInclusive: true,
+				maxInclusive: true,
+				not: false,
+			});
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem).toHaveBeenCalledOnce();
+		expect(state.saveItem.mock.lastCall?.[0].item.conditions[0].root).toMatchObject({
+			counterUid: U.targetCharge,
+		});
+	});
+});

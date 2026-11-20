@@ -3,7 +3,7 @@ import { routeTree } from "~web/routeTree.gen";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { createWebRouterFx } from "~web/application-shell/fx/createWebRouterFx";
 
 it.each([

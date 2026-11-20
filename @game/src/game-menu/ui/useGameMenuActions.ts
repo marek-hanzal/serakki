@@ -1,3 +1,4 @@
+// long-file: 496 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -27,7 +28,7 @@ import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 

@@ -1,9 +1,10 @@
+// long-file: 260 lines; one production-line list: presence motion, per-line make admission, progress backdrop and blocking hint render one Detail line projection.
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { ItemLineBlockingHint } from "~/item-detail/type/ItemLineBlockingHint";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { SectionEnd } from "~/ui/ui/SectionEnd";
+import { SectionEnd } from "~/primitive/ui/SectionEnd";
 import { Info } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";

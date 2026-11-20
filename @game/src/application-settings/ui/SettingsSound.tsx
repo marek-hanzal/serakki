@@ -1,4 +1,4 @@
-import { RangeControl } from "~/ui/ui/RangeControl";
+import { RangeControl } from "~/primitive/ui/RangeControl";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 /** Shared sound preferences rendered from the canonical settings model. */

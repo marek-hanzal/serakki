@@ -1,7 +1,7 @@
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { Select } from "~/ui/ui/Select";
+import { Select } from "~/primitive/ui/Select";
 
 export const SettingsLanguage = () => {
 	const model = useModelContext();

@@ -1,5 +1,6 @@
+// long-file: 282 lines; one Material catalogue: search, usage filter and the virtual card grid share the catalogue's preview renderer and usage counts.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
@@ -17,13 +18,13 @@ import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { ArtworkCardLink } from "~studio/ui/ui/ArtworkCardLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 const materialFilters = [
 	{
@@ -254,7 +255,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioMaterials"
 			>
-				<StudioFormSectionDivider title="Materials" />
+				<FormSectionDivider title="Materials" />
 				<div
 					ref={preview.hostRef}
 					className="pointer-events-none invisible fixed left-0 top-0 size-66"

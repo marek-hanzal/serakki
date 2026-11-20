@@ -1,4 +1,4 @@
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
 import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResourceUrlFn";
 import { siteContent } from "~web/site-home/constant/siteContent";
 import { ArrowRight } from "lucide-react";

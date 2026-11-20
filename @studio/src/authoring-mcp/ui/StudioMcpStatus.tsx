@@ -1,4 +1,4 @@
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 type StudioMcpStatusTone = "danger" | "muted" | "success";
 

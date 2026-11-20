@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { useContext } from "react";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 /** The latest four steps return through the same live visit owner without touching the draft. */
 export const StudioFormPanelBreadcrumbs = ({

@@ -5,8 +5,8 @@ import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseS
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
 
 export const AtmospherePhaseDetail = ({
 	phase,

@@ -1,7 +1,9 @@
+// long-file: 632 lines; one chain reading view: step, source, operation, output-set and roll levels share the GraphResult node lookup and logic-owner parsing.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
+import { readInteractionActionSummaryFn } from "~studio/item-authoring/fn/readInteractionActionSummaryFn";
 import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
 import { readGraphLogicIdFn } from "~studio/graph/fn/readGraphLogicIdFn";
 import { ArrowRight } from "lucide-react";
@@ -15,8 +17,8 @@ import { GraphNodeReference } from "~studio/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~studio/graph/ui/GraphOriginLink";
 import { ProductionLineInputs } from "~studio/item-authoring/ui/ProductionLineInputs";
 import { QuantityValue } from "~studio/item-definition/ui/QuantityValue";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
@@ -628,4 +630,3 @@ export const ItemChainResult = ({
 		</div>
 	);
 };
-import { readInteractionActionSummaryFn } from "~studio/item-authoring/fn/readInteractionActionSummaryFn";

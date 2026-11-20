@@ -1,6 +1,6 @@
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { Overlay } from "~studio/ui/ui/Overlay";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { Overlay } from "~studio/studio-control/ui/Overlay";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 
 export const BrowserDirectoryPickerUnsupportedDialog = ({
 	onCloseFn,

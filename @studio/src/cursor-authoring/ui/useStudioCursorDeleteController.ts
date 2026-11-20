@@ -10,7 +10,7 @@ import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFor
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioCursorDeleteController {
 	export interface Props {

@@ -8,7 +8,7 @@ import type { readMarkdownResourceFn } from "~/game-config-resource/fn/readMarkd
 import { readMarkdownResourcesFn } from "~/game-config-resource/fn/readMarkdownResourcesFn";
 import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 const IntroductionImage = ({
 	reference,

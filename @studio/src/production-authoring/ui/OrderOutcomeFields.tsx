@@ -9,8 +9,8 @@ import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAu
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
-import { Markdown } from "~studio/ui/ui/Markdown";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
+import { Markdown } from "~/primitive/ui/Markdown";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 
 /** Exact Production recipe authoring; Self follows the actual Item subject. */
 export const OrderOutcomeFields = ({

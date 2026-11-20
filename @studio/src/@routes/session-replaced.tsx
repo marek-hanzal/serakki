@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import stylesheetUrl from "~studio/main.css?url";
-import { SessionReplacedView } from "~studio/application-shell/ui/SessionReplacedView";
+import { SessionReplacedView } from "~/application-shell/ui/SessionReplacedView";
 
 export const Route = createFileRoute("/session-replaced")({
 	head: () => ({

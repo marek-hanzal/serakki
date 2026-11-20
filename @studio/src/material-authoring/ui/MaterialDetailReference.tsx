@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Links authored surface identity to its owning Material editor. */
 export const MaterialDetailReference = ({

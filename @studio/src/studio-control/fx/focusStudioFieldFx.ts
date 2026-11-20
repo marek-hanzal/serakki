@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
+import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
 
 /** Callers own the focus request; native DOM and the current foreground own field usability. */
 export const focusStudioFieldFx = ({

@@ -1,17 +1,18 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+// long-file: 282 lines; one load-slot overlay: the slot catalog, one mount's fresh slot read and its age and date formatting present a single save read.
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { ArrowLeft, ArrowRight, Clock3, History, Save, LoaderCircle } from "lucide-react";
 import { motion } from "motion/react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import type { Game } from "~/installed-game/type/Game";
 import { useGameSaveSlots } from "~/game-menu/ui/useGameSaveSlots";
-import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
-import { Button } from "~/ui/ui/Button";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
+import { artworkCardClassName } from "~/primitive/constant/artworkCardClassName";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ArtworkCardContent } from "~/primitive/ui/ArtworkCardContent";
+import { Button } from "~/primitive/ui/Button";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
 const slots = [
 	{

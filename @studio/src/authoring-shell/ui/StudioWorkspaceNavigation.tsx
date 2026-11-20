@@ -9,12 +9,12 @@ import { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWo
 import { StudioWorkspaceGroup } from "~studio/authoring-shell/ui/StudioWorkspaceGroup";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import type { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
-import { Button } from "~studio/ui/ui/Button";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
-import { WorkspaceNavigation } from "~studio/ui/ui/WorkspaceNavigation";
-import { workspaceTabClassName } from "~studio/ui/constant/workspaceTabClassName";
+import { Button } from "~/primitive/ui/Button";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Tooltip } from "~/primitive/ui/Tooltip";
+import { WorkspaceNavigation } from "~studio/studio-control/ui/WorkspaceNavigation";
+import { workspaceTabClassName } from "~studio/studio-control/constant/workspaceTabClassName";
 
 interface StudioWorkspaceNavigationProps {
 	readonly activeWorkspace: StudioWorkspaceRoutes.Id | undefined;

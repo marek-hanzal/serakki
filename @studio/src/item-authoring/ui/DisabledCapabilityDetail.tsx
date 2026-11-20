@@ -2,8 +2,8 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { LucideIcon } from "lucide-react";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { Status } from "~studio/ui/ui/Status";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { Status } from "~/primitive/ui/Status";
 
 /** Opens the capability form with explicit enable intent, leaving persistence to Save. */
 export const DisabledCapabilityDetail = ({

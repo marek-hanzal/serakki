@@ -1,12 +1,12 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 
-import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { ArrowLeft } from "lucide-react";
 import type { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
 /** Renders the save-scoped Speed up option from one authoritative model. */
 export const Cheats = ({

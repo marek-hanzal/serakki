@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 

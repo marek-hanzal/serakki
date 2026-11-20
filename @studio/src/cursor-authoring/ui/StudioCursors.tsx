@@ -11,7 +11,7 @@ import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema"
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ArtworkCardLink } from "~studio/ui/ui/ArtworkCardLink";
+import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 
 const StudioCursorCard = ({ cursorId }: { readonly cursorId: CursorSlotEnumSchema.Type }) => {
 	const project = useStudioProject();

@@ -8,8 +8,8 @@ import type { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetai
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { readArtworkMaterialKeyFn } from "~/artwork-material/fn/readArtworkMaterialKeyFn";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 const ArtworkStatus = ({

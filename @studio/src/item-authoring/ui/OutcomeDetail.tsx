@@ -11,13 +11,13 @@ import { projectAuthoredOutcomeFn } from "~studio/outcome/fn/projectAuthoredOutc
 import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
 import { Outcomes } from "~studio/outcome/ui/Outcomes";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
+import { Markdown } from "~/primitive/ui/Markdown";
 
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
 
 import { SpaceDetailReference } from "~studio/space-authoring/ui/SpaceDetailReference";
 
@@ -92,7 +92,7 @@ export const OutcomeDetail = ({
 		>
 			<h4 className="flex items-center gap-1 pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 				{title ?? "Outcomes"}
-				<StudioInfoTooltip
+				<InfoTooltip
 					content={
 						description ?? (
 							<Markdown>
@@ -160,7 +160,7 @@ export const OutcomeDetail = ({
 							},
 							(gated) => (
 								<div className="mb-3 grid gap-3">
-									<StudioFormSectionDivider
+									<FormSectionDivider
 										title="Conditions"
 										variant="secondary"
 									/>
@@ -168,7 +168,7 @@ export const OutcomeDetail = ({
 										value={gated}
 										item={item}
 									/>
-									<StudioFormSectionDivider
+									<FormSectionDivider
 										title="Outcomes"
 										variant="secondary"
 									/>

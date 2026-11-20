@@ -1,7 +1,7 @@
 import { DropHelp } from "~studio/production-authoring/ui/DropHelp";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { OrderHelp } from "~studio/production-authoring/ui/OrderHelp";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 export const SpaceHelp = () => (
 	<StudioPageHelp

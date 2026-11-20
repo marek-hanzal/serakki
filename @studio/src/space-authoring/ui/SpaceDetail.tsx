@@ -1,3 +1,4 @@
+// long-file: 299 lines; one Space detail page: its chrome and the general, board, atmosphere and delete sections share one Space lookup and its commands.
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
@@ -13,10 +14,10 @@ import { readSpaceDeleteBlockerLocationFn } from "~studio/space-authoring/fn/rea
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { Copy, Map as MapIcon, Pencil } from "lucide-react";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
@@ -25,8 +26,8 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
@@ -210,7 +211,7 @@ export const SpaceDetail = ({
 					},
 				})}
 			>
-				{section === "delete" ? null : <StudioFormSectionDivider title={sectionTitle} />}
+				{section === "delete" ? null : <FormSectionDivider title={sectionTitle} />}
 				{error === undefined ? null : <p className="text-danger">{error}</p>}
 
 				{match(section)

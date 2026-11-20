@@ -2,9 +2,9 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ArrowRight, Check, LoaderCircle, Play, RotateCcw } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { useMainMenuController } from "~/launcher/ui/useMainMenuController";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 
 export namespace MainMenu {
 	export interface GameLinkProps {

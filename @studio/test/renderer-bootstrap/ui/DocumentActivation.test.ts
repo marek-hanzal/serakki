@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { routeTree } from "~studio/routeTree.gen";
-import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~studio/application-shell/fx/createSerakkiRouterFx";

@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LoaderCircle, PackageCheck, TriangleAlert } from "lucide-react";
@@ -8,8 +8,8 @@ import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberContr
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
 
 interface StudioBuildStatusProps {
 	readonly result?: ReactNode;

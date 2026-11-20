@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 /** Shared immediate Order contract for Production help. */
 export const OrderHelp = () => (

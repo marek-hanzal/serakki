@@ -2,13 +2,13 @@ import { routeTree } from "~studio/routeTree.gen";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
-import { LoadingScreen } from "~studio/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererGraphicsUnavailableError } from "~studio/application-shell/error/RendererGraphicsUnavailableError";
+import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";

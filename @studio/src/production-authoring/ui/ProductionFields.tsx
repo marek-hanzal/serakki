@@ -1,13 +1,13 @@
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { EyeOff, List } from "lucide-react";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
 import { LineFields } from "~studio/production-authoring/ui/LineFields";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
 const defaultProduction: ProductionDraft.Production = {
 	uid: 0,
@@ -50,7 +50,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				onChangeFn={onLineChangeFn}
 			/>
 			<StudioFormCard>
-				<StudioFormSectionDivider title="Production Line" />
+				<FormSectionDivider title="Production Line" />
 				<div className="grid gap-4">
 					<group.AppField name="artwork">
 						{(field) => (

@@ -36,6 +36,7 @@ export default defineConfig({
 				"lucide-react",
 				"motion/react",
 				"@floating-ui/react",
+				"@tanstack/react-virtual",
 				"three",
 			].map((name) => ({
 				find: new RegExp(`^${name}$`),

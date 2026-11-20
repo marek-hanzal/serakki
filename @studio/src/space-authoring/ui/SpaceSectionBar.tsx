@@ -6,9 +6,9 @@ import { useSpaceSectionBarController } from "~studio/space-authoring/ui/useSpac
 
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 
 type SpaceSectionBarProps = useSpaceSectionBarController.Props & {
 	readonly actions?: ReactNode;

@@ -1,6 +1,6 @@
 import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Select } from "~/primitive/ui/Select";
 import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";
 import { SettingsCursorSize } from "~studio/application-settings/ui/SettingsCursorSize";
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
@@ -43,9 +43,9 @@ export const SettingsGeneral = () => {
 					className="mx-4 mb-4 grid gap-3"
 					disabled={model.blocked}
 				>
-					<StudioFormSectionDivider title="Window" />
+					<FormSectionDivider title="Window" />
 					<div data-ui="SettingsWindowModeOptions">
-						<StudioSelect
+						<Select
 							label="Window"
 							actionLabel="window mode"
 							size="control"

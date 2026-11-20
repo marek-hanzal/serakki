@@ -1,3 +1,4 @@
+// long-file: 282 lines; one graph identity resolver: every node kind maps to its single Studio destination link or missing-reference text.
 import type { z } from "zod";
 import { MaterialDetailReference } from "~studio/material-authoring/ui/MaterialDetailReference";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
@@ -7,7 +8,7 @@ import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import type { GraphNode } from "~studio/graph/type/GraphNode";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 
 /** Composite graph identities stay opaque; links admit only their canonical numeric UID component. */

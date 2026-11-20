@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-@import "./ui/ui/tokens.css";
-@import "./ui/ui/platform.css";
-@import "./ui/ui/shared-primitives.css";
-@import "./ui/ui/failure-screen.css";
+@import "./primitive/ui/tokens.css";
+@import "./primitive/ui/platform.css";
+@import "./primitive/ui/shared-primitives.css";
+@import "./primitive/ui/failure-screen.css";
 @import "./game-shell/ui/game-shell.css";
 @import "./application-shell/ui/route-transitions.css";
 

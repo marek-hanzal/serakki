@@ -7,7 +7,7 @@ import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { LineAuthoringContext } from "~studio/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
@@ -61,7 +61,7 @@ const BranchAction = ({
 			dataUi="StudioInteractionBranch"
 			data-branch={branch}
 		>
-			<StudioFormSectionDivider
+			<FormSectionDivider
 				title={dragged ? "Dragged Item" : "Target Item"}
 				afterTitle={
 					thisItemLabel === undefined ? undefined : (

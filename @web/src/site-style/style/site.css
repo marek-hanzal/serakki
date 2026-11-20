@@ -1,7 +1,7 @@
 @import "~web/site-style/style/tokens.css";
 @import "~web/site-shell/style/site-transitions.css";
 @import "~web/site-artwork/style/artwork-image.css";
-@import "~/ui/ui/failure-screen.css";
+@import "~/primitive/ui/failure-screen.css";
 
 @layer base {
 	html {

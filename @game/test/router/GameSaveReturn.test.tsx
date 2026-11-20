@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { act, forwardRef, type MouseEventHandler } from "react";
 import { createRoot } from "react-dom/client";
-import type { ButtonAnchor } from "~/ui/type/ButtonAnchor";
+import type { ButtonAnchor } from "~/primitive/type/ButtonAnchor";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
@@ -16,8 +16,8 @@ import {
 } from "./GameLoadRouteLifecycle.test/fixture";
 
 let latestReturnFn: MouseEventHandler<HTMLAnchorElement> | undefined;
-vi.mock("~/ui/ui/createButtonAnchorFn", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/ui/ui/createButtonAnchorFn")>();
+vi.mock("~/primitive/ui/createButtonAnchorFn", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/primitive/ui/createButtonAnchorFn")>();
 	return {
 		createButtonAnchorFn: (...args: Parameters<typeof original.createButtonAnchorFn>) => {
 			const Anchor = original.createButtonAnchorFn(...args);

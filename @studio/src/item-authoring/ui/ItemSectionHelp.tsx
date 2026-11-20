@@ -1,7 +1,7 @@
 import { DropHelp } from "~studio/production-authoring/ui/DropHelp";
 import { OrderHelp } from "~studio/production-authoring/ui/OrderHelp";
 import { ConditionHelp } from "~studio/condition/ui/ConditionHelp";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 

@@ -1,5 +1,5 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";

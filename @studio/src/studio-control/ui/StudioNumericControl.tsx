@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";

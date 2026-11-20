@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
 const controls = [
 	{

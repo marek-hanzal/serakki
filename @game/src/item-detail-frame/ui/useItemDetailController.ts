@@ -1,3 +1,4 @@
+// long-file: 496 lines; one mounted Detail owner: watch identity, request generation, Board-change retirement, menu preemption, open/close transitions and Escape share one mutable owner state.
 import { useAtom } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -10,7 +11,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { isMatching, match, P } from "ts-pattern";

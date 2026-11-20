@@ -15,8 +15,8 @@ import { ProjectSectionLink } from "~studio/project-authoring/ui/ProjectSectionL
 import { useProjectSectionShortcuts } from "~studio/project-authoring/ui/useProjectSectionShortcuts";
 import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 
 export const ProjectDetail = ({
 	children,
@@ -86,9 +86,7 @@ export const ProjectDetail = ({
 				</StudioSectionBar>
 			}
 		>
-			{sectionId === "translations" ? null : (
-				<StudioFormSectionDivider title={sectionTitle} />
-			)}
+			{sectionId === "translations" ? null : <FormSectionDivider title={sectionTitle} />}
 			{children}
 		</StudioSectionPage>
 	);

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createFormHook } from "@tanstack/react-form";
 import { StudioFormContexts } from "~studio/studio-control/ui/StudioFormContexts";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
-import type { useStudioSelectController } from "~studio/studio-control/ui/useStudioSelectController";
+import type { useSelectController } from "~/primitive/ui/useSelectController";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationControl";
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
@@ -170,7 +170,7 @@ const StudioDurationField = ({
 interface StudioChoiceFieldProps {
 	readonly description?: ReactNode;
 	readonly label: string;
-	readonly options: ReadonlyArray<useStudioSelectController.Option<string>>;
+	readonly options: ReadonlyArray<useSelectController.Option<string>>;
 }
 
 const StudioChoiceField = ({ description, label, options }: StudioChoiceFieldProps) => {

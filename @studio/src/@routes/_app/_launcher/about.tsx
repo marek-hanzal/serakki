@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 
-import { AboutPortraitUrls } from "~studio/launcher/constant/AboutPortraitUrls";
-import { About } from "~studio/launcher/ui/About";
-import { AboutEasterEgg } from "~studio/launcher/ui/AboutEasterEgg";
-import { AboutJumpscare } from "~studio/launcher/ui/AboutJumpscare";
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
+import { About } from "~/launcher/ui/About";
+import { AboutEasterEgg } from "~/launcher/ui/AboutEasterEgg";
+import { AboutJumpscare } from "~/launcher/ui/AboutJumpscare";
 import { LauncherPageLayout } from "~studio/launcher/ui/LauncherPageLayout";
 
 const aboutEasterEggDelayMs = 2_000;

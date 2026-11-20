@@ -1,8 +1,8 @@
 import { useCallback, type PropsWithChildren } from "react";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { useStudioFormPanelsController } from "~studio/studio-control/ui/useStudioFormPanelsController";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 /** Each depth owns one stable native target; portals never register render callbacks or draft data. */
 const PanelSlot = ({

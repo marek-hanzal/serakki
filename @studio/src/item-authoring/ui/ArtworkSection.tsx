@@ -1,9 +1,9 @@
 import { MaterialSelector } from "~studio/material-authoring/ui/MaterialSelector";
 import { Image, Layers3 } from "lucide-react";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
@@ -175,7 +175,7 @@ export const ArtworkSection = () => {
 			data-ui="StudioArtworkForm"
 		>
 			<StudioFormCard>
-				<StudioFormSectionDivider
+				<FormSectionDivider
 					icon={Image}
 					title="Artwork"
 					description="The Item's usual look. Used when no Variant's Condition is met, and in catalogue and reference previews."
@@ -200,7 +200,7 @@ export const ArtworkSection = () => {
 				>
 					{() => <ArtworkFormPreview />}
 				</StudioFormDetailPanel>
-				<StudioFormSectionDivider
+				<FormSectionDivider
 					icon={Layers3}
 					title="Variants"
 					description="The first Variant whose Condition is met supplies the Material. Move variants up or down to change their priority. All use the same Scale."

@@ -5,8 +5,8 @@ import { CircleAlert, LoaderCircle, Save } from "lucide-react";
 import { match, P } from "ts-pattern";
 
 import { StudioPersistenceStatusAtom } from "~studio/authoring-session/atom/StudioPersistenceStatusAtom";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 /** Keeps background persistence failures visible independently from an entity form's Save. */
 export const StudioPersistenceStatus = ({ projectId }: { readonly projectId: string }) => {

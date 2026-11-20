@@ -1,10 +1,10 @@
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { Save, X } from "lucide-react";
 
 import type { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Overlay } from "~studio/ui/ui/Overlay";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Overlay } from "~studio/studio-control/ui/Overlay";
 
 /** Confirms an exact fresh write snapshot above an optional pending leave decision. */
 export const StudioDraftConflictDialog = ({

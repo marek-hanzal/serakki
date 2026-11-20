@@ -11,6 +11,8 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
+import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
 import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
@@ -70,6 +72,10 @@ export const prepareDefaultStartupFn = (nativeWindow = true) => {
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);
 	registry.set(LauncherStartupConfigAtom, {
 		heroUrl: "hero.png",
+		heroFx: prepareLauncherHeroFx({
+			fallbackUrl: "hero.png",
+		}),
+		startupFx: prepareGameLauncherStartupFx(),
 	});
 	const writeSoundFn = vi.fn();
 	const writeLogFn = vi.fn(() => Promise.resolve());

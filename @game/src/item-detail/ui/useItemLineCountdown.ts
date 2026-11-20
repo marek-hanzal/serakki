@@ -2,7 +2,7 @@ import { useContext } from "react";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 
 /** Keeps countdown text attached to the displayed job through replacement and exit motion. */
 export const useItemLineCountdown = (jobId?: RuntimeIdSchema.Type) => {

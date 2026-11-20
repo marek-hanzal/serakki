@@ -1,13 +1,13 @@
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 import { Save, Trash2, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
-import { Button } from "~studio/ui/ui/Button";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { Button } from "~/primitive/ui/Button";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { useStudioUnsavedChangesDialogController } from "./useStudioUnsavedChangesDialogController";
 
 interface StudioUnsavedChangesPromptProps extends useStudioUnsavedChangesDialogController.Props {}

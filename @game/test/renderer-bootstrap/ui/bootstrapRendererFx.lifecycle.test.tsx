@@ -3,7 +3,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { routeTree } from "~/routeTree.gen";
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";

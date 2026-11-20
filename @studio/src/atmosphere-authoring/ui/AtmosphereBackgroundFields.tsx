@@ -1,6 +1,7 @@
+// long-file: 284 lines; one Background capability panel: its default, Material-derived controls, bloom availability and enable/disable edit one phase value.
 import { AtmosphereBackgroundModeEnumSchema } from "~/atmosphere/schema/AtmosphereBackgroundModeEnumSchema";
-import { Button } from "~studio/ui/ui/Button";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { Button } from "~/primitive/ui/Button";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
@@ -13,9 +14,9 @@ import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpen
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
 
 const defaultBackground = {
 	visible: true,

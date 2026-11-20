@@ -1,11 +1,11 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { match } from "ts-pattern";
 import { useStore } from "@tanstack/react-form";
 import { PowerOff } from "lucide-react";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const CapabilityHelp = {
 	production:

@@ -9,11 +9,11 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 import { match } from "ts-pattern";
 
 const spaceFilters = [

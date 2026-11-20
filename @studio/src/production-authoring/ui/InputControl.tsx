@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDistanceControl } from "~studio/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";

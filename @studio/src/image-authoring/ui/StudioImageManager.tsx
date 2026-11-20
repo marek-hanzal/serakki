@@ -1,7 +1,8 @@
+// long-file: 268 lines; one Image library page: filters, empty states, import controls and the virtual card grid bind one manager controller.
 import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
@@ -27,9 +28,9 @@ import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage"
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioImageManagerController } from "~studio/image-authoring/ui/useStudioImageManagerController";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 
 interface StudioImageManagerProps {
 	readonly filterEnabled?: boolean;
@@ -225,7 +226,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioImageManager"
 			>
-				<StudioFormSectionDivider title="Images" />
+				<FormSectionDivider title="Images" />
 				{controller.importError === undefined ? null : (
 					<p className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 						{String(controller.importError)}

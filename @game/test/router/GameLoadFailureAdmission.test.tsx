@@ -1,95 +1,15 @@
 // @vitest-environment jsdom
+import { mountFailureFn, replayClickFn } from "./GameLoadFailureAdmission.test/fixture";
 import { Effect } from "effect";
-import { act, forwardRef, type MouseEventHandler } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
+import { act } from "react";
+import { expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { ButtonAnchor } from "~/ui/type/ButtonAnchor";
 import {
 	clearSaveMock,
 	createGame,
 	createGameFxMock,
-	createHarness,
-	loadRoute,
 	packageId,
-	renderRouter,
-	setUpGameLoadRouteTest,
-	tearDownGameLoadRouteTest,
 } from "./GameLoadRouteLifecycle.test/fixture";
-
-let latestClickFn: MouseEventHandler<HTMLAnchorElement> | undefined;
-vi.mock("~/ui/ui/createButtonAnchorFn", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/ui/ui/createButtonAnchorFn")>();
-	return {
-		createButtonAnchorFn: (...args: Parameters<typeof original.createButtonAnchorFn>) => {
-			const Anchor = original.createButtonAnchorFn(...args);
-			return forwardRef<HTMLAnchorElement, ButtonAnchor.Props>((props, ref) => {
-				if (
-					"data-action" in props &&
-					(props["data-action"] === "exit to main menu" ||
-						props["data-action"] === "clear failed save and exit")
-				)
-					latestClickFn = props.onClick;
-				return (
-					<Anchor
-						{...props}
-						ref={ref}
-					/>
-				);
-			});
-		},
-	};
-});
-
-const readClickFn = () => {
-	if (!latestClickFn) throw new Error("Missing native failure Link click handler.");
-	return latestClickFn;
-};
-// Replay the actual native Link closure through a React event, including its Router navigation.
-const replayClickFn = async (onClickFn: MouseEventHandler<HTMLAnchorElement>) => {
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	try {
-		await act(async () => root.render(<a onClick={onClickFn}>Retained action</a>));
-		await act(async () => container.querySelector("a")?.click());
-	} finally {
-		await act(async () => root.unmount());
-		container.remove();
-	}
-};
-const mountFailureFn = async (saveFailure: boolean) => {
-	latestClickFn = undefined;
-	createGameFxMock.mockReturnValue(
-		Effect.fail(
-			saveFailure
-				? new GameSaveBootstrapError({
-						cause: new Error("Synthetic invalid save"),
-						saveKey: {
-							packageId,
-						},
-					})
-				: new Error("Synthetic bootstrap failed"),
-		),
-	);
-	const f = createHarness(`/action/load-game/${packageId}`);
-	await loadRoute(f.router);
-	const container = await renderRouter(f.router);
-	const action = saveFailure ? "clear failed save and exit" : "exit to main menu";
-	return {
-		...f,
-		container,
-		action,
-		clickFn: readClickFn(),
-	};
-};
-
-beforeEach(setUpGameLoadRouteTest);
-afterEach(async () => {
-	await act(async () => vi.advanceTimersByTimeAsync(2500));
-	await tearDownGameLoadRouteTest();
-});
 
 it.each([
 	false,

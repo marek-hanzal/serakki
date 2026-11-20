@@ -5,8 +5,8 @@ import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema"
 import { useItemActionController } from "~/item-detail/ui/useItemActionController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 
 export namespace ItemActionControls {
 	export interface Props extends useItemDetailPresentation.ContentProps {

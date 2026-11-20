@@ -1,4 +1,4 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, redirect } from "@tanstack/react-router";
@@ -7,8 +7,8 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Status } from "~/ui/ui/Status";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
 import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
 import { useStartupSplashLifecycle } from "~/launcher/ui/useStartupSplashLifecycle";

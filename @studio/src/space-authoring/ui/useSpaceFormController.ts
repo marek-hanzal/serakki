@@ -1,3 +1,4 @@
+// long-file: 393 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
 import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
@@ -8,7 +9,7 @@ import { Cause, Exit, Option } from "effect";
 import { readProjectCommandFailureFn } from "~studio/project-authoring/fn/readProjectCommandFailureFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import { readSpaceAuthoringIssuesFn } from "~studio/space-authoring/fn/readSpaceAuthoringIssuesFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

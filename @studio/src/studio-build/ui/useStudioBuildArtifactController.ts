@@ -10,7 +10,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";

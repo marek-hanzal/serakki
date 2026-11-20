@@ -5,7 +5,7 @@ import { Cause } from "effect";
 
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 type ValidProject = Extract<
 	ProjectCandidateSchema.Type,

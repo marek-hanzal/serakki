@@ -14,8 +14,8 @@ import {
 	recoveryCause,
 	observed,
 } from "./SaveRecoveryFailure.test/fixture";
-vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
+vi.mock("~/primitive/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/primitive/ui/PrimaryButton")>();
 	return {
 		...original,
 		PrimaryButton: (

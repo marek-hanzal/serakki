@@ -21,8 +21,8 @@ const retained = vi.hoisted<{
 	closeFn?: () => void;
 	queryFn?: (query: string) => void;
 }>(() => ({}));
-vi.mock("~/ui/ui/ItemSpotlight", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/ui/ui/ItemSpotlight")>();
+vi.mock("~/primitive/ui/ItemSpotlight", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/primitive/ui/ItemSpotlight")>();
 	return {
 		ItemSpotlight: (props: Parameters<typeof original.ItemSpotlight>[0]) => {
 			retained.selectFn = props.onSelectItemFn;

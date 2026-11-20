@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 
 /** Keeps icon-only Studio form actions aligned with collection navigation controls. */
 export const StudioIconButton = forwardRef<

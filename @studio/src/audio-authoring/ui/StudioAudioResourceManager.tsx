@@ -1,9 +1,10 @@
+// long-file: 307 lines; one shared Music/SFX library page: search, preview volume, import controls, help and library content bind one manager controller.
 import type { z } from "zod";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
@@ -22,9 +23,9 @@ import type { useStudioAudioResourceManagerController } from "~studio/audio-auth
 import type { useStudioAudioResourceListController } from "~studio/audio-authoring/ui/useStudioAudioResourceListController";
 import { StudioAudioResourceList } from "~studio/audio-authoring/ui/StudioAudioResourceList";
 
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 
 interface StudioAudioResourceManagerProps extends useStudioAudioResourceListController.Props {
 	readonly children?: ReactNode;
@@ -172,9 +173,7 @@ export const StudioAudioResourceManager = ({
 				})}
 			>
 				{heading === null ? null : (
-					<div className="mb-4">
-						{heading ?? <StudioFormSectionDivider title={title} />}
-					</div>
+					<div className="mb-4">{heading ?? <FormSectionDivider title={title} />}</div>
 				)}
 				{notice}
 				{errorMessage === undefined ? null : (

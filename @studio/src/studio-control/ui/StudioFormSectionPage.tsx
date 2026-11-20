@@ -1,5 +1,6 @@
+// long-file: 260 lines; one routed form chrome: draft or direct save state, the Save/Discard actions and shortcuts and the locked body share one save lifecycle.
 import { match, P } from "ts-pattern";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
@@ -7,15 +8,15 @@ import type { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/us
 import type { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
 import { useStudioSaveShortcut } from "~studio/studio-control/ui/useStudioSaveShortcut";
 import { useStudioDiscardShortcut } from "~studio/studio-control/ui/useStudioDiscardShortcut";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { Save, Undo2 } from "lucide-react";
 import { useCallback, type PropsWithChildren, type ReactNode, type SyntheticEvent } from "react";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionNavigationSeparator } from "~studio/authoring-shell/ui/StudioSectionNavigationSeparator";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { StudioFormContent } from "~studio/studio-control/ui/StudioFormContent";
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
 

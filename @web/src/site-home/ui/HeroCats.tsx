@@ -2,7 +2,7 @@ import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageS
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { useRef } from "react";
 import { useScrollArtworkController } from "~web/scroll-artwork/ui/useScrollArtworkController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match } from "ts-pattern";
 
 const initialCat = readWebsiteImageSourceFn("world-british-shorthair");

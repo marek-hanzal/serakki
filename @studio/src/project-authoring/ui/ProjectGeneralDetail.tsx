@@ -9,8 +9,8 @@ import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
 
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { ProjectOverview } from "~studio/project-authoring/ui/ProjectOverview";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { ProjectIdentityRenameDialog } from "~studio/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~studio/project-authoring/ui/useProjectIdentityRenameController";
 import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourceThumbnail";

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { Flame } from "lucide-react";
 import { useContext } from "react";
 
@@ -10,7 +10,7 @@ import { StudioCollectionOption } from "~studio/studio-control/ui/StudioCollecti
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { InputControl } from "~studio/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~studio/production-authoring/ui/DraftDefaults";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
@@ -51,7 +51,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		]);
 	return (
 		<section className="grid min-w-0 content-start gap-3">
-			<StudioFormSectionDivider
+			<FormSectionDivider
 				description={
 					<Markdown>
 						{

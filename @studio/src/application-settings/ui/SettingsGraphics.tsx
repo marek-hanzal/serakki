@@ -1,6 +1,6 @@
 import { useModelContext } from "~studio/application-settings/ui/useModelContext";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~studio/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
 const controls = [
 	{

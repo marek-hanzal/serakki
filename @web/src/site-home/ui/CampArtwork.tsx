@@ -1,7 +1,7 @@
 import { readWebsiteImageSourceFn } from "~web/site-artwork/fn/readWebsiteImageSourceFn";
 import { create } from "motion/react-m";
 import { useCampArtworkController } from "~web/site-home/ui/useCampArtworkController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 
 const MotionArtworkImage = create(ArtworkImage);

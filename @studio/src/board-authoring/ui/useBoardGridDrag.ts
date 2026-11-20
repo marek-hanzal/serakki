@@ -8,7 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { PointerDragThreshold } from "~studio/ui/constant/PointerDragThreshold";
+import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 import type { BoardGridCell } from "~studio/board-authoring/type/BoardGridCell";
 import type { BoardGridPosition } from "~studio/board-authoring/type/BoardGridPosition";
 

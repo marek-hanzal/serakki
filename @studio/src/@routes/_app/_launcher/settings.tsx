@@ -3,12 +3,12 @@ import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { LauncherPageLayout } from "~studio/launcher/ui/LauncherPageLayout";
 import { ModelProvider } from "~studio/application-settings/ui/ModelProvider";
 import { useSettingsModel } from "~studio/application-settings/ui/useSettingsModel";
-import { useLauncherSettingsBack } from "~studio/launcher/ui/useLauncherSettingsBack";
+import { useLauncherSettingsBack } from "~/launcher/ui/useLauncherSettingsBack";
 
 const sections = [
 	{

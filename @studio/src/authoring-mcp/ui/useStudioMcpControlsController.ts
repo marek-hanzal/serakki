@@ -6,7 +6,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 import { StudioMcpSections } from "./StudioMcpSections";
 
 export namespace useStudioMcpControlsController {

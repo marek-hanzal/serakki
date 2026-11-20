@@ -1,10 +1,10 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { InputsControl } from "~studio/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~studio/production-authoring/ui/OutcomeControl";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
@@ -52,7 +52,7 @@ export const LineFields = ({
 		>
 			<StudioFormCard>
 				{label === null ? null : (
-					<StudioFormSectionDivider
+					<FormSectionDivider
 						title={label ?? "Line"}
 						variant="secondary"
 					/>
@@ -78,7 +78,7 @@ export const LineFields = ({
 					className="min-w-0 gap-[var(--ak-viewport-gap)]"
 					dataUi="StudioFormCard"
 				>
-					<StudioFormSectionDivider title="Inputs and outcomes" />
+					<FormSectionDivider title="Inputs and outcomes" />
 					<InputsControl
 						value={value.input}
 						onChangeFn={(input) =>
@@ -88,7 +88,7 @@ export const LineFields = ({
 						}
 					/>
 					<section className="grid min-w-0 content-start gap-3">
-						<StudioFormSectionDivider
+						<FormSectionDivider
 							title="Outcomes"
 							variant="secondary"
 							description={

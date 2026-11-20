@@ -1,6 +1,6 @@
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
-import type { useStudioSelectController } from "~studio/studio-control/ui/useStudioSelectController";
+import { Select } from "~/primitive/ui/Select";
+import type { useSelectController } from "~/primitive/ui/useSelectController";
 
 import type { StudioValueControlProps } from "~studio/studio-control/type/StudioValueControlProps";
 
@@ -18,7 +18,7 @@ export const StudioChoiceControl = <Value extends string | number>({
 	readonly disabled?: boolean;
 	readonly labelVisible?: boolean;
 	readonly onChangeFn: (value: Value) => void;
-	readonly options: ReadonlyArray<useStudioSelectController.Option<Value>>;
+	readonly options: ReadonlyArray<useSelectController.Option<Value>>;
 	readonly value: Value | undefined;
 } & StudioValueControlProps) => (
 	<StudioValueField
@@ -30,7 +30,7 @@ export const StudioChoiceControl = <Value extends string | number>({
 		labelVisible={labelVisible}
 		required={required}
 	>
-		<StudioSelect
+		<Select
 			fill
 			label={label}
 			size="control"

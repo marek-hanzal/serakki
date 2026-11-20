@@ -30,7 +30,7 @@
 - Production frame messages are admitted only after checking exact source, origin and message identity.
 - Browser Studio provides temporary authoring without native filesystem, Build or MCP, exposing only supported workspaces. Unpatched TanStack Router can leave rejected navigation promises pending there, an accepted limitation.
 - Engine-backed demos and tests use Web's WASM build ([engine](engine.md#wasm-reactor)).
-- Product surfaces consume [product tokens](../../@game/src/ui/ui/tokens.css); the public palette derives from the [brand default](../../@game/src/serakki-brand/style/palette.css) in [Web tokens](../../@web/src/site-style/style/tokens.css) and never redefines product roles.
+- Product surfaces consume [product tokens](../../@game/src/primitive/ui/tokens.css); the public palette derives from the [brand default](../../@game/src/serakki-brand/style/palette.css) in [Web tokens](../../@web/src/site-style/style/tokens.css) and never redefines product roles.
 - The public header sits outside the deferred home compositions, so its first paint never depends on hydration. A pending URL change never adds document spacing or removes landing content before that page leaves the screen.
 - Image loading stays browser-owned; no duplicate fetch or asset cache exists.
 - Game and Studio keep fixed desktop layouts; only the public site has separate desktop and mobile compositions.

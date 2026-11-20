@@ -5,13 +5,13 @@ import { createPortal } from "react-dom";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioIconButton } from "~studio/studio-control/ui/StudioIconButton";
 import { useStudioAddChoiceController } from "~studio/studio-control/ui/useStudioAddChoiceController";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
-import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
-import type { ActionMenuOption } from "~studio/ui/type/ActionMenuOption";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { useOverlayFocus } from "~studio/ui/ui/useOverlayFocus";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
+import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
 interface StudioAddChoiceProps extends useStudioAddChoiceController.Props {
 	readonly title: string;

@@ -1,6 +1,6 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
@@ -17,7 +17,7 @@ import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectio
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { useStudioVisualEditController } from "~studio/resource-authoring/ui/useStudioVisualEditController";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { StudioVisualDropZone } from "~studio/resource-authoring/ui/StudioVisualDropZone";
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
@@ -122,7 +122,7 @@ export const StudioVisualEdit = ({
 				data-ui="StudioVisualEdit"
 				ref={controller.formRef}
 			>
-				<StudioFormSectionDivider title={artwork ? "Edit artwork" : "Edit image"} />
+				<FormSectionDivider title={artwork ? "Edit artwork" : "Edit image"} />
 				{controller.missing ? <StudioDraftUnavailableNotice /> : null}
 				<StudioTextControl
 					name="title"

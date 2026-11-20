@@ -1,6 +1,6 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ArrowLeft } from "lucide-react";
-import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import { useAboutController } from "~/launcher/ui/useAboutController";
 
 /** Renders credits above a soft scrim; portrait motion keeps its viewport-owned layers. */

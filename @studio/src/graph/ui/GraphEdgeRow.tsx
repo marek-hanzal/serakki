@@ -1,8 +1,10 @@
+// long-file: 413 lines; one authored edge occurrence: endpoint header, annotation chips and expandable operation details share the edge's operation and condition owner.
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~studio/graph/fn/readGraphOperationOutcomeFn";
 import { SelectorDetail } from "~studio/item-authoring/ui/SelectorDetail";
+import { readInteractionActionSummaryFn } from "~studio/item-authoring/fn/readInteractionActionSummaryFn";
 import { readGraphLogicIdFn } from "~studio/graph/fn/readGraphLogicIdFn";
 import { GraphEdgeKindLabels } from "~studio/graph/constant/GraphEdgeKindLabels";
 import { isMatching, match, P } from "ts-pattern";
@@ -15,7 +17,7 @@ import { GraphOriginLink } from "~studio/graph/ui/GraphOriginLink";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
 import { QueryDetail } from "~studio/item-authoring/ui/QueryDetail";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { QuantityValue } from "~studio/item-definition/ui/QuantityValue";
 
 const ConditionFact = ({
@@ -409,4 +411,3 @@ export const GraphEdgeRow = ({
 		</article>
 	);
 };
-import { readInteractionActionSummaryFn } from "~studio/item-authoring/fn/readInteractionActionSummaryFn";

@@ -4,7 +4,7 @@ import { GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
 import type { GraphResult } from "~studio/graph/type/GraphResult";
 import type { StudioGraphQueryState } from "~studio/graph/type/StudioGraphQueryState";
 import { GraphEdgeRow } from "~studio/graph/ui/GraphEdgeRow";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 /** Shared graph results preserve bounded answers and explicit empty/error/loading states. */
 export const GraphQueryResult = ({

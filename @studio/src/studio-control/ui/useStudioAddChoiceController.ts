@@ -2,9 +2,9 @@ import { type ParsedLocation, useRouter, useRouterState } from "@tanstack/react-
 import { Effect } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
-import type { ActionMenuOption } from "~studio/ui/type/ActionMenuOption";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
+import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface Opening {
 	readonly source: ParsedLocation;

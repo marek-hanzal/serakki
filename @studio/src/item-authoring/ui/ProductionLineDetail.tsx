@@ -1,9 +1,9 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
 
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProductionEditLink } from "~studio/production-authoring/ui/ProductionEditLink";
@@ -49,7 +49,7 @@ export const ProductionLineDetail = ({
 				<section className="flex min-w-0 flex-col">
 					<h4 className="flex items-center gap-1 border-b border-line pb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
 						Inputs
-						<StudioInfoTooltip
+						<InfoTooltip
 							content={
 								<Markdown>
 									{

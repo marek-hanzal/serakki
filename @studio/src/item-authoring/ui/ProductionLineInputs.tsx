@@ -3,7 +3,7 @@ import type { InputSchema as LineInputSchema } from "~/production-input/schema/I
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { QueryDetail } from "~studio/item-authoring/ui/QueryDetail";
 import { PackageOpen } from "lucide-react";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 const InputRowClassName =
 	"flex min-w-0 items-center justify-between gap-4 border-l-2 border-accent text-sm";

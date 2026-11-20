@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { useArtworkImageController } from "~web/site-artwork/ui/useArtworkImageController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 interface ArtworkImageProps
 	extends Omit<ComponentProps<"img">, "ref">,

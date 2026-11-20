@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { StudioOverviewCard } from "~studio/authoring-shell/ui/StudioOverviewCard";
 
 import { ProjectNotesOverview } from "~studio/project-note/ui/ProjectNotesOverview";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Presents project-wide content and artwork summaries. */
 export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {

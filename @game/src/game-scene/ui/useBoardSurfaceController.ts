@@ -13,7 +13,7 @@ import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
-import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
+import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";

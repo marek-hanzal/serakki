@@ -1,6 +1,6 @@
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import type { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
 import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useConnectionsSectionController } from "~studio/item-authoring/ui/useConnectionsSectionController";
@@ -42,7 +42,7 @@ export const ConnectionsSection = ({
 							onInputChangeFn={controller.changeSearchFn}
 						/>
 					</div>
-					<StudioSelect
+					<Select
 						label="Connection type"
 						value={filter}
 						onChangeFn={onFilterChangeFn}

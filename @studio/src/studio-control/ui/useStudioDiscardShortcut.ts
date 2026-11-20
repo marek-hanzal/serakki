@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 
 /** Routes the form's Discard shortcuts through its existing discard operation. */
 export const useStudioDiscardShortcut = ({

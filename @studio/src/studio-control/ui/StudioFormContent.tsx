@@ -1,7 +1,7 @@
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import type { PropsWithChildren } from "react";
 
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 
 export const StudioFormContent = ({

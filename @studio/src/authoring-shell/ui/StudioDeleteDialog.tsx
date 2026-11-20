@@ -1,9 +1,9 @@
 import { Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { Button } from "~studio/ui/ui/Button";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Overlay } from "~studio/ui/ui/Overlay";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { Button } from "~/primitive/ui/Button";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Overlay } from "~studio/studio-control/ui/Overlay";
 
 /** Uses the same confirmation layout for destructive Studio detail actions. */
 export const StudioDeleteDialog = ({

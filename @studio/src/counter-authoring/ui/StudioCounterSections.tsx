@@ -5,9 +5,9 @@ import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 /** Counter sections use Studio's ordinary routed links and dirty-leave admission. */
 export const StudioCounterSections = ({

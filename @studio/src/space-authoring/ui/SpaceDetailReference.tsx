@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Links an authored space reference when its target still exists. */
 export const SpaceDetailReference = ({

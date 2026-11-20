@@ -9,9 +9,9 @@ import { SettingsGraphics } from "~/application-settings/ui/SettingsGraphics";
 import { SettingsSound } from "~/application-settings/ui/SettingsSound";
 import { SettingsDev } from "~/application-settings/ui/SettingsDev";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const sections = [
 	"Game",

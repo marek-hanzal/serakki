@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { Canvas } from "~/ui/ui/Canvas";
+import { Canvas } from "~/primitive/ui/Canvas";
 import type { RootContext } from "~web/application-shell/context/RootContext";
 import stylesheetUrl from "~web/studio-demo/style/studio-demo.css?url";
 export const Route = createFileRoute("/studio-demo")({

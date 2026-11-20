@@ -1,0 +1,19 @@
+/* Studio-only selector invariants for its action menu and workspace tabs, over the Game primitive styles. */
+@media (hover: hover) and (pointer: fine) {
+	.ak-action-menu-option:not(:disabled):not([data-ui-selected="true"]):hover {
+		background-color: var(--ak-menu-hover);
+	}
+}
+
+.ak-workspace-tabs:has(.ak-workspace-tab[data-ui-transitioning="true"])
+	.ak-workspace-tab[data-ui-current="true"]:not([data-ui-transitioning="true"]) {
+	color: var(--ak-foreground);
+	background-color: transparent;
+	border-color: transparent;
+}
+
+.ak-workspace-tabs .ak-workspace-tab[data-ui-transitioning="true"] {
+	color: var(--ak-accent-contrast);
+	background-color: var(--ak-accent);
+	border-color: var(--ak-accent);
+}

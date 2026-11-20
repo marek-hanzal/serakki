@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioFormSection } from "~studio/studio-control/ui/StudioFormSection";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";

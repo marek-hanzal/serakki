@@ -1,10 +1,10 @@
 import type { PropsWithChildren } from "react";
 import { motion } from "motion/react";
 
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
 /** Settings and Cheats cover the retained menu with the same modal input boundary. */
 export const GameMenuPanel = ({

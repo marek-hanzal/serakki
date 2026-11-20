@@ -18,7 +18,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioResourceImport {
 	export interface Props {

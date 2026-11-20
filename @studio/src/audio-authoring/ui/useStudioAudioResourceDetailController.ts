@@ -7,7 +7,7 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 const AudioDetailSections = [
 	{

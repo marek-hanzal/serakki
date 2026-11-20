@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Opens the selected definition using its stable identity. */
 export const AtmosphereDetailReference = ({

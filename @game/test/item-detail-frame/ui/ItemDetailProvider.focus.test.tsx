@@ -8,7 +8,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
-import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
+import { ItemSpotlight } from "~/primitive/ui/ItemSpotlight";
 
 import {
 	completeEnter,

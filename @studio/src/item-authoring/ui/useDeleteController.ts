@@ -14,7 +14,7 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

@@ -1,6 +1,6 @@
 import { StudioItemSearchThumbnail } from "~studio/authoring-form/ui/StudioItemSearchThumbnail";
 import type { useStudioItemSpotlightController } from "~studio/authoring-shell/ui/useStudioItemSpotlightController";
-import { ItemSpotlight } from "~studio/ui/ui/ItemSpotlight";
+import { ItemSpotlight } from "~/primitive/ui/ItemSpotlight";
 
 interface StudioItemSpotlightProps extends useStudioItemSpotlightController.Output {}
 

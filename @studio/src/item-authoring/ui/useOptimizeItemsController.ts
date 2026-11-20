@@ -10,7 +10,7 @@ import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFor
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { optimizeItemsFx } from "~studio/item-authoring/fx/optimizeItemsFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useOptimizeItemsController {
 	export interface Props {

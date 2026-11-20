@@ -5,7 +5,7 @@ import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
 	readonly time: GameTimeSchema.Type;

@@ -1,4 +1,4 @@
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 
 interface SettingsOpenActionRowProps {
 	readonly dataUi: string;

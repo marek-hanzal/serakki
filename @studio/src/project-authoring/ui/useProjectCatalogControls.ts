@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useContext, useState, useLayoutEffect, useMemo } from "react";
 

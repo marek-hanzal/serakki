@@ -1,7 +1,7 @@
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
 import { useCallback, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from "react";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
-import type { ActionMenuOption } from "~studio/ui/type/ActionMenuOption";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
 
 export namespace useStudioAddChoiceOptionsController {
 	export interface Props {

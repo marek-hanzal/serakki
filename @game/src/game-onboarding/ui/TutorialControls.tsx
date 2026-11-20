@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from "react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const Keycap = ({ children }: PropsWithChildren) => (
 	<kbd className="inline-flex h-7 min-w-[26px] items-center justify-center rounded border border-b-2 border-control-border bg-surface-raised px-[7px] font-[inherit] text-[13px] leading-none font-semibold text-foreground shadow-sm">

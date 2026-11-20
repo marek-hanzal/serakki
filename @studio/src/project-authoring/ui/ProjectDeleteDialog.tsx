@@ -1,13 +1,13 @@
 import { createPortal } from "react-dom";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 import { LoaderCircle, Trash2, X } from "lucide-react";
 
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import type { ProjectOwnershipSchema } from "~studio/project-authoring/schema/ProjectOwnershipSchema";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { DangerButton } from "~/primitive/ui/DangerButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 interface ProjectDeleteDialogProps {
 	readonly error?: unknown;

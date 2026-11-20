@@ -1,18 +1,14 @@
-import { FolderKanban, FolderOpen, FolderX, LoaderCircle, Trash2 } from "lucide-react";
+import { FolderKanban, FolderOpen, FolderX, Trash2 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
-import { match } from "ts-pattern";
-import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
-import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import { GamePreview } from "~/game-selector/ui/GamePreview";
+import { catalogCardClassName } from "~/game-selector/constant/catalogCardClassName";
 
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
-import { MenuStyle } from "~studio/ui/constant/MenuStyle";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { Status } from "~studio/ui/ui/Status";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Status } from "~/primitive/ui/Status";
 
-const catalogCardClassName = `${MenuStyle.shape} group/game relative isolate flex min-w-0 flex-col overflow-hidden border border-line/60 bg-surface-raised/50 transition-[border-color,background-color] duration-180 hover:border-accent/60 hover:bg-surface-raised`;
 const projectUpdatedAtFormatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",
 	timeStyle: "short",
@@ -77,62 +73,6 @@ const CatalogOpenLink = ({
 		{children}
 	</LinkButtonLink>
 );
-const ProjectPreview = ({
-	iconUrl,
-	opening = false,
-	pending = false,
-}: {
-	readonly opening?: boolean;
-} & useGamePreviewController.Props) => {
-	const preview = useGamePreviewController({
-		iconUrl,
-		pending,
-	});
-	return (
-		<div
-			className="group/preview absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35"
-			{...readDataUiFn({
-				dataUi: "GamePreview",
-				state: {
-					opening,
-				},
-			})}
-		>
-			{match(preview)
-				.with(
-					{
-						status: "pending",
-					},
-					() => <FolderKanban className="size-16 text-subtle/40" />,
-				)
-				.with(
-					{
-						status: "image",
-					},
-					({ url, key, onFailureFn }) => (
-						<MediaImage
-							key={key}
-							src={url}
-							alt=""
-							className="size-full object-contain p-4 transition-[transform,opacity] duration-300 ease-out group-hover/game:scale-105 group-data-[ui-opening=true]/preview:opacity-60"
-							onFailureFn={onFailureFn}
-						/>
-					),
-				)
-				.with(
-					{
-						status: "fallback",
-					},
-					() => <FolderKanban className="size-14 text-accent" />,
-				)
-				.exhaustive()}
-			{opening ? (
-				<LoaderCircle className="pointer-events-none absolute size-8 animate-spin text-accent" />
-			) : null}
-		</div>
-	);
-};
-
 /** Authored projects retain their existing card and file-operation presentation. */
 export const YourProjectsList = ({
 	openingProjectId,
@@ -216,7 +156,9 @@ export const YourProjectsList = ({
 							readBlockedFn={readBlockedFn}
 						>
 							<div className="absolute inset-0">
-								<ProjectPreview
+								<GamePreview
+									pendingIcon={FolderKanban}
+									fallbackIcon={FolderKanban}
 									iconUrl={candidate.iconUrl}
 									opening={openingProjectId === candidate.project.projectId}
 								/>

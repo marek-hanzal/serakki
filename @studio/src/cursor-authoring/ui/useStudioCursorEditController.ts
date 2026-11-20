@@ -1,3 +1,4 @@
+// long-file: 268 lines; one cursor draft: artwork and hotspot intent, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
@@ -18,7 +19,7 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface RetainedCursorValue {
 	readonly value: CursorSchema.Type | undefined;

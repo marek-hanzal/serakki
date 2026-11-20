@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match } from "ts-pattern";
 import { useSettingsHardResetController } from "~/application-settings/ui/useSettingsHardResetController";
-import { DangerButton } from "~/ui/ui/DangerButton";
+import { DangerButton } from "~/primitive/ui/DangerButton";
 
 export const SettingsHardReset = () => {
 	const { translate } = useGameTranslation();

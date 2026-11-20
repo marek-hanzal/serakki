@@ -1,3 +1,4 @@
+// long-file: 280 lines; one routed Notes harness: mocked Notes project, real Shell route tree, unsaved-changes owner and draft controls share one mount lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -44,7 +45,7 @@ vi.mock("~studio/project-note/atom/NoteCommandAtoms", async () => {
 vi.mock("~studio/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
-vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
+vi.mock("motion/react", async () => import("~test/project-note/support/motionReactMock"));
 // This fixture owns Notes draft blocking; Back's Shell admission is covered by its lifecycle suite.
 vi.mock("~studio/authoring-shell/ui/StudioHistoryBackButton", () => ({
 	StudioHistoryBackButton: () => null,

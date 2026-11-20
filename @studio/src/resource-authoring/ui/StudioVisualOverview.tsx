@@ -1,4 +1,4 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { WandSparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
@@ -6,11 +6,11 @@ import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useStudioVisualOverviewController } from "~studio/resource-authoring/ui/useStudioVisualOverviewController";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { formatByteSizeFn } from "~studio/ui/fn/formatByteSizeFn";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { CopyButton } from "~studio/ui/ui/CopyButton";
+import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { CopyButton } from "~studio/studio-control/ui/CopyButton";
 
 interface StudioVisualOverviewProps extends useStudioVisualOverviewController.Props {
 	readonly dataUi: string;

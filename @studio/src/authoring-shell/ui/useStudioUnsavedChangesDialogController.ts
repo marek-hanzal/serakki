@@ -5,8 +5,8 @@ import type { StudioUnsavedChangesService } from "~studio/authoring-session/type
 import type { StudioUnsavedChangesSnapshot } from "~studio/authoring-session/type/StudioUnsavedChangesSnapshot";
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
 import { useStudioSaveShortcut } from "~studio/studio-control/ui/useStudioSaveShortcut";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
-import { useOverlayFocus } from "~studio/ui/ui/useOverlayFocus";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 
 export namespace useStudioUnsavedChangesDialogController {
 	export interface Props {

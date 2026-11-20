@@ -1,3 +1,4 @@
+// long-file: 343 lines; one catalog-entry draft: local edits, validation, the exclusive save/delete commit and leave-guard registration share one draft session.
 import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
@@ -19,7 +20,7 @@ import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioForm
 import { readStudioFormValidationMessageFn } from "~studio/studio-control/fn/readStudioFormValidationMessageFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import type { BlockerLocation } from "~studio/tss/type/BlockerLocation";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface CatalogEntryIdentity {
 	readonly uid: number;

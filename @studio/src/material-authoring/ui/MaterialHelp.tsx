@@ -1,5 +1,5 @@
 import type { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 export const MaterialHelp = {
 	title: "Materials",

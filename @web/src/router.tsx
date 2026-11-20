@@ -2,7 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { LoadingScreen } from "~/ui/ui/LoadingScreen";
+import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import type { RootContext } from "~web/application-shell/context/RootContext";
 import { createWebRouterFx } from "~web/application-shell/fx/createWebRouterFx";
 import { waitForVisibleArtworkFx } from "~web/site-artwork/fx/waitForVisibleArtworkFx";

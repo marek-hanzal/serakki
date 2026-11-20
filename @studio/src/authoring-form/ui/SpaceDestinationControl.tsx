@@ -2,7 +2,7 @@ import { useSpaceDestinationController } from "~studio/authoring-form/ui/useSpac
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import type { ReactNode } from "react";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { Backpack, History, Map as MapIcon } from "lucide-react";
 
 interface SpaceDestinationControlProps extends useSpaceDestinationController.Props {

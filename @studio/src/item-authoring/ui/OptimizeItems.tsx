@@ -1,8 +1,8 @@
 import { WandSparkles } from "lucide-react";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";
 import { useOptimizeItemsController } from "~studio/item-authoring/ui/useOptimizeItemsController";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 interface OptimizeItemsProps extends useOptimizeItemsController.Props {}
 

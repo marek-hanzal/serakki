@@ -4,9 +4,9 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useGroupMembersController } from "~studio/item-authoring/ui/useGroupMembersController";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 interface GroupMembersProps extends useGroupMembersController.Props {
 	readonly onRemoveFn?: (itemUid: number) => void;

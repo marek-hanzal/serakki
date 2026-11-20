@@ -5,7 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { NoteCommandAtoms } from "~studio/project-note/atom/NoteCommandAtoms";
 import type { createNoteCommandAtomsFx } from "~studio/project-note/fx/createNoteCommandAtomsFx";
 import type { NoteSchema } from "~studio/project-note/schema/NoteSchema";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useProjectNotes {
 	export interface Output {

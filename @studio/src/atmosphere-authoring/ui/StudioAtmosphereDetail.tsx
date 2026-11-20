@@ -24,10 +24,10 @@ import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFor
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 
 /** Inspects the saved Atmosphere and opens its draft from the current section. */
 export const StudioAtmosphereDetail = ({

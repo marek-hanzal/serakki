@@ -1,4 +1,4 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import type { PropsWithChildren, ReactNode } from "react";
 
 /** Keeps section links separate from primary actions, with optional help always last. */

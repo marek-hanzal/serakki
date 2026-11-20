@@ -1,8 +1,8 @@
 import { match } from "ts-pattern";
 import type { ReactNode } from "react";
 
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 interface StudioValueLabelProps {
 	readonly description?: ReactNode;
@@ -20,7 +20,7 @@ const StudioValueLabel = ({
 	<span className="flex h-5 min-w-0 items-center gap-1 leading-5">
 		<span className="font-semibold text-foreground">{label}</span>
 		{required ? <span className="size-1.5 shrink-0 rounded-full bg-accent" /> : null}
-		{description === undefined ? null : <StudioInfoTooltip content={description} />}
+		{description === undefined ? null : <InfoTooltip content={description} />}
 		{labelSuffix}
 	</span>
 );

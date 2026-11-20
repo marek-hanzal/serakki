@@ -4,8 +4,8 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";

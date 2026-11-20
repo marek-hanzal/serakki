@@ -13,7 +13,7 @@ import { useNativeGameEntryNavigation } from "~/game-onboarding/ui/useNativeGame
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 const EntryError = (props: useGameEntryErrorController.Props) => {
 	const { translate } = useGameTranslation();

@@ -14,7 +14,7 @@ import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
-import { Canvas } from "~/ui/ui/Canvas";
+import { Canvas } from "~/primitive/ui/Canvas";
 import { useNativeBoardController } from "~web/board-demo/ui/useNativeBoardController";
 
 // Website demos allow gameplay controls without requesting audio playback.

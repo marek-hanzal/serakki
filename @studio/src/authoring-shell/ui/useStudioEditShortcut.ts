@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 
 const isEditingTextFn = (target: EventTarget | null) =>
 	target instanceof HTMLElement &&

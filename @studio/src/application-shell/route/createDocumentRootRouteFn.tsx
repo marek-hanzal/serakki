@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
 import { NavigationProgress } from "~studio/application-shell/ui/NavigationProgress";
 import stylesheetUrl from "~studio/main.css?url";
-import { FailureScreen } from "~studio/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (

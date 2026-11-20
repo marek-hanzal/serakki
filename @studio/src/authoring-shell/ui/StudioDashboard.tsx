@@ -5,9 +5,9 @@ import { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWo
 import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 
 /** A project-scoped directory; destinations and host availability stay with the Shell. */
 export const StudioDashboard = () => {

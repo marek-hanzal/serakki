@@ -3,8 +3,8 @@ import { StudioBoardLaunchSearchSchema } from "~studio/studio-board/schema/Studi
 import { createClientOnlyFn } from "@tanstack/react-start";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Result } from "effect";
-import { encodeRouteIdFn } from "~studio/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~studio/application-shell/fn/decodeRouteIdFn";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";

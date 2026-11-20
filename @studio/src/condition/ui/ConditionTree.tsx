@@ -1,18 +1,19 @@
+// long-file: 295 lines; one Condition tree projection: join connectors, NOT operators and indent controls share each row's depth and indentation offset.
 import { Fragment } from "react";
 import { ArrowRight, ArrowLeft, GitBranch } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readRuleIconFn, readRuleLabelFn } from "~studio/rule/ui/RuleFields";
-import { readRuleSentenceFn } from "~studio/rule/ui/RuleSummary";
+import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
+import { readRuleSentenceFn } from "~studio/rule/ui/readRuleSentenceFn";
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
 import { StudioIconButton } from "~studio/studio-control/ui/StudioIconButton";
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { Button } from "~studio/ui/ui/Button";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { Button } from "~/primitive/ui/Button";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 const indentLimit = 2;
 const slots = [
@@ -79,7 +80,7 @@ const ConditionOperator = ({
 		>
 			{operator}
 		</Button>
-		<StudioInfoTooltip
+		<InfoTooltip
 			content={<Markdown className="max-w-72 gap-1 text-xs leading-5">{help}</Markdown>}
 		/>
 	</div>
@@ -109,8 +110,11 @@ export const ConditionTree = ({
 				const rootGroup = group !== undefined && parent === undefined;
 				const depth = Math.max(0, (path.length - 3) / 2);
 				const offset = Math.min(indentLimit, depth);
-				const label = node.type === "group" ? node.title || "Group" : readRuleLabelFn(node);
-				const Icon = node.type === "group" ? GitBranch : readRuleIconFn(node);
+				const label =
+					node.type === "group"
+						? node.title || "Group"
+						: readRulePresentationFn(node).label;
+				const Icon = node.type === "group" ? GitBranch : readRulePresentationFn(node).icon;
 				const rootEmpty = rootGroup && group.children.length === 0;
 				const canIndent = depth < indentLimit && depth + heightFn(node) < indentLimit;
 				return (

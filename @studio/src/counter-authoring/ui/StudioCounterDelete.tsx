@@ -9,7 +9,7 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounterSections";

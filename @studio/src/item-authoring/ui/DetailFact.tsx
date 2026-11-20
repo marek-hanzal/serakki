@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { StudioInfoTooltip } from "~studio/studio-control/ui/StudioInfoTooltip";
-import { Fact } from "~studio/ui/ui/Fact";
+import { InfoTooltip } from "~/primitive/ui/InfoTooltip";
+import { Fact } from "~studio/studio-control/ui/Fact";
 
 export const DetailFact = ({
 	description,
@@ -15,9 +15,7 @@ export const DetailFact = ({
 }) => (
 	<Fact
 		label={label}
-		labelSuffix={
-			description === undefined ? undefined : <StudioInfoTooltip content={description} />
-		}
+		labelSuffix={description === undefined ? undefined : <InfoTooltip content={description} />}
 		mono={mono}
 		value={value}
 	/>

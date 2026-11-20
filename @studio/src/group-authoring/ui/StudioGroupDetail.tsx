@@ -11,7 +11,7 @@ import { StudioGroupSections } from "~studio/group-authoring/ui/StudioGroupSecti
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
 	const project = useStudioProject();

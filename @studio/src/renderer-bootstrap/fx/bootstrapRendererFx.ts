@@ -1,6 +1,6 @@
 import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
 import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
-import { RendererGraphicsUnavailableError } from "~studio/application-shell/error/RendererGraphicsUnavailableError";
+import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { createHttpStudioCommandTransportFx } from "~studio/studio-command/fx/createHttpStudioCommandTransportFx";
 import { Deferred, Effect, Exit, Scope } from "effect";
 

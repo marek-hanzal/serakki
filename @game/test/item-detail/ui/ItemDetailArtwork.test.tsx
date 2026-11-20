@@ -42,7 +42,7 @@ vi.mock("~/item-detail/fx/createItemDetailArtworkFx", async () => {
 			}),
 	};
 });
-vi.mock("~/ui/ui/ItemArtwork", () => ({
+vi.mock("~/primitive/ui/ItemArtwork", () => ({
 	ItemArtwork: ({ sourceUrl }: { readonly sourceUrl: string }) => (
 		<span data-source={sourceUrl} />
 	),

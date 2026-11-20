@@ -6,13 +6,13 @@ import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
@@ -87,7 +87,7 @@ export const Detail = ({
 		.with("delete", () => "Delete item")
 		.otherwise(() => section?.label ?? "Item detail");
 	const sectionHeading = !showSectionHeadingFn(sectionId) ? null : (
-		<StudioFormSectionDivider
+		<FormSectionDivider
 			title={sectionTitle}
 			icon={ItemSectionIcons[sectionId]}
 		/>

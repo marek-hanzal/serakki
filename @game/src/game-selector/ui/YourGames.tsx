@@ -2,10 +2,10 @@ import { ArrowLeft, Library, PackageOpen, RefreshCw } from "lucide-react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { YourGamesList } from "~/game-selector/ui/YourGamesList";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import { MenuStyle } from "~/ui/constant/MenuStyle";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { LauncherHero } from "~/launcher/ui/LauncherHero";
 

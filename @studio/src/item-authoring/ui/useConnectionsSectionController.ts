@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
-import type { useStudioSelectController } from "~studio/studio-control/ui/useStudioSelectController";
+import type { useSelectController } from "~/primitive/ui/useSelectController";
 import { readItemConnectionCountsFn } from "~studio/graph/fn/readItemConnectionCountsFn";
 import { readItemConnectionQueryFn } from "~studio/graph/fn/readItemConnectionQueryFn";
 import type { ItemConnectionFilterSchema } from "~studio/graph/schema/ItemConnectionFilterSchema";
@@ -18,7 +18,7 @@ export namespace useConnectionsSectionController {
 		readonly counterpart: string;
 		readonly countLabel: string;
 		readonly searchOptions: readonly StudioSearchOption<string>[];
-		readonly filterOptions: readonly useStudioSelectController.Option<ItemConnectionFilterSchema.Type>[];
+		readonly filterOptions: readonly useSelectController.Option<ItemConnectionFilterSchema.Type>[];
 		readonly state: StudioGraphQueryState;
 		readonly chooseCounterpartFn: (nodeId: string) => void;
 		readonly changeSearchFn: (text: string) => void;

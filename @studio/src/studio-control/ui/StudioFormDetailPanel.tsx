@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFormPanelScopeContext";
 import { StudioFormPanelBreadcrumbs } from "~studio/studio-control/ui/StudioFormPanelBreadcrumbs";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { useStudioFormDetailPanelController } from "~studio/studio-control/ui/useStudioFormDetailPanelController";
 
 interface Props extends useStudioFormDetailPanelController.Props {
@@ -70,7 +70,7 @@ export const StudioFormDetailPanel = ({
 									>
 										<StudioFormPanelScopeContext value={controller.scope}>
 											{showHeading ? (
-												<StudioFormSectionDivider
+												<FormSectionDivider
 													title={title}
 													icon={icon}
 													action={action}

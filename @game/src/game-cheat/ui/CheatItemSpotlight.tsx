@@ -2,9 +2,9 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useMemo } from "react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { useCheatItemSpotlightController } from "~/game-cheat/ui/useCheatItemSpotlightController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
+import { ItemSpotlight } from "~/primitive/ui/ItemSpotlight";
 
 interface CheatItemSpotlightProps extends useCheatItemSpotlightController.Props {}
 

@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { Music, Pause, Play } from "lucide-react";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 /** Compact seekable audio surface shared by resource and item authoring. */
 export const StudioAudioPreviewPlayer = ({

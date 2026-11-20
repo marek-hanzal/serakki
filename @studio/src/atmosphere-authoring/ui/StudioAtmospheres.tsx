@@ -13,13 +13,13 @@ import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 const atmosphereFilters = [
 	{
@@ -177,7 +177,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 				className="grid w-full gap-4"
 				data-ui="StudioAtmospheres"
 			>
-				<StudioFormSectionDivider title="Atmospheres" />
+				<FormSectionDivider title="Atmospheres" />
 				{atmospheres.length === 0 ? (
 					<Status
 						icon={emptyState.icon}

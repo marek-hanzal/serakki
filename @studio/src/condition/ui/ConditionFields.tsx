@@ -1,3 +1,4 @@
+// long-file: 383 lines; one Condition editing session: selection, remembered count aliases, UID reservations and tree edits share the draft and its Rule identity keys.
 import type { z } from "zod";
 import { GitBranch } from "lucide-react";
 import { useContext, useLayoutEffect, useRef, useState } from "react";
@@ -9,12 +10,10 @@ import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidC
 import { editConditionTreeFn } from "~studio/condition/fn/editConditionTreeFn";
 import { ConditionTree } from "~studio/condition/ui/ConditionTree";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
-import {
-	RuleFields,
-	readRuleAddOptionsFn,
-	readRuleLabelFn,
-	readRuleQueryModeFn,
-} from "~studio/rule/ui/RuleFields";
+import { readRuleQueryModeFn } from "~studio/rule/fn/readRuleQueryModeFn";
+import { RuleFields } from "~studio/rule/ui/RuleFields";
+import { readRuleAddOptionsFn } from "~studio/rule/ui/readRuleAddOptionsFn";
+import { readRulePresentationFn } from "~studio/rule/fn/readRulePresentationFn";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import { readStudioFormValidationIssuesFn } from "~studio/studio-control/fn/readStudioFormValidationIssuesFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
@@ -30,7 +29,7 @@ const selectionFn = (node: ConditionSchema.Node, keys: WeakMap<RuleSchema.Type, 
 
 const copyNodeFn = (
 	node: ConditionSchema.Node,
-	queryModes: WeakMap<RuleSchema.Type, RuleFields.QueryMode>,
+	queryModes: WeakMap<RuleSchema.Type, readRuleQueryModeFn.QueryMode>,
 	freshUidFn: () => number,
 ): ConditionSchema.Node => {
 	if (node.type === "group")
@@ -74,7 +73,7 @@ export const ConditionFields = ({
 	const keys = conditionRuleKeys ?? localKeys.current;
 	const [selected, setSelectedFn] = useState<number | object | undefined>(ruleSetUid);
 	const [visit, setVisitFn] = useState(0);
-	const queryModes = useRef(new WeakMap<RuleSchema.Type, RuleFields.QueryMode>());
+	const queryModes = useRef(new WeakMap<RuleSchema.Type, readRuleQueryModeFn.QueryMode>());
 	const handledAttempt = useRef<number | undefined>(undefined);
 	const rows = value === undefined ? [] : readConditionNodesFn(value.root);
 	const firstIssue = validationIssues[0];
@@ -237,7 +236,7 @@ export const ConditionFields = ({
 			if (value === undefined)
 				onChangeFn({
 					uid,
-					title: readRuleLabelFn(rule, mode),
+					title: readRulePresentationFn(rule, mode).label,
 					root: rule,
 				});
 			else
@@ -361,7 +360,9 @@ export const ConditionFields = ({
 						id: String(index),
 						terms: [],
 						label:
-							node.type === "group" ? node.title || "Group" : readRuleLabelFn(node),
+							node.type === "group"
+								? node.title || "Group"
+								: readRulePresentationFn(node).label,
 					}))}
 					appendOptions={addOptions}
 					addChoiceTitle="Add a Rule"

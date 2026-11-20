@@ -1,9 +1,9 @@
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import type { ButtonLinkProps } from "~studio/ui/type/ButtonLinkProps";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import type { ButtonLinkProps } from "~/primitive/type/ButtonLinkProps";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import { useStudioHistoryBack } from "~studio/authoring-shell/ui/useStudioHistoryBack";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 

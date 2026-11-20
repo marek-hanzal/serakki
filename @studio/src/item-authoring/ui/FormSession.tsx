@@ -1,3 +1,4 @@
+// long-file: 267 lines; one Item form lifecycle: section navigation, form controller binding and its page chrome stay one composition.
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~studio/item-authoring/ui/ItemSectionDisableControl";
@@ -12,7 +13,7 @@ import { useItemFormNavigation } from "~studio/item-authoring/ui/useItemFormNavi
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
 import { FormProvider } from "~studio/item-authoring/ui/FormProvider";
@@ -153,7 +154,7 @@ export const FormSession = ({
 		.with("apply", "receive", "interval", () => true)
 		.otherwise(() => false);
 	const sectionHeading = (
-		<StudioFormSectionDivider
+		<FormSectionDivider
 			title={sectionTitle}
 			icon={ItemSectionIcons[sectionId]}
 		/>

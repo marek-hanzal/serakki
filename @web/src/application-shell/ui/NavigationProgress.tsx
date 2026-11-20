@@ -1,5 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import "./navigation-progress.css";
 
 /** Router foreground work is the only loading authority; CSS owns the illustrative progress. */

@@ -1,13 +1,13 @@
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { FilePlus2, Pencil, X } from "lucide-react";
 
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { useProjectIdDialogFormController } from "~studio/project-authoring/ui/useProjectIdDialogFormController";
 
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Overlay } from "~studio/ui/ui/Overlay";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Overlay } from "~studio/studio-control/ui/Overlay";
 
 interface ProjectIdDialogFormProps extends useProjectIdDialogFormController.Props {}
 

@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
+import { overlayFocusableSelector } from "~/primitive/constant/overlayFocusableSelector";
 
 export namespace useItemDetailFocus {
 	export interface Props {

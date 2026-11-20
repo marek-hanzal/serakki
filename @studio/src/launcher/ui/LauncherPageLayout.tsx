@@ -1,7 +1,7 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import type { PropsWithChildren, ReactNode } from "react";
-import { LauncherScene } from "~studio/launcher/ui/LauncherScene";
-import { MenuStyle } from "~studio/ui/constant/MenuStyle";
+import { LauncherScene } from "~/launcher/ui/LauncherScene";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
 
 const launcherPagePresentation = {
 	about: {

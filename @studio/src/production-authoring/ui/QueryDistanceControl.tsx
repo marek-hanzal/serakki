@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 import { ConditionDistancePresentation } from "~studio/item-query/ui/ConditionDistancePresentation";
@@ -70,7 +70,7 @@ export const QueryDistanceControl = (props: Props) => {
 			label="Search area"
 			required
 		>
-			<StudioSelect
+			<Select
 				label="Search area"
 				invalid={props.error !== undefined}
 				size="control"

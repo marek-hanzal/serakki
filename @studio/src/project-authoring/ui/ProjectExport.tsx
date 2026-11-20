@@ -3,9 +3,9 @@ import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { DirectorySaveFeedback } from "~studio/browser/ui/DirectorySaveFeedback";
 import { useProjectExportController } from "~studio/project-authoring/ui/useProjectExportController";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Status } from "~studio/ui/ui/Status";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { Status } from "~/primitive/ui/Status";
 
 export const ProjectExport = () => {
 	const project = useStudioProject();

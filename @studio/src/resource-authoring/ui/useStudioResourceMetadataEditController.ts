@@ -1,3 +1,4 @@
+// long-file: 312 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
@@ -7,7 +8,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useCallback, useState } from "react";
 import { isMatching } from "ts-pattern";
-import { useExclusiveAction } from "~studio/ui/ui/useExclusiveAction";
+import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";

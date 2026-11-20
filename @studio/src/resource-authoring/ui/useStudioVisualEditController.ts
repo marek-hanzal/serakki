@@ -1,3 +1,4 @@
+// long-file: 506 lines; one Artwork/Image edit draft: title and file intent, title validation focus, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
@@ -21,11 +22,11 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
+import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
 
 interface VisualDraft {
 	readonly identity: string;

@@ -1,10 +1,8 @@
-import type { z } from "zod";
-import { CloudFog, PowerOff, Sun, SunMoon } from "lucide-react";
+import { Sun } from "lucide-react";
 import type { ReactNode } from "react";
-import { match } from "ts-pattern";
-import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapabilityTransition";
 import { AtmosphereBackgroundFields } from "~studio/atmosphere-authoring/ui/AtmosphereBackgroundFields";
-import type { AtmosphereFogSchema } from "~/atmosphere/schema/AtmosphereFogSchema";
+import { AtmosphereFogFields } from "~studio/atmosphere-authoring/ui/AtmosphereFogFields";
+import { AtmosphereSunMoonFields } from "~studio/atmosphere-authoring/ui/AtmosphereSunMoonFields";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
@@ -13,146 +11,13 @@ import { StudioFormSection } from "~studio/studio-control/ui/StudioFormSection";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
-
-const lightingPercent = new Intl.NumberFormat("en", {
-	style: "percent",
-	maximumFractionDigits: 1,
-});
+import { formatLightingPercentFn } from "~studio/atmosphere-authoring/fn/formatLightingPercentFn";
 
 const readAmbientSummaryFn = ({ board, items }: AtmosphereLightingFrameSchema.Type) => {
 	if (!Number.isFinite(board.intensity) || !Number.isFinite(items.intensity)) return "Configured";
 	if (board.intensity === 0 && items.intensity === 0) return "No ambient light";
-	return `Board ${lightingPercent.format(board.intensity)} · Items ${lightingPercent.format(items.intensity)}`;
+	return `Board ${formatLightingPercentFn(board.intensity)} · Items ${formatLightingPercentFn(items.intensity)}`;
 };
-
-const FogFields = ({
-	value: fog,
-	onChangeFn,
-	preview,
-}: {
-	readonly value?: z.infer<typeof AtmosphereFogSchema>;
-	readonly onChangeFn: (fog: z.infer<typeof AtmosphereFogSchema> | undefined) => void;
-	readonly preview: ReactNode;
-}) => (
-	<StudioFormDetailPanel
-		title="Ground fog"
-		icon={CloudFog}
-		selectionKey="ground-fog"
-		action={
-			fog === undefined ? undefined : (
-				<LinkButton
-					data-action="disable atmosphere ground fog"
-					className="inline-flex items-center gap-1.5"
-					onClick={() => onChangeFn(undefined)}
-				>
-					<PowerOff className="size-4" />
-					Disable
-				</LinkButton>
-			)
-		}
-		triggerFn={(openFn) => (
-			<StudioPanelOpenButton
-				data-action="open atmosphere ground fog"
-				label="Ground fog"
-				summary={match(fog)
-					.with(undefined, () => "Off")
-					.with(
-						{
-							density: 0,
-						},
-						() => "No fog",
-					)
-					.otherwise(({ density }) =>
-						Number.isFinite(density) ? `Density ${density}` : "On",
-					)}
-				icon={CloudFog}
-				onOpenFn={openFn}
-			/>
-		)}
-	>
-		{() => (
-			<StudioCapabilityTransition enabled={fog !== undefined}>
-				{fog === undefined ? (
-					<Status
-						icon={CloudFog}
-						size="large"
-						variant="flat"
-						title="Ground fog disabled"
-						action={
-							<PrimaryButton
-								data-action="enable atmosphere ground fog"
-								onClick={() =>
-									onChangeFn({
-										ambientColor: "#D9E4EC",
-										density: 0.2,
-										height: 0.6,
-									})
-								}
-							>
-								Enable
-							</PrimaryButton>
-						}
-					/>
-				) : (
-					<div
-						className="grid grid-cols-3 gap-4"
-						data-ui="AtmosphereFogFields"
-					>
-						<StudioValueField
-							label="Ambient color"
-							description="Independent fog ambient color, at the Board ambient intensity. Lamps add their own colors directly."
-						>
-							<input
-								type="color"
-								title="Choose fog color"
-								value={fog.ambientColor}
-								className={`${StudioInputClassName} cursor-pointer p-1`}
-								onChange={(event) =>
-									onChangeFn({
-										...fog,
-										ambientColor: event.currentTarget.value.toUpperCase(),
-									})
-								}
-							/>
-						</StudioValueField>
-						<StudioNumberControl
-							label="Density"
-							description="Density at ground level. At 0, the fog is invisible."
-							value={fog.density}
-							min={0}
-							max={2}
-							step={0.05}
-							onChangeFn={(density) =>
-								onChangeFn({
-									...fog,
-									density,
-								})
-							}
-						/>
-						<StudioNumberControl
-							label="Height (cells)"
-							description="Density smoothly falls to zero at this height above the floor."
-							value={fog.height}
-							min={0.05}
-							max={4}
-							step={0.05}
-							onChangeFn={(height) =>
-								onChangeFn({
-									...fog,
-									height,
-								})
-							}
-						/>
-						<div className="col-span-3 min-w-0">{preview}</div>
-					</div>
-				)}
-			</StudioCapabilityTransition>
-		)}
-	</StudioFormDetailPanel>
-);
 
 const ambientSections = [
 	{
@@ -201,98 +66,6 @@ const BoardOcclusionField = ({
 			/>
 		</div>
 	</StudioValueField>
-);
-
-const SunMoonFields = ({
-	value,
-	onChangeFn,
-	preview,
-}: {
-	readonly value: AtmosphereLightingFrameSchema.Type["body"];
-	readonly onChangeFn: (body: AtmosphereLightingFrameSchema.Type["body"]) => void;
-	readonly preview: ReactNode;
-}) => (
-	<StudioFormDetailPanel
-		title="Sun / Moon"
-		icon={SunMoon}
-		selectionKey="sun-moon"
-		action={
-			value === undefined ? undefined : (
-				<LinkButton
-					data-action="disable atmosphere sun moon"
-					className="inline-flex items-center gap-1.5"
-					onClick={() => onChangeFn(undefined)}
-				>
-					<PowerOff className="size-4" />
-					Disable
-				</LinkButton>
-			)
-		}
-		triggerFn={(openFn) => (
-			<StudioPanelOpenButton
-				data-action="open atmosphere sun moon"
-				label="Sun / Moon"
-				summary={match(value)
-					.with(undefined, () => "Off")
-					.with(
-						{
-							strength: 0,
-						},
-						() => "No shadows",
-					)
-					.otherwise(({ strength }) =>
-						Number.isFinite(strength)
-							? `${lightingPercent.format(strength)} strength`
-							: "On",
-					)}
-				icon={SunMoon}
-				onOpenFn={openFn}
-			/>
-		)}
-	>
-		{() => (
-			<StudioCapabilityTransition enabled={value !== undefined}>
-				{value === undefined ? (
-					<Status
-						icon={SunMoon}
-						size="large"
-						variant="flat"
-						title="Sun / Moon disabled"
-						action={
-							<PrimaryButton
-								data-action="enable atmosphere sun moon"
-								onClick={() =>
-									onChangeFn({
-										strength: 0.28,
-									})
-								}
-							>
-								Enable
-							</PrimaryButton>
-						}
-					/>
-				) : (
-					<div className="grid grid-cols-2 gap-4">
-						<StudioNumberControl
-							label="Strength"
-							description="Controls celestial shadow opacity and Material lighting. The game clock moves the Sun and Moon continuously."
-							min={0}
-							max={1}
-							step={0.05}
-							value={value.strength}
-							onChangeFn={(strength) =>
-								onChangeFn({
-									...value,
-									strength,
-								})
-							}
-						/>
-						<div className="col-span-2 min-w-0">{preview}</div>
-					</div>
-				)}
-			</StudioCapabilityTransition>
-		)}
-	</StudioFormDetailPanel>
 );
 
 export const AtmosphereLightingFields = ({
@@ -442,7 +215,7 @@ export const AtmosphereLightingFields = ({
 				})
 			}
 		/>
-		<FogFields
+		<AtmosphereFogFields
 			value={value.fog}
 			preview={phasePreview}
 			onChangeFn={(fog) =>
@@ -452,7 +225,7 @@ export const AtmosphereLightingFields = ({
 				})
 			}
 		/>
-		<SunMoonFields
+		<AtmosphereSunMoonFields
 			value={value.body}
 			preview={phasePreview}
 			onChangeFn={(body) =>

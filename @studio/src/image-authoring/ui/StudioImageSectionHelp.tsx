@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 
 export const StudioImageSectionHelp = {

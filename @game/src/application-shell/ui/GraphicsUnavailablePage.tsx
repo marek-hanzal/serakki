@@ -1,5 +1,5 @@
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 
 interface GraphicsUnavailablePageProps {
 	readonly onCloseFn?: () => void;

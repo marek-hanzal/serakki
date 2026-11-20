@@ -1,9 +1,9 @@
 import { ShieldAlert, ShieldCheck, type LucideIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { StudioDeleteDialog } from "~studio/authoring-shell/ui/StudioDeleteDialog";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Status } from "~studio/ui/ui/Status";
+import { DangerButton } from "~/primitive/ui/DangerButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { Status } from "~/primitive/ui/Status";
 
 interface DeleteConfirmation {
 	readonly actionDataUi?: string;

@@ -1,4 +1,4 @@
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 /** Drop contract for Item Outcome authoring. */
 export const DropHelp = () => (

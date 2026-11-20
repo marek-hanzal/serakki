@@ -3,7 +3,7 @@ import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSect
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
+import { DangerButton } from "~/primitive/ui/DangerButton";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioArtworkDeleteController } from "~studio/artwork-authoring/ui/useStudioArtworkDeleteController";
 import { StudioResourceUsageRow } from "~studio/resource-authoring/ui/StudioResourceUsageRow";

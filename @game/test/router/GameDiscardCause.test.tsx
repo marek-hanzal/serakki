@@ -29,8 +29,8 @@ vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) =>
 	};
 });
 // Keep the actual button callback to exercise retained retry after the control is gone.
-vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
+vi.mock("~/primitive/ui/PrimaryButton", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/primitive/ui/PrimaryButton")>();
 	return {
 		...original,
 		PrimaryButton: (

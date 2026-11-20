@@ -1,5 +1,6 @@
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Markdown } from "~studio/ui/ui/Markdown";
+// long-file: 322 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Option } from "effect";
@@ -18,10 +19,10 @@ import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtual
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { useStudioArtworkManagerController } from "~studio/artwork-authoring/ui/useStudioArtworkManagerController";
-import { Status } from "~studio/ui/ui/Status";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
+import { SearchInput } from "~/primitive/ui/SearchInput";
 
 interface StudioArtworkManagerProps extends useStudioArtworkManagerController.Props {
 	readonly filterEnabled?: boolean;
@@ -274,7 +275,7 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 				className="flex flex-1 flex-col gap-4"
 				data-ui="StudioArtworkManager"
 			>
-				<StudioFormSectionDivider title="Artwork" />
+				<FormSectionDivider title="Artwork" />
 				{importError === undefined ? null : (
 					<p
 						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"

@@ -1,7 +1,8 @@
+// long-file: 298 lines; one selection intent: row keys, the selected index and admitted insert, move and remove keep rendered rows and selection in step.
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
-import type { ActionMenuOption } from "~studio/ui/type/ActionMenuOption";
+import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
 
 export namespace useStudioCollectionSelectorController {
 	export interface FocusRequest {

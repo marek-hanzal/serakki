@@ -1,8 +1,8 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import type { PropsWithChildren, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 type StudioSectionPageContentMode = "scroll" | "viewport";
 

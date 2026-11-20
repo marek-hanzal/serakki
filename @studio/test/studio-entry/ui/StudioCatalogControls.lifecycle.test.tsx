@@ -10,8 +10,8 @@ const controls = vi.hoisted(() => {
 		changeFn,
 	};
 });
-vi.mock("~studio/ui/ui/SearchInput", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~studio/ui/ui/SearchInput")>();
+vi.mock("~/primitive/ui/SearchInput", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/primitive/ui/SearchInput")>();
 	return {
 		SearchInput: (props: ComponentProps<typeof original.SearchInput>) => {
 			controls.changeFn = props.onValueChangeFn;

@@ -4,7 +4,7 @@ import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSect
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioImageDeleteController } from "~studio/image-authoring/ui/useStudioImageDeleteController";
 import { StudioResourceUsageRow } from "~studio/resource-authoring/ui/StudioResourceUsageRow";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
+import { DangerButton } from "~/primitive/ui/DangerButton";
 
 /** Mirrors Artwork's guarded Delete tab for canonical Image resources. */
 export const StudioImageDeleteSection = ({

@@ -1,10 +1,10 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 import type { ProjectSectionDescriptor } from "~studio/project-authoring/type/ProjectSectionDescriptor";
 
 export const ProjectSectionLink = ({

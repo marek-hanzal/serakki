@@ -14,7 +14,7 @@ vi.mock("~studio/project-note/atom/NoteCommandAtoms", async () => {
 vi.mock("~studio/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
-vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
+vi.mock("motion/react", async () => import("~test/project-note/support/motionReactMock"));
 
 import { mountNotesFn } from "./NotesOwnerPublication.test/fixture";
 

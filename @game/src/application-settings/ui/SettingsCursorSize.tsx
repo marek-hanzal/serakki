@@ -1,7 +1,7 @@
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { RangeControl } from "~/ui/ui/RangeControl";
+import { RangeControl } from "~/primitive/ui/RangeControl";
 
 /** Binds cursor scale to the shared range control. */
 export const SettingsCursorSize = () => {

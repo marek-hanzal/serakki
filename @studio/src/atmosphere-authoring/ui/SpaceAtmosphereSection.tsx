@@ -2,7 +2,7 @@ import { CloudSun, ShieldAlert } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { AtmosphereDetailReference } from "~studio/atmosphere-authoring/ui/AtmosphereDetailReference";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 /** Space detail and its draft share the same exact-reference presentation. */
 export const SpaceAtmosphereSection = ({

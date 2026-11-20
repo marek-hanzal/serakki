@@ -2,7 +2,7 @@ import { Clock } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { OutcomeDetail } from "~studio/item-authoring/ui/OutcomeDetail";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~studio/item-authoring/ui/DisabledCapabilityDetail";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
 

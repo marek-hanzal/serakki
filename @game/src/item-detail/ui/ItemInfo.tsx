@@ -3,11 +3,11 @@ import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTransl
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { GameMarkdown } from "~/game-presentation/ui/GameMarkdown";
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { match, P } from "ts-pattern";
 
 interface ItemInfoProps {

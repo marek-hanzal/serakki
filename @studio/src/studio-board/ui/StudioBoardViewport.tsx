@@ -10,8 +10,8 @@ import { resolvePath, useRouter } from "@tanstack/react-router";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 namespace useStudioBoardViewportController {
 	export interface Props {

@@ -5,9 +5,9 @@ import type { ProductionLineSchema } from "~/production/schema/ProductionLineSch
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ProductionEditLink } from "~studio/production-authoring/ui/ProductionEditLink";
 import { ProductionLineDetail } from "~studio/item-authoring/ui/ProductionLineDetail";
-import { formatDurationFn } from "~studio/ui/fn/formatDurationFn";
-import { FactList } from "~studio/ui/ui/FactList";
-import { Fact } from "~studio/ui/ui/Fact";
+import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
+import { FactList } from "~studio/studio-control/ui/FactList";
+import { Fact } from "~studio/studio-control/ui/Fact";
 
 /** Presents Production settings and its owned recipe without a shared-definition lookup. */
 export const ProductionBindingDetail = ({

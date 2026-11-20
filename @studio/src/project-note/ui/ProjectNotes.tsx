@@ -1,6 +1,7 @@
+// long-file: 334 lines; one Notes workspace: the saved-note list with its shared enter/exit motion and the edit and compose forms bind one Notes controller.
 import { StudioFormLayout } from "~studio/studio-control/ui/StudioFormLayout";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { StudioDraftConflictDialog } from "~studio/authoring-session/ui/StudioDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
@@ -8,12 +9,12 @@ import { NoteForm } from "~studio/project-note/ui/NoteForm";
 import { NotebookPen, Pencil, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 import { useNotesController } from "~studio/project-note/ui/useNotesController";
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 import { NoteResourceLinks } from "~studio/project-note/ui/NoteResourceLinks";
 import type { ArtworkCatalogFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -284,7 +285,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 							key={controller.editingNoteId}
 							dataUi="StudioNoteEditCard"
 						>
-							<StudioFormSectionDivider
+							<FormSectionDivider
 								icon={NotebookPen}
 								title="Edit note"
 							/>

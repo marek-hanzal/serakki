@@ -12,7 +12,7 @@ import { useStudioCounterReferences } from "~studio/counter-authoring/ui/useStud
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { GraphQueryResult } from "~studio/graph/ui/GraphQueryResult";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 export const StudioCounterDetail = ({
 	counter,

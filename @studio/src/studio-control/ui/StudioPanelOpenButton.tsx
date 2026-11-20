@@ -1,5 +1,5 @@
 import { ArrowRight, List, type LucideIcon } from "lucide-react";
-import { Button } from "~studio/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 
 interface Props {
 	readonly label: string;

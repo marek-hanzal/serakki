@@ -1,4 +1,5 @@
-import { Button } from "~studio/ui/ui/Button";
+// long-file: 516 lines; one collection panel: the open button, the list pane and the Create/Edit entry pane are portalled views of one controller visit and its row commands.
+import { Button } from "~/primitive/ui/Button";
 import { StudioPanelControls } from "~studio/studio-control/ui/StudioPanelControls";
 import { List, Plus, type LucideIcon } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
@@ -11,15 +12,15 @@ import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFor
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import { StudioAddChoiceOptions } from "~studio/studio-control/ui/StudioAddChoiceOptions";
 import { StudioCollectionActions } from "~studio/studio-control/ui/StudioCollectionActions";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { useStudioCollectionPanelController } from "~studio/studio-control/ui/useStudioCollectionPanelController";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioPanelOpenButton } from "~studio/studio-control/ui/StudioPanelOpenButton";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 export namespace StudioCollectionPanel {
 	export type Content = {
@@ -174,7 +175,7 @@ const CollectionList = ({
 							className="grid shrink-0 gap-4"
 							data-ui="StudioCollectionPanelHeader"
 						>
-							<StudioFormSectionDivider
+							<FormSectionDivider
 								title={content.title}
 								icon={Icon}
 								afterTitle={
@@ -479,7 +480,7 @@ export const StudioCollectionPanel = ({
 										}
 									>
 										<StudioFormPanelScopeContext value={controller.childScope}>
-											<StudioFormSectionDivider
+											<FormSectionDivider
 												title={
 													controller.creating
 														? addChoiceTitle

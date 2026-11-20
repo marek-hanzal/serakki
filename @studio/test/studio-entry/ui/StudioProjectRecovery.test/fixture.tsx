@@ -24,8 +24,8 @@ const captured = vi.hoisted(
 	} => ({}),
 );
 // Capture the public PrimaryButton callback so a retired event can be invoked without React internals.
-vi.mock("~studio/ui/ui/PrimaryButton", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~studio/ui/ui/PrimaryButton")>();
+vi.mock("~/primitive/ui/PrimaryButton", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/primitive/ui/PrimaryButton")>();
 	return {
 		...original,
 		PrimaryButton: (props: {

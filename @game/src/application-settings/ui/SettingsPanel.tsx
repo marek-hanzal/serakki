@@ -3,8 +3,8 @@ import { ArrowLeft, Settings2 } from "lucide-react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
-import { Scrollable } from "~/ui/ui/Scrollable";
-import { LinkButton } from "~/ui/ui/LinkButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 
 /** Shares settings chrome while the host owns tabs, navigation and the exact settings model. */
 export const SettingsPanel = ({

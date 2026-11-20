@@ -5,13 +5,10 @@ import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
 import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 
 interface PrepareLauncherHeroProps {
 	readonly fallbackUrl: string;
-}
-
-interface PreparedLauncherHero {
-	readonly url: string;
 }
 
 const readHeroResourceFx = Effect.fn("prepareLauncherHeroFx.readResourceFx")(function* (payload: {
@@ -34,7 +31,7 @@ export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 			if (packageId === null) {
 				return {
 					url: fallbackUrl,
-				} satisfies PreparedLauncherHero;
+				} satisfies LauncherStartup.Hero;
 			}
 			const loaded = yield* loadGameDirectoryFx({
 				packageId,
@@ -42,7 +39,7 @@ export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 			const resource = yield* readHeroResourceFx(loaded.payload);
 			return {
 				url: resource.url,
-			} satisfies PreparedLauncherHero;
+			} satisfies LauncherStartup.Hero;
 		}).pipe(
 			Effect.flatMap((candidate) =>
 				preloadLauncherHeroFx({
@@ -57,7 +54,7 @@ export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 						}).pipe(
 							Effect.as({
 								url: fallbackUrl,
-							} satisfies PreparedLauncherHero),
+							} satisfies LauncherStartup.Hero),
 						),
 			),
 		),

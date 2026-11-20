@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { CornerPortraitPeek } from "~/launcher/ui/CornerPortraitPeek";
 import { FallingPortrait } from "~/launcher/ui/FallingPortrait";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const fallingPortraitPool = Array.from(
 	{

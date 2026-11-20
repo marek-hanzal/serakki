@@ -1,8 +1,8 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { forwardRef, type ReactNode } from "react";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { useCreateItemLinkController } from "./useCreateItemLinkController";
 
 interface CreateItemLinkProps extends useCreateItemLinkController.Props {

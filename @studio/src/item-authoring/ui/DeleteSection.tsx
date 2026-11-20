@@ -3,7 +3,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { Map as MapIcon } from "lucide-react";
 import type { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
-import { DangerButton } from "~studio/ui/ui/DangerButton";
+import { DangerButton } from "~/primitive/ui/DangerButton";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { DeleteDialog } from "~studio/item-authoring/ui/DeleteDialog";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";

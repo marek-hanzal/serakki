@@ -8,7 +8,7 @@ import {
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
+import { SearchInput } from "~/primitive/ui/SearchInput";
 
 interface CatalogProps {
 	readonly query: string;

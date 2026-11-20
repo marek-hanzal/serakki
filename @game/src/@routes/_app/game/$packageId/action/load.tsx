@@ -10,7 +10,7 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { useGameSaveReturnController } from "~/installed-game/ui/useGameSaveReturnController";
-import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/load")({
 	validateSearch: z

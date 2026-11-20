@@ -11,8 +11,8 @@ import { renderSettings } from "./Settings.test/fixture";
 
 let currentClickFn: () => void;
 // Retain the exact DOM callback without reaching into React's private event storage.
-vi.mock("~/ui/ui/DangerButton", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/ui/ui/DangerButton")>();
+vi.mock("~/primitive/ui/DangerButton", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/primitive/ui/DangerButton")>();
 	return {
 		...original,
 		DangerButton: (

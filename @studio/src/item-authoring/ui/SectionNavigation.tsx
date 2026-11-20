@@ -1,3 +1,4 @@
+// long-file: 268 lines; one item section bar: the group table, its hover menus and route-visit admission share one open-group state.
 import { FloatingPortal } from "@floating-ui/react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Compass, Package, Palette, Zap, type LucideIcon } from "lucide-react";
@@ -7,11 +8,11 @@ import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioSh
 import type { SectionDescriptor } from "~studio/item-authoring/type/SectionDescriptor";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { SectionLink } from "~studio/item-authoring/ui/SectionLink";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { useHoverMenuController } from "~studio/ui/ui/useHoverMenuController";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { useHoverMenuController } from "~studio/studio-control/ui/useHoverMenuController";
 
 const SectionGroups = [
 	{

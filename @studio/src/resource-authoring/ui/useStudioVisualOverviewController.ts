@@ -10,7 +10,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { optimizeStudioVisualFx } from "~studio/resource-authoring/fx/optimizeStudioVisualFx";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

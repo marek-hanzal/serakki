@@ -1,4 +1,4 @@
-import { Button } from "~/ui/ui/Button";
+import { Button } from "~/primitive/ui/Button";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 
 interface SettingsOpenActionRowProps {

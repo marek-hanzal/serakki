@@ -5,12 +5,12 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { DetailFact } from "./DetailFact";
 import { DetailFacts } from "./DetailFacts";
 import { SelectorDetail } from "./SelectorDetail";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { OutcomeDetail } from "./OutcomeDetail";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 

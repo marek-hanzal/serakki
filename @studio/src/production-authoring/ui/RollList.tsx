@@ -1,5 +1,5 @@
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { editStudioCollectionFn } from "~studio/studio-control/fn/editStudioCollectionFn";
 
@@ -9,7 +9,7 @@ import { useStudioItemOptionLabel } from "~studio/authoring-form/ui/useStudioIte
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/readRequiredStudioCollectionErrorFn";
 import { StudioCollectionSelector } from "~studio/studio-control/ui/StudioCollectionSelector";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { useFormValidationFocus } from "~studio/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~studio/production-authoring/fn/readOutcomeCollectionSummaryFn";
@@ -60,7 +60,7 @@ export const RollList = ({
 		onChangeFn(editStudioCollectionFn(value, edit));
 	return (
 		<>
-			<StudioFormSectionDivider
+			<FormSectionDivider
 				description={
 					<Markdown>
 						{

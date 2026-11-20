@@ -2,8 +2,8 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 
 import { StudioBuildDiagnostics } from "./StudioBuildDiagnostics";
 

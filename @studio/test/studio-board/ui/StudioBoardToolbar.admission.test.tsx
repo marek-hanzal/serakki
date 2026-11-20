@@ -23,10 +23,10 @@ vi.mock("~studio/studio-board/ui/StudioBoardTimeControl", () => ({
 		return null;
 	},
 }));
-vi.mock("~studio/studio-control/ui/StudioSelect", () => ({
-	StudioSelect: () => null,
+vi.mock("~/primitive/ui/Select", () => ({
+	Select: () => null,
 }));
-vi.mock("~studio/ui/ui/LinkButton", () => ({
+vi.mock("~/primitive/ui/LinkButton", () => ({
 	LinkButton: (props: { readonly "data-action"?: string; readonly onClick?: () => void }) => {
 		if (
 			props["data-action"] === "cycle studio board simulation mode" &&

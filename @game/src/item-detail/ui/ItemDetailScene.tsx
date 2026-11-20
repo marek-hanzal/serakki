@@ -1,4 +1,4 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailProduction } from "~/item-detail/ui/ItemDetailProduction";
 import { ItemDetailAction } from "~/item-detail/ui/ItemDetailAction";
@@ -6,7 +6,7 @@ import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match } from "ts-pattern";
 import { useMemo, useRef, type RefObject } from "react";
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";

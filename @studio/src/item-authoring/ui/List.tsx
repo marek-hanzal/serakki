@@ -1,5 +1,5 @@
 import { OptimizeItems } from "~studio/item-authoring/ui/OptimizeItems";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -19,11 +19,11 @@ import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExi
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { CreateItemLink } from "~studio/item-authoring/ui/CreateItemLink";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
-import { ArtworkCardLink } from "~studio/ui/ui/ArtworkCardLink";
-import { Status } from "~studio/ui/ui/Status";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
+import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
+import { Status } from "~/primitive/ui/Status";
+import { SearchInput } from "~/primitive/ui/SearchInput";
 
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 const readItemKeyFn = (item: ItemSchema.Type) => item.uid;
 

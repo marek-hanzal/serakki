@@ -3,9 +3,9 @@ import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { Laptop } from "lucide-react";
 import type { StudioMcpOverviewSchema } from "~studio/authoring-mcp/schema/StudioMcpOverviewSchema";
 
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Status } from "~studio/ui/ui/Status";
-import { CopyButton } from "~studio/ui/ui/CopyButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Status } from "~/primitive/ui/Status";
+import { CopyButton } from "~studio/studio-control/ui/CopyButton";
 import { StudioMcpStatus } from "./StudioMcpStatus";
 
 interface StudioMcpServerProps {

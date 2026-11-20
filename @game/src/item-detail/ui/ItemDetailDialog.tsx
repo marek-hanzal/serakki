@@ -1,4 +1,4 @@
-import { ModalStyle } from "~/ui/constant/ModalStyle";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { motion } from "motion/react";
 import { ViewTransition } from "react";
 import "./item-detail-transitions.css";

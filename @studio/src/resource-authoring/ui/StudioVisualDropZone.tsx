@@ -1,7 +1,7 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioVisualDropZoneController } from "./useStudioVisualDropZoneController";
 
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 interface Props extends useStudioVisualDropZoneController.Props {
 	readonly dataUi: string;

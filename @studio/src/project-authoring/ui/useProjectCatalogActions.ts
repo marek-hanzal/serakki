@@ -11,7 +11,7 @@ import { StudioProjectDirectories } from "~studio/project-authoring/service/Stud
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
 import { ProjectCatalogRemovalsAtom } from "~studio/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectCatalogCommandAtom } from "~studio/project-authoring/atom/ProjectCatalogCommandAtom";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 /** Binds the process-owned catalog workflow to one mounted launcher's controls. */
 export const useProjectCatalogActions = () => {

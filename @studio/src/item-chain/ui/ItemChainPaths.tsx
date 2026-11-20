@@ -3,7 +3,7 @@ import type { GraphResult } from "~studio/graph/type/GraphResult";
 import { GraphEdgeKindLabels } from "~studio/graph/constant/GraphEdgeKindLabels";
 import { GraphNodeReference } from "~studio/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~studio/graph/ui/GraphOriginLink";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 const Node = ({ id, result }: { readonly id: string; readonly result: GraphResult }) => (
 	<GraphNodeReference

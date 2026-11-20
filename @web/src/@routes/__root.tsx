@@ -1,7 +1,7 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import stylesheetUrl from "~/main.css?url";
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 import type { RootContext } from "~web/application-shell/context/RootContext";
 import { NavigationProgress } from "~web/application-shell/ui/NavigationProgress";
 

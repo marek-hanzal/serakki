@@ -1,6 +1,6 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 

@@ -7,12 +7,12 @@ import { useProjectCatalogDialogsController } from "~studio/project-authoring/ui
 import { ProjectCreateDialog } from "~studio/project-authoring/ui/ProjectCreateDialog";
 import { ProjectDeleteDialog } from "~studio/project-authoring/ui/ProjectDeleteDialog";
 import { YourProjectsList } from "~studio/project-authoring/ui/YourProjectsList";
-import { MenuStyle } from "~studio/ui/constant/MenuStyle";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { PrimaryButton } from "~studio/ui/ui/PrimaryButton";
-import { Scrollable } from "~studio/ui/ui/Scrollable";
+import { MenuStyle } from "~/primitive/constant/MenuStyle";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { LauncherPageLayout } from "~studio/launcher/ui/LauncherPageLayout";
-import { LauncherHero } from "~studio/launcher/ui/LauncherHero";
+import { LauncherHero } from "~/launcher/ui/LauncherHero";
 
 /** Studio's catalog retains project cards and source-owned file operations. */
 export const YourProjects = () => {

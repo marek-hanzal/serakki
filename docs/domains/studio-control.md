@@ -1,6 +1,6 @@
 # studio-control: Studio form workspace
 
-Shared Studio form, panel and collection controls; reviewers check Studio editor surfaces against this contract. Reference pattern for a nested detail pane: `DropTargetFields` in [`OutcomeFields.tsx`](../../@studio/src/production-authoring/ui/OutcomeFields.tsx). Panel behavior is proven in [`item-authoring/ui/FormSession.test.tsx`](../../@studio/test/item-authoring/ui/FormSession.test.tsx).
+Shared Studio form, panel and collection controls; reviewers check Studio editor surfaces against this contract. Reference pattern for a nested detail pane: [`DropTargetFields`](../../@studio/src/production-authoring/ui/DropTargetFields.tsx). Panel behavior is proven in [`FormSession.references.test.tsx`](../../@studio/test/item-authoring/ui/FormSession.references.test.tsx) and [`FormSession.settlement.test.tsx`](../../@studio/test/item-authoring/ui/FormSession.settlement.test.tsx).
 
 Owners live in `@studio/src/studio-control/ui`: `StudioFormLayout` (page forms), `StudioFormPanels` (the panel host), `StudioFormDetailPanel`, `StudioCollectionPanel` and `StudioPanelControls`. [`ConditionControl`](../../@studio/src/condition/ui/ConditionControl.tsx) binds one central `Item.conditions` definition and opens its Rules panel.
 

@@ -14,7 +14,7 @@ import { match } from "ts-pattern";
 import { useStudioSaveShortcut } from "~studio/studio-control/ui/useStudioSaveShortcut";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readProjectIdCollisionErrorFn } from "~studio/project-authoring/fn/readProjectIdCollisionErrorFn";
-import { readTopOverlayFx } from "~studio/ui/fx/readTopOverlayFx";
+import { readTopOverlayFx } from "~/primitive/fx/readTopOverlayFx";
 
 export namespace useProjectIdDialogFormController {
 	export interface Props {

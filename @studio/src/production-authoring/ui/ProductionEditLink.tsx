@@ -1,7 +1,7 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { PropsWithChildren } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 /** Opens the exact owned Production recipe in the Item form. */
 export const ProductionEditLink = ({
 	children,

@@ -1,8 +1,8 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { ReactNode } from "react";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
 interface ItemProductionRowProps {
 	readonly activateFn: () => void;

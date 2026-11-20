@@ -1,4 +1,4 @@
-import { ItemArtwork } from "~studio/ui/ui/ItemArtwork";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
 import { twMerge } from "tailwind-merge";
 import { ImageOff } from "lucide-react";
 import { useStudioItemThumbnailController } from "~studio/authoring-form/ui/useStudioItemThumbnailController";

@@ -4,7 +4,7 @@ import { isMatching, match, P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 export namespace useSpaceSectionBarController {
 	export type Props = {

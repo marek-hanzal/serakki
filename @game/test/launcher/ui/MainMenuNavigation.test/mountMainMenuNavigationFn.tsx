@@ -20,6 +20,8 @@ import type { RendererLifecycleError } from "~/application-runtime/error/Rendere
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
+import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
@@ -134,6 +136,10 @@ export const mountMainMenuNavigationFn = async ({
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);
 	registry.set(LauncherStartupConfigAtom, {
 		heroUrl: "/hero.png",
+		heroFx: prepareLauncherHeroFx({
+			fallbackUrl: "/hero.png",
+		}),
+		startupFx: prepareGameLauncherStartupFx(),
 	});
 	const Menu = MainMenuRoute.options.component;
 	if (!Menu) throw new Error("Missing MainMenu route.");

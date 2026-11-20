@@ -1,5 +1,6 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
+// long-file: 323 lines; one picker: the input, selected preview and floating result menu render one controller session, and the option rows close over its cursor and choice.
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
 import { Search, SearchX, type LucideIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
@@ -8,10 +9,10 @@ import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearc
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { StudioValueField } from "~studio/studio-control/ui/StudioValueField";
 import { useStudioSearchComboboxController } from "~studio/studio-control/ui/useStudioSearchComboboxController";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { SearchInput } from "~/primitive/ui/SearchInput";
 import { StudioDisabledInputClassName } from "~studio/studio-control/constant/StudioDisabledInputClassName";
-import { Status } from "~studio/ui/ui/Status";
+import { Status } from "~/primitive/ui/Status";
 
 interface StudioSearchComboboxProps<Value extends string | number>
 	extends useStudioSearchComboboxController.Props<Value> {

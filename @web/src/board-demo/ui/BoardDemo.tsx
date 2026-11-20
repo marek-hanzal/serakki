@@ -1,4 +1,4 @@
-import { FailureScreen } from "~/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~web/site-shell/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";

@@ -1,12 +1,12 @@
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import type { SectionDescriptor } from "~studio/item-authoring/type/SectionDescriptor";
 import { ItemSectionIcons } from "~studio/item-authoring/constant/ItemSectionIcons";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 const activeProps = {
 	"data-ui-selected": true,

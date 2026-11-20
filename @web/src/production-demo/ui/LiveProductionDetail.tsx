@@ -1,8 +1,8 @@
-import { Scrollable } from "~/ui/ui/Scrollable";
+import { Scrollable } from "~/primitive/ui/Scrollable";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
-import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { ItemArtwork } from "~/primitive/ui/ItemArtwork";
 import { useProductionDemoController } from "~web/production-demo/ui/useProductionDemoController";
 import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResourceUrlFn";
 import { siteContent } from "~web/site-home/constant/siteContent";

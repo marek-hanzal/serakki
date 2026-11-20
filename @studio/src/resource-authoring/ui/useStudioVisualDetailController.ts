@@ -12,7 +12,7 @@ import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/Stud
 import { StudioImageDetailSections } from "~studio/image-authoring/type/StudioImageDetailSections";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { useSectionShortcuts } from "~studio/ui/ui/useSectionShortcuts";
+import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 export namespace useStudioVisualDetailController {
 	export interface Props {

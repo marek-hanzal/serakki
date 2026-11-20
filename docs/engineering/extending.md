@@ -31,7 +31,7 @@ Example to trace: `space-reset` (receipt, reference, graph target) or `counter-t
 15. Graph, only if the Outcome references a definition: `@studio/src/graph/schema/GraphEdgeKindSchema.ts` (edge kinds), `@studio/src/graph/constant/GraphEdgeKindLabels.ts`, `@studio/src/graph/fn/compileGraphFactsFn.ts` (facts/edges), `@studio/src/graph/fn/compileGraphOperationIndexFn.ts` (operation roles), `@studio/src/graph/fn/readGraphFlowEvidenceFn.ts`, `@studio/src/graph/fn/readGraphDiscoveryFn.ts` + `@studio/src/graph/type/GraphDiscoveryEdge.ts`, `@studio/src/graph/ui/GraphEdgeRow.tsx`; consequence edges also `@studio/src/graph/fn/readItemChainQueryFn.ts`, `@studio/src/graph/fn/readItemConnectionQueryFn.ts`. Contract: [graph.md](../domains/graph.md#edge-kinds).
 16. `@studio/src/authoring-mcp/fn/readGraphSchemaTextFn.ts` — `graph_schema_json` edge-kind text, with step 15.
 17. Studio projection: `@studio/src/outcome/type/OutcomeProjection.ts`, `@studio/src/outcome/fn/projectAuthoredOutcomeFn.ts`, `@studio/src/outcome/ui/Outcomes.tsx`.
-18. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (label + plus-menu default), `OutcomeFields.tsx` (field form), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
+18. Studio authoring: `@studio/src/production-authoring/ui/OutcomeList.tsx` (type label in the panel title), `readOutcomeAddOptionsFn.tsx` (plus-menu label + default), `OutcomeFields.tsx` (field form; a non-trivial form lives in its own `<Kind>OutcomeFields.tsx`), `OutcomeOption.tsx`, `ProductionLineOption.tsx` (summaries), `@studio/src/production-authoring/fn/readOutcomePresentationFn.ts`. Follow [studio-control.md](../domains/studio-control.md).
 19. `docs/mcp/gameplay-outcomes.md` — `Hint:` keyword line and the Outcome table row.
 20. `wiki/studio/outcomes.md` (and `wiki/studio/outcome-flow.md` if plan semantics change) — public author documentation.
 21. Content C1–C3.
@@ -50,7 +50,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 7. `@engine/src/condition/service/conditions.cpp` — evaluation `case ConditionCode::…` and failure witness (`reject(...)` details).
 8. `@engine/test/conditions.cpp` — native proof.
 9. `@studio/src/condition/fn/optimizeConditionsFn.ts` — only if the Rule simplifies or merges.
-10. `@studio/src/rule/ui/RuleFields.tsx` — type option (icon, short description), default value, fields; `@studio/src/rule/ui/RuleSummary.tsx` — summary text.
+10. `@studio/src/rule/constant/RuleTypeOptions.ts` — type option (icon, short description); `@studio/src/rule/ui/readRuleAddOptionsFn.tsx` — default value; `@studio/src/rule/ui/RulePredicateFields.tsx` — fields; `@studio/src/rule/ui/readRuleSentenceFn.tsx` — summary text.
 11. Studio references, if the Rule names a definition: `@studio/src/condition/fn/readConditionItemUidsFn.ts` (Items), `@studio/src/atmosphere/fn/readAtmosphereRuleReferencesFn.ts` (Atmospheres), `@studio/src/item-authoring/fn/readCapabilityRelatedTermsFn.ts` (search terms).
 12. Graph, if referenced: `@studio/src/graph/fn/compileGraphFactsFn.ts`, `@studio/src/graph/schema/GraphEdgeKindSchema.ts`, `@studio/src/graph/constant/GraphEdgeKindLabels.ts`, `@studio/src/graph/fn/compileGraphOperationIndexFn.ts`, `@studio/src/graph/fn/compileGraphAuditFn.ts`, `@studio/src/authoring-mcp/fn/readGraphSchemaTextFn.ts`.
 13. `docs/mcp/gameplay-rules.md` and `wiki/studio/rules.md`.

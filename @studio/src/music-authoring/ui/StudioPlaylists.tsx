@@ -1,5 +1,5 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ArrowRight, ListMusic, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -9,12 +9,12 @@ import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import { ButtonLink } from "~studio/ui/ui/ButtonLink";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { SearchInput } from "~studio/ui/ui/SearchInput";
-import { Status } from "~studio/ui/ui/Status";
+import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { SearchInput } from "~/primitive/ui/SearchInput";
+import { Status } from "~/primitive/ui/Status";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { useDebouncedSearchQuery } from "~studio/ui/ui/useDebouncedSearchQuery";
+import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";
 
 /** Projects the project's playlists and optional default selection. */
 export const StudioPlaylists = createClientOnlyFn(() => {

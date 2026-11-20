@@ -1,3 +1,4 @@
+// long-file: 410 lines; one collection visit: list and entry panel slots, create-choice admission, search and row commands share the panel slot and its navigation guard.
 import { match } from "ts-pattern";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
@@ -16,9 +17,9 @@ import { StudioFormPanelScopeContext } from "~studio/studio-control/ui/StudioFor
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
 import type { StudioSearchOption } from "~studio/studio-control/type/StudioSearchOption";
 import type { useStudioCollectionSelectorController } from "~studio/studio-control/ui/useStudioCollectionSelectorController";
-import type { ActionMenuOption } from "~studio/ui/type/ActionMenuOption";
-import { hasModifierKeyFn } from "~studio/ui/fn/hasModifierKeyFn";
-import { useFuseSearch } from "~studio/ui/ui/useFuseSearch";
+import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOption";
+import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
+import { useFuseSearch } from "~/primitive/ui/useFuseSearch";
 
 export namespace useStudioCollectionPanelController {
 	export interface Props {

@@ -4,7 +4,7 @@ import { useStore } from "@tanstack/react-form";
 import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 import { GroupMembershipControl } from "~studio/item-authoring/ui/GroupMembershipControl";
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
 
 /** Item editing owns only its own memberships; Group editing owns its other members. */
@@ -44,7 +44,7 @@ export const GroupsSection = () => {
 			</form.AppField>
 			{groupUid === undefined ? null : (
 				<div className="grid gap-4">
-					<StudioSelect
+					<Select
 						sortBy="label"
 						fill
 						label="Group"

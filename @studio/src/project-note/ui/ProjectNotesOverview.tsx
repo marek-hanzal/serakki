@@ -5,8 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { StudioOverviewCard } from "~studio/authoring-shell/ui/StudioOverviewCard";
 import { useProjectNotes } from "~studio/project-note/ui/useProjectNotes";
 
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { Markdown } from "~/primitive/ui/Markdown";
 
 const dateFormatter = new Intl.DateTimeFormat("en", {
 	dateStyle: "medium",

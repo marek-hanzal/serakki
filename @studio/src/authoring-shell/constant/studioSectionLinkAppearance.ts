@@ -1,4 +1,4 @@
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 
 export const studioSectionLinkAppearance = {
 	className: sectionLinkClassName,

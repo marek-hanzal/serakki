@@ -1,5 +1,5 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { ModalStyle } from "~studio/ui/constant/ModalStyle";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import type { ReactNode } from "react";
 
 export namespace StudioPageHelp {
@@ -13,8 +13,8 @@ import { CircleHelp, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { createPortal } from "react-dom";
 
-import { LinkButton } from "~studio/ui/ui/LinkButton";
-import { useOverlayFocus } from "~studio/ui/ui/useOverlayFocus";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { useOverlayFocus } from "~/primitive/ui/useOverlayFocus";
 import { useStudioPageHelpController } from "~studio/authoring-shell/ui/useStudioPageHelpController";
 
 const StudioPageHelpTransition = {

@@ -1,5 +1,5 @@
-import { Scrollable } from "~studio/ui/ui/Scrollable";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Scrollable } from "~/primitive/ui/Scrollable";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
@@ -17,7 +17,7 @@ import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
-import { FailureScreen } from "~studio/ui/ui/FailureScreen";
+import { FailureScreen } from "~/primitive/ui/FailureScreen";
 import { StudioBoardViewport } from "~studio/studio-board/ui/StudioBoardViewport";
 
 type StudioGameResource = GameEngineResource<StudioBoardGame>;

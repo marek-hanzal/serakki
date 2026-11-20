@@ -1,12 +1,12 @@
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { CounterDefinitionDetail } from "~studio/counter/ui/CounterDefinitionDetail";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Gauge } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-import { CopyButton } from "~studio/ui/ui/CopyButton";
-import { Fact } from "~studio/ui/ui/Fact";
-import { FactList } from "~studio/ui/ui/FactList";
+import { CopyButton } from "~studio/studio-control/ui/CopyButton";
+import { Fact } from "~studio/studio-control/ui/Fact";
+import { FactList } from "~studio/studio-control/ui/FactList";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ArtworkTilePreview } from "~studio/item-authoring/ui/ArtworkTilePreview";
 import { MaterialDetailReference } from "~studio/material-authoring/ui/MaterialDetailReference";
@@ -111,7 +111,7 @@ export const IdentityDetail = ({
 								className="grid gap-4"
 								data-ui="StudioItemCounterDetails"
 							>
-								<StudioFormSectionDivider
+								<FormSectionDivider
 									title="Initial Counters"
 									icon={Gauge}
 								/>

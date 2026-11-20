@@ -1,14 +1,14 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { Canvas } from "~studio/ui/ui/Canvas";
-import { LauncherStartupHydrator } from "~studio/launcher/ui/LauncherStartupHydrator";
-import { GraphicsUnavailablePage } from "~studio/application-shell/ui/GraphicsUnavailablePage";
-import { RendererGraphicsUnavailableError } from "~studio/application-shell/error/RendererGraphicsUnavailableError";
-import { RootFatalErrorView } from "~studio/application-shell/ui/RootFatalErrorView";
+import { Canvas } from "~/primitive/ui/Canvas";
+import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
+import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
+import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
+import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
 import type { RootContext } from "~studio/application-shell/context/RootContext";
 import stylesheetUrl from "~studio/main.css?url";
-import launcherStylesheetUrl from "~studio/launcher/ui/launcher.css?url";
+import launcherStylesheetUrl from "~/launcher/ui/launcher.css?url";
 export const Route = createFileRoute("/_app")({
 	ssr: false,
 	preload: false,

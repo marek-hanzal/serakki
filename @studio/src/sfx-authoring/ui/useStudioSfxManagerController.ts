@@ -1,3 +1,4 @@
+// long-file: 264 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
 import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -17,7 +18,7 @@ import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioSfxManagerController {
 	export type View = "all" | "assigned" | "unused";

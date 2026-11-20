@@ -4,7 +4,7 @@ import { match } from "ts-pattern";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
+import { overlayFocusableSelector } from "~/primitive/constant/overlayFocusableSelector";
 
 const visibleDialog = {
 	opacity: 1,

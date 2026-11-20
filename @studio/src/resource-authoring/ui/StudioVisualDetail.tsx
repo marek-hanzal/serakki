@@ -1,7 +1,7 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { readDataUiFn } from "~studio/ui/fn/readDataUiFn";
-import { StudioFormSectionDivider } from "~studio/studio-control/ui/StudioFormSectionDivider";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
+import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
@@ -14,12 +14,12 @@ import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage"
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioVisualDetailController } from "~studio/resource-authoring/ui/useStudioVisualDetailController";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
-import { sectionLinkClassName } from "~studio/ui/constant/sectionLinkClassName";
-import { PrimaryButtonLink } from "~studio/ui/ui/PrimaryButtonLink";
-import { LinkButtonLink } from "~studio/ui/ui/LinkButtonLink";
-import { ShortcutLabel } from "~studio/ui/ui/ShortcutLabel";
-import { Status } from "~studio/ui/ui/Status";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
+import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
+import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
+import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
+import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
+import { Status } from "~/primitive/ui/Status";
+import { Tooltip } from "~/primitive/ui/Tooltip";
 
 export namespace StudioVisualDetail {
 	export interface Props extends useStudioVisualDetailController.Props {
@@ -193,9 +193,7 @@ export const StudioVisualDetail = ({
 					},
 				})}
 			>
-				{sectionTitle === undefined ? null : (
-					<StudioFormSectionDivider title={sectionTitle} />
-				)}
+				{sectionTitle === undefined ? null : <FormSectionDivider title={sectionTitle} />}
 				{children}
 			</div>
 		</StudioSectionPage>

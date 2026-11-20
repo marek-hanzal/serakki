@@ -1,18 +1,18 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { Markdown } from "~studio/ui/ui/Markdown";
+import { Markdown } from "~/primitive/ui/Markdown";
 import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { RotateCcw, StepForward, Play, FastForward, Hand } from "lucide-react";
 
 import { match } from "ts-pattern";
-import { Tooltip } from "~studio/ui/ui/Tooltip";
-import { LinkButton } from "~studio/ui/ui/LinkButton";
+import { Tooltip } from "~/primitive/ui/Tooltip";
+import { LinkButton } from "~/primitive/ui/LinkButton";
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { SpaceSelector } from "~studio/space-authoring/ui/SpaceSelector";
 import { useStudioBoardGameplayControlsController } from "~studio/studio-board/ui/useStudioBoardGameplayControlsController";
-import { StudioSelect } from "~studio/studio-control/ui/StudioSelect";
+import { Select } from "~/primitive/ui/Select";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { StudioBoardTimeControl } from "~studio/studio-board/ui/StudioBoardTimeControl";
@@ -151,7 +151,7 @@ export const StudioBoardToolbar = ({
 				className="ml-2 shrink-0"
 				data-ui="StudioBoardPreviewLanguage"
 			>
-				<StudioSelect
+				<Select
 					label="Preview language"
 					size="compact"
 					options={GameLanguageOptions}

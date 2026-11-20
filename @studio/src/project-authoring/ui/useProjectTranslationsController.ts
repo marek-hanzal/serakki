@@ -11,7 +11,7 @@ import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPack
 import type { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
 import { importProjectTranslationsFx } from "~studio/project-authoring/fx/importProjectTranslationsFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readSettledAsyncResultErrorFx } from "~studio/ui/fx/readSettledAsyncResultErrorFx";
+import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 type TranslationCommand =
 	| {
