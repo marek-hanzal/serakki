@@ -57,7 +57,7 @@ it.each([
 			await old.confirmFn();
 		});
 		expect(readFn().confirming).toBe(true);
-		expect(f.deleteResourceFn).not.toHaveBeenCalled();
+		expect(f.deleteResourcesFn).not.toHaveBeenCalled();
 		const second = readFn();
 		await f.navigateFn(pathFn(type, "visual-b"));
 		await act(async () => {
@@ -65,15 +65,17 @@ it.each([
 			old.openFn();
 		});
 		expect(readFn().confirming).toBe(false);
-		expect(f.deleteResourceFn).not.toHaveBeenCalled();
+		expect(f.deleteResourcesFn).not.toHaveBeenCalled();
 	} else {
 		await f.navigateFn(pathFn(type, "visual-b"));
 	}
 	await act(async () => readFn().openFn());
 	await act(async () => readFn().confirmFn());
-	expect(f.deleteResourceFn).toHaveBeenCalledExactlyOnceWith({
+	expect(f.deleteResourcesFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "visual-b",
-		resourceUid: Uids.first,
+		resourceUids: [
+			Uids.first,
+		],
 		expectedRevision: 1,
 	});
 	expect(projectFn().resources.some(({ uid }) => uid === Uids.first)).toBe(true);
@@ -101,7 +103,7 @@ it("retires confirmation on same-revision publication and rejects missing or ret
 		});
 		await old.confirmFn();
 	});
-	expect(f.deleteResourceFn).not.toHaveBeenCalled();
+	expect(f.deleteResourcesFn).not.toHaveBeenCalled();
 	expect(readFn().confirming).toBe(false);
 	for (const type of [
 		"sfx",
@@ -133,16 +135,16 @@ it("retires confirmation on same-revision publication and rejects missing or ret
 		});
 		expect(readFn().confirming).toBe(false);
 	}
-	expect(f.deleteResourceFn).not.toHaveBeenCalled();
+	expect(f.deleteResourcesFn).not.toHaveBeenCalled();
 });
 
 it("admits one same-stack confirmation and settles it in its original project while a successor owns its own confirmation", async () => {
 	fixture = await mountFn();
 	const f = fixture;
-	const commitFn = f.deleteResourceFn.getMockImplementation();
+	const commitFn = f.deleteResourcesFn.getMockImplementation();
 	if (!commitFn) throw Error("Missing commit.");
 	const gate = Promise.withResolvers<void>();
-	f.deleteResourceFn.mockImplementationOnce(async (request) => {
+	f.deleteResourcesFn.mockImplementationOnce(async (request) => {
 		await gate.promise;
 		return commitFn(request);
 	});
@@ -155,7 +157,7 @@ it("admits one same-stack confirmation and settles it in its original project wh
 			void confirmation.confirmFn();
 			confirmation.cancelFn();
 		});
-		await vi.waitFor(() => expect(f.deleteResourceFn).toHaveBeenCalledOnce());
+		await vi.waitFor(() => expect(f.deleteResourcesFn).toHaveBeenCalledOnce());
 		expect(readFn()).toMatchObject({
 			deleting: true,
 			confirming: true,
@@ -170,7 +172,7 @@ it("admits one same-stack confirmation and settles it in its original project wh
 			await pending;
 		});
 	}
-	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
+	expect(f.deleteResourcesFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(pathFn("image", "visual-b"));
 	expect(readFn().confirming).toBe(true);
 	expect(readFn().error).toBeUndefined();
@@ -195,7 +197,7 @@ it("preserves a failed deletion for retry", async () => {
 	});
 	delete deletion.overrideFx;
 	await act(async () => readFn().confirmFn());
-	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
+	expect(f.deleteResourcesFn).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe("/studio/visual-a/images");
 });
 

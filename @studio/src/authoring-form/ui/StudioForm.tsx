@@ -8,7 +8,6 @@ import { StudioDurationControl } from "~studio/studio-control/ui/StudioDurationC
 import { StudioTextAreaControl } from "~studio/studio-control/ui/StudioTextAreaControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~studio/studio-control/fn/readStudioFieldErrorFn";
-import { StudioItemAutocompleteField } from "~studio/authoring-form/ui/StudioItemAutocompleteField";
 import { ResourceAutocompleteField } from "~studio/authoring-form/ui/ResourceAutocompleteField";
 
 interface StudioTextFieldProps {
@@ -194,7 +193,6 @@ export const StudioForm = createFormHook({
 	fieldComponents: {
 		ResourceField: ResourceAutocompleteField,
 		ChoiceField: StudioChoiceField,
-		ItemField: StudioItemAutocompleteField,
 		NumberField: StudioNumberField,
 		DurationField: StudioDurationField,
 		TextAreaField: StudioTextAreaField,

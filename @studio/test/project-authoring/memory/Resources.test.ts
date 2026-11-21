@@ -1,4 +1,4 @@
-// long-file: 420 lines; the memory core's resource lifecycle: source and pack replacement, metadata identity, deletion cleanup and guards, and recreation identity.
+// long-file: 428 lines; the memory core's resource lifecycle: source and pack replacement, metadata identity, deletion cleanup and guards, and recreation identity.
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -188,10 +188,12 @@ it("preserves resource content identity across both metadata write paths and typ
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(edited);
 	await expect(
 		Effect.runPromise(
-			repository.deleteResourceFx({
+			repository.deleteResourcesFx({
 				projectId: project.projectId,
 				expectedRevision: edited.revision,
-				resourceUid: U.hero,
+				resourceUids: [
+					U.hero,
+				],
 			}),
 		),
 	).rejects.toThrow("still referenced");
@@ -261,10 +263,12 @@ it("cleans supported audio assignments and resource bodies in the same resource 
 		}),
 	);
 	const silentMusic = await Effect.runPromise(
-		repository.deleteResourceFx({
+		repository.deleteResourcesFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
-			resourceUid: 2001,
+			resourceUids: [
+				2001,
+			],
 		}),
 	);
 	expect(silentMusic.config.music?.playlists[2003]?.tracks).toEqual([]);
@@ -283,10 +287,12 @@ it("cleans supported audio assignments and resource bodies in the same resource 
 		},
 	});
 	const silent = await Effect.runPromise(
-		repository.deleteResourceFx({
+		repository.deleteResourcesFx({
 			projectId: project.projectId,
 			expectedRevision: silentMusic.revision,
-			resourceUid: 2002,
+			resourceUids: [
+				2002,
+			],
 		}),
 	);
 	expect(silent.config.sfx?.events).toEqual({});
@@ -349,10 +355,12 @@ it("rejects deleting an Image used only by a current translated Item description
 	const resources = repository.readResourcesFn();
 	await expect(
 		Effect.runPromise(
-			repository.deleteResourceFx({
+			repository.deleteResourcesFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				resourceUid: imageUid,
+				resourceUids: [
+					imageUid,
+				],
 			}),
 		),
 	).rejects.toThrow("still referenced");

@@ -1,4 +1,4 @@
-// long-file: 404 lines; filesystem project write scenarios: root rekey, external Item edits, Image byte replacement and Music staging drain share one native project harness.
+// long-file: 406 lines; filesystem project write scenarios: root rekey, external Item edits, Image byte replacement and Music staging drain share one native project harness.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
@@ -272,10 +272,12 @@ describe("filesystem Studio project writes", () => {
 			}),
 		);
 		const deleted = await Effect.runPromise(
-			repository.deleteResourceFx({
+			repository.deleteResourcesFx({
 				projectId: project.projectId,
 				expectedRevision: reassigned.revision,
-				resourceUid: U.hero,
+				resourceUids: [
+					U.hero,
+				],
 			}),
 		);
 		expect(deleted.config.resources.hero).toBe(7001);

@@ -6,7 +6,6 @@ import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGame
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
-import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "~studio/project-authoring/fx/readProjectResourceMetadataFx";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
@@ -32,29 +31,6 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		return yield* Effect.fail(new Error("Studio project config is structurally invalid."));
 	const config = compilation.config;
 	yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "read-project");
-	const targets = (yield* Effect.forEach(snapshot.resources, (resource) =>
-		Effect.gen(function* () {
-			const source = yield* paths.resourceFileFx(resource);
-			return resource.type === "artwork" || resource.type === "image"
-				? [
-						source,
-						yield* paths.resourcePackFileFx({
-							uid: resource.uid,
-							type: resource.type,
-						}),
-					]
-				: [
-						source,
-					];
-		}),
-	)).flat();
-	const collision = readPortablePathCollisionFn(targets);
-	if (collision !== undefined)
-		return yield* Effect.fail(
-			new Error(
-				`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
-			),
-		);
 	const resources: z.infer<typeof ResourceProjectionSchema>[] = yield* Effect.forEach(
 		snapshot.resources,
 		(resource) =>

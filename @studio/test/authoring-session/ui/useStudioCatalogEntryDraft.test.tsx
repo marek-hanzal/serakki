@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
@@ -166,12 +167,37 @@ it("rejects invalid Save attempts and rebases a confirmed catalogue edit without
 		const confirmation = readFn().confirmation;
 		if (confirmation === undefined || saving === undefined)
 			throw new Error("Missing conflict confirmation.");
+		// A typed rejection inside the confirmed write keeps the draft and releases the save for a retry.
+		const rejection = new ProjectOperationError({
+			reason: "invalid-config",
+			message: "A referenced catalogue entry was deleted.",
+		});
+		replaceConfigFn.mockImplementationOnce(() => {
+			throw rejection;
+		});
 		const pending = saving;
 		await act(async () => {
 			confirmation.saveFn();
-			expect(await pending).toBe(true);
+			expect(await pending).toBe(false);
 		});
-		expect(replaceConfigFn).toHaveBeenCalledExactlyOnceWith(fresh, {
+		expect(writes).toHaveLength(0);
+		expect(readFn().value.title).toBe("Local material");
+		expect(readFn().dirty).toBe(true);
+		expect(readFn().error).toBe(rejection);
+		let retry: Promise<boolean> | undefined;
+		await act(async () => {
+			retry = readFn().saveFn();
+		});
+		const retryConfirmation = readFn().confirmation;
+		if (retry === undefined || retryConfirmation === undefined)
+			throw new Error("Missing retried conflict confirmation.");
+		const retried = retry;
+		await act(async () => {
+			retryConfirmation.saveFn();
+			expect(await retried).toBe(true);
+		});
+		expect(replaceConfigFn).toHaveBeenCalledTimes(2);
+		expect(replaceConfigFn).toHaveBeenLastCalledWith(fresh, {
 			...original,
 			title: "Local material",
 		});

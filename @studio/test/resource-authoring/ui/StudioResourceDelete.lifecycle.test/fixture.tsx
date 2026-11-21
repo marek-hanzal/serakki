@@ -126,10 +126,10 @@ export const mountFn = async (
 		type: "success",
 		value: serializeProjectFn(payloadFn("visual-a")),
 	}));
-	const deleteResourceFn = vi.fn(
+	const deleteResourcesFn = vi.fn(
 		async (request: {
 			readonly projectId: string;
-			readonly resourceUid: number;
+			readonly resourceUids: readonly number[];
 			readonly expectedRevision: number;
 		}) => {
 			const p = payloadFn(request.projectId);
@@ -138,7 +138,7 @@ export const mountFn = async (
 				value: serializeProjectFn({
 					...p,
 					revision: request.expectedRevision + 1,
-					resources: p.resources.filter(({ uid }) => uid !== request.resourceUid),
+					resources: p.resources.filter(({ uid }) => !request.resourceUids.includes(uid)),
 				}),
 			};
 		},
@@ -148,11 +148,11 @@ export const mountFn = async (
 	const studio: unknown = Reflect.get(bridge, "studio");
 	if (typeof studio !== "object" || studio === null) throw Error("Missing native Studio.");
 	Object.assign(studio, {
-		deleteResourceFn,
+		deleteResourcesFn,
 	});
 	return {
 		...f,
-		deleteResourceFn,
+		deleteResourcesFn,
 		closeFn: async () => {
 			await f.closeFn();
 			current = undefined;

@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
 
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
-import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
+import { FactList } from "~studio/studio-control/ui/FactList";
 
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 import { ProjectOverview } from "~studio/project-authoring/ui/ProjectOverview";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
-import { ProjectIdentityRenameDialog } from "~studio/project-authoring/ui/ProjectIdentityRenameDialog";
+import { ProjectIdDialogForm } from "~studio/project-authoring/ui/ProjectIdDialogForm";
 import { useProjectIdentityRenameController } from "~studio/project-authoring/ui/useProjectIdentityRenameController";
 import { StudioResourceThumbnail } from "~studio/authoring-form/ui/StudioResourceThumbnail";
 
@@ -50,7 +50,7 @@ export const ProjectGeneralDetail = ({
 		<>
 			<div className="grid gap-[var(--ak-viewport-gap)]">
 				<StudioRootCard dataUi="StudioProjectGeneralDetailCard">
-					<DetailFacts columns={3}>
+					<FactList columns={3}>
 						<DetailFact
 							label="Title"
 							value={project.config.meta.title}
@@ -99,14 +99,19 @@ export const ProjectGeneralDetail = ({
 								)
 							}
 						/>
-					</DetailFacts>
+					</FactList>
 				</StudioRootCard>
 				<ProjectOverview project={project} />
 			</div>
 			{identityRename.confirming ? (
-				<ProjectIdentityRenameDialog
-					controller={identityRename}
-					project={project}
+				<ProjectIdDialogForm
+					error={identityRename.error}
+					initialProjectId={project.projectId}
+					mode="rename"
+					onCancelFn={identityRename.cancelFn}
+					onSubmitFn={(projectId) => void identityRename.renameFn(projectId)}
+					pending={identityRename.pending}
+					unchangedProjectId={project.projectId}
 				/>
 			) : null}
 		</>

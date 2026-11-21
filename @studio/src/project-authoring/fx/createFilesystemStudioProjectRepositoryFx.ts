@@ -1,4 +1,4 @@
-// long-file: 421 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
+// long-file: 419 lines; one native repository composition: staging root, autosave and the publication permit and tokens wrap the shared memory core; operation families live in their create*OperationsFx owners.
 import { Cause, Context, Effect, Exit, FileSystem, Path, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 
@@ -252,8 +252,6 @@ export const createFilesystemStudioProjectRepositoryFx = Effect.fn(
 								withPublicationPermitFx(core.saveResourceMetadataFx(props)),
 							deleteResourcesFx: (props) =>
 								withPublicationPermitFx(core.deleteResourcesFx(props)),
-							deleteResourceFx: (props) =>
-								withPublicationPermitFx(core.deleteResourceFx(props)),
 							replaceConfigFx: (props) =>
 								withPublicationPermitFx(
 									Effect.gen(function* () {

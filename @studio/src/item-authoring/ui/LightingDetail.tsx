@@ -2,12 +2,12 @@ import { LightFalloffProfiles } from "~/lighting/constant/LightFalloffProfiles";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
-import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
+import { FactList } from "~studio/studio-control/ui/FactList";
 import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLighting";
 
 export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => (
 	<StudioRootCard dataUi="StudioItemLightingDetail">
-		<DetailFacts>
+		<FactList>
 			<DetailFact
 				label="Contact shadow color"
 				value={item.lighting?.occlusionColor ?? DefaultItemLighting.occlusionColor}
@@ -48,6 +48,6 @@ export const LightingDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					/>
 				</>
 			)}
-		</DetailFacts>
+		</FactList>
 	</StudioRootCard>
 );

@@ -8,7 +8,6 @@ import type { FormSelection } from "~studio/item-authoring/type/FormSelection";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useItemByUid } from "~studio/item-authoring/ui/useItemByUid";
 
 const useDraft = (
 	defaultTitle: string | undefined,
@@ -74,7 +73,7 @@ export const Form = ({
 }: FormProps) => {
 	const project = useStudioProject();
 	const draft = useDraft(defaultTitle, uid, resourceUid);
-	const persistedItem = useItemByUid(uid);
+	const persistedItem = project.config.itemById.get(uid);
 	const existingItem = useStudioRetainedSource(
 		JSON.stringify([
 			project.projectId,

@@ -1,4 +1,4 @@
-// long-file: 526 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
+// long-file: 514 lines; one mocked Item Form session harness: module stand-ins, shared project state, canonical config and render helpers share one per-file lifetime.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -146,7 +146,6 @@ vi.mock("~studio/authoring-shell/ui/StudioPageHelp", () => ({
 // Mock factories read this state lazily; Vitest cannot export a `vi.hoisted` binding.
 export const state = (() => {
 	let canonical: Pick<ProjectPayloadSchema.Type, "config"> | undefined;
-	let persisted: unknown;
 	let project: ProjectPayloadSchema.Type | undefined;
 	let unsavedSession:
 		| {
@@ -159,7 +158,6 @@ export const state = (() => {
 	return {
 		canonical,
 		navigate: vi.fn().mockResolvedValue(undefined),
-		persisted,
 		project,
 		requestLeave: vi.fn().mockResolvedValue(true),
 		saveItem: vi.fn(),
@@ -210,11 +208,6 @@ vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 vi.mock("~studio/authoring-session/ui/useStudioProjectSearch", () => ({
 	useStudioProjectSearch: () => useTestStudioProjectSearch(state.project),
 }));
-
-vi.mock("~studio/item-authoring/ui/useItemByUid", () => ({
-	useItemByUid: () => state.persisted,
-}));
-
 vi.mock("~studio/tile-rendering/ui/ArtworkPreview", () => ({
 	ArtworkPreview: () => null,
 }));
@@ -241,10 +234,6 @@ vi.mock("~studio/authoring-form/ui/ResourceAutocompleteField", () => ({
 		createElement("span", null, label),
 }));
 
-vi.mock("~studio/authoring-form/ui/StudioItemAutocompleteField", () => ({
-	StudioItemAutocompleteField: ({ label }: { readonly label: string }) =>
-		createElement("span", null, label),
-}));
 vi.mock("~studio/authoring-form/ui/StudioItemReferenceControl", () => ({
 	StudioItemReferenceControl: ({
 		error,
@@ -412,7 +401,6 @@ beforeEach(() => {
 		resources: [],
 		config: canonicalFn().config,
 	};
-	state.persisted = item;
 	state.saveItem.mockResolvedValue(item);
 	state.requestLeave.mockReset().mockResolvedValue(true);
 	state.unsavedSession = undefined;

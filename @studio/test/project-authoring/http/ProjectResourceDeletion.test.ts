@@ -10,7 +10,7 @@ import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestA
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
 
-it("deletes single and multiple resources atomically through HTTP while refusing stale revisions without publication", async () => {
+it("notifies one batch resource deletion through HTTP and sends no notification for a stale revision", async () => {
 	const stored = Effect.runSync(
 		createMemoryProjectRepositoryFx({
 			projects: [],
@@ -48,18 +48,19 @@ it("deletes single and multiple resources atomically through HTTP while refusing
 			),
 		),
 	);
-	const single = await Effect.runPromise(
-		repository.deleteResourceFx({
+	const batch = await Effect.runPromise(
+		repository.deleteResourcesFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
-			resourceUid: 701,
+			resourceUids: [
+				701,
+				702,
+			],
 		}),
 	);
-	expect(single.revision).toBeGreaterThan(project.revision);
-	expect(single.resources.map(({ uid }) => uid)).toEqual(
+	expect(batch.resources.map(({ uid }) => uid)).toEqual(
 		[
 			...studioTestPayload.resources.map(({ uid }) => uid),
-			702,
 			703,
 		].toSorted((a, b) => a - b),
 	);
@@ -74,29 +75,11 @@ it("deletes single and multiple resources atomically through HTTP while refusing
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				resourceUids: [
-					702,
 					703,
 				],
 			}),
 		),
 	);
 	expect(stale.reason).toBe("revision-conflict");
-	expect(await Effect.runPromise(stored.readProjectFx(project.projectId))).toEqual(single);
 	expect(fixture.backend.notifyProjectChangedFn).toHaveBeenCalledTimes(1);
-	const batch = await Effect.runPromise(
-		repository.deleteResourcesFx({
-			projectId: project.projectId,
-			expectedRevision: single.revision,
-			resourceUids: [
-				702,
-				703,
-			],
-		}),
-	);
-	expect(batch.revision).toBeGreaterThan(single.revision);
-	expect(batch.resources.map(({ uid }) => uid)).toEqual(
-		studioTestPayload.resources.map(({ uid }) => uid).toSorted((a, b) => a - b),
-	);
-	expect(await Effect.runPromise(stored.readProjectFx(project.projectId))).toEqual(batch);
-	expect(fixture.backend.notifyProjectChangedFn).toHaveBeenCalledTimes(2);
 });

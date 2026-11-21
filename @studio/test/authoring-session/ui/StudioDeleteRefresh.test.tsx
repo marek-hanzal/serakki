@@ -124,7 +124,7 @@ it.each([
 	});
 	vi.stubGlobal("serakkiStudio", {
 		studio: {
-			deleteResourceFn: deleteFn,
+			deleteResourcesFn: deleteFn,
 			deleteItemFn: deleteFn,
 			awaitIdleFn: async () => ({
 				type: "success",

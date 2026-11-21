@@ -6,8 +6,6 @@ import type { createMemoryProjectRepositoryFx } from "~studio/project-authoring/
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import type { ProjectState } from "~studio/project-authoring/type/ProjectState";
-import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
-import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 
 /**
@@ -27,22 +25,6 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 		readonly filesystemWrite: FilesystemWrite;
 	}) {
 		const fileSystem = yield* FileSystem.FileSystem;
-		const targets = (yield* Effect.forEach(snapshot.project.resources, (resource) =>
-			Effect.gen(function* () {
-				const source = yield* state.paths.resourceFileFx(resource);
-				return resource.type === "artwork" || resource.type === "image"
-					? [
-							source,
-							yield* state.paths.resourcePackFileFx({
-								uid: resource.uid,
-								type: resource.type,
-							}),
-						]
-					: [
-							source,
-						];
-			}),
-		)).flat();
 		const resources = new Map(
 			snapshot.project.resources.map((resource) => [
 				resource.uid,
@@ -71,19 +53,8 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 						];
 			}),
 		)).flat();
-		const collision = readPortablePathCollisionFn([
-			...targets,
-			...deletes,
-		]);
-		if (collision !== undefined)
-			return yield* Effect.fail(
-				new Error(
-					`Studio resources ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
-				),
-			);
-		yield* withProjectLockFx(
-			filesystemWrite,
-			state.paths.root,
+		yield* filesystemWrite.withLockFx(
+			state.paths.lockFile,
 			Effect.gen(function* () {
 				const writeBodyFx = (
 					target: string,
@@ -172,27 +143,24 @@ export const persistFilesystemProjectSnapshotFx = Effect.fn("persistFilesystemPr
 						}
 					}
 				}
-				yield* persistSnapshotFx(
-					serializeProjectSnapshotFn(snapshot.project),
-					{
-						writeFx: (bytes) =>
-							Effect.gen(function* () {
-								const temporary = `${state.paths.projectFile}.pending`;
-								yield* filesystemWrite.replaceFileFx({
-									lock: state.paths.lockFile,
-									target: temporary,
-									bytes,
-								});
-								yield* fileSystem.rename(temporary, state.paths.projectFile);
-							}).pipe(
-								Effect.onExit(() =>
-									fileSystem.remove(`${state.paths.projectFile}.pending`, {
-										force: true,
-									}),
-								),
+				yield* persistSnapshotFx(serializeProjectSnapshotFn(snapshot.project), {
+					writeFx: (bytes) =>
+						Effect.gen(function* () {
+							const temporary = `${state.paths.projectFile}.pending`;
+							yield* filesystemWrite.replaceFileFx({
+								lock: state.paths.lockFile,
+								target: temporary,
+								bytes,
+							});
+							yield* fileSystem.rename(temporary, state.paths.projectFile);
+						}).pipe(
+							Effect.onExit(() =>
+								fileSystem.remove(`${state.paths.projectFile}.pending`, {
+									force: true,
+								}),
 							),
-					},
-				);
+						),
+				});
 				for (const target of deletes)
 					yield* filesystemWrite.removeFileFx({
 						lock: state.paths.lockFile,

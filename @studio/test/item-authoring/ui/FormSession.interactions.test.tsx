@@ -92,7 +92,6 @@ describe("item section form session", () => {
 				},
 			],
 		});
-		state.persisted = configured;
 		setFixtureItem(configured);
 		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
 		const { container, renderSection } = await render(<Probe direction="apply" />);

@@ -1,4 +1,4 @@
-// long-file: 310 lines; the memory-only resource-source contract: source and pack upserts and the capture/read views share one per-resource source map and its versions.
+// long-file: 308 lines; the memory-only resource-source contract: source and pack upserts and the capture/read views share one per-resource source map and its versions.
 import type { z } from "zod";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
@@ -7,7 +7,6 @@ import { cloneMemorySourceFn } from "~studio/project-authoring/fn/cloneMemorySou
 import { readProjectRepositoryErrorFn } from "~studio/project-authoring/fn/readProjectRepositoryErrorFn";
 import { cloneProjectFn } from "~studio/project-authoring/fn/cloneProjectFn";
 import { admitMemorySeedsFx } from "~studio/project-authoring/fx/admitMemorySeedsFx";
-import { assertResourceIdentitiesFx } from "~studio/project-authoring/fx/assertResourceIdentitiesFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { MemoryProjectState } from "~studio/project-authoring/type/MemoryProjectState";
@@ -156,7 +155,6 @@ export const createMemorySourceOperationsFx = ({
 					const nextResources = [
 						...resources.values(),
 					];
-					yield* assertResourceIdentitiesFx(nextResources, "upsert-resource");
 					// Admit lazy native paths and byte-backed sources through the same seed boundary.
 					yield* admitMemorySeedsFx({
 						projects: [

@@ -8,7 +8,6 @@ import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/seriali
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
 import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
-import { assertResourceIdentitiesFx } from "~studio/project-authoring/fx/assertResourceIdentitiesFx";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { MemoryProjectState } from "~studio/project-authoring/type/MemoryProjectState";
@@ -59,7 +58,6 @@ export const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function
 		yield* assertMaterialReferencesFx(project.config, "create-project");
 		yield* assertConditionReferencesFx(project.config, "create-project");
 		yield* assertUniqueLineUidsFx(project.config, "create-project");
-		yield* assertResourceIdentitiesFx(project.resources, "create-project");
 		if (new Set(project.resources.map(({ uid }) => uid)).size !== project.resources.length)
 			return yield* Effect.fail(
 				readProjectRepositoryErrorFn(

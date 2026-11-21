@@ -1,4 +1,4 @@
-// long-file: 317 lines; one retained-draft workflow: local Conditions, Counters and Production copies must stay linked across sections until a single Save.
+// long-file: 315 lines; one retained-draft workflow: local Conditions, Counters and Production copies must stay linked across sections until a single Save.
 // @vitest-environment jsdom
 import {
 	changeInput,
@@ -55,10 +55,8 @@ it("keeps unsaved local references together through Save", async () => {
 			],
 		},
 	});
-	state.persisted = configured;
 	setFixtureItem(configured);
 	state.saveItem.mockImplementation(async ({ item: saved }) => {
-		state.persisted = saved;
 		setFixtureItem(saved);
 		return saved;
 	});

@@ -9,7 +9,7 @@ import { readSpaceDeleteBlockersFn } from "~studio/space-authoring/fn/readSpaceD
 import { DiagnosticLocationRow } from "~studio/game-config-diagnostic/ui/DiagnosticLocationRow";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { DetailFact } from "~studio/item-authoring/ui/DetailFact";
-import { DetailFacts } from "~studio/item-authoring/ui/DetailFacts";
+import { FactList } from "~studio/studio-control/ui/FactList";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
@@ -130,7 +130,7 @@ export const SpaceDetail = ({
 					.with("general", () => (
 						<>
 							<StudioRootCard dataUi="SpaceGeneralDetail">
-								<DetailFacts columns={2}>
+								<FactList columns={2}>
 									<DetailFact
 										label="Title"
 										value={space.title}
@@ -147,7 +147,7 @@ export const SpaceDetail = ({
 										label="Items"
 										value={space.board.length}
 									/>
-								</DetailFacts>
+								</FactList>
 							</StudioRootCard>
 							<SpacePreview space={space} />
 						</>

@@ -1,4 +1,4 @@
-// long-file: 502 lines; one canonical memory store: the state map, permit, identity allocator and commit/publish path, and the whole-project lifecycle that creates, replaces, versions, reads and retires entire states.
+// long-file: 500 lines; one canonical memory store: the state map, permit, identity allocator and commit/publish path, and the whole-project lifecycle that creates, replaces, versions, reads and retires entire states.
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";
 import { Clock, Effect, Result, type Scope, Semaphore } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -14,7 +14,6 @@ import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjec
 import { readNextProjectRevisionFn } from "~studio/project-authoring/fn/readNextProjectRevisionFn";
 import { admitMemorySeedsFx } from "~studio/project-authoring/fx/admitMemorySeedsFx";
 import { assertItemIdentitiesFx } from "~studio/project-authoring/fx/assertItemIdentitiesFx";
-import { assertResourceIdentitiesFx } from "~studio/project-authoring/fx/assertResourceIdentitiesFx";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertMaterialReferencesFx } from "~studio/project-authoring/fx/assertMaterialReferencesFx";
 import { assertConditionReferencesFx } from "~studio/project-authoring/fx/assertConditionReferencesFx";
@@ -353,7 +352,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								),
 						)).sort((left, right) => left.uid - right.uid),
 					};
-					yield* assertResourceIdentitiesFx(project.resources, "create-project");
 					const sourceState = {
 						project,
 						sources: new Map(

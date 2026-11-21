@@ -127,14 +127,11 @@ export const invokeProjectTransportFx = <Value, Output>({
 									const error = result.error;
 									return new ProjectRepositoryError({
 										operation: error.operation,
-										...match(error.reason)
-											.with(
-												P.union("revision-conflict", "published-id"),
-												(reason) => ({
-													reason,
-												}),
-											)
-											.otherwise(() => ({})),
+										...(error.reason === "revision-conflict"
+											? {
+													reason: error.reason,
+												}
+											: {}),
 										message: error.message,
 										...(error.diagnostics === undefined
 											? {}

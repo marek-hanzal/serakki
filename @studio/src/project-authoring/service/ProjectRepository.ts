@@ -41,12 +41,6 @@ export namespace ProjectRepository {
 		readonly title: string;
 	}
 
-	export interface DeleteResourceProps {
-		readonly expectedRevision: number;
-		readonly projectId: string;
-		readonly resourceUid: number;
-	}
-
 	export interface DeleteResourcesProps {
 		readonly expectedRevision: number;
 		readonly projectId: string;
@@ -100,9 +94,6 @@ export namespace ProjectRepository {
 		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
 		readonly saveResourceMetadataFx: (
 			props: ProjectRepository.SaveResourceMetadataProps,
-		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-		readonly deleteResourceFx: (
-			props: ProjectRepository.DeleteResourceProps,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 		readonly deleteResourcesFx: (
 			props: ProjectRepository.DeleteResourcesProps,

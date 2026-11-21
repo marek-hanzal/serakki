@@ -2,7 +2,7 @@
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
 import { act, useState } from "react";
-import { ProjectFormProvider } from "~studio/project-authoring/ui/ProjectFormProvider";
+import { ProjectFormContext } from "~studio/project-authoring/ui/ProjectFormContext";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 import { useProjectFormNavigation } from "~studio/project-authoring/ui/useProjectFormNavigation";
 import { useProjectBoardController } from "~studio/project-authoring/ui/useProjectBoardController";
@@ -48,9 +48,9 @@ export const mountProjectFormFn = async () => {
 			onSavedFn: navigation.onSavedFn,
 		});
 		return (
-			<ProjectFormProvider value={controller}>
+			<ProjectFormContext value={controller}>
 				<BoardHost />
-			</ProjectFormProvider>
+			</ProjectFormContext>
 		);
 	};
 	const f = await mountIdentityRenameFn("success", {

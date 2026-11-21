@@ -6,7 +6,8 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 
 /** Deletes one Studio resource and publishes the canonical project snapshot. */
 export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(function* (
-	props: ProjectRepository.DeleteResourceProps & {
+	props: Omit<ProjectRepository.DeleteResourcesProps, "resourceUids"> & {
+		readonly resourceUid: number;
 		readonly onDeletedFn: () => Promise<void>;
 	},
 ) {
@@ -17,8 +18,13 @@ export const deleteStudioResourceFx = Effect.fn("deleteStudioResourceFx")(functi
 		"delete-resource",
 		Effect.uninterruptible(
 			Effect.gen(function* () {
-				const { onDeletedFn, ...request } = props;
-				const project = yield* repository.deleteResourceFx(request);
+				const { onDeletedFn, resourceUid, ...request } = props;
+				const project = yield* repository.deleteResourcesFx({
+					...request,
+					resourceUids: [
+						resourceUid,
+					],
+				});
 				// Depart before publication can unmount detail readers. Refresh owns navigation while draining this command.
 				yield* Effect.tryPromise({
 					try: () =>

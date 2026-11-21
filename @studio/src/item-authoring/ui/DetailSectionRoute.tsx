@@ -15,7 +15,7 @@ import { GroupsDetail } from "~studio/item-authoring/ui/GroupsDetail";
 import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import { ProductionDetail } from "~studio/item-authoring/ui/ProductionDetail";
 import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
-import { useItemByUid } from "~studio/item-authoring/ui/useItemByUid";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 
 const routeId = "/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
 const route = getRouteApi(routeId);
@@ -39,7 +39,7 @@ export const DetailSectionRoute = createClientOnlyFn(() => {
 		projectId,
 		routeParams,
 	});
-	const item = useItemByUid(itemUid);
+	const item = useStudioProject().config.itemById.get(itemUid);
 	const section = readSectionIdFn(sectionId);
 	if (item === undefined) return <NotFound uid={itemUid} />;
 	return match(section)

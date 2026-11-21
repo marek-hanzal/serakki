@@ -62,11 +62,9 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 		],
 	});
 	state.saveItem.mockImplementation(async ({ item: saved }) => {
-		state.persisted = saved;
 		setFixtureItem(saved);
 		return saved;
 	});
-	state.persisted = configured;
 	setFixtureItem(configured);
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe />, "interval");

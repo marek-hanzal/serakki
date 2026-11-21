@@ -106,7 +106,7 @@ export const StudioTimeInput = ({
 					edited: true,
 					time: next,
 				});
-				// NaN follows StudioNumericControl's invalid-draft contract and blocks form admission.
+				// NaN follows StudioNumberControl's invalid-draft contract and blocks form admission.
 				if (!disabled) onChangeFn?.(next);
 			}}
 			onKeyDown={(event) => {

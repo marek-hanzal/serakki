@@ -32,7 +32,7 @@ export const createTestProjectRepositoryFx = (
 		| "createProjectFn"
 		| "deleteItemFn"
 		| "deleteProjectFn"
-		| "deleteResourceFn"
+		| "deleteResourcesFn"
 		| "listProjectsFn"
 		| "readProjectFn"
 		| "replaceConfigFn"
@@ -95,14 +95,12 @@ export const createTestProjectRepositoryFx = (
 						ProjectPayloadSchema.parse,
 					),
 				),
-			deleteResourcesFx: () =>
-				Effect.die("This test did not configure batch resource deletion."),
-			deleteResourceFx: (request) =>
+			deleteResourcesFx: (request) =>
 				writeFx(
 					"delete-resource",
 					callFx(
 						"delete-resource",
-						() => readApiFn().deleteResourceFn(request),
+						() => readApiFn().deleteResourcesFn(request),
 						ProjectPayloadSchema.parse,
 					),
 				),

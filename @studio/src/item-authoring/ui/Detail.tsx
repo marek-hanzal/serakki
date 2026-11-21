@@ -18,7 +18,6 @@ import { NotFound } from "~studio/item-authoring/ui/NotFound";
 import { SectionNavigation } from "~studio/item-authoring/ui/SectionNavigation";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
-import { useItemByUid } from "~studio/item-authoring/ui/useItemByUid";
 import { ItemSectionHelp } from "~studio/item-authoring/ui/ItemSectionHelp";
 import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 
@@ -48,7 +47,7 @@ export const Detail = ({
 	const project = useStudioProject();
 
 	const editActionRef = useStudioEditShortcut();
-	const item = useItemByUid(uid);
+	const item = project.config.itemById.get(uid);
 	const sections = readSectionsFn();
 	useItemSectionShortcuts({
 		enabled: item !== undefined,

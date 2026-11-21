@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
-import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";
@@ -125,13 +124,6 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 					});
 				}
 			}
-			const collision = readPortablePathCollisionFn(files.map(({ path }) => path));
-			if (collision !== undefined)
-				return yield* Effect.fail(
-					new Error(
-						`Resource filenames ${collision.previous} and ${collision.target} collide.`,
-					),
-				);
 			const bytes = new TextEncoder().encode(JSON.stringify(source));
 			return {
 				files,

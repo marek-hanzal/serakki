@@ -8,7 +8,7 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
-import { ProjectFormProvider } from "~studio/project-authoring/ui/ProjectFormProvider";
+import { ProjectFormContext } from "~studio/project-authoring/ui/ProjectFormContext";
 import { ProjectSectionLink } from "~studio/project-authoring/ui/ProjectSectionLink";
 import { ProjectSections } from "~studio/project-authoring/constant/ProjectSections";
 import { type ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
@@ -39,7 +39,7 @@ export const ProjectFormSession = ({
 	const sectionTitle =
 		ProjectSections.find((section) => section.id === sectionId)?.label ?? sectionId;
 	return (
-		<ProjectFormProvider value={controller}>
+		<ProjectFormContext value={controller}>
 			<section
 				className="h-full min-h-0"
 				data-ui="StudioProjectForm"
@@ -88,6 +88,6 @@ export const ProjectFormSession = ({
 					{children}
 				</StudioFormSectionPage>
 			</section>
-		</ProjectFormProvider>
+		</ProjectFormContext>
 	);
 };

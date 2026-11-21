@@ -1,4 +1,4 @@
-// long-file: 296 lines; one project build capability: build, version save and exact artifact reads share the operations permit, project lock, platform services and project-relative diagnostic errors.
+// long-file: 294 lines; one project build capability: build, version save and exact artifact reads share the operations permit, project lock, platform services and project-relative diagnostic errors.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
 import { Cause, FileSystem, Option, Path, Result } from "effect";
@@ -18,7 +18,6 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
 import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
-import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -242,9 +241,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 				const state = yield* readStateFx(projectId);
 				// Lock preparation creates parents; reading an artifact never owns recreating its project root.
 				yield* fileSystem.access(state.paths.root);
-				return yield* withProjectLockFx(
-					filesystemWrite,
-					state.paths.root,
+				return yield* filesystemWrite.withLockFx(
+					state.paths.lockFile,
 					Effect.gen(function* () {
 						const build = state.paths.build;
 						if (!(yield* fileSystem.exists(build)))

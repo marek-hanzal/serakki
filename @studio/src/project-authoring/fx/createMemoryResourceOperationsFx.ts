@@ -163,21 +163,9 @@ export const createMemoryResourceOperationsFx = ({
 			}),
 		);
 
-	const deleteResourceFx: ProjectRepository.Service["deleteResourceFx"] = ({
-		resourceUid,
-		...props
-	}) =>
-		deleteResourcesFx({
-			...props,
-			resourceUids: [
-				resourceUid,
-			],
-		});
-
 	return Effect.succeed({
 		saveResourceMetadataFx,
 		replaceResourceFx,
 		deleteResourcesFx,
-		deleteResourceFx,
 	});
 };

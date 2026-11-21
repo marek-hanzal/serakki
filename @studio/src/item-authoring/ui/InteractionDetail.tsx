@@ -7,7 +7,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { DetailFact } from "./DetailFact";
-import { DetailFacts } from "./DetailFacts";
+import { FactList } from "~studio/studio-control/ui/FactList";
 import { SelectorDetail } from "./SelectorDetail";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/primitive/ui/Markdown";
@@ -55,7 +55,7 @@ export const InteractionDetail = ({
 				{direction === "apply" ? "Apply" : "Receive"} {position + 1}
 				<ArrowUpRight className="size-4" />
 			</ButtonLink>
-			<DetailFacts>
+			<FactList>
 				<DetailFact
 					label="Interaction"
 					value={
@@ -65,7 +65,7 @@ export const InteractionDetail = ({
 						/>
 					}
 				/>
-			</DetailFacts>
+			</FactList>
 			<StudioChoiceControl
 				label="Participant"
 				value={branch}

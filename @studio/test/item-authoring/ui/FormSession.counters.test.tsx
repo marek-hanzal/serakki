@@ -1,4 +1,4 @@
-// long-file: 261 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
+// long-file: 258 lines; one catalogue Counter binding regression: both scenarios pick catalogue Counters through the same Rule and Outcome pickers.
 // @vitest-environment jsdom
 import {
 	item,
@@ -19,7 +19,6 @@ import { useFormSession } from "~studio/item-authoring/ui/useFormSession";
 
 describe("item section form session", () => {
 	it("can remove initial equipment while keeping catalogue Counters available to a new Item Rule", async () => {
-		state.persisted = undefined;
 		state.project = {
 			...projectFn(),
 			config: {
@@ -166,9 +165,7 @@ describe("item section form session", () => {
 			title: "Peer",
 			counters: target.counters?.slice(0, 1),
 		});
-		state.persisted = owner;
 		state.saveItem.mockImplementation(async ({ item: saved }) => {
-			state.persisted = saved;
 			setFixtureItem(saved);
 			return saved;
 		});

@@ -131,25 +131,6 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 					ProjectPayloadSchema.parse,
 				),
 			),
-		deleteResourceFx: (request) =>
-			writeFx(
-				"delete-resource",
-				callFx(
-					"delete-resource",
-					() =>
-						projectResourcesDeleteFn({
-							fetch: connection.fetchFn,
-							data: {
-								projectId: request.projectId,
-								expectedRevision: request.expectedRevision,
-								resourceUids: [
-									request.resourceUid,
-								],
-							},
-						}),
-					ProjectPayloadSchema.parse,
-				),
-			),
 		optimizeResourceFx: (request) =>
 			writeFx(
 				"optimize-resource",

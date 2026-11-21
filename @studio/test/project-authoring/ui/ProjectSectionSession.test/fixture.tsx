@@ -1,4 +1,4 @@
-// long-file: 332 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
+// long-file: 327 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -247,11 +247,6 @@ vi.mock("~studio/project-authoring/fx/readProjectFx", () => ({
 
 vi.mock("~studio/authoring-form/ui/ResourceAutocompleteField", () => ({
 	ResourceAutocompleteField: ({ label }: { readonly label: string }) =>
-		createElement("span", null, label),
-}));
-
-vi.mock("~studio/authoring-form/ui/StudioItemAutocompleteField", () => ({
-	StudioItemAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
 }));
 

@@ -46,7 +46,7 @@ export namespace TestRendererApi {
 				ProjectRepository.SaveResourceMetadataProps,
 				Project
 			>;
-			readonly deleteResourceFn: CallFn<ProjectRepository.DeleteResourceProps, Project>;
+			readonly deleteResourcesFn: CallFn<ProjectRepository.DeleteResourcesProps, Project>;
 			readonly importResourcesFn: CallFn<
 				StudioProjectTransport.ImportResourcesRequest,
 				Omit<StudioResourceFiles.ImportResult, "project"> & {

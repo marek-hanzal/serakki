@@ -1,4 +1,4 @@
-// long-file: 662 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
+// long-file: 658 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -34,22 +34,28 @@ import { addGitignoreRulesFn } from "~studio/project-authoring/fn/addGitignoreRu
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
-import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
+
+const recoverExactFailureFx = <Failure, Value, RecoveryFailure, Requirements>(
+	cause: Cause.Cause<Failure>,
+	recoverFx: (failure: Failure) => Effect.Effect<Value, RecoveryFailure, Requirements>,
+) => {
+	const failure = readExactCauseFailureFn(cause);
+	if (Option.isSome(failure)) return recoverFx(failure.value);
+	const error = Cause.findError(cause);
+	// A mixed failure must stay fatal across invalid-card, catalog and transport typed recovery.
+	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+};
 
 const failLifecycleOperationFx = (
 	operation: "import-json-directory" | "refresh-project" | "delete-project" | "create-project",
 	message: string,
 	cause: Cause.Cause<unknown>,
-) => {
-	const failure = readExactCauseFailureFn(cause);
-	if (Option.isSome(failure))
-		return Effect.fail(readProjectRepositoryErrorFn(operation, message, failure.value));
-	const error = Cause.findError(cause);
-	// A mixed failure must stay fatal across the transport's typed recovery.
-	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
-};
+) =>
+	recoverExactFailureFx(cause, (failure) =>
+		Effect.fail(readProjectRepositoryErrorFn(operation, message, failure)),
+	);
 
 export namespace createLifecycleOperationsFx {
 	export interface Props {
@@ -95,6 +101,24 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		recursive: true,
 	});
 	const lifecycleLock = path.join(managedRoot, ".projects.lock");
+	const isOutsideManagedRootFn = (root: string) => {
+		const relative = path.relative(managedRoot, root);
+		return (
+			relative === "" ||
+			relative === ".." ||
+			relative.startsWith(`..${path.sep}`) ||
+			path.isAbsolute(relative)
+		);
+	};
+	const invalidCandidateFn = (
+		root: string,
+		validationError: string,
+	): ProjectCandidateSchema.Type => ({
+		type: "invalid",
+		root,
+		title: path.basename(root) || root,
+		validationError,
+	});
 	const providePlatformFx = <Value, Failure, Requirements>(
 		effect: Effect.Effect<Value, Failure, Requirements>,
 	) =>
@@ -107,13 +131,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		providePlatformFx(
 			Effect.gen(function* () {
 				const root = yield* fileSystem.realPath(path.resolve(candidate.root));
-				const relative = path.relative(managedRoot, root);
-				const outsideManagedRoot =
-					relative === "" ||
-					relative === ".." ||
-					relative.startsWith(`..${path.sep}`) ||
-					path.isAbsolute(relative);
-				if (candidate.ownership === "managed" && outsideManagedRoot)
+				if (candidate.ownership === "managed" && isOutsideManagedRootFn(root))
 					return yield* Effect.fail(
 						new Error(
 							`Managed Studio project root ${candidate.root} is outside the managed projects directory.`,
@@ -123,11 +141,10 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					...candidate,
 					root,
 				});
-				return yield* withProjectLockFx(
-					filesystemWrite,
-					root,
+				const paths = yield* createProjectPathsFx(root);
+				return yield* filesystemWrite.withLockFx(
+					paths.lockFile,
 					Effect.gen(function* () {
-						const paths = yield* createProjectPathsFx(root);
 						const files = yield* readProjectFilesFx(root);
 						const projectId = files.config.meta.id;
 						const project = {
@@ -206,15 +223,9 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					? undefined
 					: yield* state.paths.artworkFileFx(iconUid).pipe(
 							Effect.flatMap(readVisualIconFx),
-							Effect.catchCause((cause) => {
-								if (Option.isSome(readExactCauseFailureFn(cause)))
-									return Effect.succeed(undefined);
-								const error = Cause.findError(cause);
-								// Mixed failures stay fatal across the catalog and transport's typed recovery.
-								return Result.isFailure(error)
-									? Effect.failCause(error.failure)
-									: Effect.die(cause);
-							}),
+							Effect.catchCause((cause) =>
+								recoverExactFailureFx(cause, () => Effect.succeed(undefined)),
+							),
 						);
 			return {
 				type: "valid" as const,
@@ -268,53 +279,42 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					state: yield* materializeFx(entry),
 				};
 			}).pipe(
-				Effect.catchCause((cause) => {
-					const failure = readExactCauseFailureFn(cause);
-					if (Option.isSome(failure))
-						return Effect.succeed({
+				Effect.catchCause((cause) =>
+					recoverExactFailureFx(cause, (failure) =>
+						Effect.succeed({
 							type: "failure" as const,
-							cause: failure.value,
-						});
-					const error = Cause.findError(cause);
-					// A mixed read failure must survive both invalid-card and typed transport recovery.
-					return Result.isFailure(error)
-						? Effect.failCause(error.failure)
-						: Effect.die(cause);
-				}),
+							cause: failure,
+						}),
+					),
+				),
 			);
 			if (result.type === "duplicate") {
 				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
 				continue;
 			}
 			if (result.type === "failure") {
-				candidates.push({
-					type: "invalid",
-					root: entry.root,
-					title: path.basename(entry.root) || entry.root,
-					validationError:
+				candidates.push(
+					invalidCandidateFn(
+						entry.root,
 						result.cause instanceof Error ? result.cause.message : String(result.cause),
-				});
+					),
+				);
 				continue;
 			}
 			const state = result.state;
 			// biome-ignore lint/plugin/review-if-heavy-block: Catalog cleanup, source admission and duplicate roots have independent outcomes rather than variants of one decision.
 			if (states.has(state.project.projectId)) {
-				candidates.push({
-					type: "invalid",
-					root: entry.root,
-					title: path.basename(entry.root) || entry.root,
-					validationError: `Studio project ID ${state.project.projectId} is duplicated by ${entry.root}.`,
-				});
+				candidates.push(
+					invalidCandidateFn(
+						entry.root,
+						`Studio project ID ${state.project.projectId} is duplicated by ${entry.root}.`,
+					),
+				);
 				continue;
 			}
 			const accepted = yield* acceptFx(state).pipe(Effect.result);
 			if (accepted._tag === "Failure") {
-				candidates.push({
-					type: "invalid",
-					root: entry.root,
-					title: path.basename(entry.root) || entry.root,
-					validationError: accepted.failure.message,
-				});
+				candidates.push(invalidCandidateFn(entry.root, accepted.failure.message));
 				continue;
 			}
 			candidates.push(yield* candidateFx(state));
@@ -581,12 +581,8 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						Effect.uninterruptible(
 							Effect.gen(function* () {
 								yield* fileSystem.realPath(state.paths.root).pipe(
-									Effect.flatMap((root) => {
-										const relative = path.relative(managedRoot, root);
-										return relative === "" ||
-											relative === ".." ||
-											relative.startsWith(`..${path.sep}`) ||
-											path.isAbsolute(relative)
+									Effect.flatMap((root) =>
+										isOutsideManagedRootFn(root)
 											? Effect.fail(
 													new Error(
 														"The managed project root is outside the projects directory.",
@@ -595,8 +591,8 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 											: fileSystem.remove(root, {
 													force: true,
 													recursive: true,
-												});
-									}),
+												}),
+									),
 									Effect.catchCause((cause) => {
 										const failure = readExactCauseFailureFn(cause);
 										return Option.isSome(failure) &&
