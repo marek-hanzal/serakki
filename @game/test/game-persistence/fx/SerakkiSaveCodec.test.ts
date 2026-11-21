@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 const checkpoint: CheckpointSchema.Type = {
 	sequence: 0,

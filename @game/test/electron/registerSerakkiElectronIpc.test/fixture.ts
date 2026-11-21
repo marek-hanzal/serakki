@@ -10,7 +10,7 @@ import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import { readElectronHarness } from "./electron";
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
-import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
+import { createSerakkiUserDataPathsFn } from "~/data/fn/createSerakkiUserDataPathsFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";

@@ -2,7 +2,7 @@ import { configDefaults, defineConfig } from "vitest/config";
 import { sourceAliases } from "./vite.aliases.ts";
 
 const platformTests = [
-	"test/application-settings/fx/createFilesystemPreferencesFx.test.ts",
+	"test/settings/fx/createFilesystemPreferencesFx.test.ts",
 	"test/filesystem-write/FilesystemWrite.test.ts",
 	"test/filesystem-write/FilesystemWriteCause.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",

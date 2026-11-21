@@ -2,7 +2,7 @@ import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { assertGameConfigValidFx } from "~studio/game-config-compiler/fx/assertGameConfigValidFx";
 import { compileGameDirectoryFx } from "~studio/game-config-compiler/fx/compileGameDirectoryFx";
 import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";

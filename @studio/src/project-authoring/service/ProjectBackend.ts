@@ -1,5 +1,5 @@
 import { Context, Effect, type Semaphore } from "effect";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";

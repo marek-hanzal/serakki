@@ -1,13 +1,13 @@
 // long-file: 312 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
-import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
+import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
-import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 
 import { Effect, Exit, Layer, Scope } from "effect";
 import { it } from "@effect/vitest";

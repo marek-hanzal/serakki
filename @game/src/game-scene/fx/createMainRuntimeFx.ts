@@ -37,7 +37,7 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { prepareBoardFrameFx } from "~/game-scene/fx/prepareBoardFrameFx";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { createBoardLightingFx } from "~/game-scene/fx/createBoardLightingFx";
 import { createBoardOcclusionFx } from "~/game-scene/fx/createBoardOcclusionFx";
 import { createAtmosphereBackgroundFx } from "~/game-scene/fx/createAtmosphereBackgroundFx";
@@ -47,7 +47,7 @@ import { createArtworkLightSourcesFx } from "~/tile-rendering/fx/createArtworkLi
 import { createArtworkMaterialShaderFx } from "~/tile-rendering/fx/createArtworkMaterialShaderFx";
 import { ArtworkMaterialShader } from "~/tile-rendering/service/ArtworkMaterialShader";
 import type { ArtworkSurfaceLighting } from "~/tile-rendering/type/ArtworkSurfaceLighting";
-import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
+import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;

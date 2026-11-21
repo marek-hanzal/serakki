@@ -1,7 +1,7 @@
 import { Effect, Fiber } from "effect";
 
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import type { Preferences } from "~/application-settings/service/Preferences";
+import type { Preferences } from "~/settings/service/Preferences";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 /** Installed lifecycle joins this exact accepted workflow before closing its Worker or save host. */

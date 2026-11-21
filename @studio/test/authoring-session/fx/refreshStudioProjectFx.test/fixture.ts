@@ -1,6 +1,6 @@
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

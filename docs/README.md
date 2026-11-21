@@ -34,12 +34,12 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Fixed-step simulation | C++ [`Simulation`](../@engine/src/simulation/simulation.hpp) |
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
-| Application version, writer stamp | [`application-version`](../@game/src/application-version/constant/SerakkiAppVersion.ts) |
-| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/application-build/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
-| Game/Mini edition | [`application-build`](../@game/src/application-build/constant/SerakkiBuild.ts) |
-| Data roots, `--data` | [`application-data`](../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
-| Preferences | [Game](../@game/src/application-settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/application-settings/fx/createPreferencesFx.ts) `application-settings` |
-| Logs and support export | [`application-diagnostics`](../@game/src/application-diagnostics/constant/DiagnosticLogFiles.ts) |
+| Application version, writer stamp | [`release`](../@game/src/release/constant/SerakkiAppVersion.ts) |
+| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
+| Game/Mini edition | [`edition`](../@game/src/edition/constant/SerakkiBuild.ts) |
+| Data roots, `--data` | [`data`](../@game/src/data/fn/createSerakkiUserDataPathsFn.ts) |
+| Preferences | [Game](../@game/src/settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/settings/fx/createPreferencesFx.ts) `settings` |
+| Logs and support export | [`diagnostics`](../@game/src/diagnostics/constant/DiagnosticLogFiles.ts) |
 | Effect Cause classification: isolated failure, recovery, promotion | [`effect-cause`](../@game/src/effect-cause/fx/recoverExactCauseFailureFx.ts) |
 | Game session start/end log records | [`installGameSessionDiagnosticsFx`](../@game/src/playable-game/fx/installGameSessionDiagnosticsFx.ts) |
 | Player UI language | [`game-language`](../@game/src/game-language/atom/GameLanguageAtom.ts) |

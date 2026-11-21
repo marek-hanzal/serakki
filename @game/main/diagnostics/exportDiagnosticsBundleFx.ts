@@ -6,8 +6,8 @@ import { rename, rm, writeFile } from "node:fs/promises";
 import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
 
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";

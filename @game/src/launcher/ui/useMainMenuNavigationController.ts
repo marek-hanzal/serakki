@@ -6,13 +6,13 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
-import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
+import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
+import { ExportDiagnosticsAtom } from "~/diagnostics/atom/ExportDiagnosticsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 
 export namespace useMainMenuNavigationController {
 	export interface Props {

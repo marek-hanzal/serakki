@@ -96,7 +96,7 @@ import {
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import type { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 const createProjectFn = (): ProjectPayloadSchema.Type => ({
 	projectId: "studio-test",

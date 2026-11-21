@@ -5,9 +5,9 @@ import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectorySto
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, it, vi } from "vitest";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixture";

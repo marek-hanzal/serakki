@@ -12,7 +12,7 @@ import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemW
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
-import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
+import type { SerakkiBuildSchema } from "~/edition/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 interface Candidate<Value> {

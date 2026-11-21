@@ -2,7 +2,7 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createStudioBoardGameFx } from "~studio/studio-board/fx/createStudioBoardGameFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

@@ -13,11 +13,11 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "~/routeTree.gen";
-import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
+import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {

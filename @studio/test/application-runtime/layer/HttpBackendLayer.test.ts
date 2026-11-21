@@ -9,7 +9,7 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 const HostLayer = Layer.mergeAll(

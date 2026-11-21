@@ -32,10 +32,10 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 vi.mock("~studio/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: probes.launcherFx,
 }));
-vi.mock("~studio/application-settings/fx/bootstrapCursorSizeFx", () => ({
+vi.mock("~studio/settings/fx/bootstrapCursorSizeFx", () => ({
 	bootstrapCursorSizeFx: () => Effect.void,
 }));
-vi.mock("~studio/application-settings/fx/bootstrapGraphicsSettingsFx", () => ({
+vi.mock("~studio/settings/fx/bootstrapGraphicsSettingsFx", () => ({
 	bootstrapGraphicsSettingsFx: () => Effect.void,
 }));
 

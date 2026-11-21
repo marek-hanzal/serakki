@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
-import { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
+import { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
 
 export const preferencesWriteFn = createServerFn({
 	method: "POST",

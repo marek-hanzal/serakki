@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";

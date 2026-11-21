@@ -24,9 +24,9 @@ import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 

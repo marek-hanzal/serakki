@@ -16,7 +16,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";

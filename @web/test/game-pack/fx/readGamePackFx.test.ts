@@ -2,7 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Layer } from "effect";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 import { loadNodeWasmGameEngineFx } from "~test/engine-worker/support/loadNodeWasmGameEngineFx";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";

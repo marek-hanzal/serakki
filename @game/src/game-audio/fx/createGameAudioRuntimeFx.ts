@@ -3,7 +3,7 @@ import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaE
 import { Effect, Exit, FiberMap, Random, Scope } from "effect";
 import { isMatching, P } from "ts-pattern";
 
-import type { SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundSettings } from "~/settings/type/SoundSettings";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";

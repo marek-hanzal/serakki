@@ -1,6 +1,6 @@
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 

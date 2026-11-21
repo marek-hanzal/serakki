@@ -8,7 +8,7 @@ import { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { Outlet, RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
+import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
 import {

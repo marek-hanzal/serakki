@@ -4,7 +4,7 @@ import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
 import {

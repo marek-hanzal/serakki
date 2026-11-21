@@ -1,7 +1,7 @@
 import { Cause, Context, Effect, Exit, Scope, Semaphore, Tracer } from "effect";
 import { CurrentStackFrame } from "effect/References";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";

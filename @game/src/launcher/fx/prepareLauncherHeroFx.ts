@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
 import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";

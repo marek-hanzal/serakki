@@ -193,19 +193,19 @@ module.exports = {
 			},
 		},
 		{
-			name: "application-version-does-not-import-game-version",
+			name: "release-does-not-import-game-version",
 			comment:
 				"Application writer admission is independent from project-owned gameplay compatibility.",
 			severity: "error",
 			from: {
-				path: "^src/application-version(?:/|$)",
+				path: "^src/release(?:/|$)",
 			},
 			to: {
 				path: "^src/game-version(?:/|$)",
 			},
 		},
 		{
-			name: "game-version-does-not-import-application-version",
+			name: "game-version-does-not-import-release",
 			comment:
 				"Project-owned gameplay compatibility does not depend on Serakki application releases.",
 			severity: "error",
@@ -213,7 +213,7 @@ module.exports = {
 				path: "^src/game-version(?:/|$)",
 			},
 			to: {
-				path: "^src/application-version(?:/|$)",
+				path: "^src/release(?:/|$)",
 			},
 		},
 		{

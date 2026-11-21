@@ -12,8 +12,8 @@ import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendin
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CursorSize } from "~/application-settings/constant/CursorSize";
-import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
+import { CursorSize } from "~/settings/constant/CursorSize";
+import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 
 export namespace createGameCursorFx {
 	export interface Props {

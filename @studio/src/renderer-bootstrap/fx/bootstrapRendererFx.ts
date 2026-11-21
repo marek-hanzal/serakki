@@ -1,6 +1,6 @@
 import type { RegisteredRouter } from "@tanstack/react-router";
-import { bootstrapCursorSizeFx } from "~studio/application-settings/fx/bootstrapCursorSizeFx";
-import { bootstrapGraphicsSettingsFx } from "~studio/application-settings/fx/bootstrapGraphicsSettingsFx";
+import { bootstrapCursorSizeFx } from "~studio/settings/fx/bootstrapCursorSizeFx";
+import { bootstrapGraphicsSettingsFx } from "~studio/settings/fx/bootstrapGraphicsSettingsFx";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { createHttpStudioCommandTransportFx } from "~studio/studio-command/fx/createHttpStudioCommandTransportFx";
 import { Deferred, Effect, Exit, Scope } from "effect";

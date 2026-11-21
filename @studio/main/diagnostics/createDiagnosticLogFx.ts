@@ -11,14 +11,14 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { isMatching } from "ts-pattern";
-import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
-import { DiagnosticLogMaxArchives } from "~/application-diagnostics/constant/DiagnosticLogMaxArchives";
-import { DiagnosticLogMaxBytes } from "~/application-diagnostics/constant/DiagnosticLogMaxBytes";
-import { formatApplicationLogRecordFn } from "~/application-diagnostics/fn/formatApplicationLogRecordFn";
-import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
-import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import { DiagnosticLogFiles } from "~/diagnostics/constant/DiagnosticLogFiles";
+import { DiagnosticLogMaxArchives } from "~/diagnostics/constant/DiagnosticLogMaxArchives";
+import { DiagnosticLogMaxBytes } from "~/diagnostics/constant/DiagnosticLogMaxBytes";
+import { formatApplicationLogRecordFn } from "~/diagnostics/fn/formatApplicationLogRecordFn";
+import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
+import { createDiagnosticLogWriterFx } from "~/diagnostics/fx/createDiagnosticLogWriterFx";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 
 /** Native owns synchronous file writes and rotation; diagnostic encoding stays in its domain. */
 export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function* (

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, type ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
-import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import {
 	gameIdentity,
@@ -11,12 +11,12 @@ import {
 } from "./GameMenuSettings.navigation.test/fixture";
 
 vi.mock("motion/react", async () => import("~test/primitive/support/motionReactMock"));
-import type { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
+import type { useSettingsModel } from "~/settings/ui/useSettingsModel";
 
 let model: useSettingsModel.Output | undefined;
-vi.mock("~/application-settings/ui/ModelProvider", async (importOriginalFn) => {
+vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~/application-settings/ui/ModelProvider")>();
+		await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
 	return {
 		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {
 			model = props.model;

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";

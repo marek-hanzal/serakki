@@ -9,7 +9,7 @@ import {
 import { Deferred, Effect, Exit, Fiber, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";

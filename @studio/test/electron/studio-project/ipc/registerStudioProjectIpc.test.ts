@@ -7,7 +7,7 @@ import type { StudioProjectServiceOwnership } from "~studio/project-authoring/se
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
 import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
 import { createStudioProjectIpcRepository } from "./support/createStudioProjectIpcRepository";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 
 const writeApplicationLog = vi.fn();
 const diagnostics = {

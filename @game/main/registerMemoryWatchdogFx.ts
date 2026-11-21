@@ -1,6 +1,6 @@
 import { app } from "electron";
 import { Effect } from "effect";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
 
 const MEMORY_LIMIT_KIB = 4 * 1024 * 1024;
 const SAMPLES_PER_REPORT = 30;

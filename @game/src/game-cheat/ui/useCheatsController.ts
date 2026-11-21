@@ -2,7 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";

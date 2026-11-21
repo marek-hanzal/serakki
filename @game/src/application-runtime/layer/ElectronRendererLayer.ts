@@ -11,16 +11,16 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
-import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 

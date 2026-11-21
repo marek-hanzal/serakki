@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { Effect, FileSystem } from "effect";
 
-import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
+import { admitSerakkiVersionFx } from "~/release/fx/admitSerakkiVersionFx";
 import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGameSourceFx";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

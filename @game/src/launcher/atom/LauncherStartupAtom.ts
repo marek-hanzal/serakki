@@ -8,8 +8,8 @@ import { WindowModePreferences } from "~/window-mode/service/WindowModePreferenc
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
+import { Preferences } from "~/settings/service/Preferences";
 
 /** Publishes persisted mode once without overwriting later native window events. */
 const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHydrationFx")(

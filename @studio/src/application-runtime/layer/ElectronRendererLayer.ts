@@ -11,18 +11,18 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~studio/clipboard/fx/createElectronClipboardFx";
-import { ApplicationUserData } from "~studio/application-data/service/ApplicationUserData";
-import { createElectronApplicationUserDataFx } from "~studio/application-data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~studio/data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~studio/data/fx/createElectronApplicationUserDataFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
 import { createElectronStudioProjectTransferFx } from "~studio/project-authoring/fx/createElectronStudioProjectTransferFx";
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
 import { createElectronStudioProjectDirectoryHostFx } from "~studio/project-authoring/fx/createElectronStudioProjectDirectoryHostFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createHttpApplicationDiagnosticsFx } from "~studio/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { createHttpApplicationDiagnosticsFx } from "~studio/diagnostics/fx/createHttpApplicationDiagnosticsFx";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {

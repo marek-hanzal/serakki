@@ -1,6 +1,6 @@
 import { StudioProjectContext } from "~studio/authoring-session/ui/StudioProjectContext";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
+import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
 import { useAtom } from "@effect/atom-react";
 import { Effect, Fiber, Option } from "effect";
 import { createElement, useLayoutEffect, useMemo, type PropsWithChildren } from "react";

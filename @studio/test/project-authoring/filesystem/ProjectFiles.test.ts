@@ -4,7 +4,7 @@ import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer
 import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, expect, it } from "vitest";
 
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
 import {
 	studioTestPayload,

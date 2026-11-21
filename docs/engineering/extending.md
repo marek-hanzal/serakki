@@ -95,11 +95,11 @@ Use these owners alongside the [persisted World state map](../domains/engine.md#
 Example to trace: Simple mode (`simpleMode`). Preferences are host state, never saved in World State ([game-worker.md](../domains/game-worker.md#projection-and-traffic)).
 
 1. `docs/game/presentation.md` — Player settings section.
-2. `@game/src/application-settings/schema/PreferencesSchema.ts` — stored field with default.
-3. `@game/src/application-settings/schema/PreferencesPatchSchema.ts` — the optional patch field (no default); `@game/src/application-settings/fx/createPreferencesFx.ts` — its merge in `applyPatchFn`.
-4. Backend transport needs no change: `@game/src/application-backend/serverfn/preferencesReadFn.ts` / `preferencesWriteFn.ts` carry the whole snapshot and patch through `@game/src/application-settings/fx/createHttpPreferencesFx.ts`.
-5. Renderer state: `@game/src/application-settings/atom/SimpleModePreferenceAtom.ts`, `setSimpleModePreferenceAtom.ts`, `@game/src/application-settings/fx/bootstrapPreferencesFx.ts` (called from `@game/src/renderer-bootstrap/fx/bootstrapRendererFx.ts`), `@game/src/application-settings/atom/SettingsCommandAtom.ts`.
-6. Settings UI: `@game/src/application-settings/ui/SettingsSimpleMode.tsx`, `SettingsGame.tsx`, `useSettingsModel.ts`.
+2. `@game/src/settings/schema/PreferencesSchema.ts` — stored field with default.
+3. `@game/src/settings/schema/PreferencesPatchSchema.ts` — the optional patch field (no default); `@game/src/settings/fx/createPreferencesFx.ts` — its merge in `applyPatchFn`.
+4. Backend transport needs no change: `@game/src/application-backend/serverfn/preferencesReadFn.ts` / `preferencesWriteFn.ts` carry the whole snapshot and patch through `@game/src/settings/fx/createHttpPreferencesFx.ts`.
+5. Renderer state: `@game/src/settings/atom/SimpleModePreferenceAtom.ts`, `setSimpleModePreferenceAtom.ts`, `@game/src/settings/fx/bootstrapPreferencesFx.ts` (called from `@game/src/renderer-bootstrap/fx/bootstrapRendererFx.ts`), `@game/src/settings/atom/SettingsCommandAtom.ts`.
+6. Settings UI: `@game/src/settings/ui/SettingsSimpleMode.tsx`, `SettingsGame.tsx`, `useSettingsModel.ts`.
 7. Session open: `@game/src/installed-game/fx/createGameFx.ts` (initial `preferences`; `InstalledGameLayer` provides its captured services).
 8. Live change: `@game/src/installed-game/fx/bindInstalledGamePreferencesFx.ts` — subscribe and compare the new field.
 9. Protocol: `@game/src/game-worker/schema/GameWorkerProtocolSchema.ts` — `openSchema.shape.preferences` (reused by `session.preferences`); `@game/src/game-worker/fx/createGameWorkerServerFx.ts` if the server reads it.

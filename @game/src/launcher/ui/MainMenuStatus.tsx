@@ -2,9 +2,9 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { isMatching, match } from "ts-pattern";
-import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
-import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
+import { ExportDiagnosticsAtom } from "~/diagnostics/atom/ExportDiagnosticsAtom";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { useGames } from "~/game-selector/ui/useGames";
 import type { useMainMenuNavigationController } from "~/launcher/ui/useMainMenuNavigationController";
 

@@ -4,7 +4,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Cause, Clock, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
+import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
 
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
 import { saveWithRepositoryFx } from "~studio/item-authoring/fx/saveWithRepositoryFx";

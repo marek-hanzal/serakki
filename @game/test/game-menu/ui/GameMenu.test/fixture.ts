@@ -25,7 +25,7 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenu as HostGameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";

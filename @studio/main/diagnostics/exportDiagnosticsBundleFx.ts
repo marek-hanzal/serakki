@@ -6,9 +6,9 @@ import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 
 export namespace exportDiagnosticsBundleFx {
 	export interface Display {

@@ -8,8 +8,8 @@ import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { ImageProcessingError } from "~studio/image-processing/error/ImageProcessingError";
 import { usePreviewMaterial } from "~studio/material-authoring/ui/usePreviewMaterial";
 const Uids = {

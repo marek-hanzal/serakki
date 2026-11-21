@@ -6,7 +6,7 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 afterEach(() => vi.unstubAllGlobals());
 import { expect, it } from "@effect/vitest";
 import { Effect, SubscriptionRef } from "effect";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";

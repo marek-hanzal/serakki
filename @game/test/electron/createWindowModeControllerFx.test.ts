@@ -3,7 +3,7 @@ import { Clock, Deferred, Effect, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { PreferenceError } from "~/application-settings/error/PreferenceError";
+import { PreferenceError } from "~/settings/error/PreferenceError";
 import { createHarness as createWindowHarness } from "./createWindowModeControllerFx.test/fixture";
 
 vi.mock("electron", () => ({

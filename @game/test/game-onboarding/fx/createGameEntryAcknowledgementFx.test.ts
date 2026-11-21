@@ -1,6 +1,6 @@
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
-import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";

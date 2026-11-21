@@ -6,7 +6,7 @@ import {
 import { Context, Deferred, Effect, Layer, ManagedRuntime, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { vi } from "vitest";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";

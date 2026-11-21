@@ -1,0 +1,18 @@
+import { join } from "node:path";
+import { DiagnosticLogFiles } from "~/diagnostics/constant/DiagnosticLogFiles";
+import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
+
+/** Resolves every Serakki-owned namespace directly below the supplied data root. */
+export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths => {
+	const gameRoot = join(root, "game");
+	return {
+		root,
+		diagnostics: join(root, DiagnosticLogFiles.directory),
+		game: {
+			root: gameRoot,
+			games: join(gameRoot, "games"),
+			preferences: join(gameRoot, "preferences"),
+			saves: join(gameRoot, "saves"),
+		},
+	};
+};

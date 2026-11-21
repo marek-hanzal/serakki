@@ -1,9 +1,9 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
+import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
-import type { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
+import type { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
 
 /** Synthetic callbacks for isolated product scenarios; production transport has owning HTTP suites. */
 export namespace TestRendererApi {

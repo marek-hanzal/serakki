@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { YourGames } from "~/game-selector/ui/YourGames";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/_app/_launcher/games")({
 	beforeLoad: () => {

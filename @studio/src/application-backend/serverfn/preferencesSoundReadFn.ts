@@ -1,5 +1,5 @@
 import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
-import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
+import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";

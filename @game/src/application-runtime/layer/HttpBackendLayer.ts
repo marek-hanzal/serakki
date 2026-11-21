@@ -1,5 +1,5 @@
-import { Preferences } from "~/application-settings/service/Preferences";
-import { createHttpPreferencesFx } from "~/application-settings/fx/createHttpPreferencesFx";
+import { Preferences } from "~/settings/service/Preferences";
+import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";

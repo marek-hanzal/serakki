@@ -4,7 +4,7 @@ import { type InstalledGameEngineResource } from "~/installed-game/type/Installe
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 type CloseListener = () => Promise<void>;
 

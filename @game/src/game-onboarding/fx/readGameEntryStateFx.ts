@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
 
 /** Entry preflight returns no media capability; its caller may immediately release the package. */

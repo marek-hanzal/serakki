@@ -1,5 +1,5 @@
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import type { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";

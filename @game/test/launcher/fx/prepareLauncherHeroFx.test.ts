@@ -3,7 +3,7 @@ import { Cause, Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { TestPreferences } from "~test/support/TestPreferences";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";

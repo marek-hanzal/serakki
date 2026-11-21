@@ -14,7 +14,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { routeTree } from "~/routeTree.gen";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";

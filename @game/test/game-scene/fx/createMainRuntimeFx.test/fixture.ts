@@ -7,7 +7,7 @@ import { type Cause, Effect } from "effect";
 import { Group } from "three/webgpu";
 import { onTestFinished, vi } from "vitest";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
-import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
+import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";

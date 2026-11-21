@@ -6,8 +6,8 @@ import type { StudioBoardGameResource } from "~studio/studio-board/service/Studi
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";

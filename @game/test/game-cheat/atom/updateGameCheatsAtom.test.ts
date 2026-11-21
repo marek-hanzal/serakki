@@ -4,7 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";

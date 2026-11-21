@@ -2,7 +2,7 @@ import { Cause, Deferred, Effect, Exit, Layer, Scope } from "effect";
 import { vi } from "vitest";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";

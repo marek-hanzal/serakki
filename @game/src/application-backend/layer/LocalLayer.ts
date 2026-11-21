@@ -2,7 +2,7 @@ import { Context, Layer } from "effect";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
+import { DiagnosticDelivery } from "~/diagnostics/service/DiagnosticDelivery";
 
 export const LocalLayer = (backend: LocalBackend) =>
 	Layer.succeedContext(

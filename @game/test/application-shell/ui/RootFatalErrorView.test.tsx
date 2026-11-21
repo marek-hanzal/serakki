@@ -4,8 +4,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
 
 let runtime: ManagedRuntime.ManagedRuntime<ApplicationDiagnostics, never>;

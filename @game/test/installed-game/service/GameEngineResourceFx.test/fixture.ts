@@ -2,7 +2,7 @@ import { createInstalledGameFixture } from "~test/installed-game/support/createI
 import { Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
 import { afterEach } from "vitest";
 import { type Game } from "~/installed-game/type/Game";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";

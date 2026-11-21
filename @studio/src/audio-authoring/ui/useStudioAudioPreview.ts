@@ -13,7 +13,7 @@ import {
 } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { useResourceUrls } from "~studio/authoring-session/ui/useResourceUrls";
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

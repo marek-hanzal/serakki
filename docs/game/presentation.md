@@ -131,7 +131,7 @@ Player-facing presentation and application behavior of the installed Game and St
 - **Simple mode**: one global choice applying to the current and later installed Games; State never stores it. Studio Board, tutorial and public demos use explicit isolated inputs. Effect: [Drag assistance](#drag-assistance).
 - **Tutorial completed** exposes `tutorialSeen` in both directions; Serakki and Mini share it within one preferences store.
 - **Cheats**: one global permission for the current and later installed Games ([game.md](game.md#cheats-and-speed-up)).
-- **Cursor size**: one slider ([`CursorSize`](../../@game/src/application-settings/constant/CursorSize.ts)) with a passive preview.
+- **Cursor size**: one slider ([`CursorSize`](../../@game/src/settings/constant/CursorSize.ts)) with a passive preview.
 
 ## Game Menu and pause
 

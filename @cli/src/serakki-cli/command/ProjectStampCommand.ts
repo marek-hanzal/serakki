@@ -1,7 +1,7 @@
 import { CliError, Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Path } from "effect";
 import { z } from "zod";
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { GameProjectManifestFileName } from "~studio/game-config-source/constant/GameProjectManifestFileName";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";

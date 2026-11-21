@@ -4,7 +4,7 @@ import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { routeTree } from "~/routeTree.gen";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";

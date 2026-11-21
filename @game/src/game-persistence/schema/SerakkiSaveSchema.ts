@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 
 export const SerakkiSaveSchema = z

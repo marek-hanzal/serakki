@@ -11,7 +11,7 @@ import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from
 import { match, P } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";

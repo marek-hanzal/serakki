@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { TestPreferences } from "~test/support/TestPreferences";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";

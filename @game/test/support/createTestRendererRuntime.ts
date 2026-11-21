@@ -1,7 +1,7 @@
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, ManagedRuntime } from "effect";
@@ -18,7 +18,7 @@ import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectory
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
@@ -28,10 +28,10 @@ import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGam
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
-import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 
 export interface TestRendererRuntimeProps {
 	readonly applicationDiagnostics?: ApplicationDiagnostics;

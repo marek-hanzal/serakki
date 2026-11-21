@@ -2,7 +2,7 @@ import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useCallback, useContext, useMemo, type RefObject } from "react";
-import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
+import { GraphicsSettingsAtom } from "~/settings/atom/GraphicsSettingsAtom";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -15,9 +15,9 @@ import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
-import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueResultFn";
 
 export namespace useBoardSurfaceController {
 	export interface Props {

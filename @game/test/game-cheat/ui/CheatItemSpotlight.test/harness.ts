@@ -11,7 +11,7 @@ import { act, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, vi } from "vitest";
 
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";

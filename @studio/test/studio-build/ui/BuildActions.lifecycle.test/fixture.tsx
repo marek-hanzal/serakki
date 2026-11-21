@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveStudioBuildFx } from "~studio/studio-build/fx/saveStudioBuildFx";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";

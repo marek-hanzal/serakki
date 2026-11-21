@@ -10,8 +10,8 @@ import {
 	type IpcMainInvokeEvent,
 	type WebContents,
 } from "electron";
-import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { WindowModeSchema } from "../contract/window/WindowModeSchema";
 import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";

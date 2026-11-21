@@ -17,7 +17,7 @@ import { Context, Effect } from "effect";
 import { z } from "zod";
 import { createKnowledgeFx } from "~studio/authoring-mcp/fx/createKnowledgeFx";
 
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";

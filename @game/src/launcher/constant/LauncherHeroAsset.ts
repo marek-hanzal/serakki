@@ -1,4 +1,4 @@
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 
 /** Application-shell fallback shown until package-owned Hero artwork is ready. */
 export const LauncherHeroAsset = {

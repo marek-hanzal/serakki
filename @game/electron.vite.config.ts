@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => ({
 				input: {
 					index: resolve("main/index.ts"),
 					"game-engine": resolve("utility/game-engine.ts"),
-					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
+					build: resolve("src/edition/constant/SerakkiBuild.ts"),
 				},
 				output: {
 					entryFileNames: "[name].mjs",

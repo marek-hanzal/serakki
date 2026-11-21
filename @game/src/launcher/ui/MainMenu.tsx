@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 import { match } from "ts-pattern";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 import { useGames } from "~/game-selector/ui/useGames";
 import { MainMenuStatus } from "~/launcher/ui/MainMenuStatus";
 import { useMainMenuController } from "~/launcher/ui/useMainMenuController";

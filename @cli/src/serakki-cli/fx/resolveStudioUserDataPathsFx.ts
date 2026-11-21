@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { Effect } from "effect";
 
-import { createStudioUserDataPathsFn } from "~studio/application-data/fn/createStudioUserDataPathsFn";
+import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
 
 /** Selects one complete storage tree before any application data is opened. */
 export const resolveStudioUserDataPathsFx = Effect.fn("resolveStudioUserDataPathsFx")(() =>

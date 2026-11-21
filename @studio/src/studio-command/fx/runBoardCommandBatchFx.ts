@@ -8,7 +8,7 @@ import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLine
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Clock, Effect, Exit, Option } from "effect";
-import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";

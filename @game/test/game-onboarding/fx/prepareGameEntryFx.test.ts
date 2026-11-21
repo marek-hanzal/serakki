@@ -1,10 +1,10 @@
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { TestPreferences } from "~test/support/TestPreferences";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";

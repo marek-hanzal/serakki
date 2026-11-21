@@ -4,7 +4,7 @@ import type { GameSourceFile } from "~studio/game-config-source/type/GameSourceF
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
-import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
+import { readSerakkiVersionIncompatibilityFn } from "~/release/fn/readSerakkiVersionIncompatibilityFn";
 import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticSeverityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";

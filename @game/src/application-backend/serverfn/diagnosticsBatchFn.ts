@@ -1,7 +1,7 @@
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
+import { DiagnosticDelivery } from "~/diagnostics/service/DiagnosticDelivery";
 import { Effect } from "effect";
-import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
 export const diagnosticsBatchFn = createServerFn({

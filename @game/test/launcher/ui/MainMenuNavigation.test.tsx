@@ -4,12 +4,12 @@ import { Effect, SubscriptionRef } from "effect";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { expect, it, vi } from "vitest";
 import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
-import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
+import type { SerakkiBuildSchema } from "~/edition/schema/SerakkiBuildSchema";
 
 const build = vi.hoisted<SerakkiBuildSchema.Type>(() => ({
 	mode: "game",
 }));
-vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+vi.mock("~/edition/constant/SerakkiBuild", () => ({
 	SerakkiBuild: build,
 }));
 

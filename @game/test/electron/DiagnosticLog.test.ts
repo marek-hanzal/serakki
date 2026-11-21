@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Fiber } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticValueSchema } from "~/diagnostics/schema/DiagnosticValueSchema";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { DiagnosticLogFiles } from "~/diagnostics/constant/DiagnosticLogFiles";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const electron = vi.hoisted(() => ({
 	isPackaged: false,

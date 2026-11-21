@@ -8,7 +8,7 @@ import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 export const Route = createFileRoute("/_app/_launcher/main-menu")({
 	component: createClientOnlyFn(() => (

@@ -1,7 +1,7 @@
 import { Context, type Effect, type FileSystem, type Path } from "effect";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { type BackendClients } from "~studio/application-backend/service/BackendClients";
-import type { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";
+import type { createPreferencesFx } from "~studio/settings/fx/createPreferencesFx";
 import { type StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { type ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import type { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";

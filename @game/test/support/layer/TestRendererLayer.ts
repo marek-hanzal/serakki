@@ -5,8 +5,8 @@ import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Fiber, Layer, type Scope } from "effect";
 import { vi } from "vitest";
@@ -20,7 +20,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
@@ -30,10 +30,10 @@ import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirect
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
-import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
 
 // Refresh acquires a real Board session. Use the test host's scoped MessageChannel
 // through the same Worker constructor as the application.

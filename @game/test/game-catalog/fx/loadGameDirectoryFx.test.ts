@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 const createFileFn = (

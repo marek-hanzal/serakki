@@ -4,7 +4,7 @@ import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 
 /** One renderer-scoped installed authority pins the host services for creation and finalization; every request owns a fresh Game session. */
 export const InstalledGameLayer = (

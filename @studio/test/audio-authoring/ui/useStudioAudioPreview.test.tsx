@@ -3,7 +3,7 @@
 
 import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { AudioStub } from "./useStudioAudioPreview.test/AudioStub";
 import {
 	loaded,

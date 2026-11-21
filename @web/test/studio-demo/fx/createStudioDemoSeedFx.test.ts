@@ -5,7 +5,7 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createStudioDemoSeedFx } from "~web/studio-demo/fx/createStudioDemoSeedFx";
 import { StudioTestUids, studioTestConfig } from "~test/project-authoring/support/studioTestConfig";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 const readPackFx = vi.hoisted(() => vi.fn());
 vi.mock("~web/game-pack/fx/readGamePackFx", () => ({

@@ -1,9 +1,9 @@
 import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
-import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
+import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
 import { Effect } from "effect";
 import { z } from "zod";
-import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
-import { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
+import { SoundVolumeSchema } from "~/settings/schema/SoundVolumeSchema";
+import { SoundChannelSchema } from "~/settings/schema/SoundChannelSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
 export const preferencesSoundWriteFn = createServerFn({

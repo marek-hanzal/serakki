@@ -76,15 +76,15 @@ product CLI   → NodeRuntime.runMain
 
 ## Persistence and data
 
-Each application owns its data root ([`createSerakkiUserDataPathsFn`](../../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts)), below the user's home by default: `~/.serakki/` for Game (diagnostics, registered games, saves, preferences) and `~/.serakki-studio/` for Studio.
+Each application owns its data root ([`createSerakkiUserDataPathsFn`](../../@game/src/data/fn/createSerakkiUserDataPathsFn.ts)), below the user's home by default: `~/.serakki/` for Game (diagnostics, registered games, saves, preferences) and `~/.serakki-studio/` for Studio.
 
 - `--data <directory>` overrides the complete root of the invoked application or CLI. Each process selects its immutable paths once before single-instance admission and shares them with Chromium and storage. Game Steam editions use their own per-account root ([steam](../domains/steam.md)); Studio never inherits Steam identity. Roots are never scanned, read or migrated automatically, and both apps can run at once.
-- Diagnostics: Electron main writes bounded rotating logs ([`DiagnosticLogFiles`](../../@game/src/application-diagnostics/constant/DiagnosticLogFiles.ts)) with the app and data roots replaced by placeholders. Renderer logs batch to the local server best effort and never replay.
+- Diagnostics: Electron main writes bounded rotating logs ([`DiagnosticLogFiles`](../../@game/src/diagnostics/constant/DiagnosticLogFiles.ts)) with the app and data roots replaced by placeholders. Renderer logs batch to the local server best effort and never replay.
 - Studio's in-memory project repository is canonical; its filesystem snapshot is asynchronous persistence. External edits become authoritative only through explicit Refresh; there is no watcher, repair mode or second store. MCP and the CLI use the same repository ([studio-project](../domains/studio-project.md)).
 
 ## Delivery
 
-- `application-build` owns Game's immutable `game|mini` edition; Start, Electron and pack preparation must use the same mode ([development.md](development.md#application-builds)). Mini reads only its bundled default and rejects registrations; Studio has no edition.
+- `edition` owns Game's immutable `game|mini` edition; Start, Electron and pack preparation must use the same mode ([development.md](development.md#application-builds)). Mini reads only its bundled default and rejects registrations; Studio has no edition.
 - Studio ships the matching CLI executable outside ASAR; the Game payload contains no CLI.
 - `EULA.md` and `PRIVACY.md` own application legal text; desktop packages copy them with third-party notices into `licenses/` without an acceptance flow.
 - [`tool/licenses`](../../tool/licenses/README.md) compiles the one third-party notices file every distribution ships, [`licenses/THIRD-PARTY-NOTICES.txt`](../../licenses/THIRD-PARTY-NOTICES.txt), from the Game, Studio, Web and CLI lockfiles and the hand-kept notices [`licenses/licenses.txt`](../../licenses/licenses.txt) lists. Desktop packages copy it into `licenses/` and Web publishes it at `/licenses/THIRD-PARTY-NOTICES.txt`. Shipped code that no lockfile package carries, such as a runtime, a native library or a library pre-bundled inside a package, needs a hand-kept notice.

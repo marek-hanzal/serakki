@@ -2,7 +2,7 @@ import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
 /** Compiled game configuration shared by native readers and public demos; delivery owns locations. */

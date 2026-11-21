@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";

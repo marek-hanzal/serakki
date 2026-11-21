@@ -7,7 +7,7 @@ import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi
 import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
 import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
 import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
-import type { StudioDiagnosticLog } from "~studio/application-diagnostics/service/StudioDiagnosticLog";
+import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { parseStudioProjectRequestFx } from "~studio/project-authoring/fx/parseStudioProjectRequestFx";

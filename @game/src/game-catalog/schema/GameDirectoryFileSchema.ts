@@ -1,7 +1,7 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
 /** One admitted native Game directory descriptor. */

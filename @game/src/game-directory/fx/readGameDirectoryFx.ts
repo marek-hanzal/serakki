@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
+import { readSerakkiVersionIncompatibilityFn } from "~/release/fn/readSerakkiVersionIncompatibilityFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { GameDirectory } from "../type/GameDirectory";
 

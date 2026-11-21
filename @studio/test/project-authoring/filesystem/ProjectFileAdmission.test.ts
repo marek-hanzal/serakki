@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 

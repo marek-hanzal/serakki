@@ -2,7 +2,7 @@
 // long-file: 278 lines; the four Shell lifecycle scenarios share one module-mock set and the routed harness in StudioShell.test/fixture.ts.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect, Exit } from "effect";

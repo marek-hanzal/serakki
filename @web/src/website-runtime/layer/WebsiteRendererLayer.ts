@@ -3,9 +3,9 @@ import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/create
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { Effect, Layer } from "effect";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { BrowserWasmEngineLayer } from "~web/engine-worker/layer/BrowserWasmEngineLayer";
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { createBrowserGameWorkerTransportFx } from "~web/game-worker/fx/createBrowserGameWorkerTransportFx";

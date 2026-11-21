@@ -1,8 +1,8 @@
 import { Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { PreferenceError } from "~/application-settings/error/PreferenceError";
-import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
+import type { PreferenceError } from "~/settings/error/PreferenceError";
+import { failPreferenceFx } from "~/settings/fx/failPreferenceFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 

@@ -1,7 +1,7 @@
-import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
-import { createHttpGraphicsPreferencesFx } from "~studio/application-settings/fx/createHttpGraphicsPreferencesFx";
-import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
-import { createHttpCursorSizePreferencesFx } from "~studio/application-settings/fx/createHttpCursorSizePreferencesFx";
+import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
+import { createHttpGraphicsPreferencesFx } from "~studio/settings/fx/createHttpGraphicsPreferencesFx";
+import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
+import { createHttpCursorSizePreferencesFx } from "~studio/settings/fx/createHttpCursorSizePreferencesFx";
 import { Effect, Layer } from "effect";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
@@ -19,8 +19,8 @@ import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { createHttpStudioMcpFx } from "~studio/authoring-mcp/fx/createHttpStudioMcpFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
-import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
-import { createHttpSoundPreferencesFx } from "~studio/application-settings/fx/createHttpSoundPreferencesFx";
+import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
+import { createHttpSoundPreferencesFx } from "~studio/settings/fx/createHttpSoundPreferencesFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 

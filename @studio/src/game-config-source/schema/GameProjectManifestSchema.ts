@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { SerakkiVersionSchema } from "~/release/schema/SerakkiVersionSchema";
 
 /** Writer provenance and revision shared by complete authoring snapshots. */
 export const GameProjectManifestSchema = z

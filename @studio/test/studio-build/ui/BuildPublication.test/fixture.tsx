@@ -30,7 +30,7 @@ import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjec
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 

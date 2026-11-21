@@ -4,13 +4,13 @@ import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
+import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
 import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
 import { installLocalBackendFx } from "~studio/application-backend/fx/installLocalBackendFx";
 import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
 import type { BackendClient } from "~studio/application-backend/type/BackendClient";
-import { createFilesystemPreferencesFx } from "~studio/application-settings/fx/createFilesystemPreferencesFx";
+import { createFilesystemPreferencesFx } from "~studio/settings/fx/createFilesystemPreferencesFx";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -32,7 +32,7 @@ import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWi
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 
 import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
-import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
+import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
 import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";

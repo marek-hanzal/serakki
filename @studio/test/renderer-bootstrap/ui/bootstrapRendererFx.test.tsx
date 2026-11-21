@@ -16,12 +16,12 @@ import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUn
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { bootstrapRendererFx } from "~studio/renderer-bootstrap/fx/bootstrapRendererFx";
-import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
-import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
-import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
+import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
+import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
+import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";

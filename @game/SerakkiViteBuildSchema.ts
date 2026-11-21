@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SerakkiBuildSchema } from "./src/application-build/schema/SerakkiBuildSchema.ts";
+import { SerakkiBuildSchema } from "./src/edition/schema/SerakkiBuildSchema.ts";
 
 /** Renderer and Electron compile the same validated edition into their bundles. */
 export const SerakkiViteBuildSchema = z

@@ -3,8 +3,8 @@ import * as Atom from "effect/reactivity/Atom";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
+import { Preferences } from "~/settings/service/Preferences";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 
 /** Completes the cheat preference readiness gate exactly once. */

@@ -11,7 +11,7 @@ import { BundleCommand } from "~cli/serakki-cli/command/BundleCommand";
 import { ProjectCommand } from "~cli/serakki-cli/command/ProjectCommand";
 import { SchemaCommand } from "~cli/serakki-cli/command/SchemaCommand";
 import { ValidateCommand } from "~cli/serakki-cli/command/ValidateCommand";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createNativeEngineImageLayer } from "~/engine-worker/layer/createNativeEngineImageLayer";
 import { Layer } from "effect";
 import { dirname, join } from "node:path";

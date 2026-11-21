@@ -1,6 +1,6 @@
 import type { RegisteredRouter } from "@tanstack/react-router";
-import { bootstrapPreferencesFx } from "~/application-settings/fx/bootstrapPreferencesFx";
-import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
+import { bootstrapPreferencesFx } from "~/settings/fx/bootstrapPreferencesFx";
+import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { Deferred, Effect, Exit, Option, Scope } from "effect";
 

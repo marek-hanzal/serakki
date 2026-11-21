@@ -1,13 +1,13 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
@@ -20,7 +20,7 @@ import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
+import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 export const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 

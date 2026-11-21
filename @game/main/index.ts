@@ -6,9 +6,9 @@ import { electronMainFx } from "./electronMainFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
-import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
+import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 // Windows needs the hook in the process creating the graphics device.
 // macOS has its own transparent Metal child and keeps Chromium's ordinary GPU process.

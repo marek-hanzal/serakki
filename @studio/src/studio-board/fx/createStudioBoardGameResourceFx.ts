@@ -18,7 +18,7 @@ import {
 import { CurrentStackFrame } from "effect/References";
 
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { type StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
@@ -29,7 +29,7 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { runBoardCommandBatchFx } from "~studio/studio-command/fx/runBoardCommandBatchFx";
 import { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import { toDiagnosticValueResultFn } from "~/diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 const ownsRevisionFn = (

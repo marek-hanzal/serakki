@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // long-file: 261 lines; one hook's navigation admission scenarios.
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Deferred, Effect } from "effect";
 import { act } from "react";

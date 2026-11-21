@@ -5,7 +5,7 @@ import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi
 import { ElectronMainError } from "~studio-electron/main/ElectronMainError";
 import { registerSerakkiElectronIpcFx } from "~studio-electron/main/registerSerakkiElectronIpcFx";
 import { createWindowModeControllerOwnershipFx } from "~studio-electron/main/window/createWindowModeControllerOwnershipFx";
-import { createStudioUserDataPathsFn } from "~studio/application-data/fn/createStudioUserDataPathsFn";
+import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
 
 const electron = vi.hoisted(() => {
 	const handlers = new Map<string, (event: IpcMainInvokeEvent, value: unknown) => unknown>();

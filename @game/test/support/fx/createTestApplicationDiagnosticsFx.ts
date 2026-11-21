@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import type { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import type { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 
 /** Provides callback diagnostics to higher-level ownership scenarios. */
 export const createTestApplicationDiagnosticsFx = Effect.fn("createTestApplicationDiagnosticsFx")(
@@ -8,10 +8,10 @@ export const createTestApplicationDiagnosticsFx = Effect.fn("createTestApplicati
 		readApiFn: () =>
 			| {
 					writeFn: (
-						record: import("~/application-diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type,
+						record: import("~/diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type,
 					) => Promise<void>;
 					writeApplicationFn: (
-						record: import("~/application-diagnostics/schema/ApplicationLogRecordSchema").ApplicationLogRecordSchema.Type,
+						record: import("~/diagnostics/schema/ApplicationLogRecordSchema").ApplicationLogRecordSchema.Type,
 					) => Promise<void>;
 					openDirectoryFn: () => Promise<void>;
 					exportFn: () => Promise<boolean>;

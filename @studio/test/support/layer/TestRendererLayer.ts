@@ -5,23 +5,23 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { match } from "ts-pattern";
 import { vi } from "vitest";
-import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
-import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
-import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
+import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
+import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
+import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronApplicationUserDataFx } from "~studio/application-data/fx/createElectronApplicationUserDataFx";
-import { ApplicationUserData } from "~studio/application-data/service/ApplicationUserData";
-import { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";
+import { createElectronApplicationUserDataFx } from "~studio/data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~studio/data/service/ApplicationUserData";
+import { createPreferencesFx } from "~studio/settings/fx/createPreferencesFx";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
@@ -57,7 +57,7 @@ import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTe
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
-import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
+import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
 
 // Refresh acquires a real Board session. Use the test host's scoped MessageChannel
 // through the same Worker constructor as the application.

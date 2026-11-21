@@ -36,7 +36,7 @@ vi.mock("node:fs/promises", async (importOriginalFn) => {
 });
 
 import { exportDiagnosticsBundleFx } from "~electron/main/diagnostics/exportDiagnosticsBundleFx";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import type { DiagnosticLog } from "~/diagnostics/service/DiagnosticLog";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
 
 const temporaryDirectories: string[] = [];

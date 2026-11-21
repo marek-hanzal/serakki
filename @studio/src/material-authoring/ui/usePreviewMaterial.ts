@@ -1,9 +1,9 @@
 // long-file: 305 lines; one preview-material hook: per-channel resource URLs, the draft bake effect and ArtworkMaterial assembly share the saved-bake reuse decision and prepared state.
 import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useMemo, useState } from "react";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
+import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";

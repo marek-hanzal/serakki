@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
+import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 

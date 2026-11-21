@@ -1,4 +1,4 @@
-import { SettingsPanel } from "~/application-settings/ui/SettingsPanel";
+import { SettingsPanel } from "~/settings/ui/SettingsPanel";
 import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
@@ -7,8 +7,8 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
-import { ModelProvider } from "~/application-settings/ui/ModelProvider";
-import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
+import { ModelProvider } from "~/settings/ui/ModelProvider";
+import { useSettingsModel } from "~/settings/ui/useSettingsModel";
 import { useLauncherSettingsBack } from "~/launcher/ui/useLauncherSettingsBack";
 
 const sections = [

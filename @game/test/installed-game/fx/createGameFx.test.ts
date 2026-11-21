@@ -1,7 +1,7 @@
 // long-file: 317 lines; createGameFx session settlement: Entry and save joins, presentation activation, Worker transport failure recovery, Current diagnosis and package-failure classification on the createGameFx.test fixture.
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";

@@ -1,6 +1,6 @@
 import { rm } from "node:fs/promises";
 import { Effect } from "effect";
-import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
+import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
 
 export const applicationHardResetArgument = "--serakki-hard-reset";
 

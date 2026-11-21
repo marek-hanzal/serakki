@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import type { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import type { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import type { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
 /** Provides callback diagnostics to higher-level ownership scenarios. */

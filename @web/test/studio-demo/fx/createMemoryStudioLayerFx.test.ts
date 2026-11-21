@@ -1,7 +1,7 @@
 import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";

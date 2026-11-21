@@ -17,7 +17,7 @@ Every persisted writer stamp records the complete release version, including pre
 - A matching major is admitted regardless of minor, patch or prerelease; a mismatching major is rejected as incompatible.
 - No version component ever selects a parser, migration, fallback or conditional path, and version admission never bypasses strict validation, semantic invariants or integrity checks.
 
-Owners: [`SerakkiAppVersion`](../../@game/src/application-version/constant/SerakkiAppVersion.ts), [`readSerakkiVersionIncompatibilityFn`](../../@game/src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts).
+Owners: [`SerakkiAppVersion`](../../@game/src/release/constant/SerakkiAppVersion.ts), [`readSerakkiVersionIncompatibilityFn`](../../@game/src/release/fn/readSerakkiVersionIncompatibilityFn.ts).
 
 ### Gameplay version
 

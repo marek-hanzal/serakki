@@ -14,7 +14,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Preferences } from "~/application-settings/service/Preferences";
+import { Preferences } from "~/settings/service/Preferences";
 import { TestPreferences } from "~test/support/TestPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";

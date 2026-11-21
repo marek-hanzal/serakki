@@ -19,7 +19,7 @@ import { motion } from "motion/react";
 
 import type { Game } from "~/installed-game/type/Game";
 import { useAtomValue } from "@effect/atom-react";
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { MenuStyle } from "~/primitive/constant/MenuStyle";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";

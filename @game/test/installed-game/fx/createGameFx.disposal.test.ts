@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { it } from "@effect/vitest";
 import { describe, expect, vi } from "vitest";
 
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryTestUids as U } from "~test/game-directory-support/fx/testGameDirectoryConfig";

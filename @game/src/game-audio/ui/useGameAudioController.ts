@@ -6,7 +6,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } 
 import { match } from "ts-pattern";
 
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";

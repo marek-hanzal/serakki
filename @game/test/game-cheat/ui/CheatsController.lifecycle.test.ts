@@ -13,7 +13,7 @@ import { act, createElement, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

@@ -2,10 +2,10 @@ import { Exit } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { openDiagnosticDirectoryFx } from "~/application-diagnostics/fx/openDiagnosticDirectoryFx";
-import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";
+import { writeApplicationLogFx } from "~/diagnostics/fx/writeApplicationLogFx";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 export namespace useRootFatalErrorController {

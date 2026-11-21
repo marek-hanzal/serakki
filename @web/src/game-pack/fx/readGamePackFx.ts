@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
+import { readSerakkiVersionIncompatibilityFn } from "~/release/fn/readSerakkiVersionIncompatibilityFn";
 
 interface Props {
 	readonly url: string;

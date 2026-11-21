@@ -35,7 +35,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 import { consumeApplicationHardResetFx } from "~electron/main/consumeApplicationHardResetFx";
 import { requestApplicationHardResetFx } from "~electron/main/requestApplicationHardResetFx";
 
-import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
+import { createSerakkiUserDataPathsFn } from "~/data/fn/createSerakkiUserDataPathsFn";
 
 const originalArgv = process.argv;
 afterEach(async () => {

@@ -1,6 +1,6 @@
 import { Data, Effect } from "effect";
 import { SerakkiSaveSchema } from "~/game-persistence/schema/SerakkiSaveSchema";
-import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
+import { admitSerakkiVersionFx } from "~/release/fx/admitSerakkiVersionFx";
 
 class SerakkiSaveDecodeError extends Data.TaggedError("SerakkiSaveDecodeError")<{
 	readonly cause: unknown;

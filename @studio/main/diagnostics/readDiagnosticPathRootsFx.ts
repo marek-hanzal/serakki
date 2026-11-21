@@ -1,7 +1,7 @@
 import { app } from "electron";
 import { resolve } from "node:path";
 import { Effect } from "effect";
-import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
+import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 
 /** The installation contains both Electron executables and resources; data uses the canonical selected root. */
 export const readDiagnosticPathRootsFx = (dataRoot: string) =>

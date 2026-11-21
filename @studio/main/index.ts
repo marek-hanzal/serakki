@@ -7,10 +7,10 @@ import { electronMainFx } from "./electronMainFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
-import type { StudioUserDataPaths } from "~studio/application-data/type/StudioUserDataPaths";
-import { createStudioUserDataPathsFn } from "~studio/application-data/fn/createStudioUserDataPathsFn";
+import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
+import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const launchArguments = Effect.runSync(
 	readApplicationLaunchFx(process.argv.slice(1), process.cwd()),
