@@ -155,7 +155,6 @@ module.exports = {
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
 					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
-					"^src/application-shell/route/createDocumentRootRouteFn[.]tsx$",
 				],
 			},
 			to: {
