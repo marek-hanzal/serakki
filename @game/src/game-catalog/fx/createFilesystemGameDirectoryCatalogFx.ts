@@ -10,7 +10,7 @@ import { type GameDirectory } from "~/game-directory/type/GameDirectory";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";

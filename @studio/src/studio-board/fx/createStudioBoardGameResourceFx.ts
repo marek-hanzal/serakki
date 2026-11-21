@@ -30,7 +30,7 @@ import { runBoardCommandBatchFx } from "~studio/studio-command/fx/runBoardComman
 import { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 const ownsRevisionFn = (
 	resource: GameEngineResource<StudioBoardGame>,

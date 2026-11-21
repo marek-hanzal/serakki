@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { PreferenceError } from "~/application-settings/error/PreferenceError";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
 const encoder = new TextEncoder();

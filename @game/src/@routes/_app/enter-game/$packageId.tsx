@@ -4,7 +4,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option, Scope } from "effect";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";

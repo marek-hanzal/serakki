@@ -9,7 +9,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "re
 import { match, P } from "ts-pattern";
 
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";

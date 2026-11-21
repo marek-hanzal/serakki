@@ -1,6 +1,6 @@
 import { Cause, Exit, Option, type Effect } from "effect";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import { useDirectoryPicker } from "./useDirectoryPicker";

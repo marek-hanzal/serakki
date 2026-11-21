@@ -3,7 +3,7 @@ import { ApplicationUserData } from "~/application-data/service/ApplicationUserD
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 type HardResetState =
 	| {

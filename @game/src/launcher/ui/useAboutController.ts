@@ -5,7 +5,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 export namespace useAboutController {
 	export interface Output {

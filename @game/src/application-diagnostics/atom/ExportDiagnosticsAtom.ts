@@ -4,7 +4,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 type ExportDiagnosticsState =
 	| {

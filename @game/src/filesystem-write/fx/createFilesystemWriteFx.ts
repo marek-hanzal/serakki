@@ -1,18 +1,8 @@
-// long-file: 355 lines; one Node filesystem write capability: lock acquisition, nested held-lock reentry and the lock-guarded replace/remove file ops share one held-lock reference and canonical lock paths.
-import {
-	Cause,
-	Context,
-	Deferred,
-	Effect,
-	Exit,
-	Fiber,
-	FileSystem,
-	Option,
-	Path,
-	Result,
-} from "effect";
+// long-file: 333 lines; one Node filesystem write capability: lock acquisition, nested held-lock reentry and the lock-guarded replace/remove file ops share one held-lock reference and canonical lock paths.
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
+import { Cause, Context, Deferred, Effect, Exit, Fiber, FileSystem, Option, Path } from "effect";
 import { lock as acquireLock } from "proper-lockfile";
-import { isMatching, match, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
 import type { FilesystemWrite } from "../service/FilesystemWrite";
@@ -60,29 +50,17 @@ const failInternalFx = (
 	cause: Cause.Cause<unknown>,
 	message = `Filesystem write operation ${operation} failed.`,
 ) => {
-	return match(cause.reasons)
-		.with(
-			[
-				P.select({
-					_tag: "Fail",
-				}),
-			],
-			(failure) =>
-				Effect.fail(
-					failure.error instanceof FilesystemWriteError
-						? failure.error
-						: new FilesystemWriteError({
-								operation,
-								message,
-								cause: failure.error,
-							}),
-				),
-		)
-		.otherwise(() => {
-			const error = Cause.findError(cause);
-			// Mixed failures stay fatal so a typed handler cannot discard sibling reasons.
-			return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
-		});
+	return recoverExactCauseFailureFx(cause, (failure) =>
+		Effect.fail(
+			failure instanceof FilesystemWriteError
+				? failure
+				: new FilesystemWriteError({
+						operation,
+						message,
+						cause: failure,
+					}),
+		),
+	);
 };
 
 const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")(function* (lock: string) {

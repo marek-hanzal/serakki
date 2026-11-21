@@ -5,7 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { match } from "ts-pattern";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";

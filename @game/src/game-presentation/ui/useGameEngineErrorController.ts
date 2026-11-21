@@ -1,7 +1,7 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 import { Cause, Effect, Exit, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 

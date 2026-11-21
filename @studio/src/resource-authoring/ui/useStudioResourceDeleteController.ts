@@ -4,7 +4,7 @@ import { type ParsedLocation, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";

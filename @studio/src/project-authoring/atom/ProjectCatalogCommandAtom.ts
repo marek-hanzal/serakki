@@ -11,7 +11,7 @@ import { StudioProjectDirectories } from "~studio/project-authoring/service/Stud
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 export namespace ProjectCatalogCommandAtom {
 	export type Command = (

@@ -1,5 +1,5 @@
 import { Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";

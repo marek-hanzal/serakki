@@ -1,5 +1,5 @@
 import { Cause, Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 

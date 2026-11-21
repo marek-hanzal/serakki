@@ -1,5 +1,5 @@
 import { Cause, Effect } from "effect";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { PreferenceError } from "~/application-settings/error/PreferenceError";
 
 /** Only one typed rejection becomes PreferenceError; all other reasons retain their full Cause. */

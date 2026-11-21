@@ -22,7 +22,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
 import type { PackageGameEngine as Game } from "~/installed-game/type/PackageGameEngine";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";

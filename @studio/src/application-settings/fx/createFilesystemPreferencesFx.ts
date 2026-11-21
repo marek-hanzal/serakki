@@ -1,6 +1,6 @@
 import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { createPreferencesFx } from "~studio/application-settings/fx/createPreferencesFx";

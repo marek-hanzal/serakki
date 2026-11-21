@@ -2,7 +2,7 @@ import { Cause, Deferred, Effect, Exit } from "effect";
 import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { promoteCauseFailuresFn } from "~/application-diagnostics/fn/promoteCauseFailuresFn";
+import { promoteCauseFailuresFn } from "~/effect-cause/fn/promoteCauseFailuresFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameCursorFx } from "~/game-scene/fx/createGameCursorFx";
 

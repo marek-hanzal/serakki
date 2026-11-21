@@ -2,7 +2,7 @@ import { Cause, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 

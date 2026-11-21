@@ -13,7 +13,7 @@ import { ProjectWriteAdmission } from "~studio/project-authoring/service/Project
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { syncStudioBoardGameFx } from "~studio/studio-board/fx/syncStudioBoardGameFx";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 export namespace refreshStudioProjectFx {
 	export interface Props {

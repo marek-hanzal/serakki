@@ -3,7 +3,7 @@ import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKi
 import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
 import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 import { Cause, Effect, Exit, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";

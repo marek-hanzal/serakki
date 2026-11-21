@@ -17,7 +17,7 @@ import { type InstalledGameEngineResource } from "~/installed-game/type/Installe
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameEngineLease } from "~/installed-game/service/GameEngineLease";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { type acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 interface AcquisitionOwner {

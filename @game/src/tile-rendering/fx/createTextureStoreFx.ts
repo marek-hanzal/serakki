@@ -6,7 +6,7 @@ import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { readMediaBytesFx } from "~/resource-delivery/fx/readMediaBytesFx";
 import { Cause, Effect, Exit, Option, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import {
 	DataTexture,
 	RGBAFormat,

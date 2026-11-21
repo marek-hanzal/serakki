@@ -2,7 +2,7 @@ import { Cause, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect"
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { listGamesFx } from "~/game-catalog/fx/listGamesFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 /** Creates one shared catalog owner over authoritative GameDirectory storage operations. */
 export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalogFx")(() =>

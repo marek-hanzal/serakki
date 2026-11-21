@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";

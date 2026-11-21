@@ -4,7 +4,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
 
 import { Cause, Effect, Exit, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";

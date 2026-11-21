@@ -8,7 +8,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match, P } from "ts-pattern";
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
 import { setTutorialSeenAtom } from "~/game-onboarding/atom/setTutorialSeenAtom";

@@ -4,7 +4,7 @@ import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useCallback, useContext, useEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";
 import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";

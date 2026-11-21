@@ -1,6 +1,6 @@
 import { Effect, Scope } from "effect";
 
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { readGameDirectoryCandidatesFx } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
 

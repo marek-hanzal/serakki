@@ -1,5 +1,5 @@
 import { type Cause, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 

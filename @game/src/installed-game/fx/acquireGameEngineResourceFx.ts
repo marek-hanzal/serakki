@@ -4,7 +4,7 @@ import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLi
 import { type Game } from "~/installed-game/type/Game";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 export namespace acquireGameEngineResourceFx {
 	export type RecordCleanupExitFx = (exit: Exit.Exit<void, unknown>) => Effect.Effect<void>;
 

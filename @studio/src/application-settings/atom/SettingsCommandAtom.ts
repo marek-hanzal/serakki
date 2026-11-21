@@ -2,7 +2,7 @@ import { Cause, Effect, Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { match, P } from "ts-pattern";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { setGraphicsSettingAtom } from "~/application-settings/atom/setGraphicsSettingAtom";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";

@@ -1,5 +1,5 @@
 import { Cause, Exit, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 /** Only an aborted route's pure interruption is expected; other Causes retain every reason. */
 export const readActionRouteFailureFn = (

@@ -1,5 +1,5 @@
 import { Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { createDocumentRouteSessionFx as createGameDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

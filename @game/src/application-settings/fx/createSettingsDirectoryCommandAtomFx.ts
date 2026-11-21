@@ -3,7 +3,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 type SettingsDirectoryCommandState =
 	| {

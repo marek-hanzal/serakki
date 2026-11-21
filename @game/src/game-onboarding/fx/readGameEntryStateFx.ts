@@ -1,5 +1,5 @@
 import { Effect, Option } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";

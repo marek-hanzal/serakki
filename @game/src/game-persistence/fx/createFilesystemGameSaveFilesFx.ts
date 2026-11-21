@@ -1,6 +1,6 @@
 import { Cause, Clock, Data, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";

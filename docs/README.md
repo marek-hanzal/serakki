@@ -40,6 +40,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Data roots, `--data` | [`application-data`](../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | Preferences | [Game](../@game/src/application-settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/application-settings/fx/createPreferencesFx.ts) `application-settings` |
 | Logs and support export | [`application-diagnostics`](../@game/src/application-diagnostics/constant/DiagnosticLogFiles.ts) |
+| Effect Cause classification: isolated failure, recovery, promotion | [`effect-cause`](../@game/src/effect-cause/fx/recoverExactCauseFailureFx.ts) |
 | Game session start/end log records | [`installGameSessionDiagnosticsFx`](../@game/src/playable-game/fx/installGameSessionDiagnosticsFx.ts) |
 | Player UI language | [`game-language`](../@game/src/game-language/atom/GameLanguageAtom.ts) |
 | Authored content translations | `pack-translation` in [Game](../@game/src/pack-translation/schema/PackTranslationsSchema.ts) and [Studio](../@studio/src/pack-translation/fn/exportPackTranslationsFn.ts) |

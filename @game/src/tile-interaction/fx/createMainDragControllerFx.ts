@@ -5,7 +5,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";

@@ -33,8 +33,8 @@ import { addGitignoreRulesFn } from "~studio/project-authoring/fn/addGitignoreRu
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
 const failLifecycleOperationFx = (

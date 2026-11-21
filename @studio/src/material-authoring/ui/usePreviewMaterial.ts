@@ -2,7 +2,7 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useMemo, useState } from "react";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";

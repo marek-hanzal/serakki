@@ -228,6 +228,22 @@ module.exports = {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 				pathNot: [
 					"^src/filesystem-write(?:/|$)",
+					"^src/effect-cause(?:/|$)",
+				],
+			},
+		},
+		{
+			name: "effect-cause-stays-foundational",
+			comment:
+				"Effect Cause classification imports no other owner, so any owner allowed to reach src may depend on it.",
+			severity: "error",
+			from: {
+				path: "^src/effect-cause(?:/|$)",
+			},
+			to: {
+				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				pathNot: [
+					"^src/effect-cause(?:/|$)",
 				],
 			},
 		},

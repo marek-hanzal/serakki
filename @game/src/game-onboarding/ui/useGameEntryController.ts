@@ -4,7 +4,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 
 export namespace useGameEntryController {

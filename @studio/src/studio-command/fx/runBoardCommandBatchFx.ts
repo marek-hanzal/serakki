@@ -17,7 +17,7 @@ import type { BoardCommandSchema } from "~studio/studio-command/schema/BoardComm
 import type { BoardCommandBatchResultSchema } from "~studio/studio-command/schema/BoardCommandBatchResultSchema";
 import { formatBoardLineStatusFn } from "~studio/studio-board/fn/formatBoardLineStatusFn";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 
 export namespace runBoardCommandBatchFx {

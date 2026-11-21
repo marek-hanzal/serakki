@@ -5,7 +5,7 @@ import type { CursorSizePreferences } from "~/application-settings/service/Curso
 import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";

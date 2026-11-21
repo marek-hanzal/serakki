@@ -1,5 +1,5 @@
-import { Cause, Effect, type FileSystem, Result } from "effect";
-import { isMatching } from "ts-pattern";
+import { Effect, type FileSystem } from "effect";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 
 /** The caller still owns the lock; only one ordinary cleanup rejection is best-effort. */
 export const cleanupFilesystemPendingFileFx = Effect.fn("cleanupFilesystemPendingFileFx")(
@@ -15,22 +15,6 @@ export const cleanupFilesystemPendingFileFx = Effect.fn("cleanupFilesystemPendin
 				force: true,
 			})
 			.pipe(
-				Effect.catchCause((cause) => {
-					if (
-						isMatching(
-							[
-								{
-									_tag: "Fail",
-								},
-							],
-							cause.reasons,
-						)
-					)
-						return Effect.void;
-					const error = Cause.findError(cause);
-					return Result.isFailure(error)
-						? Effect.failCause(error.failure)
-						: Effect.die(cause);
-				}),
+				Effect.catchCause((cause) => recoverExactCauseFailureFx(cause, () => Effect.void)),
 			),
 );

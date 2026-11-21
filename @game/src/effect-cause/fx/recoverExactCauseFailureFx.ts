@@ -1,5 +1,5 @@
 import { Cause, Effect, Option, Result } from "effect";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 /**
  * Recovers only an isolated typed failure. A Cause whose typed failure has sibling reasons dies

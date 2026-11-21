@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useState } from "react";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx } from "~web/demo-game/fx/createDemoGameFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";

@@ -5,7 +5,7 @@ import { ProjectCatalogSchema } from "~studio/project-authoring/schema/ProjectCa
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 
 const encoder = new TextEncoder();
 

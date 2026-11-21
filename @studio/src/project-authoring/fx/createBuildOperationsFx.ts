@@ -20,7 +20,7 @@ import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/Gam
 
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
-import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
+import { recoverExactCauseFailureFx } from "~/effect-cause/fx/recoverExactCauseFailureFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
