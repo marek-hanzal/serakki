@@ -117,7 +117,7 @@ export const StudioWorkspaceNavigation = ({
 				{workspaces
 					.filter(({ id }) => id === "dashboard" || id === "board")
 					.map((workspace) => {
-						const { icon: Icon, id, label, shortcut, to } = workspace;
+						const { icon: Icon, id, label, shortcut, to, params } = workspace;
 						return (
 							<Tooltip
 								key={id}
@@ -129,6 +129,7 @@ export const StudioWorkspaceNavigation = ({
 									to={to}
 									params={{
 										projectId,
+										...params,
 									}}
 									disabled={!enabled}
 									onClick={(event) => {

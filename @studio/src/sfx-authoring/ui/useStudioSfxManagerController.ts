@@ -1,4 +1,4 @@
-// long-file: 251 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
+// long-file: 252 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
 import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
@@ -142,9 +142,10 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: {
-			path: "/studio/$projectId/sfx/",
+			path: "/studio/$projectId/audio/$audioType/",
 			params: {
 				projectId: project.projectId,
+				audioType: "sfx",
 			},
 		},
 		deps: [

@@ -207,9 +207,10 @@ export const useStudioResourceMetadataEditController = ({
 		if (canonical === undefined) {
 			await navigateFn(
 				router.buildLocation({
-					to: type === "music" ? "/studio/$projectId/music" : "/studio/$projectId/sfx",
+					to: "/studio/$projectId/audio/$audioType",
 					params: {
 						projectId: project.projectId,
+						audioType: type,
 					},
 				}),
 				true,
@@ -219,11 +220,10 @@ export const useStudioResourceMetadataEditController = ({
 		await navigateFn(
 			router.buildLocation({
 				to:
-					type === "music"
-						? "/studio/$projectId/music/$resourceUid/$sectionId"
-						: "/studio/$projectId/sfx/$resourceUid/$sectionId",
+					"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId",
 				params: {
 					projectId: project.projectId,
+					audioType: type,
 					resourceUid: resource.uid,
 					sectionId: "view",
 				},
@@ -274,13 +274,12 @@ export const useStudioResourceMetadataEditController = ({
 			}).success,
 		route: {
 			paths: [
-				type === "music"
-					? "/studio/$projectId/music/$resourceUid/$sectionId"
-					: "/studio/$projectId/sfx/$resourceUid/$sectionId",
+				"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId",
 			],
 			params: {
 				sectionId: "edit",
 				projectId: project.projectId,
+				audioType: type,
 				resourceUid: resource.uid,
 			},
 		},

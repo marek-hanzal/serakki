@@ -121,13 +121,10 @@ export const StudioAudioResourceDetail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							to={
-								type === "music"
-									? "/studio/$projectId/music"
-									: "/studio/$projectId/sfx"
-							}
+							to="/studio/$projectId/audio/$audioType"
 							params={{
 								projectId,
+								audioType: type,
 							}}
 						/>
 					}
@@ -146,6 +143,7 @@ export const StudioAudioResourceDetail = ({
 								to={to}
 								params={{
 									projectId,
+									audioType: type,
 									resourceUid,
 									sectionId: "edit",
 								}}
@@ -182,6 +180,7 @@ export const StudioAudioResourceDetail = ({
 									to={to}
 									params={{
 										projectId,
+										audioType: type,
 										resourceUid,
 										sectionId: tab.id,
 									}}
@@ -260,6 +259,7 @@ export const StudioAudioResourceDetail = ({
 												to={to}
 												params={{
 													projectId,
+													audioType: type,
 													resourceUid,
 													sectionId: "edit",
 												}}

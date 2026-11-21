@@ -1,5 +1,6 @@
 import { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
 import { type ParsedLocation, useRouter, useRouterState } from "@tanstack/react-router";
+import { isMatching } from "ts-pattern";
 
 export namespace useStudioActiveWorkspace {
 	export interface Output {
@@ -14,12 +15,17 @@ export const useStudioActiveWorkspace = (projectId: string): useStudioActiveWork
 	const readWorkspaceFn = (location: ParsedLocation) => {
 		// Native parsed matches preserve the project's custom route-ID decoding.
 		const matches = router.matchRoutes(location);
-		return StudioWorkspaceRoutes.find(({ matchTo }) =>
+		return StudioWorkspaceRoutes.find(({ matchTo, params }) =>
 			matches.some(
 				(match) =>
 					match.fullPath === matchTo &&
-					"projectId" in match.params &&
-					match.params.projectId === projectId,
+					isMatching(
+						{
+							projectId,
+							...params,
+						},
+						match.params,
+					),
 			),
 		)?.id;
 	};

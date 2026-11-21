@@ -99,6 +99,7 @@ export const StudioWorkspaceGroup = ({
 									to={workspace.to}
 									params={{
 										projectId,
+										...workspace.params,
 									}}
 									disabled={!enabled}
 									onClick={(event) => {

@@ -34,12 +34,11 @@ export const StudioAudioResourceEdit = ({
 						leading={
 							<StudioHistoryBackButton
 								to={
-									type === "music"
-										? "/studio/$projectId/music"
-										: "/studio/$projectId/sfx"
+									"/studio/$projectId/audio/$audioType"
 								}
 								params={{
 									projectId: project.projectId,
+									audioType: type,
 								}}
 							/>
 						}
@@ -76,12 +75,11 @@ export const StudioAudioResourceEdit = ({
 			leading={
 				<StudioHistoryBackButton
 					to={
-						type === "music"
-							? "/studio/$projectId/music/$resourceUid/$sectionId"
-							: "/studio/$projectId/sfx/$resourceUid/$sectionId"
+						"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
 					}
 					params={{
 						projectId: project.projectId,
+						audioType: type,
 						resourceUid: resource.uid,
 						sectionId: "view",
 					}}

@@ -85,9 +85,10 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						to="/studio/$projectId/music"
+						to="/studio/$projectId/audio/$audioType"
 						params={{
 							projectId: project.projectId,
+							audioType: "music",
 						}}
 					/>
 					<SearchInput

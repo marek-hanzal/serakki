@@ -59,10 +59,11 @@ describe("exact identity route transport", () => {
 	it("preserves sibling section parameters when decoding resource and Space identities", () => {
 		const router = routerFn();
 		for (const to of [
-			"/studio/$projectId/music/$resourceUid/$sectionId",
+			"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId",
 		] as const) {
 			const params = {
 				projectId: "~project",
+				audioType: "music" as const,
 				resourceUid: 51,
 				sectionId: "edit",
 			};

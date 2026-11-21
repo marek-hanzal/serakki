@@ -26,6 +26,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/",
 		shortcut: "Mod+Shift+D",
 		to: "/studio/$projectId",
+		params: {},
 	},
 	{
 		id: "project",
@@ -34,6 +35,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/project",
 		shortcut: "Mod+Shift+P",
 		to: "/studio/$projectId/project",
+		params: {},
 	},
 	{
 		id: "items",
@@ -42,6 +44,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/items",
 		shortcut: "Mod+Shift+I",
 		to: "/studio/$projectId/items/list",
+		params: {},
 	},
 	{
 		id: "counters",
@@ -50,6 +53,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/counters",
 		shortcut: "Mod+Alt+K",
 		to: "/studio/$projectId/counters",
+		params: {},
 	},
 	{
 		id: "groups",
@@ -58,6 +62,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/groups",
 		shortcut: "Mod+Shift+Y",
 		to: "/studio/$projectId/groups",
+		params: {},
 	},
 	{
 		id: "materials",
@@ -66,6 +71,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/materials",
 		shortcut: "Mod+Shift+R",
 		to: "/studio/$projectId/materials",
+		params: {},
 	},
 	{
 		id: "artwork",
@@ -74,6 +80,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/artwork",
 		shortcut: "Mod+Shift+A",
 		to: "/studio/$projectId/artwork",
+		params: {},
 	},
 	{
 		id: "images",
@@ -82,6 +89,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/images",
 		shortcut: "Mod+Shift+G",
 		to: "/studio/$projectId/images",
+		params: {},
 	},
 	{
 		id: "cursors",
@@ -90,6 +98,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/cursors",
 		shortcut: "Mod+Shift+C",
 		to: "/studio/$projectId/cursors",
+		params: {},
 	},
 	{
 		id: "spaces",
@@ -98,6 +107,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/spaces",
 		shortcut: "Mod+Shift+S",
 		to: "/studio/$projectId/spaces",
+		params: {},
 	},
 	{
 		id: "atmospheres",
@@ -106,14 +116,18 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/atmospheres",
 		shortcut: "Mod+Shift+H",
 		to: "/studio/$projectId/atmospheres",
+		params: {},
 	},
 	{
 		id: "music",
 		icon: Music2,
 		label: "Tracks",
-		matchTo: "/studio/$projectId/music",
+		matchTo: "/studio/$projectId/audio/$audioType",
 		shortcut: "Mod+Shift+T",
-		to: "/studio/$projectId/music",
+		to: "/studio/$projectId/audio/$audioType",
+		params: {
+			audioType: "music",
+		},
 	},
 	{
 		id: "playlists",
@@ -122,14 +136,18 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/playlists",
 		shortcut: "Mod+Shift+L",
 		to: "/studio/$projectId/playlists",
+		params: {},
 	},
 	{
 		id: "sfx",
 		icon: AudioLines,
 		label: "SFX",
-		matchTo: "/studio/$projectId/sfx",
+		matchTo: "/studio/$projectId/audio/$audioType",
 		shortcut: "Mod+Shift+F",
-		to: "/studio/$projectId/sfx",
+		to: "/studio/$projectId/audio/$audioType",
+		params: {
+			audioType: "sfx",
+		},
 	},
 	{
 		id: "board",
@@ -138,6 +156,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/board",
 		shortcut: "Mod+Shift+B",
 		to: "/studio/$projectId/board",
+		params: {},
 	},
 
 	{
@@ -147,6 +166,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/build",
 		shortcut: "Mod+Shift+U",
 		to: "/studio/$projectId/build",
+		params: {},
 	},
 	{
 		id: "export",
@@ -155,6 +175,7 @@ export const StudioWorkspaceRoutes = [
 		matchTo: "/studio/$projectId/export",
 		shortcut: "Mod+Shift+E",
 		to: "/studio/$projectId/export",
+		params: {},
 	},
 ] as const;
 

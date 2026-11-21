@@ -1,4 +1,6 @@
+// long-file: 255 lines; one routed Music section harness: its Studio bridge, unsaved-changes owner, audio route tree and peer publication helper serve one lifecycle suite.
 import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
+import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -137,9 +139,14 @@ export const mountResourceFn = async ({
 			</StudioProjectProvider>
 		),
 	});
-	const detail = createRoute({
+	const audio = createRoute({
 		getParentRoute: () => studio,
-		path: "music/$resourceUid/$sectionId",
+		path: "/audio/$audioType",
+		params: AudioTypeRoute.options.params,
+	});
+	const detail = createRoute({
+		getParentRoute: () => audio,
+		path: "$resourceUid/$sectionId",
 		params: StudioAudioResourceRouteParams,
 		loader: ({ params }) => (params.sectionId === "edit" ? editLoaderFn?.() : undefined),
 		component: () => {
@@ -155,22 +162,24 @@ export const mountResourceFn = async ({
 		},
 	});
 	const list = createRoute({
-		getParentRoute: () => studio,
-		path: "music",
+		getParentRoute: () => audio,
+		path: "/",
 		component: () => <p>Collection</p>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
 				studio.addChildren([
-					detail,
-					list,
+					audio.addChildren([
+						detail,
+						list,
+					]),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/studio/${loaded.projectId}/music/${resourceUid}/${section}`,
+				`/studio/${loaded.projectId}/audio/music/${resourceUid}/${section}`,
 			],
 		}),
 		defaultPendingMs: 60_000,

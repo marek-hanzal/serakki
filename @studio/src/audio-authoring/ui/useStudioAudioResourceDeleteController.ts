@@ -20,9 +20,10 @@ export const useStudioAudioResourceDeleteController = ({
 	const buildReturnTargetFn = useCallback(
 		() =>
 			router.buildLocation({
-				to: type === "music" ? "/studio/$projectId/music" : "/studio/$projectId/sfx",
+				to: "/studio/$projectId/audio/$audioType",
 				params: {
 					projectId: project.projectId,
+					audioType: type,
 				},
 			}),
 		[

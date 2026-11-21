@@ -57,19 +57,12 @@ const readDeleteRouteFn = (
 				},
 			};
 		case "music":
-			return {
-				path: "/studio/$projectId/music/$resourceUid/$sectionId",
-				params: {
-					projectId,
-					resourceUid,
-					sectionId: "delete",
-				},
-			};
 		case "sfx":
 			return {
-				path: "/studio/$projectId/sfx/$resourceUid/$sectionId",
+				path: "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId",
 				params: {
 					projectId,
+					audioType: type,
 					resourceUid,
 					sectionId: "delete",
 				},

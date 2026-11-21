@@ -31,7 +31,7 @@ export const useStudioWorkspaceShortcuts = ({
 		},
 	});
 	useHotkeys(
-		workspaces.map(({ shortcut, to }) => ({
+		workspaces.map(({ shortcut, to, params }) => ({
 			hotkey: shortcut,
 			callback: (event) => {
 				if (event.repeat || !ownsVisitFn()) return;
@@ -39,6 +39,7 @@ export const useStudioWorkspaceShortcuts = ({
 					to,
 					params: {
 						projectId,
+						...params,
 					},
 				});
 			},

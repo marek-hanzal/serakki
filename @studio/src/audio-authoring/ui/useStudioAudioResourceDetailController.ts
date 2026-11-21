@@ -33,9 +33,7 @@ export namespace useStudioAudioResourceDetailController {
 		readonly resource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly retainedResource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
-		readonly to:
-			| "/studio/$projectId/music/$resourceUid/$sectionId"
-			| "/studio/$projectId/sfx/$resourceUid/$sectionId";
+		readonly to: "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId";
 		readonly sections: typeof AudioDetailSections;
 	}
 }
@@ -56,9 +54,7 @@ export const useStudioAudioResourceDetailController = ({
 	);
 	const editActionRef = useStudioEditShortcut();
 	const to =
-		type === "music"
-			? "/studio/$projectId/music/$resourceUid/$sectionId"
-			: "/studio/$projectId/sfx/$resourceUid/$sectionId";
+		"/studio/$projectId/audio/$audioType/$resourceUid/$sectionId";
 	const router = useRouter();
 	useSectionShortcuts({
 		enabled: resource !== undefined && section !== "edit",
@@ -67,6 +63,7 @@ export const useStudioAudioResourceDetailController = ({
 			path: to,
 			params: {
 				projectId: project.projectId,
+				audioType: type,
 				resourceUid,
 				// Edit shares this route; its waiting target must retire View/Delete shortcuts before mount.
 				sectionId: P.union("view", "delete"),
@@ -77,6 +74,7 @@ export const useStudioAudioResourceDetailController = ({
 				to,
 				params: {
 					projectId: project.projectId,
+					audioType: type,
 					resourceUid,
 					sectionId: tab.id,
 				},

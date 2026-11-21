@@ -30,6 +30,39 @@ export namespace useStudioResourceImport {
 	}
 }
 
+const readImportRouteFn = (
+	type: useStudioResourceImport.Props["type"],
+	projectId: string,
+): useRouteVisit.Route => {
+	switch (type) {
+		case "artwork":
+			return {
+				path: "/studio/$projectId/artwork/",
+				params: {
+					projectId,
+				},
+			};
+		case "image":
+			return {
+				path: "/studio/$projectId/images/",
+				params: {
+					projectId,
+				},
+			};
+		case "music":
+		case "sfx":
+			return {
+				path: "/studio/$projectId/audio/$audioType/",
+				params: {
+					projectId,
+					audioType: type,
+				},
+			};
+		default:
+			return type satisfies never;
+	}
+};
+
 /** Owns the resource catalog's picker lease; accepted imports retain their Effect-owned settlement. */
 export const useStudioResourceImport = ({
 	projectId,
@@ -81,12 +114,7 @@ export const useStudioResourceImport = ({
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
-		route: {
-			path: `/studio/$projectId/${type === "image" ? "images" : type}/`,
-			params: {
-				projectId,
-			},
-		},
+		route: readImportRouteFn(type, projectId),
 		deps: [
 			owner,
 		],

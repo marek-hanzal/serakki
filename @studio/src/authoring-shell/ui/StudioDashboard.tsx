@@ -35,6 +35,7 @@ export const StudioDashboard = () => {
 							to={board.to}
 							params={{
 								projectId: project.projectId,
+								...board.params,
 							}}
 							disabled={!navigation.enabled}
 							onClick={(event) => {
@@ -71,6 +72,7 @@ export const StudioDashboard = () => {
 											to={workspace.to}
 											params={{
 												projectId: project.projectId,
+												...workspace.params,
 											}}
 											disabled={!navigation.enabled}
 											onClick={(event) => {

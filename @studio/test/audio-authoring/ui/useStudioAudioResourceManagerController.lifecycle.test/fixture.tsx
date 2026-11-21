@@ -22,6 +22,7 @@ import { useStudioAudioResourceManagerController } from "~studio/audio-authoring
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
+import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/ProjectResourceUrlProvider";
@@ -161,40 +162,38 @@ export const mountFn = async (type: "music" | "sfx") => {
 			);
 		},
 	});
-	const music = createRoute({
+	const audio = createRoute({
 		getParentRoute: () => projectRoute,
-		path: "music",
+		path: "/audio/$audioType",
+		params: AudioTypeRoute.options.params,
 	});
-	const sfx = createRoute({
-		getParentRoute: () => projectRoute,
-		path: "sfx",
-	});
-	const musicIndex = createRoute({
-		getParentRoute: () => music,
+	const audioIndex = createRoute({
+		getParentRoute: () => audio,
 		path: "/",
-		component: () => <Library type="music" />,
-	});
-	const sfxIndex = createRoute({
-		getParentRoute: () => sfx,
-		path: "/",
-		component: () => <Library type="sfx" />,
+		// Production renders distinct Music and SFX managers, so a type change mounts a successor library.
+		component: () => {
+			const { audioType } = audio.useParams();
+			return (
+				<Library
+					key={audioType}
+					type={audioType}
+				/>
+			);
+		},
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			rootRouteApp.addChildren([
 				projectRoute.addChildren([
-					music.addChildren([
-						musicIndex,
-					]),
-					sfx.addChildren([
-						sfxIndex,
+					audio.addChildren([
+						audioIndex,
 					]),
 				]),
 			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/studio/audio-import-one/${type}`,
+				`/studio/audio-import-one/audio/${type}`,
 			],
 		}),
 	});
@@ -231,9 +230,10 @@ export const mountFn = async (type: "music" | "sfx") => {
 		navigateFn: (projectId: string) =>
 			act(async () => {
 				await router.navigate({
-					to: sfx.fullPath,
+					to: audio.fullPath,
 					params: {
 						projectId,
+						audioType: "sfx",
 					},
 				});
 			}),

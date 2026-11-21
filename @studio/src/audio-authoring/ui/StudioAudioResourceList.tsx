@@ -106,13 +106,10 @@ export const StudioAudioResourceList = ({
 									className="block w-fit max-w-full truncate font-semibold hover:underline"
 									data-ui={`${dataUiPrefix}DetailLink`}
 									draggable={false}
-									to={
-										music
-											? "/studio/$projectId/music/$resourceUid/$sectionId"
-											: "/studio/$projectId/sfx/$resourceUid/$sectionId"
-									}
+									to="/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
 									params={{
 										projectId: project.projectId,
+										audioType: type,
 										resourceUid: resource.uid,
 										sectionId: "view",
 									}}
@@ -153,9 +150,10 @@ export const StudioAudioResourceList = ({
 									data-ui="StudioSfxDeleteLink"
 									title="Delete"
 									draggable={false}
-									to="/studio/$projectId/sfx/$resourceUid/$sectionId"
+									to="/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
 									params={{
 										projectId: project.projectId,
+										audioType: type,
 										resourceUid: resource.uid,
 										sectionId: "delete",
 									}}

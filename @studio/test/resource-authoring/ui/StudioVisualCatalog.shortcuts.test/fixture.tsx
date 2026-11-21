@@ -28,6 +28,7 @@ import { StudioSfxManager } from "~studio/sfx-authoring/ui/StudioSfxManager";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
 import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
+import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 import { StudioArtworkManagerRoute } from "~studio/artwork-authoring/ui/StudioArtworkManagerRoute";
 import { StudioImageManagerRoute } from "~studio/image-authoring/ui/StudioImageManagerRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -71,7 +72,7 @@ afterAll(() => RendererRuntime.dispose());
 
 export const createFixtureFn = async ({
 	family,
-	initialPath = `/studio/visual-a/${family}?query=resource&filter=all`,
+	initialPath = `/studio/visual-a/${family === "music" || family === "sfx" ? `audio/${family}` : family}?query=resource&filter=all`,
 	projectLoaderFn,
 	filterLoaderFn,
 	importGateFn,
@@ -279,31 +280,24 @@ export const createFixtureFn = async ({
 		}),
 		loader: ({ deps }) => filterLoaderFn?.(deps.filter),
 	});
-	const music = createRoute({
+	const audio = createRoute({
 		getParentRoute: () => studio,
-		path: "music",
+		path: "/audio/$audioType",
+		params: AudioTypeRoute.options.params,
 	});
-	const sfx = createRoute({
-		getParentRoute: () => studio,
-		path: "sfx",
-	});
-	const musicIndex = createRoute({
-		getParentRoute: () => music,
+	const audioIndex = createRoute({
+		getParentRoute: () => audio,
 		path: "/",
-		component: StudioMusicManager,
-	});
-	const sfxIndex = createRoute({
-		getParentRoute: () => sfx,
-		path: "/",
-		component: StudioSfxManager,
+		component: () =>
+			audio.useParams().audioType === "music" ? <StudioMusicManager /> : <StudioSfxManager />,
 	});
 	const deletion = createRoute({
 		getParentRoute: () =>
 			({
 				artwork,
 				images,
-				music,
-				sfx,
+				music: audio,
+				sfx: audio,
 			})[family],
 		path:
 			family === "artwork" || family === "images"
@@ -376,17 +370,9 @@ export const createFixtureFn = async ({
 						path: "board",
 						component: () => boardViewFn?.(),
 					}),
-					music.addChildren([
-						musicIndex,
-						...(family === "music"
-							? [
-									deletion,
-								]
-							: []),
-					]),
-					sfx.addChildren([
-						sfxIndex,
-						...(family === "sfx"
+					audio.addChildren([
+						audioIndex,
+						...(family === "music" || family === "sfx"
 							? [
 									deletion,
 								]

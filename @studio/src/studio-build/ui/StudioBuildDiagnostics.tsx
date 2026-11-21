@@ -1,6 +1,6 @@
 // long-file: 255 lines; one build diagnostic list: each printed diagnostic renders with the Studio route of every resolved target.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { readStudioGameDiagnosticTargetsFn } from "~studio/studio-build/fn/readStudioGameDiagnosticTargetsFn";
@@ -114,40 +114,21 @@ const StudioDiagnosticLink = ({
 		.with(
 			{
 				kind: "resource",
-				resourceType: "music",
+				resourceType: P.union("music", "sfx"),
 			},
 			(target) => (
 				<ButtonLink
-					data-action={`open music ${target.resourceUid}`}
+					data-action={`open ${target.resourceType} ${target.resourceUid}`}
 					className="mt-3 w-fit shadow-none"
-					to="/studio/$projectId/music/$resourceUid/$sectionId"
+					to="/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
 					params={{
 						projectId,
+						audioType: target.resourceType,
 						resourceUid: target.resourceUid,
 						sectionId: "view",
 					}}
 				>
-					Open music {target.label}
-				</ButtonLink>
-			),
-		)
-		.with(
-			{
-				kind: "resource",
-				resourceType: "sfx",
-			},
-			(target) => (
-				<ButtonLink
-					data-action={`open sfx ${target.resourceUid}`}
-					className="mt-3 w-fit shadow-none"
-					to="/studio/$projectId/sfx/$resourceUid/$sectionId"
-					params={{
-						projectId,
-						resourceUid: target.resourceUid,
-						sectionId: "view",
-					}}
-				>
-					Open SFX {target.label}
+					Open {target.resourceType === "music" ? "music" : "SFX"} {target.label}
 				</ButtonLink>
 			),
 		)

@@ -37,16 +37,15 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/music"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/sfx"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/new"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/audio/$audioType"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/board/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid"
@@ -64,7 +63,6 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/$materialUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/new"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/music/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/$playlistUid"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/new"
@@ -72,13 +70,13 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/sfx/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/new"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/edit"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/atmospheres/$atmosphereUid/form"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/audio/$audioType/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/counters/$counterUid/form"
@@ -92,19 +90,18 @@ import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProject
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/items/$itemUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/materials/$materialUid/detail"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/music/$resourceUid/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/playlists/$playlistUid/detail"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/detail/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/project/form/$sectionId"
-import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/sfx/$resourceUid/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/$spaceUid/form"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/spaces/new/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
+import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/delete"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/images/$resourceUid/detail/overview"
@@ -305,15 +302,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsR
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteImport.update(
-    {
-      id: "/music",
-      path: "/music",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteImport.update(
     {
@@ -328,15 +316,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRou
     {
       id: "/project",
       path: "/project",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteImport.update(
-    {
-      id: "/sfx",
-      path: "/sfx",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
@@ -393,6 +372,15 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmosphere
       path: "/new",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteImport.update(
+    {
+      id: "/audio/$audioType",
+      path: "/audio/$audioType",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardIndexRoute =
@@ -548,15 +536,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsN
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRouteImport.update(
     {
@@ -620,15 +599,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFor
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRouteImport.update(
-    {
-      id: "/",
-      path: "/",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRouteImport.update(
     {
@@ -681,6 +651,15 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmosphere
       path: "/form",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRouteImport.update(
+    {
+      id: "/",
+      path: "/",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidDeleteRoute =
@@ -800,15 +779,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsM
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute,
     } as any,
   )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRouteImport.update(
-    {
-      id: "/$resourceUid/$sectionId",
-      path: "/$resourceUid/$sectionId",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute,
-    } as any,
-  )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRouteImport.update(
     {
@@ -852,15 +822,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFor
       path: "/$sectionId",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRoute,
-    } as any,
-  )
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRouteImport.update(
-    {
-      id: "/$resourceUid/$sectionId",
-      path: "/$resourceUid/$sectionId",
-      getParentRoute: () =>
-        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRoute =
@@ -915,6 +876,15 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRes
       path: "/usage",
       getParentRoute: () =>
         AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute,
+    } as any,
+  )
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRouteImport.update(
+    {
+      id: "/$resourceUid/$sectionId",
+      path: "/$resourceUid/$sectionId",
+      getParentRoute: () =>
+        AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute,
     } as any,
   )
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailIndexRoute =
@@ -1026,15 +996,14 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   "/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   "/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
-  "/studio/$projectId/music": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteWithChildren
   "/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
   "/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren
-  "/studio/$projectId/sfx": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteWithChildren
   "/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   "/studio/$projectId/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
   "/studio/$projectId/artwork/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
   "/studio/$projectId/atmospheres/$atmosphereUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
+  "/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
   "/studio/$projectId/cursors/$cursorId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
@@ -1060,10 +1029,8 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
-  "/studio/$projectId/music/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute
   "/studio/$projectId/playlists/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/studio/$projectId/project/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
-  "/studio/$projectId/sfx/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute
   "/studio/$projectId/spaces/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
   "/studio/$projectId/artwork/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
@@ -1082,18 +1049,18 @@ export interface FileRoutesByFullPath {
   "/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
-  "/studio/$projectId/music/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
-  "/studio/$projectId/sfx/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/studio/$projectId/audio/$audioType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/studio/$projectId/project/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
   "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
   "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
@@ -1149,10 +1116,8 @@ export interface FileRoutesByTo {
   "/studio/$projectId/groups": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
-  "/studio/$projectId/music": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute
   "/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
-  "/studio/$projectId/sfx": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute
   "/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
   "/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
   "/studio/$projectId/atmospheres/$atmosphereUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidDetailRoute
@@ -1168,18 +1133,18 @@ export interface FileRoutesByTo {
   "/studio/$projectId/images/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidEditRoute
   "/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
-  "/studio/$projectId/music/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute
   "/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
-  "/studio/$projectId/sfx/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute
   "/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/studio/$projectId/project/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/studio/$projectId/project/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
   "/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
   "/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
@@ -1220,15 +1185,14 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/images": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   "/_app/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   "/_app/studio/$projectId/materials": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
-  "/_app/studio/$projectId/music": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteWithChildren
   "/_app/studio/$projectId/playlists": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
   "/_app/studio/$projectId/project": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren
-  "/_app/studio/$projectId/sfx": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteWithChildren
   "/_app/studio/$projectId/spaces": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   "/_app/studio/$projectId/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
   "/_app/studio/$projectId/artwork/$resourceUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidRouteWithChildren
   "/_app/studio/$projectId/atmospheres/$atmosphereUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRouteWithChildren
   "/_app/studio/$projectId/atmospheres/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRoute
+  "/_app/studio/$projectId/audio/$audioType": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
   "/_app/studio/$projectId/counters/$counterUid": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersCounterUidRouteWithChildren
   "/_app/studio/$projectId/counters/new": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCountersNewRoute
   "/_app/studio/$projectId/cursors/$cursorId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdCursorsCursorIdRouteWithChildren
@@ -1254,10 +1218,8 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/groups/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdGroupsIndexRoute
   "/_app/studio/$projectId/images/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesIndexRoute
   "/_app/studio/$projectId/materials/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsIndexRoute
-  "/_app/studio/$projectId/music/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute
   "/_app/studio/$projectId/playlists/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsIndexRoute
   "/_app/studio/$projectId/project/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectIndexRoute
-  "/_app/studio/$projectId/sfx/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute
   "/_app/studio/$projectId/spaces/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesIndexRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRouteWithChildren
   "/_app/studio/$projectId/artwork/$resourceUid/edit": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidEditRoute
@@ -1276,18 +1238,18 @@ export interface FileRoutesById {
   "/_app/studio/$projectId/items/$itemUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidDetailRouteWithChildren
   "/_app/studio/$projectId/items/$itemUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsItemUidFormRouteWithChildren
   "/_app/studio/$projectId/materials/$materialUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRoute
-  "/_app/studio/$projectId/music/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute
   "/_app/studio/$projectId/playlists/$playlistUid/detail": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
   "/_app/studio/$projectId/project/detail/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailSectionIdRoute
   "/_app/studio/$projectId/project/form/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRoute
-  "/_app/studio/$projectId/sfx/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute
   "/_app/studio/$projectId/spaces/$spaceUid/form": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesSpaceUidFormRouteWithChildren
   "/_app/studio/$projectId/spaces/new/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
+  "/_app/studio/$projectId/audio/$audioType/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
   "/_app/studio/$projectId/project/detail/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectDetailIndexRoute
   "/_app/studio/$projectId/project/form/": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormIndexRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailDeleteRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailOverviewRoute
   "/_app/studio/$projectId/artwork/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRoute
+  "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/delete": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailDeleteRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/overview": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailOverviewRoute
   "/_app/studio/$projectId/images/$resourceUid/detail/usage": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesResourceUidDetailUsageRoute
@@ -1328,15 +1290,14 @@ export interface FileRouteTypes {
     | "/studio/$projectId/images"
     | "/studio/$projectId/items"
     | "/studio/$projectId/materials"
-    | "/studio/$projectId/music"
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
-    | "/studio/$projectId/sfx"
     | "/studio/$projectId/spaces"
     | "/studio/$projectId/"
     | "/studio/$projectId/artwork/$resourceUid"
     | "/studio/$projectId/atmospheres/$atmosphereUid"
     | "/studio/$projectId/atmospheres/new"
+    | "/studio/$projectId/audio/$audioType"
     | "/studio/$projectId/counters/$counterUid"
     | "/studio/$projectId/counters/new"
     | "/studio/$projectId/cursors/$cursorId"
@@ -1362,10 +1323,8 @@ export interface FileRouteTypes {
     | "/studio/$projectId/groups/"
     | "/studio/$projectId/images/"
     | "/studio/$projectId/materials/"
-    | "/studio/$projectId/music/"
     | "/studio/$projectId/playlists/"
     | "/studio/$projectId/project/"
-    | "/studio/$projectId/sfx/"
     | "/studio/$projectId/spaces/"
     | "/studio/$projectId/artwork/$resourceUid/detail"
     | "/studio/$projectId/artwork/$resourceUid/edit"
@@ -1384,18 +1343,18 @@ export interface FileRouteTypes {
     | "/studio/$projectId/items/$itemUid/detail"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
-    | "/studio/$projectId/music/$resourceUid/$sectionId"
     | "/studio/$projectId/playlists/$playlistUid/detail"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
-    | "/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
     | "/studio/$projectId/spaces/new/$sectionId"
+    | "/studio/$projectId/audio/$audioType/"
     | "/studio/$projectId/project/detail/"
     | "/studio/$projectId/project/form/"
     | "/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
     | "/studio/$projectId/images/$resourceUid/detail/delete"
     | "/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio/$projectId/images/$resourceUid/detail/usage"
@@ -1451,10 +1410,8 @@ export interface FileRouteTypes {
     | "/studio/$projectId/groups"
     | "/studio/$projectId/images"
     | "/studio/$projectId/materials"
-    | "/studio/$projectId/music"
     | "/studio/$projectId/playlists"
     | "/studio/$projectId/project"
-    | "/studio/$projectId/sfx"
     | "/studio/$projectId/spaces"
     | "/studio/$projectId/artwork/$resourceUid/edit"
     | "/studio/$projectId/atmospheres/$atmosphereUid/detail"
@@ -1470,18 +1427,18 @@ export interface FileRouteTypes {
     | "/studio/$projectId/images/$resourceUid/edit"
     | "/studio/$projectId/items/$itemUid/form"
     | "/studio/$projectId/materials/$materialUid/detail"
-    | "/studio/$projectId/music/$resourceUid/$sectionId"
     | "/studio/$projectId/playlists/$playlistUid/detail"
     | "/studio/$projectId/project/detail/$sectionId"
     | "/studio/$projectId/project/form/$sectionId"
-    | "/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/studio/$projectId/spaces/$spaceUid/form"
     | "/studio/$projectId/spaces/new/$sectionId"
+    | "/studio/$projectId/audio/$audioType"
     | "/studio/$projectId/project/detail"
     | "/studio/$projectId/project/form"
     | "/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
     | "/studio/$projectId/images/$resourceUid/detail/delete"
     | "/studio/$projectId/images/$resourceUid/detail/overview"
     | "/studio/$projectId/images/$resourceUid/detail/usage"
@@ -1521,15 +1478,14 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/images"
     | "/_app/studio/$projectId/items"
     | "/_app/studio/$projectId/materials"
-    | "/_app/studio/$projectId/music"
     | "/_app/studio/$projectId/playlists"
     | "/_app/studio/$projectId/project"
-    | "/_app/studio/$projectId/sfx"
     | "/_app/studio/$projectId/spaces"
     | "/_app/studio/$projectId/"
     | "/_app/studio/$projectId/artwork/$resourceUid"
     | "/_app/studio/$projectId/atmospheres/$atmosphereUid"
     | "/_app/studio/$projectId/atmospheres/new"
+    | "/_app/studio/$projectId/audio/$audioType"
     | "/_app/studio/$projectId/counters/$counterUid"
     | "/_app/studio/$projectId/counters/new"
     | "/_app/studio/$projectId/cursors/$cursorId"
@@ -1555,10 +1511,8 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/groups/"
     | "/_app/studio/$projectId/images/"
     | "/_app/studio/$projectId/materials/"
-    | "/_app/studio/$projectId/music/"
     | "/_app/studio/$projectId/playlists/"
     | "/_app/studio/$projectId/project/"
-    | "/_app/studio/$projectId/sfx/"
     | "/_app/studio/$projectId/spaces/"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail"
     | "/_app/studio/$projectId/artwork/$resourceUid/edit"
@@ -1577,18 +1531,18 @@ export interface FileRouteTypes {
     | "/_app/studio/$projectId/items/$itemUid/detail"
     | "/_app/studio/$projectId/items/$itemUid/form"
     | "/_app/studio/$projectId/materials/$materialUid/detail"
-    | "/_app/studio/$projectId/music/$resourceUid/$sectionId"
     | "/_app/studio/$projectId/playlists/$playlistUid/detail"
     | "/_app/studio/$projectId/project/detail/$sectionId"
     | "/_app/studio/$projectId/project/form/$sectionId"
-    | "/_app/studio/$projectId/sfx/$resourceUid/$sectionId"
     | "/_app/studio/$projectId/spaces/$spaceUid/form"
     | "/_app/studio/$projectId/spaces/new/$sectionId"
+    | "/_app/studio/$projectId/audio/$audioType/"
     | "/_app/studio/$projectId/project/detail/"
     | "/_app/studio/$projectId/project/form/"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/delete"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/overview"
     | "/_app/studio/$projectId/artwork/$resourceUid/detail/usage"
+    | "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
     | "/_app/studio/$projectId/images/$resourceUid/detail/delete"
     | "/_app/studio/$projectId/images/$resourceUid/detail/overview"
     | "/_app/studio/$projectId/images/$resourceUid/detail/usage"
@@ -1811,13 +1765,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
-    "/_app/studio/$projectId/music": {
-      id: "/_app/studio/$projectId/music"
-      path: "/music"
-      fullPath: "/studio/$projectId/music"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
     "/_app/studio/$projectId/playlists": {
       id: "/_app/studio/$projectId/playlists"
       path: "/playlists"
@@ -1830,13 +1777,6 @@ declare module "@tanstack/react-router" {
       path: "/project"
       fullPath: "/studio/$projectId/project"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
-    }
-    "/_app/studio/$projectId/sfx": {
-      id: "/_app/studio/$projectId/sfx"
-      path: "/sfx"
-      fullPath: "/studio/$projectId/sfx"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
     "/_app/studio/$projectId/spaces": {
@@ -1880,6 +1820,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/atmospheres/new"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresNewRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute
+    }
+    "/_app/studio/$projectId/audio/$audioType": {
+      id: "/_app/studio/$projectId/audio/$audioType"
+      path: "/audio/$audioType"
+      fullPath: "/studio/$projectId/audio/$audioType"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute
     }
     "/_app/studio/$projectId/board/": {
       id: "/_app/studio/$projectId/board/"
@@ -2000,13 +1947,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsNewRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute
     }
-    "/_app/studio/$projectId/music/": {
-      id: "/_app/studio/$projectId/music/"
-      path: "/"
-      fullPath: "/studio/$projectId/music/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute
-    }
     "/_app/studio/$projectId/playlists/": {
       id: "/_app/studio/$projectId/playlists/"
       path: "/"
@@ -2056,13 +1996,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute
     }
-    "/_app/studio/$projectId/sfx/": {
-      id: "/_app/studio/$projectId/sfx/"
-      path: "/"
-      fullPath: "/studio/$projectId/sfx/"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute
-    }
     "/_app/studio/$projectId/spaces/": {
       id: "/_app/studio/$projectId/spaces/"
       path: "/"
@@ -2104,6 +2037,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/atmospheres/$atmosphereUid/form"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidFormRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresAtmosphereUidRoute
+    }
+    "/_app/studio/$projectId/audio/$audioType/": {
+      id: "/_app/studio/$projectId/audio/$audioType/"
+      path: "/"
+      fullPath: "/studio/$projectId/audio/$audioType/"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute
     }
     "/_app/studio/$projectId/counters/$counterUid/delete": {
       id: "/_app/studio/$projectId/counters/$counterUid/delete"
@@ -2196,13 +2136,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidDetailRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsMaterialUidRoute
     }
-    "/_app/studio/$projectId/music/$resourceUid/$sectionId": {
-      id: "/_app/studio/$projectId/music/$resourceUid/$sectionId"
-      path: "/$resourceUid/$sectionId"
-      fullPath: "/studio/$projectId/music/$resourceUid/$sectionId"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute
-    }
     "/_app/studio/$projectId/playlists/$playlistUid/detail": {
       id: "/_app/studio/$projectId/playlists/$playlistUid/detail"
       path: "/detail"
@@ -2237,13 +2170,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/project/form/$sectionId"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormSectionIdRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectFormRoute
-    }
-    "/_app/studio/$projectId/sfx/$resourceUid/$sectionId": {
-      id: "/_app/studio/$projectId/sfx/$resourceUid/$sectionId"
-      path: "/$resourceUid/$sectionId"
-      fullPath: "/studio/$projectId/sfx/$resourceUid/$sectionId"
-      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRouteImport
-      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute
     }
     "/_app/studio/$projectId/spaces/$spaceUid/form": {
       id: "/_app/studio/$projectId/spaces/$spaceUid/form"
@@ -2286,6 +2212,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/studio/$projectId/artwork/$resourceUid/detail/usage"
       preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailUsageRouteImport
       parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkResourceUidDetailRoute
+    }
+    "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId": {
+      id: "/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
+      path: "/$resourceUid/$sectionId"
+      fullPath: "/studio/$projectId/audio/$audioType/$resourceUid/$sectionId"
+      preLoaderRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRouteImport
+      parentRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute
     }
     "/_app/studio/$projectId/images/$resourceUid/detail/": {
       id: "/_app/studio/$projectId/images/$resourceUid/detail/"
@@ -2755,24 +2688,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsR
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteChildren,
   )
 
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicIndexRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicResourceUidSectionIdRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteChildren,
-  )
-
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsPlaylistUidDetailRoute
 }
@@ -2869,24 +2784,6 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRou
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteChildren,
   )
 
-interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteChildren {
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute
-}
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteChildren =
-  {
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxIndexRoute,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxResourceUidSectionIdRoute,
-  }
-
-const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteWithChildren =
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute._addFileChildren(
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteChildren,
-  )
-
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesNewSectionIdRoute
 }
@@ -2941,6 +2838,24 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRout
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteChildren,
   )
 
+interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteChildren {
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute
+}
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteChildren =
+  {
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeIndexRoute,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeResourceUidSectionIdRoute,
+  }
+
+const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren =
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute._addFileChildren(
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteChildren,
+  )
+
 interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
@@ -2953,12 +2868,11 @@ interface AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteC
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdImagesRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren
-  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute
+  AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren
 }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren: AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChildren =
@@ -2985,18 +2899,16 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteChild
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMaterialsRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdMusicRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdPlaylistsRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdProjectRouteWithChildren,
-    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRoute:
-      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSfxRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdSpacesRouteWithChildren,
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute:
       AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRoute,
+    AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRoute:
+      AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAudioAudioTypeRouteWithChildren,
   }
 
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren =

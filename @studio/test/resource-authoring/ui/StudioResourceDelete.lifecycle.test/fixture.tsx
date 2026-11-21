@@ -59,7 +59,9 @@ export const pathFn = (
 	projectId = "visual-a",
 	uid = Uids.first,
 ) =>
-	`/studio/${projectId}/${type === "image" ? "images" : type}/${uid}/${type === "artwork" || type === "image" ? "detail/delete" : "delete"}`;
+	type === "artwork" || type === "image"
+		? `/studio/${projectId}/${type === "image" ? "images" : type}/${uid}/detail/delete`
+		: `/studio/${projectId}/audio/${type}/${uid}/delete`;
 export const projectFn = (id = "visual-a") => {
 	const project = RendererAtomRegistry.get(StudioProjectAtom(id));
 	if (!project) throw Error("Missing project.");
