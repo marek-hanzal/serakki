@@ -1,0 +1,228 @@
+#include "check.hpp"
+#include "config/config.hpp"
+#include "config/config_types.hpp"
+#include "kernel/clock.hpp"
+#include "kernel/counter.hpp"
+#include "kernel/random.hpp"
+#include "kernel/types.hpp"
+#include "world/world.hpp"
+#include "world/world_types.hpp"
+
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <exception>
+#include <optional>
+#include <utility>
+
+using namespace neon;
+
+void test_world_savepoint_model(const Config &cfg) {
+    struct Item {
+        ItemHandle handle{};
+        Identity id = 0;
+        Identity revision = 0;
+        std::optional<CounterVal> counter;
+    };
+    using Board = std::array<std::array<Item, 4>, 4>;
+
+    constexpr unsigned seed = 0x5eeda11U;
+    Random random({seed, 2, 3, 4});
+    unsigned round = 0;
+    unsigned step = 0;
+    const char *phase = "fixture";
+    const auto begin_step = [&](const char *name) {
+        ++step;
+        phase = name;
+    };
+    const auto check = [&](bool ok, const char *detail) {
+        if (!ok)
+            std::fprintf(stderr, "World savepoint model seed=%#x round=%u step=%u (%s): %s\n",
+                         seed, round, step, phase, detail);
+        NEON_CHECK(ok);
+    };
+
+    try {
+        World world(cfg);
+        world.set_time(cfg.start().time);
+        const auto home_def = cfg.start().current_space;
+        const Slot home = world.ensure_global_space(home_def.idx, nullptr);
+        const Identity home_id = world.space(home).id;
+        world.set_current_space(home_id);
+        const DefIdx item_def = cfg.find_item(2);
+        constexpr DefUid counter_uid = 101;
+        const DefIdx counter = cfg.find_counter(counter_uid);
+        constexpr CounterBounds bounds{0, 2000, CounterBounds::kHasMin | CounterBounds::kHasMax};
+        check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");
+
+        Board live{};
+        for (std::size_t x = 0; x < 2; ++x) {
+            const Slot slot = world.occupant_at(home, x, 0);
+            check(slot != kNoSlot, "missing initial Item");
+            live[0][x] = {world.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{500}};
+        }
+        // Identity issuance survives both rollback and temporary rewind.
+        Identity cursor = world.identity_cursor();
+        Item created{};
+        Item previous{};
+        const auto check_absent = [&](const Item &item) {
+            check(world.find_item(item.id) == kNoSlot, "absent Item identity still resolves");
+            check(!world.live(item.handle), "absent Item handle is live");
+        };
+        const auto check_board = [&](const Board &expected) {
+            std::uint32_t population = 0;
+            bool created_visible = false;
+            for (std::size_t y = 0; y < expected.size(); ++y) {
+                for (std::size_t x = 0; x < expected[y].size(); ++x) {
+                    const auto &item = expected[y][x];
+                    const Slot slot = item.handle.slot;
+                    check(world.occupant_at(home, x, y) == slot, "Board occupancy differs");
+                    if (!item.handle) continue;
+                    check(world.live(item.handle), "expected Item handle is dead");
+                    check(world.item_id(slot) == item.id && world.find_item(item.id) == slot, "Item identity differs");
+                    check(world.item_rev(slot) == item.revision, "Item revision differs");
+                    check(world.item_loc(slot) == BoardLoc{home_id, x, y}, "Item location differs");
+                    check(world.has_counter(slot, counter) == item.counter.has_value(), "Counter presence differs");
+                    check(world.counter_value(slot, counter) == item.counter, "Counter value differs");
+                    ++population;
+                    created_visible = created_visible || item.id == created.id;
+                }
+            }
+            check(world.item_count() == population, "Item count differs");
+            check(world.identity_cursor() == cursor, "identity cursor differs");
+            if (created.handle && !created_visible) check_absent(created);
+            if (previous.handle) check_absent(previous);
+        };
+        check_board(live);
+
+        const auto spawn = [&](std::size_t x) {
+            const Slot slot = world.spawn_item(item_def, home, x, 1);
+            check(slot != kNoSlot && slot < world.raw_item_slots(), "spawn returned an invalid Item slot");
+            return Item{world.handle_of(slot), ++cursor, ++cursor, {}};
+        };
+
+        for (; round < 32; ++round) {
+            step = 0;
+            const auto from_x = random.word() % 4;
+            const auto to_x = random.word() % 4;
+            const CounterVal initial{100 + static_cast<std::int32_t>(random.word() % 400)};
+            const CounterVal delta{1 + static_cast<std::int32_t>(random.word() % 75)};
+            const bool commit = round % 2 != 0;
+            const Board before_outer = live;
+
+            {
+                World::Savepoint outer(world);
+                const auto outer_mark = world.undo_mark();
+                begin_step("spawn");
+                created = spawn(from_x);
+                const Slot slot = created.handle.slot;
+                live[1][from_x] = created;
+                if (previous.handle)
+                    check(slot == previous.handle.slot, "settled Item slot was not reused");
+                check_board(live);
+
+                const Board before_inner = live;
+                {
+                    World::Savepoint inner(world);
+                    const auto inner_mark = world.undo_mark();
+                    const auto read_open_savepoints = [&] {
+                        for (int pass = 0; pass < 3; ++pass) {
+                            begin_step("rewind to inner");
+                            {
+                                World::RewindGuard read_inner(world, inner_mark);
+                                check_board(before_inner);
+                                begin_step("rewind to outer");
+                                {
+                                    World::RewindGuard read_outer(world, outer_mark);
+                                    check_board(before_outer);
+                                    begin_step("replay to inner");
+                                }
+                                check_board(before_inner);
+                                begin_step("replay to draft");
+                            }
+                            check_board(live);
+                        }
+                    };
+
+                    begin_step("add Counter");
+                    world.set_or_add_counter(slot, counter_uid, counter, {initial, bounds});
+                    live[1][from_x].counter = initial;
+                    check_board(live);
+
+                    begin_step("relocate");
+                    world.relocate_item(slot, home, to_x, 2, true);
+                    std::swap(live[1][from_x], live[2][to_x]);
+                    live[2][to_x].revision = ++cursor;
+                    check_board(live);
+
+                    begin_step("change Counter");
+                    (void)world.apply_counter_delta(slot, counter, delta);
+                    live[2][to_x].counter = CounterVal{initial.units + delta.units};
+                    live[2][to_x].revision = ++cursor;
+                    check_board(live);
+                    read_open_savepoints();
+
+                    begin_step("retire in inner savepoint");
+                    (void)world.retire_item_tree(slot, home_def.uid);
+                    live[2][to_x] = {};
+                    check_board(live);
+                    read_open_savepoints();
+                    begin_step("rollback inner");
+                }
+                live = before_inner;
+                check_board(live);
+
+                begin_step("add Counter after rollback");
+                const CounterVal replacement{initial.units + 700};
+                world.set_or_add_counter(slot, counter_uid, counter, {replacement, bounds});
+                live[1][from_x].counter = replacement;
+                check_board(live);
+
+                begin_step("change initial Item Counter after rollback");
+                auto &original = live[0][0];
+                constexpr CounterVal retained_delta{7};
+                (void)world.apply_counter_delta(original.handle.slot, counter, retained_delta);
+                original.counter->units += retained_delta.units;
+                original.revision = ++cursor;
+                check_board(live);
+
+                begin_step("rewind outer after rollback");
+                {
+                    World::RewindGuard read_outer(world, outer_mark);
+                    check_board(before_outer);
+                    begin_step("replay draft after rollback");
+                }
+                check_board(live);
+
+                if (commit) {
+                    begin_step("retire before commit");
+                    (void)world.retire_item_tree(slot, home_def.uid);
+                    live[1][from_x] = {};
+                    check_board(live);
+                    begin_step("commit outer");
+                    outer.commit();
+                } else {
+                    begin_step("rollback outer");
+                }
+            }
+            if (!commit) live = before_outer;
+            check_board(live);
+            previous = created;
+        }
+
+        // A slot retired on both sides of an inner rollback must enter the free list once.
+        step = 0;
+        begin_step("reuse settled slot");
+        created = spawn(0);
+        live[1][0] = created;
+        check(created.handle.slot == previous.handle.slot, "settled Item slot was not reused");
+        check_board(live);
+
+        begin_step("spawn beside reused slot");
+        live[1][1] = spawn(1);
+        check(live[1][1].handle.slot != created.handle.slot, "live Item slot was allocated twice");
+        check_board(live);
+    } catch (const std::exception &error) {
+        check(false, error.what());
+    }
+}

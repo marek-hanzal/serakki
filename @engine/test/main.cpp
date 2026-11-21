@@ -29,6 +29,7 @@ using namespace neon;
 
 void test_kernel();
 void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg);
+void test_world_savepoint_model(const Config &cfg);
 void test_world_indexes(const Config &cfg);
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config);
 
@@ -215,6 +216,7 @@ int main() {
     const Skb3Writer config = make_test_config();
     const Config cfg = compile_test_config(config);
     test_world_transactions(cfg, compile_test_config(make_test_config(true)));
+    test_world_savepoint_model(cfg);
     test_world_indexes(cfg);
     test_outcome_stops_when_inventory_origin_is_destroyed(cfg);
     test_session_checkpoint_replay(config.bytes());
