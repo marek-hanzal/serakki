@@ -1,4 +1,4 @@
-// long-file: 471 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 461 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
@@ -152,13 +152,6 @@ Session::Session(
     hydrate_world(world_, checkpoint.state);
 }
 
-bool Session::command_wants_measure(std::string_view bytes) noexcept {
-    return bytes.size() >= 6 && bytes[0] == 'S' && bytes[1] == 'K' && bytes[2] == 'B' &&
-           bytes[3] == '3' &&
-           static_cast<std::uint8_t>(bytes[4]) == static_cast<std::uint8_t>(skb3::MessageKind::command) &&
-           (static_cast<std::uint8_t>(bytes[5]) & 1U) != 0;
-}
-
 void Session::require_wire_complete(const Skb3Reader &r) {
     if (!r.complete()) throw WireInvalidMessage{};
 }
@@ -281,7 +274,6 @@ void Session::execute_command(std::string_view bytes) {
 
     Skb3Reader r(bytes);
     r.read_header(skb3::MessageKind::command);
-    (void)r.flags(1U);
     const std::uint64_t raw_op = r.varint();
     if (r.failed()) r.require_complete();
     last_op_ = raw_op;
@@ -407,9 +399,8 @@ void Session::cleanup_interaction(std::uint64_t id) {
     pres_.retire_interaction(id);
 }
 
-void Session::write_command_reply(Skb3Writer &w, std::optional<double> core_ms) const {
+void Session::write_command_reply(Skb3Writer &w) const {
     w.begin(skb3::MessageKind::command);
-    w.u8(core_ms ? 1U : 0U);
     w.varint(last_op_);
     w.varint(seq_);
     w.varint(world_.identity_cursor());
@@ -465,7 +456,6 @@ void Session::write_command_reply(Skb3Writer &w, std::optional<double> core_ms) 
             result_
         );
     }
-    if (core_ms) w.f64(*core_ms);
 }
 
 } // namespace neon

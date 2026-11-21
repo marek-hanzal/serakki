@@ -11,7 +11,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -53,12 +52,11 @@ static std::unique_ptr<Session> make_session(
 static Skb3Writer command(Session &session, skb3::CommandOp op, const auto &write_payload) {
     Skb3Writer w;
     w.begin(skb3::MessageKind::command);
-    w.u8(0); // flags: measure=false
     w.varint(static_cast<std::uint64_t>(op));
     write_payload(w);
     session.execute_command(as_wire_string(w));
     Skb3Writer reply;
-    session.write_command_reply(reply, {});
+    session.write_command_reply(reply);
     return reply;
 }
 
@@ -161,8 +159,8 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
             (void)r.uid();
             if (r.read_bool()) {
                 (void)r.uid();
-                (void)r.f64();
-                (void)r.f64();
+                (void)r.safe_int(false);
+                (void)r.safe_int(false);
             }
         }
     }

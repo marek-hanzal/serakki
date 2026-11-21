@@ -1,4 +1,4 @@
-// long-file: 294 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
+// long-file: 272 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include <node_api.h>
 
@@ -8,14 +8,11 @@
 #include "session/session.hpp"
 
 #include <array>
-#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <exception>
 #include <memory>
 #include <new>
-#include <optional>
-#include <ratio>
 #include <span>
 #include <stdexcept>
 #include <string_view>
@@ -201,17 +198,8 @@ napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         auto &s = h.require();
-        const auto input = read_bytes(env, args);
-        const bool measure = Session::command_wants_measure(input);
-        std::optional<double> core_ms;
-        if (measure) {
-            const auto t0 = std::chrono::steady_clock::now();
-            s.execute_command(input);
-            core_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-        } else {
-            s.execute_command(input);
-        }
-        s.write_command_reply(h.writer, core_ms);
+        s.execute_command(read_bytes(env, args));
+        s.write_command_reply(h.writer);
         return copy_out(env, h.writer);
     });
 }

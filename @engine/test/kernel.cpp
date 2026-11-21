@@ -12,10 +12,7 @@
 #include "slot/schema/slot_vector.hpp"
 
 #include <array>
-#include <bit>
-#include <cmath>
 #include <cstdint>
-#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -120,30 +117,17 @@ static void test_skb3_roundtrip() {
     NEON_CHECK(a.elem(0).as_string() == "hello");
     NEON_CHECK(a.elem(1).is_null());
 
-    // Compact f64 (short hundredths, -0.0 normalization, and long IEEE 754) + varint/zigzag
     Skb3Writer p;
     p.begin(skb3::MessageKind::value);
     p.varint(0);
     p.varint(kMaxSafeInt);
     p.zigzag(-1234567);
-    p.f64(0.0);
-    p.f64(-0.0);
-    p.f64(-1.25);
-    p.f64(0.125); // 3 decimal places -> long form
-    p.hundredths_i64(4250); // 42.5 in pure integer path
 
     Skb3Reader pr(p.bytes());
     pr.read_header(skb3::MessageKind::value);
     NEON_CHECK(pr.varint() == 0);
     NEON_CHECK(pr.safe_int(true) == kMaxSafeInt);
     NEON_CHECK(pr.zigzag() == -1234567);
-    const double z1 = pr.f64();
-    const double z2 = pr.f64();
-    NEON_CHECK(z1 == 0.0 && !std::signbit(z1));
-    NEON_CHECK(z2 == 0.0 && !std::signbit(z2));
-    NEON_CHECK(pr.f64() == -1.25);
-    NEON_CHECK(pr.f64() == 0.125);
-    NEON_CHECK(pr.f64() == 42.5);
     NEON_CHECK(pr.complete());
 
     // Non-minimal varint must fail
@@ -151,26 +135,6 @@ static void test_skb3_roundtrip() {
     Skb3Reader nmv(non_min_varint);
     (void)nmv.varint();
     NEON_CHECK(nmv.failed());
-
-    auto write_long_f64 = [](double d) {
-        Skb3Writer b;
-        b.u8(1);
-        const auto bits = std::bit_cast<std::uint64_t>(d);
-        for (int i = 0; i < 8; ++i) b.u8(static_cast<std::uint8_t>((bits >> (i * 8)) & 0xFFU));
-        return b;
-    };
-    /*
-     * Long f64 permits finite nonzero values that need more than hundredths.
-     * Canonical hundredths, signed zero and nonfinite values fail admission.
-     */
-    for (const double invalid : std::array{
-             1.5, -0.0, std::numeric_limits<double>::quiet_NaN(),
-             std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()}) {
-        const auto bytes = write_long_f64(invalid);
-        Skb3Reader reader(bytes.bytes());
-        (void)reader.f64();
-        NEON_CHECK(reader.failed());
-    }
 }
 
 static void test_clock_and_counter() {

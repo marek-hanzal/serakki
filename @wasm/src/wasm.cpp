@@ -10,23 +10,19 @@
 // rereads `memory.buffer`, bounds-checks pointer/length and copies the output before
 // another call.
 //
-// Imports are exactly seven `wasi_snapshot_preview1` functions (`environ_get`,
-// `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`,
-// `proc_exit`): no filesystem, network, randomness, threads or simulation imports;
-// the clock serves only the `measure` command timing.
+// Imports are seven `wasi_snapshot_preview1` functions (`environ_get`,
+// `environ_sizes_get`, `clock_time_get`, `fd_close`, `fd_seek`, `fd_write`, `proc_exit`).
+// The WASI runtime imports the clock for timed futex waits.
 #include "error/failure.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 
 #include <array>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <new>
-#include <optional>
-#include <ratio>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -153,22 +149,10 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         const auto input = session.take(length);
         auto &engine = *session.engine;
         switch (operation) {
-        case 1: {
-            const bool measure = neon::Session::command_wants_measure(input);
-            std::optional<double> core_ms;
-            if (measure) {
-                const auto started = std::chrono::steady_clock::now();
-                engine.execute_command(input);
-                core_ms = std::chrono::duration<double, std::milli>(
-                              std::chrono::steady_clock::now() - started
-                )
-                              .count();
-            } else {
-                engine.execute_command(input);
-            }
-            engine.write_command_reply(session.writer, core_ms);
+        case 1:
+            engine.execute_command(input);
+            engine.write_command_reply(session.writer);
             break;
-        }
         case 2:
             engine.handle_query(input, session.writer);
             break;

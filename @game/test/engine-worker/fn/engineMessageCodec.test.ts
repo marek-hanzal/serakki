@@ -1,4 +1,4 @@
-// long-file: 335 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
+// long-file: 323 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
 import { describe, expect, it } from "@effect/vitest";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
@@ -32,22 +32,15 @@ const varintFn = (value: number) => {
 	out.push(v);
 	return Uint8Array.from(out);
 };
-const longF64Fn = (value: number) => {
-	const bytes = new Uint8Array(9);
-	bytes[0] = 1;
-	new DataView(bytes.buffer).setFloat64(1, value, true);
-	return bytes;
-};
 const textFn = (value: string) => {
 	const bytes = new TextEncoder().encode(value);
 	return bytesFn(varintFn(bytes.byteLength), bytes);
 };
 const magic = Uint8Array.from([0x53, 0x4b, 0x42, 0x33]);
-const cmdHeaderFn = (op: number, events = 0, flags = 0) =>
+const cmdHeaderFn = (op: number, events = 0) =>
 	bytesFn(
 		magic,
 		Skb3.MessageKind.Command,
-		flags,
 		varintFn(op),
 		varintFn(Number.MAX_SAFE_INTEGER),
 		varintFn(Number.MAX_SAFE_INTEGER),
@@ -216,8 +209,13 @@ describe("C++ SKB3 binary message bytes", () => {
 	});
 
 	it("preserves exact numeric/owned values in SKB3 command replies at a sliced byte boundary", () => {
+		const op = Skb3.Command["simulation.advance"];
+		expect(encodeEngineMessageFn({ op, payload: { steps: 1 } })).toEqual({
+			ok: true,
+			value: bytesFn(magic, Skb3.MessageKind.Command, op, 1),
+		});
 		const source = bytesFn(
-			cmdHeaderFn(Skb3.Command["simulation.advance"], 3, 1),
+			cmdHeaderFn(op, 3),
 			Skb3.EventTag.SpaceInit,
 			varintFn(2 ** 40),
 			varintFn(0xfffffffe),
@@ -238,7 +236,6 @@ describe("C++ SKB3 binary message bytes", () => {
 			varintFn(200),
 			0, // outcome ok
 			varintFn(100), // simulatedMs
-			longF64Fn(0.125), // coreMs
 		);
 		const padded = new Uint8Array(source.byteLength + 16);
 		padded.set(source, 7);
@@ -282,7 +279,6 @@ describe("C++ SKB3 binary message bytes", () => {
 				kind: "ok",
 				result: 100,
 			},
-			coreMs: 0.125,
 		};
 		expect(reply).toEqual(expected);
 		view.fill(0);
@@ -291,20 +287,12 @@ describe("C++ SKB3 binary message bytes", () => {
 
 	it("rejects partial/corrupt replies and bounds 8192-deep nested values", () => {
 		const empty = bytesFn(cmdHeaderFn(Skb3.Command["game.start"]), 0);
-		const measured = bytesFn(cmdHeaderFn(Skb3.Command["game.start"], 0, 1), 0);
 		for (let size = 0; size < empty.byteLength; size++)
 			expect(decodeEngineMessageFn(empty.subarray(0, size)).ok).toBe(false);
-		const unknownFlag = empty.slice();
-		unknownFlag[5] = 2;
 		for (const bytes of [
 			bytesFn(empty, 0),
-			unknownFlag,
+			bytesFn(cmdHeaderFn(Skb3.Command["game.start"]), 2),
 			bytesFn(cmdHeaderFn(Skb3.Command["game.start"], 1), 255, 0),
-			bytesFn(measured, longF64Fn(NaN)),
-			bytesFn(measured, longF64Fn(Infinity)),
-			bytesFn(measured, longF64Fn(-0)),
-			bytesFn(measured, longF64Fn(1.5)), // non-canonical long form
-			bytesFn(measured, 3), // odd f64 tag outside encoding
 			new TextEncoder().encode('{"sequence":1,"events":[]}'),
 			bytesFn(new TextEncoder().encode("SKB2"), 1, 0),
 		])

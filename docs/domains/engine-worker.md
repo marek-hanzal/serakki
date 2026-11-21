@@ -23,7 +23,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 [`docs/skb3.md`](../skb3.md) is the single normative specification of SKB3 wire layouts; C++ and TypeScript each implement directly against it.
 
 - Configuration, constructor input, commands, replies, queries, controls, inspection and failures all use SKB3 (`serakki-binary-3`); there is no other format.
-- Readers validate complete consumption, canonical varint and compact `f64` encodings, lengths, tags and UTF-8; malformed bytes fail their single codec and no partial reply escapes.
+- Readers validate complete consumption, canonical varints, lengths, tags and UTF-8. Malformed bytes fail their single codec and no partial reply escapes.
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command receipts.
 - `checkpoint.save` reads the durable checkpoint without transient holds; `studio.inspectState` reads the live World including holds.
 - Errors are unsigned 32-bit codes (family in the upper word); deciding references use `[code, [fieldId, value], ...]` ([`failure.hpp`](../../@engine/src/error/failure.hpp)). Human error text belongs to the presenting consumer.
@@ -31,7 +31,7 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 - Expected command refusal leaves its owner usable. A WASM trap makes that Instance terminal.
 - Each returned byte view owns its data; C++ output is borrowed only until the next call.
 - Each execution owns an independent Instance, C++ World and buffers. Only a compiled WASM Module may be cached per host scope.
-- WASI imports expose only clocks, an empty environment and bounded stdout/stderr: no filesystem, network, randomness or threads.
+- WASI imports provide an empty environment, bounded stdout/stderr, process exit and a clock for WASI runtime waits.
 - Native addon and WASM load failures fail the selected host; there is no fallback binding.
 - Queries and ephemeral controls use separate byte methods and never execute commands or clear receipts.
 - Ordinary host work reads scalar context and current C++ projections. Complete checkpoints cross only explicit save, restore or inspection boundaries. No live JavaScript world exists.

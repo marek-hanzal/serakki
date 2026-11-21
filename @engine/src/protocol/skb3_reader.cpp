@@ -1,15 +1,13 @@
-// long-file: 333 lines; cohesive SKB3 streaming cursor, canonical varint/f64/UTF-8 decoding, and iterative Skb3Doc parser.
+// long-file: 304 lines; cohesive SKB3 streaming cursor, canonical varint and UTF-8 decoding, and iterative Skb3Doc parser.
 #include "protocol/skb3_reader.hpp"
 
 #include "error/failure.hpp"
 
 #include <bit>
-#include <cmath>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
 #include <string>
-#include <cstdlib>
 
 namespace neon {
 
@@ -87,33 +85,6 @@ std::uint64_t Skb3Reader::varint() noexcept {
 std::int64_t Skb3Reader::zigzag() noexcept {
     const std::uint64_t v = varint();
     return static_cast<std::int64_t>(v >> 1U) ^ -static_cast<std::int64_t>(v & 1U);
-}
-
-double Skb3Reader::f64() noexcept {
-    const std::uint64_t tag = varint();
-    if ((tag & 1U) == 0) {
-        const std::uint64_t zz = tag >> 1U;
-        const auto units = static_cast<std::int64_t>(zz >> 1U) ^ -static_cast<std::int64_t>(zz & 1U);
-        if (std::abs(static_cast<double>(units)) > skb3::kHundredthsLimit) [[unlikely]] {
-            fail();
-            return 0.0;
-        }
-        return static_cast<double>(units) / 100.0;
-    }
-    if (tag != 1U || remaining() < 8) [[unlikely]] {
-        fail();
-        return 0.0;
-    }
-    std::uint64_t bits = 0;
-    std::memcpy(&bits, cur_, 8);
-    cur_ += 8;
-    if constexpr (std::endian::native == std::endian::big) bits = std::byteswap(bits);
-    const double value = std::bit_cast<double>(bits);
-    if (!std::isfinite(value) || bits == 0x8000000000000000ULL || skb3::hundredths(value).has_value()) [[unlikely]] {
-        fail();
-        return 0.0;
-    }
-    return value;
 }
 
 std::string_view Skb3Reader::text() noexcept {

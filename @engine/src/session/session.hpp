@@ -88,10 +88,9 @@ using CommandResult = std::variant<
 class Session {
   public:
     static std::unique_ptr<Session> create(std::string_view bytes);
-    [[nodiscard]] static bool command_wants_measure(std::string_view bytes) noexcept;
 
     void execute_command(std::string_view bytes);
-    void write_command_reply(Skb3Writer &w, std::optional<double> core_ms) const;
+    void write_command_reply(Skb3Writer &w) const;
     void handle_query(std::string_view bytes, Skb3Writer &w);
     void handle_control(std::string_view bytes, Skb3Writer &w);
     void write_world_inspection(Skb3Writer &w) const;

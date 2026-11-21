@@ -84,7 +84,6 @@ describe("C++ SKB3 numeric wire errors", () => {
 		const cmdErrorBytes = bytesFn(
 			magic,
 			Skb3.MessageKind.Command,
-			0, // flags
 			varintFn(Skb3.Command["game.start"]),
 			varintFn(7),
 			varintFn(Number.MAX_SAFE_INTEGER),

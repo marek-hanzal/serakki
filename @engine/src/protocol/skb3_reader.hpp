@@ -61,7 +61,6 @@ class Skb3Reader {
 
     [[nodiscard]] std::uint64_t varint() noexcept;
     [[nodiscard]] std::int64_t zigzag() noexcept;
-    [[nodiscard]] double f64() noexcept;
     [[nodiscard]] std::string_view text() noexcept;
     [[nodiscard]] std::size_t count(std::size_t min_elem_bytes) noexcept;
 

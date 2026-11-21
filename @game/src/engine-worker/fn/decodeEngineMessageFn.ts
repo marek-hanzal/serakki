@@ -1,8 +1,7 @@
-// long-file: 1931 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1839 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
-const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
 const MAX_U32 = 0xffffffff;
 const utf8Decoder = new TextDecoder("utf-8", {
 	fatal: true,
@@ -11,7 +10,6 @@ const utf8Decoder = new TextDecoder("utf-8", {
 
 interface Reader {
 	readonly bytes: Uint8Array;
-	view: DataView | null;
 	offset: number;
 	invalid: boolean;
 }
@@ -142,88 +140,6 @@ const countFn = (reader: Reader, minElementBytes: number): number => {
 		return 0;
 	}
 	return count;
-};
-
-const f64LongFn = (reader: Reader): number => {
-	if (!availableFn(reader, 8)) return 0;
-	const bytes = reader.bytes;
-	if (reader.view === null) {
-		reader.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-	}
-	const value = reader.view.getFloat64(reader.offset, true);
-	reader.offset += 8;
-	if (!Number.isFinite(value) || Object.is(value, -0)) {
-		reader.invalid = true;
-		return 0;
-	}
-	const units = Math.round(value * 100);
-	if (Math.abs(units) <= MAX_SHORT_HUNDREDTHS && units / 100 === value) {
-		reader.invalid = true;
-		return 0;
-	}
-	return value;
-};
-
-const f64SlowTagFn = (reader: Reader): number => {
-	const tag = varintFn(reader);
-	if (reader.invalid) return 0;
-	if (tag < 0x80000000) {
-		if ((tag & 1) !== 0) {
-			reader.invalid = true;
-			return 0;
-		}
-		const zz = tag >>> 1;
-		return ((zz >>> 1) ^ -(zz & 1)) / 100;
-	}
-	if (tag % 2 !== 0) {
-		reader.invalid = true;
-		return 0;
-	}
-	const zz = tag / 2;
-	const units = zz % 2 === 0 ? zz / 2 : -((zz + 1) / 2);
-	if (Math.abs(units) > MAX_SHORT_HUNDREDTHS) {
-		reader.invalid = true;
-		return 0;
-	}
-	return units === 0 ? 0 : units / 100;
-};
-
-const f64Fn = (reader: Reader): number => {
-	const bytes = reader.bytes;
-	const off = reader.offset;
-	const len = bytes.byteLength;
-	if (reader.invalid || off >= len) {
-		reader.invalid = true;
-		return 0;
-	}
-	const b0 = bytes[off];
-	if (b0 < 0x80) {
-		if ((b0 & 1) === 0) {
-			reader.offset = off + 1;
-			const zz = b0 >>> 1;
-			const units = (zz >>> 1) ^ -(zz & 1);
-			return units === 0 ? 0 : units / 100;
-		}
-		if (b0 === 1) {
-			reader.offset = off + 1;
-			return f64LongFn(reader);
-		}
-		reader.invalid = true;
-		return 0;
-	}
-	if (off + 1 < len) {
-		const b1 = bytes[off + 1];
-		if (b1 < 0x80) {
-			if (b1 === 0 || (b0 & 1) !== 0) {
-				reader.invalid = true;
-				return 0;
-			}
-			reader.offset = off + 2;
-			const zz = ((b0 & 0x7f) | (b1 << 7)) >>> 1;
-			return ((zz >>> 1) ^ -(zz & 1)) / 100;
-		}
-	}
-	return f64SlowTagFn(reader);
 };
 
 const textFn = (reader: Reader): string => {
@@ -1834,7 +1750,6 @@ export function decodeEngineMessageFn(
 		};
 	const reader: Reader = {
 		bytes,
-		view: null,
 		offset: 5,
 		invalid: false,
 	};
@@ -1846,7 +1761,6 @@ export function decodeEngineMessageFn(
 				value = constructFn(reader);
 				break;
 			case Skb3.MessageKind.Command: {
-				const flags = flagsFn(reader, 1);
 				const op = varintFn(reader);
 				const sequence = safeIntFn(reader, false);
 				const identityCursor = safeIntFn(reader, false);
@@ -1868,18 +1782,12 @@ export function decodeEngineMessageFn(
 				} else {
 					reader.invalid = true;
 				}
-				const reply: Record<string, unknown> = {
+				value = {
 					sequence,
 					identityCursor,
 					events,
 					outcome,
 				};
-				if ((flags & 1) !== 0) {
-					const coreMs = f64Fn(reader);
-					if (coreMs < 0) reader.invalid = true;
-					reply.coreMs = coreMs;
-				}
-				value = reply;
 				break;
 			}
 			case Skb3.MessageKind.Query:

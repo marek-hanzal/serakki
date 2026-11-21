@@ -43,7 +43,6 @@ export const ParityIdentityKeys = {
 		"resetRevision",
 		"boardEpoch",
 		"watchId",
-		"coreMs",
 		"hasBoardFacts",
 		"removedAtSequence",
 	]),

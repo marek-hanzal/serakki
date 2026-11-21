@@ -6,7 +6,7 @@ Every implementation (C++ engine and TypeScript host) implements directly agains
 
 ## Framing & wire primitives
 
-All multi-byte fixed integers and floats are little-endian. Every message begins with a 4-byte magic followed by a 1-byte `MessageKind`:
+Fixed-width multi-byte integers are little-endian. Every message begins with a 4-byte magic followed by a 1-byte `MessageKind`:
 
 | Offset | Type | Value |
 | --- | --- | --- |
@@ -25,7 +25,6 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `bool` | 1 byte: `0` = `false`, `1` = `true` | Values `> 1` rejected |
 | `varint` | Minimal unsigned LEB128 (1..10 bytes) | 10th byte `<= 1`; trailing `0x00` byte after first byte rejected. Safe-integer fields (`id`, `revision`, `sequence`, coordinates, durations, counts) must be `<= 2^53 - 1` (`9007199254740991`). Definition UIDs (`uid`) are positive `u32` (`1 .. 2^32 - 1`) unless `0` is explicitly permitted. |
 | `zigzag` | `varint((u64(v) << 1) ^ u64(v >> 63))` | Decoded as `i64(u >> 1) ^ -i64(u & 1)` |
-| `f64` | Compact finite IEEE 754 `binary64` without `-0.0`: normalize `v += 0.0`. If `units = round(v * 100)` satisfies `\|units\| <= 2^50` and `units / 100 === v`, write `varint(zigzag(units) << 1)` (LSB `0`). Otherwise write `u8(1)` followed by 8-byte LE IEEE 754 `binary64`. | Rejects `NaN`, `±Infinity`, `-0.0` (`0x8000000000000000`), odd tag `!= 1`, out-of-range short units (`\|units\| > 2^50`), and non-canonical long form for values that fit the short form. |
 | `text` | `varint(byteLen)` + `byteLen` UTF-8 bytes | Rejects invalid UTF-8 (overlong sequences, surrogates `U+D800..U+DFFF`, code points `> U+10FFFF`). Leading BOM is preserved as payload data. |
 | `opt<T>` / `null<T>` | `u8(0)` (absent / `null`), or `u8(1)` followed by `T` | Values `> 1` rejected |
 | `array<T>` | `varint(count)` followed by `count` elements of `T` | `count <= remainingBytes / minElementBytes` |
@@ -192,9 +191,10 @@ Each event starts with `tag: u8`:
 ## `MessageKind::command` (`1`)
 
 ### Request (Host → Engine)
-1. `flags: u8` — bit `0`: `measure` (bits `1..7` must be `0`)
-2. `op: varint`
-3. `<payload for op>` (omitted for unknown ops; unknown ops fail with `UnsupportedOperation` in a `command` error reply)
+1. `op: varint`
+2. `<payload for op>` (empty for unknown operations)
+
+A complete request for an unknown operation in `0..255` returns `UnsupportedOperation`. Codes above `255` and extra payload on unknown operations return `InvalidMessage`. A malformed header or op varint produces a `failure` frame.
 
 | Op | Name | Request payload | Accepted result (`outcome = 0`) |
 | --- | --- | --- | --- |
@@ -227,15 +227,13 @@ Each event starts with `tag: u8`:
 (`InteractionEventBody` in op `18` has the exact same fields as Event tag `7`: `space`, `sourceItemId`, `sourceItemUid`, `targetItemId`, `targetItemUid`, `interactionUid`, `flags`, `[targetLocation]`.)
 
 ### Reply (Engine → Host)
-1. `flags: u8` — bit `0`: has `coreMs` (bits `1..7` must be `0`)
-2. `op: varint` (echoed operation code; `0` if invalid message before op)
-3. `sequence: varint`
-4. `identityCursor: varint`
-5. `events: array<Event>`
-6. `outcomeKind: u8`:
+1. `op: varint` (echoed operation code)
+2. `sequence: varint`
+3. `identityCursor: varint`
+4. `events: array<Event>`
+5. `outcomeKind: u8`:
    - `0` (`ok`): `<accepted result for op>`
    - `1` (`error`): `Failure`
-7. `[coreMs: f64]` if bit `0` (`>= 0`)
 
 ---
 

@@ -16,7 +16,6 @@ export const NativeCommandReplySchema = z.strictObject({
 			error: EngineErrorSchema,
 		}),
 	]),
-	coreMs: z.number().finite().nonnegative().optional(),
 });
 
 export type NativeCommandReplySchema = typeof NativeCommandReplySchema;

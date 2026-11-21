@@ -65,14 +65,6 @@ class Skb3Writer {
         varint((static_cast<std::uint64_t>(v) << 1U) ^ static_cast<std::uint64_t>(v >> 63));
     }
 
-    // Fast integer-only canonical f64 encoder for values already stored in exact hundredths (|units| <= 2^50).
-    void hundredths_i64(std::int64_t units) {
-        const std::uint64_t zz =
-            (static_cast<std::uint64_t>(units) << 1U) ^ static_cast<std::uint64_t>(units >> 63);
-        varint(zz << 1U);
-    }
-
-    void f64(double v);
     void text(std::string_view s);
 
     void opt_varint(std::optional<std::uint64_t> v) {

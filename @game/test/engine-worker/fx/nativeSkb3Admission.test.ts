@@ -31,7 +31,7 @@ const commandBytesWithOpFn = (op: number) => {
 		v = Math.floor(v / 128);
 	}
 	opBytes.push(v);
-	return Uint8Array.from([0x53, 0x4b, 0x42, 0x33, Skb3.MessageKind.Command, 0, ...opBytes]);
+	return Uint8Array.from([0x53, 0x4b, 0x42, 0x33, Skb3.MessageKind.Command, ...opBytes]);
 };
 
 it("refuses malformed SKB3 input and unknown command op codes before dispatch without changing the world", async () => {

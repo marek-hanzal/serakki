@@ -5,10 +5,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 
-#include <bit>
-#include <cmath>
 #include <new>
-#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -28,21 +25,6 @@ void Skb3Writer::grow(std::size_t extra) {
     if (size_ > 0) std::memcpy(buf.get(), data_.get(), size_);
     data_ = std::move(buf);
     capacity_ = next;
-}
-
-void Skb3Writer::f64(double v) {
-    if (!std::isfinite(v)) [[unlikely]]
-        throw std::logic_error("Nonfinite number cannot enter SKB3.");
-    v += 0.0; // Normalize -0.0 to +0.0.
-    if (const auto units = skb3::hundredths(v)) {
-        hundredths_i64(*units);
-        return;
-    }
-    std::uint8_t *p = alloc(9);
-    p[0] = 1U;
-    auto bits = std::bit_cast<std::uint64_t>(v);
-    if constexpr (std::endian::native == std::endian::big) bits = std::byteswap(bits);
-    std::memcpy(p + 1, &bits, 8);
 }
 
 void Skb3Writer::text(std::string_view s) {

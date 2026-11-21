@@ -34,9 +34,8 @@ export const createMalformedCommandInputsFn = (
 		["query kind as command", withByteFn(acknowledge, 4, Skb3.MessageKind.Query)],
 		["value kind as command", withByteFn(acknowledge, 4, Skb3.MessageKind.Value)],
 		["unknown kind", withByteFn(acknowledge, 4, 8)],
-		["invalid command flag", withByteFn(acknowledge, 5, 2)],
-		["non-minimal varint op", commandFn(0, 0x82, 0x00)],
-		["non-minimal varint steps", commandFn(0, Skb3.Command["simulation.advance"], 0x81, 0x00)],
-		["non-minimal clock varint", commandFn(0, Skb3.Command["cheat.setWorldTime"], 0x80, 0x00)],
+		["non-minimal varint op", commandFn(0x82, 0x00)],
+		["non-minimal varint steps", commandFn(Skb3.Command["simulation.advance"], 0x81, 0x00)],
+		["non-minimal clock varint", commandFn(Skb3.Command["cheat.setWorldTime"], 0x80, 0x00)],
 	];
 };

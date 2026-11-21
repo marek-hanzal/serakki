@@ -1,4 +1,4 @@
-// long-file: 1207 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1204 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_U32 = 0xffffffff;
@@ -1147,11 +1147,8 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 			if (envelope !== undefined) {
 				const { op, payload } = envelope;
 				if (op >= 1 && op <= 25) {
-					if (!checkKeysFn(writer, input, ["op", "payload", "measure"])) return failure;
-					const measure = propFn(writer, input, "measure");
-					if (measure !== undefined && typeof measure !== "boolean") return failure;
+					if (!checkKeysFn(writer, input, ["op", "payload"])) return failure;
 					writeHeaderFn(writer, Skb3.MessageKind.Command);
-					byteFn(writer, measure === true ? 1 : 0);
 					varintFn(writer, op);
 					encodeCommandPayloadFn(writer, op, payload);
 				} else if (op >= 64 && op <= 72) {
