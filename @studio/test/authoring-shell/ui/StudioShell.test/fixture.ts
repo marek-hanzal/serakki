@@ -16,7 +16,7 @@ import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/St
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { useStudioActiveWorkspace } from "~studio/authoring-shell/ui/useStudioActiveWorkspace";
 import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExit";
@@ -195,7 +195,7 @@ export const renderRouter = async (router: ReturnType<typeof createTestRouter>) 
 					value: registry,
 				},
 				createElement(
-					StudioHostNavigationProvider,
+					StudioHostNavigationContext,
 					{
 						value: {
 							leaveFn: (reason) =>

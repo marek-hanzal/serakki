@@ -17,7 +17,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { useStudioShellCommands } from "~studio/authoring-shell/ui/useStudioShellCommands";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -174,7 +174,7 @@ export const renderFn = async ({
 					value: registry,
 				},
 				createElement(
-					StudioHostNavigationProvider,
+					StudioHostNavigationContext,
 					{
 						value: {
 							leaveFn: leaveFn ?? (async () => undefined),

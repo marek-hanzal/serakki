@@ -12,7 +12,7 @@ import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { StudioProjectRoute } from "~studio/authoring-shell/ui/StudioProjectRoute";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
@@ -125,9 +125,9 @@ export const renderFn = async ({
 		navigation = next;
 		await act(async () =>
 			root.render(
-				<StudioHostNavigationProvider value={navigation}>
+				<StudioHostNavigationContext value={navigation}>
 					<RouterProvider router={router} />
-				</StudioHostNavigationProvider>,
+				</StudioHostNavigationContext>,
 			),
 		);
 	};

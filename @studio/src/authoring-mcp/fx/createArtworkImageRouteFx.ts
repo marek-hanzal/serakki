@@ -133,10 +133,7 @@ export const createArtworkImageRouteFx = ({
 			const assertPinFx = Effect.gen(function* () {
 				if (pin === null) return;
 				const snapshot = yield* repository.readProjectSnapshotFx(projectId);
-				if (
-					snapshot === null ||
-					readArtworkDownloadPinFn(snapshot.authoringToken) !== pin
-				)
+				if (snapshot === null || readArtworkDownloadPinFn(snapshot.authoringToken) !== pin)
 					return yield* Effect.fail(new Error("Artwork download publication changed."));
 			});
 			const imageRequest =

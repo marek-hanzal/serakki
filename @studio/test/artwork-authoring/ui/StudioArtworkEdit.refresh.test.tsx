@@ -25,7 +25,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { StudioProjectReplacementBoundary } from "~studio/authoring-session/ui/StudioProjectReplacementBoundary";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { useStudioVisualEditController } from "~studio/resource-authoring/ui/useStudioVisualEditController";
 
 import {
@@ -195,7 +195,7 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 						value: RendererAtomRegistry,
 					},
 					createElement(
-						StudioHostNavigationProvider,
+						StudioHostNavigationContext,
 						{
 							value: {
 								leaveFn: async () => {

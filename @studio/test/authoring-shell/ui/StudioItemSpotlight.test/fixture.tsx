@@ -13,7 +13,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { useStudioItemSpotlightController } from "~studio/authoring-shell/ui/useStudioItemSpotlightController";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import { useStudioShellCommands } from "~studio/authoring-shell/ui/useStudioShellCommands";
@@ -178,13 +178,13 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn,
 					}}
 				>
 					<RouterProvider router={router} />
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

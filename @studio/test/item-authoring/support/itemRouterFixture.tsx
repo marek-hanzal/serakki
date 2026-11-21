@@ -18,7 +18,7 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { Route as ItemDetailSectionRoute } from "~studio/@routes/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
@@ -214,7 +214,7 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn,
 					}}
@@ -222,7 +222,7 @@ export const createFixtureFn = async ({
 					<HotkeysProvider>
 						<RouterProvider router={router} />
 					</HotkeysProvider>
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

@@ -1,3 +1,4 @@
+import type { RegisteredRouter } from "@tanstack/react-router";
 import { bootstrapSimpleModeFx } from "~/application-settings/fx/bootstrapSimpleModeFx";
 import { bootstrapGameLanguageFx } from "~/game-language/fx/bootstrapGameLanguageFx";
 import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
@@ -13,7 +14,6 @@ import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/insta
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
@@ -21,7 +21,7 @@ import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvai
 /** Owns the ordered renderer-process bootstrap from platform adapters to React. */
 export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 	(
-		router: SerakkiRouter,
+		router: RegisteredRouter,
 		lifecycle: Pick<Window["serakki"]["lifecycle"], "onBeforeCloseFn" | "onBeforeCloseReadyFn">,
 	) =>
 		Effect.gen(function* () {

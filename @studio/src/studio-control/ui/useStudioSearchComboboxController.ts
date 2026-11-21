@@ -1,4 +1,4 @@
-// long-file: 396 lines; one search draft: query, debounced Fuse matches, result cursor, virtual menu scroll and committed choice share one open lifetime.
+// long-file: 393 lines; one search draft: query, debounced Fuse matches, result cursor, virtual menu scroll and committed choice share one open lifetime.
 import { sortOptionsByLabelFn } from "~/primitive/fn/sortOptionsByLabelFn";
 import { match } from "ts-pattern";
 import { useVirtualizer, type VirtualItem } from "@tanstack/react-virtual";
@@ -38,7 +38,6 @@ export namespace useStudioSearchComboboxController {
 		readonly onBlurFn?: () => void;
 		readonly onChangeFn: (value: Value) => void;
 		readonly onClearFn?: () => void;
-		readonly onInputChangeFn?: (value: string) => void;
 	}
 	export interface Output<Value extends string | number> {
 		readonly selectedOption: StudioSearchOption<Value> | undefined;
@@ -78,7 +77,6 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 	onBlurFn,
 	onChangeFn,
 	onClearFn,
-	onInputChangeFn,
 }: useStudioSearchComboboxController.Props<Value>): useStudioSearchComboboxController.Output<Value> => {
 	const selectedOption = options.find((option) => option.id === value);
 	const selectedLabel = displaySelectedLabel
@@ -318,7 +316,6 @@ export const useStudioSearchComboboxController = <Value extends string | number>
 		if (disabled) return;
 		keyboardScrollPendingRef.current = false;
 		setSearchFn(nextQuery);
-		onInputChangeFn?.(nextQuery);
 	};
 
 	const blurFn = () => {

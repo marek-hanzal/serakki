@@ -96,7 +96,9 @@ describe("Board batch Cause boundary", () => {
 		Effect.gen(function* () {
 			const transport = yield* createGameWorkerTransportFixtureFx();
 			vi.stubGlobal("Worker", transport.Worker);
-			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provide(StudioBoardTestHostLayer),
+			);
 			try {
 				yield* owner.syncFx(project);
 				const before = yield* SubscriptionRef.get(owner.state);

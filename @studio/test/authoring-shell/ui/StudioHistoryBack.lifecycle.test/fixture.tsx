@@ -17,7 +17,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { useStudioHistoryBack } from "~studio/authoring-shell/ui/useStudioHistoryBack";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
@@ -173,13 +173,13 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn,
 					}}
 				>
 					<RouterProvider router={router} />
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

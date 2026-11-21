@@ -1,9 +1,9 @@
+import type { RegisteredRouter } from "@tanstack/react-router";
 import { Effect, Scope } from "effect";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/fx/bootstrapRendererFx";
 import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
-import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
 import type { RootContext } from "~/application-shell/context/RootContext";
 
 /** Native admission is selected by Electron, never by a URL choosing filesystem capabilities. */
@@ -12,7 +12,7 @@ export const activateDesktopDocumentFx = Effect.fn("activateDesktopDocumentFx")(
 	router,
 }: {
 	readonly context: RootContext;
-	readonly router: SerakkiRouter;
+	readonly router: RegisteredRouter;
 }) {
 	const native = window.serakki;
 	if (native === undefined)

@@ -21,7 +21,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { StudioAudioResourceDetail } from "~studio/audio-authoring/ui/StudioAudioResourceDetail";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -183,13 +183,13 @@ export const mountResourceFn = async ({
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<HotkeysProvider>
-					<StudioHostNavigationProvider
+					<StudioHostNavigationContext
 						value={{
 							leaveFn: async () => undefined,
 						}}
 					>
 						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
+					</StudioHostNavigationContext>
 				</HotkeysProvider>
 			</RegistryContext.Provider>,
 		),

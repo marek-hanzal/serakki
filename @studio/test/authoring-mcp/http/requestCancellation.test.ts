@@ -16,9 +16,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-const createFixtureFn = async (
-	ports: StudioMcpProjectExecution,
-) => {
+const createFixtureFn = async (ports: StudioMcpProjectExecution) => {
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
 	const ownership = await Effect.runPromise(

@@ -6,7 +6,7 @@ import type { RootContext } from "~/application-shell/context/RootContext";
 
 export namespace createDocumentRouteSessionFx {
 	export interface Props {
-		readonly context: RootContext;
+		readonly context: Pick<RootContext, "rendererRuntime">;
 		readonly router: AnyRouter;
 		readonly retireCommandsFx?: Effect.Effect<void>;
 	}

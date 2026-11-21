@@ -20,7 +20,7 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/ProjectResourceUrlProvider";
 import { StudioMusicManager } from "~studio/music-authoring/ui/StudioMusicManager";
@@ -435,7 +435,7 @@ export const createFixtureFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn,
 					}}
@@ -443,7 +443,7 @@ export const createFixtureFn = async ({
 					<HotkeysProvider>
 						<RouterProvider router={router} />
 					</HotkeysProvider>
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

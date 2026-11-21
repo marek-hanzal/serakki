@@ -29,7 +29,7 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { StudioProjectReplacementBoundary } from "~studio/authoring-session/ui/StudioProjectReplacementBoundary";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { StudioArtworkDeleteSection } from "~studio/artwork-authoring/ui/StudioArtworkDeleteSection";
 import { StudioArtworkDetail } from "~studio/artwork-authoring/ui/StudioArtworkDetail";
 import { StudioArtworkSectionHelp } from "~studio/artwork-authoring/ui/StudioArtworkSectionHelp";
@@ -255,7 +255,7 @@ it.each([
 		await act(async () =>
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<StudioHostNavigationProvider
+					<StudioHostNavigationContext
 						value={{
 							leaveFn: async () => {
 								throw new Error("Unexpected host exit.");
@@ -263,7 +263,7 @@ it.each([
 						}}
 					>
 						<RouterProvider router={router} />
-					</StudioHostNavigationProvider>
+					</StudioHostNavigationContext>
 				</RegistryContext.Provider>,
 			),
 		);

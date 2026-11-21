@@ -21,7 +21,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/ProjectResourceUrlProvider";
@@ -205,7 +205,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn: async () => undefined,
 					}}
@@ -213,7 +213,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 					<HotkeysProvider>
 						<RouterProvider router={router} />
 					</HotkeysProvider>
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

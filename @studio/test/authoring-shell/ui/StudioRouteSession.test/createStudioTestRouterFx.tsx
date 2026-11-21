@@ -5,7 +5,7 @@ import { routeTree } from "~studio/routeTree.gen";
 import { Route as DesktopRoute } from "~studio/@routes/_app";
 import { Route as StudioRoute } from "~studio/@routes/_app/studio";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { Canvas } from "~/primitive/ui/Canvas";
 import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
@@ -37,9 +37,9 @@ export const createStudioTestRouterFx = Effect.fn("createStudioTestRouterFx")(fu
 	StudioRoute.options.beforeLoad = async () => undefined;
 	StudioRoute.update({
 		component: () => (
-			<StudioHostNavigationProvider value={navigation}>
+			<StudioHostNavigationContext value={navigation}>
 				<Outlet />
-			</StudioHostNavigationProvider>
+			</StudioHostNavigationContext>
 		),
 	});
 	const router = createRouter({

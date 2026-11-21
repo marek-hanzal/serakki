@@ -1,9 +1,7 @@
 /* Include Studio dialogs and selectors portaled outside the shell. */
-@media (forced-colors: none) {
-	body:has([data-ui="StudioShell"]) * {
-		scrollbar-color: auto;
-		scrollbar-width: auto;
-	}
+body:has([data-ui="StudioShell"]) * {
+	scrollbar-color: auto;
+	scrollbar-width: auto;
 }
 
 @utility overflow-auto {

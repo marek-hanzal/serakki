@@ -23,7 +23,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -244,13 +244,13 @@ export const mountIdentityRenameFn = async (
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn: async () => undefined,
 					}}
 				>
 					<RouterProvider router={router} />
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

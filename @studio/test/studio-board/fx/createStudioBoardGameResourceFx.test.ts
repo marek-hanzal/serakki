@@ -1,4 +1,4 @@
-// long-file: 769 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
+// long-file: 782 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
 import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
@@ -23,7 +23,10 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { StudioTestUids as U, studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import {
+	StudioTestUids as U,
+	studioTestPayload,
+} from "~test/project-authoring/support/studioTestPayload";
 
 const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	...studioBoardTestProject,
@@ -367,7 +370,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		"fails and retires an unsettled screenshot at its deadline, skipping the later Board command",
 		() =>
 			Effect.gen(function* () {
-				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+				const owner = yield* createStudioBoardGameResourceFx().pipe(
+					Effect.provide(StudioBoardTestHostLayer),
+				);
 				const project = createProject(1);
 				yield* owner.syncFx(project);
 				const state = yield* SubscriptionRef.get(owner.state);
@@ -426,7 +431,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
-			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provide(StudioBoardTestHostLayer),
+			);
 			const project = createRemoteProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -535,7 +542,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	);
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
-			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provide(StudioBoardTestHostLayer),
+			);
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -622,7 +631,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const releaseGate = yield* Deferred.make<void>();
 			const releaseEntered = yield* Deferred.make<void>();
-			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provide(StudioBoardTestHostLayer),
+			);
 
 			yield* owner.syncFx(createProject(1));
 			const initial = yield* SubscriptionRef.get(owner.state);
@@ -690,7 +701,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 						}),
 					),
 				);
-				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
+				const owner = yield* createStudioBoardGameResourceFx().pipe(
+					Effect.provide(StudioBoardTestHostLayer),
+				);
 
 				yield* owner.syncFx(createProject(1));
 				yield* owner.syncFx(createProject(2));

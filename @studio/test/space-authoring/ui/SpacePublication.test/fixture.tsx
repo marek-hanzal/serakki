@@ -5,7 +5,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -296,14 +296,14 @@ export const mountFormFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioHostNavigationProvider
+				<StudioHostNavigationContext
 					value={{
 						leaveFn: async () => undefined,
 					}}
 				>
 					<RouterProvider router={router} />
 					{children}
-				</StudioHostNavigationProvider>
+				</StudioHostNavigationContext>
 			</RegistryContext.Provider>,
 		),
 	);

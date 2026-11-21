@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
-import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
+import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import { act, createContext, use } from "react";
@@ -204,7 +204,7 @@ export const createFixtureFn = async (projectId: string) => {
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<StudioProjectProvider loaded={selected}>
 						<StudioProjectReplacementBoundary>
-							<StudioHostNavigationProvider
+							<StudioHostNavigationContext
 								value={{
 									leaveFn,
 								}}
@@ -214,7 +214,7 @@ export const createFixtureFn = async (projectId: string) => {
 										<RouterProvider router={router} />
 									</VisibilityContext>
 								</HotkeysProvider>
-							</StudioHostNavigationProvider>
+							</StudioHostNavigationContext>
 						</StudioProjectReplacementBoundary>
 					</StudioProjectProvider>
 				</RegistryContext.Provider>,

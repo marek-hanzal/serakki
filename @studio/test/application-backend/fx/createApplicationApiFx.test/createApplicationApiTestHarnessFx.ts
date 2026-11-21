@@ -66,7 +66,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				notifyProjectChangedFn: () => {},
 				...provided.projectBackend,
 			},
-            commandBridge: bridge,
+			commandBridge: bridge,
 			mcpBackend: {
 				ownership,
 				setContextFn: () => {},

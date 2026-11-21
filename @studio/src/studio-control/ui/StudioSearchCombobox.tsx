@@ -1,4 +1,4 @@
-// long-file: 323 lines; one picker: the input, selected preview and floating result menu render one controller session, and the option rows close over its cursor and choice.
+// long-file: 321 lines; one picker: the input, selected preview and floating result menu render one controller session, and the option rows close over its cursor and choice.
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { FloatingPortal } from "@floating-ui/react";
@@ -52,7 +52,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 	onBlurFn,
 	onChangeFn,
 	onClearFn,
-	onInputChangeFn,
 	optionContentLayout = "stacked",
 	options,
 	placeholder,
@@ -98,7 +97,6 @@ export const StudioSearchCombobox = <Value extends string | number>({
 		onBlurFn,
 		onChangeFn,
 		onClearFn,
-		onInputChangeFn,
 	});
 	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
 
