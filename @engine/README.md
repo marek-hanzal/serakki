@@ -4,7 +4,7 @@ The C++23 gameplay core runs through the [Node-API addon](../@napi/README.md) an
 
 ## Setup
 
-Use mise and the Xcode Command Line Tools on macOS arm64. From the repository root:
+Use the [native build tools](../docs/engineering/development.md#install). Run these tasks from the repository root.
 
 ```text
 mise -C @engine trust

@@ -19,30 +19,37 @@ run = "npm ci"
 [tasks.assets]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
+shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
 run = [
  "rimraf .out/desktop/public",
- "cpy '**/*' '{{ config_root }}/.out/desktop/public/licenses' --cwd=resources/licenses --base=cwd",
+ '''cpy '**/*' {% if os() == 'windows' %}'{{ [config_root, '.out/desktop/public/licenses'] | join_path | replace(from="'", to="''") }}'{% else %}{{ [config_root, '.out/desktop/public/licenses'] | join_path | quote }}{% endif %} --cwd=resources/licenses --base=cwd''',
  "cpy ../.pr/brand/serakki-logo.png .out/desktop/public/ --flat --rename=hero.png",
  "cpy assets/icon-512.png .out/desktop/public/ --flat",
 ]
 
 [tasks.build]
+dir = "{{ config_root }}"
 lock = "serakki-desktop"
-run = [{ task = "build-macos" }, { task = "build-win" }]
-
-[tasks.build-macos]
-lock = "serakki-desktop"
-run = [{ task = "renderer" }, "mise -C ../@cli run build-macos", { task = "electron-macos" }, { task = "package-macos" }]
-
-[tasks.build-win]
-lock = "serakki-desktop"
-run = [{ task = "renderer" }, "mise -C ../@cli run build-win", { task = "electron-win" }, { task = "package-win" }]
+shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
+usage = 'flag "--target <target>" required=#true help="Desktop target" { choices "macos-arm64" "windows-x64" }'
+run = [
+  """
+  {% if usage.target == 'macos-arm64' and os() != 'macos' %}
+  echo 'Target macos-arm64 requires a macOS host.'
+  exit 1
+  {% endif %}
+  mise run renderer
+  """,
+  "mise -C ../@cli run build-{% if usage.target == 'macos-arm64' %}macos{% else %}win{% endif %}",
+  { task = "electron-{% if usage.target == 'macos-arm64' %}macos{% else %}win{% endif %}" },
+  { task = "package-{% if usage.target == 'macos-arm64' %}macos{% else %}win{% endif %}" },
+]
 
 [tasks.renderer]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
 depends = ["assets"]
-run = "./node_modules/.bin/vite build --app"
+run = "node node_modules/vite/bin/vite.js build --app"
 
 [tasks.napi-macos]
 dir = "{{ config_root }}"
@@ -70,14 +77,14 @@ dir = "{{ config_root }}"
 lock = "serakki-desktop"
 depends = ["napi-win"]
 run = [
- "./node_modules/.bin/electron-vite build",
+ "node node_modules/electron-vite/bin/electron-vite.js build",
  "cpy ../@napi/.out/release/windows/x64/release/serakki-engine.node .out/desktop/engine/win32_x64/ --flat",
 ]
 
 [tasks.package-win]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-run = "./node_modules/.bin/electron-builder --win --x64 --config electron-builder.yml --publish never"
+run = "node node_modules/electron-builder/cli.js --win --x64 --config electron-builder.yml --publish never"
 
 [tasks.package-macos]
 dir = "{{ config_root }}"
@@ -87,9 +94,9 @@ run = "./node_modules/.bin/electron-builder --mac --arm64 --dir --config electro
 [tasks.test]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-depends = ["electron-macos"]
-env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
-run = "./node_modules/.bin/vitest run"
+depends = ["electron-{{ os(windows='win') }}"]
+env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/{{ os(macos='macosx') }}/{{ arch() }}/release/serakki-engine.node"
+run = "node node_modules/vitest/vitest.mjs run"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"

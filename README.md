@@ -13,7 +13,8 @@ Every `@` directory is an independent module with its own `mise.toml`; follow it
 [CLI](@cli/README.md), [Game](@game/README.md), [Studio](@studio/README.md), [Web](@web/README.md).
 
 ```bash
-mise -C @game run build-macos -- --project ../project/serakki
+mise build
+mise game:build -- --target macos-arm64 --project ../project/serakki
 mise run game:preview
 mise run check
 ```

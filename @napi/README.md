@@ -4,14 +4,14 @@
 
 ## Setup
 
-Requires macOS arm64, Xcode Command Line Tools and mise; keep `@napi/` next to `@engine/`. [`mise.toml`](mise.toml) and [`xmake.lua`](xmake.lua) own tools, Windows SDK preparation and outputs.
+Use the [native build tools](../docs/engineering/development.md#install). Keep `@napi/` next to `@engine/`. [`mise.toml`](mise.toml) and [`xmake.lua`](xmake.lua) own the toolchains and outputs.
 
 ```bash
 mise trust
 mise install
-mise run build-macos   # .out/release/macosx/arm64/release/serakki-engine.node
-mise run build-win     # .out/release/windows/x64/release/serakki-engine.node
-mise run clangd
+mise run build         # native serakki-engine.node under .out/release/
+mise run build-win     # Windows x64, including from macOS
+mise run clangd        # macOS compilation database
 ```
 
 From the repository root use `mise -C @napi run <task>`. Binding and Worker tests live in [`@game/test/engine-worker/`](../@game/test/engine-worker) and select the addon through `SERAKKI_ENGINE`. A cross-build does not prove Windows execution.

@@ -1,6 +1,6 @@
 # Serakki development
 
-Each `@` module owns its tools and tasks in `mise.toml`; `mise -C <module> tasks ls` and the module README are authoritative, and the CLI documents itself through `--help`. All builds run on macOS arm64; Windows x64 is a cross-build target and Linux runs it through Proton.
+Each `@` module owns its tools and tasks in `mise.toml`. See `mise -C <module> tasks ls` and the module README for entry points. Desktop builds run on macOS arm64 and Windows x64. macOS can also cross-build for Windows x64.
 
 ## Install
 
@@ -10,9 +10,9 @@ mise -C <module> install        # pinned tools
 mise -C <module> run install    # npm dependencies, where provided
 ```
 
-- There is no repository install hook, root tool set or automatic dotenv/Terraform operation. The root [`mise.toml`](../../mise.toml) only forwards shortcuts to module tasks.
+- The root [`mise.toml`](../../mise.toml) forwards shortcuts to module tasks. Desktop tasks use mise 2026.11.7 or newer for shared output locks.
 - Modules that import Game or Studio source (Studio, Web, CLI, benchmark) also need those modules' `install`.
-- Native modules need Xcode Command Line Tools; distributions require macOS 14 or later.
+- macOS needs Xcode Command Line Tools and produces builds for macOS 14 or later. Windows needs Visual Studio C++ Build Tools with MSVC x64 and the Windows SDK. Mise provides Xmake and the Windows LLVM toolchain.
 
 ## Local validation
 
@@ -26,7 +26,15 @@ There is no hosted CI. [Testing](testing.md) owns scope, evidence and closing ga
 
 Game and Studio use explicit builds followed by Electron preview; neither has a Vite dev server. Build current source before preview.
 
-- Game `build-*` runs `renderer → pack → electron-<platform> → package-<platform>`; Studio runs `renderer → CLI build-<platform> → electron-<platform> → package-<platform>`.
+`mise build` at the repository root builds the host's production addon and C++ core. Game and Studio build one package for the required `--target` on each call.
+
+```sh
+mise game:build -- --target macos-arm64 --project ../project/serakki
+mise studio:build -- --target windows-x64
+```
+
+- Game builds the renderer, packs the project with the host CLI and stages the target's Electron resources. Studio builds the renderer and bundles a CLI for the selected target.
+- `macos-arm64` requires a Mac. `windows-x64` uses the installed MSVC and Windows SDK on Windows and the `xwin` SDK on Mac. Packaging uses the target's Electron distribution and addons.
 - Game selects the edition with `--mode game|mini` (default `game`) and content with repeated `--project`; the first project is the default and Mini accepts exactly one. There are no implicit bundled projects; [game-catalog](../domains/game-catalog.md) owns the staged layout.
 - Low-level phases operate on shared prepared output; finish a matching sequence before switching source, platform or edition.
 - `package-*` only packages and `preview-macos` only opens prepared output; neither rebuilds. `package-win -- --dir` emits only the unpacked app.
@@ -62,16 +70,16 @@ Studio serves Local MCP on its listener whenever it runs. Open a project and con
 ## Steam identity and overlay
 
 1. Download **Steamworks SDK 1.65** from the [Valve download page](https://partner.steamgames.com/downloads/list) and extract it to ignored `.steam/sdk/`, or set `STEAM_SDK_PATH`.
-2. Build the addon: `mise -C @steam run build-macos`. Game's `electron-*` tasks stage it with the SDK library.
+2. Build the native addon with `mise -C @steam run build`. Game's Electron tasks stage it with the target's SDK library.
 3. Launch with `--steam` (Steam launch options must include it); add `--dev` only for development launches.
 
 Identity, overlay, storage root and Auto-Cloud rules: [Steam integration](../domains/steam.md).
 
 ## Platform and delivery evidence
 
-- Build tasks run on a macOS arm64 host and cross-compile Windows x64. A test run proves behavior only on the executing OS; Windows runtime and packaged-app evidence comes from Windows.
+- A test run proves behavior on its executing OS. Run the Windows packages on Windows to verify the cross-built runtime.
 - Linux has no native build. Linux gameplay validation runs the Windows build through Proton, recording the BuildID, distribution, Proton version and graphics environment, and exercises launch, interaction, overlay, audio, save/reload and Cloud where advertised.
-- `build-macos` / `build-win` compile and package; `package-*` only assembles prepared files without verifying them. Signing, version/tag automation and Steam upload have no tasks. Packaging, upload, installation, launch and gameplay are separate evidence.
+- Game and Studio `build --target` compile and package. `package-*` assembles prepared files. Packaging, upload, installation, launch and gameplay are separate evidence.
 - For an authorized implementation or validation task, the agent may deploy the version under test to the development website with `mise run web:deploy-dev` ([infra](../../infra/README.md)) after verifying the target. Production deployment, release publication, and provider, DNS or state-backend changes need separate authorization. A read-only review never deploys.
 
 ## Release preparation
@@ -88,7 +96,7 @@ Experiments never edit `project/*`. Copy a small project and open it in an isola
 
 ```bash
 mkdir -p .out/scratch && cp -R project/serakki-web .out/scratch/proto
-mise -C @studio run build-macos
+mise -C @studio run build -- --target macos-arm64
 mise -C @studio run preview-macos -- -- --data "$PWD/.out/scratch/data" --studio "$PWD/.out/scratch/proto" --paused
 ```
 

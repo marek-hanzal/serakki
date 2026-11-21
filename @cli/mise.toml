@@ -20,14 +20,19 @@ run = "npm ci"
 dir = "{{ config_root }}"
 run = "mise -C ../@napi run build-macos"
 
+[tasks.napi]
+dir = "{{ config_root }}"
+run = "mise -C ../@napi run build"
+
 [tasks.build]
 lock = "serakki-desktop"
-run = [{ task = "build-macos" }, { task = "build-win" }]
+run = [{ task = "build-macos" }]
+run_windows = [{ task = "build-win" }]
 
 [tasks.compile]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-run = "./node_modules/.bin/vite build"
+run = "node node_modules/vite/bin/vite.js build"
 
 [tasks.build-macos]
 dir = "{{ config_root }}"
@@ -52,16 +57,16 @@ run = [
 [tasks.run]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-depends = ["napi-macos"]
-env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
+depends = ["napi"]
+env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/{{ os(macos='macosx') }}/{{ arch() }}/release/serakki-engine.node"
 run = "node .out/build/serakki.mjs"
 
 [tasks.test]
 dir = "{{ config_root }}"
 lock = "serakki-desktop"
-depends = ["compile", "napi-macos"]
-env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/macosx/arm64/release/serakki-engine.node"
-run = "./node_modules/.bin/vitest run"
+depends = ["compile", "napi"]
+env.SERAKKI_ENGINE = "{{ config_root }}/../@napi/.out/release/{{ os(macos='macosx') }}/{{ arch() }}/release/serakki-engine.node"
+run = "node node_modules/vitest/vitest.mjs run"
 
 [tasks.typecheck]
 dir = "{{ config_root }}"

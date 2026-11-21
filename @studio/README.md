@@ -4,7 +4,7 @@ The desktop authoring application: portable projects, editors, live Board, Build
 
 ## Setup
 
-Requires macOS arm64, Xcode Command Line Tools, mise and the [Node-API tools](../@napi/README.md).
+Use the [desktop build tools](../docs/engineering/development.md#install).
 
 ```bash
 mise trust
@@ -12,9 +12,9 @@ mise install
 mise -C ../@game run install
 mise -C ../@cli run install
 mise run install
-mise run build-macos
+mise run build -- --target macos-arm64
 mise run preview-macos
 mise run check
 ```
 
-Use `build-win` for Windows x64. From the repository root use `mise -C @studio run <task>`.
+Use `--target windows-x64` for Windows x64. From the repository root use `mise studio:build` with the target after `--`.

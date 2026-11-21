@@ -1,4 +1,9 @@
+[settings]
+# Module pins take precedence over globally installed tools in task shells.
+activate_aggressive = true
+
 [tasks]
+build = { dir = "{{ config_root }}", run = "mise -C @napi run build" }
 "game:build" = { dir = "{{ config_root }}", run = "mise -C @game run build --" }
 "game:preview" = { dir = "{{ config_root }}", run = "mise -C @game run preview-macos --" }
 "studio:build" = { dir = "{{ config_root }}", run = "mise -C @studio run build --" }

@@ -26,6 +26,9 @@ target("serakki-steam")
         add_links("node")
         add_syslinks("delayimp")
         add_shflags("-Wl,/DELAYLOAD:node.exe", {force = true})
+        if is_host("windows") then
+            add_shflags("-fuse-ld=lld", {force = true})
+        end
     else
         add_rules("nodejs.module")
         add_files("src/overlay.m")
