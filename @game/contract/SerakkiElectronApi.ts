@@ -1,4 +1,3 @@
-import type { PlatformIdentitySchema } from "~/platform-identity/schema/PlatformIdentitySchema";
 import type { PlatformOverlayDestinationSchema } from "~/platform-overlay/schema/PlatformOverlayDestinationSchema";
 import type { PlatformOverlaySchema } from "~/platform-overlay/schema/PlatformOverlaySchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
@@ -6,7 +5,6 @@ import type { WindowModeSchema } from "./window/WindowModeSchema";
 export namespace SerakkiElectronApi {
 	export const channels = {
 		developerModeRead: "serakki:development:read",
-		platformRead: "serakki:platform:read",
 		overlayRead: "serakki:overlay:read",
 		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
@@ -47,9 +45,6 @@ export namespace SerakkiElectronApi {
 		readonly overlay: {
 			readonly readFn: () => Promise<PlatformOverlaySchema.Type>;
 			readonly openFn: (destination: PlatformOverlayDestinationSchema.Type) => Promise<void>;
-		};
-		readonly platform: {
-			readonly readFn: () => Promise<PlatformIdentitySchema.Type>;
 		};
 		readonly backend: {
 			readonly bindClientFn: (clientId: string) => Promise<void>;

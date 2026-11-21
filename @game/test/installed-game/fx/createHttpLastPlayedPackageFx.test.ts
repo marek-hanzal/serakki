@@ -8,9 +8,9 @@ it("settles an interrupted last-played write before a newer selection and retire
 	let selected: string | null = null;
 	const committed: string[] = [];
 	const app = createDataApiTestFn({
-		launcherPreferences: {
-			readLastPackageIdFx: Effect.sync(() => selected),
-			writeLastPackageIdFx: (packageId) =>
+		lastPlayedPackage: {
+			readFx: Effect.sync(() => selected),
+			writeFx: (packageId) =>
 				Effect.sync(() => {
 					selected = packageId;
 					committed.push(packageId);

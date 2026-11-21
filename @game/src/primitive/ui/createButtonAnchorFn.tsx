@@ -2,14 +2,11 @@ import type { ButtonAnchor } from "~/primitive/type/ButtonAnchor";
 import { forwardRef, type MouseEventHandler } from "react";
 import { twMerge } from "tailwind-merge";
 import { CursorClassName } from "~/primitive/constant/CursorClassName";
-import { ButtonStyle } from "~/primitive/constant/ButtonStyle";
 import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
-export const createButtonAnchorFn = (
-	displayName: string,
-	variant: keyof typeof ButtonStyle.variants,
-): ButtonAnchor => {
+/** Routed anchor with one control paint; a disabled link keeps its focus but rejects activation. */
+export const createButtonAnchorFn = (displayName: string, paintClassName: string): ButtonAnchor => {
 	const Component = forwardRef<HTMLAnchorElement, ButtonAnchor.Props>(
 		({ className, cursorIntent, linkDisabled = false, onClick: onClickFn, ...props }, ref) => {
 			const cursor = readControlCursorSemanticFn({
@@ -27,12 +24,7 @@ export const createButtonAnchorFn = (
 				<a
 					{...props}
 					ref={ref}
-					className={twMerge(
-						ButtonStyle.base,
-						ButtonStyle.variants[variant],
-						CursorClassName[cursor],
-						className,
-					)}
+					className={twMerge(paintClassName, CursorClassName[cursor], className)}
 					onClick={handleClickFn}
 					{...readDataUiFn({
 						dataUi: props["data-ui"] ?? displayName,

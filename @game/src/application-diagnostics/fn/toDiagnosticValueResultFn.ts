@@ -1,6 +1,11 @@
+// long-file: 253 lines; one bounded unknown-to-diagnostic-value converter whose helpers share one budget.
 import { type DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import { type DiagnosticValueResult } from "~/application-diagnostics/type/DiagnosticValueResult";
 import { DiagnosticValueSerializedLengthLimit } from "~/application-diagnostics/constant/DiagnosticValueSerializedLengthLimit";
+interface DiagnosticValueResult {
+	readonly value: DiagnosticValueSchema.Type;
+	readonly truncated: boolean;
+}
+
 const maxDiagnosticScalarLength = 8_192;
 
 const maxDiagnosticDepth = 6;

@@ -14,60 +14,40 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		error,
 		packageId,
 	});
-	if (!(error instanceof GameSaveBootstrapError) || controller.failedPackageId === null) {
-		return (
-			<ActionErrorPage
-				description={translate("The selected game could not be started.")}
-				title={translate("Game failed to load")}
-			>
-				<PrimaryButtonLink
-					data-action="exit to main menu"
-					disabled={controller.blocked}
-					onClick={(event) => {
-						if (!controller.canExitFn()) event.preventDefault();
-					}}
-					to={
-						controller.failedPackageId === null
-							? "/main-menu"
-							: "/action/discard-failed-game"
-					}
-					search={
-						controller.failedPackageId === null
-							? {}
-							: {
-									packageId: controller.failedPackageId,
-								}
-					}
-					preload={false}
-					replace
-				>
-					{translate("Exit to Main Menu")}
-				</PrimaryButtonLink>
-			</ActionErrorPage>
-		);
-	}
-
+	const { failedPackageId } = controller;
+	const recoverSave = error instanceof GameSaveBootstrapError && failedPackageId !== null;
+	const failedGameRoute = recoverSave
+		? "/action/recover-game-save"
+		: "/action/discard-failed-game";
 	return (
 		<ActionErrorPage
 			description={translate(
-				"This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu.",
+				recoverSave
+					? "This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu."
+					: "The selected game could not be started.",
 			)}
-			title={translate("Saved game could not be restored")}
+			title={translate(
+				recoverSave ? "Saved game could not be restored" : "Game failed to load",
+			)}
 		>
 			<PrimaryButtonLink
-				data-action="clear failed save and exit"
+				data-action={recoverSave ? "clear failed save and exit" : "exit to main menu"}
 				disabled={controller.blocked}
 				onClick={(event) => {
 					if (!controller.canExitFn()) event.preventDefault();
 				}}
-				to="/action/recover-game-save"
-				search={{
-					packageId: controller.failedPackageId,
-				}}
+				to={failedPackageId === null ? "/main-menu" : failedGameRoute}
+				search={
+					failedPackageId === null
+						? {}
+						: {
+								packageId: failedPackageId,
+							}
+				}
 				preload={false}
 				replace
 			>
-				{translate("Delete save and exit")}
+				{translate(recoverSave ? "Delete save and exit" : "Exit to Main Menu")}
 			</PrimaryButtonLink>
 		</ActionErrorPage>
 	);

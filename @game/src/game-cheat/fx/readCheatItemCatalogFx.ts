@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readArtworkMaterialFn } from "~/artwork-material/fn/readArtworkMaterialFn";
 import { ArtworkMaterialNotFoundError } from "~/artwork-material/error/ArtworkMaterialNotFoundError";
 
@@ -12,8 +12,9 @@ interface CheatItemCatalogEntry {
 }
 
 /** Reads the immutable Board-spawnable item catalog for Cheat Spotlight. */
-export const readCheatItemCatalogFx = Effect.fn("readCheatItemCatalogFx")(function* () {
-	const config = yield* GameConfigFx;
+export const readCheatItemCatalogFx = Effect.fn("readCheatItemCatalogFx")(function* (
+	config: GameConfig,
+) {
 	const entries: CheatItemCatalogEntry[] = [];
 	for (const item of config.itemById.values()) {
 		const material = readArtworkMaterialFn({

@@ -2,18 +2,20 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/reset")({
 	loader: async ({ abortController: { signal }, context, params }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			runActionRouteFx(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.resetFx({
-							resource: context.gameEngineResource,
-						}),
+			waitForActiveViewTransitionFx().pipe(
+				Effect.andThen(
+					GameEngineResourceFx.pipe(
+						Effect.flatMap((service) =>
+							service.resetFx({
+								resource: context.gameEngineResource,
+							}),
+						),
 					),
 				),
 			),

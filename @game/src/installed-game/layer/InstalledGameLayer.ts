@@ -3,7 +3,8 @@ import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFact
 import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import type { createGameFx } from "~/installed-game/fx/createGameFx";
-import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 
@@ -20,16 +21,19 @@ export const InstalledGameLayer = (
 			const factory = yield* InstalledGameFactory;
 			const saves = yield* GameSaveStorage;
 			const lastPlayed = yield* LastPlayedPackage;
-			return GameEngineResourceLayer({
-				clearSaveFx: saves.clearFx,
-				createResourceFx: (packageId, recordCleanupExitFx) =>
-					acquireGameEngineResourceFx({
-						packageId,
-						recordCleanupExitFx,
-						createGameFx: factory.createFx,
-						rememberPackageFx: lastPlayed.writeFx,
-					}),
-			});
+			return Layer.effect(
+				GameEngineResourceFx,
+				createGameEngineResourceServiceFx({
+					clearSaveFx: saves.clearFx,
+					createResourceFx: (packageId, recordCleanupExitFx) =>
+						acquireGameEngineResourceFx({
+							packageId,
+							recordCleanupExitFx,
+							createGameFx: factory.createFx,
+							rememberPackageFx: lastPlayed.writeFx,
+						}),
+				}),
+			);
 		}),
 	).pipe(Layer.provideMerge(factoryLayer));
 };

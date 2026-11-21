@@ -2,6 +2,7 @@ import { useAnimationControls } from "motion/react";
 import { Effect, Fiber, Random } from "effect";
 import { type RefObject, useLayoutEffect, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 
 interface FallingPortraitAppearance {
 	readonly blurPx: number;
@@ -15,7 +16,6 @@ export namespace useFallingPortraitMotion {
 		readonly active: boolean;
 		readonly containerRef: RefObject<HTMLDivElement | null>;
 		readonly initialDelayMs: number;
-		readonly portraitUrls: readonly string[];
 	}
 }
 
@@ -24,12 +24,11 @@ export const useFallingPortraitMotion = ({
 	active,
 	containerRef,
 	initialDelayMs,
-	portraitUrls,
 }: useFallingPortraitMotion.Props) => {
 	const controls = useAnimationControls();
 	const [appearance, setAppearanceFn] = useState<FallingPortraitAppearance>({
 		blurPx: 0,
-		portraitUrl: portraitUrls[0] ?? "",
+		portraitUrl: AboutPortraitUrls[0],
 		sizePx: 64,
 		zIndex: 1,
 	});
@@ -39,7 +38,7 @@ export const useFallingPortraitMotion = ({
 		controls.set({
 			opacity: 0,
 		});
-		if (!active || portraitUrls.length === 0) return;
+		if (!active) return;
 
 		let disposed = false;
 
@@ -72,7 +71,9 @@ export const useFallingPortraitMotion = ({
 					const endRotation = startRotation + (yield* Random.nextBetween(-190, 190));
 
 					const portraitUrl =
-						portraitUrls[Math.floor((yield* Random.next) * portraitUrls.length)] ?? "";
+						AboutPortraitUrls[
+							Math.floor((yield* Random.next) * AboutPortraitUrls.length)
+						] ?? AboutPortraitUrls[0];
 					if (disposed) return;
 					setAppearanceFn({
 						blurPx: (1 - depth) * 1.1,
@@ -132,16 +133,10 @@ export const useFallingPortraitMotion = ({
 		containerRef,
 		controls,
 		initialDelayMs,
-		portraitUrls,
 	]);
 
 	return {
-		appearance: {
-			...appearance,
-			portraitUrl: portraitUrls.includes(appearance.portraitUrl)
-				? appearance.portraitUrl
-				: (portraitUrls[0] ?? ""),
-		},
+		appearance,
 		controls,
 	};
 };

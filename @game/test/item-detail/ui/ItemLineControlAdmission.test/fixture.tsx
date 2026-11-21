@@ -1,3 +1,4 @@
+// long-file: 263 lines; one Item Detail admission harness: authored config, projection publication, provider mount and control readers share one render lifetime.
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
@@ -12,7 +13,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
-import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
+import { ItemDetailDialog } from "~/item-detail/ui/ItemDetailDialog";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -225,7 +226,7 @@ export const setup = async ({
 						<GameEngineContext.Provider value={game}>
 							<ItemDetailProvider game={game}>
 								<Probe />
-								<ItemDetailModal />
+								<ItemDetailDialog />
 							</ItemDetailProvider>
 						</GameEngineContext.Provider>
 					</GameAudioContext.Provider>

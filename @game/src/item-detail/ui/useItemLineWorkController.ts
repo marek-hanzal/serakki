@@ -6,7 +6,6 @@ import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -19,6 +18,8 @@ export namespace useItemLineWorkController {
 		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly jobId?: RuntimeIdSchema.Type;
+		/** The displayed Line projection admits Stop for this exact Job. */
+		readonly canCancel: boolean;
 		readonly disabled: boolean;
 	}
 	export interface Output {
@@ -40,12 +41,12 @@ export const useItemLineWorkController = ({
 	ownerItemId,
 	productionUid,
 	jobId,
+	canCancel,
 	disabled,
 }: useItemLineWorkController.Props): useItemLineWorkController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	const intent = useContext(ItemDetailIntentContext);
-	const detail = useContext(ItemDetailProjectionContext);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((request: WorkCommand) =>
@@ -80,6 +81,7 @@ export const useItemLineWorkController = ({
 	}, [
 		admission,
 	]);
+	// Admission re-reads the latest publication, which can precede React's next render.
 	const canCancelFn = (projection: GameViewSchema.Detail | null | undefined) =>
 		match(projection)
 			.with(
@@ -101,7 +103,7 @@ export const useItemLineWorkController = ({
 			.otherwise(() => false);
 	return {
 		pending: result.waiting,
-		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),
+		cancelJobDisabled: disabled || result.waiting || jobId === undefined || !canCancel,
 		cancelJobFn: () => {
 			if (!admission.active || disabled || jobId === undefined) return;
 			const owner = intent?.owner;

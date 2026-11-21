@@ -20,7 +20,7 @@ import {
 } from "react";
 import { type WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { type SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 import { type SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
@@ -69,7 +69,7 @@ export const useSettingsModel = ({
 	const navigationPending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const cheatAvailability = useCheatAvailability();
+	const cheatToolsAvailable = useAtomValue(CheatAvailabilityAtom);
 	const windowModeAvailable = Option.isSome(
 		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
 	);
@@ -168,7 +168,7 @@ export const useSettingsModel = ({
 				language,
 			});
 		},
-		cheatToolsAvailable: cheatAvailability.available,
+		cheatToolsAvailable,
 		simpleModePreference,
 		setSimpleModePreferenceFn: (enabled) => {
 			if (!canActFn()) return;

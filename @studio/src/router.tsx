@@ -2,7 +2,7 @@ import { routeTree } from "~studio/routeTree.gen";
 import type { Router } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
-import { Effect, Scope } from "effect";
+import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { ScrollToTopSelectors } from "~studio/application-shell/constant/ScrollToTopSelectors";
@@ -12,7 +12,6 @@ export const getRouter = (): Router<typeof routeTree, "never", false> =>
 		createSerakkiRouterFx({
 			routeTree,
 			rendererRuntime: RendererRuntime,
-			documentScope: Scope.makeUnsafe(),
 			pendingComponent: LoadingScreen,
 			retainAppRoutes: true,
 			scrollToTopSelectors: ScrollToTopSelectors,

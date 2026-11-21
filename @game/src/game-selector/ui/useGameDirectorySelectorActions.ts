@@ -16,10 +16,7 @@ import { useGames } from "~/game-selector/ui/useGames";
 type SelectorCommandFx = Effect.Effect<void, unknown, GameDirectoryCatalog>;
 
 /** Owns one mounted selector's complete commands; catalog mutation settlement stays canonical. */
-export const useGameDirectorySelectorActions = ({
-	externallyBlocked = false,
-	readExternallyBlockedFn,
-}: useGameDirectorySelectorActions.Props = {}): useGameDirectorySelectorActions.Output => {
+export const useGameDirectorySelectorActions = (): useGameDirectorySelectorActions.Output => {
 	const { state } = useGames();
 	const registry = useContext(RegistryContext);
 	const directorySelection = useAtomValue(GameDirectorySelectionAvailableAtom);
@@ -62,9 +59,7 @@ export const useGameDirectorySelectorActions = ({
 
 	const readBlockedFn = useCallback(() => {
 		// A card's accepted navigation closes catalog admission before React can disable its controls.
-		if (!mountedRef.current || externallyBlocked || router.state.status === "pending")
-			return true;
-		if (readExternallyBlockedFn?.() === true) return true;
+		if (!mountedRef.current || router.state.status === "pending") return true;
 		const current = registry.get(commandAtom);
 		if (current.waiting) return true;
 		if (AsyncResult.isFailure(current) && Option.isNone(readExactCauseFailureFn(current.cause)))
@@ -72,8 +67,6 @@ export const useGameDirectorySelectorActions = ({
 		const catalogState = registry.get(CatalogAtom);
 		return catalogState.type === "loading" || catalogState.type === "fatal";
 	}, [
-		externallyBlocked,
-		readExternallyBlockedFn,
 		registry,
 		commandAtom,
 		router,
@@ -187,7 +180,7 @@ export const useGameDirectorySelectorActions = ({
 		state,
 		canImport,
 		importCard,
-		blocked: externallyBlocked || routePending || result.waiting || state.type === "loading",
+		blocked: routePending || result.waiting || state.type === "loading",
 		readBlockedFn,
 		actionError,
 		uploadFn,
@@ -198,11 +191,6 @@ export const useGameDirectorySelectorActions = ({
 };
 
 export namespace useGameDirectorySelectorActions {
-	export interface Props {
-		readonly externallyBlocked?: boolean;
-		readonly readExternallyBlockedFn?: () => boolean;
-	}
-
 	export interface Output {
 		readonly state: GameDirectoryCatalog.State;
 		readonly canImport: boolean;

@@ -67,7 +67,7 @@ const createHarnessFn = () => {
 		return null;
 	};
 	const Playback = ({ game }: { readonly game: GameEngine }) => {
-		useGameMenuPlayback(game, game.presentation);
+		useGameMenuPlayback(game);
 		return null;
 	};
 	const container = document.createElement("div");

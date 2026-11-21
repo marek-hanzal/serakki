@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Cause, Effect, Layer, ManagedRuntime } from "effect";
+import { Effect, Layer, ManagedRuntime } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -96,39 +96,4 @@ it("allows retry after cancellation and reports a native failure without breakin
 	expect(closeFn).toHaveBeenCalledOnce();
 	expect(nativeExportFn).toHaveBeenCalledTimes(3);
 	expect(consoleErrorFn.mock.calls.flat().join(" ")).not.toContain(failure.message);
-});
-
-it("retains late export failure evidence after Close and unmount even when logging fails", async () => {
-	const request = Promise.withResolvers<boolean>();
-	const closeFn = vi.fn();
-	nativeExportFn.mockReturnValue(request.promise);
-	await act(async () =>
-		root.render(
-			<RootFatalErrorView
-				error="fatal"
-				onCloseFn={closeFn}
-			/>,
-		),
-	);
-	await act(async () => exportButtonFn().click());
-	await act(async () =>
-		host.querySelector<HTMLButtonElement>('[data-action="close serakki"]')?.click(),
-	);
-	expect(closeFn).toHaveBeenCalledOnce();
-	await act(async () => root.render(null));
-	logFx.mockReturnValue(Effect.failCause(Cause.die("log unavailable")));
-	await act(async () => {
-		request.reject(new Error("late export failure"));
-		await vi.waitFor(() => expect(logFx).toHaveBeenCalledTimes(2));
-	});
-	expect(logFx).toHaveBeenLastCalledWith(
-		expect.objectContaining({
-			message: "Could not export diagnostics",
-			body: expect.stringContaining("late export failure"),
-		}),
-	);
-	expect(consoleErrorFn).toHaveBeenCalledWith(
-		"Serakki could not record the diagnostics failure.",
-	);
-	expect(consoleErrorFn.mock.calls.every((args) => args.length === 1)).toBe(true);
 });

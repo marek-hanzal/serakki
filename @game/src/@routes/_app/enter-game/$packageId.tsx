@@ -5,7 +5,6 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option, Scope } from "effect";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";
@@ -79,12 +78,10 @@ export const Route = createFileRoute("/_app/enter-game/$packageId")({
 	},
 	loader: async ({ context, abortController, params, deps }) => {
 		const exit = await context.rendererRuntime.runPromiseExit(
-			Effect.gen(function* () {
-				return yield* createRouteLeaseFx(
-					prepareGameEntryFx(params.packageId, deps.newGame),
-					abortController.signal,
-				);
-			}).pipe(Effect.provideService(Scope.Scope, context.documentScope)),
+			createRouteLeaseFx(
+				prepareGameEntryFx(params.packageId, deps.newGame),
+				abortController.signal,
+			).pipe(Effect.provideService(Scope.Scope, context.documentScope)),
 			{
 				signal: abortController.signal,
 			},
@@ -120,26 +117,22 @@ export const Route = createFileRoute("/_app/enter-game/$packageId")({
 			newGame,
 		});
 		return (
-			<GameLanguageProvider>
-				<GameEntry
-					key={packageId}
-					entryLease={entryLease}
-					readAdmittedFn={navigation.readAdmittedFn}
-					onEnterFn={navigation.enterFn}
-					onReturnFn={navigation.returnFn}
-				/>
-			</GameLanguageProvider>
+			<GameEntry
+				key={packageId}
+				entryLease={entryLease}
+				readAdmittedFn={navigation.readAdmittedFn}
+				onEnterFn={navigation.enterFn}
+				onReturnFn={navigation.returnFn}
+			/>
 		);
 	}),
 	errorComponent: createClientOnlyFn(({ error }) => {
 		const { rendererRuntime } = Route.useRouteContext();
 		return (
-			<GameLanguageProvider>
-				<EntryError
-					error={error}
-					rendererRuntime={rendererRuntime}
-				/>
-			</GameLanguageProvider>
+			<EntryError
+				error={error}
+				rendererRuntime={rendererRuntime}
+			/>
 		);
 	}),
 });

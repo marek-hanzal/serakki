@@ -1,8 +1,8 @@
-import { RegistryContext } from "@effect/atom-react";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
-import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
@@ -30,7 +30,7 @@ export const useCheatsController = ({
 		select: (state) => state.status === "pending",
 	});
 	const model = useCheatsModel(game);
-	const { available } = useCheatAvailability();
+	const available = useAtomValue(CheatAvailabilityAtom);
 	const owner = useMemo(
 		() => ({
 			active: false,

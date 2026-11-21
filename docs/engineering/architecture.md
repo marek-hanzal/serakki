@@ -40,8 +40,8 @@ product CLI   → NodeRuntime.runMain
 ## Runtime
 
 - The [C++ engine](../domains/engine.md) owns every playable World, simulation, queries, interaction holds and semantic projections. Desktop Game and Studio use its Node-API addon in an Electron utility process, the CLI uses it in Node, and Web runs the WASM build in a browser Worker. A host selects its binding explicitly; failure closes admission without falling back.
-- The [Game Worker](../domains/game-worker.md) execution capability owns pacing, pause, listener delivery, checkpoint capture and save settlement; its server owns request admission, cancellation, publication credit and retirement. JavaScript binds immutable authored text and resources to C++ projections and holds no live gameplay mirror. All core calls use the single strict SKB2 codec ([engine-worker](../domains/engine-worker.md)).
-- `GameConfigSchema` is the authored value. `prepareGameConfigFn` creates the static `GameConfig`; `readCoreGameConfigFn` projects its gameplay subset into SKB2; C++ lowers it once per World into an immutable Catalog. `State` is the serializable gameplay value; a Checkpoint adds sequence, RNG and the identity cursor. They cross only save, restore, inspection and diagnostic boundaries.
+- The [Game Worker](../domains/game-worker.md) execution capability owns pacing, pause, listener delivery, checkpoint capture and save settlement; its server owns request admission, cancellation, publication credit and retirement. JavaScript binds immutable authored text and resources to C++ projections and holds no live gameplay mirror. All core calls use the single strict SKB3 codec ([engine-worker](../domains/engine-worker.md)).
+- `GameConfigSchema` is the authored value. `prepareGameConfigFn` creates the static `GameConfig`; `readCoreGameConfigFn` projects its gameplay subset into SKB3; C++ lowers it once per World into an immutable Catalog. `State` is the serializable gameplay value; a Checkpoint adds sequence, RNG and the identity cursor. They cross only save, restore, inspection and diagnostic boundaries.
 - Validation acquires the mandatory [`EngineImage`](../../@game/src/engine-worker/service/EngineImage.ts) and runs ordinary start admission in a private World. A missing or invalid image is a host failure, never an invalid project.
 - A failed command publishes no World, RNG or events; the identity issuer stays outside rollback. Events describe one commit and never become another gameplay store.
 - `simulation.advance` returns native elapsed milliseconds (`simulatedMs`); presentation counts committed steps as `simulationStep`. Scene time never runs ahead of its Board, and canonical Conditions, Outcomes and timers never read presentation interpolation.
@@ -87,6 +87,7 @@ Each application owns its data root ([`createSerakkiUserDataPathsFn`](../../@gam
 - `application-build` owns Game's immutable `game|mini` edition; Start, Electron and pack preparation must use the same mode ([development.md](development.md#application-builds)). Mini reads only its bundled default and rejects registrations; Studio has no edition.
 - Studio ships the matching CLI executable outside ASAR; the Game payload contains no CLI.
 - `EULA.md` and `PRIVACY.md` own application legal text; desktop packages copy them with third-party notices into `licenses/` without an acceptance flow.
+- Every shipped Vite or electron-vite build, Web Workers included, reports its third-party packages through [`createThirdPartyNotices`](../../@game/vite.license.ts). Game and Studio package their app and Electron reports into `licenses/`, Studio adds the CLI's report as `licenses/cli/`, and Web publishes its client report at `/licenses/THIRD-PARTY-NOTICES.txt`.
 
 ## Public website publication
 

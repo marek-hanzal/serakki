@@ -1,5 +1,3 @@
-appId: dev.serakki.game
-productName: Serakki
 asar: true
 npmRebuild: false
 electronLanguages:
@@ -8,7 +6,6 @@ electronLanguages:
   - en-US
   - en-GB
   - en_GB
-artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 extraMetadata:
   main: app/main/index.mjs
 directories:
@@ -27,6 +24,10 @@ files:
       - '**/*'
 extraResources:
   - from: .out/desktop/start/public/licenses
+    to: licenses
+    filter:
+      - '**/*'
+  - from: .out/desktop/licenses
     to: licenses
     filter:
       - '**/*'

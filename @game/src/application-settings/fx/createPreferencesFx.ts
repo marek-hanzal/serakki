@@ -11,7 +11,7 @@ import { defaultSoundSettings } from "~/application-settings/constant/defaultSou
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
 import { type CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { type SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { type LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
+import { type LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 export namespace createPreferencesFx {
 	export interface Props extends persistSnapshotFx.Target {
@@ -22,7 +22,7 @@ export namespace createPreferencesFx {
 		readonly simpleModePreferences: SimpleModePreferences;
 		readonly graphicsPreferences: GraphicsPreferences;
 		readonly soundPreferences: SoundPreferences;
-		readonly launcherPreferences: LauncherPreferences;
+		readonly lastPlayedPackage: LastPlayedPackage;
 		readonly gameLanguagePreferences: GameLanguagePreferences;
 		readonly cursorSizePreferences: CursorSizePreferences;
 		readonly gameOnboardingPreferences: GameOnboardingPreferences;
@@ -226,9 +226,9 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 					},
 				})),
 		},
-		launcherPreferences: {
-			readLastPackageIdFx: readValueFx((snapshot) => snapshot.lastPackageId),
-			writeLastPackageIdFx: (lastPackageId) =>
+		lastPlayedPackage: {
+			readFx: readValueFx((snapshot) => snapshot.lastPackageId),
+			writeFx: (lastPackageId) =>
 				updateFx((snapshot) => ({
 					...snapshot,
 					lastPackageId,

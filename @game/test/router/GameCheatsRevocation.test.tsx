@@ -1,9 +1,10 @@
 import { GameMenuCheats } from "~/game-menu/ui/GameMenuCheats";
+import type { useCheatsController } from "~/game-cheat/ui/useCheatsController";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, type PropsWithChildren, type ComponentProps } from "react";
+import { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { Outlet, RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -27,19 +28,18 @@ vi.mock("~/game-shell/ui/PlayableGameResources", () => ({
 vi.mock("~/launcher/ui/LauncherStartupHydrator", () => ({
 	LauncherStartupHydrator: () => null,
 }));
-let latestModel:
-	| ComponentProps<typeof import("~/game-cheat/ui/Cheats").Cheats>["model"]
-	| undefined;
+let latestModel: useCheatsController.Output["model"] | undefined;
 const readModelFn = () => {
 	if (!latestModel) throw new Error("Expected the mounted Cheats model.");
 	return latestModel;
 };
-vi.mock("~/game-cheat/ui/Cheats", async (importOriginalFn) => {
-	const original = await importOriginalFn<typeof import("~/game-cheat/ui/Cheats")>();
+vi.mock("~/game-cheat/ui/useCheatsController", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/game-cheat/ui/useCheatsController")>();
 	return {
-		Cheats: (props: ComponentProps<typeof original.Cheats>) => {
-			latestModel = props.model;
-			return <original.Cheats {...props} />;
+		useCheatsController: (props: useCheatsController.Props) => {
+			const output = original.useCheatsController(props);
+			latestModel = output.model;
+			return output;
 		},
 	};
 });

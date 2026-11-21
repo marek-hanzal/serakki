@@ -1,4 +1,4 @@
-// long-file: 496 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
+// long-file: 488 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -447,14 +447,6 @@ export const useGameMenuActions = ({
 			() => ({
 				status: translate("One moment…"),
 			}),
-		)
-		.with(
-			{
-				successfulCommand: {
-					command: "save-and-exit",
-				},
-			},
-			() => undefined,
 		)
 		.with(
 			{

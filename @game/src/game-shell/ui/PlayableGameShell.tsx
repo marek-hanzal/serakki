@@ -4,7 +4,7 @@ import { useGamePresentationRetirement } from "~/game-shell/ui/useGamePresentati
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
-import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
+import { ItemDetailDialog } from "~/item-detail/ui/ItemDetailDialog";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
@@ -107,7 +107,7 @@ const GameShellLayers = ({
 						<GameTileScene routePresentation={routePresentation}>
 							{children}
 						</GameTileScene>
-						<ItemDetailModal />
+						<ItemDetailDialog />
 						<SpaceTransitionNotice />
 					</GameSceneProvider>
 				</ItemDetailProvider>

@@ -35,6 +35,6 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 
 ## Impact
 
-Likely affected: desktop entry and installed Game acquisition (continuation, lease lifetime), the Settings preference binding, and engine interactions, Item Detail and bundled media when practice definitions change. Shared preview paint belongs to [`primitive` tokens](../../@game/src/primitive/ui/tokens.css) and [`PreviewStyle`](../../@game/src/primitive/constant/PreviewStyle.ts).
+Likely affected: desktop entry and installed Game acquisition (continuation, lease lifetime), the Settings preference binding, and engine interactions, Item Detail and bundled media when practice definitions change. Shared preview paint belongs to [`primitive` tokens](../../@game/src/primitive/ui/tokens.css); the preview frame belongs to [`TutorialExample`](../../@game/src/game-onboarding/ui/TutorialExample.tsx).
 
 Not affected: engine rules, save formats, package compatibility, installed-resource serialization, Studio authoring and ordinary Game Menu playback.

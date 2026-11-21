@@ -1,4 +1,4 @@
-// long-file: 311 lines; one paused-menu dialog: backdrop, motion and every action control bind one useGameMenuActions output and host its overlay panels.
+// long-file: 312 lines; one paused-menu dialog: backdrop, motion and every action control bind one useGameMenuActions output and host its overlay panels.
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameSaveMenu } from "~/game-menu/ui/GameSaveMenu";
@@ -18,7 +18,8 @@ import {
 import { motion } from "motion/react";
 
 import type { Game } from "~/installed-game/type/Game";
-import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
+import { useAtomValue } from "@effect/atom-react";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { MenuStyle } from "~/primitive/constant/MenuStyle";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
@@ -51,7 +52,7 @@ interface GameMenuDialogProps extends useGameMenuDialogController.Props {
 export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) => {
 	const { translate } = useGameTranslation();
 
-	const cheatAvailability = useCheatAvailability();
+	const cheatToolsAvailable = useAtomValue(CheatAvailabilityAtom);
 	const controller = useGameMenuDialogController({
 		game,
 		phase,
@@ -230,7 +231,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 								<Settings2 className="size-5 shrink-0 text-subtle" />
 								{translate("Settings")}
 							</LinkButton>
-							{cheatAvailability.available ? (
+							{cheatToolsAvailable ? (
 								<LinkButton
 									data-action="open cheats"
 									ref={controller.cheatsTriggerRef}

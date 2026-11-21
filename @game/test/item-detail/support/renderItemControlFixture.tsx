@@ -1,14 +1,11 @@
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, type ReactNode } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
-import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 
@@ -43,7 +40,6 @@ export const detail: GameViewSchema.Detail = {
 		line,
 	],
 };
-const readDetailFn = (view: GameWorkerClient.View) => view.view.detail ?? undefined;
 
 /** Only delivered DTOs enter these providers. New publications may precede React's next render. */
 export const renderItemControlFixture = async <Props, Output>(
@@ -61,12 +57,6 @@ export const renderItemControlFixture = async <Props, Output>(
 		output = useControlFn(props);
 		return null;
 	};
-	const Projection = ({ children }: { readonly children: ReactNode }) => {
-		const projection = useGameViewSelector(current.game, readDetailFn);
-		return (
-			<ItemDetailProjectionContext value={projection}>{children}</ItemDetailProjectionContext>
-		);
-	};
 	const renderFn = (props = initialProps) =>
 		act(async () =>
 			root.render(
@@ -82,9 +72,7 @@ export const renderItemControlFixture = async <Props, Output>(
 								canSubmitFn: () => true,
 							}}
 						>
-							<Projection>
-								<Probe props={props} />
-							</Projection>
+							<Probe props={props} />
 						</ItemDetailIntentContext>
 					</GameEngineContext>
 				</RegistryContext>,

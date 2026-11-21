@@ -9,7 +9,7 @@ it.each([
 	"unavailable",
 	"hidden",
 ] as const)(
-	"retires a connected Action when the Worker projects %s and shows only the supplied hint",
+	"retires a connected Action's retained click when the Worker projects it %s",
 	async (blocker) => {
 		const f = await setup({
 			ui: "action",
@@ -49,9 +49,6 @@ it.each([
 		);
 		if (blocker === "hidden") expect(current).toBeNull();
 		else expect(current?.disabled).toBe(true);
-		expect(f.container.querySelector('[data-ui="ItemActionBlockingHint"]')?.textContent).toBe(
-			blocker === "hidden" ? undefined : "Find the missing flag first.",
-		);
 	},
 );
 

@@ -21,8 +21,8 @@ vi.mock("~/game-scene/ui/GameSceneProvider", () => ({
 	GameSceneProvider: ({ children }: { readonly children?: ReactNode }) => children,
 }));
 
-vi.mock("~/item-detail/ui/ItemDetailModal", () => ({
-	ItemDetailModal: () => null,
+vi.mock("~/item-detail/ui/ItemDetailDialog", () => ({
+	ItemDetailDialog: () => null,
 }));
 
 vi.mock("~/game-menu/ui/GameMenu", () => ({

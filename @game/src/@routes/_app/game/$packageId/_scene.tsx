@@ -5,7 +5,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
-import { GameShell } from "~/game-shell/ui/GameShell";
+import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 
 /**
  * Lifetime boundary for playable Board leaf. Exact-Game audio,
@@ -21,9 +21,12 @@ export const Route = createFileRoute("/_app/game/$packageId/_scene")({
 		const game = usePackageGameEngine();
 		return (
 			<PlayableGameResources>
-				<GameShell menu={<RoutedGameMenu game={game} />}>
+				<PlayableGameShell
+					menu={<RoutedGameMenu game={game} />}
+					routePresentation="fullscreen"
+				>
 					<Outlet />
-				</GameShell>
+				</PlayableGameShell>
 			</PlayableGameResources>
 		);
 	}),

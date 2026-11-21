@@ -2,6 +2,7 @@ import { useAnimationControls } from "motion/react";
 import { Clock, Effect, Fiber, Random } from "effect";
 import { type RefObject, useLayoutEffect, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 
 const firstDelayRangeMs = {
 	maximum: 90_000,
@@ -19,7 +20,6 @@ export namespace useAboutJumpscareMotion {
 	export interface Props {
 		readonly active: boolean;
 		readonly containerRef: RefObject<HTMLDivElement | null>;
-		readonly portraitUrls: readonly string[];
 	}
 }
 
@@ -27,17 +27,16 @@ export namespace useAboutJumpscareMotion {
 export const useAboutJumpscareMotion = ({
 	active,
 	containerRef,
-	portraitUrls,
 }: useAboutJumpscareMotion.Props) => {
 	const controls = useAnimationControls();
-	const [portraitUrl, setPortraitUrlFn] = useState(portraitUrls[0] ?? "");
+	const [portraitUrl, setPortraitUrlFn] = useState<string>(AboutPortraitUrls[0]);
 
 	useLayoutEffect(() => {
 		// Motion is mounted here; cleanup only stops it because set() is invalid after Motion unmounts.
 		controls.set({
 			opacity: 0,
 		});
-		if (!active || portraitUrls.length === 0) return;
+		if (!active) return;
 
 		let disposed = false;
 		const fiber = RendererRuntime.runFork(
@@ -60,7 +59,9 @@ export const useAboutJumpscareMotion = ({
 					const startRotation = yield* Random.nextBetween(-8, 8);
 
 					const nextPortraitUrl =
-						portraitUrls[Math.floor((yield* Random.next) * portraitUrls.length)] ?? "";
+						AboutPortraitUrls[
+							Math.floor((yield* Random.next) * AboutPortraitUrls.length)
+						] ?? AboutPortraitUrls[0];
 					const endRotation = startRotation + (yield* Random.nextBetween(-5, 5));
 					if (disposed) return;
 					setPortraitUrlFn(nextPortraitUrl);
@@ -131,11 +132,10 @@ export const useAboutJumpscareMotion = ({
 		active,
 		containerRef,
 		controls,
-		portraitUrls,
 	]);
 
 	return {
 		controls,
-		portraitUrl: portraitUrls.includes(portraitUrl) ? portraitUrl : (portraitUrls[0] ?? ""),
+		portraitUrl,
 	};
 };

@@ -8,7 +8,7 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
+import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 
 export type LocalServices =
@@ -22,5 +22,5 @@ export type LocalServices =
 	| GameLanguagePreferences
 	| GameOnboardingPreferences
 	| CursorSizePreferences
-	| LauncherPreferences
+	| LastPlayedPackage
 	| DiagnosticDelivery;

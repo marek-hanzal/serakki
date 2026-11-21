@@ -84,28 +84,20 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: concrete Node HTTP1 adapter boundary, never an HTTP2 listener
 			const middleware = nodeHandlerFn as RequestListener;
 			const server = createServer((request, response) => {
-				let pathname: string;
-				try {
-					pathname = new URL(request.url ?? "/", origin).pathname;
-				} catch {
+				if (!URL.canParse(request.url ?? "/", origin)) {
 					response.writeHead(400).end();
 					return;
 				}
 
-				const publicApi = pathname === "/api/health";
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
 
-				if (
-					!publicApi &&
-					request.headers.origin !== undefined &&
-					request.headers.origin !== origin
-				) {
+				if (request.headers.origin !== undefined && request.headers.origin !== origin) {
 					response.writeHead(404).end();
 					return;
 				}
-				if (!publicApi && !localUi) {
+				if (!localUi) {
 					response.writeHead(404).end();
 					return;
 				}

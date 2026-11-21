@@ -54,7 +54,6 @@ export const LauncherPageLayout = ({
 	const presentation = launcherPagePresentation[page];
 	return (
 		<LauncherScene
-			compactHero={page === "games"}
 			dataUi="LauncherPageLayout"
 			foregroundOverlay={foregroundOverlay}
 			hero={hero}

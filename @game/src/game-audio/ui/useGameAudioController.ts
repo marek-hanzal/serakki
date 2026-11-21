@@ -1,4 +1,4 @@
-// long-file: 356 lines; the Game audio subscription, controls, and mixer leases share one session lifetime.
+// long-file: 304 lines; the Game audio subscription, controls, and mixer leases share one session lifetime.
 import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -19,13 +19,22 @@ import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { PackageGameEngineContext } from "~/game-presentation/context/PackageGameEngineContext";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 
+const logGameAudioFailureFx = (message: string, cause: Cause.Cause<unknown>) =>
+	Effect.sync(() => {
+		const failure = readExactCauseFailureFn(cause);
+		console.error(message, Option.isSome(failure) ? failure.value : cause);
+	});
+
+/** Audio is best effort: a non-interrupt failure is logged and gameplay continues. */
+const reportGameAudioFailureFx = <A, E, R>(effect: Effect.Effect<A, E, R>, message: string) =>
+	effect.pipe(
+		Effect.catchCause((cause) =>
+			Cause.hasInterruptsOnly(cause) ? Effect.void : logGameAudioFailureFx(message, cause),
+		),
+	);
+
 const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor | undefined) =>
 	useMemo(() => {
-		const logGameAudioFailureFx = (message: string, cause: Cause.Cause<unknown>) =>
-			Effect.sync(() => {
-				const failure = readExactCauseFailureFn(cause);
-				console.error(message, Option.isSome(failure) ? failure.value : cause);
-			});
 		const audioAtom = RendererCommandRuntime.atom((get) =>
 			Effect.gen(function* () {
 				const context = yield* Effect.context<never>();
@@ -43,17 +52,10 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 								});
 					}),
 					(audio) =>
-						audio.closeFx.pipe(
-							Effect.catchCause((cause) =>
-								Cause.hasInterruptsOnly(cause)
-									? Effect.void
-									: logGameAudioFailureFx(
-											"Serakki game audio disposal failed; gameplay continues.",
-											cause,
-										),
-							),
-							Effect.ensuring(Effect.sync(() => unregisterFn?.())),
-						),
+						reportGameAudioFailureFx(
+							audio.closeFx,
+							"Serakki game audio disposal failed; gameplay continues.",
+						).pipe(Effect.ensuring(Effect.sync(() => unregisterFn?.()))),
 					{
 						interruptible: true,
 					},
@@ -79,18 +81,10 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 				const applySoundFn = () => {
 					if (!active) return;
 					runSyncFn(
-						audio
-							.setSoundFx(get.once(SoundSettingsAtom))
-							.pipe(
-								Effect.catchCause((cause) =>
-									Cause.hasInterruptsOnly(cause)
-										? Effect.void
-										: logGameAudioFailureFx(
-												"Serakki game audio sound update failed; gameplay continues.",
-												cause,
-											),
-								),
-							),
+						reportGameAudioFailureFx(
+							audio.setSoundFx(get.once(SoundSettingsAtom)),
+							"Serakki game audio sound update failed; gameplay continues.",
+						),
 					);
 				};
 				yield* Effect.acquireRelease(
@@ -104,18 +98,10 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 				const applyPlaylistFn = () => {
 					if (!active) return;
 					runSyncFn(
-						audio
-							.setPlaylistFx(game.getStatusFn().currentPlaylistUid ?? undefined)
-							.pipe(
-								Effect.catchCause((cause) =>
-									Cause.hasInterruptsOnly(cause)
-										? Effect.void
-										: logGameAudioFailureFx(
-												"Serakki playlist update failed; gameplay continues.",
-												cause,
-											),
-								),
-							),
+						reportGameAudioFailureFx(
+							audio.setPlaylistFx(game.getStatusFn().currentPlaylistUid ?? undefined),
+							"Serakki playlist update failed; gameplay continues.",
+						),
 					);
 				};
 				yield* Effect.acquireRelease(
@@ -130,16 +116,9 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 		).pipe(Atom.setIdleTTL(0));
 		const unlockAtom = RendererCommandRuntime.fn(
 			(_: void, get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) => audio.unlockFx),
-					Effect.catchCause((cause) =>
-						Cause.hasInterruptsOnly(cause)
-							? Effect.void
-							: logGameAudioFailureFx(
-									"Serakki game audio unlock failed; gameplay continues.",
-									cause,
-								),
-					),
+				reportGameAudioFailureFx(
+					get.result(audioAtom).pipe(Effect.flatMap((audio) => audio.unlockFx)),
+					"Serakki game audio unlock failed; gameplay continues.",
 				),
 			{
 				concurrent: true,
@@ -147,16 +126,9 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 		).pipe(Atom.setIdleTTL(0));
 		const prepareAtom = RendererCommandRuntime.fn(
 			(_: void, get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) => audio.prepareFx),
-					Effect.catchCause((cause) =>
-						Cause.hasInterruptsOnly(cause)
-							? Effect.void
-							: logGameAudioFailureFx(
-									"Serakki game audio preparation failed; gameplay continues.",
-									cause,
-								),
-					),
+				reportGameAudioFailureFx(
+					get.result(audioAtom).pipe(Effect.flatMap((audio) => audio.prepareFx)),
+					"Serakki game audio preparation failed; gameplay continues.",
 				),
 			{
 				concurrent: true,
@@ -164,42 +136,15 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 		).pipe(Atom.setIdleTTL(0));
 		const playBatchAtom = RendererCommandRuntime.fn(
 			(cues: readonly GameAudioCue[], get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) => {
-						return cues.length === 0 ? Effect.void : audio.playFx(cues);
-					}),
-					Effect.catchCause((cause) =>
-						Cause.hasInterruptsOnly(cause)
-							? Effect.void
-							: logGameAudioFailureFx(
-									"Serakki game audio batch failed; gameplay continues.",
-									cause,
-								),
-					),
-				),
-			{
-				concurrent: true,
-			},
-		).pipe(Atom.setIdleTTL(0));
-		const playSfxEventAtom = RendererCommandRuntime.fn(
-			(event: PresentationSfxEventEnumSchema.Type, get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) =>
-						audio.playFx([
-							{
-								event,
-								strength: 1,
-							},
-						]),
-					),
-					Effect.catchCause((cause) =>
-						Cause.hasInterruptsOnly(cause)
-							? Effect.void
-							: logGameAudioFailureFx(
-									"Serakki game audio cue failed; gameplay continues.",
-									cause,
-								),
-					),
+				reportGameAudioFailureFx(
+					get
+						.result(audioAtom)
+						.pipe(
+							Effect.flatMap((audio) =>
+								cues.length === 0 ? Effect.void : audio.playFx(cues),
+							),
+						),
+					"Serakki game audio batch failed; gameplay continues.",
 				),
 			{
 				concurrent: true,
@@ -208,7 +153,6 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 		return {
 			audioAtom,
 			playBatchAtom,
-			playSfxEventAtom,
 			prepareAtom,
 			unlockAtom,
 		};
@@ -240,7 +184,6 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const prepareFn = useAtomSet(audioAtoms.prepareAtom);
 	const unlockFn = useAtomSet(audioAtoms.unlockAtom);
 	const playBatchFn = useAtomSet(audioAtoms.playBatchAtom);
-	const playSfxEventAtomFn = useAtomSet(audioAtoms.playSfxEventAtom);
 
 	useLayoutEffect(() => {
 		activeAudioAtomsRef.current = audioAtoms;
@@ -333,12 +276,17 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const playSfxEventFn = useCallback(
 		(event: PresentationSfxEventEnumSchema.Type) => {
 			if (!game.presentation.isRetiredFn() && activeAudioAtomsRef.current === audioAtoms)
-				playSfxEventAtomFn(event);
+				playBatchFn([
+					{
+						event,
+						strength: 1,
+					},
+				]);
 		},
 		[
 			audioAtoms,
 			game,
-			playSfxEventAtomFn,
+			playBatchFn,
 		],
 	);
 	const control = useMemo(

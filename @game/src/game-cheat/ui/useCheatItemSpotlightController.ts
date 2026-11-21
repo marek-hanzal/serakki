@@ -1,3 +1,4 @@
+// long-file: 273 lines; one Spotlight controller whose phase, hotkey, focus restore and spawn status bind one surface.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
@@ -15,7 +16,6 @@ import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContex
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 const errorMessageFn = (error: unknown) =>
@@ -74,9 +74,7 @@ export const useCheatItemSpotlightController = ({
 	const spawn = use(CheatItemSpawnContext);
 	if (spawn === null) throw new Error("CheatItemSpawnProvider is not mounted.");
 	const items = useMemo(() => {
-		const exit = Effect.runSyncExit(
-			readCheatItemCatalogFx().pipe(Effect.provideService(GameConfigFx, game.config)),
-		);
+		const exit = Effect.runSyncExit(readCheatItemCatalogFx(game.config));
 		if (Exit.isFailure(exit)) throw exit.cause;
 		return exit.value.map(({ itemUid, sourceResourceUid, title }) => ({
 			itemUid,

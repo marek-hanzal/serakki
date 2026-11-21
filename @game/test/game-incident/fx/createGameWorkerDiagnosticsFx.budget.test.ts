@@ -17,7 +17,7 @@ it("preserves the original canonical fatal with an unreadable relation in the er
 						throw new Error("Unreadable relation");
 					},
 				});
-				fixture.execution.freezeFn("ui", failure);
+				fixture.execution.freezeFn("presentation", failure);
 				yield* fixture.execution.quiesceFx;
 				const capture = yield* fixture.captureFx;
 				expect(fixture.execution.readSnapshotFn().fatal?.cause).toBe(failure);
@@ -26,7 +26,7 @@ it("preserves the original canonical fatal with an unreadable relation in the er
 					event: "session-failed",
 					level: "fatal",
 					data: {
-						source: "ui",
+						source: "presentation",
 						error: {
 							message: "Original product failure",
 						},

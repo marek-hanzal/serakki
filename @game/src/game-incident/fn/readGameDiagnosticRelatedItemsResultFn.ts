@@ -5,7 +5,9 @@ import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/G
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameDiagnosticCollectionLimit } from "~/game-incident/constant/GameDiagnosticCollectionLimit";
+/** Maximum emitted runtime ids and item uids per related-item result. */
+const GameDiagnosticCollectionLimit = 100;
+
 const relatedItemDepthLimit = 32;
 
 const relatedItemEntryLimit = 10_000;

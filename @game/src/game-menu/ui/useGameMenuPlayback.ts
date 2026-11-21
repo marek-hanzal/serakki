@@ -27,9 +27,11 @@ const bindPlaybackReaderFx = Effect.fn("bindPlaybackReaderFx")(function* (
 
 /** Installed-game menu owns playback until its exit completes; native wake never closes it. */
 export const useGameMenuPlayback = (
-	game: Pick<GameWorkerClient, "setPauseReasonFn" | "failStopFn">,
-	presentation: GamePresentation,
+	game: Pick<GameWorkerClient, "setPauseReasonFn" | "failStopFn"> & {
+		readonly presentation: GamePresentation;
+	},
 ) => {
+	const { presentation } = game;
 	const { phase, openForSystemPauseFn } = useGameMenuControl();
 	const closed = phase === "closed";
 	const reportFailureFn = useCallback(

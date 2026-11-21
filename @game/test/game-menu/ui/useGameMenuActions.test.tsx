@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
-import { Cause, Deferred, Effect, Layer } from "effect";
+import { Deferred, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -191,42 +191,4 @@ it("admits quick-load only while the captured navigation visit stays current", a
 	expect(loadFn).not.toHaveBeenCalled();
 	expect(h.readFn().pending).toBe(false);
 	expect(game.getStatusFn().lifecycle).toBe("active");
-});
-
-it("presents rejected save validation without retiring the Game or blocking quick-save", async () => {
-	const rejected = {
-		code: "admission-rejected",
-		message: "Saved state refers to an unavailable Item.",
-	} satisfies GameWorkerErrorSchema.Type;
-	const manualSaveFn = vi.fn(() => undefined);
-	const game = await createGameFn(
-		Effect.sync(manualSaveFn),
-		Effect.succeed([
-			{
-				slot: "manual",
-				savedAt: 1_700_000_000_000,
-			},
-		]),
-	);
-	const loadFn = vi.fn(() => Promise.reject(Cause.fail(rejected)));
-	const h = await renderActionsFn(game, {
-		captureLoadAdmissionFn: () => () => true,
-		mainMenuFn: async () => undefined,
-		hardResetFn: async () => undefined,
-		loadFn,
-	});
-
-	await h.pressFn("F9");
-	expect(loadFn).toHaveBeenCalledExactlyOnceWith("manual");
-	expect(h.readFn().status).toContain(rejected.message);
-	expect(h.readFn().pending).toBe(false);
-	expect(game.presentation.isRetiredFn()).toBe(false);
-	expect(game.getStatusFn().lifecycle).toBe("active");
-	expect(game.failStopFn).not.toHaveBeenCalled();
-	expect(game.getFatalErrorFn()).toBeNull();
-
-	await h.pressFn("F5");
-	expect(manualSaveFn).toHaveBeenCalledOnce();
-	expect(h.readFn().status).not.toContain(rejected.message);
-	expect(h.readFn().pending).toBe(false);
 });

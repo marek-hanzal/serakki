@@ -52,6 +52,32 @@ export const useRootFatalErrorController = ({
 	const [exportResult, setExportResultFn] = useState<AsyncResult.AsyncResult<boolean, unknown>>(
 		AsyncResult.initial(),
 	);
+	// Diagnostics must not throw back into the boundary they are trying to report.
+	const recordFn = ({
+		level,
+		message,
+		value,
+		prefix,
+		unrecordedMessage,
+	}: {
+		readonly level: "fatal" | "error";
+		readonly message: string;
+		readonly value: unknown;
+		readonly prefix: string;
+		readonly unrecordedMessage: string;
+	}) => {
+		const exit = RendererRuntime.runSyncExit(
+			writeApplicationLogFx({
+				level,
+				message,
+				body: formatApplicationDiagnosticTextFn({
+					value,
+					prefix,
+				}),
+			}),
+		);
+		if (Exit.isFailure(exit)) console.error(unrecordedMessage);
+	};
 	const files = RendererRuntime.runSyncExit(DiagnosticsFiles);
 	const canOpenDiagnostics = Exit.isSuccess(files) && files.value.openDirectoryFx !== undefined;
 	const exportFx = Exit.isSuccess(files) ? files.value.exportFx : undefined;
@@ -68,18 +94,13 @@ export const useRootFatalErrorController = ({
 	]);
 	useEffect(() => {
 		console.error("Serakki renderer entered the fatal lifecycle boundary.");
-		const exit = RendererRuntime.runSyncExit(
-			writeApplicationLogFx({
-				level: "fatal",
-				message: "Renderer entered the fatal boundary",
-				body: formatApplicationDiagnosticTextFn({
-					value: error,
-					prefix: "Boundary: renderer root",
-				}),
-			}),
-		);
-		// Diagnostics must not throw back into the boundary they are trying to report.
-		if (Exit.isFailure(exit)) console.error("Serakki could not record the fatal error.");
+		recordFn({
+			level: "fatal",
+			message: "Renderer entered the fatal boundary",
+			value: error,
+			prefix: "Boundary: renderer root",
+			unrecordedMessage: "Serakki could not record the fatal error.",
+		});
 	}, [
 		error,
 	]);
@@ -99,18 +120,13 @@ export const useRootFatalErrorController = ({
 			if (Exit.isFailure(exit)) {
 				console.error("Serakki could not open diagnostics.");
 				// Late evidence still belongs to the native writer's path masking, never renderer console.
-				const recorded = RendererRuntime.runSyncExit(
-					writeApplicationLogFx({
-						level: "error",
-						message: "Could not open diagnostics",
-						body: formatApplicationDiagnosticTextFn({
-							value: exit.cause,
-							prefix: "Boundary: renderer diagnostics",
-						}),
-					}),
-				);
-				if (Exit.isFailure(recorded))
-					console.error("Serakki could not record the diagnostics failure.");
+				recordFn({
+					level: "error",
+					message: "Could not open diagnostics",
+					value: exit.cause,
+					prefix: "Boundary: renderer diagnostics",
+					unrecordedMessage: "Serakki could not record the diagnostics failure.",
+				});
 			}
 		});
 	};
@@ -132,18 +148,13 @@ export const useRootFatalErrorController = ({
 				setExportResultFn(AsyncResult.fromExit(exit));
 			if (Exit.isFailure(exit)) {
 				console.error("Serakki could not export diagnostics.");
-				const recorded = RendererRuntime.runSyncExit(
-					writeApplicationLogFx({
-						level: "error",
-						message: "Could not export diagnostics",
-						body: formatApplicationDiagnosticTextFn({
-							value: exit.cause,
-							prefix: "Boundary: renderer diagnostics export",
-						}),
-					}),
-				);
-				if (Exit.isFailure(recorded))
-					console.error("Serakki could not record the diagnostics failure.");
+				recordFn({
+					level: "error",
+					message: "Could not export diagnostics",
+					value: exit.cause,
+					prefix: "Boundary: renderer diagnostics export",
+					unrecordedMessage: "Serakki could not record the diagnostics failure.",
+				});
 			}
 		});
 	};

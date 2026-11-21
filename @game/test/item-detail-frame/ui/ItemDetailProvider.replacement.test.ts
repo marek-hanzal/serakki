@@ -63,7 +63,6 @@ it("applies a Worker-selected successor and terminal target without replaying op
 			itemUid: 103,
 			origin,
 			removedAtSequence: 4,
-			preserveScroll: true,
 		},
 	});
 	expect(playSfxEventFn).toHaveBeenCalledTimes(1);
@@ -77,7 +76,7 @@ it("applies a Worker-selected successor and terminal target without replaying op
 	});
 });
 
-it("ignores another watch and resets scroll policy on a manual target change", async () => {
+it("ignores another watch and follows its own watch until a manual target change", async () => {
 	const { readControl, publishDetailFn, game } = await renderProvider();
 	await act(async () =>
 		openItemDetail(readControl(), {
@@ -129,7 +128,6 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 	expect(readControl().state).toMatchObject({
 		target: {
 			itemId: 9042,
-			preserveScroll: true,
 		},
 	});
 	await act(async () =>
@@ -142,7 +140,6 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 	expect(manual.target).toMatchObject({
 		itemId: 9043,
 	});
-	expect(manual.target).not.toHaveProperty("preserveScroll");
 });
 
 it("closes on Board epoch change and never revives an exiting detail from a later projection", async () => {

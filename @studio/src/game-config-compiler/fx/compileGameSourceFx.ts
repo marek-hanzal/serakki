@@ -9,7 +9,7 @@ import type { GameCompilationResultSchema } from "../schema/GameCompilationResul
 import type { GameSourceFile } from "~studio/game-config-source/type/GameSourceFile";
 import type { GameSourceProvenanceSchema } from "~/game-config-diagnostic/schema/GameSourceProvenanceSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
+import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
@@ -63,7 +63,7 @@ const readSourcePathFn = (
 export const compileGameSourceFx = Effect.fn("compileGameSourceFx")(function* (
 	source: GameSourceFile | undefined,
 	skipValidation = false,
-	resources?: ReadonlyArray<ResourceDescriptorSchema.Type>,
+	resources?: ReadonlyArray<ResourceDescriptor>,
 ) {
 	const provenance = readSourceProvenanceFn(source);
 	const parsed = GameConfigSchema.safeParse(source?.value);

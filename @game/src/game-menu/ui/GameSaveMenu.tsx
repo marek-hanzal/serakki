@@ -100,7 +100,7 @@ export const GameSaveMenu = ({
 	const focus = useOverlayFocus({
 		onCloseFn,
 	});
-	const { saves, readAtMs, error, pending, refreshFn } = useGameSaveSlots({
+	const { saves, readAtMs, failed, pending, refreshFn } = useGameSaveSlots({
 		game,
 	});
 	const empty = saves !== undefined && !saves.some((save) => save.savedAt !== null);
@@ -153,7 +153,7 @@ export const GameSaveMenu = ({
 					<h2 className="min-w-0 text-2xl font-semibold">{translate("Load game")}</h2>
 				</header>
 				<Scrollable className="min-h-0 px-6 py-5">
-					{error !== undefined ? (
+					{failed ? (
 						<div
 							className="mb-5 flex items-center justify-between gap-5 rounded-xl bg-danger/10 px-4 py-3 text-sm"
 							data-ui="GameSaveReadFailure"

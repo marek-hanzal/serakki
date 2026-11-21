@@ -4,7 +4,6 @@ import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
-import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
 
 const buttonFn = (host: HTMLElement) => {
@@ -134,60 +133,4 @@ it("retires retained export callbacks across departure and another menu visit, i
 	);
 	f.registry.dispose();
 	expect(() => exportFn()).not.toThrow();
-});
-
-it("keeps accepted export settlement and cleanup in the canonical Atom across menu departure and remount", async () => {
-	const gate = Promise.withResolvers<boolean>();
-	const cleanupFn = vi.fn();
-	const f = await mountMainMenuNavigationFn({
-		diagnosticsExportFx: Effect.promise(() => gate.promise).pipe(
-			Effect.ensuring(Effect.sync(cleanupFn)),
-		),
-	});
-	await act(async () => buttonFn(f.host).click());
-	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
-	await act(async () =>
-		f.navigateFn({
-			to: "/settings",
-		}),
-	);
-	expect(cleanupFn).not.toHaveBeenCalled();
-	await act(async () =>
-		f.navigateFn({
-			to: "/main-menu",
-		}),
-	);
-	expect(buttonFn(f.host).disabled).toBe(true);
-	await act(async () => buttonFn(f.host).click());
-	expect(f.exportFn).toHaveBeenCalledOnce();
-	await act(async () => gate.resolve(true));
-	await vi.waitFor(() => expect(cleanupFn).toHaveBeenCalledOnce());
-	expect(f.registry.get(ExportDiagnosticsAtom).kind).toBe("idle");
-	expect(buttonFn(f.host).disabled).toBe(false);
-});
-
-it("retains an accepted export's exact typed failure after departure without a second UI result owner", async () => {
-	const gate = Promise.withResolvers<Effect.Effect<boolean, unknown>>();
-	const failure = new Error("Native export refused");
-	const f = await mountMainMenuNavigationFn({
-		diagnosticsExportFx: Effect.promise(() => gate.promise).pipe(Effect.flatten),
-	});
-	await act(async () => buttonFn(f.host).click());
-	await vi.waitFor(() => expect(f.exportFn).toHaveBeenCalledOnce());
-	await act(async () =>
-		f.navigateFn({
-			to: "/settings",
-		}),
-	);
-	await act(async () => gate.resolve(Effect.fail(failure)));
-	await vi.waitFor(() => {
-		const state = f.registry.get(ExportDiagnosticsAtom);
-		if (state.kind !== "error") throw new Error("Export has not failed yet.");
-		expect(state.error).toBe(failure);
-	});
-	await act(async () =>
-		f.navigateFn({
-			to: "/main-menu",
-		}),
-	);
 });

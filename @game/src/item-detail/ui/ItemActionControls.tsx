@@ -2,7 +2,7 @@ import type { ProductionLineSchema } from "~/production/schema/ProductionLineSch
 import { LoaderCircle, Play } from "lucide-react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
-import { useItemActionController } from "~/item-detail/ui/useItemActionController";
+import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -28,11 +28,11 @@ const ActionButton = ({
 	const { translateLineFn } = useGamePackTranslation();
 	const unavailable =
 		disabled || detail.actionLineDisabled || !detail.canMake || detail.activeJob !== undefined;
-	const controller = useItemActionController({
+	const controller = useItemLineMakeController({
 		ownerItemId,
 		productionUid: line.uid,
-		disabled: unavailable,
-		ready: detail.actionLinePlayReady,
+		disabled: unavailable || !detail.actionLinePlayReady,
+		exclusive: true,
 	});
 	return (
 		<PrimaryButton
@@ -41,7 +41,7 @@ const ActionButton = ({
 			className="min-h-14 w-full gap-3 px-6 py-3 text-xl whitespace-normal"
 			disabled={unavailable || !detail.actionLinePlayReady || controller.pending}
 			cursorIntent={controller.pending && !detail.actionLineDisabled ? "wait" : undefined}
-			onClick={controller.startFn}
+			onClick={controller.makeFn}
 		>
 			{controller.pending ? (
 				<LoaderCircle className="size-5 shrink-0 animate-spin" />

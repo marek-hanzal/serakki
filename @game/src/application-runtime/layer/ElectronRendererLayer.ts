@@ -26,8 +26,6 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
-import { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
-import { createElectronPlatformIdentityFx } from "~/platform-identity/fx/createElectronPlatformIdentityFx";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 
@@ -75,10 +73,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.effect(
 		PlatformOverlay,
 		createElectronPlatformOverlayFx(() => window.serakki.overlay),
-	),
-	Layer.effect(
-		PlatformIdentity,
-		createElectronPlatformIdentityFx(() => window.serakki.platform),
 	),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(

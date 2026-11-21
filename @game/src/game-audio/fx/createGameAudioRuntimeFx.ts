@@ -1,3 +1,4 @@
+// long-file: 432 lines; one audio runtime owns the AudioContext, music crossfade slots and the SFX slot pool under one disposal lifetime.
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
 import { Effect, Exit, FiberMap, Random, Scope } from "effect";
 import { isMatching, P } from "ts-pattern";
@@ -195,11 +196,8 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 
 		const releaseSfxSlotFn = (slot: SfxSlot) => {
 			if (!slot.busy) return;
-			media.clearFn(slot.audio);
 			slot.busy = false;
-			media.pauseFn(slot.audio);
-			slot.audio.removeAttribute("src");
-			slot.audio.load();
+			clearSlotFn(slot);
 		};
 
 		const createSfxSlotFn = (activeContext: AudioContext): SfxSlot => {

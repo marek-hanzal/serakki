@@ -44,7 +44,7 @@ it("keeps tick-only commits quiet while preserving semantic and fatal context", 
 					enumerable: true,
 					value: owner.id,
 				});
-				fixture.execution.freezeFn("ui", failure);
+				fixture.execution.freezeFn("presentation", failure);
 				yield* fixture.execution.quiesceFx;
 				const capture = yield* fixture.captureFx;
 				expect(fixture.execution.readSnapshotFn().fatal?.cause).toBe(failure);
@@ -53,7 +53,7 @@ it("keeps tick-only commits quiet while preserving semantic and fatal context", 
 					event: "session-failed",
 					level: "fatal",
 					data: {
-						source: "ui",
+						source: "presentation",
 						sequence: before.sequence,
 						error: {
 							message: "Original product failure",

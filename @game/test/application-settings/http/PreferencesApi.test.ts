@@ -61,9 +61,9 @@ it("retires all departed preference reads before the next write acquires backend
 				readFx: pendingFx,
 				writeFx: () => Effect.void,
 			},
-			launcherPreferences: {
-				readLastPackageIdFx: pendingFx,
-				writeLastPackageIdFx: (packageId) =>
+			lastPlayedPackage: {
+				readFx: pendingFx,
+				writeFx: (packageId) =>
 					Effect.sync(() => {
 						writes.push(packageId);
 					}),

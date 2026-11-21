@@ -163,7 +163,7 @@ it.effect(
 						sessionId: installed.sessionId,
 					});
 				expect(fetchFn).toHaveBeenCalledOnce();
-				fixture.execution.freezeFn("ui", new Error("Board failure"));
+				fixture.execution.freezeFn("presentation", new Error("Board failure"));
 				yield* fixture.execution.quiesceFx;
 				const captured = yield* fixture.captureFx;
 				yield* Effect.promise(() => installed.acceptFn(captured));
@@ -197,7 +197,7 @@ it.effect(
 							message: "session-failed",
 							properties: expect.objectContaining({
 								sessionId: installed.sessionId,
-								source: "ui",
+								source: "presentation",
 							}),
 						}),
 					]),

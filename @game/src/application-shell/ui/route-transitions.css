@@ -1,3 +1,4 @@
+/* long-file: 398 lines; one view-transition sheet: every named snapshot shares its keyframes, stacking order and timing so route pairs stay consistent. */
 @keyframes serakki-vt-fade-out {
 	from {
 		opacity: 1;
@@ -179,8 +180,6 @@
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
 ::view-transition-group(serakki-panel-games),
-::view-transition-group(serakki-action-panel),
-::view-transition-group(serakki-action-progress),
 ::view-transition-group(serakki-settings-content),
 ::view-transition-group(serakki-game-board),
 ::view-transition-group(serakki-game-menu-backdrop),
@@ -211,9 +210,7 @@
 ::view-transition-group(serakki-panel-settings),
 ::view-transition-group(serakki-panel-about),
 ::view-transition-group(serakki-panel-games),
-::view-transition-group(serakki-launcher-navigation),
-::view-transition-group(serakki-action-panel),
-::view-transition-group(serakki-action-progress) {
+::view-transition-group(serakki-launcher-navigation) {
 	z-index: 40;
 	overflow: visible;
 }
@@ -247,10 +244,6 @@
 ::view-transition-new(serakki-panel-about),
 ::view-transition-old(serakki-panel-games),
 ::view-transition-new(serakki-panel-games),
-::view-transition-old(serakki-action-panel),
-::view-transition-new(serakki-action-panel),
-::view-transition-old(serakki-action-progress),
-::view-transition-new(serakki-action-progress),
 ::view-transition-old(serakki-settings-content),
 ::view-transition-new(serakki-settings-content),
 ::view-transition-old(serakki-game-board),
@@ -298,8 +291,7 @@
 ::view-transition-old(serakki-panel-settings),
 ::view-transition-old(serakki-panel-about),
 ::view-transition-old(serakki-panel-games),
-::view-transition-old(serakki-launcher-navigation),
-::view-transition-old(serakki-action-panel) {
+::view-transition-old(serakki-launcher-navigation) {
 	animation: serakki-vt-surface-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
@@ -307,18 +299,8 @@
 ::view-transition-new(serakki-panel-settings),
 ::view-transition-new(serakki-panel-about),
 ::view-transition-new(serakki-panel-games),
-::view-transition-new(serakki-launcher-navigation),
-::view-transition-new(serakki-action-panel) {
+::view-transition-new(serakki-launcher-navigation) {
 	animation: serakki-vt-surface-in 320ms 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Progress is never a card. It leaves before a destination panel/Board can appear. */
-::view-transition-old(serakki-action-progress) {
-	animation: serakki-vt-surface-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(serakki-action-progress) {
-	animation: serakki-vt-surface-in 300ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 ::view-transition-old(serakki-settings-content) {

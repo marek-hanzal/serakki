@@ -13,9 +13,6 @@ const layoutClassNames = {
 		"mx-auto grid size-full min-h-0 min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)_24rem] items-center gap-12",
 	centered:
 		"flex size-full min-h-0 min-w-0 flex-col items-center justify-center gap-[var(--ak-viewport-gap)]",
-	"fixed-hero":
-		"grid size-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] justify-items-center gap-[var(--ak-viewport-gap)]",
-	"overlaid-hero": "grid size-full min-h-0 min-w-0 justify-items-center",
 } as const;
 
 const heroSlotClassNames = {
@@ -23,8 +20,6 @@ const heroSlotClassNames = {
 	"split-hero-wide": "flex min-h-0 min-w-0 w-full items-center justify-center",
 	"split-hero": "flex min-h-0 min-w-0 w-full items-center justify-center",
 	centered: "flex shrink-0 items-center justify-center",
-	"fixed-hero": "flex min-h-0 w-full items-end justify-center",
-	"overlaid-hero": "col-start-1 row-start-1 flex min-h-0 w-full items-start justify-center",
 } as const;
 
 const contentSlotClassNames = {
@@ -32,15 +27,11 @@ const contentSlotClassNames = {
 	"split-hero-wide": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
 	"split-hero": "flex h-full min-h-0 min-w-0 flex-col items-stretch justify-center",
 	centered: "flex min-h-0 min-w-0 flex-col items-center justify-center",
-	"fixed-hero": "flex size-full min-h-0 min-w-0 flex-col items-center justify-start",
-	"overlaid-hero":
-		"relative z-10 col-start-1 row-start-1 flex size-full min-h-0 min-w-0 flex-col items-center justify-start",
 } as const;
 
 type LauncherSceneLayout = keyof typeof layoutClassNames;
 
 interface LauncherSceneProps extends PropsWithChildren {
-	readonly compactHero?: boolean;
 	readonly cursor?: Extract<CursorSemantic, "default" | "wait">;
 	readonly dataUi: string;
 	readonly foregroundOverlay?: ReactNode;
@@ -53,7 +44,6 @@ interface LauncherSceneProps extends PropsWithChildren {
 /** Shared launcher/action composition with independently animated visual primitives. */
 export const LauncherScene = ({
 	children,
-	compactHero = false,
 	cursor,
 	dataUi,
 	foregroundOverlay,
@@ -80,7 +70,7 @@ export const LauncherScene = ({
 				className={heroSlotClassNames[layout]}
 				data-ui="LauncherSceneHeroSlot"
 			>
-				{hero ?? <LauncherHero compact={compactHero} />}
+				{hero ?? <LauncherHero />}
 			</div>
 			<div
 				className={contentSlotClassNames[layout]}

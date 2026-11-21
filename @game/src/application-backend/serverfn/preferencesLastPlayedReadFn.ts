@@ -1,5 +1,5 @@
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
+import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -13,7 +13,7 @@ export const preferencesLastPlayedReadFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				return yield* (yield* LauncherPreferences).readLastPackageIdFx;
+				return yield* (yield* LastPlayedPackage).readFx;
 			}),
 			{
 				settle: false,

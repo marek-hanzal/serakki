@@ -1,4 +1,5 @@
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
+// long-file: 255 lines; one Main Menu route harness: host stubs, catalog state, router tree and mount share one render lifetime.
+import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -19,6 +20,7 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import type { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
@@ -157,7 +159,11 @@ export const mountMainMenuNavigationFn = async ({
 	const menu = createRoute({
 		getParentRoute: () => launcher,
 		path: "main-menu",
-		component: Menu,
+		// The mocked loader data is re-read with each catalog update, as a Router reload would re-read it.
+		component: () => {
+			useAtomValue(CatalogAtom);
+			return <Menu />;
+		},
 	});
 	const settings = createRoute({
 		getParentRoute: () => launcher,

@@ -1,6 +1,5 @@
 import type { Effect, Scope } from "effect";
 import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
-import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
@@ -22,7 +21,7 @@ export interface GameWorkerExecution {
 	readonly saveManualFx: Effect.Effect<GameWorkerProtocolSchema.SaveReceipt, unknown>;
 	/** Retires interaction ownership before final flush/discard and backend release. */
 	readonly closeFx: (save: "flush" | "discard") => Effect.Effect<void, unknown>;
-	readonly freezeFn: (source: GameSessionFatalError.Source, cause: unknown) => void;
+	readonly freezeFn: (source: GameWorkerExecution.FatalSource, cause: unknown) => void;
 	/** Joins fatal producers/commands and retires interaction ownership before incident capture. */
 	readonly quiesceFx: Effect.Effect<void, unknown>;
 	/** Explicit cold evidence read; ordinary projection never captures a complete checkpoint. */
@@ -43,6 +42,9 @@ export interface GameWorkerExecution {
 }
 
 export namespace GameWorkerExecution {
+	/** The first unrecoverable background failure stage of one exact session. */
+	export type FatalSource = "autosave" | "presentation" | "runtime" | "tick";
+
 	export interface DiagnosticSnapshot {
 		readonly checkpoint: CheckpointSchema.Type;
 		readonly history: GameDiagnosticHistory;
@@ -111,7 +113,7 @@ export namespace GameWorkerExecution {
 			readonly ownerItemId: number | null;
 		};
 		readonly fatal: {
-			readonly source: GameSessionFatalError.Source;
+			readonly source: GameWorkerExecution.FatalSource;
 			readonly cause: unknown;
 		} | null;
 	}

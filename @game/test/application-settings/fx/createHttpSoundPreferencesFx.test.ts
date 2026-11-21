@@ -3,8 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 
 vi.mock("~/application-backend/serverfn/preferencesSoundReadFn", () => ({
 	preferencesSoundReadFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) =>
@@ -75,26 +73,12 @@ describe("sound preference host admission", () => {
 		const preferences = Effect.runSync(createPreferencesFx(getApiFn));
 		expect(getApiFn).not.toHaveBeenCalled();
 		ready = true;
-		const first = Effect.runSync(
-			Effect.forkDetach(
-				writeSoundVolumeFx("master", 20).pipe(
-					Effect.provideService(SoundPreferences, preferences),
-				),
-			),
-		);
+		const first = Effect.runSync(Effect.forkDetach(preferences.writeVolumeFx("master", 20)));
 		await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 		const interruption = Effect.runPromise(Fiber.interrupt(first));
-		const second = Effect.runPromise(
-			writeSoundVolumeFx("master", 80).pipe(
-				Effect.provideService(SoundPreferences, preferences),
-			),
-		);
+		const second = Effect.runPromise(preferences.writeVolumeFx("master", 80));
 		const cancelledQueued = Effect.runSync(
-			Effect.forkDetach(
-				writeSoundVolumeFx("master", 60).pipe(
-					Effect.provideService(SoundPreferences, preferences),
-				),
-			),
+			Effect.forkDetach(preferences.writeVolumeFx("master", 60)),
 		);
 		await Effect.runPromise(Fiber.interrupt(cancelledQueued));
 
@@ -109,11 +93,7 @@ describe("sound preference host admission", () => {
 				writeFn: otherWriteFn,
 			})),
 		);
-		await Effect.runPromise(
-			writeSoundVolumeFx("music", 30).pipe(
-				Effect.provideService(SoundPreferences, otherHost),
-			),
-		);
+		await Effect.runPromise(otherHost.writeVolumeFx("music", 30));
 		expect(otherWriteFn).toHaveBeenCalledExactlyOnceWith("music", 30);
 		expect(writeFn).toHaveBeenCalledOnce();
 		releaseFirstFn();
@@ -144,16 +124,8 @@ describe("sound preference host admission", () => {
 				writeFn,
 			})),
 		);
-		const failed = Effect.runPromiseExit(
-			writeSoundVolumeFx("master", 20).pipe(
-				Effect.provideService(SoundPreferences, preferences),
-			),
-		);
-		const next = Effect.runPromise(
-			writeSoundVolumeFx("master", 80).pipe(
-				Effect.provideService(SoundPreferences, preferences),
-			),
-		);
+		const failed = Effect.runPromiseExit(preferences.writeVolumeFx("master", 20));
+		const next = Effect.runPromise(preferences.writeVolumeFx("master", 80));
 		const exit = await failed;
 		if (Exit.isSuccess(exit)) throw new Error("Expected failed HTTP write.");
 		expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(failure));

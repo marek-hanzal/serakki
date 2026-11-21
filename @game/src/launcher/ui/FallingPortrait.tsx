@@ -6,13 +6,11 @@ export const FallingPortrait = ({
 	active,
 	containerRef,
 	initialDelayMs,
-	portraitUrls,
 }: useFallingPortraitMotion.Props) => {
 	const { appearance, controls } = useFallingPortraitMotion({
 		active,
 		containerRef,
 		initialDelayMs,
-		portraitUrls,
 	});
 
 	return (

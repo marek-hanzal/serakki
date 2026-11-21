@@ -1,3 +1,4 @@
+// long-file: 407 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
@@ -354,7 +355,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
 	yield* registerSerakkiElectronIpcFx({
 		developerMode,
-		platformIdentity: platform.identity,
 		platformOverlay: platform.overlay,
 		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,

@@ -2,7 +2,7 @@ import { isMatching, match, P } from "ts-pattern";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameSourceProvenance } from "~/game-config-diagnostic/type/GameSourceProvenance";
-import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
+import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -16,13 +16,10 @@ export const validateGameResourcesFn = ({
 }: {
 	config: GameConfig;
 	provenance: GameSourceProvenance;
-	resources: ReadonlyArray<Pick<ResourceDescriptorSchema.Type, "uid" | "path" | "type">>;
+	resources: ReadonlyArray<Pick<ResourceDescriptor, "uid" | "path" | "type">>;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	const firstByUid = new Map<
-		IdSchema.Type,
-		Pick<ResourceDescriptorSchema.Type, "uid" | "path" | "type">
-	>();
+	const firstByUid = new Map<IdSchema.Type, Pick<ResourceDescriptor, "uid" | "path" | "type">>();
 	for (const resource of resources) {
 		const first = firstByUid.get(resource.uid);
 		if (first === undefined) {

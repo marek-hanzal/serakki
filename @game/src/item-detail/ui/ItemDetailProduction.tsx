@@ -58,15 +58,9 @@ export const ItemDetailProduction = ({
 			{stale ? null : (
 				<ItemLines
 					key={`runtime:${target.itemId}`}
-					lines={detail.lines}
-					ownerItemUid={detail.itemUid}
-					disabledLineUids={detail.disabledLineUids}
-					lineBlockingHints={detail.lineBlockingHints}
-					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
-					playReadyLineUids={detail.playReadyLineUids}
+					detail={detail}
 					ownerItemId={target.itemId}
 					disabled={disabled}
-					makeDisabled={!detail.canMake}
 				/>
 			)}
 		</div>

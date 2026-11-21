@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 
-import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 import { About } from "~/launcher/ui/About";
 import { AboutEasterEgg } from "~/launcher/ui/AboutEasterEgg";
 import { AboutJumpscare } from "~/launcher/ui/AboutJumpscare";
@@ -28,18 +27,8 @@ export const Route = createFileRoute("/_app/_launcher/about")({
 
 		return (
 			<LauncherPageLayout
-				foregroundOverlay={
-					<AboutJumpscare
-						active={easterEggActive}
-						portraitUrls={AboutPortraitUrls}
-					/>
-				}
-				overlay={
-					<AboutEasterEgg
-						active={easterEggActive}
-						portraitUrls={AboutPortraitUrls}
-					/>
-				}
+				foregroundOverlay={<AboutJumpscare active={easterEggActive} />}
+				overlay={<AboutEasterEgg active={easterEggActive} />}
 				page="about"
 			>
 				<About />

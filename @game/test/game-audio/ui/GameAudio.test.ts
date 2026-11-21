@@ -1,4 +1,4 @@
-// long-file: 587 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
+// long-file: 579 lines; one React harness drives GameAudio cue routing and exact-session lifecycle tests.
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -264,28 +264,6 @@ afterEach(async () => {
 });
 
 describe("GameAudio", () => {
-	it("isolates a native sound defect from the canonical settings writer and preserves its Cause", async () => {
-		const defect = new Error("AudioParam failed");
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-		const harness = createAudioHarness({
-			setSoundFx: (sound) => (sound.master === 0 ? Effect.die(defect) : Effect.void),
-		});
-		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
-		const { registry } = await renderAudio();
-		const mix = {
-			master: 0,
-			music: 20,
-			sfx: 30,
-		};
-		await act(async () => {
-			expect(() => registry.set(SoundSettingsAtom, mix)).not.toThrow();
-		});
-		expect(registry.get(SoundSettingsAtom)).toEqual(mix);
-		expect(consoleError).toHaveBeenCalledWith(expect.any(String), Cause.die(defect));
-		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
-		expect(harness.close).not.toHaveBeenCalled();
-	});
-
 	it("retires the sound observer before closing audio, including retained callbacks", async () => {
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
@@ -556,18 +534,32 @@ describe("GameAudio", () => {
 		expect(abandoned.play).not.toHaveBeenCalled();
 	});
 
-	it("keeps unlock, batch, and disposal failures isolated with the existing diagnostics", async () => {
+	it("isolates sound, unlock, batch and disposal failures from gameplay and preserves their Cause", async () => {
+		const defect = new Error("AudioParam failed");
 		const unlockError = new Error("unlock failed");
 		const playError = new Error("play failed");
 		const closeError = new Error("close failed");
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 		const harness = createAudioHarness({
+			setSoundFx: (sound) => (sound.master === 0 ? Effect.die(defect) : Effect.void),
 			unlockFx: Effect.fail(unlockError),
 			playFx: () => Effect.die(playError),
 			closeFx: Effect.fail(closeError),
 		});
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
-		const { root } = await renderAudio();
+		const { registry, root } = await renderAudio();
+		const mix = {
+			master: 0,
+			music: 20,
+			sfx: 30,
+		};
+		await act(async () => {
+			expect(() => registry.set(SoundSettingsAtom, mix)).not.toThrow();
+		});
+		expect(registry.get(SoundSettingsAtom)).toEqual(mix);
+		expect(consoleError).toHaveBeenCalledWith(expect.any(String), Cause.die(defect));
+		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
+		expect(harness.close).not.toHaveBeenCalled();
 
 		window.dispatchEvent(new Event("pointerdown"));
 		const listener = eventState.listener;

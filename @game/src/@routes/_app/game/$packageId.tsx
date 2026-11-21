@@ -1,11 +1,12 @@
 import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
-import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
+import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PackageGameEngineContext } from "~/game-presentation/context/PackageGameEngineContext";
+import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
@@ -68,19 +69,22 @@ export const Route = createFileRoute("/_app/game/$packageId")({
 				select: () => true,
 			}) ?? false;
 		return (
-			<GameLanguageProvider>
-				<GameCriticalFailureBoundary
-					resource={gameEngineResource}
-					controlledClose={controlledClose}
+			<GameCriticalFailureBoundary
+				resource={gameEngineResource}
+				controlledClose={controlledClose}
+			>
+				{/* The installed-package capability is published alongside shared gameplay. */}
+				<GameEngineProvider
+					key={gameEngine.diagnosticSessionId}
+					game={gameEngine}
 				>
-					<PackageGameEngineProvider
-						key={gameEngine.diagnosticSessionId}
-						game={gameEngine}
-					>
-						<Outlet />
-					</PackageGameEngineProvider>
-				</GameCriticalFailureBoundary>
-			</GameLanguageProvider>
+					<GamePackTranslationProvider config={gameEngine.config}>
+						<PackageGameEngineContext value={gameEngine}>
+							<Outlet />
+						</PackageGameEngineContext>
+					</GamePackTranslationProvider>
+				</GameEngineProvider>
+			</GameCriticalFailureBoundary>
 		);
 	}),
 });

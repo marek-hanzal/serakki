@@ -2,6 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Canvas } from "~/primitive/ui/Canvas";
+import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { LauncherAudio } from "~/launcher/ui/LauncherAudio";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
@@ -32,16 +33,18 @@ export const Route = createFileRoute("/_app")({
 			});
 		})(),
 	component: createClientOnlyFn(() => (
-		<div
-			className="h-dvh min-h-0"
-			data-ui="DesktopLayout"
-		>
-			<LauncherStartupHydrator />
-			<LauncherAudio />
-			<Canvas>
-				<Outlet />
-			</Canvas>
-		</div>
+		<GameLanguageProvider>
+			<div
+				className="h-dvh min-h-0"
+				data-ui="DesktopLayout"
+			>
+				<LauncherStartupHydrator />
+				<LauncherAudio />
+				<Canvas>
+					<Outlet />
+				</Canvas>
+			</div>
+		</GameLanguageProvider>
 	)),
 	errorComponent: createClientOnlyFn(({ error }) =>
 		error instanceof RendererGraphicsUnavailableError ? (

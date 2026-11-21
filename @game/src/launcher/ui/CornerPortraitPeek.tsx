@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useCornerPortraitPeek } from "~/launcher/ui/useCornerPortraitPeek";
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 
 const cornerPresentation = {
 	"bottom-left": {
@@ -35,16 +36,15 @@ interface CornerPortraitPeekProps extends useCornerPortraitPeek.Props {
 }
 
 /** Keeps all portraits mounted in one corner and lets a random one peek inward. */
-export const CornerPortraitPeek = ({ active, corner, portraitUrls }: CornerPortraitPeekProps) => {
+export const CornerPortraitPeek = ({ active, corner }: CornerPortraitPeekProps) => {
 	const { activePortraitUrl, sizePx } = useCornerPortraitPeek({
 		active,
-		portraitUrls,
 	});
 	const presentation = cornerPresentation[corner];
 	const hiddenOffsetPx = sizePx * 1.05;
 	const peekOffsetPx = sizePx * 0.2;
 
-	return portraitUrls.map((portraitUrl) => {
+	return AboutPortraitUrls.map((portraitUrl) => {
 		const visible = activePortraitUrl === portraitUrl;
 		const offsetPx = visible ? peekOffsetPx : hiddenOffsetPx;
 

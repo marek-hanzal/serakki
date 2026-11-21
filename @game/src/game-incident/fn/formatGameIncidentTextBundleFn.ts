@@ -4,8 +4,22 @@ import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGame
 import { formatGameDiagnosticItemPointerTextFn } from "~/game-incident/fn/formatGameDiagnosticItemPointerTextFn";
 import { formatGameDiagnosticItemReferenceTextFn } from "~/game-incident/fn/formatGameDiagnosticItemReferenceTextFn";
 import { formatGameDiagnosticValueTextFn } from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
-import { type GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
-import { type GameIncidentTextBundle } from "~/game-incident/type/GameIncidentTextBundle";
+import { type GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
+import { type GameDiagnosticSession } from "~/game-incident/type/GameDiagnosticSession";
+
+interface GameIncidentReport {
+	readonly capturedAt: string;
+	readonly diagnostics: GameDiagnosticSession;
+	readonly runtime: GameDiagnosticRuntime;
+}
+
+interface GameIncidentTextBundle {
+	readonly incident: string;
+	readonly failure: string;
+	readonly history: string;
+	readonly runtimeState: string;
+}
+
 const indentTextFn = (value: string) =>
 	value
 		.split("\n")

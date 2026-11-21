@@ -21,13 +21,7 @@ const corners = [
 ] as const;
 
 /** Renders the delayed About-page portrait easter egg without replacing its stable DOM pool. */
-export const AboutEasterEgg = ({
-	active,
-	portraitUrls,
-}: {
-	readonly active: boolean;
-	readonly portraitUrls: readonly string[];
-}) => {
+export const AboutEasterEgg = ({ active }: { readonly active: boolean }) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	return (
@@ -46,7 +40,6 @@ export const AboutEasterEgg = ({
 					active={active}
 					containerRef={containerRef}
 					initialDelayMs={initialDelayMs}
-					portraitUrls={portraitUrls}
 					key={id}
 				/>
 			))}
@@ -54,7 +47,6 @@ export const AboutEasterEgg = ({
 				<CornerPortraitPeek
 					active={active}
 					corner={corner}
-					portraitUrls={portraitUrls}
 					key={corner}
 				/>
 			))}

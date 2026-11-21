@@ -1,9 +1,7 @@
 import { Scrollable } from "~/primitive/ui/Scrollable";
-import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 
@@ -13,22 +11,15 @@ import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompl
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
 import { useStartupSplashLifecycle } from "~/launcher/ui/useStartupSplashLifecycle";
 
-const readLauncherSplashCompletedFx = Effect.fn("readLauncherSplashCompletedFx")(() =>
-	Atom.get(LauncherSplashCompletedAtom),
-);
 export const Route = createFileRoute("/_app/")({
 	beforeLoad: ({ context }) => {
-		if (context.rendererRuntime.runSync(readLauncherSplashCompletedFx())) {
+		if (context.rendererRuntime.runSync(Atom.get(LauncherSplashCompletedAtom))) {
 			throw redirect({
 				to: "/main-menu",
 			});
 		}
 	},
-	component: createClientOnlyFn(() => (
-		<GameLanguageProvider>
-			<StartupSplash />
-		</GameLanguageProvider>
-	)),
+	component: createClientOnlyFn(() => <StartupSplash />),
 });
 
 const StartupSplash = () => {

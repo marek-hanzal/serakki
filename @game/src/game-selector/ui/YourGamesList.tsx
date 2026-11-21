@@ -1,4 +1,4 @@
-// long-file: 297 lines; one installed-games grid: catalog states, import-settlement row keys and the directory card's open and remove controls present one catalog state.
+// long-file: 259 lines; one installed-games grid: catalog states, import-settlement row keys and the directory card's open and remove controls present one catalog state.
 import { useAtomValue } from "@effect/atom-react";
 import { PackageOpen, Play, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,60 +11,31 @@ import { catalogCardClassName } from "~/game-selector/constant/catalogCardClassN
 
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { Status } from "~/primitive/ui/Status";
 
-export namespace YourGamesList {
-	export interface Navigation {
-		readonly gameHrefFn: (packageId: string) => string;
-	}
-}
 interface YourGamesListProps {
-	readonly navigation?: YourGamesList.Navigation;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly state: GameDirectoryCatalog.State;
 	readonly importCard: useGameDirectorySelectorActions.ImportCard;
 	readonly onRemoveGameDirectoryFn?: (packageId: string) => void;
 }
-/** Hosts may navigate across documents without mounting the desktop route/session owners. */
 const CatalogOpenLink = ({
 	children,
 	blocked,
 	readBlockedFn,
 	id,
-	navigation,
 }: {
 	readonly children: ReactNode;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly id: string;
-	readonly navigation?: YourGamesList.Navigation;
 }) => {
 	const blockNavigationFn = (event: MouseEvent<HTMLAnchorElement>) => {
 		if (blocked || readBlockedFn?.() === true) event.preventDefault();
 	};
-	if (navigation !== undefined) {
-		const href = navigation.gameHrefFn(id);
-		return (
-			<a
-				data-action={`open game ${id}`}
-				href={blocked ? undefined : href}
-				onClick={blockNavigationFn}
-				className="absolute inset-0 flex flex-col rounded-[inherit] text-foreground hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
-				{...readDataUiFn({
-					dataUi: "YourGamesCardOpen",
-					state: {
-						disabled: blocked,
-					},
-				})}
-			>
-				{children}
-			</a>
-		);
-	}
 	return (
 		<LinkButtonLink
 			data-action={`open game ${id}`}
@@ -88,13 +59,11 @@ const GameDirectoryCardContent = ({
 	blocked,
 	readBlockedFn,
 	onRemoveFn,
-	navigation,
 }: {
 	readonly directory: GameDirectoryDescriptor;
 	readonly blocked: boolean;
 	readonly readBlockedFn?: () => boolean;
 	readonly onRemoveFn?: (packageId: string) => void;
-	readonly navigation?: YourGamesList.Navigation;
 }) => {
 	const { translate } = useGameTranslation();
 	const language = useAtomValue(GameLanguageAtom);
@@ -107,7 +76,6 @@ const GameDirectoryCardContent = ({
 				id={directory.packageId}
 				blocked={blocked}
 				readBlockedFn={readBlockedFn}
-				navigation={navigation}
 			>
 				<div className="absolute inset-0">
 					<GamePreview iconUrl={directory.iconUrl} />
@@ -150,7 +118,6 @@ export const YourGamesList = ({
 	state,
 	importCard,
 	onRemoveGameDirectoryFn,
-	navigation,
 }: YourGamesListProps) => {
 	const { translate } = useGameTranslation();
 	if (state.type === "fatal") throw state.cause;
@@ -219,79 +186,74 @@ export const YourGamesList = ({
 				</div>
 			) : null}
 
-			{rows.map(({ key, directory }) => {
-				return (
-					<motion.article
-						key={key}
-						layout="position"
-						initial={
-							directory === undefined
-								? {
-										opacity: 0,
-										scale: 0.96,
-										y: 12,
-									}
-								: false
-						}
-						animate={{
-							opacity: 1,
-							scale: 1,
-							y: 0,
-						}}
-						transition={{
-							duration: 0.3,
-							layout: {
-								duration: 0.4,
-							},
-						}}
-						className={`${catalogCardClassName} h-72`}
-						data-row-kind={directory === undefined ? undefined : "directory"}
-						data-ui={
-							directory === undefined ? "YourGamesImportPending" : "YourGamesRow"
-						}
-					>
-						<AnimatePresence initial={false}>
-							{directory === undefined ? (
-								<motion.div
-									key="loader"
-									className="absolute inset-0"
-									exit={{
-										opacity: 0,
-										scale: 0.85,
-									}}
-									transition={{
-										duration: 0.2,
-									}}
-								>
-									<GamePreview pending />
-								</motion.div>
-							) : (
-								<motion.div
-									key="game"
-									className="absolute inset-0 rounded-[inherit]"
-									initial={{
-										opacity: 0,
-									}}
-									animate={{
-										opacity: 1,
-									}}
-									transition={{
-										duration: 0.35,
-									}}
-								>
-									<GameDirectoryCardContent
-										directory={directory}
-										blocked={blocked}
-										readBlockedFn={readBlockedFn}
-										onRemoveFn={onRemoveGameDirectoryFn}
-										navigation={navigation}
-									/>
-								</motion.div>
-							)}
-						</AnimatePresence>
-					</motion.article>
-				);
-			})}
+			{rows.map(({ key, directory }) => (
+				<motion.article
+					key={key}
+					layout="position"
+					initial={
+						directory === undefined
+							? {
+									opacity: 0,
+									scale: 0.96,
+									y: 12,
+								}
+							: false
+					}
+					animate={{
+						opacity: 1,
+						scale: 1,
+						y: 0,
+					}}
+					transition={{
+						duration: 0.3,
+						layout: {
+							duration: 0.4,
+						},
+					}}
+					className={`${catalogCardClassName} h-72`}
+					data-row-kind={directory === undefined ? undefined : "directory"}
+					data-ui={directory === undefined ? "YourGamesImportPending" : "YourGamesRow"}
+				>
+					<AnimatePresence initial={false}>
+						{directory === undefined ? (
+							<motion.div
+								key="loader"
+								className="absolute inset-0"
+								exit={{
+									opacity: 0,
+									scale: 0.85,
+								}}
+								transition={{
+									duration: 0.2,
+								}}
+							>
+								<GamePreview pending />
+							</motion.div>
+						) : (
+							<motion.div
+								key="game"
+								className="absolute inset-0 rounded-[inherit]"
+								initial={{
+									opacity: 0,
+								}}
+								animate={{
+									opacity: 1,
+								}}
+								transition={{
+									duration: 0.35,
+								}}
+							>
+								<GameDirectoryCardContent
+									directory={directory}
+									blocked={blocked}
+									readBlockedFn={readBlockedFn}
+									onRemoveFn={onRemoveGameDirectoryFn}
+								/>
+							</motion.div>
+						)}
+					</AnimatePresence>
+				</motion.article>
+			))}
 		</div>
 	);
 };

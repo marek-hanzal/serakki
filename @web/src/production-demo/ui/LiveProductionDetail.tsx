@@ -8,7 +8,6 @@ import { readWebsiteResourceUrlFn } from "~web/site-artwork/fn/readWebsiteResour
 import { siteContent } from "~web/site-home/constant/siteContent";
 import { useMemo } from "react";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { ItemDetailArtworkProvider } from "~/item-detail/ui/ItemDetailArtworkProvider";
 
@@ -41,19 +40,11 @@ const ProductionLines = ({
 	);
 	return detail === undefined ? null : (
 		<ItemDetailIntentContext.Provider value={intent}>
-			<ItemDetailProjectionContext value={detail.projection}>
-				<ItemLines
-					lines={detail.lines}
-					ownerItemUid={detail.itemUid}
-					disabledLineUids={detail.disabledLineUids}
-					lineBlockingHints={detail.lineBlockingHints}
-					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
-					playReadyLineUids={detail.playReadyLineUids}
-					ownerItemId={target.itemId}
-					disabled={stale}
-					makeDisabled={!detail.canMake}
-				/>
-			</ItemDetailProjectionContext>
+			<ItemLines
+				detail={detail}
+				ownerItemId={target.itemId}
+				disabled={stale}
+			/>
 		</ItemDetailIntentContext.Provider>
 	);
 };

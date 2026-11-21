@@ -14,10 +14,8 @@ import { Route as AppShellRouteImport } from "./@routes/app-shell"
 import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
 import { Route as AppIndexRouteImport } from "./@routes/_app/index"
 import { Route as AppLauncherRouteImport } from "./@routes/_app/_launcher"
-import { Route as AppActionRouteImport } from "./@routes/_app/action"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
-import { Route as ApiHealthRouteImport } from "./@routes/api/health"
 import { Route as AppLauncherAboutRouteImport } from "./@routes/_app/_launcher/about"
 import { Route as AppLauncherGamesRouteImport } from "./@routes/_app/_launcher/games"
 import { Route as AppLauncherMainMenuRouteImport } from "./@routes/_app/_launcher/main-menu"
@@ -63,11 +61,6 @@ const AppLauncherRoute = AppLauncherRouteImport.update({
   id: "/_launcher",
   getParentRoute: () => AppRoute,
 } as any)
-const AppActionRoute = AppActionRouteImport.update({
-  id: "/action",
-  path: "/action",
-  getParentRoute: () => AppRoute,
-} as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: "/api/$",
   path: "/api/$",
@@ -76,11 +69,6 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 const ApiEventsRoute = ApiEventsRouteImport.update({
   id: "/api/events",
   path: "/api/events",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiHealthRoute = ApiHealthRouteImport.update({
-  id: "/api/health",
-  path: "/api/health",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLauncherAboutRoute = AppLauncherAboutRouteImport.update({
@@ -105,15 +93,15 @@ const AppLauncherSettingsRoute = AppLauncherSettingsRouteImport.update({
 } as any)
 const AppActionDiscardFailedGameRoute =
   AppActionDiscardFailedGameRouteImport.update({
-    id: "/discard-failed-game",
-    path: "/discard-failed-game",
-    getParentRoute: () => AppActionRoute,
+    id: "/action/discard-failed-game",
+    path: "/action/discard-failed-game",
+    getParentRoute: () => AppRoute,
   } as any)
 const AppActionRecoverGameSaveRoute =
   AppActionRecoverGameSaveRouteImport.update({
-    id: "/recover-game-save",
-    path: "/recover-game-save",
-    getParentRoute: () => AppActionRoute,
+    id: "/action/recover-game-save",
+    path: "/action/recover-game-save",
+    getParentRoute: () => AppRoute,
   } as any)
 const AppEnterGamePackageIdRoute = AppEnterGamePackageIdRouteImport.update({
   id: "/enter-game/$packageId",
@@ -160,9 +148,9 @@ const AppLauncherSettingsSoundRoute =
   } as any)
 const AppActionLoadGamePackageIdRoute =
   AppActionLoadGamePackageIdRouteImport.update({
-    id: "/load-game/$packageId",
-    path: "/load-game/$packageId",
-    getParentRoute: () => AppActionRoute,
+    id: "/action/load-game/$packageId",
+    path: "/action/load-game/$packageId",
+    getParentRoute: () => AppRoute,
   } as any)
 const AppGamePackageIdSceneRoute = AppGamePackageIdSceneRouteImport.update({
   id: "/_scene",
@@ -203,10 +191,8 @@ export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute
   "/app-shell": typeof AppShellRoute
   "/session-replaced": typeof SessionReplacedRoute
-  "/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
-  "/api/health": typeof ApiHealthRoute
   "/about": typeof AppLauncherAboutRoute
   "/games": typeof AppLauncherGamesRoute
   "/main-menu": typeof AppLauncherMainMenuRoute
@@ -232,10 +218,8 @@ export interface FileRoutesByTo {
   "/app-shell": typeof AppShellRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/": typeof AppIndexRoute
-  "/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
-  "/api/health": typeof ApiHealthRoute
   "/about": typeof AppLauncherAboutRoute
   "/games": typeof AppLauncherGamesRoute
   "/main-menu": typeof AppLauncherMainMenuRoute
@@ -262,10 +246,8 @@ export interface FileRoutesById {
   "/app-shell": typeof AppShellRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/_app/_launcher": typeof AppLauncherRouteWithChildren
-  "/_app/action": typeof AppActionRouteWithChildren
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
-  "/api/health": typeof ApiHealthRoute
   "/_app/": typeof AppIndexRoute
   "/_app/_launcher/about": typeof AppLauncherAboutRoute
   "/_app/_launcher/games": typeof AppLauncherGamesRoute
@@ -295,10 +277,8 @@ export interface FileRouteTypes {
     | "/"
     | "/app-shell"
     | "/session-replaced"
-    | "/action"
     | "/api/$"
     | "/api/events"
-    | "/api/health"
     | "/about"
     | "/games"
     | "/main-menu"
@@ -324,10 +304,8 @@ export interface FileRouteTypes {
     | "/app-shell"
     | "/session-replaced"
     | "/"
-    | "/action"
     | "/api/$"
     | "/api/events"
-    | "/api/health"
     | "/about"
     | "/games"
     | "/main-menu"
@@ -353,10 +331,8 @@ export interface FileRouteTypes {
     | "/app-shell"
     | "/session-replaced"
     | "/_app/_launcher"
-    | "/_app/action"
     | "/api/$"
     | "/api/events"
-    | "/api/health"
     | "/_app/"
     | "/_app/_launcher/about"
     | "/_app/_launcher/games"
@@ -387,7 +363,6 @@ export interface RootRouteChildren {
   SessionReplacedRoute: typeof SessionReplacedRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
-  ApiHealthRoute: typeof ApiHealthRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
 }
 
@@ -428,13 +403,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppLauncherRouteImport
       parentRoute: typeof AppRoute
     }
-    "/_app/action": {
-      id: "/_app/action"
-      path: "/action"
-      fullPath: "/action"
-      preLoaderRoute: typeof AppActionRouteImport
-      parentRoute: typeof AppRoute
-    }
     "/api/$": {
       id: "/api/$"
       path: "/api/$"
@@ -447,13 +415,6 @@ declare module "@tanstack/react-router" {
       path: "/api/events"
       fullPath: "/api/events"
       preLoaderRoute: typeof ApiEventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/health": {
-      id: "/api/health"
-      path: "/api/health"
-      fullPath: "/api/health"
-      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/_app/_launcher/about": {
@@ -486,17 +447,17 @@ declare module "@tanstack/react-router" {
     }
     "/_app/action/discard-failed-game": {
       id: "/_app/action/discard-failed-game"
-      path: "/discard-failed-game"
+      path: "/action/discard-failed-game"
       fullPath: "/action/discard-failed-game"
       preLoaderRoute: typeof AppActionDiscardFailedGameRouteImport
-      parentRoute: typeof AppActionRoute
+      parentRoute: typeof AppRoute
     }
     "/_app/action/recover-game-save": {
       id: "/_app/action/recover-game-save"
-      path: "/recover-game-save"
+      path: "/action/recover-game-save"
       fullPath: "/action/recover-game-save"
       preLoaderRoute: typeof AppActionRecoverGameSaveRouteImport
-      parentRoute: typeof AppActionRoute
+      parentRoute: typeof AppRoute
     }
     "/_app/enter-game/$packageId": {
       id: "/_app/enter-game/$packageId"
@@ -556,10 +517,10 @@ declare module "@tanstack/react-router" {
     }
     "/_app/action/load-game/$packageId": {
       id: "/_app/action/load-game/$packageId"
-      path: "/load-game/$packageId"
+      path: "/action/load-game/$packageId"
       fullPath: "/action/load-game/$packageId"
       preLoaderRoute: typeof AppActionLoadGamePackageIdRouteImport
-      parentRoute: typeof AppActionRoute
+      parentRoute: typeof AppRoute
     }
     "/_app/game/$packageId/_scene": {
       id: "/_app/game/$packageId/_scene"
@@ -643,22 +604,6 @@ const AppLauncherRouteWithChildren = AppLauncherRoute._addFileChildren(
   AppLauncherRouteChildren,
 )
 
-interface AppActionRouteChildren {
-  AppActionDiscardFailedGameRoute: typeof AppActionDiscardFailedGameRoute
-  AppActionRecoverGameSaveRoute: typeof AppActionRecoverGameSaveRoute
-  AppActionLoadGamePackageIdRoute: typeof AppActionLoadGamePackageIdRoute
-}
-
-const AppActionRouteChildren: AppActionRouteChildren = {
-  AppActionDiscardFailedGameRoute: AppActionDiscardFailedGameRoute,
-  AppActionRecoverGameSaveRoute: AppActionRecoverGameSaveRoute,
-  AppActionLoadGamePackageIdRoute: AppActionLoadGamePackageIdRoute,
-}
-
-const AppActionRouteWithChildren = AppActionRoute._addFileChildren(
-  AppActionRouteChildren,
-)
-
 interface AppGamePackageIdSceneRouteChildren {
   AppGamePackageIdSceneBoardRoute: typeof AppGamePackageIdSceneBoardRoute
 }
@@ -693,18 +638,22 @@ const AppGamePackageIdRouteWithChildren =
 
 interface AppRouteChildren {
   AppLauncherRoute: typeof AppLauncherRouteWithChildren
-  AppActionRoute: typeof AppActionRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
+  AppActionDiscardFailedGameRoute: typeof AppActionDiscardFailedGameRoute
+  AppActionRecoverGameSaveRoute: typeof AppActionRecoverGameSaveRoute
   AppEnterGamePackageIdRoute: typeof AppEnterGamePackageIdRoute
   AppGamePackageIdRoute: typeof AppGamePackageIdRouteWithChildren
+  AppActionLoadGamePackageIdRoute: typeof AppActionLoadGamePackageIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppLauncherRoute: AppLauncherRouteWithChildren,
-  AppActionRoute: AppActionRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
+  AppActionDiscardFailedGameRoute: AppActionDiscardFailedGameRoute,
+  AppActionRecoverGameSaveRoute: AppActionRecoverGameSaveRoute,
   AppEnterGamePackageIdRoute: AppEnterGamePackageIdRoute,
   AppGamePackageIdRoute: AppGamePackageIdRouteWithChildren,
+  AppActionLoadGamePackageIdRoute: AppActionLoadGamePackageIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -715,7 +664,6 @@ const rootRouteChildren: RootRouteChildren = {
   SessionReplacedRoute: SessionReplacedRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,
-  ApiHealthRoute: ApiHealthRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
 }
 export const routeTree = rootRouteImport

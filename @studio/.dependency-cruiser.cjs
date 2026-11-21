@@ -134,17 +134,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "active-code-does-not-import-archive",
-			comment: "The historical source archive is not an active dependency.",
-			severity: "error",
-			from: {
-				path: "^(?![.][.]/)",
-			},
-			to: {
-				path: "^src/_archive(?:/|$)",
-			},
-		},
-		{
 			name: "non-ui-does-not-import-ui",
 			comment:
 				"UI consumes non-UI providers. Modules outside UI and application composition never import UI implementation.",

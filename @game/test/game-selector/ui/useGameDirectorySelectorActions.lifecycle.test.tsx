@@ -1,6 +1,7 @@
+// long-file: 257 lines; one selector lifecycle regression group: picker retirement, same-tick admission and accepted catalog settlement share one harness.
 // @vitest-environment jsdom
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Deferred, Effect, Fiber, Layer, SubscriptionRef } from "effect";
+import { Deferred, Effect, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -253,25 +254,4 @@ it("lets an acquired durable removal converge after its selector and registry re
 	});
 	expect(removeFn).toHaveBeenCalledExactlyOnceWith("package:exact");
 	expect(interruptedFn).not.toHaveBeenCalled();
-});
-
-it("does not invalidate a successor route when a retired accepted refresh finishes", async () => {
-	const started = Effect.runSync(Deferred.make<Fiber.Fiber<unknown, unknown>>());
-	const release = Effect.runSync(Deferred.make<void>());
-	const refreshFx = Effect.gen(function* () {
-		const fiber = yield* Effect.fiber;
-		yield* Deferred.succeed(started, fiber);
-		yield* Deferred.await(release);
-	}).pipe(Effect.uninterruptible);
-	const view = await renderFn(
-		createCatalogFn({
-			refreshFx,
-		}),
-	);
-	await act(async () => view.readFn().refreshGamesFn());
-	const fiber = await Effect.runPromise(Deferred.await(started));
-	await view.unmountFn();
-	Effect.runSync(Deferred.succeed(release, undefined));
-	await Effect.runPromise(Fiber.await(fiber));
-	expect(navigation.invalidateFn).not.toHaveBeenCalled();
 });

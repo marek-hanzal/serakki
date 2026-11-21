@@ -1,5 +1,3 @@
-import { Outlet } from "@tanstack/react-router";
-import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -14,11 +12,6 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
  * the in-game menu reuses that route while the Game stays published.
  */
 export const Route = createFileRoute("/_app/_launcher")({
-	component: () => (
-		<GameLanguageProvider>
-			<Outlet />
-		</GameLanguageProvider>
-	),
 	beforeLoad: async ({ abortController, context, matches }) => {
 		const isSettings = matches.some((route) => route.routeId === "/_app/_launcher/settings");
 		const resource = await context.rendererRuntime.runPromise(

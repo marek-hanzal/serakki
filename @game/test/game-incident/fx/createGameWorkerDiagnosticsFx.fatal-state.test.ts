@@ -112,7 +112,7 @@ describe("Game fatal-state diagnostics", () => {
 							],
 						]),
 					);
-					fixture.execution.freezeFn("ui", cause);
+					fixture.execution.freezeFn("presentation", cause);
 					yield* fixture.execution.quiesceFx;
 					expect(fixture.execution.readSnapshotFn().fatal?.cause).toBe(cause);
 					const capture = yield* fixture.captureFx;

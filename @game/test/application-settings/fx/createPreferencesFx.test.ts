@@ -1,3 +1,4 @@
+// long-file: 304 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
 import { expect, it } from "@effect/vitest";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -40,7 +41,7 @@ it.effect(
 					preferences.gameLanguagePreferences.writeFx("cs"),
 					preferences.cursorSizePreferences.writeFx(64),
 					preferences.gameOnboardingPreferences.writeFx(true),
-					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
+					preferences.lastPlayedPackage.writeFx(" exact/\u0000\ud800 "),
 				],
 				{
 					concurrency: "unbounded",
@@ -214,12 +215,11 @@ it.effect("rejects an oversized update before accepting memory or scheduling per
 			writeFx: writeFn,
 		});
 		expect(
-			(yield* Effect.result(
-				preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
-			))._tag,
+			(yield* Effect.result(preferences.lastPlayedPackage.writeFx("x".repeat(16 * 1024))))
+				._tag,
 		).toBe("Failure");
 		expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
-		expect(yield* preferences.launcherPreferences.readLastPackageIdFx).toBeNull();
+		expect(yield* preferences.lastPlayedPackage.readFx).toBeNull();
 		yield* TestClock.adjust(1000);
 		expect(writeFn).not.toHaveBeenCalled();
 	}),

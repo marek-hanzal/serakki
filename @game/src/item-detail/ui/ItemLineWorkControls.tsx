@@ -2,17 +2,19 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { CircleStop, Clock, Play } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import type { ReactNode } from "react";
-import { useItemLineCountdown } from "~/item-detail/ui/useItemLineCountdown";
 import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { Tooltip } from "~/primitive/ui/Tooltip";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { formatDurationFn } from "~/primitive/fn/formatDurationFn";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 
-interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
+interface ItemLineWorkControlsProps
+	extends Omit<useItemLineWorkController.Props, "jobId" | "canCancel"> {
 	readonly runtimeMs: number;
 	readonly canActivate: boolean;
-	readonly running: boolean;
+	/** The displayed projection of this exact Line; its Job and countdown belong together. */
+	readonly projected?: GameViewSchema.DetailLine;
 }
 
 const workButtonClassName =
@@ -47,37 +49,20 @@ const WorkGroup = ({ children }: { readonly children: ReactNode }) => {
 	);
 };
 
-/** Scopes live countdown updates to the displayed job. */
-const ItemLineCountdown = ({
-	jobId,
-	widthCh,
-}: Pick<useItemLineWorkController.Props, "jobId"> & {
-	readonly widthCh: number;
-}) => {
-	const remaining = useItemLineCountdown(jobId);
-	return (
-		<span
-			className="inline-block shrink-0 text-right tabular-nums"
-			style={{
-				minWidth: `${widthCh}ch`,
-			}}
-			data-ui="ItemLineCountdown"
-		>
-			{remaining}
-		</span>
-	);
-};
-
 export const ItemLineWorkControls = ({
 	runtimeMs,
 	canActivate,
-	running,
+	projected,
 	...props
 }: ItemLineWorkControlsProps) => {
 	const { translate } = useGameTranslation();
-
-	const controller = useItemLineWorkController(props);
-	const active = props.jobId !== undefined;
+	const work = projected?.work;
+	const controller = useItemLineWorkController({
+		...props,
+		jobId: work?.jobId,
+		canCancel: projected?.controls.canCancel === true,
+	});
+	const active = work?.jobId !== undefined;
 	const durationLabel = translate(
 		formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"),
 	);
@@ -157,15 +142,20 @@ export const ItemLineWorkControls = ({
 								{...readDataUiFn({
 									dataUi: "ItemLineActiveCount",
 									state: {
-										running,
+										running: work?.status === "running",
 									},
 								})}
 							>
 								<Clock className="size-6 shrink-0" />
-								<ItemLineCountdown
-									jobId={props.jobId}
-									widthCh={timeWidthCh}
-								/>
+								<span
+									className="inline-block shrink-0 text-right tabular-nums"
+									style={{
+										minWidth: `${timeWidthCh}ch`,
+									}}
+									data-ui="ItemLineCountdown"
+								>
+									{formatDurationFn(work?.remainingMs ?? 0, "countdown")}
+								</span>
 							</span>
 						</Tooltip>
 					</WorkGroup>

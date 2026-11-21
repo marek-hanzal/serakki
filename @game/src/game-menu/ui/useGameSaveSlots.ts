@@ -16,7 +16,7 @@ export namespace useGameSaveSlots {
 	export interface Output {
 		readonly saves: readonly GameSaveStorage.Slot[] | undefined;
 		readonly readAtMs: number | undefined;
-		readonly error: string | undefined;
+		readonly failed: boolean;
 		readonly pending: boolean;
 		readonly refreshFn: () => void;
 	}
@@ -51,16 +51,12 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 	const lookup = useAtomValue(lookupAtom);
 	const refreshFn = useAtomRefresh(lookupAtom);
 	const snapshot = AsyncResult.isSuccess(lookup) && !lookup.waiting ? lookup.value : undefined;
-	let error: string | undefined;
-	if (AsyncResult.isFailure(lookup) && !lookup.waiting) {
-		const failure = readExactCauseFailureFn(lookup.cause);
-		if (Option.isNone(failure)) throw lookup.cause;
-		error = failure.value instanceof Error ? failure.value.message : String(failure.value);
-	}
+	const failed = AsyncResult.isFailure(lookup) && !lookup.waiting;
+	if (failed && Option.isNone(readExactCauseFailureFn(lookup.cause))) throw lookup.cause;
 	return {
 		saves: snapshot?.saves,
 		readAtMs: snapshot?.readAtMs,
-		error,
+		failed,
 		pending: AsyncResult.isInitial(lookup) || lookup.waiting,
 		refreshFn,
 	};

@@ -10,7 +10,7 @@ The map of the authored game contract: the completed Config aggregate, cross-sch
 | Domain | Owns | Public entrypoints |
 | --- | --- | --- |
 | `game-value` | Foundational immutable identity, required text, quantity and whole-millisecond time schemas | [`IdSchema`](../../@game/src/game-value/schema/IdSchema.ts), [`TimeSchema`](../../@game/src/game-value/schema/TimeSchema.ts) |
-| `game-config` | Completed authored aggregate and loaded-config capability | [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts), [`CompiledGameConfigSchema`](../../@game/src/game-config/schema/CompiledGameConfigSchema.ts), [`GameConfigFx`](../../@game/src/game-config/context/GameConfigFx.ts) |
+| `game-config` | Completed authored aggregate and its loaded form | [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts), [`CompiledGameConfigSchema`](../../@game/src/game-config/schema/CompiledGameConfigSchema.ts) |
 | `item-definition` | Item vocabulary, quantities, selectors and Artwork/lighting capabilities | [`ItemSchema`](../../@game/src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../@game/src/item-definition/schema/SelectorSchema.ts) |
 | `outcome` | Outcome operations and the shared sequence/roll/weighted-set plan forms | [`OutcomeSchema`](../../@game/src/outcome/schema/OutcomeSchema.ts), [`OutcomePlanSchema`](../../@game/src/outcome/schema/OutcomePlanSchema.ts) |
 | `group` | Project Group identities and names; membership stays on Item definitions | [`GroupSchema`](../../@game/src/group/schema/GroupSchema.ts) |

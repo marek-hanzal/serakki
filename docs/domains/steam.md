@@ -9,9 +9,9 @@ Optional storefront identity, overlay, storage root and Auto-Cloud for Game. Stu
 | [`@steam`](../../@steam/README.md) ([`steam.cpp`](../../@steam/src/steam.cpp), [`overlay.m`](../../@steam/src/overlay.m)) | Node-API addon: SDK pointers, copied values, macOS Metal overlay surface. No engine dependency. |
 | [`createSteamPlatformFx`](../../@game/main/createSteamPlatformFx.ts) | SDK library, initialization, callback fiber and shutdown inside the Electron process Scope; its JSDoc owns SDK lifetime rules. |
 | [`attachSteamOverlaySurfaceFx`](../../@game/main/attachSteamOverlaySurfaceFx.ts) | Scoped overlay surface lifetime in the existing BrowserWindow. |
-| [`PlatformIdentity`](../../@game/src/platform-identity/service/PlatformIdentity.ts) | Renderer identity read: `ready`, `absent`, `unavailable` or `PlatformIdentityError`. |
+| [`PlatformIdentity`](../../@game/src/platform-identity/service/PlatformIdentity.ts) | Main-process identity read for account-scoped data: `ready`, `absent`, `unavailable` or `PlatformIdentityError`. |
 | [`PlatformOverlay`](../../@game/src/platform-overlay/service/PlatformOverlay.ts) | Uncached overlay availability and friends/store/community commands over trusted IPC. |
-| [`WebsiteRendererLayer`](../../@web/src/website-runtime/layer/WebsiteRendererLayer.ts) | Explicitly absent platform capabilities for public demos. |
+| [`WebsiteRendererLayer`](../../@web/src/website-runtime/layer/WebsiteRendererLayer.ts) | Explicitly absent platform overlay for public demos. |
 | [`.steam/auto-cloud.json`](../../.steam/auto-cloud.json) | Checked-in Auto-Cloud target configuration. |
 
 ## Activation and identity

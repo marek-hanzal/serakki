@@ -8,6 +8,7 @@ const base: useItemLineWorkController.Props = {
 	ownerItemId: 9001,
 	productionUid: line.productionUid,
 	jobId: 9002,
+	canCancel: true,
 	disabled: false,
 };
 const renderController = () => renderItemControlFixture(useItemLineWorkController, base);
@@ -33,7 +34,7 @@ it("excludes same-stack duplicate Stop commands", async () => {
 	expect(fixture.readFn().pending).toBe(false);
 });
 
-it("refuses to cancel a replacement or missing Job before React renders", async () => {
+it("refuses to cancel a replacement Job before React renders", async () => {
 	const fixture = await renderController();
 	await act(async () => {
 		const old = fixture.readFn();
@@ -51,13 +52,6 @@ it("refuses to cancel a replacement or missing Job before React renders", async 
 		});
 		old.cancelJobFn();
 	});
-	expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
-	await act(async () => fixture.publishFn(detail));
-	await fixture.renderFn({
-		...base,
-		jobId: undefined,
-	});
-	await act(async () => fixture.readFn().cancelJobFn());
 	expect(fixture.fixture.requestFn).not.toHaveBeenCalled();
 });
 

@@ -1,5 +1,6 @@
+// long-file: 386 lines; one finalization regression group: restore, release, reset and close all prove the singleton owner's exact finalization settlement.
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Exit, Option, Result, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Option, Result, Scope } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -88,6 +89,63 @@ describe("GameEngineResourceFx / finalization", () => {
 		} finally {
 			Effect.runSync(Deferred.succeed(discardGate, undefined));
 			await accepted;
+			await owner.close();
+		}
+	});
+
+	it("settles an accepted restore after its caller departs and keeps a later adoption current", async () => {
+		const discardStarted = Effect.runSync(Deferred.make<void>());
+		const discardGate = Effect.runSync(Deferred.make<void>());
+		const promoted = vi.fn();
+		const resource = makeResource({
+			packageId: "restore-departure",
+			disposeWithoutSaveFx: Deferred.succeed(discardStarted, undefined).pipe(
+				Effect.andThen(Deferred.await(discardGate)),
+			),
+			prepareRestoreFx: () => Effect.succeed(Effect.sync(promoted)),
+		});
+		const successor = makeResource({
+			packageId: "restore-departure",
+		});
+		const resources = [
+			resource,
+			successor,
+		];
+		const harness = createHarness(() => Effect.sync(() => resources.shift() ?? successor));
+		const owner = harness.startLease("restore-departure");
+		await harness.adopt(await owner.promise);
+		const caller = harness.runtime.runFork(
+			GameEngineResourceFx.pipe(
+				Effect.flatMap((service) =>
+					service.restoreFx({
+						resource,
+						slot: "manual",
+					}),
+				),
+			),
+		);
+		try {
+			await Effect.runPromise(Deferred.await(discardStarted));
+			// Route departure interrupts only the caller; the accepted finalization keeps its owner.
+			await Effect.runPromise(Fiber.interrupt(caller));
+			const departed = await Effect.runPromise(Fiber.await(caller));
+			expect(Exit.isFailure(departed) && Cause.hasInterruptsOnly(departed.cause)).toBe(true);
+			expect(promoted).not.toHaveBeenCalled();
+			Effect.runSync(Deferred.succeed(discardGate, undefined));
+			await vi.waitFor(async () => {
+				expect(promoted).toHaveBeenCalledOnce();
+				expect(await harness.current()).toBeNull();
+			});
+			const next = harness.startLease("restore-departure");
+			try {
+				await harness.adopt(await next.promise);
+				expect(await harness.current()).toBe(successor);
+				expect(promoted).toHaveBeenCalledOnce();
+			} finally {
+				await next.close();
+			}
+		} finally {
+			Effect.runSync(Deferred.succeed(discardGate, undefined));
 			await owner.close();
 		}
 	});

@@ -16,7 +16,6 @@ import { afterEach, vi } from "vitest";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
-import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { useStartupSplashLifecycle } from "~/launcher/ui/useStartupSplashLifecycle";
 
 const probes = vi.hoisted(() => ({
@@ -56,34 +55,20 @@ afterEach(async () => {
 	probes.retryFn.mockClear();
 });
 
-export const lifecycleFn = (
-	waitUntilVisibleFx: RendererLifecycle["waitUntilVisibleFx"] = Effect.succeed(0),
-): RendererLifecycle => ({
-	waitUntilVisibleFx,
+const lifecycle: RendererLifecycle = {
+	waitUntilVisibleFx: Effect.succeed(0),
 	subscribeSimulationPauseFx: () => Effect.void,
 	subscribeSystemPauseFx: () => Effect.void,
-});
+};
 
 export const mountFn = async ({
-	lifecycle = lifecycleFn(),
 	beforeMenuLoadFn = () => Promise.resolve(),
 	onCaughtError,
-	startupFailure = false,
 }: {
-	readonly lifecycle?: RendererLifecycle;
 	readonly beforeMenuLoadFn?: () => Promise<void>;
 	readonly onCaughtError?: RootOptions["onCaughtError"];
-	readonly startupFailure?: boolean;
 } = {}) => {
 	const registry = AtomRegistry.make({
-		initialValues: startupFailure
-			? [
-					[
-						LauncherStartupAtom,
-						AsyncResult.fail(new Error("Synthetic startup failure")),
-					],
-				]
-			: [],
 		scheduleTask,
 		defaultIdleTTL: 400,
 	});
@@ -158,7 +143,9 @@ export const mountFn = async ({
 	const navigation = vi.spyOn(router, "navigate");
 	const host = document.createElement("div");
 	document.body.append(host);
-	const root = createRoot(host, { onCaughtError });
+	const root = createRoot(host, {
+		onCaughtError,
+	});
 	cleanups.push(async () => {
 		await act(async () => root.unmount());
 		host.remove();

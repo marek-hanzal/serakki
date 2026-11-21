@@ -1,5 +1,6 @@
 import { useContext, useLayoutEffect, useMemo } from "react";
 
+import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
 import { useItemProductionStart } from "~/item-detail/ui/useItemProductionStart";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -10,6 +11,8 @@ export namespace useItemLineMakeController {
 		readonly ownerItemId: RuntimeIdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly disabled: boolean;
+		/** An Action's sole recipe runs one Job at a time; the live projection re-checks it at submit. */
+		readonly exclusive?: boolean;
 	}
 	export interface Output {
 		readonly makeFn: () => void;
@@ -22,7 +25,9 @@ export const useItemLineMakeController = ({
 	ownerItemId,
 	productionUid,
 	disabled,
+	exclusive = false,
 }: useItemLineMakeController.Props): useItemLineMakeController.Output => {
+	const game = useGameEngine();
 	const intent = useContext(ItemDetailIntentContext);
 	const { startFn, pending } = useItemProductionStart({
 		ownerItemId,
@@ -49,6 +54,7 @@ export const useItemLineMakeController = ({
 	return {
 		makeFn: () => {
 			if (!admission.active || disabled) return;
+			if (exclusive && game.getViewFn().view.detail?.activeJob !== undefined) return;
 			if (
 				intent?.owner === undefined ||
 				!intent.canSubmitFn({

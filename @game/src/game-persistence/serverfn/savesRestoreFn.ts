@@ -3,7 +3,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
-import { SaveRestoreSchema } from "~/game-persistence/schema/SaveRestoreSchema";
+import { z } from "zod";
+import { SaveKeySchema } from "~/game-persistence/schema/SaveKeySchema";
+
+const SaveRestoreSchema = SaveKeySchema.extend({
+	bytes: z.instanceof(Uint8Array),
+});
+
 export const savesRestoreFn = createServerFn({
 	method: "POST",
 })

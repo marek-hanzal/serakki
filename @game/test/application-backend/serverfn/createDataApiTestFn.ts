@@ -50,9 +50,9 @@ export const createDataApiTestFn = (
 			readFx: unusedFx,
 			writeVolumeFx: () => unusedFx,
 		},
-		launcherPreferences: {
-			readLastPackageIdFx: unusedFx,
-			writeLastPackageIdFx: () => unusedFx,
+		lastPlayedPackage: {
+			readFx: unusedFx,
+			writeFx: () => unusedFx,
 		},
 	};
 	const base: LocalBackend = {

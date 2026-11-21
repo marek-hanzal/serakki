@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { writeWindowModeFx } from "~/window-mode/fx/writeWindowModeFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 
 /** Requests one mode and lets Electron publish the successfully saved preference. */
 export const setWindowModeAtom = RendererCommandRuntime.fn(
@@ -12,7 +12,8 @@ export const setWindowModeAtom = RendererCommandRuntime.fn(
 			if ((yield* Atom.get(WindowModeAtom)) === nextMode) {
 				return;
 			}
-			yield* writeWindowModeFx(nextMode);
+			// Serializes preference writes through the host; native application is best effort.
+			yield* (yield* WindowModePreferences).writeFx(nextMode);
 		}),
 	{
 		concurrent: true,

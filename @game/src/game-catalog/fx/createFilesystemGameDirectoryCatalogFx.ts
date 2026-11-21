@@ -1,3 +1,4 @@
+// long-file: 376 lines; one filesystem catalog capability whose root registration, candidate admission and resource grants share one operation permit, catalog lock and session map.
 import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { join } from "node:path";
@@ -11,7 +12,6 @@ import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemW
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
-import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 import type { SerakkiBuildSchema } from "~/application-build/schema/SerakkiBuildSchema";
 import { readPackTitleTranslationsFn } from "~/pack-translation/fn/readPackTitleTranslationsFn";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
@@ -54,7 +54,10 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		string,
 		{
 			readonly consumerId: string;
-			readonly resources: ReadonlyMap<number, FilesystemGameResourceLocation>;
+			readonly resources: ReadonlyMap<
+				number,
+				FilesystemGameDirectoryCatalog.ResourceLocation
+			>;
 		}
 	>();
 	const provideFx = <A, E>(

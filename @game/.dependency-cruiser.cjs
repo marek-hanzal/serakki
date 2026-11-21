@@ -136,17 +136,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "active-code-does-not-import-archive",
-			comment: "The historical source archive is not an active dependency.",
-			severity: "error",
-			from: {
-				path: "^(?![.][.]/)",
-			},
-			to: {
-				path: "^src/_archive(?:/|$)",
-			},
-		},
-		{
 			name: "non-ui-does-not-import-ui",
 			comment:
 				"UI consumes non-UI providers. Modules outside UI and application composition never import UI implementation.",
@@ -274,18 +263,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "game-session-stays-upstream-of-playable-game",
-			comment:
-				"The canonical session lifecycle provides runtime execution to playable and installed Game capabilities without importing their renderer/package ownership.",
-			severity: "error",
-			from: {
-				path: "^src/game-session(?:/|$)",
-			},
-			to: {
-				path: "^src/(?:playable-game|installed-game)(?:/|$)",
-			},
-		},
-		{
 			name: "playable-game-stays-package-independent",
 			comment:
 				"Package-independent live Game capabilities provide behavior to installed-game bootstrap and lifecycle without importing game-directory/save ownership.",
@@ -298,12 +275,12 @@ module.exports = {
 			},
 		},
 		{
-			name: "runtime-and-tick-stay-upstream-of-game-cheat",
+			name: "runtime-stays-upstream-of-game-cheat",
 			comment:
-				"Runtime exposes live host cheat permission and saved cheat history/options; Tick and Game Cheat commands consume that owner without a reverse dependency.",
+				"Runtime exposes live host cheat permission and saved cheat history/options; Game Cheat commands consume that owner without a reverse dependency.",
 			severity: "error",
 			from: {
-				path: "^src/(?:game-runtime|game-tick)(?:/|$)",
+				path: "^src/game-runtime(?:/|$)",
 			},
 			to: {
 				path: "^src/game-cheat(?:/|$)",

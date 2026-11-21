@@ -69,7 +69,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 				expect(capture.text.history).toContain("truncated or unavailable detail");
 				expect(capture.checkpoint).toEqual(diagnostics.checkpoint);
 				nowMs += 1000;
-				fixture.execution.freezeFn("ui", new Error("Product failure"));
+				fixture.execution.freezeFn("presentation", new Error("Product failure"));
 				yield* fixture.execution.quiesceFx;
 				const failed = yield* fixture.captureFx;
 				expect(failed.text.incident).toContain(
@@ -79,7 +79,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 					event: "session-failed",
 					level: "fatal",
 					data: {
-						source: "ui",
+						source: "presentation",
 						sequence: diagnostics.checkpoint.sequence,
 					},
 				});

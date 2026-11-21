@@ -1,4 +1,4 @@
-// long-file: 291 lines; one tutorial example family: all three variants share the practice provider stack and reset-by-remount policy; the default and portal variants also share the Preview frame.
+// long-file: 297 lines; one tutorial example family: all three variants share the practice provider stack and reset-by-remount policy; the default and portal variants also share the Preview frame.
 import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import { match } from "ts-pattern";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
@@ -10,7 +10,7 @@ import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
+import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GamePackTranslationProvider } from "~/game-presentation/ui/GamePackTranslationProvider";
@@ -19,9 +19,11 @@ import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import { Canvas } from "~/primitive/ui/Canvas";
-import { PreviewStyle } from "~/primitive/constant/PreviewStyle";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
+
+const previewPanelClassName =
+	"overflow-hidden rounded-xl border border-preview-frame bg-canvas shadow-preview";
 const silentAudio: GameAudioControl = {
 	playSfxEventFn: () => undefined,
 };
@@ -95,7 +97,7 @@ function Preview({
 	const { translate } = useGameTranslation();
 	return (
 		<section
-			className={PreviewStyle.panel}
+			className={previewPanelClassName}
 			data-ui="TutorialExamplePreview"
 		>
 			<header className="flex min-h-12 items-center justify-between gap-4 px-4 py-3">
@@ -159,7 +161,7 @@ function ProductionExample() {
 	const [version, setVersionFn] = useState(0);
 	return (
 		<section
-			className={`${PreviewStyle.panel} relative mt-2 h-[520px]`}
+			className={`${previewPanelClassName} relative mt-2 h-[520px]`}
 			data-ui="TutorialProductionExample"
 		>
 			<div
@@ -192,7 +194,11 @@ function PortalBoard({
 	readonly game: GameEngine;
 	readonly resetFn: () => void;
 }) {
-	const currentSpaceUid = useGameStatusSelector(game, readCurrentSpaceUidFn);
+	const currentSpaceUid = useGameSelector(
+		game.subscribeStatusFn,
+		game.getStatusFn,
+		readCurrentSpaceUidFn,
+	);
 	const inCamp = currentSpaceUid === TutorialUid.space.portalCamp;
 	return (
 		<div

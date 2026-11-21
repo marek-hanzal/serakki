@@ -22,10 +22,6 @@ export const runLocalBackendFn = async <A, E>(
 	} = {},
 ): Promise<A> => {
 	const clientId = request.headers.get("x-serakki-client") ?? "";
-	if (!local.clients.isActiveFn(clientId))
-		throw new Response("This application session was replaced.", {
-			status: 410,
-		});
 	const provided = operation.pipe(
 		Effect.provideService(BackendRequest, {
 			clientId,

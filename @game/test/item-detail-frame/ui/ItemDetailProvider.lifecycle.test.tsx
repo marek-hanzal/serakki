@@ -1,3 +1,4 @@
+// long-file: 413 lines; one provider lifecycle regression group: Game replacement, exit settlement and watch ordering all prove the exact-Game Detail owner.
 // @vitest-environment jsdom
 
 import { Effect, Layer } from "effect";
@@ -11,10 +12,6 @@ import {
 	createGameWorkerClientFixture,
 } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-
-import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
-import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import {
 	completeEnter,
 	completeExit,
@@ -26,37 +23,16 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());
 
 it("retires retained and pre-created open, close and motion operations on Game replacement", async () => {
-	let motionFn: () => void = () => undefined;
-	const Motion = ({
-		state,
-	}: {
-		readonly state: Exclude<
-			ItemDetailControl.State,
-			{
-				phase: "closed";
-			}
-		>;
-	}) => {
-		motionFn = useItemDetailMotion({
-			state,
-		}).completeMotionPhaseFn;
-		return null;
-	};
-	const Probe = () => {
-		const { state } = useItemDetailControl();
-		return state.phase === "closed" ? null : <Motion state={state} />;
-	};
-	const { close, readControl, render, playSfxEventFn, createGameFn, game } = await renderProvider(
-		{},
-		<Probe />,
-	);
+	const { close, readControl, render, playSfxEventFn, createGameFn, game } =
+		await renderProvider();
 	await act(async () => {
 		await openItemDetail(readControl(), {
 			itemId: 9001,
 		});
 	});
 	const retired = readControl();
-	const oldMotionFn = motionFn;
+	if (retired.state.phase !== "entering") throw new Error("Expected first entry.");
+	const retiredGeneration = retired.state.generation;
 	const deferredOpen = retired.openItemDetailFx({
 		itemId: 9002,
 	});
@@ -79,11 +55,11 @@ it("retires retained and pre-created open, close and motion operations on Game r
 			}),
 		).toBe(false);
 		await close(retired);
-		oldMotionFn();
+		completeEnter(retired, retiredGeneration);
 	});
 	expect(readControl().state).toBe(entering);
 	expect(playSfxEventFn).not.toHaveBeenCalled();
-	await act(async () => motionFn());
+	await act(async () => completeEnter(readControl(), entering.generation));
 	expect(readControl().state.phase).toBe("open");
 	await act(async () => render(game));
 	expect(readControl().state.phase).toBe("closed");

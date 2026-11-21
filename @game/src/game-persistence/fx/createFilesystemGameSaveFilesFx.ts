@@ -7,8 +7,27 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { isGameSaveCheckpointDueFn } from "~/game-persistence/fn/isGameSaveCheckpointDueFn";
 import { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
+const checkpointIntervals = {
+	"5-min": 300_000,
+	"30-min": 1_800_000,
+	"4-hour": 14_400_000,
+} as const;
+
+/** Each rolling checkpoint independently initializes or refreshes after its own interval. */
+const isGameSaveCheckpointDueFn = ({
+	slot,
+	savedAt,
+	nowMs,
+}: {
+	readonly slot: GameSaveSlotSchema.Type;
+	readonly savedAt: number | null;
+	readonly nowMs: number;
+}): boolean =>
+	slot !== "current" &&
+	slot !== "manual" &&
+	(savedAt === null || nowMs - savedAt >= checkpointIntervals[slot]);
+
 class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 	readonly operation: string;
 	readonly cause: unknown;

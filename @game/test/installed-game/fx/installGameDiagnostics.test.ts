@@ -89,7 +89,7 @@ it("archives the exact terminal capture and settles its write before the host re
 				}),
 			),
 		);
-		fixture.execution.freezeFn("ui", new Error("Original engine failure"));
+		fixture.execution.freezeFn("presentation", new Error("Original engine failure"));
 		await Effect.runPromise(fixture.execution.quiesceFx);
 		expect(await Effect.runPromise(fixture.checkpointFx)).toEqual(checkpoint);
 		const capture = await Effect.runPromise(fixture.captureFx);
@@ -178,7 +178,7 @@ it("keeps an archive defect ancillary to the original captured failure", async (
 			),
 		);
 		const failure = new Error("Original engine failure");
-		fixture.execution.freezeFn("ui", failure);
+		fixture.execution.freezeFn("presentation", failure);
 		await Effect.runPromise(fixture.execution.quiesceFx);
 		await host.acceptFn(await Effect.runPromise(fixture.captureFx));
 		expect(fixture.execution.readSnapshotFn().fatal?.cause).toBe(failure);

@@ -1,21 +1,46 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { Effect } from "effect";
+import { Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
-import { mountMainMenuFn, saves } from "./MainMenu.test/mountMainMenuFn";
+import * as MainMenuController from "~/launcher/ui/useMainMenuController";
+import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
 
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runFork: Effect.runFork,
-	},
-}));
+const mountMainMenuFn = async (beforeLoadFn?: () => Promise<void>) => {
+	const useController = MainMenuController.useMainMenuController;
+	const outputs: MainMenuController.useMainMenuController.Output[] = [];
+	vi.spyOn(MainMenuController, "useMainMenuController").mockImplementation((props) => {
+		const output = useController(props);
+		outputs.push(output);
+		return output;
+	});
+	const f = await mountMainMenuNavigationFn({
+		beforeLoadFn,
+	});
+	return {
+		...f,
+		/** The New Game admission retained by the latest render that showed the confirmation. */
+		confirmedAdmitFn: () => {
+			const output = outputs.findLast((candidate) => candidate.confirmingNewGame);
+			if (!output) throw new Error("Missing confirmed New Game intent.");
+			return output.newGameFn;
+		},
+		armFn: async () => {
+			const button = f.host.querySelector<HTMLButtonElement>(
+				'[data-action="start new game"]',
+			);
+			if (!button) throw new Error("Missing New Game confirmation button.");
+			await act(async () => button.click());
+		},
+		confirmedFn: () =>
+			f.host.querySelector<HTMLAnchorElement>('[data-ui="MainMenuNewGameConfirmation"] a'),
+	};
+};
 
 it("rejects retained New Game consent after saved slot contents change", async () => {
 	const f = await mountMainMenuFn();
 	await f.armFn();
-	const accepted = f.links.findLast((link) => link.newGame);
-	if (!accepted) throw new Error("Missing confirmed New Game intent.");
-	await f.renderFn({
+	const accepted = f.confirmedAdmitFn();
+	f.data.mockReturnValue({
 		packageId: "alpha",
 		saves: [
 			{
@@ -24,34 +49,57 @@ it("rejects retained New Game consent after saved slot contents change", async (
 			},
 		],
 	});
-	expect(accepted.admitFn()).toBe(false);
+	await act(async () =>
+		Effect.runPromise(
+			SubscriptionRef.set(f.state, {
+				...f.catalogState,
+			}),
+		),
+	);
+	expect(accepted()).toBe(false);
 });
 
 it("rejects retained game admission after a new snapshot and after leaving then revisiting the menu", async () => {
 	const f = await mountMainMenuFn();
 	await f.armFn();
-	const old = f.links.findLast((link) => link.newGame);
-	if (!old) throw new Error("Missing confirmed link.");
-	await f.renderFn({
+	const old = f.confirmedAdmitFn();
+	f.data.mockReturnValue({
 		packageId: "beta",
-		saves,
+		saves: [
+			{
+				slot: "current",
+				savedAt: 1,
+			},
+		],
 	});
-	expect(old.admitFn()).toBe(false);
+	await act(async () =>
+		Effect.runPromise(
+			SubscriptionRef.set(f.state, {
+				type: "ready",
+				games: [
+					{
+						...f.catalogState.games[0]!,
+						packageId: "beta",
+					},
+				],
+			}),
+		),
+	);
+	expect(old()).toBe(false);
 	await f.armFn();
-	const current = f.links.findLast((link) => link.newGame);
-	if (!current) throw new Error("Missing successor link.");
+	const current = f.confirmedAdmitFn();
 	await act(async () =>
 		f.router.navigate({
 			to: "/settings",
 		}),
 	);
-	expect(current.admitFn()).toBe(false);
+	expect(current()).toBe(false);
 	await act(async () =>
 		f.router.navigate({
 			to: "/main-menu",
 		}),
 	);
-	expect(current.admitFn()).toBe(false);
+	expect(current()).toBe(false);
 	expect(f.confirmedFn()).toBeNull();
 });
 
@@ -60,20 +108,18 @@ it("cannot spend newly armed consent through a cancelled or expired confirmation
 	vi.useFakeTimers();
 	try {
 		await f.armFn();
-		const old = f.links.findLast((link) => link.newGame);
-		if (!old) throw new Error("Missing old confirmation.");
+		const old = f.confirmedAdmitFn();
 		const cancel = f.host.querySelector<HTMLButtonElement>('[data-action="cancel new game"]');
 		if (!cancel) throw new Error("Missing Cancel.");
 		await act(async () => cancel.click());
 		await f.armFn();
-		expect(old.admitFn()).toBe(false);
-		const expiring = f.links.findLast((link) => link.newGame);
-		if (!expiring) throw new Error("Missing expiring confirmation.");
+		expect(old()).toBe(false);
+		const expiring = f.confirmedAdmitFn();
 		await act(async () => vi.advanceTimersByTimeAsync(5_000));
 		expect(f.confirmedFn()).toBeNull();
-		expect(expiring.admitFn()).toBe(false);
+		expect(expiring()).toBe(false);
 		await f.armFn();
-		expect(expiring.admitFn()).toBe(false);
+		expect(expiring()).toBe(false);
 		const current = f.confirmedFn();
 		if (!current) throw new Error("Missing rearmed confirmation.");
 		await act(async () => current.click());
@@ -102,7 +148,7 @@ it("consumes one destructive intent before the real Link starts its loader and l
 		expect(f.router.state.location.search).toEqual({
 			newGame: true,
 		});
-		expect(f.links.findLast((candidate) => candidate.newGame)?.admitFn()).toBe(false);
+		expect(f.confirmedAdmitFn()()).toBe(false);
 	} finally {
 		await act(async () => gate.resolve());
 	}
@@ -114,8 +160,7 @@ it("cannot replace a pending sibling navigation while its old MainMenu is still 
 	const loadFn = vi.fn(() => gate.promise);
 	const f = await mountMainMenuFn(loadFn);
 	await f.armFn();
-	const old = f.links.findLast((link) => link.newGame);
-	if (!old) throw new Error("Missing confirmed link.");
+	const old = f.confirmedAdmitFn();
 	let departure: Promise<void> | undefined;
 	try {
 		await act(async () => {
@@ -125,7 +170,7 @@ it("cannot replace a pending sibling navigation while its old MainMenu is still 
 		});
 		await vi.waitFor(() => expect(loadFn).toHaveBeenCalledOnce());
 		expect(f.host.querySelector('[data-ui="MainMenu"]')).not.toBeNull();
-		expect(old.admitFn()).toBe(false);
+		expect(old()).toBe(false);
 		expect(f.navigation).toHaveBeenCalledOnce();
 	} finally {
 		await act(async () => {

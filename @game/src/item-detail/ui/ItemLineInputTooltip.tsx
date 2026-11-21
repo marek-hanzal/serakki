@@ -122,7 +122,7 @@ export const ItemLineInputTooltip = ({
 			<div className="grid gap-1.5">
 				<strong className="text-sm leading-5 font-semibold text-foreground">{title}</strong>
 				<div className="flex items-start gap-2 text-muted">
-					<StatusIcon className="mt-0.5 size-4 shrink-0 text-subtle group-data-[ui-status=available]/input-tooltip:text-accent group-data-[ui-status=ready]/input-tooltip:text-success group-data-[ui-status=partial]/input-tooltip:text-warning" />
+					<StatusIcon className="mt-0.5 size-4 shrink-0 text-subtle group-data-[ui-status=ready]/input-tooltip:text-success" />
 					<span className="min-w-0 leading-5">{status.label}</span>
 				</div>
 			</div>
@@ -158,7 +158,7 @@ export const ItemLineInputTooltip = ({
 			>
 				<Scan className="mt-0.5 size-3.5 shrink-0 text-subtle" />
 				<p className="min-w-0 text-[0.6875rem] leading-[1.125rem] text-muted">
-					{translate(inputReachDescription[input.distance])}{" "}
+					{translate(inputReachDescription[input.distance])}
 				</p>
 			</div>
 		</div>

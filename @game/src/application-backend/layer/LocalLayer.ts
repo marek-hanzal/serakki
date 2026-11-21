@@ -9,7 +9,7 @@ import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
+import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 
 export const LocalLayer = (backend: LocalBackend) =>
@@ -24,7 +24,7 @@ export const LocalLayer = (backend: LocalBackend) =>
 			Context.add(GameLanguagePreferences, backend.preferences.gameLanguagePreferences),
 			Context.add(GameOnboardingPreferences, backend.preferences.gameOnboardingPreferences),
 			Context.add(CursorSizePreferences, backend.preferences.cursorSizePreferences),
-			Context.add(LauncherPreferences, backend.preferences.launcherPreferences),
+			Context.add(LastPlayedPackage, backend.preferences.lastPlayedPackage),
 			Context.add(DiagnosticDelivery, backend.diagnosticDelivery),
 		),
 	);

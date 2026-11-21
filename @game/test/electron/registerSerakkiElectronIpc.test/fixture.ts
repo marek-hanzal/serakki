@@ -96,11 +96,6 @@ export const createRegisteredIpcHarness = async () => {
 					}),
 					openFx: () => Effect.void,
 				},
-				platformIdentity: {
-					readFx: Effect.succeed({
-						type: "absent",
-					}),
-				},
 				captureClientFn: () => ({
 					withActiveFx: (operation) => operation,
 				}),

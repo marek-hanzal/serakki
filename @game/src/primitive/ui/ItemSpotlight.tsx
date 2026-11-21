@@ -5,7 +5,7 @@ import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { useMemo, type ReactNode } from "react";
 
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
-import { SpotlightSearchInput } from "~/primitive/ui/SpotlightSearchInput";
+import { SearchInput } from "~/primitive/ui/SearchInput";
 import { useItemSpotlightController } from "~/primitive/ui/useItemSpotlightController";
 
 const backdropPositionClassName = {
@@ -135,15 +135,38 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 				ref={controller.pickerRef}
 				onKeyDown={controller.onKeyDownFn}
 			>
-				<SpotlightSearchInput
-					inputRef={controller.inputRef}
-					onEnterFn={controller.requestSelectedFn}
-					onQueryChangeFn={controller.updateQueryFn}
-					onSelectedIndexChangeFn={controller.navigateSelectionFn}
-					placeholder={props.placeholder}
-					query={controller.query}
-					resultCount={controller.results.length}
-					selectedIndex={controller.selectedIndex}
+				<SearchInput
+					className="w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-base text-foreground outline-none"
+					placeholder={props.placeholder ?? "Search item title or ID…"}
+					ref={controller.inputRef}
+					value={controller.query}
+					onValueChangeFn={controller.updateQueryFn}
+					onKeyDown={(event) => {
+						const resultCount = controller.results.length;
+						match(event.key)
+							.with("ArrowDown", () => {
+								event.preventDefault();
+								controller.navigateSelectionFn(
+									resultCount === 0
+										? 0
+										: (controller.selectedIndex + 1) % resultCount,
+								);
+							})
+							.with("ArrowUp", () => {
+								event.preventDefault();
+								controller.navigateSelectionFn(
+									resultCount === 0
+										? 0
+										: (controller.selectedIndex - 1 + resultCount) %
+												resultCount,
+								);
+							})
+							.with("Enter", () => {
+								event.preventDefault();
+								controller.requestSelectedFn();
+							})
+							.otherwise(() => undefined);
+					}}
 				/>
 				<Scrollable
 					className="grid max-h-[26rem] gap-1 data-[ui-virtual=true]:block"

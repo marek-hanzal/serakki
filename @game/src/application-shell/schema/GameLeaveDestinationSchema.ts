@@ -4,17 +4,11 @@ import { z } from "zod";
 export const GameLeaveDestinationSchema = z.discriminatedUnion("destination", [
 	z
 		.object({
-			destination: z.literal("about"),
-		})
-		.strict(),
-	z
-		.object({
-			destination: z.literal("games"),
-		})
-		.strict(),
-	z
-		.object({
-			destination: z.literal("main-menu"),
+			destination: z.enum([
+				"about",
+				"games",
+				"main-menu",
+			]),
 		})
 		.strict(),
 	z

@@ -2,7 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 /**
@@ -16,9 +16,11 @@ export const Route = createFileRoute("/_app/game/$packageId/action/exit")({
 	loader: async ({ abortController: { signal }, context }) => {
 		// The exact terminal route may revoke preflight; accepted finalization retains its service Scope.
 		const result = await context.rendererRuntime.runPromise(
-			runActionRouteFx(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) => service.closeFx(context.gameEngineResource)),
+			waitForActiveViewTransitionFx().pipe(
+				Effect.andThen(
+					GameEngineResourceFx.pipe(
+						Effect.flatMap((service) => service.closeFx(context.gameEngineResource)),
+					),
 				),
 			),
 			{

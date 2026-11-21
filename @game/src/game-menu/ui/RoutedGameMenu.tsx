@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo } from "react";
 import type { PackageGameEngine as Game } from "~/installed-game/type/PackageGameEngine";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
 
 /** Captures the source visit before a lookup without owning accepted action-loader settlement. */
 const useRoutedGameMenuNavigation = (game: Game): GameMenuNavigation => {
@@ -65,8 +66,9 @@ const useRoutedGameMenuNavigation = (game: Game): GameMenuNavigation => {
 	};
 };
 
-/** Desktop routes own their action loaders; the shared menu owns command admission. */
+/** Desktop routes own their action loaders and bind the menu to real playback and native host pauses. */
 export const RoutedGameMenu = ({ game }: { readonly game: Game }) => {
+	useGameMenuPlayback(game);
 	const navigation = useRoutedGameMenuNavigation(game);
 	return (
 		<GameMenu

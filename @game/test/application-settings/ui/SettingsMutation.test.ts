@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import {
 	buttonByText,
 	linkByText,
@@ -17,41 +16,6 @@ import {
 } from "./Settings.test/fixture";
 
 describe("Settings mutation authority", () => {
-	it("publishes and persists application-wide sound levels", async () => {
-		const { container, registry, writeSound } = await renderSettings([
-			"/settings/sound",
-		]);
-		const master = container.querySelector<HTMLButtonElement>(
-			'[data-ui="SoundLevelControl"][data-ui-label="Master"]',
-		);
-		if (master === null) throw new Error("Expected Master sound control.");
-		const track = master.querySelector<HTMLElement>('[data-ui="RangeControlTrack"]');
-		if (track === null) throw new Error("Expected Master sound track.");
-		vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-			DOMRect.fromRect({
-				x: 0,
-				width: 100,
-			}),
-		);
-		await act(async () => {
-			master.dispatchEvent(
-				new MouseEvent("mousedown", {
-					bubbles: true,
-					clientX: 20,
-				}),
-			);
-			master.dispatchEvent(
-				new MouseEvent("mousemove", {
-					bubbles: true,
-					buttons: 1,
-					clientX: 35,
-				}),
-			);
-		});
-		await vi.waitFor(() => expect(writeSound).toHaveBeenLastCalledWith("master", 35));
-		expect(registry.get(SoundSettingsAtom).master).toBe(35);
-	});
-
 	it("blocks same-tick Back admission until the settings mutation settles", async () => {
 		const { container, deferred, router, writeWindowMode } = await renderSettings(
 			[

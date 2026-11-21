@@ -1,10 +1,9 @@
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
-import { Effect, Exit, Fiber, ManagedRuntime, Scope } from "effect";
+import { Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
 import { afterEach } from "vitest";
 import { type Game } from "~/installed-game/type/Game";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
-import { type createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
+import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { type GameEngineLease } from "~/installed-game/service/GameEngineLease";
@@ -46,13 +45,16 @@ export const makeResource = ({
 
 export const createHarness = (
 	createResourceFx: createGameEngineResourceServiceFx.Dependencies["createResourceFx"],
-	clearSaveFx: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"] = () => Effect.void,
+	clearSaveFx: createGameEngineResourceServiceFx.Dependencies["clearSaveFx"] = () => Effect.void,
 ) => {
 	const runtime = ManagedRuntime.make(
-		GameEngineResourceLayer({
-			clearSaveFx,
-			createResourceFx,
-		}),
+		Layer.effect(
+			GameEngineResourceFx,
+			createGameEngineResourceServiceFx({
+				clearSaveFx,
+				createResourceFx,
+			}),
+		),
 	);
 	runtimes.push(runtime);
 

@@ -45,7 +45,7 @@ it("keeps the menu pause reason through motion and host interruptions without lo
 	};
 	const Probe = () => {
 		menu = useGameMenuControl();
-		useGameMenuPlayback(game, game.presentation);
+		useGameMenuPlayback(game);
 		return null;
 	};
 	const root = createRoot(document.createElement("div"));

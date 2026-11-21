@@ -13,18 +13,16 @@ import { match, P } from "ts-pattern";
 interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly stale: boolean;
-	readonly layout?: "default" | "simple";
+	readonly layout: "default" | "simple";
 	readonly requirements?: ReactNode;
 	readonly descriptionFooter?: ReactNode;
 	readonly children?: ReactNode;
 }
 
 const ItemInfoProgress = ({
-	dataUi,
 	fraction,
 	value,
 }: {
-	readonly dataUi: "ItemJobProgress";
 	readonly fraction: number;
 	readonly value: string;
 }) => {
@@ -32,11 +30,11 @@ const ItemInfoProgress = ({
 	return (
 		<div
 			className="relative h-5 w-full overflow-hidden rounded-full bg-selection/75 backdrop-blur-md"
-			data-ui={dataUi}
+			data-ui="ItemJobProgress"
 		>
 			<div
 				className="absolute inset-y-0 left-0 rounded-full bg-accent/75 transition-[width] duration-300 ease-out"
-				data-ui={`${dataUi}Fill`}
+				data-ui="ItemJobProgressFill"
 				style={{
 					width: `${filledPercent}%`,
 				}}
@@ -60,7 +58,7 @@ const ItemInfoProgress = ({
 export const ItemInfo = ({
 	detail,
 	stale,
-	layout = detail.ui === "production" ? "default" : "simple",
+	layout,
 	requirements,
 	descriptionFooter,
 	children,
@@ -77,7 +75,6 @@ export const ItemInfo = ({
 			(activeJob) =>
 				activeJob.durationMs <= 0 ? null : (
 					<ItemInfoProgress
-						dataUi="ItemJobProgress"
 						fraction={1 - activeJob.remainingMs / activeJob.durationMs}
 						value={`${formatDurationFn(activeJob.durationMs - activeJob.remainingMs, "countdown")} / ${formatDurationFn(activeJob.durationMs)}`}
 					/>
@@ -85,13 +82,6 @@ export const ItemInfo = ({
 		)
 		.otherwise(() => null);
 	const simple = layout === "simple";
-	const artworkProgress =
-		jobProgress === null
-			? null
-			: {
-					key: "job",
-					content: jobProgress,
-				};
 	return (
 		<section
 			className="group/item-info flex items-center justify-center p-6 data-[ui-interface=default]:p-5 data-[ui-interface=default]:h-[calc(var(--ak-item-detail-intro-height)+2.5rem)] data-[ui-interface=default]:shrink-0 data-[ui-interface=default]:transition-none group-data-[ui-measured=true]/item-detail-layout:data-[ui-interface=default]:transition-[height] data-[ui-interface=default]:duration-300 data-[ui-interface=default]:ease-in-out"
@@ -117,9 +107,9 @@ export const ItemInfo = ({
 							initial={false}
 							mode="wait"
 						>
-							{artworkProgress !== null ? (
+							{jobProgress !== null ? (
 								<motion.div
-									key={artworkProgress.key}
+									key="job"
 									className="pointer-events-none absolute inset-x-7 bottom-2 z-30"
 									initial={{
 										opacity: 0,
@@ -137,7 +127,7 @@ export const ItemInfo = ({
 										duration: 0.18,
 									}}
 								>
-									{artworkProgress.content}
+									{jobProgress}
 								</motion.div>
 							) : null}
 						</AnimatePresence>
@@ -157,12 +147,12 @@ export const ItemInfo = ({
 						{translateItemFn(detail.itemUid, "title", detail.title)}
 						{stale ? translate(" · Gone") : null}
 					</h2>
-					{(detail.counters?.length ?? 0) === 0 ? null : (
+					{detail.counters.length === 0 ? null : (
 						<dl
 							className="grid shrink-0 gap-1.5"
 							data-ui="ItemCounters"
 						>
-							{detail.counters?.map((counter) => (
+							{detail.counters.map((counter) => (
 								<div
 									key={counter.uid}
 									className="flex min-w-0 items-baseline justify-between gap-4"

@@ -1,3 +1,4 @@
+// long-file: 527 lines; one authored practice pack: its Items, Spaces and start stay one GameConfig literal checked against the canonical schema.
 import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
@@ -20,23 +21,34 @@ const ToolReturnOutcome = {
 } satisfies InteractionBranchSchema.Type;
 
 const ItemUid = TutorialUid.item;
-const logic = {
+
+/** Every practice Item opens its Detail by default, has no conditions and shows its own material at unit scale. */
+const itemFn = (
+	{
+		uid,
+		material,
+	}: {
+		readonly uid: ItemSchema.Type["uid"];
+		readonly material: number;
+	},
+	fields: Omit<ItemSchema.Type, "uid" | "conditions" | "trigger" | "artwork"> &
+		Partial<Pick<ItemSchema.Type, "trigger">>,
+): ItemSchema.Type => ({
 	conditions: [],
-} satisfies Pick<ItemSchema.Type, "conditions">;
+	uid,
+	trigger: "open",
+	...fields,
+	artwork: {
+		scale: 1,
+		materialUid: material,
+	},
+});
 
 const items = {
-	[ItemUid.axe.uid]: {
-		...logic,
-		uid: ItemUid.axe.uid,
+	[ItemUid.axe.uid]: itemFn(ItemUid.axe, {
 		title: "Axe",
 		description: "Drag the axe onto the log. You keep the axe.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.axe.material,
-		},
-
 		interactions: [
 			{
 				uid: TutorialUid.interaction.chop,
@@ -57,43 +69,21 @@ const items = {
 				},
 			},
 		],
-	},
-	[ItemUid.log.uid]: {
-		...logic,
-		uid: ItemUid.log.uid,
+	}),
+	[ItemUid.log.uid]: itemFn(ItemUid.log, {
 		title: "Log",
 		description: "Wood for the fire. Split it with the axe first.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.log.material,
-		},
-	},
-	[ItemUid.wood.uid]: {
-		...logic,
-		uid: ItemUid.wood.uid,
+	}),
+	[ItemUid.wood.uid]: itemFn(ItemUid.wood, {
 		title: "Firewood",
 		description: "Much more willing to burn now.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.wood.material,
-		},
-	},
-	[ItemUid.flint.uid]: {
-		...logic,
-		uid: ItemUid.flint.uid,
+	}),
+	[ItemUid.flint.uid]: itemFn(ItemUid.flint, {
 		title: "Fire starter",
 		description: "Drag the fire starter onto the prepared firepit.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.flint.material,
-		},
-
 		interactions: [
 			{
 				uid: TutorialUid.interaction.ignite,
@@ -114,42 +104,21 @@ const items = {
 				},
 			},
 		],
-	},
-	[ItemUid.camp.uid]: {
-		...logic,
-		uid: ItemUid.camp.uid,
+	}),
+	[ItemUid.camp.uid]: itemFn(ItemUid.camp, {
 		title: "Prepared firepit",
 		description: "The wood is ready. All it needs is a spark.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.camp.material,
-		},
-	},
-	[ItemUid.fire.uid]: {
-		...logic,
-		uid: ItemUid.fire.uid,
+	}),
+	[ItemUid.fire.uid]: itemFn(ItemUid.fire, {
 		title: "Campfire",
 		description: "Some warmth. And your first discovery.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.fire.material,
-		},
-	},
-	[ItemUid.puppy.uid]: {
-		...logic,
-		uid: ItemUid.puppy.uid,
+	}),
+	[ItemUid.puppy.uid]: itemFn(ItemUid.puppy, {
 		title: "Curious puppy",
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.puppy.material,
-		},
 		interval: [
 			{
 				uid: TutorialUid.interval.wander,
@@ -162,19 +131,11 @@ const items = {
 				],
 			},
 		],
-	},
-	[ItemUid.pillow.uid]: {
-		...logic,
-		uid: ItemUid.pillow.uid,
+	}),
+	[ItemUid.pillow.uid]: itemFn(ItemUid.pillow, {
 		title: "Pillow",
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.pillow.material,
-		},
-
 		interactions: [
 			{
 				uid: TutorialUid.interaction.play,
@@ -202,18 +163,11 @@ const items = {
 				},
 			},
 		],
-	},
-	[ItemUid.playfulPuppy.uid]: {
-		...logic,
-		uid: ItemUid.playfulPuppy.uid,
+	}),
+	[ItemUid.playfulPuppy.uid]: itemFn(ItemUid.playfulPuppy, {
 		title: "Puppy with a pillow",
 		description: "Well, that took all of two seconds.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.playfulPuppy.material,
-		},
 		interval: [
 			{
 				uid: TutorialUid.interval.scatter,
@@ -237,42 +191,21 @@ const items = {
 				],
 			},
 		],
-	},
-	[ItemUid.fluff.uid]: {
-		...logic,
-		uid: ItemUid.fluff.uid,
+	}),
+	[ItemUid.fluff.uid]: itemFn(ItemUid.fluff, {
 		title: "Pillow stuffing",
 		description: "The pillow had a rich inner life. Now it's outside.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.fluff.material,
-		},
-	},
-	[ItemUid.stone.uid]: {
-		...logic,
-		uid: ItemUid.stone.uid,
+	}),
+	[ItemUid.stone.uid]: itemFn(ItemUid.stone, {
 		title: "Stone",
 		description: "A pile of wood alone does not make a proper firepit.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.stone.material,
-		},
-	},
-	[ItemUid.workshop.uid]: {
-		...logic,
-		uid: ItemUid.workshop.uid,
+	}),
+	[ItemUid.workshop.uid]: itemFn(ItemUid.workshop, {
 		title: "Camp",
 		description: "Turns wood and stone into your first proper campfire.",
 		ui: "production",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.workshop.material,
-		},
 		production: {
 			lines: [
 				{
@@ -323,18 +256,12 @@ const items = {
 				},
 			],
 		},
-	},
-	[ItemUid.woodlandPortal.uid]: {
-		...logic,
-		uid: ItemUid.woodlandPortal.uid,
+	}),
+	[ItemUid.woodlandPortal.uid]: itemFn(ItemUid.woodlandPortal, {
 		title: "Portal to the clearing",
 		description: "There is more to explore beyond this portal.",
 		ui: "action",
 		trigger: "action",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.woodlandPortal.material,
-		},
 		production: {
 			lines: [
 				{
@@ -358,18 +285,12 @@ const items = {
 				},
 			],
 		},
-	},
-	[ItemUid.returnPortal.uid]: {
-		...logic,
-		uid: ItemUid.returnPortal.uid,
+	}),
+	[ItemUid.returnPortal.uid]: itemFn(ItemUid.returnPortal, {
 		title: "Portal to the campfire",
 		description: "The way back. The campfire will wait for you.",
 		ui: "action",
 		trigger: "action",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.returnPortal.material,
-		},
 		production: {
 			lines: [
 				{
@@ -393,20 +314,36 @@ const items = {
 				},
 			],
 		},
-	},
-	[ItemUid.fawn.uid]: {
-		...logic,
-		uid: ItemUid.fawn.uid,
+	}),
+	[ItemUid.fawn.uid]: itemFn(ItemUid.fawn, {
 		title: "Fawn",
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
 		ui: "detail",
-		trigger: "open",
-		artwork: {
-			scale: 1,
-			materialUid: ItemUid.fawn.material,
-		},
-	},
+	}),
 } satisfies Record<(typeof ItemUid)[keyof typeof ItemUid]["uid"], ItemSchema.Type>;
+
+/** Every practice Space uses the one Default atmosphere, no mask and a 7×5 board unless it says otherwise. */
+const spaceFn = ({
+	uid,
+	title,
+	size = {
+		width: 7,
+		height: 5,
+	},
+	board,
+}: Pick<GameConfigSchema.Type["spaces"][number], "uid" | "title" | "board"> & {
+	readonly size?: {
+		readonly width: number;
+		readonly height: number;
+	};
+}): GameConfigSchema.Type["spaces"][number] => ({
+	atmosphereUid: TutorialUid.atmosphere,
+	mask: [],
+	uid,
+	title,
+	...size,
+	board,
+});
 
 const config = {
 	groups: [],
@@ -439,13 +376,9 @@ const config = {
 
 	items,
 	spaces: [
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		spaceFn({
 			uid: TutorialUid.space.axe,
 			title: "Axe and log",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 2,
@@ -458,14 +391,10 @@ const config = {
 					itemUid: ItemUid.log.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.fire,
 			title: "Spark and fire",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 2,
@@ -478,14 +407,10 @@ const config = {
 					itemUid: ItemUid.camp.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.puppy,
 			title: "Puppy exploring",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 3,
@@ -493,14 +418,10 @@ const config = {
 					itemUid: ItemUid.puppy.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.puppyPlay,
 			title: "Puppy and pillow",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 2,
@@ -513,14 +434,14 @@ const config = {
 					itemUid: ItemUid.pillow.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.production,
 			title: "Camp",
-			width: 13,
-			height: 7,
+			size: {
+				width: 13,
+				height: 7,
+			},
 			board: [
 				{
 					x: 6,
@@ -538,14 +459,10 @@ const config = {
 					itemUid: ItemUid.stone.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.portalCamp,
 			title: "By the campfire",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 2,
@@ -558,14 +475,10 @@ const config = {
 					itemUid: ItemUid.woodlandPortal.uid,
 				},
 			],
-		},
-		{
-			atmosphereUid: TutorialUid.atmosphere,
-			mask: [],
+		}),
+		spaceFn({
 			uid: TutorialUid.space.portalWoodland,
 			title: "Forest clearing",
-			width: 7,
-			height: 5,
 			board: [
 				{
 					x: 2,
@@ -578,7 +491,7 @@ const config = {
 					itemUid: ItemUid.fawn.uid,
 				},
 			],
-		},
+		}),
 	],
 	start: {
 		time: 720,

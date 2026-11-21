@@ -2,14 +2,10 @@ import { LoaderCircle } from "lucide-react";
 import "./loading-screen.css";
 
 /** Route admission and lazy product entry share one viewport-sized pending surface. */
-export function LoadingScreen({ delayMs = 0 }: { readonly delayMs?: number }) {
+export function LoadingScreen() {
 	return (
 		<div data-ui="LoadingScreen">
-			<LoaderCircle
-				style={{
-					animationDelay: `0ms, ${delayMs}ms`,
-				}}
-			/>
+			<LoaderCircle />
 		</div>
 	);
 }

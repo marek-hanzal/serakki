@@ -7,7 +7,7 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
+import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMaterialFx";
@@ -46,20 +46,6 @@ export namespace useItemDetailSceneController {
 	}
 }
 
-/** Joins immutable authored text with opaque execution identities supplied by the Worker. */
-const readLineFx = (
-	item: ItemSchema.Type,
-	projected: GameViewSchema.DetailLine,
-): Effect.Effect<ProductionLineSchema.Type> =>
-	Effect.sync(() => {
-		const production = item.production?.lines.find(
-			({ uid }) => uid === projected.productionUid,
-		);
-		if (production === undefined)
-			throw new Error("Detail projection references an unavailable Production definition.");
-		return production;
-	});
-
 /** Gameplay facts are already settled; the host adds only static text and media capabilities. */
 export const useItemDetailSceneController = ({
 	target,
@@ -72,7 +58,7 @@ export const useItemDetailSceneController = ({
 			target.watchId,
 		],
 	);
-	const current = useGameViewSelector(game, selectorFn);
+	const current = useGameSelector(game.subscribeViewFn, game.getViewFn, selectorFn);
 	const retained = useRetainedItemDetailProjection({
 		available: current !== undefined,
 		targetKey: String(target.watchId),
@@ -95,6 +81,15 @@ export const useItemDetailSceneController = ({
 	const item = game.config.itemById.get(projection.target.itemUid);
 	if (item === undefined)
 		throw new Error("Detail projection references an unavailable Item definition.");
+	// Joins immutable authored text with opaque execution identities supplied by the Worker.
+	const readLineFn = (projected: GameViewSchema.DetailLine): ProductionLineSchema.Type => {
+		const production = item.production?.lines.find(
+			({ uid }) => uid === projected.productionUid,
+		);
+		if (production === undefined)
+			throw new Error("Detail projection references an unavailable Production definition.");
+		return production;
+	};
 	const actionLine = projection.actionLine;
 	return {
 		stale: projection.target.kind === "removed",
@@ -117,7 +112,7 @@ export const useItemDetailSceneController = ({
 					game.config.counters.find(({ uid }) => uid === counter.uid)?.title ??
 					String(counter.uid),
 			})),
-			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
+			lines: projection.lines.map(readLineFn),
 			canMake: projection.canMake,
 			disabledLineUids: projection.lines
 				.filter((line) => !line.enabled)
@@ -134,8 +129,7 @@ export const useItemDetailSceneController = ({
 			playReadyLineUids: projection.lines
 				.filter((line) => line.playReady)
 				.map((line) => line.productionUid),
-			actionLine:
-				actionLine === null ? undefined : Effect.runSync(readLineFx(item, actionLine)),
+			actionLine: actionLine === null ? undefined : readLineFn(actionLine),
 			actionLineDisabled: actionLine === null || !actionLine.enabled,
 			actionLineBlockingHint: actionLine?.blockingHint,
 			actionLinePlayReady: actionLine?.playReady ?? false,

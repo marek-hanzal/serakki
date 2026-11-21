@@ -1,9 +1,10 @@
 import { useAtom } from "@effect/atom-react";
-import type { Effect } from "effect";
+import { type Effect, Equal } from "effect";
 import { useCallback, useMemo } from "react";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import { useGameCheats } from "~/game-cheat/ui/useGameCheats";
+import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 
 export namespace useCheatsModel {
@@ -19,9 +20,17 @@ export namespace useCheatsModel {
 	}
 }
 
+const readCheatsFn = (status: GameWorkerProtocolSchema.Session) => status.cheats;
+
 /** Owns the one exact-Game Cheat command state shared by the Cheat card and Studio Board controls. */
 export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
-	const cheats = useGameCheats(game);
+	// Saved cheat history/options and projected live host permission for this exact Game.
+	const cheats = useGameSelector(
+		game.subscribeStatusFn,
+		game.getStatusFn,
+		readCheatsFn,
+		Equal.equals,
+	);
 	const commandAtom = updateGameCheatsAtom(game);
 	const [commandState, runCommandFn] = useAtom(commandAtom);
 	const requestControlFn = useCallback(

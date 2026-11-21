@@ -34,12 +34,10 @@
 		opacity var(--ak-list-row-transition-duration) var(--ak-list-row-transition-easing);
 }
 
-@media (hover: hover) and (pointer: fine) {
-	.ak-list-row-interactive:not([data-ui-pending="true"]):not(:disabled):not(
-		[data-ui-disabled="true"]
-	):not([data-ui-enabled="false"]):not([data-ui-dragging="true"]):hover {
-		background-color: color-mix(in srgb, var(--ak-foreground) 4%, transparent);
-	}
+.ak-list-row-interactive:not([data-ui-pending="true"]):not(:disabled):not(
+	[data-ui-disabled="true"]
+):not([data-ui-enabled="false"]):not([data-ui-dragging="true"]):hover {
+	background-color: color-mix(in srgb, var(--ak-foreground) 4%, transparent);
 }
 
 /* The native drag preview needs an opaque surface immediately at capture time. */
@@ -62,24 +60,20 @@
 	opacity: 0.62;
 }
 
-@media (hover: hover) and (pointer: fine) {
-	.ak-spotlight-option:not(:disabled):not([data-ui-selected="true"]):hover {
-		background-color: var(--ak-spotlight-option-hover-surface);
-		border-color: var(--ak-spotlight-option-emphasis-border);
-	}
-
-	.ak-spotlight-option:disabled:hover {
-		background-color: var(--ak-spotlight-option-hover-surface);
-	}
+.ak-spotlight-option:not(:disabled):not([data-ui-selected="true"]):hover {
+	background-color: var(--ak-spotlight-option-hover-surface);
+	border-color: var(--ak-spotlight-option-emphasis-border);
 }
 
-@media (hover: hover) and (pointer: fine) {
-	.ak-spotlight-option[data-ui-selected="true"]:not(:disabled):hover {
-		color: var(--ak-spotlight-option-selected-foreground);
-		background-color: var(--ak-spotlight-option-selected-hover-surface);
-		box-shadow: inset 0 0 0 1px
-			color-mix(in srgb, var(--ak-spotlight-option-selected-foreground) 58%, transparent);
-	}
+.ak-spotlight-option:disabled:hover {
+	background-color: var(--ak-spotlight-option-hover-surface);
+}
+
+.ak-spotlight-option[data-ui-selected="true"]:not(:disabled):hover {
+	color: var(--ak-spotlight-option-selected-foreground);
+	background-color: var(--ak-spotlight-option-selected-hover-surface);
+	box-shadow: inset 0 0 0 1px
+		color-mix(in srgb, var(--ak-spotlight-option-selected-foreground) 58%, transparent);
 }
 
 /* Only obscured content fades; the native scroller projects each edge independently. */

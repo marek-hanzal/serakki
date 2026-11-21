@@ -3,18 +3,11 @@ import { useRef } from "react";
 import { useAboutJumpscareMotion } from "~/launcher/ui/useAboutJumpscareMotion";
 
 /** Renders the rare foreground portrait apparition for the About-page easter egg. */
-export const AboutJumpscare = ({
-	active,
-	portraitUrls,
-}: {
-	readonly active: boolean;
-	readonly portraitUrls: readonly string[];
-}) => {
+export const AboutJumpscare = ({ active }: { readonly active: boolean }) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const { controls, portraitUrl } = useAboutJumpscareMotion({
 		active,
 		containerRef,
-		portraitUrls,
 	});
 
 	return (

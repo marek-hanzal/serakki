@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 
 import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 
@@ -20,12 +20,14 @@ export const Route = createFileRoute("/_app/action/recover-game-save")({
 	loaderDeps: ({ search }) => search,
 	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			runActionRouteFx(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.recoverFailedSaveFx({
-							packageId: deps.packageId,
-						}),
+			waitForActiveViewTransitionFx().pipe(
+				Effect.andThen(
+					GameEngineResourceFx.pipe(
+						Effect.flatMap((service) =>
+							service.recoverFailedSaveFx({
+								packageId: deps.packageId,
+							}),
+						),
 					),
 				),
 			),

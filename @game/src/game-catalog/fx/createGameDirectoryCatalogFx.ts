@@ -14,10 +14,7 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 		});
 
 		const listFx = listGamesFx().pipe(Effect.provideService(GameDirectoryStorage, storage));
-		const { importFx } = storage;
-		const removeDependencyFx = Effect.fn("GameDirectoryCatalog.removeDependencyFx")(
-			(packageId: string) => storage.removeFx(packageId),
-		);
+		const { importFx, removeFx } = storage;
 		const publishStateFx = Effect.fn("GameDirectoryCatalog.publishStateFx")(
 			(next: GameDirectoryCatalog.State) =>
 				SubscriptionRef.modifySome(
@@ -111,7 +108,7 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 				),
 			),
 			removeFx: Effect.fn("GameDirectoryCatalog.removeFx")((packageId: string) =>
-				runCatalogOperationFx(removeDependencyFx(packageId)),
+				runCatalogOperationFx(Effect.suspend(() => removeFx(packageId))),
 			),
 		} satisfies GameDirectoryCatalog;
 	}),

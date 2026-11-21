@@ -1,7 +1,7 @@
+import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
-import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
 
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";

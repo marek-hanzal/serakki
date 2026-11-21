@@ -108,9 +108,6 @@ const api: SerakkiElectronApi.Api = {
 		openFn: (destination) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.overlayOpen, destination),
 	},
-	platform: {
-		readFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.platformRead),
-	},
 	backend: {
 		bindClientFn: (clientId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.backendClientBind, clientId),

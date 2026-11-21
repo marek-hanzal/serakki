@@ -1,5 +1,4 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LauncherHeroUrlAtom } from "~/launcher/atom/LauncherHeroUrlAtom";
 
@@ -11,17 +10,11 @@ const launcherHeroShadowViewTransitionName = "serakki-launcher-hero-shadow";
 
 interface LauncherHeroProps {
 	readonly compact?: boolean;
-	readonly style?: CSSProperties;
-	readonly src?: string;
 }
 
-const HeroArtwork = ({
-	compact = false,
-	src,
-	style,
-}: LauncherHeroProps & {
-	readonly src: string;
-}) => {
+/** Renders the launcher-owned Hero URL with stable geometry and transition identities. */
+export const LauncherHero = ({ compact = false }: LauncherHeroProps) => {
+	const src = useAtomValue(LauncherHeroUrlAtom);
 	return (
 		<div
 			className="relative isolate block max-w-full shrink-0"
@@ -29,7 +22,6 @@ const HeroArtwork = ({
 			style={{
 				aspectRatio: heroAspectRatio,
 				width: compact ? compactWidth : fullWidth,
-				...style,
 			}}
 		>
 			<div
@@ -74,29 +66,3 @@ const HeroArtwork = ({
 		</div>
 	);
 };
-
-const LauncherOwnedHero = ({ compact, style }: LauncherHeroProps) => {
-	const src = useAtomValue(LauncherHeroUrlAtom);
-	return (
-		<HeroArtwork
-			compact={compact}
-			src={src}
-			style={style}
-		/>
-	);
-};
-
-/** Cold loading supplies its static URL while retaining the same geometry and transition identities. */
-export const LauncherHero = ({ compact, src, style }: LauncherHeroProps) =>
-	src === undefined ? (
-		<LauncherOwnedHero
-			compact={compact}
-			style={style}
-		/>
-	) : (
-		<HeroArtwork
-			compact={compact}
-			src={src}
-			style={style}
-		/>
-	);

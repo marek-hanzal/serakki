@@ -60,7 +60,7 @@ Owners: [`SerakkiAppVersion`](../../@game/src/application-version/constant/Serak
 
 ## Save slots
 
-- Installed games keep Current, a separate Manual save and independent 5-minute, 30-minute and 4-hour checkpoints ([`isGameSaveCheckpointDueFn`](../../@game/src/game-persistence/fn/isGameSaveCheckpointDueFn.ts)).
+- Installed games keep Current, a separate Manual save and independent 5-minute, 30-minute and 4-hour checkpoints ([`createFilesystemGameSaveFilesFx`](../../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts)).
 - Current autosaves a complete checkpoint once per [interval](../../@game/src/installed-game/fx/createGameFx.ts) of changed gameplay, through the serialized save owner in [`createEngineWorkerExecutionFx`](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); manual saves and ordinary finalization write immediately through the same owner.
 - Checkpoints use real elapsed time and persisted timestamps, unaffected by Speed up. Each missing checkpoint initializes on the first successful Current save; later saves replace only due checkpoints, including after restart or a long gap. They are refresh intervals, not exact ages.
 - Studio Board sessions are ephemeral and never save.

@@ -4,7 +4,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
@@ -21,13 +21,15 @@ export const Route = createFileRoute("/_app/game/$packageId/action/load")({
 	loaderDeps: ({ search }) => search,
 	loader: async ({ abortController: { signal }, context, params, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			runActionRouteFx(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.restoreFx({
-							resource: context.gameEngineResource,
-							slot: deps.slot,
-						}),
+			waitForActiveViewTransitionFx().pipe(
+				Effect.andThen(
+					GameEngineResourceFx.pipe(
+						Effect.flatMap((service) =>
+							service.restoreFx({
+								resource: context.gameEngineResource,
+								slot: deps.slot,
+							}),
+						),
 					),
 				),
 			),

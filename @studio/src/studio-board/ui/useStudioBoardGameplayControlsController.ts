@@ -13,7 +13,7 @@ import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBo
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import { useGameStatusSelector } from "~/game-presentation/ui/useGameStatusSelector";
+import { useGameSelector } from "~/game-presentation/ui/useGameSelector";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
@@ -79,8 +79,12 @@ export const useStudioBoardGameplayControlsController = ({
 	]);
 	const manual = useAtomValue(StudioBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
-	const spaceUid = useGameStatusSelector(game, readCurrentSpaceUidFn);
-	const time = useGameStatusSelector(game, readTimeFn);
+	const spaceUid = useGameSelector(
+		game.subscribeStatusFn,
+		game.getStatusFn,
+		readCurrentSpaceUidFn,
+	);
+	const time = useGameSelector(game.subscribeStatusFn, game.getStatusFn, readTimeFn);
 	const changeTimeFn = useCallback(
 		(next: GameTimeSchema.Type) => {
 			if (canActFn())

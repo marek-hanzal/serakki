@@ -25,14 +25,12 @@ import type { WindowModeControllerOwnership } from "./window/createWindowModeCon
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
 import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
-import type { PlatformIdentity } from "~/platform-identity/service/PlatformIdentity";
 
 let registered = false;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
 		readonly developerMode: boolean;
-		readonly platformIdentity: PlatformIdentity;
 		readonly platformOverlay: PlatformOverlay;
 		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly saves: FilesystemGameSaveFiles;
@@ -48,7 +46,6 @@ export namespace registerSerakkiElectronIpcFx {
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
 		developerMode,
-		platformIdentity,
 		platformOverlay,
 		captureClientFn,
 		saves,
@@ -104,9 +101,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							),
 						),
 					),
-				);
-				ipcMain.handle(SerakkiElectronApi.channels.platformRead, (event) =>
-					runAuthorizedFn(event, platformIdentity.readFx),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.simulationPauseRead, (event) =>
 					runAuthorizedFn(event, Effect.sync(simulationPause.readFn)),
@@ -215,7 +209,6 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				const cleanupFn = () => {
 					for (const channel of [
 						SerakkiElectronApi.channels.developerModeRead,
-						SerakkiElectronApi.channels.platformRead,
 						SerakkiElectronApi.channels.overlayRead,
 						SerakkiElectronApi.channels.overlayOpen,
 						SerakkiElectronApi.channels.directorySelectImportFile,

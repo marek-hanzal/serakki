@@ -12,7 +12,7 @@ import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import * as Atom from "effect/reactivity/Atom";
-import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
+import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
@@ -66,7 +66,7 @@ export interface TestRendererRuntimeProps {
 
 	/** Null deliberately omits a capability; undefined retains the native test default. */
 
-	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
+	readonly clearSaveFx?: createGameEngineResourceServiceFx.Dependencies["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
 	) => Effect.Effect<InstalledGameEngineResource, unknown>;
@@ -175,10 +175,13 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(GraphicsPreferences, graphicsPreferences),
 			Layer.succeed(GameOnboardingPreferences, gameOnboardingPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
-			GameEngineResourceLayer({
-				clearSaveFx,
-				createResourceFx,
-			}),
+			Layer.effect(
+				GameEngineResourceFx,
+				createGameEngineResourceServiceFx({
+					clearSaveFx,
+					createResourceFx,
+				}),
+			),
 		),
 	);
 	return {

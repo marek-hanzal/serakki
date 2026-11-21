@@ -2,6 +2,7 @@ import { Effect, Fiber, Random } from "effect";
 import { useLayoutEffect, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 
 interface CornerPortraitPeekState {
 	readonly activePortraitUrl: string | undefined;
@@ -16,16 +17,15 @@ const initialState: CornerPortraitPeekState = {
 export namespace useCornerPortraitPeek {
 	export interface Props {
 		readonly active: boolean;
-		readonly portraitUrls: readonly string[];
 	}
 }
 
 /** Owns the current peek's exact portrait and retires both its show and hide waits together. */
-export const useCornerPortraitPeek = ({ active, portraitUrls }: useCornerPortraitPeek.Props) => {
+export const useCornerPortraitPeek = ({ active }: useCornerPortraitPeek.Props) => {
 	const [peek, setPeekFn] = useState(initialState);
 	useLayoutEffect(() => {
 		setPeekFn(initialState);
-		if (!active || portraitUrls.length === 0) return;
+		if (!active) return;
 		let disposed = false;
 		let previousPortraitUrl: string | undefined;
 		const fiber = RendererRuntime.runFork(
@@ -33,10 +33,12 @@ export const useCornerPortraitPeek = ({ active, portraitUrls }: useCornerPortrai
 				while (!disposed) {
 					yield* Effect.sleep(yield* Random.nextBetween(350, 2_800));
 					if (disposed) return;
-					const candidates = portraitUrls.filter((url) => url !== previousPortraitUrl);
+					const candidates = AboutPortraitUrls.filter(
+						(url) => url !== previousPortraitUrl,
+					);
 					const nextUrl =
 						candidates[Math.floor((yield* Random.next) * candidates.length)] ??
-						portraitUrls[0];
+						AboutPortraitUrls[0];
 					previousPortraitUrl = nextUrl;
 					setPeekFn({
 						activePortraitUrl: nextUrl,
@@ -58,7 +60,6 @@ export const useCornerPortraitPeek = ({ active, portraitUrls }: useCornerPortrai
 		};
 	}, [
 		active,
-		portraitUrls,
 	]);
 	return {
 		activePortraitUrl: active ? peek.activePortraitUrl : undefined,

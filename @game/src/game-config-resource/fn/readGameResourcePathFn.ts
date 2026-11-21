@@ -1,9 +1,6 @@
-import type { ResourceDescriptorSchema } from "../schema/ResourceDescriptorSchema";
+import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 
 /** A compiled inventory selects flat portable files without directory discovery. */
-export const readGameResourcePathFn = ({
-	uid,
-	type,
-}: Pick<ResourceDescriptorSchema.Type, "uid" | "type">) =>
+export const readGameResourcePathFn = ({ uid, type }: Pick<ResourceDescriptor, "uid" | "type">) =>
 	`${uid}.${readResourceExtensionFn(type)}`;

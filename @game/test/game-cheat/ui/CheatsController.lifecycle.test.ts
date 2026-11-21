@@ -199,34 +199,3 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 	await act(async () => probe.readControllerFn().onBackFn());
 	expect(probe.closeFn).toHaveBeenCalledOnce();
 });
-
-it("settles a mutation accepted before revocation without admitting same-tick Back", async () => {
-	const base = await createGameFn();
-	const release = Promise.withResolvers<ReturnType<PlayableGame["getStatusFn"]>["cheats"]>();
-	const requestFn = vi.spyOn(base, "requestFn").mockImplementation(() => release.promise);
-	const game = base;
-	const probe = await renderControllerFn(game);
-	try {
-		probe.setBeforeEffectsFn(() => {
-			probe.setBeforeEffectsFn(() => {});
-			probe.readControllerFn().model.setSpeedUpGameplayFn(true);
-			probe.readControllerFn().onBackFn();
-		});
-		await probe.renderFn(game);
-		expect(requestFn).toHaveBeenCalledOnce();
-		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
-		expect(probe.closeFn).not.toHaveBeenCalled();
-		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
-			kind: "pending",
-		});
-	} finally {
-		await act(async () => {
-			release.resolve({
-				enabled: true,
-				everEnabled: true,
-				speedUpGameplay: false,
-			});
-		});
-	}
-	await vi.waitFor(() => expect(probe.closeFn).toHaveBeenCalledOnce());
-});

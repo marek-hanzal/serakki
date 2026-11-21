@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import { GameLeaveDestinationSchema } from "~/application-shell/schema/GameLeaveDestinationSchema";
 import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
@@ -12,12 +12,14 @@ export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
 	loaderDeps: ({ search }) => search,
 	loader: async ({ abortController: { signal }, context, deps }) => {
 		const completed = await context.rendererRuntime.runPromiseExit(
-			runActionRouteFx(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.releaseFx({
-							resource: context.gameEngineResource,
-						}),
+			waitForActiveViewTransitionFx().pipe(
+				Effect.andThen(
+					GameEngineResourceFx.pipe(
+						Effect.flatMap((service) =>
+							service.releaseFx({
+								resource: context.gameEngineResource,
+							}),
+						),
 					),
 				),
 			),
@@ -33,33 +35,11 @@ export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
 		return match(deps)
 			.with(
 				{
-					destination: "about",
+					destination: P.union("about", "games", "main-menu"),
 				},
-				() => {
+				({ destination }) => {
 					throw redirect({
-						to: "/about",
-						replace: true,
-					});
-				},
-			)
-			.with(
-				{
-					destination: "games",
-				},
-				() => {
-					throw redirect({
-						to: "/games",
-						replace: true,
-					});
-				},
-			)
-			.with(
-				{
-					destination: "main-menu",
-				},
-				() => {
-					throw redirect({
-						to: "/main-menu",
+						to: `/${destination}`,
 						replace: true,
 					});
 				},

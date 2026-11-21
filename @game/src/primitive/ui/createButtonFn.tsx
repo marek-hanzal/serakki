@@ -1,7 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
 import { CursorClassName } from "~/primitive/constant/CursorClassName";
-import { ButtonStyle } from "~/primitive/constant/ButtonStyle";
 import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
@@ -10,7 +9,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: readControlCursorSemanticFn.Intent;
 };
 
-export const createButtonFn = (displayName: string, variant: keyof typeof ButtonStyle.variants) => {
+/** Native button with one control paint; callers own the class string, cursor and `data-ui` stay shared. */
+export const createButtonFn = (displayName: string, paintClassName: string) => {
 	const Component = forwardRef<HTMLButtonElement, ButtonProps>(
 		({ className, cursorIntent, disabled, type = "button", ...props }, ref) => {
 			const cursor = readControlCursorSemanticFn({
@@ -22,12 +22,7 @@ export const createButtonFn = (displayName: string, variant: keyof typeof Button
 					ref={ref}
 					type={type}
 					disabled={disabled}
-					className={twMerge(
-						ButtonStyle.base,
-						ButtonStyle.variants[variant],
-						CursorClassName[cursor],
-						className,
-					)}
+					className={twMerge(paintClassName, CursorClassName[cursor], className)}
 					{...props}
 					{...readDataUiFn({
 						dataUi: props["data-ui"] ?? displayName,
