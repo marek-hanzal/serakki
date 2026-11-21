@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { Effect } from "effect";
+import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
@@ -7,19 +8,13 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createBenchmarkParityScriptFn } from "~parity/fn/createBenchmarkParityScriptFn";
 import { createPlayerParityScriptFn } from "~parity/fn/createPlayerParityScriptFn";
 import { createParityEngineFn } from "~parity/fn/createParityEngineFn";
-import { loadParityBindingFx } from "~parity/fx/loadParityBindingFx";
 import { runParityLockstepFx } from "~parity/fx/runParityLockstepFx";
 import { shiftParityIdentitiesFn } from "~parity/fn/shiftParityIdentitiesFn";
 import { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 import type { ParityScript } from "~parity/type/ParityScript";
 
-// Usage: kernel.mjs <scenario.json> <result.json> <reference spec> <candidate spec>,
-// where a spec is `skb2:<addon path>` (the reference engine) or `skb3:<addon path>`.
-const [scenarioPath, resultPath, referenceSpec, candidateSpec] = process.argv.slice(2);
-
-const loadEngineFx = (spec: string) =>
-	loadParityBindingFx(spec).pipe(Effect.map(createParityEngineFn));
+const [scenarioPath, resultPath, referenceAddon, candidateAddon] = process.argv.slice(2);
 
 const scenario = ParityScenarioSchema.parse(JSON.parse(await readFile(scenarioPath, "utf8")));
 const { kind, value } = scenario.config;
@@ -35,8 +30,8 @@ const catalog = ParityCatalogSchema.parse(config);
 const startedAt = performance.now();
 const result = await Effect.runPromise(
 	Effect.gen(function* () {
-		const reference = yield* loadEngineFx(referenceSpec);
-		const candidate = yield* loadEngineFx(candidateSpec);
+		const reference = yield* loadNativeGameEngineFx(referenceAddon);
+		const candidate = yield* loadNativeGameEngineFx(candidateAddon);
 		const { script } = scenario;
 		const world = {
 			config,
@@ -83,8 +78,8 @@ const result = await Effect.runPromise(
 								checkpoint: shiftParityIdentitiesFn(world.initial.checkpoint, candidateShift),
 							},
 						},
-			referenceFn: reference,
-			candidateFn: candidate,
+			referenceFn: createParityEngineFn(reference),
+			candidateFn: createParityEngineFn(candidate),
 			scriptFn,
 			views: scenario.views !== false,
 		});

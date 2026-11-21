@@ -1,14 +1,12 @@
-// long-file: 624 lines; one adapter: the Game Worker's protocol state over either engine (Board observation, Detail watch, interaction lease, publication witness) and the intent dispatch that stamps it share one lifetime.
+// long-file: 613 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
-import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
 import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
-import { ParityEncodeError } from "~parity/error/ParityEncodeError";
-import type { ParityBinding } from "~parity/type/ParityBinding";
+import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -64,7 +62,7 @@ const boardReadSchema = z.union([
 ]);
 type Origin = "board" | "detail" | "tool";
 
-const openFn = (binding: ParityBinding, world: ParityWorld) => {
+const openFn = (binding: EngineBinding, world: ParityWorld) => {
 	const readHostErrorFn = (cause: unknown): unknown => {
 		const parsed = hostErrorSchema.safeParse(cause);
 		if (!parsed.success) throw cause;
@@ -73,14 +71,6 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 					code: parsed.data.code,
 				}
 			: binding.decodeFn(parsed.data.nativeError);
-	};
-	// A world the candidate's codec cannot express is refused as a malformed message.
-	const readConstructionErrorFn = (cause: unknown): unknown => {
-		if (cause instanceof ParityEncodeError)
-			return {
-				code: EngineErrorCode.InvalidMessage,
-			};
-		return readHostErrorFn(cause);
 	};
 	let preferences = world.preferences;
 	const constructFn = (initial: unknown) =>
@@ -97,7 +87,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 	} catch (cause) {
 		return {
 			kind: "refused" as const,
-			error: readConstructionErrorFn(cause),
+			error: readHostErrorFn(cause),
 		};
 	}
 	// Protocol state of one mounted Game view; a restored engine starts it anew.
@@ -596,15 +586,14 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 };
 
 /**
- * Adapter over an engine binding, the SKB2 reference or the SKB3 candidate. It
- * drives the engine as `createEngineWorkerExecutionFx` and the Game Worker server do: the
- * Board is observed from bootstrap under one fixed observation revision, Detail
- * selection changes only the Detail, publications carry the last consumed Board
- * as their witness, origins pass the server's admission and a restored world
- * receives its session preferences before its Board is observed again.
+ * Drives a Session as the Game Worker does. The Board is observed from bootstrap
+ * under one fixed observation revision. Detail selection changes only the Detail.
+ * Publications carry the last consumed Board as their witness, and origins pass
+ * the server's admission. A restored world receives its session preferences
+ * before its Board is observed again.
  */
 export const createParityEngineFn =
-	(binding: ParityBinding): ParityEngineFactory =>
+	(binding: EngineBinding): ParityEngineFactory =>
 	(world) =>
 		Effect.acquireRelease(
 			Effect.sync(() => openFn(binding, world)),

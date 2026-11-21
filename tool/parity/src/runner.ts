@@ -36,7 +36,6 @@ const { values: options } = parseArgs({
 			type: "boolean",
 			default: false,
 		},
-		// Leaves the player's views out of the comparison, for candidates without projections.
 		"skip-views": {
 			type: "boolean",
 			default: false,
@@ -47,16 +46,10 @@ const { values: options } = parseArgs({
 		},
 	},
 });
-const referenceAddon = process.env.SERAKKI_PARITY_REFERENCE;
-assert.ok(referenceAddon, "SERAKKI_PARITY_REFERENCE must identify the reference addon.");
-const referenceSpec = `skb2:${referenceAddon}`;
-// `next` and `next-checked` name the @engine-next addons the `next` and `next-checked` tasks build.
-const candidateSpec =
-	options.candidate === "next"
-		? `skb3:${process.env.SERAKKI_PARITY_NEXT}`
-		: options.candidate === "next-checked"
-			? `skb3:${process.env.SERAKKI_PARITY_NEXT_CHECKED}`
-			: (options.candidate ?? referenceSpec);
+const reference = process.env.SERAKKI_PARITY_REFERENCE;
+assert.ok(reference, "SERAKKI_PARITY_REFERENCE must identify the reference addon.");
+const referenceAddon = resolve(reference);
+const candidateAddon = resolve(options.candidate ?? referenceAddon);
 const ticks = Number(options.ticks),
 	seeds = Number(options.seeds),
 	playerSteps = Number(options.steps),
@@ -147,8 +140,8 @@ const runFn = async (scenario: ParityScenarioSchema.Type): Promise<Result> => {
 				kernel,
 				scenarioPath,
 				resultPath,
-				referenceSpec,
-				candidateSpec,
+				referenceAddon,
+				candidateAddon,
 			],
 			{
 				stdio: [
@@ -218,8 +211,8 @@ await writeFile(
 	resolve(output, "report.json"),
 	JSON.stringify(
 		{
-			reference: referenceSpec,
-			candidate: candidateSpec,
+			reference: referenceAddon,
+			candidate: candidateAddon,
 			harvest,
 			coverage,
 			results,

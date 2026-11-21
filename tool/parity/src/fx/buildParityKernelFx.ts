@@ -5,7 +5,7 @@ import { build } from "vite";
 const directory = resolve(import.meta.dirname, "../..");
 const root = resolve(directory, "../..");
 
-/** Bundles the isolated correctness kernel with its generated codec. */
+/** Bundles the isolated lockstep kernel. */
 export const buildParityKernelFx = (outDir: string) =>
 	Effect.promise(() =>
 		build({
@@ -21,7 +21,6 @@ export const buildParityKernelFx = (outDir: string) =>
 					"~": resolve(root, "@game/src"),
 					"~benchmark": resolve(root, "tool/benchmark/src"),
 					"~parity": resolve(directory, "src"),
-					"~protocol": resolve(directory, ".out/protocol"),
 				},
 			},
 			ssr: {

@@ -1,10 +1,7 @@
 import type { Effect, Scope } from "effect";
 import type { ParityIntent } from "~parity/type/ParityIntent";
 
-/**
- * One world every adapter constructs: the numeric core configuration
- * (`readCoreGameConfigFn` output) and its initial state, in each adapter's format.
- */
+/** Numeric core configuration (`readCoreGameConfigFn` output) and inputs to the World constructor. */
 export interface ParityWorld {
 	readonly config: unknown;
 	readonly preferences: {
