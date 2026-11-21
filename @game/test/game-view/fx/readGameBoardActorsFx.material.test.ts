@@ -1,3 +1,4 @@
+// long-file: 303 lines; one face-priority scenario whose synthetic config and checkpoint enumerate every live material face.
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -183,7 +184,7 @@ it("selects each live face in priority order from committed facts without changi
 						throw new Error("Missing native Board.");
 					return result.value.value.board;
 				});
-				const beforeRead = yield* fixture.checkpointFx;
+				const beforeRead = yield* fixture.inspectFx;
 				expect(beforeRead.state.entrySeen).toBe(false);
 				const actors = (yield* boardFx).actors;
 				expect(
@@ -201,7 +202,7 @@ it("selects each live face in priority order from committed facts without changi
 						1303,
 					],
 				]);
-				expect(yield* fixture.checkpointFx).toEqual(beforeRead);
+				expect(yield* fixture.inspectFx).toEqual(beforeRead);
 				yield* fixture.commandFx({
 					op: "production.start",
 					payload: {
@@ -275,7 +276,7 @@ it("selects each live face in priority order from committed facts without changi
 						time: 1200,
 					},
 				});
-				const current = yield* fixture.checkpointFx;
+				const current = yield* fixture.inspectFx;
 				const subject = current.state.items.find((item) => item.id === 2);
 				if (subject === undefined) throw new Error("Missing live subject.");
 				yield* fixture.commandFx({

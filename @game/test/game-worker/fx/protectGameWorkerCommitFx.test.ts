@@ -7,7 +7,7 @@ it("finishes the admitted synchronous command when its caller aborts at the comm
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createSessionFixtureFx();
-				const before = yield* fixture.checkpointFx;
+				const before = yield* fixture.saveFx;
 				const controller = new AbortController();
 				let admissions = 0;
 				const exit = yield* Effect.promise(() =>
@@ -31,7 +31,7 @@ it("finishes the admitted synchronous command when its caller aborts at the comm
 				expect(controller.signal.aborted).toBe(true);
 				expect(Exit.isSuccess(exit)).toBe(true);
 				expect(admissions).toBe(1);
-				const after = yield* fixture.checkpointFx;
+				const after = yield* fixture.saveFx;
 				expect(after.state.entrySeen).toBe(true);
 				expect(after.sequence).toBe(before.sequence + 1);
 				expect(after.identityCursor).toBe(before.identityCursor);

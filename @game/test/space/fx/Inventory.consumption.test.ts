@@ -1,4 +1,4 @@
-// long-file: 321 lines; two Board-consumption scenarios each need a complete nested Inventory checkpoint.
+// long-file: 318 lines; two Board-consumption scenarios each need a complete nested Inventory checkpoint.
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import {
@@ -181,7 +181,7 @@ it.effect(
 			];
 			const checkpoint = inventoryCheckpointFn(state);
 			const fixture = yield* createInventoryExecutionFx(config, checkpoint);
-			const before = yield* fixture.checkpointFx;
+			const before = yield* fixture.saveFx;
 			yield* fixture.startFx(producer.id, consumeUid);
 			const started = yield* fixture.stateFx;
 			expect(started.items.map(({ id }) => id)).toEqual([
@@ -202,10 +202,10 @@ it.effect(
 				destroyedSpaceUid: U.room,
 				home: true,
 			});
-			expect((yield* fixture.checkpointFx).random).toEqual(before.random);
-			const saved = yield* fixture.checkpointFx;
+			expect((yield* fixture.saveFx).random).toEqual(before.random);
+			const saved = yield* fixture.saveFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);
-			expect(yield* restored.checkpointFx).toEqual(saved);
+			expect(yield* restored.saveFx).toEqual(saved);
 			yield* restored.advanceFx(10);
 			const later = yield* restored.stateFx;
 			expect(later.jobs).toEqual([]);

@@ -130,9 +130,9 @@ it.effect(
 			const fixture = yield* createInventoryExecutionFx(config);
 			yield* fixture.enterFx(2);
 			yield* fixture.startFx(2, 301);
-			const before = yield* fixture.checkpointFx;
+			const before = yield* fixture.saveFx;
 			yield* fixture.advanceFx(1);
-			const after = yield* fixture.checkpointFx;
+			const after = yield* fixture.saveFx;
 			expect(after.state.items).toEqual(before.state.items);
 			expect(after.state.spaces).toEqual(before.state.spaces);
 			expect(after.state.currentSpace).toBe(before.state.currentSpace);

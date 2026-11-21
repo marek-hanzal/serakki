@@ -41,8 +41,8 @@ describe("C++ execution finite command admission", () => {
 		"keeps the old committed context at admission and publishes the complete next commit before return",
 		() =>
 			Effect.gen(function* () {
-				const { execution, commandFx, checkpointFx } = yield* createSessionFixtureFx();
-				const before = yield* checkpointFx;
+				const { execution, commandFx, inspectFx } = yield* createSessionFixtureFx();
+				const before = yield* inspectFx;
 				const observed: number[] = [];
 				const unsubscribe = execution.subscribeFn(() =>
 					observed.push(execution.readSnapshotFn().sequence),
@@ -63,7 +63,7 @@ describe("C++ execution finite command admission", () => {
 							return true;
 						},
 					);
-					const after = yield* checkpointFx;
+					const after = yield* inspectFx;
 					expect(after.state.items).toHaveLength(before.state.items.length + 1);
 					expect(observed).toEqual([
 						before.sequence,
@@ -76,8 +76,8 @@ describe("C++ execution finite command admission", () => {
 	);
 	it.effect("preserves an expected domain refusal without publishing a checkpoint change", () =>
 		Effect.gen(function* () {
-			const { commandFx, checkpointFx } = yield* createSessionFixtureFx();
-			const before = yield* checkpointFx;
+			const { commandFx, inspectFx } = yield* createSessionFixtureFx();
+			const before = yield* inspectFx;
 			const exit = yield* Effect.exit(
 				commandFx({
 					op: "production.start",
@@ -102,7 +102,7 @@ describe("C++ execution finite command admission", () => {
 						domainTag: "ItemNotFoundError",
 					});
 			}
-			expect(yield* checkpointFx).toEqual(before);
+			expect(yield* inspectFx).toEqual(before);
 		}),
 	);
 });

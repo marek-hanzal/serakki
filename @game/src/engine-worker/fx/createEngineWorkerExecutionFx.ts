@@ -1,3 +1,4 @@
+// long-file: 806 lines; one execution closure: native World lifetime, tick pacing, save settlement, finite command admission and first-failure freeze share the native handle, context, save mutex and lifecycle flags.
 import { Cause, Clock, Effect, FiberSet, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -205,7 +206,6 @@ export const createEngineWorkerExecutionFx = (
 			}
 		};
 		const readContextFn = () => EngineWorkerContextSchema.parse(readFn("publication.context"));
-		const readCheckpointFn = () => CheckpointSchema.parse(binding.decodeFn(native.snapshot()));
 		const readSaveCheckpointFn = () => CheckpointSchema.parse(readFn("checkpoint.save"));
 		const flushSaveFx = saveMutex.withPermits(1)(
 			Effect.uninterruptible(
@@ -742,7 +742,6 @@ export const createEngineWorkerExecutionFx = (
 				stopTimersFn();
 				if (!released) retireInteractionFn();
 			}).pipe(Effect.andThen(saveMutex.withPermits(1)(Effect.void))),
-			readCheckpointFx: Effect.try(readCheckpointFn),
 			setSelectionFn: (selection) => {
 				const result = z
 					.strictObject({

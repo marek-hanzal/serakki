@@ -1,7 +1,6 @@
 import type { Effect, Scope } from "effect";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 
 /** One selected engine owns gameplay, query and projection semantics behind finite worker values. */
 export interface GameWorkerExecution {
@@ -21,8 +20,6 @@ export interface GameWorkerExecution {
 	readonly freezeFn: (source: GameWorkerExecution.FatalSource, cause: unknown) => void;
 	/** Joins fatal producers/commands and retires interaction ownership after the first failure. */
 	readonly quiesceFx: Effect.Effect<void, unknown>;
-	/** Explicit cold read of the exact checkpoint, transient holds included; ordinary projection never captures one. */
-	readonly readCheckpointFx: Effect.Effect<CheckpointSchema.Type, unknown>;
 	readonly setSelectionFn: (selection: GameWorkerProtocolSchema.ViewSelection) => number;
 	/** Rebaselines backend facts/navigation after the common publisher loses its acknowledged base. */
 	readonly resetProjectionFn: () => void;

@@ -133,8 +133,8 @@ it.effect(
 					},
 				},
 			]);
-			const saved = yield* fixture.checkpointFx;
+			const saved = yield* fixture.saveFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);
-			expect(yield* restored.checkpointFx).toEqual(saved);
+			expect(yield* restored.saveFx).toEqual(saved);
 		}),
 );

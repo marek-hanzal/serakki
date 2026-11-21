@@ -53,7 +53,7 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 				const fixture = yield* createSessionFixtureFx({
 					open: createSessionOpenFn(config),
 				});
-				const initial = yield* fixture.checkpointFx;
+				const initial = yield* fixture.inspectFx;
 				const beforeSource = initial.state.items.find(({ itemUid }) => itemUid === 1);
 				const beforeTarget = initial.state.items.find(({ itemUid }) => itemUid === 2);
 				if (beforeSource === undefined || beforeTarget === undefined)
@@ -73,7 +73,7 @@ it("retains the exact movement contact when Apply/Receive retires the target bef
 						steps: 1,
 					},
 				});
-				const after = yield* fixture.checkpointFx;
+				const after = yield* fixture.inspectFx;
 				expect(after.state.items.find(({ id }) => id === beforeTarget.id)).toBeUndefined();
 				const projection = yield* fixture.execution.readProjectionFx(baseline.view.board);
 				expect(projection?.view.hints.find(({ kind }) => kind === "move-contact")).toEqual({
@@ -122,7 +122,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 				const fixture = yield* createSessionFixtureFx({
 					open: createSessionOpenFn(config),
 				});
-				const initial = yield* fixture.checkpointFx;
+				const initial = yield* fixture.inspectFx;
 				const owner = initial.state.items.find(({ itemUid }) => itemUid === 1);
 				const other = initial.state.items.find(({ itemUid }) => itemUid === 2);
 				if (owner === undefined || other === undefined)
@@ -152,14 +152,14 @@ it("captures a watched zero-duration start even when no active Job survives the 
 					if (baseline === null) throw new Error("Missing watch baseline.");
 					fixture.execution.projectionPublishedFn(baseline);
 					yield* fixture.startFx;
-					const startedAt = (yield* fixture.checkpointFx).sequence;
+					const startedAt = (yield* fixture.inspectFx).sequence;
 					yield* fixture.commandFx({
 						op: "simulation.advance",
 						payload: {
 							steps: 1,
 						},
 					});
-					expect((yield* fixture.checkpointFx).state.jobs).toEqual([]);
+					expect((yield* fixture.inspectFx).state.jobs).toEqual([]);
 					const projection = yield* fixture.execution.readProjectionFx(
 						baseline.view.board,
 					);

@@ -130,11 +130,11 @@ describe("C++ execution final save lifecycle", () => {
 		"cancels before the exact commit gate and excludes the write from the final persisted checkpoint",
 		() =>
 			Effect.gen(function* () {
-				const { execution, commandFx, checkpointFx, writes } =
+				const { execution, commandFx, saveFx, writes } =
 					yield* createSessionFixtureFx({
 						persist: true,
 					});
-				const before = yield* checkpointFx;
+				const before = yield* saveFx;
 				let admissions = 0;
 				const cancelled = yield* Effect.exit(
 					commandFx(
@@ -153,10 +153,15 @@ describe("C++ execution final save lifecycle", () => {
 				expect(Exit.isFailure(cancelled)).toBe(true);
 				expect(admissions).toBe(1);
 				// No identity or RNG was consumed.
-				expect(yield* checkpointFx).toEqual(before);
+				expect(yield* saveFx).toEqual(before);
 				yield* execution.closeFx("flush");
-				expect(writes).toHaveLength(1);
-				expect(writes[0]?.checkpoint).toEqual(before);
+				expect(
+					writes
+						.filter(({ slot }) => slot === "current")
+						.map(({ checkpoint }) => checkpoint),
+				).toEqual([
+					before,
+				]);
 				expect(execution.readSnapshotFn().fatal).toBeNull();
 			}),
 	);

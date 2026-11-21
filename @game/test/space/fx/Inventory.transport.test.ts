@@ -92,7 +92,7 @@ it.effect(
 				},
 			];
 			const fixture = yield* createInventoryExecutionFx(config);
-			const before = yield* fixture.checkpointFx;
+			const before = yield* fixture.saveFx;
 			const result = yield* fixture.interactFx(
 				before.state.items[2]!.id,
 				before.state.items[0]!.id,
@@ -106,7 +106,7 @@ it.effect(
 					targetItemId: before.state.items[0]!.id,
 				},
 			});
-			const after = yield* fixture.checkpointFx;
+			const after = yield* fixture.saveFx;
 			expect(after.state).toEqual(before.state);
 			expect(after.sequence).toBe(before.sequence);
 			expect(after.random).toEqual(before.random);

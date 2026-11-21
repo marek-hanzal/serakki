@@ -29,7 +29,7 @@ describe("Speed up", () => {
 				const open = createSessionOpenFn(createSessionConfigFn(1000));
 				open.preferences.cheats = false;
 				open.simulation.speedUpMultiplier = 4;
-				const { execution, commandFx, checkpointFx, startFx } =
+				const { execution, commandFx, inspectFx, startFx } =
 					yield* createSessionFixtureFx({
 						open,
 					});
@@ -42,7 +42,7 @@ describe("Speed up", () => {
 				yield* startFx;
 				yield* execution.setPlaybackFx(false);
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
-				const disabled = yield* checkpointFx;
+				const disabled = yield* inspectFx;
 				expect(disabled.state.jobs[0]?.remainingMs).toBe(900);
 				yield* commandFx({
 					op: "session.preferences",
@@ -51,11 +51,11 @@ describe("Speed up", () => {
 						simpleMode: false,
 					},
 				});
-				const enabled = yield* checkpointFx;
+				const enabled = yield* inspectFx;
 				expect(enabled.state.jobs).toEqual(disabled.state.jobs);
 				for (let step = 0; step < 4; step++)
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(25));
-				expect((yield* checkpointFx).state.jobs[0]?.remainingMs).toBe(500);
+				expect((yield* inspectFx).state.jobs[0]?.remainingMs).toBe(500);
 				yield* commandFx({
 					op: "cheat.setSpeedUp",
 					payload: {
@@ -63,7 +63,7 @@ describe("Speed up", () => {
 					},
 				});
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
-				const normal = yield* checkpointFx;
+				const normal = yield* inspectFx;
 				expect(normal.state.jobs[0]?.remainingMs).toBe(400);
 				yield* commandFx({
 					op: "cheat.setSpeedUp",
@@ -71,17 +71,17 @@ describe("Speed up", () => {
 						enabled: true,
 					},
 				});
-				expect((yield* checkpointFx).state.jobs).toEqual(normal.state.jobs);
+				expect((yield* inspectFx).state.jobs).toEqual(normal.state.jobs);
 				for (let step = 0; step < 4; step++)
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(25));
-				expect((yield* checkpointFx).state.jobs).toEqual([]);
+				expect((yield* inspectFx).state.jobs).toEqual([]);
 			}),
 	);
 	it.effect("publishes at accelerated boundaries and discards overdue speed-up debt", () =>
 		Effect.gen(function* () {
 			const open = createSessionOpenFn(createSessionConfigFn(1000));
 			open.simulation.speedUpMultiplier = GameplaySpeedUpMultiplier;
-			const { execution, commandFx, checkpointFx, startFx } = yield* createSessionFixtureFx({
+			const { execution, commandFx, inspectFx, startFx } = yield* createSessionFixtureFx({
 				open,
 			});
 			yield* commandFx({
@@ -93,20 +93,20 @@ describe("Speed up", () => {
 			yield* startFx;
 			yield* execution.setPlaybackFx(false);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(3));
-			const before = yield* checkpointFx;
+			const before = yield* inspectFx;
 			expect(before.state.jobs[0]?.remainingMs).toBe(1000);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
-			const boundary = yield* checkpointFx;
+			const boundary = yield* inspectFx;
 			expect(boundary.state.jobs[0]?.remainingMs).toBe(900);
 			// One queued wake observes a long host-clock jump; it must execute one step, never replay that debt.
 			const delayedClock = vi.spyOn(performance, "now").mockReturnValue(9004);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(4));
-			const delayed = yield* checkpointFx;
+			const delayed = yield* inspectFx;
 			expect(delayed.state.jobs[0]?.remainingMs).toBe(800);
 			expect(delayed.sequence).toBe(before.sequence + 2);
 			expect(delayed.state.time).toBeCloseTo(before.state.time + 0.075, 8);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(0));
-			expect(yield* checkpointFx).toEqual(delayed);
+			expect(yield* inspectFx).toEqual(delayed);
 			delayedClock.mockRestore();
 			yield* commandFx({
 				op: "cheat.setSpeedUp",
@@ -115,7 +115,7 @@ describe("Speed up", () => {
 				},
 			});
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
-			expect((yield* checkpointFx).state.jobs[0]?.remainingMs).toBe(700);
+			expect((yield* inspectFx).state.jobs[0]?.remainingMs).toBe(700);
 		}),
 	);
 });

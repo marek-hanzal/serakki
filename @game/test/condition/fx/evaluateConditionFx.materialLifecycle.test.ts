@@ -64,7 +64,7 @@ it.effect.each([
 			const fixture = yield* createSessionFixtureFx({
 				open: createSessionOpenFn(config),
 			});
-			const initial = yield* fixture.checkpointFx;
+			const initial = yield* fixture.inspectFx;
 			const subject = initial.state.items[0];
 			if (subject === undefined) throw new Error("Missing producer instance.");
 			fixture.execution.setSelectionFn({
@@ -103,7 +103,7 @@ it.effect.each([
 					steps: 1,
 				},
 			});
-			const paid = yield* fixture.checkpointFx;
+			const paid = yield* fixture.inspectFx;
 			expect(paid.state.items.map(({ itemUid }) => itemUid)).toEqual([
 				1,
 			]);
@@ -116,7 +116,7 @@ it.effect.each([
 					steps: 20,
 				},
 			});
-			const later = yield* fixture.checkpointFx;
+			const later = yield* fixture.inspectFx;
 			expect(later.state.jobs).toEqual(paid.state.jobs);
 			expect(later.state.items).toEqual(paid.state.items);
 			expect(yield* readyFx).toBe(false);

@@ -64,9 +64,9 @@ it.effect(
 						location.space === one.currentSpace || location.space === two.currentSpace,
 				),
 			).toHaveLength(2);
-			const saved = yield* fixture.checkpointFx;
+			const saved = yield* fixture.saveFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);
-			expect(yield* restored.checkpointFx).toEqual(saved);
+			expect(yield* restored.saveFx).toEqual(saved);
 			const removed = yield* restored.removeFx(2);
 			expect(removed.currentSpace).toBe(1);
 			expect(removed.spaces).toEqual(checkpoint.state.spaces);
@@ -155,9 +155,9 @@ it.effect(
 					activeDef: U.room,
 				},
 			]);
-			const saved = yield* fixture.checkpointFx;
+			const saved = yield* fixture.saveFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);
-			expect(yield* restored.checkpointFx).toEqual(saved);
+			expect(yield* restored.saveFx).toEqual(saved);
 			const loaded = yield* restored.enterFx(4);
 			expect(loaded.currentSpace).toBe(two.currentSpace);
 			expect(loaded.spaces).toEqual(two.spaces);

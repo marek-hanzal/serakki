@@ -23,7 +23,7 @@ describe("C++ autosave cadence", () => {
 		"waits five minutes during continuous gameplay and saves the latest complete checkpoint",
 		() =>
 			Effect.gen(function* () {
-				const { execution, startFx, checkpointFx, writes } = yield* createSessionFixtureFx({
+				const { execution, startFx, inspectFx, writes } = yield* createSessionFixtureFx({
 					open: createSessionOpenFn(createSessionConfigFn(600_000)),
 					persist: true,
 					intervalMs: 300_000,
@@ -31,10 +31,10 @@ describe("C++ autosave cadence", () => {
 				yield* startFx;
 				yield* execution.setPlaybackFx(false);
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(299_000));
-				expect((yield* checkpointFx).state.jobs[0]?.remainingMs).toBe(301_000);
+				expect((yield* inspectFx).state.jobs[0]?.remainingMs).toBe(301_000);
 				expect(writes).toHaveLength(0);
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1_000));
-				expect((yield* checkpointFx).state.jobs[0]?.remainingMs).toBe(300_000);
+				expect((yield* inspectFx).state.jobs[0]?.remainingMs).toBe(300_000);
 				expect(writes).toHaveLength(1);
 				expect(writes[0]?.checkpoint.state.jobs[0]?.remainingMs).toBeLessThanOrEqual(
 					300_100,
@@ -54,7 +54,7 @@ describe("C++ autosave cadence", () => {
 				const entered = yield* Deferred.make<void>(),
 					release = yield* Deferred.make<void>();
 				const saves: GameWorkerProtocolSchema.HostSave[] = [];
-				const { execution, startFx, checkpointFx } = yield* createSessionFixtureFx({
+				const { execution, startFx, inspectFx } = yield* createSessionFixtureFx({
 					open: createSessionOpenFn(createSessionConfigFn(60_000)),
 					persist: true,
 					intervalMs: 250,
@@ -81,7 +81,7 @@ describe("C++ autosave cadence", () => {
 				try {
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1_000));
 					yield* execution.setPlaybackFx(true);
-					expect((yield* checkpointFx).state.jobs[0]?.remainingMs).toBe(58_800);
+					expect((yield* inspectFx).state.jobs[0]?.remainingMs).toBe(58_800);
 					expect(saves).toHaveLength(1);
 					yield* Deferred.succeed(release, undefined);
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(500));
@@ -101,7 +101,7 @@ describe("C++ autosave cadence", () => {
 		"does not let readonly traffic postpone a dirty checkpoint or request another autosave",
 		() =>
 			Effect.gen(function* () {
-				const { execution, commandFx, writes, checkpointFx } =
+				const { execution, commandFx, writes, inspectFx } =
 					yield* createSessionFixtureFx({
 						persist: true,
 						intervalMs: 40,
@@ -115,7 +115,7 @@ describe("C++ autosave cadence", () => {
 						itemUid: 2,
 					},
 				});
-				const stable = yield* checkpointFx;
+				const stable = yield* inspectFx;
 				for (const delay of [
 					15,
 					15,
@@ -130,7 +130,10 @@ describe("C++ autosave cadence", () => {
 				expect(writes).toHaveLength(1);
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
 				expect(writes).toHaveLength(2);
-				expect(writes[1]?.checkpoint).toEqual(stable);
+				expect({
+					sequence: writes[1]?.checkpoint.sequence,
+					state: writes[1]?.checkpoint.state,
+				}).toEqual(stable);
 				yield* commandFx({
 					op: "studio.instances",
 					payload: {},

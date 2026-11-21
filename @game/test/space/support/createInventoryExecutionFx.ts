@@ -11,7 +11,7 @@ import {
 	InventoryTestUids as U,
 } from "./inventoryTestConfig";
 
-/** Finite product commands and explicit cold receipts; no mutable test Runtime. */
+/** Finite product commands, Studio world inspection and manual-save checkpoints; no mutable test Runtime. */
 export const createInventoryExecutionFx = (
 	config: GameConfigSchema.Type = inventoryTestConfigFn(),
 	checkpoint: CheckpointSchema.Type = inventoryCheckpointFn(),
@@ -32,7 +32,7 @@ export const createInventoryExecutionFx = (
 			boardObservationRevision: 1,
 			detail: null,
 		});
-		const stateFx = fixture.checkpointFx.pipe(Effect.map(({ state }) => state));
+		const stateFx = fixture.inspectFx.pipe(Effect.map(({ state }) => state));
 		const advanceFx = (steps: number) =>
 			fixture.commandFx({
 				op: "simulation.advance",

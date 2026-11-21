@@ -1,137 +1,11 @@
+// long-file: 451 lines; one interaction-settlement suite: fatal retirement, cross-Space resolution and exact drop settlement each need their complete gesture sequence.
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
-import { createSessionOpenFn } from "~test/engine-worker/support/createSessionFixtureFx";
-import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-const fixtureFx = Effect.fn(function* (
-	source: GameConfigSchema.Type = createJobTestConfig(),
-	simpleMode = false,
-) {
-	const config = structuredClone(source),
-		home = config.spaces.find(({ uid }) => uid === U.home);
-	if (home === undefined) throw new Error("Worker interaction fixture lost its source Board.");
-	home.board.unshift({
-		itemUid: U.water,
-		x: 0,
-		y: 0,
-	});
-	const open = createSessionOpenFn(config);
-	const execution = yield* createTestEngineExecutionFx({
-		open: {
-			...open,
-			preferences: {
-				...open.preferences,
-				simpleMode,
-			},
-		},
-		isSavingEnabledFn: () => false,
-		writeSaveFx: () => Effect.die(new Error("Interaction fixture must not save.")),
-	});
-	execution.setSelectionFn({
-		viewRevision: 1,
-		boardObservationRevision: 1,
-		detail: null,
-	});
-	const commandFx = (operation: GameWorkerExecution.Operation) =>
-		execution.executeFx(
-			operation,
-			{
-				manual: true,
-				ephemeral: true,
-			},
-			() => true,
-		);
-	const checkpointFx = execution.readCheckpointFx;
-	const initial = yield* checkpointFx;
-	const sourceItem = initial.state.items.find(
-		({ itemUid, location }) => itemUid === U.water && location.position.x === 0,
-	);
-	if (sourceItem === undefined) throw new Error("Worker interaction fixture lost its source.");
-	const sourceFx = checkpointFx.pipe(
-		Effect.map(({ state }) => {
-			const item = state.items.find(({ itemUid }) => itemUid === U.water);
-			if (item === undefined) throw new Error("Worker interaction source is absent.");
-			return {
-				itemId: item.id,
-				itemUid: item.itemUid,
-				location: item.location,
-			};
-		}),
-	);
-	const beginFx = Effect.fn(function* (
-		interactionId: number,
-		supplied?: Extract<
-			GameWorkerProtocolSchema.Operation,
-			{
-				op: "interaction.start";
-			}
-		>["payload"]["source"],
-	) {
-		const reply = yield* commandFx({
-			op: "interaction.start",
-			payload: {
-				interactionId,
-				origin: {
-					kind: "tool",
-				},
-				source: supplied ?? (yield* sourceFx),
-			},
-		});
-		if (reply.op !== "interaction.start")
-			throw new Error("Worker interaction returned a different operation.");
-		return reply.value.accepted;
-	});
-	const executeFx = Effect.fn(function* (
-		payload: Extract<
-			GameWorkerProtocolSchema.Operation,
-			{
-				op: "interaction.execute";
-			}
-		>["payload"],
-	) {
-		const reply = yield* commandFx({
-			op: "interaction.execute",
-			payload,
-		});
-		if (reply.op !== "interaction.execute")
-			throw new Error("Worker interaction returned a different operation.");
-		return reply.value;
-	});
-	const cancelFx = (interactionId: number) =>
-		commandFx({
-			op: "interaction.cancel",
-			payload: {
-				interactionId,
-			},
-		});
-	const viewFx = execution
-		.readProjectionFx(null)
-		.pipe(Effect.map((projection) => projection?.view.interaction ?? null));
-	const locationFn = (x: number, space = sourceItem.location.space) => ({
-		space,
-		position: {
-			x,
-			y: 0,
-		},
-	});
-	return {
-		execution,
-		commandFx,
-		checkpointFx,
-		initial,
-		sourceItem,
-		sourceFx,
-		beginFx,
-		executeFx,
-		cancelFx,
-		viewFx,
-		locationFn,
-	};
-});
+import { fixtureFx } from "~test/game-worker/fx/createGameWorkerInteractionFx.test/fixture";
+
 it("retires an active gesture after fatal gameplay admission closes without blocking disposal", async () => {
 	await Effect.runPromise(
 		Effect.scoped(
@@ -141,7 +15,7 @@ it("retires an active gesture after fatal gameplay admission closes without bloc
 				f.execution.freezeFn("presentation", new Error("Retire the gesture"));
 				yield* f.execution.quiesceFx;
 				expect(yield* f.viewFx).toBeNull();
-				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toBeUndefined();
 				const sequence = f.execution.readSnapshotFn().sequence;
 				yield* f.execution.closeFx("discard");
 				yield* f.execution.closeFx("discard");
@@ -275,7 +149,7 @@ it("resolves candidates and direct intent in the source Space independently of t
 				)
 					throw new Error("Worker interaction fixture lost its candidates.");
 				expect(yield* f.beginFx(1)).toBe(true);
-				const hold = (yield* f.checkpointFx).state.items.find(
+				const hold = (yield* f.inspectFx).state.items.find(
 					({ id }) => id === f.sourceItem.id,
 				)?.itemHoldId;
 				expect(hold).toEqual(expect.any(Number));
@@ -367,7 +241,7 @@ it("resolves candidates and direct intent in the source Space independently of t
 				});
 				expect((yield* f.sourceFx).location).toEqual(f.locationFn(4));
 				expect(
-					(yield* f.checkpointFx).state.items.find(({ id }) => id === f.sourceItem.id)
+					(yield* f.inspectFx).state.items.find(({ id }) => id === f.sourceItem.id)
 						?.itemHoldId,
 				).toBeUndefined();
 				expect(yield* f.viewFx).toBeNull();
@@ -387,7 +261,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 						itemUid: 99,
 					}),
 				).toBe(false);
-				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toBeUndefined();
 				const revision = f.sourceItem.revision;
 				yield* f.commandFx({
 					op: "studio.relocateItem",
@@ -397,11 +271,11 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 					},
 				});
 				expect(
-					(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+					(yield* f.inspectFx).state.items.find(({ id }) => id === source.itemId)
 						?.revision,
 				).not.toBe(revision);
 				expect(yield* f.beginFx(2, source)).toBe(true);
-				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toEqual(
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toEqual(
 					expect.any(Number),
 				);
 				expect(
@@ -418,7 +292,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 					kind: "move",
 				});
 				expect((yield* f.sourceFx).location).toEqual(f.locationFn(1));
-				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toBeUndefined();
 				const sequence = f.execution.readSnapshotFn().sequence;
 				yield* f.cancelFx(2);
 				expect(f.execution.readSnapshotFn().sequence).toBe(sequence);
@@ -437,7 +311,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 					kind: "reject",
 					reason: "invalid-target",
 				});
-				expect((yield* f.checkpointFx).state.items[0]?.itemHoldId).toBeUndefined();
+				expect((yield* f.inspectFx).state.items[0]?.itemHoldId).toBeUndefined();
 				for (let y = 0; y < 2; y++)
 					for (let x = 0; x < 5; x++)
 						if (x !== 1 || y !== 0)
@@ -454,10 +328,10 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 									},
 								},
 							});
-				const full = yield* f.checkpointFx;
+				const full = yield* f.inspectFx;
 				expect(full.state.items).toHaveLength(10);
 				expect(yield* f.beginFx(4)).toBe(true);
-				const held = yield* f.checkpointFx;
+				const held = yield* f.inspectFx;
 				expect(held.state.items).toHaveLength(10);
 				expect(held.state.items.map(({ location }) => location)).toEqual(
 					full.state.items.map(({ location }) => location),
@@ -467,7 +341,7 @@ it("requires the exact Item definition, tolerates stationary revision changes, a
 				).toHaveLength(10);
 				yield* f.cancelFx(4);
 				expect(
-					(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+					(yield* f.inspectFx).state.items.find(({ id }) => id === source.itemId)
 						?.itemHoldId,
 				).toBeUndefined();
 				expect(f.execution.readSnapshotFn().fatal).toBeNull();
@@ -514,7 +388,7 @@ it.each([
 					}
 					expect(yield* f.beginFx(2)).toBe(true);
 					const source = yield* f.sourceFx,
-						hold = (yield* f.checkpointFx).state.items.find(
+						hold = (yield* f.inspectFx).state.items.find(
 							({ id }) => id === source.itemId,
 						)?.itemHoldId;
 					expect(hold).toEqual(expect.any(Number));
@@ -556,7 +430,7 @@ it.each([
 						preview: null,
 					});
 					expect(
-						(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+						(yield* f.inspectFx).state.items.find(({ id }) => id === source.itemId)
 							?.itemHoldId,
 					).toBe(hold);
 					const before = f.execution.readSnapshotFn().sequence;
@@ -564,7 +438,7 @@ it.each([
 					yield* f.cancelFx(2);
 					expect(f.execution.readSnapshotFn().sequence).toBe(before + 1);
 					expect(
-						(yield* f.checkpointFx).state.items.find(({ id }) => id === source.itemId)
+						(yield* f.inspectFx).state.items.find(({ id }) => id === source.itemId)
 							?.itemHoldId,
 					).toBeUndefined();
 					yield* f.execution.closeFx("discard");

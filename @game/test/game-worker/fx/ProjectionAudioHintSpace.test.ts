@@ -81,7 +81,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 				const fixture = yield* createSessionFixtureFx({
 					open: createSessionOpenFn(config),
 				});
-				const before = yield* fixture.checkpointFx;
+				const before = yield* fixture.inspectFx;
 				const moving = before.state.items.find(({ itemUid }) => itemUid === 1)!;
 				const remote = before.state.spaces.find(
 					({ creatingDef }) => creatingDef === 11,
@@ -111,7 +111,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 						steps: 1,
 					},
 				});
-				const transported = yield* fixture.checkpointFx;
+				const transported = yield* fixture.inspectFx;
 				expect(
 					transported.state.items.find(({ id }) => id === moving.id)?.location.space,
 				).toBe(remote);
@@ -140,7 +140,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 						steps: 1,
 					},
 				});
-				const after = yield* fixture.checkpointFx;
+				const after = yield* fixture.inspectFx;
 				expect(after.state.currentSpace).toBe(remote);
 				expect(after.state.items.some(({ id }) => id === moving.id)).toBe(false);
 				const completed = yield* fixture.execution.readProjectionFx(arrived.view.board);

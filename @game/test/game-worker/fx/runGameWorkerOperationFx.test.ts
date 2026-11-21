@@ -1,128 +1,16 @@
+// long-file: 567 lines; one Worker operation-admission suite: each scenario covers a distinct origin, queued-recheck, diagnostics or Manual-mode admission boundary over the shared fixture.
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
-import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import {
-	createSessionFixtureFx,
-	createSessionOpenFn,
-} from "~test/engine-worker/support/createSessionFixtureFx";
+import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import {
+	configFn,
+	disabled,
+	fixtureFx,
+	hidden,
+} from "~test/game-worker/fx/runGameWorkerOperationFx.test/fixture";
 
-const hidden = 104,
-	disabled = 105;
-const configFn = () => {
-	const config = createJobTestConfig();
-	const owner = config.items[U.forge];
-	const original = owner.production?.lines[0];
-	if (original === undefined) throw new Error("Missing authored Line.");
-	owner.production = {
-		lines: [
-			{
-				...original,
-				input: [],
-				runWhile: undefined,
-				runtimeMs: 1000,
-			},
-			{
-				...original,
-				uid: hidden,
-				input: [],
-				runWhile: undefined,
-				visible: 1003,
-				runtimeMs: 1000,
-			},
-			{
-				...original,
-				uid: disabled,
-				input: [],
-				runWhile: 1003,
-				runtimeMs: 1000,
-			},
-		],
-	};
-	config.spaces[0]!.board = [
-		{
-			itemUid: U.forge,
-			x: 0,
-			y: 0,
-		},
-	];
-	config.start.initialSpaceUids.push(U.remote);
-	return config;
-};
-const fixtureFx = (config = configFn()) =>
-	Effect.gen(function* () {
-		const fixture = yield* createSessionFixtureFx({
-			open: createSessionOpenFn(config),
-		});
-		const initial = yield* fixture.checkpointFx;
-		const owner = initial.state.items.find(({ itemUid }) => itemUid === U.forge);
-		const remote = initial.state.spaces.find(({ creatingDef }) => creatingDef === U.remote);
-		if (owner === undefined || remote === undefined) throw new Error("Missing authored world.");
-		fixture.execution.setSelectionFn({
-			viewRevision: 1,
-			boardObservationRevision: 1,
-			detail: {
-				watchId: 9,
-				target: {
-					kind: "instance",
-					itemId: owner.id,
-				},
-			},
-		});
-		const ownerIdentity = {
-			itemUid: owner.itemUid,
-			location: owner.location,
-		};
-		// Origin admission occurs when the intent enters the host. The deferred engine
-		// operation independently rechecks its exact live owner and control when executed.
-		const requestFx = (operation: GameWorkerExecution.Operation, manual = true) => {
-			const context = fixture.execution.readSnapshotFn();
-			const error = readGameWorkerOriginErrorFn({
-				operation,
-				context: {
-					boardEpoch: context.boardEpoch,
-					currentSpace: context.session.currentSpace,
-					detailWatchId: context.detail.watchId,
-					detailOwnerItemId: context.detail.ownerItemId,
-				},
-			});
-			return error === null
-				? fixture.execution.executeFx(
-						operation,
-						{
-							manual,
-							ephemeral: true,
-						},
-						() => true,
-					)
-				: Effect.fail(error);
-		};
-		const start = (productionUid: number = U.line) => ({
-			op: "production.start" as const,
-			payload: {
-				origin: {
-					kind: "tool" as const,
-				},
-				ownerItemId: owner.id,
-				productionUid,
-			},
-		});
-		const detail = {
-			kind: "detail" as const,
-			watchId: 9,
-		};
-		return {
-			...fixture,
-			owner,
-			ownerIdentity,
-			remote,
-			requestFx,
-			start,
-			detail,
-		};
-	});
 const failureFn = (exit: Exit.Exit<unknown, unknown>) => {
 	if (Exit.isSuccess(exit)) throw new Error("Expected refused command.");
 	const reason = exit.cause.reasons[0];
@@ -135,7 +23,7 @@ describe("C++ Worker finite operation admission", () => {
 			Effect.scoped(
 				Effect.gen(function* () {
 					const f = yield* fixtureFx();
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					const payload = {
 						ownerItemId: f.owner.id,
 						ownerIdentity: f.ownerIdentity,
@@ -191,7 +79,7 @@ describe("C++ Worker finite operation admission", () => {
 					).toMatchObject({
 						code: "control-unavailable",
 					});
-					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.inspectFx).toEqual(before);
 					expect(
 						failureFn(yield* Effect.exit(f.requestFx(f.start(disabled)))),
 					).toMatchObject({
@@ -206,7 +94,7 @@ describe("C++ Worker finite operation admission", () => {
 							productionUid: hidden,
 						},
 					});
-					expect((yield* f.checkpointFx).state.jobs).toHaveLength(1);
+					expect((yield* f.inspectFx).state.jobs).toHaveLength(1);
 					expect(f.execution.readSnapshotFn().fatal).toBeNull();
 				}),
 			),
@@ -267,11 +155,11 @@ describe("C++ Worker finite operation admission", () => {
 									space: f.remote.id,
 								},
 							});
-						const before = yield* f.checkpointFx;
+						const before = yield* f.inspectFx;
 						const result = yield* Effect.exit(accepted);
 						if (change === "navigation") {
 							expect(Exit.isSuccess(result)).toBe(true);
-							expect((yield* f.checkpointFx).state.jobs).toHaveLength(1);
+							expect((yield* f.inspectFx).state.jobs).toHaveLength(1);
 						} else {
 							expect(failureFn(result)).toMatchObject({
 								code:
@@ -279,7 +167,7 @@ describe("C++ Worker finite operation admission", () => {
 										? "stale-reference"
 										: "control-unavailable",
 							});
-							expect(yield* f.checkpointFx).toEqual(before);
+							expect(yield* f.inspectFx).toEqual(before);
 						}
 					}),
 				),
@@ -313,11 +201,11 @@ describe("C++ Worker finite operation admission", () => {
 							time: 0,
 						},
 					});
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					expect(failureFn(yield* Effect.exit(accepted))).toMatchObject({
 						code: "control-unavailable",
 					});
-					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.inspectFx).toEqual(before);
 					expect(
 						yield* f.requestFx({
 							op: "production.cancelJob",
@@ -378,7 +266,7 @@ describe("C++ Worker finite operation admission", () => {
 										removed: true,
 									},
 					});
-					const after = yield* f.checkpointFx;
+					const after = yield* f.inspectFx;
 					expect(after.state.currentSpace).toBe(f.remote.id);
 					if (op === "item.activate")
 						expect(after.state.jobs).toMatchObject([
@@ -391,7 +279,7 @@ describe("C++ Worker finite operation admission", () => {
 					expect(failureFn(yield* Effect.exit(f.requestFx(operation)))).toMatchObject({
 						code: "retired-view",
 					});
-					expect(yield* f.checkpointFx).toEqual(after);
+					expect(yield* f.inspectFx).toEqual(after);
 				}),
 			),
 		);
@@ -430,7 +318,7 @@ describe("C++ Worker finite operation admission", () => {
 						},
 						jobId,
 					};
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					expect(
 						yield* f.requestFx({
 							op: "production.cancelJob",
@@ -456,7 +344,7 @@ describe("C++ Worker finite operation admission", () => {
 					).toMatchObject({
 						code: "stale-reference",
 					});
-					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.inspectFx).toEqual(before);
 					yield* f.requestFx({
 						op: "production.cancelJob",
 						payload: {
@@ -480,7 +368,7 @@ describe("C++ Worker finite operation admission", () => {
 							cancelled: false,
 						},
 					});
-					expect((yield* f.checkpointFx).state.jobs[0]?.id).toBe(newer.value.jobId);
+					expect((yield* f.inspectFx).state.jobs[0]?.id).toBe(newer.value.jobId);
 				}),
 			),
 		);
@@ -490,7 +378,7 @@ describe("C++ Worker finite operation admission", () => {
 			Effect.scoped(
 				Effect.gen(function* () {
 					const f = yield* fixtureFx();
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					const inspectFx = f.requestFx({
 						op: "studio.inspectState",
 						payload: {
@@ -593,7 +481,7 @@ describe("C++ Worker finite operation admission", () => {
 			Effect.scoped(
 				Effect.gen(function* () {
 					const f = yield* fixtureFx();
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					f.execution.freezeFn("presentation", new Error("Frozen diagnostic fixture."));
 					const diagnostics: readonly GameWorkerExecution.Operation[] = [
 						{
@@ -641,7 +529,7 @@ describe("C++ Worker finite operation admission", () => {
 					).toMatchObject({
 						code: "frozen",
 					});
-					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.inspectFx).toEqual(before);
 				}),
 			),
 		);
@@ -651,7 +539,7 @@ describe("C++ Worker finite operation admission", () => {
 			Effect.scoped(
 				Effect.gen(function* () {
 					const f = yield* fixtureFx();
-					const before = yield* f.checkpointFx;
+					const before = yield* f.inspectFx;
 					const operation = {
 						op: "simulation.advance" as const,
 						payload: {
@@ -663,7 +551,7 @@ describe("C++ Worker finite operation admission", () => {
 					).toMatchObject({
 						code: "control-unavailable",
 					});
-					expect(yield* f.checkpointFx).toEqual(before);
+					expect(yield* f.inspectFx).toEqual(before);
 					expect(yield* f.requestFx(operation)).toEqual({
 						op: "simulation.advance",
 						value: {
@@ -671,7 +559,7 @@ describe("C++ Worker finite operation admission", () => {
 							simulatedMs: 1000,
 						},
 					});
-					expect((yield* f.checkpointFx).sequence).toBe(before.sequence + 1);
+					expect((yield* f.inspectFx).sequence).toBe(before.sequence + 1);
 				}),
 			),
 		);

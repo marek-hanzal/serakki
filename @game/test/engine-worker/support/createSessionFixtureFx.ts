@@ -5,6 +5,7 @@ import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { inspectWorldFx } from "~test/engine-worker/support/inspectWorldFx";
 
 export const createSessionConfigFn = (runtimeMs = 200) =>
 	GameConfigSchema.parse({
@@ -128,7 +129,11 @@ export const createSessionOpenFn = (
 	},
 });
 
-/** Only finite product commands and explicit cold checkpoints cross this fixture. */
+/**
+ * Only finite product commands, Studio world inspection and manual saves cross this fixture.
+ * Host persistence is always open so `saveFx` can capture the durable checkpoint; autosave and
+ * closing flushes run only with `persist`.
+ */
 export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 	open = createSessionOpenFn(),
 	persist = false,
@@ -143,6 +148,8 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 	readonly isSavingEnabledFn?: () => boolean;
 } = {}) {
 	const writes: GameWorkerProtocolSchema.HostSave[] = [];
+	let manualSave: GameWorkerProtocolSchema.HostSave | null = null;
+	let manualSaving = false;
 	const hostClock = yield* Clock.Clock;
 	// Vitest owns the host timers and performance timeline together. Effect's
 	// default Node clock captures hrtime before fake timers are installed.
@@ -160,26 +167,28 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 	const execution = yield* createTestEngineExecutionFx({
 		open: {
 			...open,
-			persistence: persist
-				? {
-						kind: "host",
-						autosaveIntervalMs: intervalMs,
-					}
-				: open.persistence,
+			persistence: {
+				kind: "host",
+				autosaveIntervalMs: intervalMs,
+			},
 		},
-		isSavingEnabledFn,
-		writeSaveFx: (save) =>
-			writeSaveFx?.(save) ??
-			Effect.sync(() => {
-				writes.push(save);
-				return {
-					status: "written" as const,
-					slot: save.slot,
-					coveredSequence: save.capturedAtSequence,
-					writeId: "save:" + writes.length,
-					savedAtUnixMs: Date.now(),
-				};
-			}),
+		isSavingEnabledFn: () => (persist || manualSaving) && isSavingEnabledFn(),
+		writeSaveFx: (save) => {
+			if (save.slot === "manual") manualSave = save;
+			return (
+				writeSaveFx?.(save) ??
+				Effect.sync(() => {
+					writes.push(save);
+					return {
+						status: "written" as const,
+						slot: save.slot,
+						coveredSequence: save.capturedAtSequence,
+						writeId: "save:" + writes.length,
+						savedAtUnixMs: Date.now(),
+					};
+				})
+			);
+		},
 	}).pipe(Effect.provideService(Clock.Clock, clock));
 	const commandFx = (operation: GameWorkerExecution.Operation, onCommitFn = () => true) =>
 		execution.executeFx(
@@ -190,10 +199,26 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 			},
 			onCommitFn,
 		);
-	const checkpointFx = execution.readCheckpointFx;
+	const inspectFx = inspectWorldFx(execution);
+	/** The durable checkpoint a manual save writes: identity cursor and random stream included, holds omitted. */
+	const saveFx = Effect.suspend(() => {
+		manualSave = null;
+		manualSaving = true;
+		return execution.saveManualFx;
+	}).pipe(
+		Effect.ensuring(
+			Effect.sync(() => {
+				manualSaving = false;
+			}),
+		),
+		Effect.map(() => {
+			if (manualSave === null) throw new Error("Manual save wrote no checkpoint.");
+			return manualSave.checkpoint;
+		}),
+	);
 	const startFx = Effect.gen(function* () {
-		const checkpoint = yield* checkpointFx;
-		const owner = checkpoint.state.items.find((item) => item.itemUid === 1);
+		const { state } = yield* inspectFx;
+		const owner = state.items.find((item) => item.itemUid === 1);
 		if (owner === undefined) throw new Error("Missing synthetic producer.");
 		return yield* commandFx({
 			op: "production.start",
@@ -209,7 +234,8 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 	return {
 		execution,
 		commandFx,
-		checkpointFx,
+		inspectFx,
+		saveFx,
 		startFx,
 		writes,
 	};

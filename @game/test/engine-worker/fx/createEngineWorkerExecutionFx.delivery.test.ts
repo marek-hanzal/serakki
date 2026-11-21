@@ -81,7 +81,7 @@ describe("C++ execution commit delivery", () => {
 		"does not let a pending async observer block committed state or remaining observers",
 		() =>
 			Effect.gen(function* () {
-				const { execution, commandFx, checkpointFx } = yield* createSessionFixtureFx();
+				const { execution, commandFx, inspectFx } = yield* createSessionFixtureFx();
 				let release: (() => void) | undefined;
 				const pending = new Promise<void>((resolve) => {
 					release = resolve;
@@ -100,7 +100,7 @@ describe("C++ execution commit delivery", () => {
 							itemUid: 2,
 						},
 					});
-					expect((yield* checkpointFx).state.items).toHaveLength(2);
+					expect((yield* inspectFx).state.items).toHaveLength(2);
 					expect(healthy).toBe(2);
 				} finally {
 					release?.();

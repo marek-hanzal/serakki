@@ -119,7 +119,7 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 					boardObservationRevision: 1,
 					detail: null,
 				});
-				const before = yield* fixture.checkpointFx;
+				const before = yield* fixture.inspectFx;
 				const home = yield* fixture.execution.readProjectionFx(null);
 				expect(home?.view.board?.actors.map(({ id }) => id)).toEqual([
 					3,
@@ -130,7 +130,7 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 					progressRatio: 0.5,
 				});
 				expect(home?.view.board?.actors[1]?.running).toBe(false);
-				expect(yield* fixture.checkpointFx).toEqual(before);
+				expect(yield* fixture.inspectFx).toEqual(before);
 				yield* fixture.commandFx({
 					op: "studio.showSpace",
 					payload: {
@@ -145,7 +145,7 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 					running: true,
 				});
 				expect(remote?.view.board?.actors[0]?.progressRatio).toBeCloseTo(0.2);
-				expect((yield* fixture.checkpointFx).state.jobs).toEqual(before.state.jobs);
+				expect((yield* fixture.inspectFx).state.jobs).toEqual(before.state.jobs);
 			}),
 		),
 	);

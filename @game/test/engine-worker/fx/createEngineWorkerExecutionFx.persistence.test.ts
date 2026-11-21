@@ -107,7 +107,7 @@ describe("C++ persistence settlement", () => {
 		"coalesces committed checkpoints and leaves a rejected operation outside persistence",
 		() =>
 			Effect.gen(function* () {
-				const { execution, commandFx, checkpointFx, writes } =
+				const { execution, commandFx, inspectFx, writes } =
 					yield* createSessionFixtureFx({
 						persist: true,
 					});
@@ -121,8 +121,11 @@ describe("C++ persistence settlement", () => {
 					});
 				yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
 				expect(writes).toHaveLength(1);
-				const before = yield* checkpointFx;
-				expect(writes[0]?.checkpoint).toEqual(before);
+				const before = yield* inspectFx;
+				expect({
+					sequence: writes[0]?.checkpoint.sequence,
+					state: writes[0]?.checkpoint.state,
+				}).toEqual(before);
 				const rejected = yield* Effect.exit(
 					commandFx({
 						op: "production.start",
@@ -136,7 +139,7 @@ describe("C++ persistence settlement", () => {
 					}),
 				);
 				expect(Exit.isFailure(rejected)).toBe(true);
-				expect(yield* checkpointFx).toEqual(before);
+				expect(yield* inspectFx).toEqual(before);
 				yield* execution.flushSaveFx;
 				expect(writes).toHaveLength(1);
 			}),

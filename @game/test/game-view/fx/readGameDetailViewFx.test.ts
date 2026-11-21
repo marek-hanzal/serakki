@@ -1,3 +1,4 @@
+// long-file: 410 lines; one native Detail projection owner; its fixture already lives in readGameDetailViewFx.test/.
 import { Cause, Effect, Exit, Option } from "effect";
 import { expect, it } from "vitest";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -14,7 +15,7 @@ it("projects fixed duration and accepted Stop independently of new input readine
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createDetailExecutionFx();
-				expect((yield* fixture.checkpointFx).state.entrySeen).toBe(false);
+				expect((yield* fixture.inspectFx).state.entrySeen).toBe(false);
 				const detail = yield* readDetailFx(fixture.execution);
 				expect(detail.lines[0]).toMatchObject({
 					runtimeMs: 2000,
@@ -226,7 +227,7 @@ it("projects independently owned recipes and paid material from one native snaps
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createDetailExecutionFx();
-				const before = yield* fixture.checkpointFx;
+				const before = yield* fixture.inspectFx;
 				const detail = yield* readDetailFx(fixture.execution);
 				expect(
 					detail.lines.map(({ productionUid, runtimeMs }) => [
@@ -265,7 +266,7 @@ it("projects independently owned recipes and paid material from one native snaps
 					},
 				]);
 				expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
-				expect(yield* fixture.checkpointFx).toEqual(before);
+				expect(yield* fixture.inspectFx).toEqual(before);
 			}),
 		),
 	);
@@ -358,7 +359,7 @@ it("follows replacements between publications and retains the exact terminal sub
 						steps: 1,
 					},
 				});
-				const live = yield* fixture.checkpointFx,
+				const live = yield* fixture.inspectFx,
 					replacement = live.state.items[0];
 				if (replacement === undefined) throw new Error("Missing replacement.");
 				expect(replacement.id).not.toBe(3);
@@ -379,7 +380,7 @@ it("follows replacements between publications and retains the exact terminal sub
 					},
 				});
 				const detail = yield* readDetailFx(fixture.execution),
-					removed = yield* fixture.checkpointFx;
+					removed = yield* fixture.inspectFx;
 				expect(detail.watchId).toBe(7);
 				expect(detail.target).toEqual({
 					kind: "removed",

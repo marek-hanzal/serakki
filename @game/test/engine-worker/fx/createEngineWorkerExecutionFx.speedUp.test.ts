@@ -5,7 +5,7 @@ import { createSessionFixtureFx } from "~test/engine-worker/support/createSessio
 describe("C++ execution Speed up admission", () => {
 	it.effect("admits independent owner jobs before one shared manual Tick settles them", () =>
 		Effect.gen(function* () {
-			const { commandFx, checkpointFx } = yield* createSessionFixtureFx();
+			const { commandFx, inspectFx } = yield* createSessionFixtureFx();
 			yield* commandFx({
 				op: "cheat.setSpeedUp",
 				payload: {
@@ -18,7 +18,7 @@ describe("C++ execution Speed up admission", () => {
 					itemUid: 1,
 				},
 			});
-			const owners = (yield* checkpointFx).state.items.filter((item) => item.itemUid === 1);
+			const owners = (yield* inspectFx).state.items.filter((item) => item.itemUid === 1);
 			expect(owners).toHaveLength(2);
 			yield* Effect.all(
 				owners.map((owner) =>
@@ -37,7 +37,7 @@ describe("C++ execution Speed up admission", () => {
 					concurrency: "unbounded",
 				},
 			);
-			expect((yield* checkpointFx).state.jobs.map((job) => job.ownerItemId)).toEqual(
+			expect((yield* inspectFx).state.jobs.map((job) => job.ownerItemId)).toEqual(
 				owners.map((item) => item.id),
 			);
 			yield* commandFx({
@@ -46,7 +46,7 @@ describe("C++ execution Speed up admission", () => {
 					steps: 2,
 				},
 			});
-			const after = yield* checkpointFx;
+			const after = yield* inspectFx;
 			expect(after.state.jobs).toEqual([]);
 			expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(2);
 		}),

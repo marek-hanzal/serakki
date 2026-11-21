@@ -38,9 +38,9 @@ it.effect("returns to the existing rebuilt home instead of surviving history aft
 		});
 		const one = yield* fixture.enterFx(first.id);
 		const two = yield* fixture.enterFx(second.id);
-		const saved = yield* fixture.checkpointFx;
+		const saved = yield* fixture.saveFx;
 		const restored = yield* createInventoryExecutionFx(config, saved);
-		expect(yield* restored.checkpointFx).toEqual(saved);
+		expect(yield* restored.saveFx).toEqual(saved);
 		const removed = yield* restored.removeFx(second.id);
 		expect(removed.currentSpace).toBe(1);
 		expect(removed.previousSpace).toBe(one.currentSpace);

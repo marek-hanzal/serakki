@@ -1,3 +1,4 @@
+// long-file: 411 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -78,7 +79,7 @@ describe("Worker publication credit", () => {
 			}).pipe(Scope.provide(scope)),
 		);
 		const { execution, commandFx } = fixture;
-		const initial = await Effect.runPromise(fixture.checkpointFx);
+		const initial = await Effect.runPromise(fixture.inspectFx);
 		const owner = initial.state.items[0];
 		if (owner === undefined) throw new Error("Missing producer.");
 		const frontFx = (productionUid: number) =>
