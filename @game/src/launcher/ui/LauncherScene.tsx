@@ -38,7 +38,6 @@ interface LauncherSceneProps extends PropsWithChildren {
 	readonly hero?: ReactNode;
 	readonly layout?: LauncherSceneLayout;
 	readonly onClickFn?: MouseEventHandler<HTMLElement>;
-	readonly overlay?: ReactNode;
 }
 
 /** Shared launcher/action composition with independently animated visual primitives. */
@@ -50,7 +49,6 @@ export const LauncherScene = ({
 	hero,
 	layout = "centered",
 	onClickFn,
-	overlay,
 }: LauncherSceneProps) => (
 	<main
 		className={`launcher-scene relative size-full min-h-0 min-w-0 overflow-hidden bg-canvas text-foreground${cursor === undefined ? "" : ` ${CursorClassName[cursor]}`}`}
@@ -79,14 +77,6 @@ export const LauncherScene = ({
 				{children}
 			</div>
 		</div>
-		{overlay === undefined ? null : (
-			<div
-				className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
-				data-ui="LauncherSceneOverlay"
-			>
-				{overlay}
-			</div>
-		)}
 		{foregroundOverlay === undefined ? null : (
 			<div
 				className="pointer-events-none absolute inset-0 z-20 overflow-hidden"

@@ -39,7 +39,6 @@ type LauncherPage = keyof typeof launcherPagePresentation;
 interface LauncherPageLayoutProps extends PropsWithChildren {
 	readonly foregroundOverlay?: ReactNode;
 	readonly hero?: ReactNode;
-	readonly overlay?: ReactNode;
 	readonly page: LauncherPage;
 }
 
@@ -48,7 +47,6 @@ export const LauncherPageLayout = ({
 	children,
 	foregroundOverlay,
 	hero,
-	overlay,
 	page,
 }: LauncherPageLayoutProps) => {
 	const presentation = launcherPagePresentation[page];
@@ -58,7 +56,6 @@ export const LauncherPageLayout = ({
 			foregroundOverlay={foregroundOverlay}
 			hero={hero}
 			layout={presentation.layout}
-			overlay={overlay}
 		>
 			<section
 				className={`relative min-h-0 min-w-0 outline-none ${presentation.panel}`}
