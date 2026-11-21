@@ -2558,7 +2558,7 @@
 				"title": "Jáchymov Valley Sky",
 				"lighting": {
 					"shadowCapacity": 1,
-					"backgroundPeriod": 24,
+					"backgroundPeriodMs": 86400000,
 					"phases": [
 						{
 							"uid": 802178859,

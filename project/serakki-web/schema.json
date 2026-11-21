@@ -826,11 +826,11 @@
 					"maximum": 64,
 					"description": "Light needed to fill shadows. Higher values retain shadows under stronger illumination."
 				},
-				"backgroundPeriod": {
-					"description": "Shared horizontal Background drift period in game hours per Material repeat. Omission or 0 disables drift; 24 moves one tile per game day.",
-					"type": "number",
+				"backgroundPeriodMs": {
+					"description": "Horizontal Background drift period in whole game milliseconds per Material repeat. Omission or 0 stops drift. 86,400,000 moves one tile per game day.",
+					"type": "integer",
 					"minimum": 0,
-					"maximum": 240
+					"maximum": 864000000
 				},
 				"phases": {
 					"type": "array",

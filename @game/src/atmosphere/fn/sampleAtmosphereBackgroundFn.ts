@@ -9,13 +9,13 @@ const sampleDefinitionFn = (
 	time: number,
 ): AtmosphereBackgroundSample[] => {
 	const { from, to, progress } = readAtmosphereTimelineFn(lighting, time);
-	const period = lighting?.backgroundPeriod || undefined;
+	const periodMs = lighting?.backgroundPeriodMs || undefined;
 	if (to === undefined || progress === 0)
 		return [
 			{
 				background: from?.background,
 				weight: 1,
-				period,
+				periodMs,
 			},
 		];
 	if (progress === 1)
@@ -23,19 +23,19 @@ const sampleDefinitionFn = (
 			{
 				background: to.background,
 				weight: 1,
-				period,
+				periodMs,
 			},
 		];
 	return [
 		{
 			background: from?.background,
 			weight: 1 - progress,
-			period,
+			periodMs,
 		},
 		{
 			background: to.background,
 			weight: progress,
-			period,
+			periodMs,
 		},
 	];
 };

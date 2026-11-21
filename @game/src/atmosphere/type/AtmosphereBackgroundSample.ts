@@ -6,8 +6,8 @@ export interface AtmosphereBackgroundSample {
 	readonly capture?: 0 | 1;
 	readonly background?: AtmosphereBackgroundSchema.Type;
 	readonly weight: number;
-	/** Shared game hours per repeat, independent of the selected phase. Omission disables drift. */
-	readonly period?: number;
+	/** Game milliseconds per horizontal repeat, independent of the selected phase. Omission disables drift. */
+	readonly periodMs?: number;
 	/** Renderer-owned repeat offset; authored sampling does not reconstruct elapsed days. */
 	readonly offset?: number;
 }

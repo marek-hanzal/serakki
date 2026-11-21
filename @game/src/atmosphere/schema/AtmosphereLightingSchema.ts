@@ -1,5 +1,6 @@
 import { GameClock } from "~/game-time/constant/GameClock";
 import { z } from "zod";
+import { MaxBackgroundPeriodMs } from "~/atmosphere/constant/MaxBackgroundPeriodMs";
 import { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 
 /** An empty timeline supplies no ambient light; one phase supplies a constant appearance. */
@@ -12,13 +13,13 @@ export const AtmosphereLightingSchema = z
 			.describe(
 				"Light needed to fill shadows. Higher values retain shadows under stronger illumination.",
 			),
-		backgroundPeriod: z
-			.number()
-			.min(0)
-			.max(240)
+		backgroundPeriodMs: z
+			.int()
+			.nonnegative()
+			.max(MaxBackgroundPeriodMs)
 			.optional()
 			.describe(
-				"Shared horizontal Background drift period in game hours per Material repeat. Omission or 0 disables drift; 24 moves one tile per game day.",
+				"Horizontal Background drift period in whole game milliseconds per Material repeat. Omission or 0 stops drift. 86,400,000 moves one tile per game day.",
 			),
 		phases: z
 			.array(AtmospherePhaseSchema)

@@ -241,7 +241,7 @@ read one project.json + declared typed media
 ### Background, fog and Board AO
 
 - [`AtmosphereBackgroundSchema`](../../@game/src/atmosphere/schema/AtmosphereBackgroundSchema.ts) is decorative: no Item lamp, shadow or gameplay cell affects it, and its emission creates no Engine light. There is no separate camera state.
-- `backgroundPeriod` drift advances only with accepted simulation; Studio edits it as seconds at normal speed.
+- `backgroundPeriodMs` drift advances with accepted simulation steps. Studio displays and edits the period as seconds per repeat at normal speed.
 - Background Material references participate in admission, guarded deletion, Usage and Build, including hidden appearances.
 - Fog ([`AtmosphereFogSchema`](../../@game/src/atmosphere/schema/AtmosphereFogSchema.ts)) and Board AO are presentation only. Game draws Board AO only when the Shadows graphics setting is on.
 

@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { match } from "ts-pattern";
-import { AtmosphereBackgroundSecondsPerGameHour } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundSecondsPerGameHour";
+import { AtmosphereBackgroundMsPerSecond } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundMsPerSecond";
 import { AtmosphereSectionOptions } from "~studio/atmosphere-authoring/constant/AtmosphereSectionOptions";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
@@ -152,8 +152,7 @@ export const StudioAtmosphereDetail = ({
 								<Fact
 									label="Background period (seconds)"
 									value={
-										(lighting.backgroundPeriod ?? 0) *
-										AtmosphereBackgroundSecondsPerGameHour
+										(lighting.backgroundPeriodMs ?? 0) / AtmosphereBackgroundMsPerSecond
 									}
 								/>
 								<Fact

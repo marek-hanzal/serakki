@@ -9,7 +9,7 @@
 		"atmospheres": [
 			{
 				"lighting": {
-					"backgroundPeriod": 1,
+					"backgroundPeriodMs": 3600000,
 					"phases": [
 						{
 							"blend": {
@@ -389,7 +389,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 0,
+					"backgroundPeriodMs": 0,
 					"phases": [
 						{
 							"blend": {
@@ -880,7 +880,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 0,
+					"backgroundPeriodMs": 0,
 					"phases": [
 						{
 							"blend": {
@@ -1130,7 +1130,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 0,
+					"backgroundPeriodMs": 0,
 					"phases": [
 						{
 							"blend": {
@@ -1320,7 +1320,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 0,
+					"backgroundPeriodMs": 0,
 					"phases": [
 						{
 							"blend": {
@@ -1625,7 +1625,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 2,
+					"backgroundPeriodMs": 7200000,
 					"phases": [
 						{
 							"blend": {
@@ -2031,7 +2031,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 1,
+					"backgroundPeriodMs": 3600000,
 					"phases": [
 						{
 							"blend": {
@@ -2431,7 +2431,7 @@
 			},
 			{
 				"lighting": {
-					"backgroundPeriod": 0,
+					"backgroundPeriodMs": 0,
 					"phases": [
 						{
 							"blend": {

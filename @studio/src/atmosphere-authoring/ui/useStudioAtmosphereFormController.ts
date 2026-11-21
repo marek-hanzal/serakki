@@ -83,7 +83,7 @@ const normalizeAtmosphereDraftFn = (
 	...atmosphere,
 	lighting: {
 		...omitUndefinedFieldsFn(atmosphere.lighting, [
-			"backgroundPeriod",
+			"backgroundPeriodMs",
 		]),
 		phases: atmosphere.lighting.phases.map((phase) => ({
 			...phase,

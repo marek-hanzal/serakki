@@ -269,7 +269,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(timeOfDayMs)} · blend ${formatGameTimeFn(blend.durationMs)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
 						),
 						`Referenced phases: ${referencedPhaseUids.length === 0 ? "none" : referencedPhaseUids.join(", ")}`,
-						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,
+						`Background period: ${atmosphere.lighting.backgroundPeriodMs ?? 0} game ms per repeat (0 stops drift and 86400000 repeats once per game day)`,
 						...readAtmosphereBackgroundsFn(atmosphere.lighting).map(
 							({ background, path }) =>
 								`Background ${path.join(".")}: ${background?.visible ? "visible" : "black"}; color ${background?.color ?? "#000000"}; Material ${readSingleLineValueFn(background?.materialUid ?? "none")}; mode ${background?.mode ?? "normal"}; image width ${background?.scale ?? 2} cells; Bloom ${background?.bloom ?? 0} × Material halos`,

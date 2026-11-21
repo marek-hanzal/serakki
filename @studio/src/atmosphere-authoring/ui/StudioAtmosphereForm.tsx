@@ -4,7 +4,8 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { match } from "ts-pattern";
 import { readAtmosphereDeleteBlockersFn } from "~studio/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn";
-import { AtmosphereBackgroundSecondsPerGameHour } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundSecondsPerGameHour";
+import { MaxBackgroundPeriodMs } from "~/atmosphere/constant/MaxBackgroundPeriodMs";
+import { AtmosphereBackgroundMsPerSecond } from "~studio/atmosphere-authoring/constant/AtmosphereBackgroundMsPerSecond";
 import { AtmosphereSectionOptions } from "~studio/atmosphere-authoring/constant/AtmosphereSectionOptions";
 import { AtmosphereHelp } from "~studio/atmosphere-authoring/ui/AtmosphereHelp";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
@@ -189,17 +190,15 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 									label="Background period (seconds)"
 									description="Seconds per horizontal Material repeat at normal playback speed. Smaller values move faster and 0 stops automatic drift. Pause stops drift and Speed up accelerates it. Camera parallax remains active."
 									value={
-										(lighting.backgroundPeriod ?? 0) *
-										AtmosphereBackgroundSecondsPerGameHour
+										(lighting.backgroundPeriodMs ?? 0) / AtmosphereBackgroundMsPerSecond
 									}
 									min={0}
-									max={240 * AtmosphereBackgroundSecondsPerGameHour}
+									max={MaxBackgroundPeriodMs / AtmosphereBackgroundMsPerSecond}
 									step={1}
 									onChangeFn={(seconds) =>
 										controller.setLightingFn({
 											...lighting,
-											backgroundPeriod:
-												seconds / AtmosphereBackgroundSecondsPerGameHour,
+											backgroundPeriodMs: Math.round(seconds * AtmosphereBackgroundMsPerSecond),
 										})
 									}
 								/>

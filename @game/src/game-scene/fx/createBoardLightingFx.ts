@@ -148,14 +148,14 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const activePeriods = new Set<number>();
 			const offsetSamplesFn = (samples: readonly AtmosphereBackgroundSample[]) =>
 				samples.map((sample) => {
-					const period = sample.period ?? 0;
-					if (period === 0) return sample;
-					activePeriods.add(period);
-					if (!offsets.has(period))
-						offsets.set(period, (target / (period * GameClock.HourMs)) % 1);
+					const periodMs = sample.periodMs ?? 0;
+					if (periodMs === 0) return sample;
+					activePeriods.add(periodMs);
+					if (!offsets.has(periodMs))
+						offsets.set(periodMs, (target / periodMs) % 1);
 					return {
 						...sample,
-						offset: visibleOffsets.get(period) ?? offsets.get(period) ?? 0,
+						offset: visibleOffsets.get(periodMs) ?? offsets.get(periodMs) ?? 0,
 					};
 				});
 			background =
@@ -178,11 +178,11 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						];
 			// Only the visible/target definitions retain offsets; edits and re-entry cannot accumulate history.
 			for (const sample of sampleAtmosphereBackgroundFn(targetProfile, target))
-				if (sample.period) activePeriods.add(sample.period);
-			for (const period of offsets.keys())
-				if (!activePeriods.has(period)) {
-					offsets.delete(period);
-					visibleOffsets.delete(period);
+				if (sample.periodMs) activePeriods.add(sample.periodMs);
+			for (const periodMs of offsets.keys())
+				if (!activePeriods.has(periodMs)) {
+					offsets.delete(periodMs);
+					visibleOffsets.delete(periodMs);
 				}
 		});
 		const refreshFieldsFx = (uniform: boolean) =>
@@ -474,21 +474,20 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				const steps = simulationElapsedMs / SimulationStepMs;
 				const clockJump = next !== advanceGameTimeFn(target, steps);
 				for (const sample of sampleAtmosphereBackgroundFn(settings, next)) {
-					const period = sample.period ?? 0;
-					if (period > 0 && !offsets.has(period))
-						offsets.set(period, (target / (period * GameClock.HourMs)) % 1);
+					const periodMs = sample.periodMs ?? 0;
+					if (periodMs > 0 && !offsets.has(periodMs))
+						offsets.set(periodMs, (target / periodMs) % 1);
 				}
 				const driftFrom = new Map(visibleOffsets);
 				const driftDistance = new Map<number, number>();
-				for (const [period, offset] of offsets) {
+				for (const [periodMs, offset] of offsets) {
 					const nextOffset = clockJump
-						? (next / (period * GameClock.HourMs)) % 1
-						: (offset + (steps * GameClock.MsPerStep) / (period * GameClock.HourMs)) %
-							1;
-					const from = driftFrom.get(period) ?? offset;
-					driftFrom.set(period, from);
-					driftDistance.set(period, (nextOffset - from + 1) % 1);
-					offsets.set(period, nextOffset);
+						? (next / periodMs) % 1
+						: (offset + (steps * GameClock.MsPerStep) / periodMs) % 1;
+					const from = driftFrom.get(periodMs) ?? offset;
+					driftFrom.set(periodMs, from);
+					driftDistance.set(periodMs, (nextOffset - from + 1) % 1);
+					offsets.set(periodMs, nextOffset);
 				}
 				return {
 					clockJump,
@@ -631,9 +630,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						: new Map(
 								[
 									...driftFrom,
-								].map(([period, from]) => [
-									period,
-									(from + (driftDistance.get(period) ?? 0) * progress) % 1,
+								].map(([periodMs, from]) => [
+									periodMs,
+									(from + (driftDistance.get(periodMs) ?? 0) * progress) % 1,
 								]),
 							);
 					handoff =
