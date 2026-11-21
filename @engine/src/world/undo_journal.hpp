@@ -1,11 +1,14 @@
 #pragma once
 
+#include "error/failure.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/world_types.hpp"
 
 #include <cstdint>
+#include <limits>
+#include <string>
 
 namespace neon {
 
@@ -137,6 +140,22 @@ struct UndoEntry {
         Payload(CounterState state, Identity rev) noexcept : counter_rev{state, rev} {}
         Payload(Slot other, Identity rev, Identity other_rev) noexcept : item_swap{rev, other_rev, other} {}
     } p{};
+
+    [[nodiscard]] static std::uint16_t checked_index(std::uint32_t index) {
+        if (index > std::numeric_limits<std::uint16_t>::max()) [[unlikely]] {
+            reject_index();
+        }
+        return static_cast<std::uint16_t>(index);
+    }
+
+  private:
+    [[noreturn, gnu::cold, gnu::noinline]] static void reject_index() {
+        throw Failure(
+            WireErrorCode::invalid_runtime,
+            {{FailureField::reason, "undo-index-out-of-range"}},
+            "Counter or Interval index exceeds the undo journal capacity."
+        );
+    }
 };
 
 static_assert(sizeof(UndoEntry) == 32, "UndoEntry must remain exactly 32 bytes.");

@@ -113,7 +113,7 @@ void World::credit_timer_owner(Slot s, std::vector<std::uint32_t> &due_indices) 
         if (tx_depth_ > 0 && !rewinding_) {
             UndoEntry e{};
             e.op = UndoOp::item_timer_set;
-            e.aux16 = static_cast<std::uint16_t>(rslot);
+            e.aux16 = UndoEntry::checked_index(rslot);
             e.slot = s;
             e.p.u64.a = dls[rslot];
             undo_log_.push_back(e);

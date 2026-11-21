@@ -1,4 +1,4 @@
-// long-file: 638 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
+// long-file: 639 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -580,12 +580,14 @@ World::apply_counter_delta(Slot s, DefIdx counter_idx, CounterVal delta) {
             CounterState after = before;
             after.value = before.bounds.apply(before.value, delta);
             if (after == before) return std::pair{before, after};
+            const bool record_undo = tx_depth_ > 0 && !rewinding_;
+            const auto index = record_undo ? UndoEntry::checked_index(i) : std::uint16_t{0};
             const Identity next_rev = next_identity();
-            if (tx_depth_ > 0 && !rewinding_) {
+            if (record_undo) {
                 undo_log_.push_back({
                     .op = UndoOp::item_counter_set,
                     .flags = 1U,
-                    .aux16 = static_cast<std::uint16_t>(i),
+                    .aux16 = index,
                     .slot = s,
                     .p = {before, item_rev_[s]},
                 });
@@ -608,7 +610,7 @@ void World::set_or_add_counter(Slot s, DefUid uid, DefIdx counter_idx, CounterSt
         if (tx_depth_ > 0 && !rewinding_) {
             undo_log_.push_back({
                 .op = UndoOp::item_counter_set,
-                .aux16 = static_cast<std::uint16_t>(pos),
+                .aux16 = UndoEntry::checked_index(pos),
                 .slot = s,
                 .p = {vec[pos].state, 0},
             });
@@ -619,13 +621,12 @@ void World::set_or_add_counter(Slot s, DefUid uid, DefIdx counter_idx, CounterSt
     }
     const bool old_has = item_has_counters_[s] != 0;
     if (tx_depth_ > 0 && !rewinding_) {
-        const auto snap_idx = static_cast<std::uint32_t>(undo_counter_adds_.size());
-        undo_counter_adds_.push_back({uid, counter_idx, st, false, old_has});
         UndoEntry e{};
         e.op = UndoOp::item_counter_add;
-        e.aux16 = static_cast<std::uint16_t>(pos);
+        e.aux16 = UndoEntry::checked_index(pos);
         e.slot = s;
-        e.p.snap.idx = snap_idx;
+        e.p.snap.idx = static_cast<std::uint32_t>(undo_counter_adds_.size());
+        undo_counter_adds_.push_back({uid, counter_idx, st, false, old_has});
         undo_log_.push_back(e);
     }
     vec.insert_at(pos, ItemCounterEntry{uid, counter_idx, st});
