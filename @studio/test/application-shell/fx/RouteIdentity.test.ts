@@ -1,9 +1,10 @@
 import { routeTree } from "~studio/routeTree.gen";
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
+import { resolveRouteViewTransitionTypesFx } from "~studio/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { createSerakkiRouterFx } from "~studio/application-shell/fx/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 const routerFn = () =>
@@ -12,6 +13,8 @@ const routerFn = () =>
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
+			retainAppRoutes: true,
+			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 		}),
 	);
 

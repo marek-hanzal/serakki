@@ -2,8 +2,9 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanst
 import type { ReactNode } from "react";
 import stylesheetUrl from "~/main.css?url";
 import { FailureScreen } from "~/primitive/ui/FailureScreen";
-import type { RootContext } from "~web/application-shell/context/RootContext";
-import { NavigationProgress } from "~web/application-shell/ui/NavigationProgress";
+import type { RootContext } from "~/application-shell/context/RootContext";
+import type { StudioDemoActivation } from "~web/studio-demo/type/StudioDemoActivation";
+import { NavigationProgress } from "~studio/application-shell/ui/NavigationProgress";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (
@@ -16,7 +17,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 			</head>
 			<body>
 				{children}
-				<NavigationProgress />
+				<NavigationProgress scope="document" />
 				<Scripts />
 			</body>
 		</html>
@@ -24,7 +25,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 }
 
 /** Public documents have no graphics or product host admission. Each product route owns those boundaries. */
-export const Route = createRootRouteWithContext<RootContext>()({
+export const Route = createRootRouteWithContext<RootContext<StudioDemoActivation>>()({
 	head: () => ({
 		meta: [
 			{

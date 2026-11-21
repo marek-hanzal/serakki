@@ -5,6 +5,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Effect, Scope } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
+import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 export const getRouter = (): Router<typeof routeTree, "never", false> =>
 	Effect.runSync(
 		createSerakkiRouterFx({
@@ -12,7 +13,9 @@ export const getRouter = (): Router<typeof routeTree, "never", false> =>
 			rendererRuntime: RendererRuntime,
 			documentScope: Scope.makeUnsafe(),
 			pendingComponent: LoadingScreen,
-			activateDesktopFx: (props) =>
+			retainAppRoutes: true,
+			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
+			activateDocumentFx: (props) =>
 				Effect.flatMap(
 					Effect.promise(
 						createClientOnlyFn(

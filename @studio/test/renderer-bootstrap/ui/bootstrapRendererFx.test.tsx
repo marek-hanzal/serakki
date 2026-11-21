@@ -3,6 +3,7 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
+import { resolveRouteViewTransitionTypesFx } from "~studio/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
@@ -21,7 +22,7 @@ import { bootstrapRendererFx } from "~studio/renderer-bootstrap/fx/bootstrapRend
 import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
 import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
-import { createSerakkiRouterFx } from "~studio/application-shell/fx/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -85,6 +86,8 @@ const runBootstrapFn = (
 					routeTree,
 					pendingComponent: LoadingScreen,
 					rendererRuntime: RendererRuntime,
+					retainAppRoutes: true,
+					resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 				}),
 			),
 			{

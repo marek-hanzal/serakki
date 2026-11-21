@@ -48,10 +48,11 @@
 	animation: none;
 }
 
-/* Hide both live progress and captured progress outside the native Studio surface. */
-:root[data-host="desktop"]:not(:has([data-ui="StudioShell"])) [data-ui="NavigationProgress"],
-:root[data-host="desktop"]:not(:has([data-ui="StudioShell"]))::view-transition-group(
-	serakki-navigation-progress
-) {
+/* Shell-scoped progress hides both live and captured progress outside the Studio surface. */
+:root:not(:has([data-ui="StudioShell"]))
+	[data-ui="NavigationProgress"][data-ui-scope="studio-shell"],
+:root:has([data-ui="NavigationProgress"][data-ui-scope="studio-shell"]):not(
+	:has([data-ui="StudioShell"])
+)::view-transition-group(serakki-navigation-progress) {
 	display: none;
 }

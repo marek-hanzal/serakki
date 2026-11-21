@@ -2,7 +2,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 /** One placed Item keeps the lifecycle and WASM memory probes on a real world. */
-export const StartTestUids = {
+const StartTestUids = {
 	tree: 11,
 	start: 21,
 	atmosphere: 31,

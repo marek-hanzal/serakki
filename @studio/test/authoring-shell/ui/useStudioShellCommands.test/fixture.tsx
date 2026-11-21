@@ -25,7 +25,7 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 
 import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
-import type { RootContext } from "~studio/application-shell/context/RootContext";
+import type { RootContext } from "~/application-shell/context/RootContext";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";

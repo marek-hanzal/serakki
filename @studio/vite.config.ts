@@ -32,6 +32,7 @@ export default defineConfig({
 			"effect",
 			"@effect/atom-react",
 			"@tanstack/react-router",
+			"@tanstack/react-start",
 			"@tanstack/router-core",
 			"zod",
 		],

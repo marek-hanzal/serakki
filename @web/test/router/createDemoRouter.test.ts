@@ -40,7 +40,7 @@ describe("web Studio router", () => {
 		router.update({
 			context: {
 				...router.options.context,
-				studioDemoActivationFx: Effect.succeed({
+				documentActivationFx: Effect.succeed({
 					demoProjectId: "project",
 					rendererRuntime: router.options.context.rendererRuntime,
 				}),

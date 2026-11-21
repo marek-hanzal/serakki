@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
-import type { RootContext } from "~studio/application-shell/context/RootContext";
+import type { RootContext } from "~/application-shell/context/RootContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";

@@ -2,6 +2,7 @@ import { routeTree } from "~studio/routeTree.gen";
 // @vitest-environment jsdom
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
+import { resolveRouteViewTransitionTypesFx } from "~studio/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
@@ -58,7 +59,7 @@ it("retires the replaced Studio document after terminal navigation commits", asy
 		"~studio/renderer-bootstrap/fx/bootstrapRendererFx"
 	);
 	const { createSerakkiRouterFx } = await import(
-		"~studio/application-shell/fx/createSerakkiRouterFx"
+		"~/application-shell/fx/createSerakkiRouterFx"
 	);
 	const events: string[] = [];
 	const navigation = Promise.withResolvers<void>();
@@ -115,6 +116,8 @@ it("retires the replaced Studio document after terminal navigation commits", asy
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
+			retainAppRoutes: true,
+			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 		}),
 	);
 	const navigateFn = vi.spyOn(router, "navigate").mockImplementation(() => {

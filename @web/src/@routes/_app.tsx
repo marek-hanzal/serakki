@@ -2,8 +2,8 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { Canvas } from "~/primitive/ui/Canvas";
-import type { RootContext } from "~web/application-shell/context/RootContext";
 import stylesheetUrl from "~web/studio-demo/style/studio-demo.css?url";
+import type { StudioDemoActivation } from "~web/studio-demo/type/StudioDemoActivation";
 
 /**
  * Browser Studio host. Its pathless ID matches Studio's own `_app` layout so Studio's route files mount
@@ -20,15 +20,9 @@ export const Route = createFileRoute("/_app")({
 			},
 		],
 	}),
-	beforeLoad: async ({
-		context,
-		abortController,
-	}): Promise<{
-		readonly demoProjectId: string;
-		readonly rendererRuntime: RootContext["rendererRuntime"];
-	}> =>
+	beforeLoad: async ({ context, abortController }): Promise<StudioDemoActivation> =>
 		createClientOnlyFn(async () => {
-			return Effect.runPromise(context.studioDemoActivationFx, {
+			return Effect.runPromise(context.documentActivationFx, {
 				signal: abortController.signal,
 			});
 		})(),

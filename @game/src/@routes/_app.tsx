@@ -25,14 +25,9 @@ export const Route = createFileRoute("/_app")({
 			},
 		],
 	}),
-	beforeLoad: async ({
-		context,
-		abortController,
-	}): Promise<{
-		readonly rendererRuntime: RootContext["rendererRuntime"];
-	}> =>
+	beforeLoad: async ({ context, abortController }): Promise<RootContext.Activation> =>
 		createClientOnlyFn(async () => {
-			return Effect.runPromise(context.desktopActivationFx, {
+			return Effect.runPromise(context.documentActivationFx, {
 				signal: abortController.signal,
 			});
 		})(),

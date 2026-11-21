@@ -3,7 +3,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import type { RootContext } from "~studio/application-shell/context/RootContext";
+import type { RootContext } from "~/application-shell/context/RootContext";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";

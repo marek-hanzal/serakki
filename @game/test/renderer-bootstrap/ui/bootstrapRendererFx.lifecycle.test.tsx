@@ -4,6 +4,7 @@ import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePre
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { routeTree } from "~/routeTree.gen";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
+import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
@@ -141,6 +142,8 @@ it.each([
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
+			retainAppRoutes: true,
+			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 		}),
 	);
 	const navigateFn = vi.spyOn(router, "navigate").mockImplementation(async () => {
@@ -200,6 +203,8 @@ it("rejects unsupported graphics before the Game catalog producer starts", async
 			routeTree,
 			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
+			retainAppRoutes: true,
+			resolveViewTransitionTypesFx: resolveRouteViewTransitionTypesFx,
 		}),
 	);
 	probes.graphicsFx.mockReturnValue(Effect.succeed(false));

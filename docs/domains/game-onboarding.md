@@ -11,7 +11,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 | Welcome media lease and `serakki-entry` transition | [`createRouteLeaseFx`](../../@game/src/application-shell/fx/createRouteLeaseFx.ts), [`resolveRouteViewTransitionTypesFx`](../../@game/src/application-shell/fx/resolveRouteViewTransitionTypesFx.ts) |
 | Installed entry receipt after first real Board readiness | [`EnteredGameBoard`](../../@game/src/game-onboarding/ui/EnteredGameBoard.tsx), [`createGameEntryAcknowledgementFx`](../../@game/src/game-onboarding/fx/createGameEntryAcknowledgementFx.ts) |
 | Stored `tutorialSeen` | `application-settings/createPreferencesFx`; Electron via [`createHttpGameOnboardingPreferencesFx`](../../@game/src/game-onboarding/fx/createHttpGameOnboardingPreferencesFx.ts) |
-| Practice sessions | [`createTutorialGameFx`](../../@game/src/game-onboarding/fx/createTutorialGameFx.ts) borrowing `game-worker`, `playable-game`, `game-shell` and [`game-scene`](game-scene.md) |
+| Practice sessions | [`createTutorialGameFx`](../../@game/src/game-onboarding/fx/createTutorialGameFx.ts) over the save-less [`createExampleGameFx`](../../@game/src/playable-game/fx/createExampleGameFx.ts) shared with the website demos, borrowing `game-worker`, `game-shell` and [`game-scene`](game-scene.md) |
 
 ## Flow
 

@@ -11,7 +11,7 @@ export const createTestRootContextFn = ({
 		rendererRuntime,
 		documentScope,
 		documentRetirementFx: Scope.close(documentScope, Exit.void),
-		desktopActivationFx: Effect.succeed({
+		documentActivationFx: Effect.succeed({
 			rendererRuntime,
 		}),
 	};

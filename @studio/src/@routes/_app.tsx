@@ -6,7 +6,7 @@ import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
-import type { RootContext } from "~studio/application-shell/context/RootContext";
+import type { RootContext } from "~/application-shell/context/RootContext";
 import stylesheetUrl from "~studio/main.css?url";
 import launcherStylesheetUrl from "~/launcher/ui/launcher.css?url";
 export const Route = createFileRoute("/_app")({
@@ -24,14 +24,9 @@ export const Route = createFileRoute("/_app")({
 			},
 		],
 	}),
-	beforeLoad: async ({
-		context,
-		abortController,
-	}): Promise<{
-		readonly rendererRuntime: RootContext["rendererRuntime"];
-	}> =>
+	beforeLoad: async ({ context, abortController }): Promise<RootContext.Activation> =>
 		createClientOnlyFn(async () => {
-			return Effect.runPromise(context.desktopActivationFx, {
+			return Effect.runPromise(context.documentActivationFx, {
 				signal: abortController.signal,
 			});
 		})(),

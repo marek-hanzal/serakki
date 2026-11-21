@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { Deferred, Effect, Fiber, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const state = vi.hoisted<{
@@ -93,6 +93,13 @@ afterEach(async () => {
 	});
 });
 
+const hydrateFn = async () => {
+	const { hydrateStartDocumentFx } = await import(
+		"~/application-runtime/fx/hydrateStartDocumentFx"
+	);
+	return Effect.runPromiseExit(hydrateStartDocumentFx());
+};
+
 const observeRegistryFn = async () => {
 	const { disposeRendererDocumentFx } = await import(
 		"~/application-runtime/fx/disposeRendererDocumentFx"
@@ -116,10 +123,10 @@ const observeRegistryFn = async () => {
 	};
 };
 
-it("hydrates a public document with the canonical registry, retains bfcache and discards without selecting a product host", async () => {
+it("hydrates the Start document with the canonical registry, retains bfcache and discards without a product host", async () => {
 	const { registry, disposeFn } = await observeRegistryFn();
 	await act(async () => {
-		await import("~web/client");
+		void hydrateFn();
 		await vi.waitFor(() => expect(state.events).toContain("root"));
 	});
 	expect(state.registries.length).toBeGreaterThan(0);
@@ -160,7 +167,7 @@ it("joins document producers and Board before host and registry release", async 
 	const { disposeFn } = await observeRegistryFn();
 	try {
 		await act(async () => {
-			await import("~web/client");
+			void hydrateFn();
 			await vi.waitFor(() => expect(state.events).toContain("root"));
 		});
 		await act(async () => {
@@ -194,11 +201,8 @@ it("releases document owners after hydration fails without mounting a second Rea
 	state.installed = true;
 	state.hydrationDefect = new Error("Start hydration failed");
 	const { disposeFn } = await observeRegistryFn();
-	const logFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	await import("~web/client");
-	await vi.waitFor(() =>
-		expect(logFn).toHaveBeenCalledWith("Serakki document failed.", expect.anything()),
-	);
+	const exit = await hydrateFn();
+	expect(Exit.isFailure(exit) && Cause.squash(exit.cause)).toBe(state.hydrationDefect);
 	expect(state.events).toEqual([
 		"dispose-host",
 		"dispose-registry",

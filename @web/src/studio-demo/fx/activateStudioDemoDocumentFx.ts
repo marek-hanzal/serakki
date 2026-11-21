@@ -4,10 +4,11 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
 import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
-import type { RootContext } from "~web/application-shell/context/RootContext";
+import type { RootContext } from "~/application-shell/context/RootContext";
 import { createBrowserClipboardFx } from "~web/clipboard/fx/createBrowserClipboardFx";
 import { createMemoryStudioLayerFx } from "~web/studio-demo/fx/createMemoryStudioLayerFx";
 import { createStudioDemoSeedFx } from "~web/studio-demo/fx/createStudioDemoSeedFx";
+import type { StudioDemoActivation } from "~web/studio-demo/type/StudioDemoActivation";
 import { WebsiteRendererLayer } from "~web/website-runtime/layer/WebsiteRendererLayer";
 
 /**
@@ -19,7 +20,7 @@ export const activateStudioDemoDocumentFx = Effect.fn("activateStudioDemoDocumen
 		context,
 		router,
 	}: {
-		readonly context: RootContext;
+		readonly context: RootContext<StudioDemoActivation>;
 		readonly router: AnyRouter;
 	}) =>
 		Effect.gen(function* () {
@@ -82,6 +83,6 @@ export const activateStudioDemoDocumentFx = Effect.fn("activateStudioDemoDocumen
 			return {
 				demoProjectId: project.projectId,
 				rendererRuntime,
-			};
+			} satisfies StudioDemoActivation;
 		}).pipe(Effect.provideService(Scope.Scope, context.documentScope)),
 );
