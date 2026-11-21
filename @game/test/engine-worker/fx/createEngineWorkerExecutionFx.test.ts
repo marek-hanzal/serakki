@@ -1,4 +1,4 @@
-// long-file: 299 lines; one native execution scenario walks paid work and checkpoint authority through holds, restore and a failed final flush on a single Job config.
+// long-file: 304 lines; one native execution scenario walks paid work and checkpoint authority through holds, restore and a failed final flush on a single Job config.
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
@@ -103,7 +103,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 				const board = read.value.value.board;
 				const forge = board.actors.find((actor) => actor.itemUid === U.forge);
 				if (forge === undefined) throw new Error("Missing native forge.");
-				expect(forge).not.toHaveProperty("progressRatio");
+				expect(forge).not.toHaveProperty("jobProgress");
 				execution.setSelectionFn({
 					viewRevision: 1,
 					boardObservationRevision: 1,
@@ -159,7 +159,10 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					projection?.view.board?.actors.find((actor) => actor.id === forge.id),
 				).toMatchObject({
 					running: true,
-					progressRatio: 0,
+					jobProgress: {
+						remainingMs: 2_000,
+						durationMs: 2_000,
+					},
 				});
 				expect(projection?.view.detail).toMatchObject({
 					target: {
@@ -271,7 +274,10 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					restoredView?.board?.actors.find((actor) => actor.id === forge.id),
 				).toMatchObject({
 					running: true,
-					progressRatio: 0,
+					jobProgress: {
+						remainingMs: 2_000,
+						durationMs: 2_000,
+					},
 				});
 				expect(restoredView?.detail).toMatchObject({
 					target: {

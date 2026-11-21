@@ -160,7 +160,10 @@ describe("TileItemActivationAtom Worker admission", () => {
 		fixture.publishFn(
 			board({
 				running: true,
-				progressRatio: 0.4,
+				jobProgress: {
+					remainingMs: 600,
+					durationMs: 1_000,
+				},
 			}),
 		);
 		gate.resolveFn("open-detail");

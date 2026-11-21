@@ -1,4 +1,4 @@
-// long-file: 293 lines; one view-frame wire contract: createGameViewFrameFn and applyGameViewFrameFn round trips for coalescing, Board epochs, clock-only updates and resync over one large Board fixture.
+// long-file: 318 lines; one view-frame wire contract: createGameViewFrameFn and applyGameViewFrameFn round trips for coalescing, Board epochs, clock-only updates and resync over one large Board fixture.
 import { expect, it } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -86,7 +86,10 @@ it("coalesces a large skipped interval into only changed identities and preserve
 						? {
 								...actor,
 								running: true,
-								progressRatio: 0.5,
+								jobProgress: {
+									remainingMs: 500,
+									durationMs: 1_000,
+								},
 							}
 						: actor,
 				)
@@ -115,6 +118,28 @@ it("coalesces a large skipped interval into only changed identities and preserve
 	expect(applied.value.simulationStep).toBe(900);
 	expect(applied.value.view.board?.actors[1]).toBe(board.actors[2]);
 	expect(previous.view.board?.actors).toHaveLength(1000);
+
+	const nextProgress = structuredClone(view);
+	expect(frameFn(applied.value, nextProgress)).not.toHaveProperty("board");
+	const work = nextProgress.board.actors.find(({ id }) => id === 2)?.jobProgress;
+	if (work === undefined) throw new Error("Missing Job progress.");
+	work.remainingMs = 400;
+	expect(frameFn(applied.value, nextProgress)).toMatchObject({
+		board: {
+			kind: "patch",
+			actors: {
+				upsert: [
+					{
+						id: 2,
+						jobProgress: {
+							remainingMs: 400,
+							durationMs: 1_000,
+						},
+					},
+				],
+			},
+		},
+	});
 
 	// Return the departed actor ahead of the survivors, then exercise reordered survivors.
 	for (const actors of [

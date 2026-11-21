@@ -1,4 +1,4 @@
-// long-file: 1910 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1920 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -942,8 +942,23 @@ const boardViewFn = (reader: Reader) => {
 		const y = safeIntFn(reader, false);
 		const materialUid = uidFn(reader);
 		const fl = flagsFn(reader, 7);
-		const progress = (fl & 4) !== 0 ? f64Fn(reader) : undefined;
-		actors[i] = [id, itemUid, x, y, materialUid, (fl & 1) !== 0, (fl & 2) !== 0, progress];
+		let remainingMs = 0;
+		let durationMs = 0;
+		if ((fl & 4) !== 0) {
+			remainingMs = safeIntFn(reader, false);
+			durationMs = safeIntFn(reader, true);
+		}
+		actors[i] = [
+			id,
+			itemUid,
+			x,
+			y,
+			materialUid,
+			(fl & 1) !== 0,
+			(fl & 2) !== 0,
+			remainingMs,
+			durationMs,
+		];
 	}
 	const atmosphereUid = boolFn(reader) ? uidFn(reader) : null;
 	const environment: Record<string, unknown> = {

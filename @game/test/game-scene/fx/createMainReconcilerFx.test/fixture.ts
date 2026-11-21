@@ -566,7 +566,7 @@ const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	materialUid: item.material.definition.uid,
 	running: item.running,
 	shortcutAvailable: item.shortcutAvailable,
-	progressRatio: item.progressRatio,
+	jobProgress: item.jobProgress,
 });
 /** Authored renderer input DTOs; the fixture never derives gameplay facts or filters engine receipts. */
 export const contactHint = (

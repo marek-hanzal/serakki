@@ -1,4 +1,4 @@
-// long-file: 276 lines; one hydrator scenario walks live Board metadata, media and actor-binding reuse across successive views; the bulk is its literal Items, Materials and Board frames.
+// long-file: 282 lines; one hydrator scenario walks live Board metadata, media and actor-binding reuse across successive views; the bulk is its literal Items, Materials and Board frames.
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -114,7 +114,10 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			},
 			running: true,
 			shortcutAvailable: true,
-			progressRatio: 0.4,
+			jobProgress: {
+				remainingMs: 600,
+				durationMs: 1_000,
+			},
 		};
 		const working = readFn({
 			...board,
@@ -129,7 +132,10 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			},
 			running: true,
 			shortcutAvailable: true,
-			progressRatio: 0.4,
+			jobProgress: {
+				remainingMs: 600,
+				durationMs: 1_000,
+			},
 		});
 		expect(working[0]).not.toBe(initial[0]);
 		expect(working[0]?.material).toBe(initial[0]?.material);
@@ -154,7 +160,7 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			artworkScale: 0.9,
 			running: false,
 			shortcutAvailable: false,
-			progressRatio: undefined,
+			jobProgress: undefined,
 		});
 		expect(changed[0]?.material.definition).toBe(dry);
 		expect(changed[0]?.material).not.toBe(initial[0]?.material);

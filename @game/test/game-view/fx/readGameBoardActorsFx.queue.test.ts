@@ -127,7 +127,10 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 				]);
 				expect(home?.view.board?.actors[0]).toMatchObject({
 					running: true,
-					progressRatio: 0.5,
+					jobProgress: {
+						remainingMs: 500,
+						durationMs: 1_000,
+					},
 				});
 				expect(home?.view.board?.actors[1]?.running).toBe(false);
 				expect(yield* fixture.inspectFx).toEqual(before);
@@ -143,8 +146,11 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 				]);
 				expect(remote?.view.board?.actors[0]).toMatchObject({
 					running: true,
+					jobProgress: {
+						remainingMs: 800,
+						durationMs: 1_000,
+					},
 				});
-				expect(remote?.view.board?.actors[0]?.progressRatio).toBeCloseTo(0.2);
 				expect((yield* fixture.inspectFx).state.jobs).toEqual(before.state.jobs);
 			}),
 		),

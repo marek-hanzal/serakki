@@ -4,6 +4,7 @@ import { readNativeDropKindFn } from "~/engine-worker/fn/readNativeDropKindFn";
 import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { TimeSchema } from "~/game-value/schema/TimeSchema";
 
 /** C++ decides the witness; immutable authored hint text is bound by the exact JS catalog. */
 const witness = z.strictObject({
@@ -14,7 +15,7 @@ const witness = z.strictObject({
 });
 const board = GameViewSchema.shape.board.unwrap();
 const actor = board.shape.actors.element.shape;
-// GameView::append_board writes the same row for publications and explicit Board reads.
+// Both Board replies use this row. The decoder uses duration 0 when there is no progress.
 const actorRow = z.tuple([
 	actor.id,
 	actor.itemUid,
@@ -23,7 +24,8 @@ const actorRow = z.tuple([
 	actor.materialUid,
 	actor.running,
 	actor.shortcutAvailable,
-	actor.progressRatio,
+	TimeSchema,
+	TimeSchema,
 ]);
 const bindActorFn = ([
 	id,
@@ -33,7 +35,8 @@ const bindActorFn = ([
 	materialUid,
 	running,
 	shortcutAvailable,
-	progressRatio,
+	remainingMs,
+	durationMs,
 ]: z.infer<typeof actorRow>): GameViewSchema.Actor => {
 	const result: GameViewSchema.Actor = {
 		id,
@@ -46,7 +49,7 @@ const bindActorFn = ([
 		running,
 		shortcutAvailable,
 	};
-	if (progressRatio !== undefined) result.progressRatio = progressRatio;
+	if (durationMs > 0) result.jobProgress = { remainingMs, durationMs };
 	return result;
 };
 const detail = GameViewSchema.shape.detail.unwrap();

@@ -35,7 +35,10 @@ describe("main drag published previews", () => {
 		const refreshedTarget = {
 			...target,
 			artworkScale: 0.9,
-			progressRatio: 0.4,
+			jobProgress: {
+				remainingMs: 600,
+				durationMs: 1_000,
+			},
 		};
 		mounted.canonicalItems.set(target.id, refreshedTarget);
 		setSwapTarget(mounted, refreshedTarget);

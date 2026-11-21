@@ -27,8 +27,8 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 }: updateActorProgressFx.Props) {
 	actor.item = item;
 	const previous = actor.progressLayout;
-	const progressRatio = item.progressRatio;
-	if (progressRatio === undefined) {
+	const jobProgress = item.jobProgress;
+	if (jobProgress === undefined) {
 		if (previous === null) return;
 		actor.progressBar.visible = false;
 		actor.progressLayout = null;
@@ -43,6 +43,7 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	const height = Math.max(2, faceSize * 0.045);
 	const x = padding;
 	const y = imageSize - padding - height;
+	const progressRatio = Math.max(0, 1 - jobProgress.remainingMs / jobProgress.durationMs);
 	const fillWidth = progressRatio > 0 ? width * progressRatio : 0;
 	const foreground = progressRatio > 0 ? palette.accent : undefined;
 	if (

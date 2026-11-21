@@ -16,7 +16,6 @@
 #include "slot/schema/slot.hpp"
 #include "job-runtime/schema/job_runtime.hpp"
 
-#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -120,7 +119,7 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
 
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
         const auto loc = world.item_loc(s);
-        BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc, {}, false, false};
+        BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc};
         if (const Slot jslot = world.item_job_slot(s); jslot != kNoSlot) {
             const auto &jb = world.job(jslot);
             const DefIdx ridx = cfg_.find_recipe(world.item_def(s), jb.recipe_uid);
@@ -134,10 +133,8 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
             actor.running =
                 eval_item_gate(world, s, cfg_.recipe(ridx).run_while, false).active && jb.duration_ms > 0;
             if (jb.duration_ms > 0) {
-                const std::uint64_t rem = world.job_remaining_ms(jslot);
-                actor.progress = std::clamp(
-                    1.0 - static_cast<double>(rem) / static_cast<double>(jb.duration_ms), 0.0, 1.0
-                );
+                actor.remaining_ms = world.job_remaining_ms(jslot);
+                actor.duration_ms = jb.duration_ms;
             }
         }
         actor.material_uid = material_for(world, s);
@@ -181,11 +178,15 @@ void ProjectionService::write_board(
         w.varint(a.pos.x);
         w.varint(a.pos.y);
         w.varint(a.material_uid);
+        const bool has_job_progress = a.duration_ms > 0;
         const std::uint8_t flags = static_cast<std::uint8_t>(
-            (a.running ? 1U : 0U) | (a.shortcut ? 2U : 0U) | (a.progress ? 4U : 0U)
+            (a.running ? 1U : 0U) | (a.shortcut ? 2U : 0U) | (has_job_progress ? 4U : 0U)
         );
         w.u8(flags);
-        if (a.progress) w.f64(*a.progress);
+        if (has_job_progress) {
+            w.varint(a.remaining_ms);
+            w.varint(a.duration_ms);
+        }
     }
     w.bool_val(board.atmo_uid != 0);
     if (board.atmo_uid != 0) w.varint(board.atmo_uid);

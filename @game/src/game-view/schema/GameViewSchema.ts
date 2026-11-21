@@ -20,7 +20,12 @@ const actorSchema = z
 		materialUid: IdSchema,
 		running: z.boolean(),
 		shortcutAvailable: z.boolean(),
-		progressRatio: z.number().min(0).max(1).optional(),
+		jobProgress: z
+			.strictObject({
+				remainingMs: TimeSchema,
+				durationMs: TimeSchema.positive(),
+			})
+			.optional(),
 	})
 	.strict();
 

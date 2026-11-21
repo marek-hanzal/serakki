@@ -69,7 +69,7 @@ export const createBoardActorHydratorFx = Effect.fn("createBoardActorHydratorFx"
 					lighting: definition.lighting,
 					running: actor.running,
 					shortcutAvailable: actor.shortcutAvailable,
-					progressRatio: actor.progressRatio,
+					jobProgress: actor.jobProgress,
 				};
 			}
 			byActor.set(actor, item);

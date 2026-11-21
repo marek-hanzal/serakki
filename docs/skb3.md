@@ -276,7 +276,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
   - `navigationNotice: null<BoardNotice>`:
     - `sequence: varint`, `destroyed: bool`, `[destroyedSpaceUid: varint if destroyed]`, `destinationSpaceUid: varint`, `[home: bool if destroyed]`
   - `actors: array<BoardActor>`:
-    - `id: varint`, `itemUid: varint`, `x: varint`, `y: varint`, `materialUid: varint`, `flags: u8` (bit `0`: `running`, bit `1`: `shortcut`, bit `2`: has `progress`), `[progress: f64 if bit 2]`
+    - `id: varint`, `itemUid: varint`, `x: varint`, `y: varint`, `materialUid: varint`, `flags: u8` (bit `0`: `running`, bit `1`: `shortcut`, bit `2`: has Job progress), `[remainingMs: varint, durationMs: varint]` if bit `2` is set. Job progress is present for Jobs with positive duration, including paused Jobs and Jobs waiting to complete.
   - `atmosphereUid: null<varint>`
   - `transition: opt<AtmosphereTransition>`
 

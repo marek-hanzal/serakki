@@ -70,7 +70,10 @@ describe("main reconciliation / snapshot ownership", () => {
 				},
 			},
 			{
-				progressRatio: 0.5,
+				jobProgress: {
+					remainingMs: 500,
+					durationMs: 1_000,
+				},
 			},
 		);
 		const harness = createReconcilerHarness({

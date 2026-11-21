@@ -31,7 +31,12 @@ struct BoardActorView {
     serakki::uid::Uid item_uid = 0;
     serakki::uid::Uid material_uid = 0;
     serakki::grid::Position pos{};
-    std::optional<double> progress;
+    /*
+     * Timings for the Board's Job progress bar. A zero duration omits
+     * the progress fields from the projection.
+     */
+    std::uint64_t remaining_ms = 0;
+    std::uint64_t duration_ms = 0;
     bool running = false;
     bool shortcut = false;
 };
