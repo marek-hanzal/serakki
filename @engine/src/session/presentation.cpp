@@ -1,4 +1,4 @@
-// long-file: 547 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and view witness diffing.
+// long-file: 550 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and view witness diffing.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
@@ -111,8 +111,10 @@ Presentation::Delta Presentation::prepare_delta(
 
     // Single pass over published (skipping CounterReceiptEv!) to detect reset/nav AND collect
     // the small set of pre-command IDs / moved items in after_cur.
-    std::vector<Identity> needed_old_ids;
-    std::vector<Identity> moved_items;
+    auto &needed_old_ids = scratch_old_ids_;
+    auto &moved_items = scratch_moved_items_;
+    needed_old_ids.clear();
+    moved_items.clear();
     const bool want_hints = !reset_ && (observation_ || watch_);
 
     for (std::uint32_t idx : published) {
@@ -171,7 +173,8 @@ Presentation::Delta Presentation::prepare_delta(
     // Resolve pre-command locations for needed_old_ids in O(arena) WITHOUT rewinding World!
     // Every committed relocation/swap/removal of an existing item emits a receipt carrying its
     // exact pre-mutation location; the first such receipt for each ID IS its pre-command location.
-    FlatMap<Identity, BoardLoc> old_locs;
+    auto &old_locs = scratch_old_locs_;
+    old_locs.clear();
     if (!needed_old_ids.empty()) {
         std::ranges::sort(needed_old_ids);
         needed_old_ids.erase(std::ranges::unique(needed_old_ids).begin(), needed_old_ids.end());

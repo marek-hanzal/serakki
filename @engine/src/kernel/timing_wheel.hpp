@@ -1,7 +1,10 @@
+// long-file: 294 lines; cohesive O(1) 100ms-step timing wheel with 512-bit non-empty ring mask and zero-alloc horizon rebucketing.
 #pragma once
 
 #include "kernel/types.hpp"
 
+#include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -34,6 +37,9 @@ class TimingWheel {
     void clear() noexcept {
         for (auto &b : buckets_) b.clear();
         loc_.clear();
+        nonempty_mask_.fill(0);
+        rebucket_scratch_.clear();
+        active_count_ = 0;
         horizon_ = 0;
         min_far_step_ = std::numeric_limits<std::uint64_t>::max();
     }
@@ -41,6 +47,10 @@ class TimingWheel {
     void ensure_slot(Slot slot) {
         if (slot >= loc_.size()) loc_.resize(static_cast<std::size_t>(slot) + 1);
     }
+
+    [[nodiscard]] std::uint64_t horizon() const noexcept { return horizon_; }
+    [[nodiscard]] std::uint32_t size() const noexcept { return active_count_; }
+    [[nodiscard]] bool empty() const noexcept { return active_count_ == 0; }
 
     [[nodiscard]] bool contains(Slot slot) const noexcept {
         return slot < loc_.size() && loc_[slot].bucket != kAbsentBucket;
@@ -64,6 +74,7 @@ class TimingWheel {
         loc.deadline_ms = deadline_ms;
         const std::uint16_t b = bucket_for(deadline_ms);
         place_in_bucket(slot, b);
+        ++active_count_;
     }
 
     void erase(Slot slot) noexcept {
@@ -71,16 +82,10 @@ class TimingWheel {
         auto &loc = loc_[slot];
         const std::uint16_t b = loc.bucket;
         if (b == kAbsentBucket) return;
-        auto &vec = buckets_[b];
-        const std::uint32_t idx = loc.index_in_bucket;
-        const Slot last = vec.back();
-        vec.pop_back();
-        if (idx < vec.size()) {
-            vec[idx] = last;
-            loc_[last].index_in_bucket = idx;
-        }
+        remove_from_bucket(slot, b);
         loc.bucket = kAbsentBucket;
         loc.index_in_bucket = 0;
+        --active_count_;
     }
 
     void rekey(Slot slot, std::uint64_t new_deadline_ms) {
@@ -99,18 +104,17 @@ class TimingWheel {
             }
             return;
         }
-        // Remove from old bucket.
-        {
-            auto &old_vec = buckets_[loc.bucket];
-            const std::uint32_t idx = loc.index_in_bucket;
-            const Slot last = old_vec.back();
-            old_vec.pop_back();
-            if (idx < old_vec.size()) {
-                old_vec[idx] = last;
-                loc_[last].index_in_bucket = idx;
-            }
-        }
+        remove_from_bucket(slot, loc.bucket);
         place_in_bucket(slot, new_b);
+    }
+
+    // Updates deadline in place right before a bulk reset_horizon() call, avoiding intermediate bucket moves.
+    void set_deadline_deferred(Slot slot, std::uint64_t new_deadline_ms) {
+        if (slot >= loc_.size() || loc_[slot].bucket == kAbsentBucket) {
+            insert(slot, new_deadline_ms);
+            return;
+        }
+        loc_[slot].deadline_ms = new_deadline_ms;
     }
 
     // Collects all slots with deadline_ms <= now_ms (i.e. step <= target_step) into `out`.
@@ -118,19 +122,31 @@ class TimingWheel {
     void collect_due(std::uint64_t now_ms, std::vector<Slot> &out) {
         out.clear();
         const std::uint64_t target_step = now_ms / kStepMs;
+        if (active_count_ == 0) {
+            horizon_ = target_step;
+            return;
+        }
 
         // Advance horizon_ up to target_step FIRST so stale ring slots in [horizon_ .. target_step)
         // move into kOverdueBucket before any far entries are promoted into the ring.
         if (target_step > horizon_) {
-            const std::uint64_t move_count =
-                (target_step - horizon_) > kWheelSize ? kWheelSize : (target_step - horizon_);
-            for (std::uint64_t i = 0; i < move_count; ++i) {
-                const auto b = static_cast<std::uint16_t>((horizon_ + i) & kWheelMask);
-                auto &vec = buckets_[b];
-                while (!vec.empty()) {
-                    const Slot s = vec.back();
-                    vec.pop_back();
-                    place_in_bucket(s, kOverdueBucket);
+            const std::uint64_t diff = target_step - horizon_;
+            if (diff == 1) {
+                const auto b = static_cast<std::uint16_t>(horizon_ & kWheelMask);
+                if (ring_bit(b)) drain_ring_to_overdue(b);
+            } else if (diff >= kWheelSize) {
+                for (std::size_t w = 0; w < nonempty_mask_.size(); ++w) {
+                    std::uint64_t bits = nonempty_mask_[w];
+                    while (bits) {
+                        const unsigned bit = static_cast<unsigned>(std::countr_zero(bits));
+                        bits &= bits - 1;
+                        drain_ring_to_overdue(static_cast<std::uint16_t>((w << 6U) | bit));
+                    }
+                }
+            } else {
+                for (std::uint64_t i = 0; i < diff; ++i) {
+                    const auto b = static_cast<std::uint16_t>((horizon_ + i) & kWheelMask);
+                    if (ring_bit(b)) drain_ring_to_overdue(b);
                 }
             }
             horizon_ = target_step;
@@ -147,31 +163,55 @@ class TimingWheel {
         }
         if (target_step >= horizon_) {
             const auto b = static_cast<std::uint16_t>(target_step & kWheelMask);
-            for (Slot s : buckets_[b]) {
-                if (loc_[s].deadline_ms <= now_ms) out.push_back(s);
+            if (ring_bit(b)) {
+                for (Slot s : buckets_[b]) {
+                    if (loc_[s].deadline_ms <= now_ms) out.push_back(s);
+                }
             }
         }
     }
 
-    // Set wheel horizon on fresh load / rollback.
+    // Set wheel horizon on fresh load / rollback. Visits only non-empty buckets with zero heap allocations.
     void reset_horizon(std::uint64_t now_ms) {
         const std::uint64_t new_h = now_ms / kStepMs;
         if (new_h == horizon_) return;
-        // Re-bucket all active entries around new_h.
-        std::vector<Slot> all;
-        for (auto &vec : buckets_) {
-            for (Slot s : vec) all.push_back(s);
-            vec.clear();
+        if (active_count_ == 0) {
+            horizon_ = new_h;
+            min_far_step_ = std::numeric_limits<std::uint64_t>::max();
+            return;
         }
+        rebucket_scratch_.clear();
+        rebucket_scratch_.reserve(active_count_);
+        auto drain = [&](std::uint16_t b) {
+            auto &vec = buckets_[b];
+            rebucket_scratch_.insert(rebucket_scratch_.end(), vec.begin(), vec.end());
+            vec.clear();
+        };
+        for (std::size_t w = 0; w < nonempty_mask_.size(); ++w) {
+            std::uint64_t bits = nonempty_mask_[w];
+            nonempty_mask_[w] = 0;
+            while (bits) {
+                const unsigned bit = static_cast<unsigned>(std::countr_zero(bits));
+                bits &= bits - 1;
+                drain(static_cast<std::uint16_t>((w << 6U) | bit));
+            }
+        }
+        if (!buckets_[kOverdueBucket].empty()) drain(kOverdueBucket);
+        if (!buckets_[kFarBucket].empty()) drain(kFarBucket);
+
         horizon_ = new_h;
         min_far_step_ = std::numeric_limits<std::uint64_t>::max();
-        for (Slot s : all) {
+        for (Slot s : rebucket_scratch_) {
             const std::uint16_t b = bucket_for(loc_[s].deadline_ms);
             place_in_bucket(s, b);
         }
     }
 
   private:
+    [[nodiscard]] bool ring_bit(std::uint16_t b) const noexcept {
+        return (nonempty_mask_[b >> 6U] & (std::uint64_t{1} << (b & 63U))) != 0;
+    }
+
     [[nodiscard]] std::uint16_t bucket_for(std::uint64_t deadline_ms) const noexcept {
         const std::uint64_t s = step_of(deadline_ms);
         if (s < horizon_) return kOverdueBucket;
@@ -181,6 +221,9 @@ class TimingWheel {
 
     void place_in_bucket(Slot slot, std::uint16_t b) {
         auto &vec = buckets_[b];
+        if (b < kWheelSize && vec.empty()) {
+            nonempty_mask_[b >> 6U] |= (std::uint64_t{1} << (b & 63U));
+        }
         loc_[slot].bucket = b;
         loc_[slot].index_in_bucket = static_cast<std::uint32_t>(vec.size());
         vec.push_back(slot);
@@ -188,6 +231,30 @@ class TimingWheel {
             const std::uint64_t s = step_of(loc_[slot].deadline_ms);
             if (s < min_far_step_) min_far_step_ = s;
         }
+    }
+
+    void remove_from_bucket(Slot slot, std::uint16_t b) noexcept {
+        auto &vec = buckets_[b];
+        const std::uint32_t idx = loc_[slot].index_in_bucket;
+        const Slot last = vec.back();
+        vec.pop_back();
+        if (idx < vec.size()) {
+            vec[idx] = last;
+            loc_[last].index_in_bucket = idx;
+        }
+        if (b < kWheelSize && vec.empty()) {
+            nonempty_mask_[b >> 6U] &= ~(std::uint64_t{1} << (b & 63U));
+        }
+    }
+
+    void drain_ring_to_overdue(std::uint16_t b) {
+        auto &vec = buckets_[b];
+        while (!vec.empty()) {
+            const Slot s = vec.back();
+            vec.pop_back();
+            place_in_bucket(s, kOverdueBucket);
+        }
+        nonempty_mask_[b >> 6U] &= ~(std::uint64_t{1} << (b & 63U));
     }
 
     void promote_far(std::uint64_t target_step) {
@@ -198,7 +265,6 @@ class TimingWheel {
             const Slot s = far[i];
             const std::uint64_t ds = step_of(loc_[s].deadline_ms);
             if (ds < target_step + kWheelSize) {
-                // Swap-remove from far.
                 const Slot last = far.back();
                 far.pop_back();
                 if (i < far.size()) {
@@ -218,6 +284,9 @@ class TimingWheel {
 
     std::vector<std::vector<Slot>> buckets_;
     std::vector<Locator> loc_;
+    std::array<std::uint64_t, 8> nonempty_mask_{};
+    std::vector<Slot> rebucket_scratch_;
+    std::uint32_t active_count_ = 0;
     std::uint64_t horizon_ = 0;
     std::uint64_t min_far_step_ = std::numeric_limits<std::uint64_t>::max();
 };

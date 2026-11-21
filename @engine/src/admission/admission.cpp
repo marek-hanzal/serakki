@@ -1,4 +1,4 @@
-// long-file: 594 lines; cohesive checkpoint admission, validation, hydration, and independent live-world invariant checker.
+// long-file: 607 lines; cohesive checkpoint admission, validation, hydration, and independent live-world invariant checker.
 #include "admission/admission.hpp"
 
 #include "error/failure.hpp"
@@ -578,9 +578,11 @@ void inspect_world_invariants(const World &world) {
     if (counted_items != world.item_count())
         throw std::logic_error("Live item count mismatch.");
     std::uint32_t counted_spaces = 0;
+    std::unordered_map<Identity, std::vector<Slot>> expected_owned;
     for (Slot s = world.first_space(); s != kNoSlot; s = world.next_space(s)) {
         ++counted_spaces;
         const auto &sp = world.space(s);
+        if (sp.owner_id != 0) expected_owned[sp.owner_id].push_back(s);
         std::uint32_t sp_items = 0;
         for (Slot it = sp.item_head; it != kNoSlot; it = world.next_space_item(it)) ++sp_items;
         if (sp_items != sp.item_count) throw std::logic_error("Space item count mismatch.");
@@ -589,6 +591,17 @@ void inspect_world_invariants(const World &world) {
     }
     if (counted_spaces != world.space_count())
         throw std::logic_error("Space count mismatch.");
+    if (expected_owned.size() != world.owned_space_owner_count())
+        throw std::logic_error("Owned space index owner count mismatch.");
+    for (const auto &[owner_id, slots] : expected_owned) {
+        std::size_t idx = 0;
+        for (Slot s = world.first_owned_space(owner_id); s != kNoSlot; s = world.next_owned_space(s)) {
+            if (idx >= slots.size() || slots[idx] != s)
+                throw std::logic_error("Owned space index order mismatch.");
+            ++idx;
+        }
+        if (idx != slots.size()) throw std::logic_error("Owned space index length mismatch.");
+    }
 }
 
 } // namespace neon

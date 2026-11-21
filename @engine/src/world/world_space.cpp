@@ -1,9 +1,10 @@
-// long-file: 559 lines; the Space writers keep geometry, occupancy, atmosphere and navigation bound to the same live instance.
+// long-file: 619 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
+#include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
@@ -84,6 +85,46 @@ void World::unlink_space_list(Slot s) {
     spaces_[s].next_space = kNoSlot;
 }
 
+void World::link_owner_space(Slot s, Slot prev, Slot next) {
+    const Identity owner = spaces_[s].owner_id;
+    if (owner == 0) return;
+    spaces_[s].owner_prev = prev;
+    spaces_[s].owner_next = next;
+    auto *list = owned_spaces_by_owner_.find(owner);
+    if (!list) {
+        owned_spaces_by_owner_.insert_or_assign(owner, OwnedSpaceList{s, s});
+        return;
+    }
+    if (prev == kNoSlot)
+        list->head = s;
+    else
+        spaces_[prev].owner_next = s;
+    if (next == kNoSlot)
+        list->tail = s;
+    else
+        spaces_[next].owner_prev = s;
+}
+
+void World::unlink_owner_space(Slot s) {
+    const Identity owner = spaces_[s].owner_id;
+    if (owner == 0) return;
+    const Slot prev = spaces_[s].owner_prev;
+    const Slot next = spaces_[s].owner_next;
+    if (auto *list = owned_spaces_by_owner_.find(owner)) {
+        if (prev == kNoSlot)
+            list->head = next;
+        else
+            spaces_[prev].owner_next = next;
+        if (next == kNoSlot)
+            list->tail = prev;
+        else
+            spaces_[next].owner_prev = prev;
+        if (list->head == kNoSlot) owned_spaces_by_owner_.erase(owner);
+    }
+    spaces_[s].owner_prev = kNoSlot;
+    spaces_[s].owner_next = kNoSlot;
+}
+
 void World::rebuild_space_grid(Slot space_slot) {
     auto &sp = spaces_[space_slot];
     const auto &def = cfg_.space(sp.active_def);
@@ -109,13 +150,25 @@ Slot World::import_space(Identity id, Identity owner_id, DefUid creating_def, De
         spaces_.emplace_back();
     }
     auto &sp = spaces_[slot];
-    sp = SpaceRow{};
     sp.id = id;
     sp.owner_id = owner_id;
     sp.creating_def = creating_def;
     sp.active_def = active_def;
     sp.alive = true;
     sp.board_indexed = indexed;
+    sp.prev_space = kNoSlot;
+    sp.next_space = kNoSlot;
+    sp.owner_prev = kNoSlot;
+    sp.owner_next = kNoSlot;
+    sp.item_head = kNoSlot;
+    sp.item_tail = kNoSlot;
+    sp.item_count = 0;
+    sp.occupied_rows.fill(0);
+    sp.atmo = {};
+    sp.atmo_prev = kNoSlot;
+    sp.atmo_next = kNoSlot;
+    sp.trans_prev = kNoSlot;
+    sp.trans_next = kNoSlot;
     sp.count_by_item.assign(cfg_.items().size(), 0);
     sp.count_by_group.assign(cfg_.group_uids().size(), 0);
 
@@ -128,6 +181,10 @@ Slot World::import_space(Identity id, Identity owner_id, DefUid creating_def, De
     sp.empty_count = static_cast<std::uint32_t>(def.enabled_cells.size());
 
     link_space_list(slot, space_tail_, kNoSlot);
+    if (owner_id != 0) {
+        const auto *list = owned_spaces_by_owner_.find(owner_id);
+        link_owner_space(slot, list ? list->tail : kNoSlot, kNoSlot);
+    }
     space_by_id_.insert_or_assign(id, slot);
     space_by_addr_.insert_or_assign({owner_id, creating_def}, slot);
     ++space_count_;
@@ -140,6 +197,7 @@ Slot World::create_space(Identity owner_id, DefUid creating_def, DefIdx active_d
     UndoEntry e{};
     e.op = UndoOp::create_space;
     e.slot = slot;
+    e.p.snap.idx = kNoSnap;
     log_entry(e);
     dirty_ = true;
     return slot;
@@ -207,18 +265,25 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
     }
     RetireReport combined{};
     std::vector<std::pair<std::uint64_t, CapturedItem>> descendants;
+    RetireReport sub{};
     for (Slot item_slot : to_destroy) {
         if (item_id_[item_slot] != 0) {
-            auto rep = retire_item_tree(item_slot, home_uid);
-            if (rep.evacuated_from && !combined.evacuated_from) {
-                combined.evacuated_from = rep.evacuated_from;
-                combined.evacuated_to = rep.evacuated_to;
-                combined.evacuated_def = rep.evacuated_def;
+            sub.items.clear();
+            sub.item_orders.clear();
+            sub.aborted_jobs.clear();
+            sub.evacuated_from = 0;
+            sub.evacuated_to = 0;
+            sub.evacuated_def = 0;
+            retire_item_into(item_slot, sub, home_uid);
+            if (sub.evacuated_from && !combined.evacuated_from) {
+                combined.evacuated_from = sub.evacuated_from;
+                combined.evacuated_to = sub.evacuated_to;
+                combined.evacuated_def = sub.evacuated_def;
             }
-            if (!rep.items.empty()) {
-                combined.items.push_back(std::move(rep.items[0]));
-                for (std::size_t i = 1; i < rep.items.size(); ++i) {
-                    descendants.emplace_back(rep.item_orders[i], std::move(rep.items[i]));
+            if (!sub.items.empty()) {
+                combined.items.push_back(std::move(sub.items[0]));
+                for (std::size_t i = 1; i < sub.items.size(); ++i) {
+                    descendants.emplace_back(sub.item_orders[i], std::move(sub.items[i]));
                 }
             }
         }
@@ -267,26 +332,30 @@ DestroyedSpaceSnap World::snapshot_space_for_undo(Slot space_slot) const {
         sp.board_indexed,
         sp.prev_space,
         sp.next_space,
+        sp.owner_prev,
+        sp.owner_next,
         sp.atmo,
         sp.atmo_prev,
         sp.atmo_next,
     };
 }
 
-void World::destroy_space_leaf(Slot space_slot) {
+void World::destroy_space_leaf(Slot space_slot, bool defer_free) {
     auto &sp = spaces_[space_slot];
     if (sp.atmo.from_uid != 0) unlink_trans_list(space_slot);
     if (sp.atmo.present) unlink_atmo_order(space_slot);
     space_by_id_.erase(sp.id);
     space_by_addr_.erase({sp.owner_id, sp.creating_def});
+    unlink_owner_space(space_slot);
     unlink_space_list(space_slot);
     sp.alive = false;
     sp.atmo = {};
     --space_count_;
-    if (tx_depth_ > 0)
-        deferred_free_spaces_.push_back(space_slot);
-    else
+    if (tx_depth_ > 0) {
+        if (defer_free) deferred_free_spaces_.push_back(space_slot);
+    } else {
         free_space_slots_.push_back(space_slot);
+    }
 }
 
 void World::restore_space_from_snap(const DestroyedSpaceSnap &snap) {
@@ -304,6 +373,7 @@ void World::restore_space_from_snap(const DestroyedSpaceSnap &snap) {
     sp.count_by_group.assign(cfg_.group_uids().size(), 0);
     rebuild_space_grid(snap.slot);
     link_space_list(snap.slot, snap.prev_space, snap.next_space);
+    link_owner_space(snap.slot, snap.owner_prev, snap.owner_next);
     space_by_id_.insert_or_assign(sp.id, snap.slot);
     space_by_addr_.insert_or_assign({sp.owner_id, sp.creating_def}, snap.slot);
     sp.atmo = snap.atmo;
@@ -313,23 +383,13 @@ void World::restore_space_from_snap(const DestroyedSpaceSnap &snap) {
 }
 
 void World::destroy_space_into(Slot space_slot, RetireReport &report, DefUid home_uid) {
-    std::vector<Slot> children;
+    SmallVec<Slot, 16> children;
     for (Slot s = spaces_[space_slot].item_head; s != kNoSlot; s = item_space_next_[s]) {
         children.push_back(s);
     }
     for (Slot item_slot : children) {
         if (item_id_[item_slot] != 0) {
-            auto sub = retire_item_tree(item_slot, home_uid);
-            for (std::size_t i = 0; i < sub.items.size(); ++i) {
-                report.items.push_back(std::move(sub.items[i]));
-                report.item_orders.push_back(sub.item_orders[i]);
-            }
-            for (auto &ab : sub.aborted_jobs) report.aborted_jobs.push_back(ab);
-            if (sub.evacuated_from && !report.evacuated_from) {
-                report.evacuated_from = sub.evacuated_from;
-                report.evacuated_to = sub.evacuated_to;
-                report.evacuated_def = sub.evacuated_def;
-            }
+            retire_item_into(item_slot, report, home_uid);
         }
     }
 
@@ -347,7 +407,7 @@ void World::destroy_space_into(Slot space_slot, RetireReport &report, DefUid hom
         e.p.snap.idx = snap_idx;
         log_entry(e);
     }
-    destroy_space_leaf(space_slot);
+    destroy_space_leaf(space_slot, true);
 
     if (hdr_.current_space == destroyed_id) {
         const Slot home_slot = find_space_addr(0, home_uid);

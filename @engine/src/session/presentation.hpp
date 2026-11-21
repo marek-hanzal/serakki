@@ -2,6 +2,7 @@
 
 #include "projection/projection.hpp"
 #include "world/receipts.hpp"
+#include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 
@@ -178,6 +179,9 @@ class Presentation {
     std::optional<LiveNavigation> navigation_;
     std::optional<BoardNotice> notice_;
     std::vector<Fact> facts_;
+    mutable std::vector<Identity> scratch_old_ids_;
+    mutable std::vector<Identity> scratch_moved_items_;
+    mutable FlatMap<Identity, BoardLoc> scratch_old_locs_;
 };
 
 } // namespace neon

@@ -1,17 +1,28 @@
+// long-file: 387 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
 #include "check.hpp"
 #include "admission/admission.hpp"
+#include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
+#include "kernel/random.hpp"
 #include "kernel/types.hpp"
+#include "movement/movement.hpp"
+#include "outcome/executor.hpp"
+#include "outcome/planner.hpp"
+#include "production/material_allocator.hpp"
+#include "production/production.hpp"
+#include "simulation/simulation.hpp"
 #include "world/receipts.hpp"
+#include "world/undo_journal.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -198,9 +209,179 @@ static void test_world_rejected_reset_restores_board_index(const Config &cfg) {
     inspect_world_invariants(world);
 }
 
+static void test_world_repeated_rewind_and_nested_rollback_bound_snapshots(const Config &cfg) {
+    World world(cfg);
+    world.set_time(cfg.start().time);
+    const DefIdx sp10_def = cfg.find_space(10);
+    const DefIdx sp11_def = cfg.find_space(11);
+    const Slot home = world.ensure_global_space(sp10_def, nullptr);
+    world.set_current_space(world.space(home).id);
+    const Slot existing = world.occupant_at(home, 0, 0);
+    NEON_CHECK(existing != kNoSlot);
+    (void)world.ensure_inventory_space(world.item_id(existing), sp11_def, nullptr);
+    inspect_world_invariants(world);
+
+    {
+        World::Savepoint outer(world);
+        const std::size_t m0 = world.undo_mark();
+        const Slot created = world.spawn_item(0, home, 2, 0);
+        const Slot inv = world.ensure_inventory_space(world.item_id(created), sp11_def, nullptr);
+        const Slot child = world.spawn_item(0, inv, 0, 0);
+        NEON_CHECK(child != kNoSlot);
+        const std::size_t mid = world.undo_mark();
+        (void)world.retire_item_tree(existing, 10);
+
+        const UndoWatermarks wm_before = world.undo_watermarks();
+        const std::size_t deferred_before = world.deferred_free_total();
+
+        for (int i = 0; i < 64; ++i) {
+            World::RewindGuard g1(world, mid);
+            NEON_CHECK(world.find_item(world.item_id(created)) == created);
+            {
+                World::RewindGuard g2(world, m0);
+                NEON_CHECK(world.item_count() == 2);
+                NEON_CHECK(world.space_count() == 2);
+            }
+            NEON_CHECK(world.item_count() == 4);
+        }
+        const UndoWatermarks wm_after = world.undo_watermarks();
+        NEON_CHECK(wm_after.log == wm_before.log);
+        NEON_CHECK(wm_after.headers == wm_before.headers);
+        NEON_CHECK(wm_after.atmos == wm_before.atmos);
+        NEON_CHECK(wm_after.items == wm_before.items);
+        NEON_CHECK(wm_after.spaces == wm_before.spaces);
+        NEON_CHECK(wm_after.jobs == wm_before.jobs);
+        NEON_CHECK(wm_after.moves == wm_before.moves);
+        NEON_CHECK(wm_after.counter_adds == wm_before.counter_adds);
+        NEON_CHECK(world.deferred_free_total() == deferred_before);
+        inspect_world_invariants(world);
+
+        // Nested savepoint rollback must truncate all side snapshot buffers back to entry watermarks.
+        {
+            World::Savepoint inner(world);
+            const Slot extra = world.spawn_item(0, home, 3, 0);
+            (void)world.ensure_inventory_space(world.item_id(extra), sp11_def, nullptr);
+            world.set_entry_seen(true);
+            world.install_atmosphere(home, 0, std::nullopt);
+            (void)world.retire_item_tree(created, 10);
+            NEON_CHECK(world.undo_watermarks().items > wm_before.items);
+            NEON_CHECK(world.undo_watermarks().spaces > wm_before.spaces);
+        }
+        const UndoWatermarks wm_nested = world.undo_watermarks();
+        NEON_CHECK(wm_nested.log == wm_before.log);
+        NEON_CHECK(wm_nested.headers == wm_before.headers);
+        NEON_CHECK(wm_nested.atmos == wm_before.atmos);
+        NEON_CHECK(wm_nested.items == wm_before.items);
+        NEON_CHECK(wm_nested.spaces == wm_before.spaces);
+        NEON_CHECK(wm_nested.jobs == wm_before.jobs);
+        NEON_CHECK(wm_nested.moves == wm_before.moves);
+        NEON_CHECK(wm_nested.counter_adds == wm_before.counter_adds);
+        inspect_world_invariants(world);
+    }
+    NEON_CHECK(world.item_count() == 2);
+    NEON_CHECK(world.space_count() == 2);
+    inspect_world_invariants(world);
+}
+
+static void test_world_multi_step_advance_rollback_restores_schedule(const Config &cfg) {
+    World world(cfg);
+    world.set_time(cfg.start().time);
+    const Slot home = world.ensure_global_space(cfg.find_space(10), nullptr);
+    world.set_current_space(world.space(home).id);
+    const Slot it0 = world.occupant_at(home, 0, 0);
+    const Slot it1 = world.occupant_at(home, 1, 0);
+    NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
+    const Clock start_time = world.time();
+    const auto start_c0 = world.counter_value(it0, 0);
+    const std::uint64_t start_rem0 = world.item_timer_remaining(it0, 0);
+
+    ConditionEvaluator cond(cfg);
+    MaterialAllocator alloc(cfg);
+    OutcomePlanner planner(cfg, cond);
+    ProductionService prod(cfg, cond, alloc);
+    PlacementPlanner place(cfg);
+    MovementService move(cfg, cond, planner);
+    OutcomeExecutor exec(cfg, planner, prod, move, place);
+    Simulation sim(cfg, cond, planner, exec);
+    ReceiptArena receipts;
+
+    std::int32_t expected_after_15 = 0;
+    {
+        World::Savepoint tx(world);
+        Random rng({1, 2, 3, 4});
+        sim.advance(world, receipts, rng, 15);
+        NEON_CHECK(world.time() != start_time);
+        const auto c_mid = world.counter_value(it0, 0);
+        NEON_CHECK(c_mid && c_mid->units > start_c0->units);
+        expected_after_15 = c_mid->units;
+    }
+    NEON_CHECK(world.time() == start_time);
+    NEON_CHECK(world.counter_value(it0, 0) == start_c0);
+    NEON_CHECK(world.item_timer_remaining(it0, 0) == start_rem0);
+    inspect_world_invariants(world);
+
+    // Re-running the same 15 steps after rollback must fire timers identically.
+    {
+        World::Savepoint tx(world);
+        Random rng({1, 2, 3, 4});
+        receipts.clear();
+        sim.advance(world, receipts, rng, 15);
+        const auto c_re = world.counter_value(it0, 0);
+        NEON_CHECK(c_re && c_re->units == expected_after_15);
+        tx.commit();
+    }
+    inspect_world_invariants(world);
+}
+
+static void test_world_inventory_tree_retire_and_owner_index(const Config &cfg) {
+    World world(cfg);
+    world.set_time(cfg.start().time);
+    const DefIdx sp10_def = cfg.find_space(10);
+    const DefIdx sp11_def = cfg.find_space(11);
+    const Slot home = world.ensure_global_space(sp10_def, nullptr);
+    world.set_current_space(world.space(home).id);
+
+    const Slot root = world.occupant_at(home, 0, 0);
+    const Slot bystander = world.occupant_at(home, 1, 0);
+    const Slot root_inv_a = world.ensure_inventory_space(world.item_id(root), sp11_def, nullptr);
+    const Slot root_inv_b = world.ensure_inventory_space(world.item_id(root), sp10_def, nullptr);
+    const Slot bystander_inv = world.ensure_inventory_space(world.item_id(bystander), sp11_def, nullptr);
+    const Slot child_a = world.spawn_item(0, root_inv_a, 0, 0);
+    const Slot nested_inv = world.ensure_inventory_space(world.item_id(child_a), sp11_def, nullptr);
+    const Slot grandchild = world.spawn_item(0, nested_inv, 0, 0);
+    NEON_CHECK(root_inv_b != kNoSlot && bystander_inv != kNoSlot && grandchild != kNoSlot);
+    inspect_world_invariants(world);
+
+    const Identity root_id = world.item_id(root);
+    {
+        World::Savepoint tx(world);
+        const std::size_t before = world.undo_mark();
+        const auto rep = world.retire_item_tree(root, 10);
+        // root + child_a + 2 initial items in root_inv_b + grandchild = 5 retired items
+        NEON_CHECK(rep.items.size() == 5);
+        NEON_CHECK(rep.items[0].id == root_id);
+        NEON_CHECK(world.find_space(world.space(bystander_inv).id) == bystander_inv);
+        inspect_world_invariants(world);
+        {
+            World::RewindGuard g(world, before);
+            NEON_CHECK(world.first_owned_space(world.item_id(root)) == root_inv_a);
+            NEON_CHECK(world.next_owned_space(root_inv_a) == root_inv_b);
+            NEON_CHECK(world.next_owned_space(root_inv_b) == kNoSlot);
+            inspect_world_invariants(world);
+        }
+        inspect_world_invariants(world);
+    }
+    NEON_CHECK(world.first_owned_space(world.item_id(root)) == root_inv_a);
+    NEON_CHECK(world.next_owned_space(root_inv_a) == root_inv_b);
+    inspect_world_invariants(world);
+}
+
 void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg) {
     test_world_undo_and_rewind_involution(cfg);
     test_world_savepoint_restores_dirty(cfg);
     test_world_swap_exhausted_revisions_preserves_board(cfg);
     test_world_rejected_reset_restores_board_index(invalid_reset_cfg);
+    test_world_repeated_rewind_and_nested_rollback_bound_snapshots(cfg);
+    test_world_multi_step_advance_rollback_restores_schedule(cfg);
+    test_world_inventory_tree_retire_and_owner_index(cfg);
 }

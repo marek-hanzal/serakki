@@ -6,11 +6,31 @@
 #include "kernel/types.hpp"
 #include "world/world_types.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <string>
 
 namespace neon {
+
+inline constexpr std::uint32_t kNoSnap = std::numeric_limits<std::uint32_t>::max();
+
+struct UndoWatermarks {
+    std::size_t log = 0;
+    std::size_t headers = 0;
+    std::size_t atmos = 0;
+    std::size_t items = 0;
+    std::size_t spaces = 0;
+    std::size_t jobs = 0;
+    std::size_t moves = 0;
+    std::size_t counter_adds = 0;
+};
+
+struct RewindSnapMarks {
+    std::size_t items = 0;
+    std::size_t spaces = 0;
+    std::size_t jobs = 0;
+};
 
 using ItemCounters = SmallVec<ItemCounterEntry, 2>;
 using ItemDeadlines = SmallVec<std::uint64_t, 2>;
@@ -46,6 +66,8 @@ struct DestroyedSpaceSnap {
     bool board_indexed = true;
     Slot prev_space = kNoSlot;
     Slot next_space = kNoSlot;
+    Slot owner_prev = kNoSlot;
+    Slot owner_next = kNoSlot;
     SpaceAtmoState atmo{};
     Slot atmo_prev = kNoSlot;
     Slot atmo_next = kNoSlot;

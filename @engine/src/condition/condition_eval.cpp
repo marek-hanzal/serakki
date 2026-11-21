@@ -1,4 +1,4 @@
-// long-file: 401 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, bitboard population checks, and blocking witness selection.
+// long-file: 434 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -55,9 +55,14 @@ struct FaultDetails {
     throw Failure(WireErrorCode::condition_evaluation, std::move(refs), "Condition evaluation failed.");
 }
 
-bool eval_pattern(const PatternOp &pat, const BoardLoc &origin, const World &w, const Config &cfg) noexcept {
+bool eval_pattern(
+    const PatternOp &pat,
+    const BoardLoc &origin,
+    Slot sp_slot,
+    const World &w,
+    const Config &cfg
+) noexcept {
     if (pat.cells.count == 0) return false;
-    const Slot sp_slot = w.find_space(origin.space);
     if (pat.occupancy_only && (sp_slot == kNoSlot || w.space(sp_slot).board_indexed)) {
         std::uint16_t win = 0;
         if (sp_slot != kNoSlot) {
@@ -89,14 +94,11 @@ bool eval_pattern(const PatternOp &pat, const BoardLoc &origin, const World &w, 
 
 bool eval_atmo_phase(
     const AtmoPhaseOp &op,
-    const std::optional<BoardLoc> &origin,
+    Slot sp_slot,
     const World &ctx_w,
     Clock pop_clock,
     const Config &cfg
 ) noexcept {
-    const Slot sp_slot = op.named_space.uid != 0
-                             ? ctx_w.find_space_addr(0, op.named_space.uid)
-                             : ctx_w.find_space(origin->space);
     if (sp_slot == kNoSlot) return false;
     if (ctx_w.effective_atmosphere(sp_slot).uid != op.atmosphere.uid) return false;
     if (op.phase.uid == 0) return true;
@@ -179,6 +181,21 @@ ConditionResult ConditionEvaluator::execute(
 
     // 1. Probe admission (deferred faults, origin check, counter/self check).
     bool origin_checked = false;
+    bool origin_sp_resolved = false;
+    Slot cached_origin_sp = kNoSlot;
+    auto resolve_origin_sp = [&]() noexcept -> Slot {
+        if (!origin_sp_resolved) {
+            origin_sp_resolved = true;
+            if (frame.origin) {
+                if (self_slot != kNoSlot && w.item_loc(self_slot).space == frame.origin->space) {
+                    cached_origin_sp = w.item_space_slot(self_slot);
+                } else {
+                    cached_origin_sp = w.find_space(frame.origin->space);
+                }
+            }
+        }
+        return cached_origin_sp;
+    };
     for (const auto &probe : cfg_.cond_probes(prog->probes)) {
         const RuleWitness witness{probe.group_uid, probe.rule_index};
         if (probe.kind == ProbeKind::fault) {
@@ -220,7 +237,7 @@ ConditionResult ConditionEvaluator::execute(
             if (origin_checked) continue;
             if (!frame.origin) reject_cond(uid, frame.author.uid, "missing-origin", witness);
             auto check_origin = [&] {
-                const Slot sp = w.find_space(frame.origin->space);
+                const Slot sp = same_snap ? resolve_origin_sp() : w.find_space(frame.origin->space);
                 if (sp == kNoSlot) {
                     std::vector<FailureRef> refs;
                     if (frame.origin->space) refs.emplace_back(FailureField::space, frame.origin->space);
@@ -319,33 +336,49 @@ ConditionResult ConditionEvaluator::execute(
             const std::uint64_t stop_at = pr.max_c ? (*pr.max_c + 1) : pr.min_c.value_or(0);
             const BoardLoc orig = frame.origin.value_or(BoardLoc{});
             const std::uint64_t cnt =
-                same_snap ? w.count_population(pr.query.selector, pr.query.reach, orig, stop_at)
-                          : with_mark(frame.pop_mark, [&] {
-                                return w.count_population(pr.query.selector, pr.query.reach, orig, stop_at);
-                            });
+                same_snap
+                    ? (pr.query.reach == Reach::world
+                           ? w.count_population(pr.query.selector, Reach::world, orig, stop_at)
+                           : w.count_population_in_space(
+                                 resolve_origin_sp(), pr.query.selector, pr.query.reach, orig, stop_at
+                             ))
+                    : with_mark(frame.pop_mark, [&] {
+                          return w.count_population(pr.query.selector, pr.query.reach, orig, stop_at);
+                      });
             return (!pr.min_c || cnt >= *pr.min_c) && (!pr.max_c || cnt <= *pr.max_c);
         }
         case CondOp::pattern: {
             const auto &pat = std::get<PatternOp>(op);
-            return same_snap ? eval_pattern(pat, *frame.origin, w, cfg_)
+            return same_snap ? eval_pattern(pat, *frame.origin, resolve_origin_sp(), w, cfg_)
                              : with_mark(frame.pop_mark, [&] {
-                                   return eval_pattern(pat, *frame.origin, w, cfg_);
+                                   return eval_pattern(
+                                       pat, *frame.origin, w.find_space(frame.origin->space), w, cfg_
+                                   );
                                });
         }
         case CondOp::in_space: {
             const auto &is = std::get<InSpaceOp>(op);
-            auto check = [&] {
+            if (same_snap) {
+                const Slot sp = resolve_origin_sp();
+                return sp != kNoSlot && w.space(sp).active_def == is.space.idx;
+            }
+            return with_mark(frame.ctx_mark, [&] {
                 const Slot sp = w.find_space(frame.origin->space);
                 return sp != kNoSlot && w.space(sp).active_def == is.space.idx;
-            };
-            return same_snap ? check() : with_mark(frame.ctx_mark, check);
+            });
         }
         case CondOp::atmo_phase: {
             const auto &ap = std::get<AtmoPhaseOp>(op);
-            return same_snap ? eval_atmo_phase(ap, frame.origin, w, pop_clock, cfg_)
-                             : with_mark(frame.ctx_mark, [&] {
-                                   return eval_atmo_phase(ap, frame.origin, w, pop_clock, cfg_);
-                               });
+            if (same_snap) {
+                const Slot sp = ap.named_space.uid != 0 ? w.find_space_addr(0, ap.named_space.uid)
+                                                        : resolve_origin_sp();
+                return eval_atmo_phase(ap, sp, w, pop_clock, cfg_);
+            }
+            return with_mark(frame.ctx_mark, [&] {
+                const Slot sp = ap.named_space.uid != 0 ? w.find_space_addr(0, ap.named_space.uid)
+                                                        : w.find_space(frame.origin->space);
+                return eval_atmo_phase(ap, sp, w, pop_clock, cfg_);
+            });
         }
         case CondOp::group_and:
         case CondOp::group_or:

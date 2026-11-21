@@ -1,4 +1,4 @@
-// long-file: 639 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
+// long-file: 656 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -231,6 +231,7 @@ Slot World::import_item(
         item_counters_.emplace_back();
         item_has_schedule_.push_back(0);
         item_timer_fault_.push_back(0);
+        item_timer_dirty_.push_back(0);
         item_timer_deadlines_.emplace_back();
     }
 
@@ -252,6 +253,7 @@ Slot World::import_item(
     item_counters_[s] = std::move(counters);
     item_has_schedule_[s] = has_schedule ? 1 : 0;
     item_timer_fault_[s] = 0;
+    item_timer_dirty_[s] = 0;
     item_timer_deadlines_[s] = std::move(timer_deadlines);
 
     item_by_id_.insert_or_assign(id, s);
@@ -305,6 +307,7 @@ Slot World::spawn_item(DefIdx def_idx, Slot space_slot, std::uint64_t x, std::ui
     UndoEntry e{};
     e.op = UndoOp::create_item;
     e.slot = s;
+    e.p.snap.idx = kNoSnap;
     log_entry(e);
     dirty_ = true;
     return s;
@@ -333,7 +336,7 @@ DestroyedItemSnap World::snapshot_item_for_undo(Slot s) const {
     };
 }
 
-void World::destroy_item_leaf(Slot s) {
+void World::destroy_item_leaf(Slot s, bool defer_free) {
     if (item_has_schedule_[s]) deactivate_item_timers(s);
     remove_item_from_grid(s);
     dec_pop_counts(item_space_slot_[s], item_def_[s]);
@@ -351,10 +354,11 @@ void World::destroy_item_leaf(Slot s) {
     item_timer_fault_[s] = 0;
     item_timer_deadlines_[s].clear();
     --live_item_count_;
-    if (tx_depth_ > 0)
-        deferred_free_items_.push_back(s);
-    else
+    if (tx_depth_ > 0) {
+        if (defer_free) deferred_free_items_.push_back(s);
+    } else {
         free_item_slots_.push_back(s);
+    }
 }
 
 void World::restore_item_from_snap(const DestroyedItemSnap &snap) {
@@ -390,9 +394,8 @@ void World::restore_item_from_snap(const DestroyedItemSnap &snap) {
     if (snap.has_schedule) activate_item_timers(s);
 }
 
-RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
-    RetireReport report{};
-    if (item_id_[root_slot] == 0) return report;
+void World::retire_item_into(Slot root_slot, RetireReport &report, DefUid home_uid) {
+    if (item_id_[root_slot] == 0) return;
 
     const Identity id = item_id_[root_slot];
     const DefUid def_uid = cfg_.item(item_def_[root_slot]).uid;
@@ -405,9 +408,13 @@ RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
         report.aborted_jobs.push_back({loc.space, jr.id, id, def_uid, jr.recipe_uid});
         erase_job(jslot);
     }
-    std::vector<Slot> owned_spaces;
-    for (Slot sp = space_head_; sp != kNoSlot; sp = spaces_[sp].next_space) {
-        if (spaces_[sp].owner_id == id) owned_spaces.push_back(sp);
+    SmallVec<Slot, 4> owned_spaces;
+    if (!owned_spaces_by_owner_.empty()) {
+        if (const auto *list = owned_spaces_by_owner_.find(id)) {
+            for (Slot sp = list->head; sp != kNoSlot; sp = spaces_[sp].owner_next) {
+                owned_spaces.push_back(sp);
+            }
+        }
     }
     if (tx_depth_ > 0 && !rewinding_) {
         const auto snap_idx = static_cast<std::uint32_t>(undo_item_snaps_.size());
@@ -418,11 +425,17 @@ RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
         e.p.snap.idx = snap_idx;
         log_entry(e);
     }
-    destroy_item_leaf(root_slot);
+    destroy_item_leaf(root_slot, true);
     for (Slot sp : owned_spaces) {
         if (spaces_[sp].alive) destroy_space_into(sp, report, home_uid);
     }
-    // Root item stays first; sort all descendant removals in World row order (`item_order_key_`).
+    dirty_ = true;
+}
+
+RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
+    RetireReport report{};
+    retire_item_into(root_slot, report, home_uid);
+    // Root item stays first; sort all descendant removals once in World row order (`item_order_key_`).
     if (report.items.size() > 2) {
         std::vector<std::size_t> idx(report.items.size() - 1);
         for (std::size_t i = 0; i < idx.size(); ++i) idx[i] = i + 1;
@@ -442,7 +455,6 @@ RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
         report.items = std::move(sorted_items);
         report.item_orders = std::move(sorted_orders);
     }
-    dirty_ = true;
     return report;
 }
 
@@ -492,9 +504,14 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
         item_loc_[s].space = spaces_[new_space_slot].id;
         // Insert in ascending item_order_key_ to preserve exact World row order in the destination space!
         const std::uint64_t key = item_order_key_[s];
-        Slot next = spaces_[new_space_slot].item_head;
-        while (next != kNoSlot && item_order_key_[next] < key) next = item_space_next_[next];
-        const Slot prev = (next == kNoSlot) ? spaces_[new_space_slot].item_tail : item_space_prev_[next];
+        const Slot tail = spaces_[new_space_slot].item_tail;
+        Slot next = kNoSlot;
+        Slot prev = tail;
+        if (tail != kNoSlot && item_order_key_[tail] > key) {
+            next = spaces_[new_space_slot].item_head;
+            while (next != kNoSlot && item_order_key_[next] < key) next = item_space_next_[next];
+            prev = (next == kNoSlot) ? tail : item_space_prev_[next];
+        }
         attach_item_to_space_lists(s, new_space_slot, prev, next);
         inc_pop_counts(new_space_slot, item_def_[s]);
     }

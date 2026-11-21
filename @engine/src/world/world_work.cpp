@@ -116,6 +116,7 @@ Slot World::create_job(Slot owner_slot, DefIdx recipe_idx) {
     UndoEntry e{};
     e.op = UndoOp::create_job;
     e.slot = s;
+    e.p.snap.idx = kNoSnap;
     log_entry(e);
     dirty_ = true;
     return s;

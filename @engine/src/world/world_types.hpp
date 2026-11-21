@@ -43,6 +43,10 @@ struct SpaceRow {
     Slot prev_space = kNoSlot;
     Slot next_space = kNoSlot;
 
+    // Intrusive per-owner inventory space list (preserves world space order)
+    Slot owner_prev = kNoSlot;
+    Slot owner_next = kNoSlot;
+
     // Intrusive per-space item list (preserves exact World row order)
     Slot item_head = kNoSlot;
     Slot item_tail = kNoSlot;
@@ -80,6 +84,7 @@ struct JobRow {
     bool conditional = false;
     bool ready = false;
     bool alive = false;
+    bool wheel_dirty = false;
 
     // Intrusive all-jobs list
     Slot prev = kNoSlot;

@@ -1,4 +1,4 @@
-// long-file: 599 lines; the World journal restores canonical values and the indexes used by pinned reads.
+// long-file: 741 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
@@ -27,9 +27,26 @@ Identity World::next_identity() {
     return ++id_cursor_;
 }
 
-std::size_t World::begin_tx() noexcept {
+UndoWatermarks World::begin_tx() noexcept {
     ++tx_depth_;
-    return undo_log_.size();
+    return undo_watermarks();
+}
+
+void World::flush_deferred_frees() noexcept {
+    auto flush = [](std::vector<Slot> &deferred, std::vector<Slot> &free_list, auto is_dead) {
+        if (deferred.empty()) return;
+        if (deferred.size() > 1) {
+            std::ranges::sort(deferred);
+            deferred.erase(std::ranges::unique(deferred).begin(), deferred.end());
+        }
+        for (Slot s : deferred) {
+            if (is_dead(s)) free_list.push_back(s);
+        }
+        deferred.clear();
+    };
+    flush(deferred_free_items_, free_item_slots_, [&](Slot s) { return item_id_[s] == 0; });
+    flush(deferred_free_spaces_, free_space_slots_, [&](Slot s) { return !spaces_[s].alive; });
+    flush(deferred_free_jobs_, free_job_slots_, [&](Slot s) { return !jobs_[s].alive; });
 }
 
 void World::commit_tx() noexcept {
@@ -44,30 +61,25 @@ void World::commit_tx() noexcept {
         undo_job_snaps_.clear();
         undo_move_snaps_.clear();
         undo_counter_adds_.clear();
-        auto flush = [](std::vector<Slot> &deferred, std::vector<Slot> &free_list, auto is_dead) {
-            if (deferred.empty()) return;
-            if (deferred.size() > 1) {
-                std::ranges::sort(deferred);
-                deferred.erase(std::ranges::unique(deferred).begin(), deferred.end());
-            }
-            for (Slot s : deferred) {
-                if (is_dead(s)) free_list.push_back(s);
-            }
-            deferred.clear();
-        };
-        flush(deferred_free_items_, free_item_slots_, [&](Slot s) { return item_id_[s] == 0; });
-        flush(deferred_free_spaces_, free_space_slots_, [&](Slot s) { return !spaces_[s].alive; });
-        flush(deferred_free_jobs_, free_job_slots_, [&](Slot s) { return !jobs_[s].alive; });
+        flush_deferred_frees();
     }
 }
 
-void World::rollback_tx(std::size_t mark) {
-    if (undo_log_.size() > mark) {
+void World::rollback_tx(UndoWatermarks marks) {
+    if (undo_log_.size() > marks.log) {
         rewinding_ = true;
-        for (std::size_t i = undo_log_.size(); i-- > mark;) {
-            toggle_entry(undo_log_[i]);
+        for (std::size_t i = undo_log_.size(); i-- > marks.log;) {
+            toggle_entry<ToggleMode::rollback>(undo_log_[i]);
         }
-        undo_log_.resize(mark);
+        flush_deferred_wheels();
+        undo_log_.resize(marks.log);
+        undo_headers_.resize(marks.headers);
+        undo_atmos_.resize(marks.atmos);
+        undo_item_snaps_.resize(marks.items);
+        undo_space_snaps_.resize(marks.spaces);
+        undo_job_snaps_.resize(marks.jobs);
+        undo_move_snaps_.resize(marks.moves);
+        undo_counter_adds_.resize(marks.counter_adds);
         rewinding_ = false;
     }
     if (tx_depth_ > 0) --tx_depth_;
@@ -80,37 +92,70 @@ void World::rollback_tx(std::size_t mark) {
         undo_job_snaps_.clear();
         undo_move_snaps_.clear();
         undo_counter_adds_.clear();
-        auto flush = [](std::vector<Slot> &deferred, std::vector<Slot> &free_list, auto is_dead) {
-            if (deferred.empty()) return;
-            if (deferred.size() > 1) {
-                std::ranges::sort(deferred);
-                deferred.erase(std::ranges::unique(deferred).begin(), deferred.end());
-            }
-            for (Slot s : deferred) {
-                if (is_dead(s)) free_list.push_back(s);
-            }
-            deferred.clear();
-        };
-        flush(deferred_free_items_, free_item_slots_, [&](Slot s) { return item_id_[s] == 0; });
-        flush(deferred_free_spaces_, free_space_slots_, [&](Slot s) { return !spaces_[s].alive; });
-        flush(deferred_free_jobs_, free_job_slots_, [&](Slot s) { return !jobs_[s].alive; });
+        flush_deferred_frees();
     }
 }
 
 void World::rewind_range(std::size_t from, std::size_t to) {
     rewinding_ = true;
     for (std::size_t i = from; i-- > to;) {
-        toggle_entry(undo_log_[i]);
+        toggle_entry<ToggleMode::rewind>(undo_log_[i]);
     }
+    flush_deferred_wheels();
+    ++rewind_depth_;
+    rewind_pos_ = to;
     rewinding_ = false;
 }
 
-void World::replay_range(std::size_t from, std::size_t to) {
+void World::replay_range(std::size_t from, std::size_t to, RewindSnapMarks snap_marks) {
     rewinding_ = true;
     for (std::size_t i = from; i < to; ++i) {
-        toggle_entry(undo_log_[i]);
+        toggle_entry<ToggleMode::replay>(undo_log_[i], &snap_marks);
     }
+    flush_deferred_wheels();
+    undo_item_snaps_.resize(snap_marks.items);
+    undo_space_snaps_.resize(snap_marks.spaces);
+    undo_job_snaps_.resize(snap_marks.jobs);
+    rewind_pos_ = to;
+    --rewind_depth_;
     rewinding_ = false;
+}
+
+void World::flush_deferred_wheels() {
+    const bool timer_h_changed = (hdr_.timer_timeline_ms / kStepMs) != timer_wheel_.horizon();
+    if (!dirty_timer_slots_.empty()) {
+        for (Slot s : dirty_timer_slots_) {
+            item_timer_dirty_[s] = 0;
+            if (item_id_[s] == 0 || !item_has_schedule_[s] || item_timer_fault_[s]) continue;
+            const auto &dls = item_timer_deadlines_[s];
+            if (dls.empty()) continue;
+            std::uint64_t earliest = dls[0];
+            for (std::size_t i = 1; i < dls.size(); ++i) {
+                if (dls[i] < earliest) earliest = dls[i];
+            }
+            if (timer_h_changed)
+                timer_wheel_.set_deadline_deferred(s, earliest);
+            else
+                timer_wheel_.rekey(s, earliest);
+        }
+        dirty_timer_slots_.clear();
+    }
+    if (timer_h_changed) timer_wheel_.reset_horizon(hdr_.timer_timeline_ms);
+
+    const bool job_h_changed = (hdr_.job_timeline_ms / kStepMs) != job_wheel_.horizon();
+    if (!dirty_job_slots_.empty()) {
+        for (Slot s : dirty_job_slots_) {
+            auto &j = jobs_[s];
+            j.wheel_dirty = false;
+            if (!j.alive || j.conditional) continue;
+            if (job_h_changed)
+                job_wheel_.set_deadline_deferred(s, j.deadline_ms);
+            else
+                job_wheel_.rekey(s, j.deadline_ms);
+        }
+        dirty_job_slots_.clear();
+    }
+    if (job_h_changed) job_wheel_.reset_horizon(hdr_.job_timeline_ms);
 }
 
 void World::log_entry(UndoEntry e) {
@@ -226,40 +271,60 @@ void World::clear_needs_admission() {
     hdr_.needs_admission = false;
 }
 
-void World::toggle_entry(UndoEntry &e) {
+template <World::ToggleMode Mode>
+void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
+    constexpr bool kRollback = (Mode == ToggleMode::rollback);
+    constexpr bool kReplay = (Mode == ToggleMode::replay);
     switch (e.op) {
     case UndoOp::header: {
-        const std::uint64_t old_jtl = hdr_.job_timeline_ms;
-        const std::uint64_t old_ttl = hdr_.timer_timeline_ms;
-        std::swap(hdr_, undo_headers_[e.p.snap.idx]);
-        if (hdr_.job_timeline_ms != old_jtl) job_wheel_.reset_horizon(hdr_.job_timeline_ms);
-        if (hdr_.timer_timeline_ms != old_ttl) timer_wheel_.reset_horizon(hdr_.timer_timeline_ms);
+        if constexpr (kRollback) {
+            hdr_ = undo_headers_[e.p.snap.idx];
+        } else {
+            std::swap(hdr_, undo_headers_[e.p.snap.idx]);
+        }
         return;
     }
     case UndoOp::timer_frontier: {
-        std::swap(hdr_.timer_frontier, e.p.u64.a);
+        if constexpr (kRollback) {
+            hdr_.timer_frontier = e.p.u64.a;
+        } else {
+            std::swap(hdr_.timer_frontier, e.p.u64.a);
+        }
         return;
     }
     case UndoOp::create_space: {
-        const auto snap_idx = static_cast<std::uint32_t>(undo_space_snaps_.size());
-        undo_space_snaps_.push_back(snapshot_space_for_undo(e.slot));
-        destroy_space_leaf(e.slot);
-        e.op = UndoOp::destroy_space;
-        e.p.snap.idx = snap_idx;
-        return;
+        if constexpr (kRollback) {
+            destroy_space_leaf(e.slot, true);
+            return;
+        } else {
+            if (e.p.snap.idx == kNoSnap) {
+                e.p.snap.idx = static_cast<std::uint32_t>(undo_space_snaps_.size());
+                undo_space_snaps_.push_back(snapshot_space_for_undo(e.slot));
+            } else {
+                undo_space_snaps_[e.p.snap.idx] = snapshot_space_for_undo(e.slot);
+            }
+            destroy_space_leaf(e.slot, false);
+            e.op = UndoOp::destroy_space;
+            return;
+        }
     }
     case UndoOp::destroy_space: {
         const auto snap = undo_space_snaps_[e.p.snap.idx];
         restore_space_from_snap(snap);
-        e.op = UndoOp::create_space;
-        e.slot = snap.slot;
+        if constexpr (!kRollback) {
+            e.op = UndoOp::create_space;
+            e.slot = snap.slot;
+            if constexpr (kReplay) {
+                if (replay_marks && e.p.snap.idx >= replay_marks->spaces) e.p.snap.idx = kNoSnap;
+            }
+        }
         return;
     }
     case UndoOp::space_active_def: {
         auto &sp = spaces_[e.slot];
         const DefIdx cur = sp.active_def;
         sp.active_def = e.p.snap.idx;
-        e.p.snap.idx = cur;
+        if constexpr (!kRollback) e.p.snap.idx = cur;
         rebuild_space_grid(e.slot);
         return;
     }
@@ -274,7 +339,7 @@ void World::toggle_entry(UndoEntry &e) {
         auto &sp = spaces_[e.slot];
         const SpaceAtmoState cur = sp.atmo;
         const SpaceAtmoState target = undo_atmos_[e.p.snap.idx];
-        undo_atmos_[e.p.snap.idx] = cur;
+        if constexpr (!kRollback) undo_atmos_[e.p.snap.idx] = cur;
         if (cur.present && !target.present) unlink_atmo_order(e.slot);
         if (cur.from_uid != 0 && target.from_uid == 0) unlink_trans_list(e.slot);
         sp.atmo = target;
@@ -283,18 +348,31 @@ void World::toggle_entry(UndoEntry &e) {
         return;
     }
     case UndoOp::create_item: {
-        const auto snap_idx = static_cast<std::uint32_t>(undo_item_snaps_.size());
-        undo_item_snaps_.push_back(snapshot_item_for_undo(e.slot));
-        destroy_item_leaf(e.slot);
-        e.op = UndoOp::destroy_item;
-        e.p.snap.idx = snap_idx;
-        return;
+        if constexpr (kRollback) {
+            destroy_item_leaf(e.slot, true);
+            return;
+        } else {
+            if (e.p.snap.idx == kNoSnap) {
+                e.p.snap.idx = static_cast<std::uint32_t>(undo_item_snaps_.size());
+                undo_item_snaps_.push_back(snapshot_item_for_undo(e.slot));
+            } else {
+                undo_item_snaps_[e.p.snap.idx] = snapshot_item_for_undo(e.slot);
+            }
+            destroy_item_leaf(e.slot, false);
+            e.op = UndoOp::destroy_item;
+            return;
+        }
     }
     case UndoOp::destroy_item: {
         const auto &snap = undo_item_snaps_[e.p.snap.idx];
         restore_item_from_snap(snap);
-        e.op = UndoOp::create_item;
-        e.slot = snap.slot;
+        if constexpr (!kRollback) {
+            e.op = UndoOp::create_item;
+            e.slot = snap.slot;
+            if constexpr (kReplay) {
+                if (replay_marks && e.p.snap.idx >= replay_marks->items) e.p.snap.idx = kNoSnap;
+            }
+        }
         return;
     }
     case UndoOp::move_same_space: {
@@ -305,9 +383,13 @@ void World::toggle_entry(UndoEntry &e) {
         item_loc_[s].x = e.p.move_same.x;
         item_loc_[s].y = e.p.move_same.y;
         place_item_in_grid(s);
-        e.p.move_same.x = cur_x;
-        e.p.move_same.y = cur_y;
-        if (e.flags & 1U) std::swap(item_rev_[s], e.p.move_same.rev);
+        if constexpr (kRollback) {
+            if (e.flags & 1U) item_rev_[s] = e.p.move_same.rev;
+        } else {
+            e.p.move_same.x = cur_x;
+            e.p.move_same.y = cur_y;
+            if (e.flags & 1U) std::swap(item_rev_[s], e.p.move_same.rev);
+        }
         return;
     }
     case UndoOp::move_cross_space: {
@@ -332,31 +414,51 @@ void World::toggle_entry(UndoEntry &e) {
         item_loc_[s].y = snap.old_y;
         place_item_in_grid(s);
 
-        snap.old_sp = cur_sp;
-        snap.old_x = cur_x;
-        snap.old_y = cur_y;
-        snap.old_prev = cur_prev;
-        snap.old_next = cur_next;
+        if constexpr (!kRollback) {
+            snap.old_sp = cur_sp;
+            snap.old_x = cur_x;
+            snap.old_y = cur_y;
+            snap.old_prev = cur_prev;
+            snap.old_next = cur_next;
+        }
         return;
     }
     case UndoOp::item_swap: {
         auto &swap = e.p.item_swap;
         swap_item_cells(e.slot, swap.other);
-        std::swap(item_rev_[e.slot], swap.rev);
-        std::swap(item_rev_[swap.other], swap.other_rev);
+        if constexpr (kRollback) {
+            item_rev_[e.slot] = swap.rev;
+            item_rev_[swap.other] = swap.other_rev;
+        } else {
+            std::swap(item_rev_[e.slot], swap.rev);
+            std::swap(item_rev_[swap.other], swap.other_rev);
+        }
         return;
     }
     case UndoOp::item_rev: {
-        std::swap(item_rev_[e.slot], e.p.u64.a);
+        if constexpr (kRollback) {
+            item_rev_[e.slot] = e.p.u64.a;
+        } else {
+            std::swap(item_rev_[e.slot], e.p.u64.a);
+        }
         return;
     }
     case UndoOp::item_hold: {
-        std::swap(item_hold_[e.slot], e.p.u64.a);
+        if constexpr (kRollback) {
+            item_hold_[e.slot] = e.p.u64.a;
+        } else {
+            std::swap(item_hold_[e.slot], e.p.u64.a);
+        }
         return;
     }
     case UndoOp::item_counter_set: {
-        std::swap(item_counters_[e.slot][e.aux16].state, e.p.counter_rev.state);
-        if (e.flags & 1U) std::swap(item_rev_[e.slot], e.p.counter_rev.rev);
+        if constexpr (kRollback) {
+            item_counters_[e.slot][e.aux16].state = e.p.counter_rev.state;
+            if (e.flags & 1U) item_rev_[e.slot] = e.p.counter_rev.rev;
+        } else {
+            std::swap(item_counters_[e.slot][e.aux16].state, e.p.counter_rev.state);
+            if (e.flags & 1U) std::swap(item_rev_[e.slot], e.p.counter_rev.rev);
+        }
         return;
     }
     case UndoOp::item_counter_add: {
@@ -369,45 +471,64 @@ void World::toggle_entry(UndoEntry &e) {
                 item_counter_mask64_[e.slot] &= ~(std::uint64_t{1} << entry.idx);
             const bool cur_has = item_has_counters_[e.slot] != 0;
             item_has_counters_[e.slot] = snap.old_has_counters ? 1 : 0;
-            snap.uid = entry.uid;
-            snap.idx = entry.idx;
-            snap.state = entry.state;
-            snap.old_has_counters = cur_has;
-            snap.present = true;
+            if constexpr (!kRollback) {
+                snap.uid = entry.uid;
+                snap.idx = entry.idx;
+                snap.state = entry.state;
+                snap.old_has_counters = cur_has;
+                snap.present = true;
+            }
         } else {
             vec.insert_at(e.aux16, ItemCounterEntry{snap.uid, snap.idx, snap.state});
             if (snap.idx != kNoDef && snap.idx < 64)
                 item_counter_mask64_[e.slot] |= (std::uint64_t{1} << snap.idx);
             const bool cur_has = item_has_counters_[e.slot] != 0;
             item_has_counters_[e.slot] = snap.old_has_counters ? 1 : 0;
-            snap.old_has_counters = cur_has;
-            snap.present = false;
+            if constexpr (!kRollback) {
+                snap.old_has_counters = cur_has;
+                snap.present = false;
+            }
         }
         return;
     }
     case UndoOp::item_timer_set: {
-        std::swap(item_timer_deadlines_[e.slot][e.aux16], e.p.u64.a);
-        update_item_timer_wheel(e.slot);
+        if constexpr (kRollback) {
+            item_timer_deadlines_[e.slot][e.aux16] = e.p.u64.a;
+        } else {
+            std::swap(item_timer_deadlines_[e.slot][e.aux16], e.p.u64.a);
+        }
+        if (!item_timer_dirty_[e.slot]) {
+            item_timer_dirty_[e.slot] = 1;
+            dirty_timer_slots_.push_back(e.slot);
+        }
         return;
     }
     case UndoOp::create_job: {
         const Slot s = e.slot;
         const auto &j = jobs_[s];
-        const auto snap_idx = static_cast<std::uint32_t>(undo_job_snaps_.size());
-        undo_job_snaps_.push_back({
-            s,
-            j.id,
-            j.owner_slot,
-            j.recipe_idx,
-            j.recipe_uid,
-            j.duration_ms,
-            j.remaining_ms,
-            j.deadline_ms,
-            j.conditional,
-            j.ready,
-            j.prev,
-            j.next,
-        });
+        if constexpr (!kRollback) {
+            const DestroyedJobSnap snap{
+                s,
+                j.id,
+                j.owner_slot,
+                j.recipe_idx,
+                j.recipe_uid,
+                j.duration_ms,
+                j.remaining_ms,
+                j.deadline_ms,
+                j.conditional,
+                j.ready,
+                j.prev,
+                j.next,
+            };
+            if (e.p.snap.idx == kNoSnap) {
+                e.p.snap.idx = static_cast<std::uint32_t>(undo_job_snaps_.size());
+                undo_job_snaps_.push_back(snap);
+            } else {
+                undo_job_snaps_[e.p.snap.idx] = snap;
+            }
+            e.op = UndoOp::destroy_job;
+        }
         job_by_id_.erase(j.id);
         if (j.owner_slot != kNoSlot && item_job_slot_[j.owner_slot] == s) item_job_slot_[j.owner_slot] = kNoSlot;
         unlink_job_list(s);
@@ -417,9 +538,7 @@ void World::toggle_entry(UndoEntry &e) {
             job_wheel_.erase(s);
         jobs_[s].alive = false;
         --job_count_;
-        deferred_free_jobs_.push_back(s);
-        e.op = UndoOp::destroy_job;
-        e.p.snap.idx = snap_idx;
+        if constexpr (kRollback) deferred_free_jobs_.push_back(s);
         return;
     }
     case UndoOp::destroy_job: {
@@ -445,18 +564,32 @@ void World::toggle_entry(UndoEntry &e) {
         else
             job_wheel_.insert(s, j.deadline_ms);
         ++job_count_;
-        e.op = UndoOp::create_job;
-        e.slot = s;
+        if constexpr (!kRollback) {
+            e.op = UndoOp::create_job;
+            e.slot = s;
+            if constexpr (kReplay) {
+                if (replay_marks && e.p.snap.idx >= replay_marks->jobs) e.p.snap.idx = kNoSnap;
+            }
+        }
         return;
     }
     case UndoOp::job_clock: {
         auto &j = jobs_[e.slot];
-        std::swap(j.remaining_ms, e.p.u64.a);
-        std::swap(j.deadline_ms, e.p.u64.b);
-        const bool old_ready = (e.flags & 1U) != 0;
-        e.flags = j.ready ? 1U : 0U;
-        j.ready = old_ready;
-        if (!j.conditional) job_wheel_.rekey(e.slot, j.deadline_ms);
+        if constexpr (kRollback) {
+            j.remaining_ms = e.p.u64.a;
+            j.deadline_ms = e.p.u64.b;
+            j.ready = (e.flags & 1U) != 0;
+        } else {
+            std::swap(j.remaining_ms, e.p.u64.a);
+            std::swap(j.deadline_ms, e.p.u64.b);
+            const bool old_ready = (e.flags & 1U) != 0;
+            e.flags = j.ready ? 1U : 0U;
+            j.ready = old_ready;
+        }
+        if (!j.conditional && !j.wheel_dirty) {
+            j.wheel_dirty = true;
+            dirty_job_slots_.push_back(e.slot);
+        }
         return;
     }
     }
@@ -480,8 +613,17 @@ std::uint64_t World::count_population(
         }
         return 0;
     }
+    return count_population_in_space(find_space(origin.space), sel, reach, origin, stop_at);
+}
 
-    const Slot sp_slot = find_space(origin.space);
+std::uint64_t World::count_population_in_space(
+    Slot sp_slot,
+    const Selector &sel,
+    Reach reach,
+    BoardLoc origin,
+    std::uint64_t stop_at
+) const noexcept {
+    if (reach == Reach::world) return count_population(sel, reach, origin, stop_at);
     if (sp_slot == kNoSlot) return 0;
     const auto &sp = spaces_[sp_slot];
 
