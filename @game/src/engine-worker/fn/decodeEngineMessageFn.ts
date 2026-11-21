@@ -1,5 +1,6 @@
-// long-file: 1835 lines; SKB3 decoder shares one bounded cursor across command, query, control, snapshot, inspection, failure and tagged value frames per docs/skb3.md.
+// long-file: 1920 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
+import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
 const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
 const MAX_U32 = 0xffffffff;
@@ -389,18 +390,23 @@ const worldStateFn = (reader: Reader) => {
 	return state;
 };
 
-const checkpointFn = (reader: Reader) => {
-	const sequence = safeIntFn(reader, false);
-	const identityCursor = safeIntFn(reader, false);
-	const random = [
+const randomWordsFn = (reader: Reader): GameRandomStateSchema.Type => {
+	const words: GameRandomStateSchema.Type = [
 		safeIntFn(reader, false),
 		safeIntFn(reader, false),
 		safeIntFn(reader, false),
 		safeIntFn(reader, false),
 	];
 	for (let i = 0; i < 4; i++) {
-		if (random[i] > MAX_U32) reader.invalid = true;
+		if (words[i] > MAX_U32) reader.invalid = true;
 	}
+	return words;
+};
+
+const checkpointFn = (reader: Reader) => {
+	const sequence = safeIntFn(reader, false);
+	const identityCursor = safeIntFn(reader, false);
+	const random = randomWordsFn(reader);
 	const state = worldStateFn(reader);
 	return {
 		sequence,
@@ -1730,13 +1736,88 @@ const hasSkb3MagicFn = (bytes: Uint8Array): boolean => {
 	return bytes[0] === 0x53 && bytes[1] === 0x4b && bytes[2] === 0x42 && bytes[3] === 0x33;
 };
 
-/** Decode one explicit SKB3 message kind; malformed bytes never yield a partial value. */
-export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.Result => {
+interface Construct {
+	readonly config: unknown;
+	readonly preferences: {
+		readonly simpleMode: boolean;
+		readonly cheats: boolean;
+	};
+	readonly initial:
+		| {
+				readonly kind: "new";
+				readonly random: GameRandomStateSchema.Type;
+		  }
+		| {
+				readonly kind: "restore";
+				readonly checkpoint: unknown;
+		  }
+		| {
+				readonly kind: "restore_raw";
+				readonly checkpoint: unknown;
+		  };
+}
+
+const constructFn = (reader: Reader): Construct | undefined => {
+	const config = taggedValueFn(reader);
+	const preferences = {
+		simpleMode: boolFn(reader),
+		cheats: boolFn(reader),
+	};
+	switch (byteFn(reader)) {
+		case 0:
+			return {
+				config,
+				preferences,
+				initial: {
+					kind: "new",
+					random: randomWordsFn(reader),
+				},
+			};
+		case 1:
+			return {
+				config,
+				preferences,
+				initial: {
+					kind: "restore",
+					checkpoint: checkpointFn(reader),
+				},
+			};
+		case 2:
+			return {
+				config,
+				preferences,
+				initial: {
+					kind: "restore_raw",
+					checkpoint: taggedValueFn(reader),
+				},
+			};
+		default:
+			reader.invalid = true;
+			return undefined;
+	}
+};
+
+/** Decodes replies and host-local values by default. Reading a Construct request requires its kind. */
+export function decodeEngineMessageFn(bytes: Uint8Array): decodeEngineMessageFn.Result;
+export function decodeEngineMessageFn(
+	bytes: Uint8Array,
+	expected: typeof Skb3.MessageKind.Construct,
+): decodeEngineMessageFn.Result<Construct>;
+export function decodeEngineMessageFn(
+	bytes: Uint8Array,
+	expected?: typeof Skb3.MessageKind.Construct,
+): decodeEngineMessageFn.Result {
 	const failure = {
 		ok: false,
 		diagnostic: "Invalid C++ binary message bytes.",
 	} as const;
 	if (!hasSkb3MagicFn(bytes)) return failure;
+	const kind = bytes[4];
+	if (expected !== undefined && kind !== expected)
+		return {
+			ok: false,
+			diagnostic: `Expected an SKB3 Construct frame (message kind ${kind}).`,
+		};
 	const reader: Reader = {
 		bytes,
 		view: null,
@@ -1745,7 +1826,11 @@ export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.
 	};
 	try {
 		let value: unknown;
-		switch (bytes[4]) {
+		switch (kind) {
+			case Skb3.MessageKind.Construct:
+				if (expected === undefined) return failure;
+				value = constructFn(reader);
+				break;
 			case Skb3.MessageKind.Command: {
 				const flags = flagsFn(reader, 1);
 				const op = varintFn(reader);
@@ -1820,13 +1905,13 @@ export const decodeEngineMessageFn = (bytes: Uint8Array): decodeEngineMessageFn.
 	} catch {
 		return failure;
 	}
-};
+}
 
 export namespace decodeEngineMessageFn {
-	export type Result =
+	export type Result<Value = unknown> =
 		| {
 				readonly ok: true;
-				readonly value: unknown;
+				readonly value: Value;
 		  }
 		| {
 				readonly ok: false;

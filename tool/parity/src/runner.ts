@@ -66,10 +66,10 @@ await mkdir(resolve(output, "scenarios"), {
 	recursive: true,
 });
 
-const scenarios = await Effect.runPromise(
+const { scenarios, harvest } = await Effect.runPromise(
 	createParityScenariosFx({
 		root,
-		harvest: resolve(directory, ".out/harvest"),
+		harvest: resolve(directory, ".out/harvest/skb3"),
 		ticks,
 		seeds,
 		playerSteps,
@@ -101,6 +101,9 @@ const selected = (
 			: scenario,
 	);
 assert.ok(selected.length > 0, "No parity scenario matches the selection.");
+const incompleteHarvest =
+	selected.length === scenarios.length &&
+	(harvest.skipped > 0 || (harvest.accepted > 0 && !(seeds >= 1)));
 
 await Effect.runPromise(buildParityKernelFx("src/kernel.ts", resolve(output, "build")));
 const kernel = resolve(output, "build/kernel.mjs");
@@ -217,6 +220,7 @@ await writeFile(
 		{
 			reference: referenceSpec,
 			candidate: candidateSpec,
+			harvest,
 			coverage,
 			results,
 		},
@@ -232,10 +236,10 @@ for (const part of parts)
 			.join("\n")}`,
 	);
 console.log(
-	`\n${results.length - failed.length}/${results.length} scenarios in parity, ${comparedSteps} steps compared. Report: ${resolve(output, "report.json")}`,
+	`\n${results.length - failed.length}/${results.length} scenarios in parity, ${comparedSteps} steps compared.${incompleteHarvest ? " Harvest coverage incomplete." : ""} Report: ${resolve(output, "report.json")}`,
 );
 for (const result of failed)
 	console.log(
 		`\n${result.name}\n${JSON.stringify(result.kind === "crashed" ? result.crash : result.divergence, null, 2)}`,
 	);
-process.exitCode = failed.length === 0 ? 0 : 1;
+process.exitCode = failed.length > 0 || incompleteHarvest ? 1 : 0;

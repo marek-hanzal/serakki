@@ -2,39 +2,21 @@ import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { Effect } from "effect";
 import { resolve } from "node:path";
-import { z } from "zod";
+import { match } from "ts-pattern";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { EngineBenchmarkScenarios } from "~benchmark/constant/EngineBenchmarkScenarios";
 import { UltraConditionEngineBenchmarkScenario } from "~benchmark/constant/UltraConditionEngineBenchmarkScenario";
 import { UltraEngineBenchmarkScenario } from "~benchmark/constant/UltraEngineBenchmarkScenario";
 import { createEngineBenchmarkConfigFn } from "~benchmark/fn/createEngineBenchmarkConfigFn";
 import { mutateParityWorldFn } from "~parity/fn/mutateParityWorldFn";
+import { shiftParityIdentitiesFn } from "~parity/fn/shiftParityIdentitiesFn";
 import type { ParityScenarioSchema } from "~parity/schema/ParityScenarioSchema";
 
-const harvestedSchema = z.object({
-	config: z.unknown(),
-	preferences: z.object({
-		simpleMode: z.boolean(),
-		cheats: z.boolean(),
-	}),
-	initial: z.discriminatedUnion("kind", [
-		z.object({
-			kind: z.literal("new"),
-			random: z.tuple([
-				z.number(),
-				z.number(),
-				z.number(),
-				z.number(),
-			]),
-		}),
-		z.object({
-			kind: z.literal("restore"),
-			checkpoint: z.unknown(),
-		}),
-	]),
-});
+const candidateShift = 1000;
 
 /**
  * Every parity scenario: the benchmark worlds with their preparation lifecycle,
@@ -145,38 +127,103 @@ export const createParityScenariosFx = ({
 			ticksFn(`project/${project}/ticks`, config, false);
 			playersFn(project, config, seeds);
 		}
-		if (existsSync(harvest))
-			for (const file of (await readdir(harvest)).filter((name) => name.endsWith(".bin")).sort()) {
-				const decoded = decodeEngineMessageFn(await readFile(resolve(harvest, file)));
-				if (!decoded.ok) continue;
-				const world = harvestedSchema.safeParse(decoded.value);
-				if (!world.success) continue;
-				const harvested = {
-					config: {
-						kind: "core",
-						value: world.data.config,
-					},
-					preferences: world.data.preferences,
-					initial: world.data.initial,
-				} as const;
-				playersFn(`harvest/${file.slice(0, 12)}`, harvested.config, Math.min(seeds, 2), harvested);
-				if (harvested.initial.kind === "restore")
-					scenarios.push({
-						name: `shifted/${file.slice(0, 12)}`,
-						...harvested,
-						candidateShift: 1000,
-						script: {
-							kind: "player",
-							seed: 1,
-							steps: playerSteps,
-						},
-					});
-				const mutant = mutateParityWorldFn(harvested, Number.parseInt(file.slice(0, 8), 16));
-				if (mutant)
-					playersFn(`mutant/${file.slice(0, 12)}`, mutant.config, 1, {
-						preferences: harvested.preferences,
-						initial: mutant.initial,
-					});
+		const files = existsSync(harvest)
+			? (await readdir(harvest)).filter((name) => name.endsWith(".bin")).sort()
+			: [];
+		const skippedFiles: {
+			readonly file: string;
+			readonly reason: string;
+		}[] = [];
+		for (const file of files) {
+			let bytes: Buffer;
+			try {
+				bytes = await readFile(resolve(harvest, file));
+			} catch (error) {
+				skippedFiles.push({
+					file,
+					reason: String(error),
+				});
+				continue;
 			}
-		return scenarios;
+			if (bytes.toString("latin1", 0, 4) === "SKB2") {
+				skippedFiles.push({
+					file,
+					reason: "SKB2 recording. Collect a fresh SKB3 harvest.",
+				});
+				continue;
+			}
+			const decoded = decodeEngineMessageFn(bytes, Skb3.MessageKind.Construct);
+			if (!decoded.ok) {
+				skippedFiles.push({
+					file,
+					reason: decoded.diagnostic,
+				});
+				continue;
+			}
+			const world = decoded.value;
+			const harvested = {
+				config: {
+					kind: "core",
+					value: world.config,
+				},
+				preferences: world.preferences,
+				initial: match(world.initial)
+					.with(
+						{
+							kind: "restore_raw",
+						},
+						({ checkpoint }) => ({
+							kind: "restore" as const,
+							checkpoint,
+						}),
+					)
+					.otherwise((initial) => initial),
+			} as const;
+			const name = file.slice(0, 12);
+			playersFn(`harvest/${name}`, harvested.config, Math.min(seeds, 2), harvested);
+			// Keep raw checkpoint values for the base admission comparison.
+			if (world.initial.kind === "restore_raw") continue;
+			const shifted = match(world.initial)
+				.with(
+					{
+						kind: "restore",
+					},
+					({ checkpoint }) =>
+						CheckpointSchema.safeParse(shiftParityIdentitiesFn(checkpoint, candidateShift)),
+				)
+				.otherwise(() => undefined);
+			// The shifted cursor must still be able to issue an identity.
+			if (shifted?.success && shifted.data.identityCursor < Number.MAX_SAFE_INTEGER)
+				scenarios.push({
+					name: `shifted/${name}`,
+					...harvested,
+					candidateShift,
+					script: {
+						kind: "player",
+						seed: 1,
+						steps: playerSteps,
+					},
+				});
+			const mutant = mutateParityWorldFn(harvested, Number.parseInt(file.slice(0, 8), 16));
+			if (mutant)
+				playersFn(`mutant/${name}`, mutant.config, 1, {
+					preferences: harvested.preferences,
+					initial: mutant.initial,
+				});
+		}
+		const processed = files.length;
+		const skipped = skippedFiles.length;
+		const accepted = processed - skipped;
+		console.log(`Harvest: ${processed} processed, ${accepted} accepted, ${skipped} skipped.`);
+		for (const { file, reason } of skippedFiles)
+			console.error(`Skipping harvest/${file}: ${reason}`);
+		return {
+			scenarios,
+			harvest: {
+				processed,
+				accepted,
+				skipped,
+				skippedFiles,
+			},
+		};
 	});

@@ -6,8 +6,6 @@
 	"entry": ["src/runner.ts!", "src/kernel.ts!", "src/ab.ts!", "src/abKernel.ts!"],
 	"treatConfigHintsAsErrors": true,
 	"treatTagHintsAsErrors": true,
-	// Bundled @game sources import ts-pattern; the kernel build dedupes to this module's copy.
-	"ignoreDependencies": ["ts-pattern"],
 	// `harvest` runs Game's own Vitest installation inside @game; `ab` reads the power source with macOS `pmset`.
 	"ignoreBinaries": ["vitest", "pmset"]
 }
