@@ -25,7 +25,7 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Partial<StudioLocalBackend["preferences"]> & {
+	input: {
 		readonly diagnostics?: StudioLocalBackend["diagnostics"];
 		readonly studioProjects?: StudioProjectServiceOwnership;
 		readonly projectBackend?: ProjectBackend;
@@ -57,10 +57,6 @@ export const createDataApiTestFn = (
 		...base,
 		projectBackend: input.projectBackend ?? base.projectBackend,
 		mcpBackend: input.mcpBackend ?? base.mcpBackend,
-		preferences: {
-			...base.preferences,
-			...input,
-		},
 		diagnostics: input.diagnostics ?? base.diagnostics,
 	};
 	let admittedLocal = local;

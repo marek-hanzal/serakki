@@ -1,5 +1,5 @@
 import type { RegisteredRouter } from "@tanstack/react-router";
-import { bootstrapPreferencesFx } from "~/settings/fx/bootstrapPreferencesFx";
+import { bootstrapPlayerPreferencesFx } from "~/settings/fx/bootstrapPlayerPreferencesFx";
 import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";
 import { Deferred, Effect, Exit, Option, Scope } from "effect";
@@ -78,7 +78,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 				);
 				yield* bootstrapRendererLifecycleFx();
 				yield* bootstrapWindowModeSyncFx();
-				yield* bootstrapPreferencesFx();
+				yield* bootstrapPlayerPreferencesFx();
 				yield* bootstrapLauncherFx();
 
 				yield* bootstrapRendererControlledCloseFx({

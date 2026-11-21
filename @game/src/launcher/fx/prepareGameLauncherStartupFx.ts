@@ -4,7 +4,7 @@ import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 
 /** Completes the cheat preference readiness gate exactly once. */
@@ -27,7 +27,7 @@ const applyLauncherCheatAvailabilityHydrationFx = Effect.fn(
 export const prepareGameLauncherStartupFx = () =>
 	Effect.gen(function* () {
 		const catalog = yield* GameDirectoryCatalog;
-		const cheatAvailabilityFx = Preferences.pipe(
+		const cheatAvailabilityFx = PlayerPreferences.pipe(
 			Effect.flatMap((preferences) => preferences.readFx),
 			Effect.map((preferences) => preferences.cheats),
 			Effect.tap(applyLauncherCheatAvailabilityHydrationFx),

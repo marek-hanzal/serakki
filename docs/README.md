@@ -38,7 +38,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio passes its title to Game's [`createMainWindowFx`](../@game/main/createMainWindowFx.ts) from [`electronMainFx`](../@studio/main/electronMainFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer/fx/bootstrapRendererFx.ts) |
 | Game/Mini edition | [`edition`](../@game/src/edition/constant/SerakkiBuild.ts) |
 | Data roots, `--data` | [`data`](../@game/src/data/fn/createSerakkiUserDataPathsFn.ts) |
-| Preferences | [Game](../@game/src/settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/settings/fx/createPreferencesFx.ts) `settings` |
+| Preferences | Game `settings`: one owner [`createPreferencesFx`](../@game/src/settings/fx/createPreferencesFx.ts), transport [`createHttpPreferencesFx`](../@game/src/settings/fx/createHttpPreferencesFx.ts) and Settings model [`useSettingsModel`](../@game/src/settings/ui/useSettingsModel.ts) for every app's [`PreferencesSchema`](../@game/src/settings/schema/PreferencesSchema.ts); Game's player [`PlayerPreferencesSchema`](../@game/src/settings/schema/PlayerPreferencesSchema.ts) extends it; Studio adds [`SettingsGeneral`](../@studio/src/settings/ui/SettingsGeneral.tsx) |
 | Logs and support export | [`diagnostics`](../@game/src/diagnostics/constant/DiagnosticLogFiles.ts) |
 | Effect Cause classification: isolated failure, recovery, promotion | [`effect-cause`](../@game/src/effect-cause/fx/recoverExactCauseFailureFx.ts) |
 | Game session start/end log records | [`installGameSessionDiagnosticsFx`](../@game/src/playable-game/fx/installGameSessionDiagnosticsFx.ts) |

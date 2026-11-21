@@ -1,6 +1,7 @@
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
@@ -19,6 +20,7 @@ it("keeps a newer explicit tutorial reset when an earlier Board acknowledgement 
 	const scope = Effect.runSync(Scope.make());
 	const host = await Effect.runPromise(
 		createPreferencesFx({
+			schema: PlayerPreferencesSchema,
 			readFx: Effect.succeed(null),
 			writeFx: () => Effect.void,
 		}).pipe(Scope.provide(scope)),
@@ -74,6 +76,7 @@ it("retires admission and joins the accepted durable save after its Board waiter
 	const scope = Effect.runSync(Scope.make());
 	const host = await Effect.runPromise(
 		createPreferencesFx({
+			schema: PlayerPreferencesSchema,
 			readFx: Effect.succeed(null),
 			writeFx: () => Effect.void,
 		}).pipe(Scope.provide(scope)),

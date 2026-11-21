@@ -14,8 +14,9 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vitest";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { Preferences } from "~/settings/service/Preferences";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
@@ -29,20 +30,24 @@ export const gameIdentity = {
 	...createInstalledGameFixture().game,
 	requestFn: vi.fn(() => Promise.reject(new Error("Navigation must not change Simple mode."))),
 };
-export const updatePreferencesFn = vi.fn<Preferences["updateFx"]>(() => Effect.void);
+export const updatePreferencesFn = vi.fn<PlayerPreferences["updateFx"]>(() => Effect.void);
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
 	Effect.runPromise(
 		RendererRuntime.installFx(
-			Layer.succeed(Preferences, {
-				...FixedPreferences,
-				readFx: Effect.succeed({
-					...TestPreferences,
-					cursorSize: 48,
-					tutorialSeen: true,
-				}),
-				updateFx: (patch) => Effect.suspend(() => updatePreferencesFn(patch)),
-			}),
+			Layer.effect(Preferences, PlayerPreferences).pipe(
+				Layer.provideMerge(
+					Layer.succeed(PlayerPreferences, {
+						...FixedPreferences,
+						readFx: Effect.succeed({
+							...TestPlayerPreferences,
+							cursorSize: 48,
+							tutorialSeen: true,
+						}),
+						updateFx: (patch) => Effect.suspend(() => updatePreferencesFn(patch)),
+					}),
+				),
+			),
 		),
 	),
 );

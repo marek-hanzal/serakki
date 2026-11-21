@@ -1,26 +1,25 @@
-import { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { z } from "zod";
 import { SoundVolumeSchema } from "~/settings/schema/SoundVolumeSchema";
-import { CheatAvailabilitySchema } from "~/settings/schema/CheatAvailabilitySchema";
-import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { CursorSizeSchema } from "~/settings/schema/CursorSizeSchema";
 import { CursorSize } from "~/settings/constant/CursorSize";
 import { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
+import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 
-/** The shared user snapshot; native window state has its own owner. */
+/**
+ * The preferences every desktop application stores; an application's own schema extends it.
+ * Every field has a default, so parsing `{}` yields a fresh snapshot. Native window state has its
+ * own owner.
+ */
 export const PreferencesSchema = z.strictObject({
-	sound: z.strictObject({
-		master: SoundVolumeSchema,
-		music: SoundVolumeSchema,
-		sfx: SoundVolumeSchema,
-	}),
-	cheats: CheatAvailabilitySchema,
-	lastPackageId: OpaqueIdSchema.nullable(),
-	language: GameLanguageSchema.default("en"),
+	sound: z
+		.strictObject({
+			master: SoundVolumeSchema,
+			music: SoundVolumeSchema,
+			sfx: SoundVolumeSchema,
+		})
+		.default(defaultSoundSettings),
 	cursorSize: CursorSizeSchema.default(CursorSize.default),
-	tutorialSeen: z.boolean().default(false),
-	simpleMode: z.boolean().default(false),
 	graphics: GraphicsSettingsSchema.default(defaultGraphicsSettings),
 });
 

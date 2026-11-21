@@ -1,7 +1,3 @@
-import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
-import { createHttpGraphicsPreferencesFx } from "~studio/settings/fx/createHttpGraphicsPreferencesFx";
-import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
-import { createHttpCursorSizePreferencesFx } from "~studio/settings/fx/createHttpCursorSizePreferencesFx";
 import { Effect, Layer } from "effect";
 import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
@@ -19,8 +15,8 @@ import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { createHttpStudioMcpFx } from "~studio/authoring-mcp/fx/createHttpStudioMcpFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
-import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
-import { createHttpSoundPreferencesFx } from "~studio/settings/fx/createHttpSoundPreferencesFx";
+import { Preferences } from "~/settings/service/Preferences";
+import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
 
@@ -37,11 +33,7 @@ export const HttpBackendLayer = Layer.unwrap(
 			Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)),
 		);
 		const dataLayer = Layer.mergeAll(
-			Layer.effect(GraphicsPreferences, createHttpGraphicsPreferencesFx(connection)),
-
-			Layer.effect(CursorSizePreferences, createHttpCursorSizePreferencesFx(connection)),
-
-			Layer.effect(SoundPreferences, createHttpSoundPreferencesFx(connection)),
+			Layer.effect(Preferences, createHttpPreferencesFx(connection)),
 			projectLayer,
 		);
 		const studioLayer = Layer.mergeAll(

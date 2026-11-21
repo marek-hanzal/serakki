@@ -1,6 +1,5 @@
 import type { RegisteredRouter } from "@tanstack/react-router";
-import { bootstrapCursorSizeFx } from "~studio/settings/fx/bootstrapCursorSizeFx";
-import { bootstrapGraphicsSettingsFx } from "~studio/settings/fx/bootstrapGraphicsSettingsFx";
+import { bootstrapPreferencesFx } from "~/settings/fx/bootstrapPreferencesFx";
 import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";
 import { createHttpStudioCommandTransportFx } from "~studio/studio-command/fx/createHttpStudioCommandTransportFx";
 import { Deferred, Effect, Exit, Scope } from "effect";
@@ -69,8 +68,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 				);
 				yield* bootstrapRendererLifecycleFx();
 				yield* bootstrapWindowModeSyncFx();
-				yield* bootstrapCursorSizeFx();
-				yield* bootstrapGraphicsSettingsFx();
+				yield* bootstrapPreferencesFx();
 				yield* bootstrapLauncherFx();
 
 				const boardOwner = yield* StudioBoardGameResource;

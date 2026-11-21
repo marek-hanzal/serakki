@@ -34,20 +34,7 @@ export const SettingsStatus = () => {
 				.with(
 					{
 						kind: "pending",
-						action: P.union(
-							"graphics",
-							"simple-mode",
-							"cheat-tools",
-							"game-language",
-							"tutorial",
-						),
-					},
-					() => null,
-				)
-				.with(
-					{
-						kind: "pending",
-						action: "exit",
+						action: P.union("graphics", "preference", "exit"),
 					},
 					() => null,
 				)

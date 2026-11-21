@@ -2,7 +2,7 @@ import { expect, it } from "@effect/vitest";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 
 it.effect(
 	"retains a background persistence Cause when the last flush succeeds and still retires other owners",
@@ -25,12 +25,14 @@ it.effect(
 			);
 			const attempts: number[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: (bytes) =>
 					Effect.suspend(() => {
 						attempts.push(
-							PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
-								.sound.music,
+							PlayerPreferencesSchema.parse(
+								JSON.parse(new TextDecoder().decode(bytes)),
+							).sound.music,
 						);
 						return attempts.length === 1 ? Effect.failCause(cause) : Effect.void;
 					}),
@@ -99,12 +101,14 @@ it.effect(
 			);
 			const attempts: number[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: (bytes) =>
 					Effect.gen(function* () {
 						attempts.push(
-							PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
-								.sound.music,
+							PlayerPreferencesSchema.parse(
+								JSON.parse(new TextDecoder().decode(bytes)),
+							).sound.music,
 						);
 						if (attempts.length === 1) {
 							yield* Deferred.succeed(entered, undefined);

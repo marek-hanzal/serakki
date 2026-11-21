@@ -3,10 +3,10 @@ import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/Diagnostics
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
 import { useAtomValue } from "@effect/atom-react";
+import type { PropsWithChildren } from "react";
 
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
-import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 import { SettingsOpenActionRow } from "~/settings/ui/SettingsOpenActionRow";
 import { useSettingsDirectoryController } from "~/settings/ui/useSettingsDirectoryController";
 
@@ -35,7 +35,7 @@ const SettingsDiagnostics = () => {
 	);
 };
 
-const SettingsUserDataControls = () => {
+const SettingsUserDataControls = ({ children }: PropsWithChildren) => {
 	const { translate } = useGameTranslation();
 
 	const controller = useSettingsDirectoryController({
@@ -51,7 +51,7 @@ const SettingsUserDataControls = () => {
 				idleLabel="Open data folder"
 				onClickFn={controller.openFn}
 			/>
-			<SettingsHardReset />
+			{children}
 			{controller.error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
 					{translate("Opening data folder failed:")} {controller.error}
@@ -61,8 +61,11 @@ const SettingsUserDataControls = () => {
 	);
 };
 
-/** Native development controls shared by routed and in-game Settings after host admission. */
-export const SettingsDev = () => {
+/**
+ * Native development controls shared by routed and in-game Settings after host admission; an
+ * application adds its own data controls as children.
+ */
+export const SettingsDev = ({ children }: PropsWithChildren) => {
 	const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
 	const canOpenDiagnostics =
 		AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canOpen;
@@ -75,7 +78,9 @@ export const SettingsDev = () => {
 			data-ui="SettingsDev"
 		>
 			{canOpenDiagnostics ? <SettingsDiagnostics /> : null}
-			{canManageUserData ? <SettingsUserDataControls /> : null}
+			{canManageUserData ? (
+				<SettingsUserDataControls>{children}</SettingsUserDataControls>
+			) : null}
 		</section>
 	);
 };

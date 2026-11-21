@@ -18,6 +18,7 @@ import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectory
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { Preferences } from "~/settings/service/Preferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
@@ -32,6 +33,8 @@ import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnos
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
+import { ApplicationHardReset } from "~/data/service/ApplicationHardReset";
+import { createElectronApplicationHardResetFx } from "~/data/fx/createElectronApplicationHardResetFx";
 
 export interface TestRendererRuntimeProps {
 	readonly applicationDiagnostics?: ApplicationDiagnostics;
@@ -44,7 +47,7 @@ export interface TestRendererRuntimeProps {
 	readonly gameSaveStorage?: GameSaveStorage;
 	readonly directoryCatalog?: GameDirectoryCatalog;
 	readonly rendererLifecycle?: RendererLifecycle;
-	readonly preferences?: Preferences;
+	readonly preferences?: PlayerPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
 
 	/** Null deliberately omits a capability; undefined retains the native test default. */
@@ -106,6 +109,10 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 			Layer.succeed(ApplicationUserData, applicationUserData),
+			Layer.effect(
+				ApplicationHardReset,
+				createElectronApplicationHardResetFx(() => readTestRendererApiFn().userData),
+			),
 
 			Layer.succeed(GameDirectoryStorage, directoryStorage),
 			Layer.succeed(GameSaveStorage, gameSaveStorage),
@@ -119,6 +126,8 @@ export const createTestRendererRuntime = ({
 				).pipe(Effect.tap((owner) => Atom.set(GameDirectoryCatalogOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
 			lifecycleLayer,
+			Layer.succeed(PlayerPreferences, preferences),
+			// The same client serves Game's player preferences and their shared core.
 			Layer.succeed(Preferences, preferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
 			Layer.effect(

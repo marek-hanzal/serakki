@@ -1,6 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 
 import { useModelContext } from "~/settings/ui/useModelContext";
+import { usePlayerSettings } from "~/settings/ui/usePlayerSettings";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSemanticFn";
 
@@ -8,6 +9,7 @@ import { readControlCursorSemanticFn } from "~/primitive/fn/readControlCursorSem
 export const SettingsSimpleMode = ({ disabled }: { readonly disabled: boolean }) => {
 	const { translate } = useGameTranslation();
 	const model = useModelContext();
+	const player = usePlayerSettings();
 	const pending = model.status.kind === "pending";
 	return (
 		<div data-ui="SettingsSimpleMode">
@@ -28,11 +30,11 @@ export const SettingsSimpleMode = ({ disabled }: { readonly disabled: boolean })
 				</span>
 				<input
 					type="checkbox"
-					checked={model.simpleModePreference}
+					checked={player.simpleModePreference}
 					className="size-5 shrink-0 accent-accent"
 					disabled={disabled}
 					onChange={(event) =>
-						model.setSimpleModePreferenceFn(event.currentTarget.checked)
+						player.setSimpleModePreferenceFn(event.currentTarget.checked)
 					}
 				/>
 			</label>

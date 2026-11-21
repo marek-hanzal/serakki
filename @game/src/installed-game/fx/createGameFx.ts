@@ -2,7 +2,7 @@ import { bindInstalledGamePreferencesFx } from "~/installed-game/fx/bindInstalle
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Clock, Effect, Exit, Scope } from "effect";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -39,7 +39,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			packageId,
 		});
 		const saveStorage = yield* GameSaveStorage;
-		const preferences = yield* Preferences;
+		const preferences = yield* PlayerPreferences;
 		const clock = yield* Clock.Clock;
 		const saveKey = {
 			packageId: loaded.descriptor.packageId,

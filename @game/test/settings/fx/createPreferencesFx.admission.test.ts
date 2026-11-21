@@ -4,7 +4,7 @@ import { TestClock } from "effect/testing";
 import { PreferenceError } from "~/settings/error/PreferenceError";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 
 it.effect(
 	"preserves a mixed initial read Cause without seeding memory or scheduling persistence",
@@ -30,6 +30,7 @@ it.effect(
 			let reads = 0;
 			let writes = 0;
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.suspend(() => {
 					reads += 1;
 					return reads === 1 ? Effect.failCause(cause) : Effect.succeed(stored);
@@ -68,6 +69,7 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 		let reads = 0;
 		const saved: number[] = [];
 		const preferences = yield* createPreferencesFx({
+			schema: PlayerPreferencesSchema,
 			readFx: Effect.suspend(() => {
 				reads += 1;
 				return readFailure === undefined
@@ -77,8 +79,8 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 			writeFx: (bytes) =>
 				Effect.sync(() => {
 					saved.push(
-						PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes))).sound
-							.music,
+						PlayerPreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)))
+							.sound.music,
 					);
 				}),
 		});

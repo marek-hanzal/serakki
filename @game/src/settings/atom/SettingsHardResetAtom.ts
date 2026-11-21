@@ -1,5 +1,5 @@
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { ApplicationHardReset } from "~/data/service/ApplicationHardReset";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -20,8 +20,7 @@ type HardResetState =
 
 const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 	Effect.gen(function* () {
-		const userData = yield* ApplicationUserData;
-		return yield* userData.hardResetFx;
+		return yield* (yield* ApplicationHardReset).requestFx;
 	}),
 ).pipe(Atom.keepAlive);
 

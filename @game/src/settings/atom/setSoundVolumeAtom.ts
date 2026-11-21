@@ -5,7 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type { SoundChannelSchema } from "~/settings/schema/SoundChannelSchema";
 import { SoundVolumeSchema } from "~/settings/schema/SoundVolumeSchema";
 import { Preferences } from "~/settings/service/Preferences";
-import { SoundSettingsAtom } from "./SoundSettingsAtom";
+import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 
 /** Valid slider commands settle admission and projection together, including after control retirement. */
 export const setSoundVolumeAtom = RendererCommandRuntime.fn(

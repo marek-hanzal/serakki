@@ -6,14 +6,15 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import type { useSettingsModel } from "~/settings/ui/useSettingsModel";
+import type { usePlayerSettings } from "~/settings/ui/usePlayerSettings";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { buttonByText, renderSettings } from "./Settings.test/fixture";
 
 let latest: useSettingsModel.Output | undefined;
+let latestPlayer: usePlayerSettings.Output | undefined;
 vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
+	const original = await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
 	return {
 		...original,
 		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {
@@ -22,14 +23,33 @@ vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
 		},
 	};
 });
-const readModelFn = () => {
-	if (latest === undefined) throw new Error("Expected Settings model.");
-	return latest;
+vi.mock("~/settings/ui/usePlayerSettings", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/settings/ui/usePlayerSettings")>();
+	return {
+		...original,
+		usePlayerSettings: () => {
+			latestPlayer = original.usePlayerSettings();
+			return latestPlayer;
+		},
+	};
+});
+/** The mounted Game page's core model and player preference callbacks. */
+interface View {
+	readonly model: useSettingsModel.Output;
+	readonly player: usePlayerSettings.Output;
+}
+const readViewFn = (): View => {
+	if (latest === undefined || latestPlayer === undefined)
+		throw new Error("Expected Settings model.");
+	return {
+		model: latest,
+		player: latestPlayer,
+	};
 };
 const changes = [
 	{
 		name: "window mode",
-		invokeFn: (model: useSettingsModel.Output) => {
+		invokeFn: ({ model }: View) => {
 			if (model.selectWindowModeFn === undefined)
 				throw new Error("Expected window capability.");
 			model.selectWindowModeFn("bordered");
@@ -37,15 +57,15 @@ const changes = [
 	},
 	{
 		name: "cheat availability",
-		invokeFn: (model: useSettingsModel.Output) => model.setCheatToolsAvailableFn(true),
+		invokeFn: ({ player }: View) => player.setCheatToolsAvailableFn(true),
 	},
 	{
 		name: "language",
-		invokeFn: (model: useSettingsModel.Output) => model.setGameLanguageFn("cs"),
+		invokeFn: ({ player }: View) => player.setGameLanguageFn("cs"),
 	},
 	{
 		name: "sound volume",
-		invokeFn: (model: useSettingsModel.Output) => model.setSoundVolumeFn("master", 35),
+		invokeFn: ({ model }: View) => model.setSoundVolumeFn("master", 35),
 	},
 ] as const;
 
@@ -55,6 +75,7 @@ beforeAll(() => {
 });
 beforeEach(() => {
 	latest = undefined;
+	latestPlayer = undefined;
 });
 afterAll(() => RendererRuntime.dispose());
 
@@ -62,9 +83,9 @@ it.each(changes.slice(1))(
 	"retires $name callbacks on Settings leave and rejects them after reentry",
 	async ({ name, invokeFn }) => {
 		const f = await renderSettings([
-			"/settings/sound",
+			"/settings/game",
 		]);
-		const old = readModelFn();
+		const old = readViewFn();
 		await act(async () => {
 			await f.router.navigate({
 				to: "/main-menu",
@@ -79,7 +100,7 @@ it.each(changes.slice(1))(
 		});
 		expect(f.writeWindowMode).not.toHaveBeenCalled();
 		expect(f.updatePreferences).not.toHaveBeenCalled();
-		await act(async () => invokeFn(readModelFn()));
+		await act(async () => invokeFn(readViewFn()));
 		await vi.waitFor(() => {
 			if (name === "window mode")
 				expect(f.writeWindowMode).toHaveBeenCalledExactlyOnceWith("bordered");
@@ -106,13 +127,13 @@ it("rejects all preference callbacks in the same stack as Back and throughout it
 	const f = await renderSettings(
 		[
 			"/game/exact.package",
-			"/settings/sound",
+			"/settings/game",
 		],
 		{
 			beforeGameLoadFn: () => leaving.promise,
 		},
 	);
-	const old = readModelFn();
+	const old = readViewFn();
 	try {
 		await act(async () => {
 			buttonByText(f.container, "Back").click();
@@ -123,7 +144,7 @@ it("rejects all preference callbacks in the same stack as Back and throughout it
 			action: "exit",
 		});
 		await act(async () => {
-			for (const change of changes) change.invokeFn(readModelFn());
+			for (const change of changes) change.invokeFn(readViewFn());
 		});
 		expect(f.writeWindowMode).not.toHaveBeenCalled();
 		expect(f.updatePreferences).not.toHaveBeenCalled();
@@ -142,24 +163,24 @@ it.each([
 	"settles accepted %s after Settings retirement while refusing later input from that visit",
 	async (kind) => {
 		const f = await renderSettings([
-			"/settings/sound",
+			"/settings/game",
 		]);
 		const saving = Promise.withResolvers<void>();
 		const writeFn = f.updatePreferences;
 		writeFn.mockReturnValueOnce(saving.promise);
-		const old = readModelFn();
+		const old = readViewFn();
 		try {
 			await act(async () => {
-				if (kind === "sound") old.setSoundVolumeFn("music", 25);
-				else old.setGameLanguageFn("cs");
+				if (kind === "sound") old.model.setSoundVolumeFn("music", 25);
+				else old.player.setGameLanguageFn("cs");
 			});
 			await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 			await act(async () => {
 				await f.router.navigate({
 					to: "/main-menu",
 				});
-				if (kind === "sound") old.setSoundVolumeFn("music", 90);
-				else old.setGameLanguageFn("en");
+				if (kind === "sound") old.model.setSoundVolumeFn("music", 90);
+				else old.player.setGameLanguageFn("en");
 			});
 			expect(writeFn).toHaveBeenCalledOnce();
 			await act(async () => saving.resolve());
@@ -169,10 +190,10 @@ it.each([
 			});
 			await act(async () => {
 				await f.router.navigate({
-					to: "/settings/sound",
+					to: "/settings/game",
 				});
-				if (kind === "sound") readModelFn().setSoundVolumeFn("music", 45);
-				else readModelFn().setGameLanguageFn("zh-Hans");
+				if (kind === "sound") readViewFn().model.setSoundVolumeFn("music", 45);
+				else readViewFn().player.setGameLanguageFn("zh-Hans");
 			});
 			await vi.waitFor(() => {
 				if (kind === "sound") {

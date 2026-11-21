@@ -1,8 +1,5 @@
-import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
 import { GraphicsSettingsAtom } from "~/settings/atom/GraphicsSettingsAtom";
 import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
-import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
-import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 import { setCursorSizeAtom } from "~/settings/atom/setCursorSizeAtom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
@@ -20,15 +17,13 @@ import {
 } from "react";
 import { type WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
+import type { SettingsCommand } from "~/settings/type/SettingsCommand";
 import { type SettingsCommandState } from "~/settings/type/SettingsCommandState";
 import { type SoundChannelSchema } from "~/settings/schema/SoundChannelSchema";
 import { type SoundSettings } from "~/settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/settings/atom/setSoundVolumeAtom";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { TutorialSeenAtom } from "~/game-onboarding/atom/TutorialSeenAtom";
 export namespace useSettingsModel {
 	export interface Output {
 		readonly blocked: boolean;
@@ -37,27 +32,28 @@ export namespace useSettingsModel {
 			setting: keyof GraphicsSettingsSchema.Type,
 			enabled: boolean,
 		) => void;
-		readonly gameLanguage: GameLanguageSchema.Type;
 		readonly cursorSize: number;
 		readonly setCursorSizeFn: (size: number) => void;
-		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
-		readonly cheatToolsAvailable: boolean;
-		readonly simpleModePreference: boolean;
-		readonly setSimpleModePreferenceFn: (enabled: boolean) => void;
-		readonly tutorialSeen: AsyncResult.AsyncResult<boolean, unknown>;
-		readonly setTutorialSeenFn: (seen: boolean) => void;
 		readonly status: SettingsCommandState;
 		readonly sound: SoundSettings;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly goBackFn: () => void;
 		readonly onSectionClickFn: (event: MouseEvent<HTMLAnchorElement>) => void;
 		readonly selectWindowModeFn?: (mode: WindowModeSchema.Type) => void;
-		readonly setCheatToolsAvailableFn: (available: boolean) => void;
 		readonly setSoundVolumeFn: (channel: SoundChannelSchema.Type, volume: number) => void;
+		/** Admits an application's own preference write while this view is current. */
+		readonly runPreferenceFn: (
+			command: Extract<
+				SettingsCommand,
+				{
+					readonly action: "preference";
+				}
+			>,
+		) => void;
 	}
 }
 
-/** Owns application settings commands and the one Escape lifecycle for the settings surface. */
+/** Owns every desktop application's settings commands and the one Escape lifecycle for the settings surface. */
 export const useSettingsModel = ({
 	onBackFx,
 }: {
@@ -69,17 +65,13 @@ export const useSettingsModel = ({
 	const navigationPending = useRouterState({
 		select: (state) => state.status === "pending",
 	});
-	const cheatToolsAvailable = useAtomValue(CheatAvailabilityAtom);
 	const windowModeAvailable = Option.isSome(
 		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
 	);
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);
 	const graphics = useAtomValue(GraphicsSettingsAtom);
-	const gameLanguage = useAtomValue(GameLanguageAtom);
 	const cursorSize = useAtomValue(CursorSizeAtom);
-	const tutorialSeen = useAtomValue(TutorialSeenAtom);
-	const simpleModePreference = useAtomValue(SimpleModePreferenceAtom);
 	const setCursorSizeFn = useAtomSet(setCursorSizeAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
@@ -160,32 +152,6 @@ export const useSettingsModel = ({
 			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending") return;
 			setCursorSizeFn(size);
 		},
-		gameLanguage,
-		setGameLanguageFn: (language) => {
-			if (!canActFn()) return;
-			runCommandFn({
-				action: "game-language",
-				language,
-			});
-		},
-		cheatToolsAvailable,
-		simpleModePreference,
-		setSimpleModePreferenceFn: (enabled) => {
-			if (!canActFn()) return;
-			runCommandFn({
-				action: "simple-mode",
-				enabled,
-			});
-		},
-		tutorialSeen,
-		setTutorialSeenFn: (seen) => {
-			const current = registry.get(TutorialSeenAtom);
-			if (!canActFn() || !AsyncResult.isSuccess(current) || current.waiting) return;
-			runCommandFn({
-				action: "tutorial",
-				seen,
-			});
-		},
 		status: commandState,
 		sound,
 		windowMode,
@@ -203,19 +169,16 @@ export const useSettingsModel = ({
 						mode,
 					});
 				},
-		setCheatToolsAvailableFn: (available: boolean) => {
-			if (!canActFn()) return;
-			runCommandFn({
-				action: "cheat-tools",
-				available,
-			});
-		},
 		setSoundVolumeFn: (channel, volume) => {
 			if (!canActFn() || registry.get(SettingsCommandAtom).kind === "pending") return;
 			setSoundVolumeFn({
 				channel,
 				volume,
 			});
+		},
+		runPreferenceFn: (command) => {
+			if (!canActFn()) return;
+			runCommandFn(command);
 		},
 	};
 };

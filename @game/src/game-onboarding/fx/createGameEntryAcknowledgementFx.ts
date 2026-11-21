@@ -1,7 +1,7 @@
 import { Effect, Fiber } from "effect";
 
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import type { Preferences } from "~/settings/service/Preferences";
+import type { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 /** Installed lifecycle joins this exact accepted workflow before closing its Worker or save host. */
@@ -11,7 +11,7 @@ export const createGameEntryAcknowledgementFx = Effect.fn("createGameEntryAcknow
 		preferences,
 	}: {
 		readonly game: Pick<GameWorkerClient, "requestFn" | "getStatusFn">;
-		readonly preferences: Preferences;
+		readonly preferences: PlayerPreferences;
 	}) {
 		const runForkFn = Effect.runForkWith(yield* Effect.context<never>());
 		let retired = false;

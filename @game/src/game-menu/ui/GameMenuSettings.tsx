@@ -11,6 +11,7 @@ import { SettingsGame } from "~/settings/ui/SettingsGame";
 import { SettingsGraphics } from "~/settings/ui/SettingsGraphics";
 import { SettingsSound } from "~/settings/ui/SettingsSound";
 import { SettingsDev } from "~/settings/ui/SettingsDev";
+import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
@@ -82,7 +83,11 @@ export const GameMenuSettings = ({ onCloseFn }: { readonly onCloseFn: () => bool
 						.with("Game", () => <SettingsGame />)
 						.with("Graphics", () => <SettingsGraphics />)
 						.with("Sound", () => <SettingsSound />)
-						.with("Dev", () => <SettingsDev />)
+						.with("Dev", () => (
+							<SettingsDev>
+								<SettingsHardReset />
+							</SettingsDev>
+						))
 						.exhaustive()}
 				</SettingsPanel>
 			</ModelProvider>

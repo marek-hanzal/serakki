@@ -1,10 +1,10 @@
 import { Effect } from "effect";
-import type { Preferences } from "~/settings/service/Preferences";
-import { TestPreferences } from "~test/support/TestPreferences";
+import type { PlayerPreferences } from "~/settings/service/PlayerPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 
 /** A host that reads the fresh snapshot and accepts and discards every write. */
-export const FixedPreferences: Preferences = {
-	readFx: Effect.succeed(TestPreferences),
+export const FixedPreferences: PlayerPreferences = {
+	readFx: Effect.succeed(TestPlayerPreferences),
 	updateFx: () => Effect.void,
 	readTutorialWriteRevisionFn: () => 0,
 	acknowledgeTutorialIfUnchangedFx: () => Effect.void,

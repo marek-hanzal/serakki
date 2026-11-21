@@ -2,7 +2,7 @@ import { Cause, Effect, Exit, FileSystem, PlatformError, Scope } from "effect";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPreferencesFx";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 
@@ -34,6 +34,7 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 				);
 				let reads = 0;
 				const preferences = yield* createFilesystemPreferencesFx({
+					schema: PlayerPreferencesSchema,
 					root: "/preferences",
 				}).pipe(
 					Effect.provideService(
@@ -111,6 +112,7 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					}),
 				);
 				const preferences = yield* createFilesystemPreferencesFx({
+					schema: PlayerPreferencesSchema,
 					root,
 				}).pipe(
 					Scope.provide(owner),
@@ -135,7 +137,7 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 						new TextDecoder().decode(initial),
 					);
 					expect(
-						PreferencesSchema.parse(
+						PlayerPreferencesSchema.parse(
 							JSON.parse(
 								new TextDecoder().decode(yield* fileSystem.readFile(pending)),
 							),
@@ -176,6 +178,7 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					).toBe(true);
 					yield* Effect.scoped(
 						createFilesystemPreferencesFx({
+							schema: PlayerPreferencesSchema,
 							root,
 						}).pipe(
 							Effect.flatMap((fresh) =>
@@ -188,7 +191,7 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 						),
 					);
 					expect(
-						PreferencesSchema.parse(
+						PlayerPreferencesSchema.parse(
 							JSON.parse(
 								new TextDecoder().decode(yield* fileSystem.readFile(target)),
 							),

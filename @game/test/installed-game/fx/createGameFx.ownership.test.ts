@@ -1,7 +1,6 @@
-// long-file: 256 lines; one createGameFx ownership scenario; the bulk is the composed renderer service graph and a literal cyclic-Inventory save.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
@@ -152,7 +151,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 			.pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
-				Effect.provideService(Preferences, FixedPreferences),
+				Effect.provideService(PlayerPreferences, FixedPreferences),
 				Effect.provideService(GameSaveStorage, saveStorage),
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.tap((game) =>

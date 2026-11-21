@@ -1,4 +1,4 @@
-// long-file: 300 lines; one Settings route harness shared by the five Settings tests: router, registry, renderer runtime, mocked preference writes and their cleanup.
+// long-file: 301 lines; one Settings route harness shared by the five Settings tests: router, registry, renderer runtime, mocked preference writes and their cleanup.
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext } from "@effect/atom-react";
@@ -16,8 +16,9 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
-import { TestPreferences } from "~test/support/TestPreferences";
+import type { PreferencesPatch } from "~/settings/type/PreferencesPatch";
+import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~/@routes/_app/_launcher/settings";
@@ -123,9 +124,9 @@ export const renderSettings = async (
 	} = {},
 ) => {
 	const deferred = createDeferred();
-	const updatePreferences = vi.fn<(patch: PreferencesPatchSchema.Type) => Promise<void>>(() =>
-		Promise.resolve(),
-	);
+	const updatePreferences = vi.fn<
+		(patch: PreferencesPatch<PlayerPreferencesSchema.Type>) => Promise<void>
+	>(() => Promise.resolve());
 	const openDiagnostics = vi.fn(() => Promise.resolve());
 	const hardReset = vi.fn(() => Promise.resolve());
 	const openUserData = vi.fn(() => Promise.resolve());
@@ -151,7 +152,7 @@ export const renderSettings = async (
 		configurable: true,
 		value: {
 			preferences: {
-				readFn: async () => TestPreferences,
+				readFn: async () => TestPlayerPreferences,
 				updateFn: updatePreferences,
 			},
 			diagnostics: {

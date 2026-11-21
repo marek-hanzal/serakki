@@ -1,49 +1,12 @@
-import { setSimpleModePreferenceAtom } from "~/settings/atom/setSimpleModePreferenceAtom";
 import { setGraphicsSettingAtom } from "~/settings/atom/setGraphicsSettingAtom";
-import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
-import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
-import { setGameLanguageAtom } from "~/game-language/atom/setGameLanguageAtom";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { match, P } from "ts-pattern";
-import { setCheatAvailabilityAtom } from "~/settings/atom/setCheatAvailabilityAtom";
+import { match } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
-import { setTutorialSeenAtom } from "~/game-onboarding/atom/setTutorialSeenAtom";
+import type { SettingsCommand } from "~/settings/type/SettingsCommand";
 import type { SettingsCommandState } from "~/settings/type/SettingsCommandState";
-
-type SettingsCommand =
-	| {
-			readonly action: "graphics";
-			readonly setting: keyof GraphicsSettingsSchema.Type;
-			readonly enabled: boolean;
-	  }
-	| {
-			readonly action: "simple-mode";
-			readonly enabled: boolean;
-	  }
-	| {
-			readonly action: "tutorial";
-			readonly seen: boolean;
-	  }
-	| {
-			readonly action: "game-language";
-			readonly language: GameLanguageSchema.Type;
-	  }
-	| {
-			readonly action: "cheat-tools";
-			readonly available: boolean;
-	  }
-	| {
-			readonly action: "window-mode";
-			readonly mode: WindowModeSchema.Type;
-	  }
-	| {
-			readonly action: "exit";
-			readonly runFx: Effect.Effect<void, unknown, never>;
-	  };
 
 const SettingsCommandRequestAtom = Atom.make<
 	| {
@@ -73,30 +36,6 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 			)
 			.with(
 				{
-					action: "simple-mode",
-				},
-				({ enabled }) => get.setResult(setSimpleModePreferenceAtom, enabled),
-			)
-			.with(
-				{
-					action: "tutorial",
-				},
-				({ seen }) => get.setResult(setTutorialSeenAtom, seen),
-			)
-			.with(
-				{
-					action: "game-language",
-				},
-				({ language }) => get.setResult(setGameLanguageAtom, language),
-			)
-			.with(
-				{
-					action: "cheat-tools",
-				},
-				({ available }) => get.setResult(setCheatAvailabilityAtom, available),
-			)
-			.with(
-				{
 					action: "window-mode",
 				},
 				({ mode }) => get.setResult(setWindowModeAtom, mode),
@@ -106,6 +45,12 @@ const SettingsCommandRunnerAtom = Atom.make((get) => {
 					action: "exit",
 				},
 				({ runFx }) => runFx,
+			)
+			.with(
+				{
+					action: "preference",
+				},
+				({ runFx }) => runFx(get),
 			)
 			.exhaustive();
 	});
@@ -125,14 +70,48 @@ export const SettingsCommandAtom = Atom.writable(
 			return {
 				kind: "idle",
 			};
-		const label = match(command.action)
-			.with("graphics", () => "Graphics" as const)
-			.with("tutorial", () => "Tutorial" as const)
-			.with("simple-mode", () => "Simple mode" as const)
-			.with("cheat-tools", () => "Cheat tools" as const)
-			.with("window-mode", () => "Window" as const)
-			.with("game-language", () => "Language" as const)
-			.with("exit", () => undefined)
+		// A labeled command reports its save; an unlabeled one is navigation.
+		const report = match(command)
+			.returnType<
+				| {
+						readonly label: string;
+						readonly saved: boolean;
+				  }
+				| undefined
+			>()
+			.with(
+				{
+					action: "graphics",
+				},
+				() => ({
+					label: "Graphics",
+					saved: false,
+				}),
+			)
+			.with(
+				{
+					action: "window-mode",
+				},
+				() => ({
+					label: "Window",
+					saved: true,
+				}),
+			)
+			.with(
+				{
+					action: "preference",
+				},
+				({ label, saved }) => ({
+					label,
+					saved,
+				}),
+			)
+			.with(
+				{
+					action: "exit",
+				},
+				() => undefined,
+			)
 			.exhaustive();
 		const result = get(SettingsCommandRunnerAtom);
 		const unresolved = AsyncResult.isInitial(result) || result.waiting;
@@ -145,26 +124,25 @@ export const SettingsCommandAtom = Atom.writable(
 		if (AsyncResult.isFailure(result)) {
 			const failure = readExactCauseFailureFn(result.cause);
 			if (Option.isNone(failure)) throw result.cause;
-			return label === undefined
+			return report === undefined
 				? {
 						kind: "navigation-error",
 						error: failure.value,
 					}
 				: {
 						kind: "save-error",
-						label,
+						label: report.label,
 						error: failure.value,
 					};
 		}
-		return match(label)
-			.returnType<SettingsCommandState>()
-			.with(P.union(undefined, "Cheat tools", "Simple mode", "Graphics"), () => ({
-				kind: "idle",
-			}))
-			.otherwise((label) => ({
-				kind: "saved",
-				label,
-			}));
+		return report?.saved
+			? {
+					kind: "saved",
+					label: report.label,
+				}
+			: {
+					kind: "idle",
+				};
 	},
 	(context, command: SettingsCommand) => {
 		if (context.get(SettingsCommandRequestAtom) !== undefined) {

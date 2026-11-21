@@ -4,8 +4,8 @@ import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { Preferences } from "~/settings/service/Preferences";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
@@ -103,12 +103,12 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		restoreFx: mutateFx,
 		listFx: () => Effect.die("Entry reads Current directly."),
 	};
-	const preferences: Preferences = {
+	const preferences: PlayerPreferences = {
 		readTutorialWriteRevisionFn: () => 0,
 		acknowledgeTutorialIfUnchangedFx: mutateFx,
 		readFx: Effect.suspend(readPreferenceFx).pipe(
 			Effect.map((tutorialSeen) => ({
-				...TestPreferences,
+				...TestPlayerPreferences,
 				tutorialSeen,
 			})),
 		),
@@ -119,7 +119,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 			prepareGameEntryFx(packageId, newGame).pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
-				Effect.provideService(Preferences, preferences),
+				Effect.provideService(PlayerPreferences, preferences),
 				Effect.provide(TestEngineImageLayer),
 			),
 		);

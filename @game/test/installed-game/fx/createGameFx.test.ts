@@ -1,7 +1,8 @@
-// long-file: 317 lines; createGameFx session settlement: Entry and save joins, presentation activation, Worker transport failure recovery, Current diagnosis and package-failure classification on the createGameFx.test fixture.
+// long-file: 319 lines; createGameFx session settlement: Entry and save joins, presentation activation, Worker transport failure recovery, Current diagnosis and package-failure classification on the createGameFx.test fixture.
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
@@ -52,6 +53,7 @@ describe("createGameFx", () => {
 		const storages = await createStorages();
 		const host = Effect.runSync(
 			createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: () => Effect.void,
 			}).pipe(Scope.provide(readTransportScopeFn())),

@@ -1,9 +1,11 @@
-// long-file: 283 lines; the one renderer preferences client: write settlement order, rejection with interruption, read retirement and FIFO admission, and tutorial acknowledgement share one HTTP fixture.
+// long-file: 285 lines; the one renderer preferences client: write settlement order, rejection with interruption, read retirement and FIFO admission, and tutorial acknowledgement share one HTTP fixture.
 import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
-import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
+import { createPlayerPreferencesFx } from "~/settings/fx/createPlayerPreferencesFx";
+import type { PreferencesPatch } from "~/settings/type/PreferencesPatch";
+import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import type { BackendConnection } from "~/client/service/BackendConnection";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
 
@@ -15,10 +17,10 @@ const createConnectionFn = (fetchFn: BackendConnection["fetchFn"]): BackendConne
 });
 
 it("settles an interrupted admitted write before a newer change and retires a queued change", async () => {
-	const committed: PreferencesPatchSchema.Type[] = [];
+	const committed: PreferencesPatch<PlayerPreferencesSchema.Type>[] = [];
 	const app = createDataApiTestFn({
 		preferences: {
-			readFx: Effect.succeed(TestPreferences),
+			readFx: Effect.succeed(TestPlayerPreferences),
 			updateFx: (patch) =>
 				Effect.sync(() => {
 					committed.push(patch);
@@ -140,14 +142,14 @@ it("aborts a departed read, then orders a queued read after the admitted write b
 		Effect.andThen(Effect.never),
 		Effect.ensuring(Deferred.succeed(stopped, undefined)),
 	);
-	const writes: PreferencesPatchSchema.Type[] = [];
+	const writes: PreferencesPatch<PlayerPreferencesSchema.Type>[] = [];
 	let snapshotReady = false;
 	const app = createDataApiTestFn({
 		preferences: {
 			readFx: Effect.suspend(() =>
 				snapshotReady
 					? Effect.succeed({
-							...TestPreferences,
+							...TestPlayerPreferences,
 							tutorialSeen: writes.at(-1)?.tutorialSeen ?? false,
 						})
 					: pendingFx,
@@ -241,12 +243,12 @@ it("aborts a departed read, then orders a queued read after the admitted write b
 });
 
 it("does not overwrite an explicit tutorial reset with an older automatic acknowledgement", async () => {
-	const writes: PreferencesPatchSchema.Type[] = [];
+	const writes: PreferencesPatch<PlayerPreferencesSchema.Type>[] = [];
 	const release = Promise.withResolvers<void>();
 	const entered = Promise.withResolvers<void>();
 	const app = createDataApiTestFn({
 		preferences: {
-			readFx: Effect.succeed(TestPreferences),
+			readFx: Effect.succeed(TestPlayerPreferences),
 			updateFx: (patch) =>
 				Effect.sync(() => {
 					writes.push(patch);
@@ -260,7 +262,7 @@ it("does not overwrite an explicit tutorial reset with an older automatic acknow
 				await release.promise;
 				return app.fetch(new Request(input, init));
 			}),
-		),
+		).pipe(Effect.flatMap(createPlayerPreferencesFx)),
 	);
 	const revision = preferences.readTutorialWriteRevisionFn();
 	const reset = Effect.runPromise(

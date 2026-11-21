@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import type { CheatAvailabilitySchema } from "~/settings/schema/CheatAvailabilitySchema";
 
 /**
@@ -12,7 +12,7 @@ import type { CheatAvailabilitySchema } from "~/settings/schema/CheatAvailabilit
  */
 export const setCheatAvailabilityAtom = RendererCommandRuntime.fn(
 	(available: CheatAvailabilitySchema.Type) =>
-		Preferences.pipe(
+		PlayerPreferences.pipe(
 			Effect.flatMap((preferences) =>
 				preferences.updateFx({
 					cheats: available,

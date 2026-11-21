@@ -1,5 +1,5 @@
-// long-file: 270 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
-import { TestPreferences } from "~test/support/TestPreferences";
+// long-file: 268 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -240,7 +240,7 @@ export const setUpGameLoadRouteTest = () => {
 				forceCloseFn: vi.fn(),
 			},
 			preferences: {
-				readFn: async () => TestPreferences,
+				readFn: async () => TestPlayerPreferences,
 				updateFn: async () => undefined,
 			},
 			save: {

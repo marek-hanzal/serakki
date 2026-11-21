@@ -1,13 +1,13 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { TutorialSeenAtom } from "~/game-onboarding/atom/TutorialSeenAtom";
 
 /** An accepted Settings change settles in preference memory before refreshing its read. */
 export const setTutorialSeenAtom = RendererCommandRuntime.fn((seen: boolean) =>
 	Effect.gen(function* () {
-		yield* (yield* Preferences).updateFx({
+		yield* (yield* PlayerPreferences).updateFx({
 			tutorialSeen: seen,
 		});
 		yield* Atom.refresh(TutorialSeenAtom);

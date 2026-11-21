@@ -20,6 +20,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { Preferences } from "~/settings/service/Preferences";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
@@ -34,6 +35,8 @@ import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnos
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
+import { ApplicationHardReset } from "~/data/service/ApplicationHardReset";
+import { createElectronApplicationHardResetFx } from "~/data/fx/createElectronApplicationHardResetFx";
 
 // Refresh acquires a real Board session. Use the test host's scoped MessageChannel
 // through the same Worker constructor as the application.
@@ -109,6 +112,10 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		ApplicationUserData,
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 	),
+	Layer.effect(
+		ApplicationHardReset,
+		createElectronApplicationHardResetFx(() => readTestRendererApiFn().userData),
+	),
 );
 
 const RendererProcessCapabilitiesLayer = Layer.mergeAll(
@@ -120,7 +127,9 @@ const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 ).pipe(Layer.provideMerge(InstalledStorageLayer));
 
 const PreferencesLayer = Layer.mergeAll(
-	Layer.effect(Preferences, createTestPreferencesFx()),
+	Layer.effect(Preferences, PlayerPreferences).pipe(
+		Layer.provideMerge(Layer.effect(PlayerPreferences, createTestPreferencesFx())),
+	),
 	Layer.effect(
 		WindowModePreferences,
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),

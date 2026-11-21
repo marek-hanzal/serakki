@@ -7,8 +7,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Preferences } from "~/settings/service/Preferences";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 
@@ -24,16 +24,16 @@ vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: Effect.runSync,
 		runPromiseExit: (
-			effect: Effect.Effect<unknown, unknown, Preferences>,
+			effect: Effect.Effect<unknown, unknown, PlayerPreferences>,
 			options?: Effect.RunOptions,
 		) =>
 			Effect.runPromiseExit(
 				effect.pipe(
-					Effect.provideService(Preferences, {
+					Effect.provideService(PlayerPreferences, {
 						readTutorialWriteRevisionFn: () => 0,
 						acknowledgeTutorialIfUnchangedFx: () => Effect.void,
 						readFx: Effect.sync(() => ({
-							...TestPreferences,
+							...TestPlayerPreferences,
 							tutorialSeen: probes.seen,
 						})),
 						updateFx: () =>

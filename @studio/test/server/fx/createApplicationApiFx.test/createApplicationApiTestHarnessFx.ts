@@ -42,18 +42,8 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			runPromiseFn,
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),
 			preferences: {
-				graphicsPreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
-				cursorSizePreferences: {
-					readFx: unusedFx,
-					writeFx: () => unusedFx,
-				},
-				soundPreferences: {
-					readFx: unusedFx,
-					writeVolumeFx: () => unusedFx,
-				},
+				readFx: unusedFx,
+				updateFx: () => unusedFx,
 			},
 			diagnostics: {
 				writeFx: () => unusedFx,

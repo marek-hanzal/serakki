@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 
 /** Settings reads fresh preference memory each time it mounts, including after world entry. */
 export const TutorialSeenAtom = RendererCommandRuntime.atom(
-	Preferences.pipe(
+	PlayerPreferences.pipe(
 		Effect.flatMap((preferences) => preferences.readFx),
 		Effect.map((preferences) => preferences.tutorialSeen),
 	),

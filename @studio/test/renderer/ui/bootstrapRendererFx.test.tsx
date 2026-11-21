@@ -19,9 +19,8 @@ import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/crea
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { bootstrapRendererFx } from "~studio/renderer/fx/bootstrapRendererFx";
-import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
-import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
-import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
+import { Preferences } from "~/settings/service/Preferences";
+import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
@@ -99,13 +98,9 @@ const runBootstrapFn = (
 			Effect.provideService(StudioUnsavedChanges, owners.unsaved),
 			Effect.provideService(ProjectWriteAdmission, owners.writeAdmission),
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
-			Effect.provideService(CursorSizePreferences, {
-				readFx: Effect.succeed(48),
-				writeFx: () => Effect.void,
-			}),
-			Effect.provideService(GraphicsPreferences, {
-				readFx: Effect.succeed(defaultGraphicsSettings),
-				writeFx: () => Effect.void,
+			Effect.provideService(Preferences, {
+				readFx: Effect.succeed(PreferencesSchema.parse({})),
+				updateFx: () => Effect.void,
 			}),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provideService(WindowModePreferences, {

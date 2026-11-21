@@ -1,13 +1,15 @@
-// long-file: 312 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
+// long-file: 318 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
+import { setSimpleModePreferenceAtom } from "~/settings/atom/setSimpleModePreferenceAtom";
 import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 
 import { Effect, Exit, Layer, Scope } from "effect";
 import { it } from "@effect/vitest";
@@ -30,6 +32,7 @@ describe("createGameFx preferences", () => {
 		const scope = Effect.runSync(Scope.make());
 		const preferences = await Effect.runPromise(
 			createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: () => Effect.void,
 			}).pipe(Scope.provide(scope)),
@@ -197,6 +200,7 @@ describe("createGameFx preferences", () => {
 		const scope = Effect.runSync(Scope.make());
 		const preferences = await Effect.runPromise(
 			createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: () => Effect.void,
 			}).pipe(Scope.provide(scope)),
@@ -207,7 +211,7 @@ describe("createGameFx preferences", () => {
 		const writeAcknowledged = Promise.withResolvers<void>();
 		await Effect.runPromise(
 			RendererRuntime.installFx(
-				Layer.succeed(Preferences, {
+				Layer.succeed(PlayerPreferences, {
 					...FixedPreferences,
 					readFx: preferences.readFx,
 					updateFx: (patch) =>
@@ -243,8 +247,10 @@ describe("createGameFx preferences", () => {
 		try {
 			await bootstrapRead.promise;
 			registry.set(SettingsCommandAtom, {
-				action: "simple-mode",
-				enabled: true,
+				action: "preference",
+				label: "Simple mode",
+				saved: false,
+				runFx: (get) => get.setResult(setSimpleModePreferenceAtom, true),
 			});
 			await vi.waitFor(async () =>
 				expect((await Effect.runPromise(preferences.readFx)).simpleMode).toBe(true),

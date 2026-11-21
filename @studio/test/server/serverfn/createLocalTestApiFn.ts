@@ -7,8 +7,6 @@ import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMc
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { clientOpenFn } from "~/client/serverfn/clientOpenFn";
 import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
-import { preferencesSoundReadFn } from "~studio/settings/serverfn/preferencesSoundReadFn";
-import { preferencesSoundWriteFn } from "~studio/settings/serverfn/preferencesSoundWriteFn";
 import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect } from "effect";
 import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
@@ -64,8 +62,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/studio-mcp/context/set": studioMcpContextSetFn,
 	"/api/studio-mcp/context/clear": studioMcpContextClearFn,
 	"/api/studio-mcp/result": studioCommandResultFn,
-	"/api/preferences/sound/read": preferencesSoundReadFn,
-	"/api/preferences/sound/write": preferencesSoundWriteFn,
 	"/api/diagnostics/batch": diagnosticsBatchFn,
 };
 

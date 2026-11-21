@@ -1,4 +1,4 @@
-// long-file: 311 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 313 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { installProcessDiagnosticsFx } from "./diagnostics/installProcessDiagnosticsFx";
 import { registerWindowReplacementFx } from "./window/registerWindowReplacementFx";
 import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
@@ -15,6 +15,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/data/fx/resolveSerakkiUserDataP
 import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPreferencesFx";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
@@ -190,6 +191,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	);
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.game.root,
+		schema: PlayerPreferencesSchema,
 	}).pipe(Scope.provide(backendScope));
 	yield* platform.identity.readFx.pipe(
 		Effect.flatMap((state) =>

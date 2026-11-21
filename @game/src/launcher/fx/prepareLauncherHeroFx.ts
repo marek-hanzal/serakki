@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
 import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -27,7 +27,7 @@ const readHeroResourceFx = Effect.fn("prepareLauncherHeroFx.readResourceFx")(fun
 export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 	({ fallbackUrl }: PrepareLauncherHeroProps) =>
 		Effect.gen(function* () {
-			const packageId = (yield* (yield* Preferences).readFx).lastPackageId;
+			const packageId = (yield* (yield* PlayerPreferences).readFx).lastPackageId;
 			if (packageId === null) {
 				return {
 					url: fallbackUrl,

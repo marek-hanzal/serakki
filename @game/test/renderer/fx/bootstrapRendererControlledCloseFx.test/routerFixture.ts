@@ -1,5 +1,5 @@
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
@@ -53,7 +53,7 @@ export const createCloseRouterFn = async (
 		preferences: {
 			...FixedPreferences,
 			readFx: Effect.succeed({
-				...TestPreferences,
+				...TestPlayerPreferences,
 				tutorialSeen: true,
 			}),
 		},

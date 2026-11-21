@@ -1,7 +1,6 @@
-// long-file: 252 lines; createGameFx interruption scenarios: session acquisition on a Job config, and bootstrap before a session or during engine image acquisition on the createGameFx.test fixture.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
@@ -97,7 +96,7 @@ it.effect(
 				Effect.provideService(Tracer.Tracer, tracer),
 				Effect.provideService(GameDirectoryStorage, storage),
 				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
-				Effect.provideService(Preferences, FixedPreferences),
+				Effect.provideService(PlayerPreferences, FixedPreferences),
 				Effect.provideService(GameSaveStorage, save),
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 				Effect.provideService(

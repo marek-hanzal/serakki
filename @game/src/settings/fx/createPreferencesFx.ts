@@ -1,69 +1,68 @@
-import { CursorSize } from "~/settings/constant/CursorSize";
-import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
+import { Cause, Effect, Exit, Fiber, Option, Predicate, Semaphore } from "effect";
+import type { z } from "zod";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
-import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
 import type { PreferenceError } from "~/settings/error/PreferenceError";
-import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/settings/fx/failPreferenceFx";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 export namespace createPreferencesFx {
-	export interface Props extends persistSnapshotFx.Target {
+	export interface Props<Snapshot> extends persistSnapshotFx.Target {
+		/** The application's strict snapshot; every field has a default. */
+		readonly schema: z.ZodType<Snapshot>;
 		readonly readFx: Effect.Effect<Uint8Array | null, unknown>;
 	}
-	export interface Output {
-		readonly readFx: Effect.Effect<PreferencesSchema.Type, PreferenceError>;
+	export interface Output<Snapshot> {
+		readonly readFx: Effect.Effect<Snapshot, PreferenceError>;
+		/** Admits one untrusted patch; the snapshot schema decides the merged result. */
 		readonly updateFx: (
-			patch: PreferencesPatchSchema.Type,
+			patch: Readonly<Record<string, unknown>>,
 		) => Effect.Effect<void, PreferenceError>;
 	}
 }
 
 const maxPreferenceBytes = 16 * 1_024;
 
-/** Absent patch fields keep their stored value; sound channels and graphics settings merge per entry. */
+/** Absent patch fields keep their stored value; object fields such as sound and graphics merge per entry. */
 const applyPatchFn = (
-	snapshot: PreferencesSchema.Type,
-	patch: PreferencesPatchSchema.Type,
-): PreferencesSchema.Type => ({
-	sound: {
-		...snapshot.sound,
-		...patch.sound,
-	},
-	cheats: patch.cheats ?? snapshot.cheats,
-	lastPackageId: patch.lastPackageId === undefined ? snapshot.lastPackageId : patch.lastPackageId,
-	language: patch.language ?? snapshot.language,
-	cursorSize: patch.cursorSize ?? snapshot.cursorSize,
-	tutorialSeen: patch.tutorialSeen ?? snapshot.tutorialSeen,
-	simpleMode: patch.simpleMode ?? snapshot.simpleMode,
-	graphics: {
-		...snapshot.graphics,
-		...patch.graphics,
-	},
-});
+	snapshot: Readonly<Record<string, unknown>>,
+	patch: Readonly<Record<string, unknown>>,
+) =>
+	Object.fromEntries([
+		...Object.entries(snapshot),
+		...Object.entries(patch)
+			.filter(([, value]) => value !== undefined)
+			.map(
+				([key, value]): [
+					string,
+					unknown,
+				] => {
+					const stored = Object.hasOwn(snapshot, key) ? snapshot[key] : undefined;
+					return [
+						key,
+						Predicate.isReadonlyObject(stored) && Predicate.isReadonlyObject(value)
+							? {
+									...stored,
+									...value,
+								}
+							: value,
+					];
+				},
+			),
+	]);
 
 /**
- * One host owns accepted memory; a change is acknowledged once accepted there. One scoped writer
- * persists only the latest pending snapshot each second, retries isolated failures in the
- * background and makes one final best-effort write at retirement. Malformed content falls back to
- * defaults without a repair write. Graphics settings change only presentation, never authored data,
- * engine facts or saves.
+ * One host owns accepted memory for one application's schema; a change is acknowledged once
+ * accepted there. One scoped writer persists only the latest pending snapshot each second, retries
+ * isolated failures in the background and makes one final best-effort write at retirement.
+ * Malformed content falls back to defaults without a repair write. Graphics settings change only
+ * presentation, never authored data, engine facts or saves.
  */
-export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
-	readFx,
-	writeFx,
-}: createPreferencesFx.Props) {
+export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* <
+	Snapshot extends Readonly<Record<string, unknown>>,
+>({ schema, readFx, writeFx }: createPreferencesFx.Props<Snapshot>) {
 	const gate = yield* Semaphore.make(1);
-	const defaults = PreferencesSchema.parse({
-		sound: defaultSoundSettings,
-		cheats: false,
-		lastPackageId: null,
-		language: "en",
-		cursorSize: CursorSize.default,
-		tutorialSeen: false,
-	});
-	let current: PreferencesSchema.Type | undefined;
-	let pending: PreferencesSchema.Type | undefined;
+	const defaults = schema.parse({});
+	let current: Snapshot | undefined;
+	let pending: Snapshot | undefined;
 	let closed = false;
 	const assertOpenFx = Effect.suspend(() =>
 		closed ? Effect.fail(new Error("The preferences owner is closed.")) : Effect.void,
@@ -125,7 +124,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			bytes === null
 				? defaults
 				: yield* Effect.try(() =>
-						PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes))),
+						schema.parse(JSON.parse(new TextDecoder().decode(bytes))),
 					).pipe(Effect.catch(() => Effect.succeed(defaults)));
 		return current;
 	});
@@ -138,7 +137,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			),
 		)
 		.pipe(Effect.catchCause((cause) => failPreferenceFx("read preferences", cause)));
-	const updateFx = (patch: PreferencesPatchSchema.Type) =>
+	const updateFx = (patch: Readonly<Record<string, unknown>>) =>
 		gate
 			.withPermits(1)(
 				Effect.uninterruptible(
@@ -146,7 +145,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 						yield* assertOpenFx;
 						const previous = yield* loadFx;
 						const next = yield* Effect.try(() => {
-							const snapshot = PreferencesSchema.parse(applyPatchFn(previous, patch));
+							const snapshot = schema.parse(applyPatchFn(previous, patch));
 							const bytes = new TextEncoder().encode(
 								`${JSON.stringify(snapshot, undefined, "\t")}\n`,
 							);
@@ -164,5 +163,5 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	return {
 		readFx: readSnapshotFx,
 		updateFx,
-	} satisfies createPreferencesFx.Output;
+	} satisfies createPreferencesFx.Output<Snapshot>;
 });

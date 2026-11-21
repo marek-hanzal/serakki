@@ -1,11 +1,4 @@
-type SettingsCommandAction =
-	| "graphics"
-	| "simple-mode"
-	| "cheat-tools"
-	| "window-mode"
-	| "game-language"
-	| "tutorial"
-	| "exit";
+import type { SettingsCommand } from "~/settings/type/SettingsCommand";
 
 export type SettingsCommandState =
 	| {
@@ -13,7 +6,7 @@ export type SettingsCommandState =
 	  }
 	| {
 			readonly kind: "pending";
-			readonly action: SettingsCommandAction;
+			readonly action: SettingsCommand["action"];
 	  }
 	| {
 			readonly kind: "navigation-error";
@@ -21,16 +14,10 @@ export type SettingsCommandState =
 	  }
 	| {
 			readonly kind: "save-error";
-			readonly label:
-				| "Graphics"
-				| "Simple mode"
-				| "Cheat tools"
-				| "Window"
-				| "Language"
-				| "Tutorial";
+			readonly label: string;
 			readonly error: unknown;
 	  }
 	| {
 			readonly kind: "saved";
-			readonly label: "Window" | "Language" | "Tutorial";
+			readonly label: string;
 	  };

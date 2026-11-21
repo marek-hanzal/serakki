@@ -2,8 +2,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
-import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
+import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
+import type { PreferencesPatch } from "~/settings/type/PreferencesPatch";
 
 /** Synthetic callbacks for isolated product scenarios; production transport has owning HTTP suites. */
 export namespace TestRendererApi {
@@ -50,8 +50,10 @@ export namespace TestRendererApi {
 			readonly removeFn: (packageId: string) => Promise<void>;
 		};
 		readonly preferences: {
-			readonly readFn: () => Promise<PreferencesSchema.Type>;
-			readonly updateFn: (patch: PreferencesPatchSchema.Type) => Promise<void>;
+			readonly readFn: () => Promise<PlayerPreferencesSchema.Type>;
+			readonly updateFn: (
+				patch: PreferencesPatch<PlayerPreferencesSchema.Type>,
+			) => Promise<void>;
 		};
 		readonly save: {
 			readonly readFn: (key: SaveKey, slot?: SaveSlot) => Promise<Uint8Array | null>;

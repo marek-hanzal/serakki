@@ -1,13 +1,13 @@
-// long-file: 395 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
+// long-file: 412 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
 import { expect, it } from "@effect/vitest";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 const decodeFn = (bytes: Uint8Array) =>
-	PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+	PlayerPreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
 
 it.effect(
 	"loads once and coalesces accepted cross-field patches without persisting duplicates",
@@ -22,8 +22,9 @@ it.effect(
 					}),
 				),
 			);
-			const saved: PreferencesSchema.Type[] = [];
+			const saved: PlayerPreferencesSchema.Type[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.tryPromise(readFn),
 				writeFx: (bytes) =>
 					Effect.sync(() => {
@@ -152,8 +153,9 @@ it.effect(
 		Effect.gen(function* () {
 			const entered = yield* Deferred.make<void>();
 			const release = yield* Deferred.make<void>();
-			const saved: PreferencesSchema.Type[] = [];
+			const saved: PlayerPreferencesSchema.Type[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: (bytes) =>
 					Effect.gen(function* () {
@@ -200,9 +202,10 @@ it.effect(
 
 it.effect("quietly retries only the latest accepted snapshot after failed persistence", () =>
 	Effect.gen(function* () {
-		const saved: PreferencesSchema.Type[] = [];
+		const saved: PlayerPreferencesSchema.Type[] = [];
 		let rejected = true;
 		const preferences = yield* createPreferencesFx({
+			schema: PlayerPreferencesSchema,
 			readFx: Effect.succeed(null),
 			writeFx: (bytes) =>
 				Effect.suspend(() => {
@@ -246,8 +249,9 @@ it.effect(
 			const scope = yield* Scope.make();
 			const entered = yield* Deferred.make<void>();
 			const release = yield* Deferred.make<void>();
-			const saved: PreferencesSchema.Type[] = [];
+			const saved: PlayerPreferencesSchema.Type[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.succeed(null),
 				writeFx: (bytes) =>
 					Effect.gen(function* () {
@@ -291,25 +295,36 @@ it.effect(
 		}),
 );
 
-it.effect("rejects an oversized update before accepting memory or scheduling persistence", () =>
-	Effect.gen(function* () {
-		const writeFn = vi.fn(() => Effect.void);
-		const preferences = yield* createPreferencesFx({
-			readFx: Effect.succeed(null),
-			writeFx: writeFn,
-		});
-		expect(
-			(yield* Effect.result(
-				preferences.updateFx({
+// The owner is the only validation of an untrusted transport patch.
+it.effect(
+	"rejects an oversized or foreign patch before accepting memory or scheduling persistence",
+	() =>
+		Effect.gen(function* () {
+			const writeFn = vi.fn(() => Effect.void);
+			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
+				readFx: Effect.succeed(null),
+				writeFx: writeFn,
+			});
+			for (const patch of [
+				{
 					lastPackageId: "x".repeat(16 * 1024),
-				}),
-			))._tag,
-		).toBe("Failure");
-		expect((yield* preferences.readFx).sound).toEqual(defaultSoundSettings);
-		expect((yield* preferences.readFx).lastPackageId).toBeNull();
-		yield* TestClock.adjust(1000);
-		expect(writeFn).not.toHaveBeenCalled();
-	}),
+				},
+				{
+					unknown: true,
+				},
+				{
+					sound: {
+						bass: 5,
+					},
+				},
+			])
+				expect((yield* Effect.result(preferences.updateFx(patch)))._tag).toBe("Failure");
+			expect((yield* preferences.readFx).sound).toEqual(defaultSoundSettings);
+			expect((yield* preferences.readFx).lastPackageId).toBeNull();
+			yield* TestClock.adjust(1000);
+			expect(writeFn).not.toHaveBeenCalled();
+		}),
 );
 
 it.effect(
@@ -323,6 +338,7 @@ it.effect(
 				.mockResolvedValueOnce(new TextEncoder().encode("not-json"));
 			const writeFn = vi.fn(() => Effect.void);
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Effect.tryPromise({
 					try: readFn,
 					catch: (cause) => cause,
@@ -345,8 +361,9 @@ it.effect(
 			const scope = yield* Scope.make();
 			const entered = yield* Deferred.make<void>();
 			const release = yield* Deferred.make<void>();
-			const saved: PreferencesSchema.Type[] = [];
+			const saved: PlayerPreferencesSchema.Type[] = [];
 			const preferences = yield* createPreferencesFx({
+				schema: PlayerPreferencesSchema,
 				readFx: Deferred.succeed(entered, undefined).pipe(
 					Effect.andThen(Deferred.await(release)),
 					Effect.as(null),

@@ -1,5 +1,7 @@
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
+import { createPlayerPreferencesFx } from "~/settings/fx/createPlayerPreferencesFx";
+import { Preferences } from "~/settings/service/Preferences";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
 import { BackendConnection } from "~/client/service/BackendConnection";
@@ -15,8 +17,19 @@ import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
+		// One ordered client serves Game's player preferences and their shared core.
+		const preferencesLayer = Layer.effect(Preferences, PlayerPreferences).pipe(
+			Layer.provideMerge(
+				Layer.effect(
+					PlayerPreferences,
+					createHttpPreferencesFx(connection).pipe(
+						Effect.flatMap(createPlayerPreferencesFx),
+					),
+				),
+			),
+		);
 		const dataLayer = Layer.mergeAll(
-			Layer.effect(Preferences, createHttpPreferencesFx(connection)),
+			preferencesLayer,
 			Layer.effect(GameDirectoryStorage, createHttpGameDirectoryStorageFx(connection)),
 			Layer.effect(GameSaveStorage, createHttpGameSaveStorageFx(connection)),
 		);

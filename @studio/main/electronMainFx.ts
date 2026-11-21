@@ -1,4 +1,4 @@
-// long-file: 507 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 509 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { installProcessDiagnosticsFx } from "~electron/main/diagnostics/installProcessDiagnosticsFx";
 import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { registerWindowReplacementFx } from "~electron/main/window/registerWindowReplacementFx";
@@ -13,7 +13,8 @@ import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
 import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { StudioLocalBackendBrand } from "~studio/server/constant/StudioLocalBackendBrand";
 import type { BackendClient } from "~/client/type/BackendClient";
-import { createFilesystemPreferencesFx } from "~studio/settings/fx/createFilesystemPreferencesFx";
+import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPreferencesFx";
+import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
@@ -167,6 +168,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	);
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.root,
+		schema: PreferencesSchema,
 	}).pipe(Scope.provide(backendScope));
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
 		root: userDataPaths.preferences,

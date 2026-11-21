@@ -1,10 +1,12 @@
 import { useModelContext } from "~/settings/ui/useModelContext";
+import { usePlayerSettings } from "~/settings/ui/usePlayerSettings";
 import { GameLanguageOptions } from "~/game-language/constant/GameLanguageOptions";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { Select } from "~/primitive/ui/Select";
 
 export const SettingsLanguage = () => {
 	const model = useModelContext();
+	const player = usePlayerSettings();
 	const { translate } = useGameTranslation();
 	return (
 		<div
@@ -18,8 +20,8 @@ export const SettingsLanguage = () => {
 				size="control"
 				disabled={model.blocked}
 				options={GameLanguageOptions}
-				value={model.gameLanguage}
-				onChangeFn={model.setGameLanguageFn}
+				value={player.gameLanguage}
+				onChangeFn={player.setGameLanguageFn}
 			/>
 		</div>
 	);

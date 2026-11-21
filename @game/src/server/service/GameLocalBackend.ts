@@ -2,6 +2,7 @@ import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/File
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { DiagnosticDelivery } from "~/diagnostics/service/DiagnosticDelivery";
 import type { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import type { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import type { LocalBackend } from "~/server/service/LocalBackend";
 import type { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 
@@ -11,5 +12,5 @@ export interface GameLocalBackend extends LocalBackend {
 	readonly games: FilesystemGameDirectoryCatalog;
 	readonly saves: GameSaveStorage;
 	readonly diagnosticDelivery: DiagnosticDelivery;
-	readonly preferences: createPreferencesFx.Output;
+	readonly preferences: createPreferencesFx.Output<PlayerPreferencesSchema.Type>;
 }

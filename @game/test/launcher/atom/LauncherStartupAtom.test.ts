@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
-import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
@@ -45,7 +45,7 @@ describe("LauncherStartupAtom", () => {
 	it("rejects a failed sound read and hydrates the accepted snapshot through the existing Retry", async () => {
 		const scope = Effect.runSync(Scope.make());
 		try {
-			const stored = PreferencesSchema.parse({
+			const stored = PlayerPreferencesSchema.parse({
 				sound: {
 					master: 80,
 					music: 37,
@@ -58,6 +58,7 @@ describe("LauncherStartupAtom", () => {
 			const writeSnapshotFn = vi.fn();
 			const preferences = await Effect.runPromise(
 				createPreferencesFx({
+					schema: PlayerPreferencesSchema,
 					readFx: Effect.sync(readSnapshotFn),
 					writeFx: () => Effect.sync(writeSnapshotFn),
 				}).pipe(Effect.provideService(Scope.Scope, scope)),
@@ -107,7 +108,7 @@ describe("LauncherStartupAtom", () => {
 
 	it("joins duplicate retry requests without restarting the active attempt", async () => {
 		const { registry, readPreferencesFn } = prepareDefaultStartupFn();
-		const retryGate = Promise.withResolvers<typeof TestPreferences>();
+		const retryGate = Promise.withResolvers<typeof TestPlayerPreferences>();
 		readPreferencesFn
 			.mockRejectedValueOnce(new Error("first failed"))
 			.mockReturnValue(retryGate.promise);
@@ -124,7 +125,7 @@ describe("LauncherStartupAtom", () => {
 			expect(readPreferencesFn).toHaveBeenCalledTimes(2);
 		});
 
-		retryGate.resolve(TestPreferences);
+		retryGate.resolve(TestPlayerPreferences);
 		await vi.waitFor(() => {
 			const startup = registry.get(LauncherStartupAtom);
 			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
@@ -135,7 +136,7 @@ describe("LauncherStartupAtom", () => {
 	it("never reapplies consumed persisted preferences on retry", async () => {
 		const { registry, readPreferencesFn } = prepareDefaultStartupFn();
 		readPreferencesFn.mockResolvedValue({
-			...TestPreferences,
+			...TestPlayerPreferences,
 			cheats: true,
 		});
 		const readModeFn = vi.spyOn(readTestRendererApiFn().window, "readModeFn");

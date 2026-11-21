@@ -36,8 +36,8 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: probes.launcherFx,
 }));
-vi.mock("~/settings/fx/bootstrapPreferencesFx", () => ({
-	bootstrapPreferencesFx: () => Effect.void,
+vi.mock("~/settings/fx/bootstrapPlayerPreferencesFx", () => ({
+	bootstrapPlayerPreferencesFx: () => Effect.void,
 }));
 
 beforeEach(() => {

@@ -12,11 +12,12 @@ import {
 
 vi.mock("motion/react", async () => import("~test/primitive/support/motionReactMock"));
 import type { useSettingsModel } from "~/settings/ui/useSettingsModel";
+import type { usePlayerSettings } from "~/settings/ui/usePlayerSettings";
 
 let model: useSettingsModel.Output | undefined;
+let player: usePlayerSettings.Output | undefined;
 vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
+	const original = await importOriginalFn<typeof import("~/settings/ui/ModelProvider")>();
 	return {
 		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {
 			model = props.model;
@@ -24,9 +25,22 @@ vi.mock("~/settings/ui/ModelProvider", async (importOriginalFn) => {
 		},
 	};
 });
+vi.mock("~/settings/ui/usePlayerSettings", async (importOriginalFn) => {
+	const original = await importOriginalFn<typeof import("~/settings/ui/usePlayerSettings")>();
+	return {
+		usePlayerSettings: () => {
+			player = original.usePlayerSettings();
+			return player;
+		},
+	};
+});
 const readModelFn = () => {
 	if (!model) throw new Error("Expected mounted Cloud Settings.");
 	return model;
+};
+const readPlayerFn = () => {
+	if (!player) throw new Error("Expected mounted Game Settings.");
+	return player;
 };
 
 it.each([
@@ -65,11 +79,12 @@ it.each([
 it("writes browser preferences without native services and rejects retained input during another navigation", async () => {
 	const f = await renderSettingsFn();
 	const retained = readModelFn();
+	const retainedPlayer = readPlayerFn();
 	const location = f.router.state.location.href;
 	const board = f.container.querySelector('[data-ui="Board"]');
 	await act(async () => {
 		retained.setSoundVolumeFn("master", 35);
-		retained.setGameLanguageFn("cs");
+		retainedPlayer.setGameLanguageFn("cs");
 	});
 	await vi.waitFor(() => {
 		expect(updatePreferencesFn).toHaveBeenCalledWith({
@@ -111,9 +126,9 @@ it("writes browser preferences without native services and rejects retained inpu
 		await act(async () => {
 			cheat.click();
 			simpleMode.click();
-			retained.setCheatToolsAvailableFn(true);
+			retainedPlayer.setCheatToolsAvailableFn(true);
 			retained.setSoundVolumeFn("master", 35);
-			retained.setGameLanguageFn("cs");
+			retainedPlayer.setGameLanguageFn("cs");
 		});
 		expect(updatePreferencesFn).not.toHaveBeenCalled();
 		expect(gameIdentity.requestFn).not.toHaveBeenCalled();

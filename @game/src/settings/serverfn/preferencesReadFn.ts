@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
-import { runLocalBackendFn } from "~/server/runtime/runLocalBackendFn";
+import { runLocalRequestFn } from "~/server/runtime/runLocalRequestFn";
 
+/** Reads the requesting application's whole preferences snapshot. */
 export const preferencesReadFn = createServerFn({
 	method: "POST",
 })
@@ -9,7 +10,7 @@ export const preferencesReadFn = createServerFn({
 		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runLocalBackendFn(context.localRequest, context.localRequest.local.preferences.readFx, {
+		runLocalRequestFn(context.localRequest, context.localRequest.local.preferences.readFx, {
 			settle: false,
 		}),
 	);

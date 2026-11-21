@@ -1,7 +1,7 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
@@ -34,7 +34,7 @@ export const createTestGameFx = ({
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
 	readonly registry?: AtomRegistry.AtomRegistry;
-	readonly preferences?: Preferences;
+	readonly preferences?: PlayerPreferences;
 }) =>
 	createGameFx({
 		...props,
@@ -55,7 +55,7 @@ export const createTestGameFx = ({
 		.pipe(
 			Effect.provideService(GameDirectoryStorage, directoryStorage),
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			Effect.provideService(Preferences, preferences),
+			Effect.provideService(PlayerPreferences, preferences),
 			Effect.provideService(GameSaveStorage, saveStorage),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
 			Effect.provide(TestEngineImageLayer),

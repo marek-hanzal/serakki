@@ -10,6 +10,7 @@ import { setSoundVolumeAtom } from "~/settings/atom/setSoundVolumeAtom";
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 import { setCursorSizeAtom } from "~/settings/atom/setCursorSizeAtom";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
+import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import { Preferences } from "~/settings/service/Preferences";
 import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -23,6 +24,7 @@ it.effect(
 			const release = yield* Deferred.make<void>();
 			const persistFx = vi.fn(() => Effect.fail(new Error("Storage offline")));
 			const preferences = yield* createPreferencesFx({
+				schema: PreferencesSchema,
 				readFx: Effect.gen(function* () {
 					if (storageUnavailable) return yield* Effect.fail(new Error("Storage offline"));
 					yield* Deferred.succeed(entered, undefined);
@@ -31,13 +33,7 @@ it.effect(
 				}),
 				writeFx: persistFx,
 			});
-			yield* RendererRuntime.installFx(
-				Layer.succeed(Preferences, {
-					...preferences,
-					readTutorialWriteRevisionFn: () => 0,
-					acknowledgeTutorialIfUnchangedFx: () => Effect.void,
-				}),
-			);
+			yield* RendererRuntime.installFx(Layer.succeed(Preferences, preferences));
 			RendererRuntime.runSync(Effect.void);
 			const registry = RendererAtomRegistry;
 			const unmountFn = registry.mount(setSoundVolumeAtom);

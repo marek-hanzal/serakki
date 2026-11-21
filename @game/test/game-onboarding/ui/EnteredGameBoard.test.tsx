@@ -13,7 +13,8 @@ import { expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
-import { Preferences } from "~/settings/service/Preferences";
+import { PlayerPreferencesSchema } from "~/settings/schema/PlayerPreferencesSchema";
+import { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { ModelProvider } from "~/settings/ui/ModelProvider";
 import { SettingsGame } from "~/settings/ui/SettingsGame";
@@ -53,9 +54,10 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 	Effect.runSync(
 		RendererRuntime.installFx(
 			Layer.effect(
-				Preferences,
+				PlayerPreferences,
 				Effect.gen(function* () {
 					const host = yield* createPreferencesFx({
+						schema: PlayerPreferencesSchema,
 						readFx: Effect.succeed(null),
 						writeFx: () => Effect.void,
 					});
@@ -75,7 +77,7 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 			),
 		),
 	);
-	const preferences = await RendererRuntime.runPromise(Preferences);
+	const preferences = await RendererRuntime.runPromise(PlayerPreferences);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);

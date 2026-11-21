@@ -14,6 +14,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { ApplicationHardReset } from "~/data/service/ApplicationHardReset";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SettingsHardResetAtom } from "~/settings/atom/SettingsHardResetAtom";
 import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
@@ -65,10 +66,14 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
 	Effect.runSync(
 		RendererRuntime.installFx(
-			Layer.succeed(ApplicationUserData, {
-				openDirectoryFx: Effect.void,
-				hardResetFx: Effect.suspend(() => hardResetFx()),
-			}),
+			Layer.mergeAll(
+				Layer.succeed(ApplicationUserData, {
+					openDirectoryFx: Effect.void,
+				}),
+				Layer.succeed(ApplicationHardReset, {
+					requestFx: Effect.suspend(() => hardResetFx()),
+				}),
+			),
 		),
 	),
 );

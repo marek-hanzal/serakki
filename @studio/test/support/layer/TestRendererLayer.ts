@@ -1,4 +1,4 @@
-// long-file: 312 lines; one renderer service composition behind both the process-global test Layer and isolated test runtimes, with the Worker transport hook it needs and its bridge-backed and fail-fast defaults.
+// long-file: 301 lines; one renderer service composition behind both the process-global test Layer and isolated test runtimes, with the Worker transport hook it needs and its bridge-backed and fail-fast defaults.
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Fiber, Layer, ManagedRuntime, type Scope } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -13,15 +13,14 @@ import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
-import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
-import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
-import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
+import { Preferences } from "~/settings/service/Preferences";
+import { PreferencesSchema } from "~/settings/schema/PreferencesSchema";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronApplicationUserDataFx } from "~studio/data/fx/createElectronApplicationUserDataFx";
-import { ApplicationUserData } from "~studio/data/service/ApplicationUserData";
-import { createPreferencesFx } from "~studio/settings/fx/createPreferencesFx";
+import { createElectronApplicationUserDataFx } from "~/data/fx/createElectronApplicationUserDataFx";
+import { ApplicationUserData } from "~/data/service/ApplicationUserData";
+import { createPreferencesFx } from "~/settings/fx/createPreferencesFx";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
@@ -57,7 +56,6 @@ import { createTestStudioResourceReplacementFx } from "~test/support/fx/createTe
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
-import { defaultGraphicsSettings } from "~/settings/constant/defaultGraphicsSettings";
 
 // Refresh acquires a real Board session. Use the test host's scoped MessageChannel
 // through the same Worker constructor as the application.
@@ -134,7 +132,7 @@ const rendererServicesLayerFn = (
 	atomRegistry: AtomRegistry.AtomRegistry,
 	props: TestRendererRuntimeProps & {
 		readonly studioBuildRepository?: StudioBuildRepository.Service;
-		readonly graphicsPreferences?: GraphicsPreferences;
+		readonly preferences?: Preferences;
 	},
 ) => {
 	const platformLayer = Layer.mergeAll(
@@ -164,25 +162,16 @@ const rendererServicesLayerFn = (
 			ApplicationUserData,
 			createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 		),
-		props.graphicsPreferences === undefined
-			? Layer.unwrap(
+		props.preferences === undefined
+			? Layer.effect(
+					Preferences,
 					createPreferencesFx({
+						schema: PreferencesSchema,
 						readFx: Effect.succeed(null),
 						writeFx: () => Effect.void,
-					}).pipe(
-						Effect.map((preferences) =>
-							Layer.mergeAll(
-								Layer.succeed(GraphicsPreferences, preferences.graphicsPreferences),
-								Layer.succeed(SoundPreferences, preferences.soundPreferences),
-								Layer.succeed(
-									CursorSizePreferences,
-									preferences.cursorSizePreferences,
-								),
-							),
-						),
-					),
+					}),
 				)
-			: Layer.succeed(GraphicsPreferences, props.graphicsPreferences),
+			: Layer.succeed(Preferences, props.preferences),
 		Layer.effect(
 			WindowModePreferences,
 			createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
@@ -301,9 +290,9 @@ export const createTestRendererRuntime = (props: TestRendererRuntimeProps) => {
 			rendererServicesLayerFn(atomRegistry, {
 				studioProjectRepository: UnavailableStudioProjectRepository,
 				studioBuildRepository: UnavailableStudioBuildRepository,
-				graphicsPreferences: {
-					readFx: Effect.succeed(defaultGraphicsSettings),
-					writeFx: () => Effect.void,
+				preferences: {
+					readFx: Effect.succeed(PreferencesSchema.parse({})),
+					updateFx: () => Effect.void,
 				},
 				...props,
 			}),

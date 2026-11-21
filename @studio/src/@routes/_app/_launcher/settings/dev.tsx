@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { SettingsDev } from "~studio/settings/ui/SettingsDev";
+import { SettingsDev } from "~/settings/ui/SettingsDev";
 export const Route = createFileRoute("/_app/_launcher/settings/dev")({
 	beforeLoad: ({ context }) => {
 		if (context.developerMode) return;

@@ -8,7 +8,7 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { TestPreferences } from "~test/support/TestPreferences";
+import { TestPlayerPreferences } from "~test/support/TestPlayerPreferences";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
 
 vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
@@ -37,7 +37,7 @@ beforeEach(() => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	vi.stubGlobal("serakki", {
 		preferences: {
-			readFn: async () => TestPreferences,
+			readFn: async () => TestPlayerPreferences,
 		},
 		window: {
 			readModeFn: async () => "bordered",

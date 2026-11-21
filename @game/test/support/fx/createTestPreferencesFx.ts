@@ -1,9 +1,9 @@
 import { Effect, Semaphore } from "effect";
-import type { Preferences } from "~/settings/service/Preferences";
+import type { PlayerPreferences } from "~/settings/service/PlayerPreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 export namespace createTestPreferencesFx {
-	export type Host = Pick<Preferences, "readFx" | "updateFx">;
+	export type Host = Pick<PlayerPreferences, "readFx" | "updateFx">;
 }
 
 /** Delegates to the scenario-installed callbacks, resolved at invocation. */
@@ -50,5 +50,5 @@ export const createTestPreferencesFx = Effect.fn("createTestPreferencesFx")(func
 						: Effect.void,
 				),
 			),
-	} satisfies Preferences;
+	} satisfies PlayerPreferences;
 });
