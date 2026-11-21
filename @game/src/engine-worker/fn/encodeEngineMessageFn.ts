@@ -1,4 +1,4 @@
-// long-file: 1224 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1228 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
@@ -256,27 +256,16 @@ const itemRefFn = (writer: Writer, value: unknown): void => {
 	}
 };
 
-const slotTargetFn = (writer: Writer, value: unknown): void => {
-	const obj = requirePlainFn(writer, value);
-	if (obj === undefined || !checkKeysFn(writer, obj, ["kind", "location", "occupant"])) return;
-	if (propFn(writer, obj, "kind") !== "slot") {
-		writer.invalid = true;
-		return;
-	}
-	locFn(writer, propFn(writer, obj, "location"));
-	const occ = propFn(writer, obj, "occupant");
-	if (occ === null) {
-		byteFn(writer, 0);
-	} else {
-		const occObj = requirePlainFn(writer, occ);
-		if (occObj === undefined || !checkKeysFn(writer, occObj, ["itemId", "itemUid"])) return;
-		byteFn(writer, 1);
-		safeIntFn(writer, propFn(writer, occObj, "itemId"), true);
-		uidFn(writer, propFn(writer, occObj, "itemUid"));
-	}
+const SLOT_OCCUPANT_KEYS: Readonly<Record<"itemUid" | "revision", readonly string[]>> = {
+	itemUid: ["itemId", "itemUid"],
+	revision: ["itemId", "revision"],
 };
 
-const exactSlotTargetFn = (writer: Writer, value: unknown): void => {
+const slotTargetFn = (
+	writer: Writer,
+	value: unknown,
+	occupantKey: "itemUid" | "revision",
+): void => {
 	const obj = requirePlainFn(writer, value);
 	if (obj === undefined || !checkKeysFn(writer, obj, ["kind", "location", "occupant"])) return;
 	if (propFn(writer, obj, "kind") !== "slot") {
@@ -284,16 +273,26 @@ const exactSlotTargetFn = (writer: Writer, value: unknown): void => {
 		return;
 	}
 	locFn(writer, propFn(writer, obj, "location"));
-	const occ = propFn(writer, obj, "occupant");
-	if (occ === null) {
+	const occupantValue = propFn(writer, obj, "occupant");
+	if (occupantValue === null) {
 		byteFn(writer, 0);
-	} else {
-		const occObj = requirePlainFn(writer, occ);
-		if (occObj === undefined || !checkKeysFn(writer, occObj, ["itemId", "revision"])) return;
-		byteFn(writer, 1);
-		safeIntFn(writer, propFn(writer, occObj, "itemId"), true);
-		safeIntFn(writer, propFn(writer, occObj, "revision"), true);
+		return;
 	}
+	const occupant = requirePlainFn(writer, occupantValue);
+	if (occupant === undefined || !checkKeysFn(writer, occupant, SLOT_OCCUPANT_KEYS[occupantKey]))
+		return;
+	byteFn(writer, 1);
+	safeIntFn(writer, propFn(writer, occupant, "itemId"), true);
+	const identity = propFn(writer, occupant, occupantKey);
+	switch (occupantKey) {
+		case "itemUid":
+			uidFn(writer, identity);
+			return;
+		case "revision":
+			safeIntFn(writer, identity, true);
+			return;
+	}
+	occupantKey satisfies never;
 };
 
 const semanticSourceFn = (writer: Writer, value: unknown): void => {
@@ -690,6 +689,21 @@ const encodeTaggedValueFn = (writer: Writer, root: unknown): void => {
 	}
 };
 
+const encodeUiProductionOwnerFn = (writer: Writer, payload: object): boolean => {
+	originFn(writer, propFn(writer, payload, "origin"));
+	safeIntFn(writer, propFn(writer, payload, "ownerItemId"), true);
+	const ownerIdentity = requirePlainFn(writer, propFn(writer, payload, "ownerIdentity"));
+	if (
+		ownerIdentity === undefined ||
+		!checkKeysFn(writer, ownerIdentity, ["itemUid", "location"])
+	)
+		return false;
+	uidFn(writer, propFn(writer, ownerIdentity, "itemUid"));
+	locFn(writer, propFn(writer, ownerIdentity, "location"));
+	// The caller reads its tail once key validation passes, even if an owner value fails.
+	return true;
+};
+
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Linear positional command encoder mirrors all 25 ops in docs/skb3.md without dynamic dispatch or allocations.
 const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown): void => {
 	const payload = requirePlainFn(writer, rawPayload);
@@ -785,7 +799,7 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 					safeIntFn(writer, hold, true);
 				}
 				semanticSourceFn(writer, propFn(writer, payload, "source"));
-				slotTargetFn(writer, propFn(writer, payload, "target"));
+				slotTargetFn(writer, propFn(writer, payload, "target"), "itemUid");
 			} else if (kind === "exact") {
 				byteFn(writer, 1);
 				if (hold === undefined) byteFn(writer, 0);
@@ -794,7 +808,7 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 					safeIntFn(writer, hold, true);
 				}
 				exactSourceFn(writer, propFn(writer, payload, "source"));
-				exactSlotTargetFn(writer, propFn(writer, payload, "target"));
+				slotTargetFn(writer, propFn(writer, payload, "target"), "revision");
 			} else {
 				writer.invalid = true;
 			}
@@ -825,24 +839,14 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 				])
 			)
 				return;
-			originFn(writer, propFn(writer, payload, "origin"));
-			safeIntFn(writer, propFn(writer, payload, "ownerItemId"), true);
-			const ident = requirePlainFn(writer, propFn(writer, payload, "ownerIdentity"));
-			if (ident === undefined || !checkKeysFn(writer, ident, ["itemUid", "location"])) return;
-			uidFn(writer, propFn(writer, ident, "itemUid"));
-			locFn(writer, propFn(writer, ident, "location"));
+			if (!encodeUiProductionOwnerFn(writer, payload)) return;
 			uidFn(writer, propFn(writer, payload, "productionUid"));
 			return;
 		}
 		case Skb3.Command["ui.production.cancelJob"]: {
 			if (!checkKeysFn(writer, payload, ["origin", "ownerItemId", "ownerIdentity", "jobId"]))
 				return;
-			originFn(writer, propFn(writer, payload, "origin"));
-			safeIntFn(writer, propFn(writer, payload, "ownerItemId"), true);
-			const ident = requirePlainFn(writer, propFn(writer, payload, "ownerIdentity"));
-			if (ident === undefined || !checkKeysFn(writer, ident, ["itemUid", "location"])) return;
-			uidFn(writer, propFn(writer, ident, "itemUid"));
-			locFn(writer, propFn(writer, ident, "location"));
+			if (!encodeUiProductionOwnerFn(writer, payload)) return;
 			safeIntFn(writer, propFn(writer, payload, "jobId"), true);
 			return;
 		}
@@ -862,13 +866,13 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 				if (!checkKeysFn(writer, payload, ["kind", "interactionId", "target"])) return;
 				byteFn(writer, 0);
 				safeIntFn(writer, propFn(writer, payload, "interactionId"), false);
-				slotTargetFn(writer, propFn(writer, payload, "target"));
+				slotTargetFn(writer, propFn(writer, payload, "target"), "itemUid");
 			} else if (kind === "semantic") {
 				if (!checkKeysFn(writer, payload, ["kind", "origin", "source", "target"])) return;
 				byteFn(writer, 1);
 				originFn(writer, propFn(writer, payload, "origin"));
 				semanticSourceFn(writer, propFn(writer, payload, "source"));
-				slotTargetFn(writer, propFn(writer, payload, "target"));
+				slotTargetFn(writer, propFn(writer, payload, "target"), "itemUid");
 			} else if (kind === "exact") {
 				if (!checkKeysFn(writer, payload, ["kind", "itemHoldId", "source", "target"]))
 					return;
@@ -880,7 +884,7 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 					safeIntFn(writer, hold, true);
 				}
 				exactSourceFn(writer, propFn(writer, payload, "source"));
-				exactSlotTargetFn(writer, propFn(writer, payload, "target"));
+				slotTargetFn(writer, propFn(writer, payload, "target"), "revision");
 			} else {
 				writer.invalid = true;
 			}
@@ -1051,7 +1055,7 @@ const encodeControlPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			if (tgt === null) byteFn(writer, 0);
 			else {
 				byteFn(writer, 1);
-				slotTargetFn(writer, tgt);
+				slotTargetFn(writer, tgt, "itemUid");
 			}
 			return;
 		}
