@@ -1,6 +1,6 @@
 import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
-import { installLocalServerAdmissionFx } from "~studio/application-backend/fx/installLocalServerAdmissionFx";
+import { installLocalServerAdmissionFx } from "~studio/server/fx/installLocalServerAdmissionFx";
 import { importLocalCliRequestFx } from "~studio/resource-authoring/fx/importLocalCliRequestFx";
 const Uids = {
 	artwork: 6034,

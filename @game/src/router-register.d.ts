@@ -1,4 +1,4 @@
-import type { ServerRequestContext } from "~/application-backend/type/ServerRequestContext";
+import type { ServerRequestContext } from "~/server/type/ServerRequestContext";
 import type { Router } from "@tanstack/react-router";
 import type { routeTree } from "./routeTree.gen";
 

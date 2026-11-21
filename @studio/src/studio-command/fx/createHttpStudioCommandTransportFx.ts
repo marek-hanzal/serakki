@@ -1,7 +1,7 @@
 import { studioCommandResultFn } from "~studio/studio-command/serverfn/studioCommandResultFn";
 import { Effect } from "effect";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 export const createHttpStudioCommandTransportFx = Effect.fn("createHttpStudioCommandTransportFx")(
 	function* (events: BackendConnection.LocalEvents) {
 		const activeIds = new Set<string>();

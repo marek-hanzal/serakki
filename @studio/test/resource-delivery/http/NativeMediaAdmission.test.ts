@@ -1,13 +1,13 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
+import { invokeServerRouteTestFn } from "~test/server/serverfn/mockStartServerFunctions";
 import { Route } from "~studio/@routes/api/media/studio";
 
 const state = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
-vi.mock("~studio/application-backend/fx/readLocalBackendFx", async () => ({
+vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
 }));
 

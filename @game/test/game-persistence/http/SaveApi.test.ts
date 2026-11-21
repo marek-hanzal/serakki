@@ -1,4 +1,4 @@
-import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { mkdtemp, rm } from "node:fs/promises";

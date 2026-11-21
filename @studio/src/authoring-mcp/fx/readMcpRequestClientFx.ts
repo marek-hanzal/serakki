@@ -1,4 +1,4 @@
-import { BackendRequest } from "~studio/application-backend/service/BackendRequest";
+import { BackendRequest } from "~studio/client/service/BackendRequest";
 import { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { Effect } from "effect";
 

@@ -1,10 +1,10 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { fromJSON } from "seroval";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
-import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~/client/service/BackendConnection";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchByteLimit } from "~/diagnostics/constant/diagnosticBatchByteLimit";

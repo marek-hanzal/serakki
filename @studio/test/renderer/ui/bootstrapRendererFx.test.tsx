@@ -6,7 +6,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";

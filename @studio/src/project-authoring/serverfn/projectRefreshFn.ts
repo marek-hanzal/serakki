@@ -1,12 +1,12 @@
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { createServerFn } from "@tanstack/react-start";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 
 const refreshSchema = ProjectDataIdSchema.extend({
 	allowProjectIdChange: z.boolean(),

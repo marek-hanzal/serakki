@@ -1,6 +1,6 @@
 import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { Data, Effect } from "effect";
-import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~/client/service/BackendConnection";
 import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { savesReadFn } from "~/game-persistence/serverfn/savesReadFn";
 import { savesWriteFn } from "~/game-persistence/serverfn/savesWriteFn";

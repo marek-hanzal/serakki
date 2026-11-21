@@ -1,8 +1,8 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { createHttpStudioProjectHostFx } from "~studio/project-authoring/fx/createHttpStudioProjectHostFx";
 import { refreshStudioServiceStatusFx } from "~studio/project-authoring/fx/refreshStudioServiceStatusFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";

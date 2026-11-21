@@ -1,4 +1,4 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { expect, it } from "@effect/vitest";
 import { Effect, Exit, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -7,7 +7,7 @@ import { vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~/client/service/BackendConnection";
 
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",

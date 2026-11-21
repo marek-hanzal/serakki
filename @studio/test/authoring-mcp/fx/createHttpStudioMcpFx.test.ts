@@ -9,7 +9,7 @@ vi.mock("~studio/authoring-mcp/serverfn/studioMcpContextClearFn", () => ({
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createHttpStudioMcpFx } from "~studio/authoring-mcp/fx/createHttpStudioMcpFx";
-import type { BackendEventSchema } from "~studio/application-backend/schema/BackendEventSchema";
+import type { BackendEventSchema } from "~studio/client/schema/BackendEventSchema";
 
 it("late set response cannot restore a cleared or subsequently opened project on reconnect", async () => {
 	const scope = Effect.runSync(Scope.make());

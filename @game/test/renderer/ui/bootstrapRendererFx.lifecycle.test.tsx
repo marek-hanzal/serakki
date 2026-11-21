@@ -5,7 +5,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
-import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~/client/service/BackendConnection";
 
 const probes = vi.hoisted(() => ({
 	launcherFx: vi.fn(),

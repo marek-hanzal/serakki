@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
-import type { BackendClient } from "~studio/application-backend/type/BackendClient";
-import type { BackendClients } from "~studio/application-backend/service/BackendClients";
+import type { BackendClient } from "~studio/client/type/BackendClient";
+import type { BackendClients } from "~studio/client/service/BackendClients";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";

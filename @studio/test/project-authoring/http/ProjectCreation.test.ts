@@ -1,8 +1,8 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";

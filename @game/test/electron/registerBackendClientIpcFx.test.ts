@@ -5,7 +5,7 @@ import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
-import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 
 const handlers = vi.hoisted(() => new Map<string, (event: unknown, id: string) => Promise<void>>());
 vi.mock("electron", () => ({
@@ -20,7 +20,7 @@ import {
 	createSessionHarnessFn,
 	createDelayedBodyFn,
 	unusedSaves,
-} from "~test/application-backend/fx/createApplicationApiFx.test/createSessionHarnessFn";
+} from "~test/server/fx/createApplicationApiFx.test/createSessionHarnessFn";
 
 afterEach(async () => {
 	handlers.clear();

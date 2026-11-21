@@ -3,7 +3,7 @@ import { projectStatusFn } from "~studio/project-authoring/serverfn/projectStatu
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
 import { z } from "zod";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { StudioProjectHostError } from "~studio/project-authoring/error/StudioProjectHostError";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectRefreshPublicationSchema } from "~studio/project-authoring/schema/ProjectRefreshPublicationSchema";

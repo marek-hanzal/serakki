@@ -15,7 +15,7 @@ import { bootstrapRendererLifecycleFx } from "~/renderer/fx/bootstrapRendererLif
 import { bootstrapRendererControlledCloseFx } from "~studio/renderer/fx/bootstrapRendererControlledCloseFx";
 import { installRendererNativeDragGuardFx } from "~/renderer/fx/installRendererNativeDragGuardFx";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { bootstrapLauncherFx } from "~studio/launcher/fx/bootstrapLauncherFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";

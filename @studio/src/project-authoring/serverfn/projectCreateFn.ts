@@ -1,12 +1,12 @@
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCreationSchema } from "~studio/project-authoring/schema/ProjectCreationSchema";
 import { createServerFn } from "@tanstack/react-start";
-import { BackendRequest } from "~studio/application-backend/service/BackendRequest";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
+import { BackendRequest } from "~studio/client/service/BackendRequest";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 
 export const projectCreateFn = createServerFn({
 	method: "POST",

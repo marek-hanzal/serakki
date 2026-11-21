@@ -1,18 +1,18 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Route as StudioMediaRoute } from "~studio/@routes/api/media/studio";
-import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
+import { invokeServerRouteTestFn } from "~test/server/serverfn/mockStartServerFunctions";
 import { readResourceFileVersionFn } from "~/resource-delivery/fn/readResourceFileVersionFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
 
-vi.mock("~studio/application-backend/fx/readLocalBackendFx", async () => ({
+vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
 }));
 

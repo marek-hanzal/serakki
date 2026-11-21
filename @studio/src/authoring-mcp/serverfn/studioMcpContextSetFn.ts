@@ -1,7 +1,7 @@
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 import { readMcpRequestClientFx } from "~studio/authoring-mcp/fx/readMcpRequestClientFx";
 import { McpProjectContextSchema } from "~studio/authoring-mcp/schema/McpProjectContextSchema";
 

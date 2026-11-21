@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

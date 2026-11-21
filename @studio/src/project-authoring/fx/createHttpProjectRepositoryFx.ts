@@ -12,7 +12,7 @@ import { projectCreateFn } from "~studio/project-authoring/serverfn/projectCreat
 import { projectIdleFn } from "~studio/project-authoring/serverfn/projectIdleFn";
 import { projectPersistenceStatusFn } from "~studio/project-authoring/serverfn/projectPersistenceStatusFn";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

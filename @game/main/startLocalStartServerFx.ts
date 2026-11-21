@@ -3,8 +3,8 @@ import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplic
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import type { ServerRequest } from "srvx";
-import type {} from "~/application-backend/type/ServerRequestContext";
-import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
+import type {} from "~/server/type/ServerRequestContext";
+import { readLocalBackendFx } from "~/server/fx/readLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";

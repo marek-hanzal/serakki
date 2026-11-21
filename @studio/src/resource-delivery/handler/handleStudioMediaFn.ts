@@ -2,7 +2,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
-import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
+import type { LocalBackend } from "~studio/server/service/LocalBackend";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 const StudioMediaRequestSchema = z.strictObject({
 	projectId: z.string().transform((value, context) => {

@@ -1,6 +1,6 @@
 import { projectDismissFn } from "~studio/project-authoring/serverfn/projectDismissFn";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
 /** Invalid catalog entries are backend data; opening a native directory is a separate host capability. */

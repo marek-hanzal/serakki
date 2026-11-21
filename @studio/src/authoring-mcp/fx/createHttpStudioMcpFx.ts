@@ -2,7 +2,7 @@ import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMc
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { Effect, Semaphore, FiberSet } from "effect";
 import type { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 export const createHttpStudioMcpFx = Effect.fn("createHttpStudioMcpFx")(function* (
 	events: BackendConnection.LocalEvents,
 ) {

@@ -1,5 +1,5 @@
 import { fromJSON } from "seroval";
-import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

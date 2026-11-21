@@ -1,0 +1,41 @@
+import type { Effect } from "effect";
+import type { BackendClient } from "~/client/type/BackendClient";
+
+/** Activation waits for admitted operations; reconnect never changes the active app identity. */
+export interface BackendClients {
+	readonly isActiveFn: (id: string) => boolean;
+	readonly openFx: <E, R>(
+		id: string,
+		releasePreviousFx: (id: string) => Effect.Effect<void, E, R>,
+		signal?: AbortSignal,
+	) => Effect.Effect<boolean, E, R>;
+	readonly closeActiveFx: <E, R>(
+		id: string,
+		generation: string | undefined,
+		releaseFx: (id: string) => Effect.Effect<void, E, R>,
+	) => Effect.Effect<void, E, R>;
+	/** Native death cancels queued openings and revokes admission; cleanup waits for accepted operations. */
+	readonly retireFx: <E, R>(
+		id: string,
+		releaseFx: (id: string) => Effect.Effect<void, E, R>,
+	) => Effect.Effect<void, E, R>;
+	readonly withActiveIdFx: <A, E, R>(
+		id: string,
+		operation: Effect.Effect<A, E, R>,
+	) => Effect.Effect<BackendClients.Admission<A>, E, R>;
+	readonly connectFn: (id: string) => BackendClient;
+	readonly disconnectFn: (client: BackendClient) => void;
+	readonly readFn: (id: string, generation?: string) => BackendClient | undefined;
+	readonly closeFn: () => void;
+}
+
+export namespace BackendClients {
+	export type Admission<A> =
+		| {
+				readonly type: "accepted";
+				readonly value: A;
+		  }
+		| {
+				readonly type: "replaced";
+		  };
+}

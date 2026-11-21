@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
-import { BackendRequest } from "~studio/application-backend/service/BackendRequest";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
+import { BackendRequest } from "~studio/client/service/BackendRequest";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";

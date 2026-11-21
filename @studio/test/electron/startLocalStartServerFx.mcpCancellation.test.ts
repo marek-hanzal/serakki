@@ -9,7 +9,7 @@ import { createNativeMcpCancellationFixtureFn } from "./startLocalStartServerFx.
 const backend = vi.hoisted(() => ({
 	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
 }));
-vi.mock("~studio/application-backend/fx/readLocalBackendFx", async () => ({
+vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => ({
 		mcpBackend: {
 			ownership: {

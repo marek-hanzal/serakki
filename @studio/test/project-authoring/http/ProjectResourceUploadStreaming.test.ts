@@ -1,10 +1,10 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { Deferred, Effect, FileSystem } from "effect";
 import { expect, it, vi } from "vitest";
-import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
+import type { LocalBackend } from "~studio/server/service/LocalBackend";
 import { handleResourceImportFn } from "~studio/resource-authoring/handler/handleResourceImportFn";
 import { handleResourceReplaceFn } from "~studio/resource-authoring/handler/handleResourceReplaceFn";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";

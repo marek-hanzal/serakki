@@ -1,7 +1,7 @@
-import { preferencesSoundWriteFn } from "~studio/application-backend/serverfn/preferencesSoundWriteFn";
-import { preferencesSoundReadFn } from "~studio/application-backend/serverfn/preferencesSoundReadFn";
+import { preferencesSoundWriteFn } from "~studio/settings/serverfn/preferencesSoundWriteFn";
+import { preferencesSoundReadFn } from "~studio/settings/serverfn/preferencesSoundReadFn";
 import { Effect, Semaphore } from "effect";
-import { type BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~studio/client/service/BackendConnection";
 import { type SoundPreferences } from "~studio/settings/service/SoundPreferences";
 /** One client serializes admitted sound writes until the backend settles them. */
 export const createHttpSoundPreferencesFx = Effect.fn("createHttpSoundPreferencesFx")(

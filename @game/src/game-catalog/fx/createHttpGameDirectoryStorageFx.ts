@@ -4,7 +4,7 @@ import { gamesRemoveFn } from "~/game-catalog/serverfn/gamesRemoveFn";
 import { gamesReadFn } from "~/game-catalog/serverfn/gamesReadFn";
 import { gamesListFn } from "~/game-catalog/serverfn/gamesListFn";
 import { Effect } from "effect";
-import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~/client/service/BackendConnection";
 import { type GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameDirectoryStorageError } from "~/game-catalog/error/GameDirectoryStorageError";
 /** One typed HTTP catalog transport; native directory selection remains an optional host capability. */

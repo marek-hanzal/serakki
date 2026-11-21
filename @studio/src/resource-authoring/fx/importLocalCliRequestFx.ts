@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { StudioCliImportSchema } from "~studio/resource-authoring/schema/StudioCliImportSchema";
-import { readLocalServerAdmissionFx } from "~studio/application-backend/fx/readLocalServerAdmissionFx";
+import { readLocalServerAdmissionFx } from "~studio/server/fx/readLocalServerAdmissionFx";
 import { StudioCliReplaceArtworkSchema } from "~studio/resource-authoring/schema/StudioCliReplaceArtworkSchema";
 import { z } from "zod";
 import { isMatching, match, P } from "ts-pattern";

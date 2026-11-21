@@ -1,9 +1,9 @@
-import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
-import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+import { runLocalBackendFn } from "~/server/runtime/runLocalBackendFn";
 export const gamesRegisterFn = createServerFn({
 	method: "POST",
 })

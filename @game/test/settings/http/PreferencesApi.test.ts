@@ -1,8 +1,8 @@
 // long-file: 283 lines; the one renderer preferences client: write settlement order, rejection with interruption, read retirement and FIFO admission, and tutorial acknowledgement share one HTTP fixture.
-import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
 import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~/client/service/BackendConnection";
 import { TestPreferences } from "~test/support/TestPreferences";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";

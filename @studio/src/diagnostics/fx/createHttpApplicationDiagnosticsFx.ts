@@ -1,6 +1,6 @@
-import { diagnosticsBatchFn } from "~studio/application-backend/serverfn/diagnosticsBatchFn";
+import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect, FiberHandle, Semaphore } from "effect";
-import { type BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~studio/client/service/BackendConnection";
 import { type ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { type DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchByteLimit } from "~/diagnostics/constant/diagnosticBatchByteLimit";

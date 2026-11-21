@@ -9,9 +9,9 @@ import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMe
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { type LocalBackend } from "~studio/application-backend/service/LocalBackend";
-import { BackendRequest } from "~studio/application-backend/service/BackendRequest";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
+import { type LocalBackend } from "~studio/server/service/LocalBackend";
+import { BackendRequest } from "~studio/client/service/BackendRequest";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 const replaceResourceFileSchema = z
 	.string()
 	.transform((value, context) => {

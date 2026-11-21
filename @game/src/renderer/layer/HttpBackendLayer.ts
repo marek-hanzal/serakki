@@ -2,7 +2,7 @@ import { Preferences } from "~/settings/service/Preferences";
 import { createHttpPreferencesFx } from "~/settings/fx/createHttpPreferencesFx";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
-import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~/client/service/BackendConnection";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGameDirectoryStorageFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";

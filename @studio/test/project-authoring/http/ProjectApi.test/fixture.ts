@@ -1,10 +1,10 @@
 import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { Effect, Semaphore } from "effect";
-import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { vi } from "vitest";
 
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
-import type { BackendEventSchema } from "~studio/application-backend/schema/BackendEventSchema";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
+import type { BackendEventSchema } from "~studio/client/schema/BackendEventSchema";
 import type { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import {
 	createStudioProjectIpcRepository,

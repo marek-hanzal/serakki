@@ -1,4 +1,4 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
 
-vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
+vi.mock("~/server/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
 }));
 

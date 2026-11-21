@@ -11,7 +11,7 @@ import { createDiagnosticLogFx } from "~studio-electron/main/diagnostics/createD
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
 import { registerBackendClientIpcFx } from "~studio-electron/main/registerBackendClientIpcFx";
 import { createTrustedRendererFx } from "~studio-electron/main/security/createTrustedRendererFx";
-import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
 import {
 	createStudioProjectIpcRepository,
 	studioProjectIpcProject,

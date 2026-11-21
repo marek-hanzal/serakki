@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { readLocalServerAdmissionFx } from "~studio/application-backend/fx/readLocalServerAdmissionFx";
+import { readLocalServerAdmissionFx } from "~studio/server/fx/readLocalServerAdmissionFx";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 
 /** The private CLI endpoint uses the same current-project bridge as MCP, independently of MCP activation. */

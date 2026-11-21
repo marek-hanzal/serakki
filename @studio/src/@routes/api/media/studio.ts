@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { handleStudioMediaFn } from "~studio/resource-delivery/handler/handleStudioMediaFn";
-import { applicationHostMiddleware } from "~studio/application-backend/middleware/applicationHostMiddleware";
+import { applicationHostMiddleware } from "~studio/server/middleware/applicationHostMiddleware";
 export const Route = createFileRoute("/api/media/studio")({
 	server: {
 		middleware: [

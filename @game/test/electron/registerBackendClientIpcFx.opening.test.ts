@@ -7,7 +7,7 @@ import { registerBackendClientIpcFx } from "~electron/main/registerBackendClient
 import {
 	createSessionHarnessFn,
 	unusedSaves,
-} from "~test/application-backend/fx/createApplicationApiFx.test/createSessionHarnessFn";
+} from "~test/server/fx/createApplicationApiFx.test/createSessionHarnessFn";
 
 const handlers = vi.hoisted(() => new Map<string, (event: unknown, id: string) => Promise<void>>());
 vi.mock("electron", () => ({

@@ -1,8 +1,8 @@
-import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+import { runLocalBackendFn } from "~/server/runtime/runLocalBackendFn";
 import { z } from "zod";
 import { SaveKeySchema } from "~/game-persistence/schema/SaveKeySchema";
 

@@ -213,7 +213,7 @@ module.exports = {
 			from: {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 				pathNot: [
-					"^src/application-backend/handler/handleBackendEventsFn[.]ts$",
+					"^src/client/handler/handleBackendEventsFn[.]ts$",
 					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextClearFn[.]ts$",
 					"^src/authoring-mcp/serverfn/studioMcpContextSetFn[.]ts$",

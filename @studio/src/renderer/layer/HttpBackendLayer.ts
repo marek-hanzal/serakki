@@ -3,7 +3,7 @@ import { createHttpGraphicsPreferencesFx } from "~studio/settings/fx/createHttpG
 import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
 import { createHttpCursorSizePreferencesFx } from "~studio/settings/fx/createHttpCursorSizePreferencesFx";
 import { Effect, Layer } from "effect";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { createHttpProjectRepositoryFx } from "~studio/project-authoring/fx/createHttpProjectRepositoryFx";

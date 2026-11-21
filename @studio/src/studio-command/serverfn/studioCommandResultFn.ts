@@ -1,12 +1,12 @@
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createServerFn } from "@tanstack/react-start";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
-import { BackendRequest } from "~studio/application-backend/service/BackendRequest";
-import { LocalBackend } from "~studio/application-backend/service/LocalBackend";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
+import { BackendRequest } from "~studio/client/service/BackendRequest";
+import { LocalBackend } from "~studio/server/service/LocalBackend";
 
 export const studioCommandResultFn = createServerFn({
 	method: "POST",

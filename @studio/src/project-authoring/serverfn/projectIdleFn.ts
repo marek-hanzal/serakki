@@ -1,8 +1,8 @@
-import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
-import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
+import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 import { ProjectDataIdSchema } from "~studio/project-authoring/schema/ProjectDataIdSchema";
 
 export const projectIdleFn = createServerFn({

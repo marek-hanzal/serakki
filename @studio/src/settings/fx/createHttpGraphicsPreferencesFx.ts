@@ -1,8 +1,8 @@
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~studio/client/service/BackendConnection";
 import type { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
-import { preferencesGraphicsReadFn } from "~studio/application-backend/serverfn/preferencesGraphicsReadFn";
-import { preferencesGraphicsWriteFn } from "~studio/application-backend/serverfn/preferencesGraphicsWriteFn";
+import { preferencesGraphicsReadFn } from "~studio/settings/serverfn/preferencesGraphicsReadFn";
+import { preferencesGraphicsWriteFn } from "~studio/settings/serverfn/preferencesGraphicsWriteFn";
 
 export const createHttpGraphicsPreferencesFx = Effect.fn("createHttpGraphicsPreferencesFx")(
 	function* (connection: BackendConnection) {

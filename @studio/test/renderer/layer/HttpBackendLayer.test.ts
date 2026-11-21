@@ -1,10 +1,10 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
+import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { HttpBackendLayer } from "~studio/renderer/layer/HttpBackendLayer";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";

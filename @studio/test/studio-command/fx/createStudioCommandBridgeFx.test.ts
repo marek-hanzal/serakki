@@ -1,6 +1,6 @@
 import { Effect, Queue } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 

@@ -54,7 +54,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Studio project repository | [`ProjectRepository`](../@studio/src/project-authoring/service/ProjectRepository.ts) |
 | Studio project route and its Web mount | [`$projectId`](../@studio/src/@routes/_app/studio/$projectId.tsx) route (params, loader, Board sync) with its [`StudioProjectRoute`](../@studio/src/authoring-shell/ui/StudioProjectRoute.tsx) component; Web mount: [web](domains/web.md#runtime-invariants) |
 | Native IPC and window | [`@game/main`](../@game/main/electronMainFx.ts), [`@game/contract`](../@game/contract/SerakkiElectronApi.ts) |
-| Local backend admission | [`application-backend`](../@game/src/application-backend/middleware/localApplicationMiddleware.ts) |
+| Local backend admission | [`server`](../@game/src/server/middleware/localApplicationMiddleware.ts) |
 | Brand identity and palette | [`serakki-brand`](../@game/src/serakki-brand/constant/serakkiIdentity.ts) |
 | MCP knowledge topics | [`docs/mcp`](mcp/overview.md) via [`KnowledgeCatalog`](../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts) |
 | Benchmarks | [Engine benchmark](engineering/development.md#engine-benchmark), [`benchmark/results.tsv`](../benchmark/results.tsv) |

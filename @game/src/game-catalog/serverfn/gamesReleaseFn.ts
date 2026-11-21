@@ -1,11 +1,11 @@
-import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createServerFn } from "@tanstack/react-start";
-import { BackendRequest } from "~/application-backend/service/BackendRequest";
-import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+import { BackendRequest } from "~/client/service/BackendRequest";
+import { runLocalBackendFn } from "~/server/runtime/runLocalBackendFn";
 export const gamesReleaseFn = createServerFn({
 	method: "POST",
 })

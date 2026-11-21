@@ -2,7 +2,7 @@ import { projectBuildFn } from "~studio/project-authoring/serverfn/projectBuildF
 import { projectBuildVersionFn } from "~studio/project-authoring/serverfn/projectBuildVersionFn";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~studio/client/service/BackendConnection";
 import type { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";

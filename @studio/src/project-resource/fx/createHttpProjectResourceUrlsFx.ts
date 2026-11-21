@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~studio/client/service/BackendConnection";
 import { readProjectResourceUrlFn } from "~studio/project-resource/fn/readProjectResourceUrlFn";
 import type { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 

@@ -1,4 +1,4 @@
-import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
+import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGameDirectoryStorageFx";
 import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
-import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~/client/service/BackendConnection";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import {
 	GameDirectoryTestUids as U,

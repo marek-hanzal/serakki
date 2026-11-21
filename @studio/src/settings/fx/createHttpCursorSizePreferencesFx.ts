@@ -1,8 +1,8 @@
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~studio/client/service/BackendConnection";
 import type { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
-import { preferencesCursorSizeReadFn } from "~studio/application-backend/serverfn/preferencesCursorSizeReadFn";
-import { preferencesCursorSizeWriteFn } from "~studio/application-backend/serverfn/preferencesCursorSizeWriteFn";
+import { preferencesCursorSizeReadFn } from "~studio/settings/serverfn/preferencesCursorSizeReadFn";
+import { preferencesCursorSizeWriteFn } from "~studio/settings/serverfn/preferencesCursorSizeWriteFn";
 
 /** Native slider writes keep admission order instead of racing later values with older responses. */
 export const createHttpCursorSizePreferencesFx = Effect.fn("createHttpCursorSizePreferencesFx")(

@@ -6,10 +6,10 @@ import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
-import { createBackendClientsFx } from "~studio/application-backend/fx/createBackendClientsFx";
-import { installLocalBackendFx } from "~studio/application-backend/fx/installLocalBackendFx";
-import type { LocalBackend } from "~studio/application-backend/service/LocalBackend";
-import type { BackendClient } from "~studio/application-backend/type/BackendClient";
+import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
+import { installLocalBackendFx } from "~studio/server/fx/installLocalBackendFx";
+import type { LocalBackend } from "~studio/server/service/LocalBackend";
+import type { BackendClient } from "~studio/client/type/BackendClient";
 import { createFilesystemPreferencesFx } from "~studio/settings/fx/createFilesystemPreferencesFx";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
@@ -31,7 +31,7 @@ import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioP
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 
-import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
+import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";

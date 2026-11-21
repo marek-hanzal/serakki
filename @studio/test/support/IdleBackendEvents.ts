@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~studio/client/service/BackendConnection";
 
 export const IdleBackendEvents: BackendConnection.LocalEvents = {
 	fetchFn: async () => {

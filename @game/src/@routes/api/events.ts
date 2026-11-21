@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { handleBackendEventsFn } from "~/application-backend/handler/handleBackendEventsFn";
+import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
 export const Route = createFileRoute("/api/events")({
 	server: {
 		handlers: {

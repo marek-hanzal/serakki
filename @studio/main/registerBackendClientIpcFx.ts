@@ -5,7 +5,7 @@ import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi
 import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
 import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
 import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
-import type { BackendClients } from "~studio/application-backend/service/BackendClients";
+import type { BackendClients } from "~studio/client/service/BackendClients";
 
 /** Native process death ends the client lifetime; transient SSE reconnect only replaces its generation. */
 export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx")(

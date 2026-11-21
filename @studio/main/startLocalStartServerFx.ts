@@ -2,9 +2,9 @@ import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplic
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import type { ServerRequest } from "srvx";
-import type {} from "~studio/application-backend/type/ServerRequestContext";
-import { installLocalServerAdmissionFx } from "~studio/application-backend/fx/installLocalServerAdmissionFx";
-import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
+import type {} from "~studio/server/type/ServerRequestContext";
+import { installLocalServerAdmissionFx } from "~studio/server/fx/installLocalServerAdmissionFx";
+import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { unlinkSync } from "node:fs";
@@ -15,7 +15,7 @@ import { app, session } from "electron";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { ElectronMainError } from "./ElectronMainError";
-import type { LocalServerAdmission } from "~studio/application-backend/service/LocalServerAdmission";
+import type { LocalServerAdmission } from "~studio/server/service/LocalServerAdmission";
 
 const defaultPort = 32310;
 const uiCookieName = "serakki_local_ui";

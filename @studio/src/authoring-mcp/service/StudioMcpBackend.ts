@@ -1,5 +1,5 @@
 import { Context } from "effect";
-import type { BackendClient } from "~studio/application-backend/type/BackendClient";
+import type { BackendClient } from "~studio/client/type/BackendClient";
 import type { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 export interface StudioMcpBackend {
 	readonly ownership: createStudioMcpOwnershipFx.Output;

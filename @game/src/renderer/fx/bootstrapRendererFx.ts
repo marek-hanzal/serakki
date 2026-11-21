@@ -9,7 +9,7 @@ import { bootstrapRendererLifecycleFx } from "~/renderer/fx/bootstrapRendererLif
 import { bootstrapRendererControlledCloseFx } from "~/renderer/fx/bootstrapRendererControlledCloseFx";
 import { installRendererNativeDragGuardFx } from "~/renderer/fx/installRendererNativeDragGuardFx";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { BackendConnection } from "~/client/service/BackendConnection";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";

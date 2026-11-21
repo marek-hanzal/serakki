@@ -1,9 +1,9 @@
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import type { BackendConnection } from "~/client/service/BackendConnection";
 import type { Preferences } from "~/settings/service/Preferences";
 import type { PreferencesPatchSchema } from "~/settings/schema/PreferencesPatchSchema";
-import { preferencesReadFn } from "~/application-backend/serverfn/preferencesReadFn";
-import { preferencesWriteFn } from "~/application-backend/serverfn/preferencesWriteFn";
+import { preferencesReadFn } from "~/settings/serverfn/preferencesReadFn";
+import { preferencesWriteFn } from "~/settings/serverfn/preferencesWriteFn";
 
 /**
  * One client admits reads and writes in issue order, so a read observes every earlier write and an

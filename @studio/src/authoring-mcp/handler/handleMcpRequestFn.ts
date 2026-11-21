@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { readLocalBackendFx } from "~studio/application-backend/fx/readLocalBackendFx";
+import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
 
 /** The listener owner retains explicit activation and project lifetimes across the Fetch seam. */
 export const handleMcpRequestFn = (request: Request) => {
