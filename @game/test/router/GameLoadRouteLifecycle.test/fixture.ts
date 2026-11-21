@@ -16,7 +16,7 @@ import { afterAll, beforeAll, expect, vi } from "vitest";
 import { routeTree } from "~/routeTree.gen";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import type { Game } from "~/installed-game/type/Game";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
@@ -146,15 +146,13 @@ export const createHarness = (initialPath: string) => {
 				try: () => clearSaveMock(key),
 				catch: (cause) => cause,
 			}),
+		// The production factory owns package identity and rollback of a created Game.
 		createResourceFx: (selectedPackageId) =>
-			createGameFxMock(selectedPackageId).pipe(
-				Effect.flatMap((game) =>
-					createGameEngineResourceFx(game).pipe(
-						// Model the factory ownership boundary: a constructed resource settles before cancellation.
-						Effect.uninterruptible,
-					),
-				),
-			),
+			acquireGameEngineResourceFx({
+				packageId: selectedPackageId,
+				createGameFx: createGameFxMock,
+				rememberPackageFx: () => Effect.void,
+			}),
 	});
 	runtimes.push(rendererRuntime);
 	const router = createRouter({

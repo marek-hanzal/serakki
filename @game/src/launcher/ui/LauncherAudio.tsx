@@ -14,8 +14,9 @@ const selectAudioAtom = RendererCommandRuntime.fn(
 			if (surface === "game" || surface === "action") return;
 			const playback = yield* PackageAudio;
 			const installed = yield* GameEngineResourceFx;
-			// Settings can borrow an active Game; accepted finalization must settle before selection.
-			if ((yield* installed.admitCurrentFx) !== null) return;
+			// Settings can borrow an active Game; admitted Game operations settle before selection.
+			const state = yield* installed.settledFx;
+			if (state._tag === "Active" || state._tag === "Broken") return;
 			yield* playback.selectFx(packageId);
 		}).pipe(
 			Effect.catchCause((cause) =>

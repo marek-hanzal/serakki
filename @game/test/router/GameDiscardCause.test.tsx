@@ -18,8 +18,7 @@ import {
 let fatal: unknown;
 let retryFn: (() => void) | undefined;
 vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
+	const original = await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {
@@ -131,7 +130,11 @@ it.each([
 		expect(f.container.querySelector('[data-ui="RootFatalErrorPage"]')).toBeNull();
 		expect(f.container.querySelector('[data-action="retry exit"]')).not.toBeNull();
 	}
-	expect(discarded).toHaveBeenCalledExactlyOnceWith(packageId);
+	expect(discarded).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			packageId,
+		}),
+	);
 	expect(clearSaveMock).not.toHaveBeenCalled();
 });
 it("retires Retry exit after a fault-injected fatal discard instead of admitting another attempt", async () => {
@@ -161,6 +164,11 @@ it("retires Retry exit after a fault-injected fatal discard instead of admitting
 	expect(f.container.querySelector('[data-action="retry exit"]')).toBeNull();
 	await act(async () => oldRetryFn());
 	expect(discarded).toHaveBeenCalledTimes(2);
-	expect(discarded).toHaveBeenNthCalledWith(2, packageId);
+	expect(discarded).toHaveBeenNthCalledWith(
+		2,
+		expect.objectContaining({
+			packageId,
+		}),
+	);
 	expect(clearSaveMock).not.toHaveBeenCalled();
 });

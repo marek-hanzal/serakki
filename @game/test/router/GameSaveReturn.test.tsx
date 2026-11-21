@@ -62,14 +62,9 @@ const mountFailureFn = async () => {
 	vi.useRealTimers();
 	const service = f.rendererRuntime.runSync(GameEngineResourceFx);
 	const resource = await f.rendererRuntime.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const lease = yield* service.acquireLeaseFx({
-					packageId,
-				});
-				return yield* service.adoptLeaseFx(lease);
-			}),
-		),
+		service.openFx({
+			packageId,
+		}),
 	);
 	vi.useFakeTimers();
 	const loading = f.router.load();
@@ -134,21 +129,12 @@ it("rejects Return to game during pending departure and after leaving", async ()
 it("rejects the previous Game's Return callback after canonical same-package replacement", async () => {
 	const f = await mountFailureFn();
 	vi.useRealTimers();
-	await f.rendererRuntime.runPromise(
-		f.service.releaseFx({
-			resource: f.resource,
-		}),
-	);
+	await f.rendererRuntime.runPromise(f.service.releaseFx(f.resource));
 	createGameFxMock.mockReturnValue(Effect.succeed(createGame()));
 	const successor = await f.rendererRuntime.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const lease = yield* f.service.acquireLeaseFx({
-					packageId,
-				});
-				return yield* f.service.adoptLeaseFx(lease);
-			}),
-		),
+		f.service.openFx({
+			packageId,
+		}),
 	);
 	vi.useFakeTimers();
 	expect(successor).not.toBe(f.resource);
@@ -156,7 +142,10 @@ it("rejects the previous Game's Return callback after canonical same-package rep
 	const navigating = vi.spyOn(f.router, "navigate");
 	await replayReturnFn(f.returnFn);
 	expect(navigating).not.toHaveBeenCalled();
-	expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
+	expect(f.rendererRuntime.runSync(f.service.currentFx)).toEqual({
+		_tag: "Active",
+		resource: successor,
+	});
 });
 
 it("admits one current return and lets an overlapping departure own settlement", async () => {
@@ -200,7 +189,10 @@ it("admits one current return and lets an overlapping departure own settlement",
 			await accepted.value;
 		});
 		expect(f.router.state.location.pathname).toBe("/settings/game");
-		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(f.resource);
+		expect(f.rendererRuntime.runSync(f.service.currentFx)).toEqual({
+			_tag: "Active",
+			resource: f.resource,
+		});
 		expect(f.disposedFn).not.toHaveBeenCalled();
 		expect(createGameFxMock).toHaveBeenCalledOnce();
 	} finally {

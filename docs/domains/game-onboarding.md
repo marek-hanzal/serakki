@@ -17,7 +17,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 
 1. The desktop entry route prepares entry while the current route stays visible.
 2. Skipped welcome redirects straight to acquisition. Otherwise the welcome holds its media through a route lease.
-3. Enter navigates to the installed Game load action, which owns acquisition. The prepared letter stays painted with controls locked until the destination is ready.
+3. Enter navigates to the installed Game load action, which requests the open from the Game lifetime owner. The prepared letter stays painted with controls locked until the destination is ready.
 4. `EnteredGameBoard` waits for real Board readiness, then sends `game.acknowledgeEntry` (settlement: [Game Worker](game-worker.md#open-requests-and-commands)), conditionally acknowledges the global preference and requests `save.flush`.
 5. Installed retirement closes entry admission and joins that receipt before closing the Worker and save host.
 

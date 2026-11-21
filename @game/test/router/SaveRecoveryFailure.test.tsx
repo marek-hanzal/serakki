@@ -30,8 +30,7 @@ vi.mock("~/primitive/ui/PrimaryButton", async (importOriginalFn) => {
 	};
 });
 vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
+	const original = await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {
@@ -142,15 +141,10 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 		});
 		await vi.waitFor(() => expect(clearSaveMock).toHaveBeenCalledTimes(2));
 		expect(invalidation).toHaveBeenCalledOnce();
-		joined = f.rendererRuntime.runPromise(
-			GameEngineResourceFx.pipe(
-				Effect.flatMap((service) =>
-					service.recoverFailedSaveFx({
-						packageId,
-					}),
-				),
-			),
-		);
+		// Waits behind the admitted cleanup without requesting another one.
+		joined = f.rendererRuntime
+			.runPromise(GameEngineResourceFx.pipe(Effect.flatMap((service) => service.settledFx)))
+			.then(() => undefined);
 		await act(async () => {
 			await f.router.navigate({
 				to: "/settings/game",
@@ -159,8 +153,8 @@ it("admits Retry once per native load and lets accepted cleanup settle after dep
 	} finally {
 		await act(async () => {
 			gate.resolve();
-			await joined;
 			await vi.advanceTimersByTimeAsync(2500);
+			await joined;
 		});
 	}
 	expect(clearSaveMock).toHaveBeenNthCalledWith(2, {

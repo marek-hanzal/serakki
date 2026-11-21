@@ -19,10 +19,9 @@ export const InstalledGameLayer = (
 			const preferences = yield* Preferences;
 			return yield* createGameEngineResourceServiceFx({
 				clearSaveFx: saves.clearFx,
-				createResourceFx: (packageId, recordCleanupExitFx) =>
+				createResourceFx: (packageId) =>
 					acquireGameEngineResourceFx({
 						packageId,
-						recordCleanupExitFx,
 						createGameFx: (requestedPackageId) =>
 							createGameFx({
 								packageId: requestedPackageId,

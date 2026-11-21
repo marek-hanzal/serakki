@@ -6,6 +6,7 @@ import { GameLeaveDestinationSchema } from "~/routing/schema/GameLeaveDestinatio
 import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { holdWhileClosingFx } from "~/installed-game/fx/holdWhileClosingFx";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
 	validateSearch: GameLeaveDestinationSchema,
@@ -14,11 +15,11 @@ export const Route = createFileRoute("/_app/game/$packageId/action/leave")({
 		const completed = await context.rendererRuntime.runPromiseExit(
 			waitForActiveViewTransitionFx().pipe(
 				Effect.andThen(
-					GameEngineResourceFx.pipe(
-						Effect.flatMap((service) =>
-							service.releaseFx({
-								resource: context.gameEngineResource,
-							}),
+					holdWhileClosingFx(
+						GameEngineResourceFx.pipe(
+							Effect.flatMap((service) =>
+								service.releaseFx(context.gameEngineResource),
+							),
 						),
 					),
 				),

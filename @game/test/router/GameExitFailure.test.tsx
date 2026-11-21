@@ -58,6 +58,11 @@ const mountFailureFn = async () => {
 	return {
 		...f,
 		service,
+		readFailureFn: () => {
+			const state = f.rendererRuntime.runSync(service.currentFx);
+			if (state._tag !== "Failed") throw new Error("Expected a failed bootstrap receipt.");
+			return state.failure;
+		},
 		container,
 		retryFn: readRetryFn(),
 	};
@@ -108,26 +113,22 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 	const f = await mountFailureFn();
 	vi.useRealTimers();
 	// Public lifecycle operations replace the mismatch with the displayed package.
-	await f.rendererRuntime.runPromise(f.service.discardFailedFx(packageId));
+	await f.rendererRuntime.runPromise(f.service.discardFailedFx(f.readFailureFn()));
 	await f.rendererRuntime.runPromiseExit(
-		Effect.scoped(
-			f.service.acquireLeaseFx({
-				packageId: exitPackageId,
-			}),
-		),
+		f.service.openFx({
+			packageId: exitPackageId,
+		}),
 	);
 	const acknowledgment = Promise.withResolvers<void>();
 	const committedFn = vi.fn();
 	const originalDiscardFx = f.service.discardFailedFx;
 	// Delay only this test acknowledgment after the real discard commits and releases its lifecycle lock.
-	const discarded = vi
-		.spyOn(f.service, "discardFailedFx")
-		.mockImplementation((selectedPackageId) =>
-			originalDiscardFx(selectedPackageId).pipe(
-				Effect.tap(() => Effect.sync(committedFn)),
-				Effect.andThen(Effect.promise(() => acknowledgment.promise)),
-			),
-		);
+	const discarded = vi.spyOn(f.service, "discardFailedFx").mockImplementation((failure) =>
+		originalDiscardFx(failure).pipe(
+			Effect.tap(() => Effect.sync(committedFn)),
+			Effect.andThen(Effect.promise(() => acknowledgment.promise)),
+		),
+	);
 	const executing = vi.spyOn(f.rendererRuntime, "runPromiseExit");
 	const retry = f.container.querySelector<HTMLButtonElement>('button[data-action="retry exit"]');
 	if (retry === null) throw new Error("Missing Retry exit control.");
@@ -136,7 +137,11 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 			retry.click();
 		});
 		await vi.waitFor(() => expect(committedFn).toHaveBeenCalledOnce());
-		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
+		expect(discarded).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				packageId: exitPackageId,
+			}),
+		);
 		const result = executing.mock.results[0];
 		if (!result || result.type !== "return")
 			throw new Error("Missing admitted action execution.");
@@ -159,14 +164,9 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 			),
 		);
 		const successor = await f.rendererRuntime.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const lease = yield* f.service.acquireLeaseFx({
-						packageId: "successor",
-					});
-					return yield* f.service.adoptLeaseFx(lease);
-				}),
-			),
+			f.service.openFx({
+				packageId: "successor",
+			}),
 		);
 		acknowledgment.resolve();
 		await act(async () => {
@@ -174,9 +174,16 @@ it("settles accepted discard without clearing saves or redirecting a successor a
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 		});
 		expect(settled).toBe(true);
-		expect(f.rendererRuntime.runSync(f.service.currentFx)).toBe(successor);
+		expect(f.rendererRuntime.runSync(f.service.currentFx)).toEqual({
+			_tag: "Active",
+			resource: successor,
+		});
 		expect(f.router.state.location.pathname).toBe("/settings/game");
-		expect(discarded).toHaveBeenCalledExactlyOnceWith(exitPackageId);
+		expect(discarded).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				packageId: exitPackageId,
+			}),
+		);
 		expect(clearSaveMock).not.toHaveBeenCalled();
 	} finally {
 		acknowledgment.resolve();

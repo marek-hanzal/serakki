@@ -9,8 +9,10 @@ import { createRoot } from "react-dom/client";
 import { Outlet, RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { adoptTestGameEngineResourceFx } from "~test/support/createTestRendererRuntime";
+import {
+	adoptTestGameEngineResourceFx,
+	readTestCurrentGameFn,
+} from "~test/support/createTestRendererRuntime";
 import {
 	createGame,
 	createLiveGameFn,
@@ -136,11 +138,7 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 			await departure;
 		});
 		expect(f.router.state.location.pathname).toBe("/settings/game");
-		expect(
-			f.rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBe(resource);
+		expect(readTestCurrentGameFn(f.rendererRuntime)).toBe(resource);
 	} finally {
 		settings.options.beforeLoad = previous;
 		gate.resolve();

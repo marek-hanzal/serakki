@@ -1,7 +1,6 @@
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
-import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { vi } from "vitest";
 
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -32,54 +31,6 @@ const createGame = ({
 	}).game;
 
 describe("acquireGameEngineResourceFx", () => {
-	it.effect("lets caller interruption cancel Effect-native creation before a Game exists", () =>
-		Effect.gen(function* () {
-			const createEntered = yield* Deferred.make<void>();
-			const createInterrupted = yield* Deferred.make<void>();
-			const fiber = yield* acquireGameEngineResourceFx({
-				createGameFx: () =>
-					Deferred.succeed(createEntered, undefined).pipe(
-						Effect.andThen(Effect.never),
-						Effect.onInterrupt(() =>
-							Deferred.succeed(createInterrupted, undefined).pipe(Effect.asVoid),
-						),
-					),
-				packageId: "package:acquire",
-				rememberPackageFx: () => Effect.void,
-			}).pipe(Effect.forkChild);
-			yield* Deferred.await(createEntered);
-
-			yield* Fiber.interrupt(fiber);
-			const exit = yield* Fiber.await(fiber);
-			yield* Deferred.await(createInterrupted);
-
-			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-		}),
-	);
-
-	it.effect("discards exactly once when caller interruption arrives after Game creation", () =>
-		Effect.gen(function* () {
-			const rememberEntered = yield* Deferred.make<void>();
-			const discard = vi.fn();
-			const game = createGame({
-				disposeWithoutSaveFx: Effect.sync(discard),
-			});
-			const fiber = yield* acquireGameEngineResourceFx({
-				createGameFx: () => Effect.succeed(game),
-				packageId: "package:acquire",
-				rememberPackageFx: () =>
-					Deferred.succeed(rememberEntered, undefined).pipe(Effect.andThen(Effect.never)),
-			}).pipe(Effect.forkChild);
-			yield* Deferred.await(rememberEntered);
-
-			yield* Fiber.interrupt(fiber);
-			const exit = yield* Fiber.await(fiber);
-
-			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			expect(discard).toHaveBeenCalledOnce();
-		}),
-	);
-
 	it.effect("preserves a mixed provisional cleanup Cause over an ownership mismatch", () =>
 		Effect.gen(function* () {
 			const cleanupFailure = new Error("provisional cleanup failed");
@@ -88,7 +39,6 @@ describe("acquireGameEngineResourceFx", () => {
 				Cause.fail(cleanupFailure),
 				Cause.die(cleanupDefect),
 			);
-			const cleanupExits: Array<Exit.Exit<void, unknown>> = [];
 			const game = createGame({
 				packageId: "package:wrong",
 				disposeWithoutSaveFx: Effect.failCause(cleanupCause),
@@ -98,10 +48,6 @@ describe("acquireGameEngineResourceFx", () => {
 				acquireGameEngineResourceFx({
 					createGameFx: () => Effect.succeed(game),
 					packageId: "package:expected",
-					recordCleanupExitFx: (cleanupExit) =>
-						Effect.sync(() => {
-							cleanupExits.push(cleanupExit);
-						}),
 					rememberPackageFx: () => Effect.die("Must not remember an invalid package."),
 				}),
 			);
@@ -118,17 +64,6 @@ describe("acquireGameEngineResourceFx", () => {
 			if (!(failure.value instanceof CriticalGameLifecycleError))
 				throw new Error("Expected critical lifecycle failure.");
 			const preservedCause = failure.value.cause;
-			expect(cleanupExits).toHaveLength(1);
-			const cleanupSettlement = cleanupExits[0];
-			expect(cleanupSettlement !== undefined && Exit.isFailure(cleanupSettlement)).toBe(true);
-			if (cleanupSettlement !== undefined && Exit.isFailure(cleanupSettlement)) {
-				expect(cleanupSettlement.cause.reasons.filter(Cause.isDieReason)[0]?.defect).toBe(
-					cleanupDefect,
-				);
-				expect(cleanupSettlement.cause.reasons.filter(Cause.isFailReason)[0]?.error).toBe(
-					cleanupFailure,
-				);
-			}
 			expect(Cause.isCause(preservedCause)).toBe(true);
 			if (Cause.isCause(preservedCause)) {
 				expect(Cause.hasDies(preservedCause)).toBe(true);
@@ -137,13 +72,12 @@ describe("acquireGameEngineResourceFx", () => {
 		}),
 	);
 
-	it.effect("records a rollback rejection without replacing its existing critical error", () =>
+	it.effect("keeps a rollback rejection's existing critical error", () =>
 		Effect.gen(function* () {
 			const critical = new CriticalGameLifecycleError({
 				operation: "engine-ownership",
 				cause: new Error("existing cleanup rejection"),
 			});
-			const settlements: Array<Exit.Exit<void, unknown>> = [];
 			const game = createGame({
 				packageId: "package:wrong",
 				disposeWithoutSaveFx: Effect.fail(critical),
@@ -153,19 +87,10 @@ describe("acquireGameEngineResourceFx", () => {
 					packageId: "package:expected",
 					createGameFx: () => Effect.succeed(game),
 					rememberPackageFx: () => Effect.void,
-					recordCleanupExitFx: (settlement) =>
-						Effect.sync(() => {
-							settlements.push(settlement);
-						}),
 				}),
 			);
 			expect(Exit.isFailure(exit)).toBe(true);
 			if (Exit.isFailure(exit)) expect(Cause.squash(exit.cause)).toBe(critical);
-			expect(settlements).toHaveLength(1);
-			const settlement = settlements[0];
-			expect(settlement !== undefined && Exit.isFailure(settlement)).toBe(true);
-			if (settlement !== undefined && Exit.isFailure(settlement))
-				expect(Cause.squash(settlement.cause)).toBe(critical);
 		}),
 	);
 });

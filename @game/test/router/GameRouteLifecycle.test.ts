@@ -14,7 +14,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "~/routeTree.gen";
 import { applyCheatAvailabilityFx } from "~/settings/fx/applyCheatAvailabilityFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
@@ -23,6 +22,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
+	readTestCurrentGameFn,
 } from "~test/support/createTestRendererRuntime";
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
@@ -147,11 +147,9 @@ describe("game route lifecycle", () => {
 
 		expect(router.state.location.pathname).toBe("/settings/game");
 		expect(dispose).not.toHaveBeenCalled();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory.packageId,
-		).toBe("package-route");
+		expect(readTestCurrentGameFn(rendererRuntime)?.game.directory.packageId).toBe(
+			"package-route",
+		);
 
 		await router.navigate({
 			to: "/settings/sound",
@@ -161,11 +159,9 @@ describe("game route lifecycle", () => {
 		});
 
 		expect(dispose).not.toHaveBeenCalled();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory.packageId,
-		).toBe("package-route");
+		expect(readTestCurrentGameFn(rendererRuntime)?.game.directory.packageId).toBe(
+			"package-route",
+		);
 	});
 
 	it("pauses the exact Worker across independent Settings routes after leaving Board", () =>
@@ -276,11 +272,7 @@ describe("game route lifecycle", () => {
 		await navigation;
 
 		expect(dispose).toHaveBeenCalledOnce();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
+		expect(readTestCurrentGameFn(rendererRuntime)).toBeNull();
 		expect(router.state.location.pathname).toBe("/games");
 	});
 });

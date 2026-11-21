@@ -1,9 +1,7 @@
-import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
+import { Effect, Exit, type ManagedRuntime, Scope } from "effect";
 import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 interface ExitRouter {
@@ -16,11 +14,8 @@ interface ExitRouter {
 		}>;
 	};
 	readonly navigate: (options: {
-		readonly params: {
-			readonly packageId: string;
-		};
 		readonly replace: true;
-		readonly to: "/game/$packageId/action/exit";
+		readonly to: "/action/exit";
 	}) => Promise<unknown>;
 }
 
@@ -31,7 +26,7 @@ interface Props {
 	>;
 	readonly rendererRuntime: Pick<
 		ManagedRuntime.ManagedRuntime<GameDirectoryCatalog | GameEngineResourceFx, never>,
-		"runPromise" | "runPromiseExit"
+		"runPromise"
 	>;
 	readonly router: ExitRouter;
 }
@@ -39,84 +34,55 @@ interface Props {
 /**
  * Bootstraps the renderer-owned half of the native close handshake.
  *
- * The first callback refuses successor acquisition and claims an active or provisional Game
- * before route interruption can orphan it, then delegates final save/disposal to the terminal
- * exit route. Its exact loader receipt must still own the current route when the
- * second callback finishes that route's visible View Transition. This owner coordinates the handshake;
- * it never saves or disposes a Game itself.
+ * The first callback requests the Game owner's one idempotent close, which
+ * refuses every later open, then waits for catalog operations. When a Game was
+ * closed it presents the terminal exit route, whose loader receipt is the exact
+ * close result; the second callback requires that receipt to still own the
+ * route after its visible View Transition. This owner never saves or disposes
+ * a Game itself.
  */
 export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererControlledCloseFx")(
 	({ lifecycle, rendererRuntime, router }: Props) =>
 		Effect.gen(function* () {
 			const scope = yield* Scope.fork(yield* Scope.Scope);
 			yield* Effect.gen(function* () {
-				let exitReceipt: InstalledGameEngineResource | undefined;
-				let nativeAdmissionScope: Scope.Closeable | undefined;
-				const releaseNativeAdmissionFn = async () => {
-					exitReceipt = undefined;
-					const admission = nativeAdmissionScope;
-					nativeAdmissionScope = undefined;
-					if (admission !== undefined)
-						await rendererRuntime.runPromise(Scope.close(admission, Exit.void));
-				};
-				const assertTerminalRouteFn = (resource: InstalledGameEngineResource) => {
+				let exitReceipt: GameEngineResourceFx.CloseResult | undefined;
+				const assertTerminalRouteFn = (result: GameEngineResourceFx.CloseResult) => {
 					if (
 						router.state.status !== "idle" ||
 						!router.state.matches.some(
 							(match) =>
-								match.routeId === "/_app/game/$packageId/action/exit" &&
+								match.routeId === "/_app/action/exit" &&
 								match.status === "success" &&
-								match.loaderData === resource,
+								match.loaderData === result,
 						)
 					)
 						throw new Error(
 							"Native close did not reach its exact terminal Game route.",
 						);
 				};
-				const awaitCatalogOperationsFn = async () => {
-					await rendererRuntime.runPromise(
-						GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
-					);
-				};
 
 				yield* Effect.acquireRelease(
 					Effect.sync(() =>
 						lifecycle.onBeforeCloseFn(async () => {
-							if (nativeAdmissionScope !== undefined)
-								await releaseNativeAdmissionFn();
-							const admissionScope = Scope.forkUnsafe(scope);
-							nativeAdmissionScope = admissionScope;
-							try {
-								const exit = await rendererRuntime.runPromiseExit(
-									GameEngineResourceFx.pipe(
-										Effect.flatMap((service) => service.claimNativeCloseFx),
-										Effect.provideService(Scope.Scope, admissionScope),
-									),
-								);
-								if (Exit.isFailure(exit)) {
-									const failure = readExactCauseFailureFn(exit.cause);
-									throw Option.isSome(failure) ? failure.value : exit.cause;
-								}
-								const resource = exit.value;
-								if (resource === null) {
-									await awaitCatalogOperationsFn();
-									return;
-								}
-								await awaitCatalogOperationsFn();
-								// Route ownership keeps finalization identical for UI-requested and native close.
-								await router.navigate({
-									to: "/game/$packageId/action/exit",
-									params: {
-										packageId: resource.game.directory.packageId,
-									},
-									replace: true,
-								});
-								assertTerminalRouteFn(resource);
-								exitReceipt = resource;
-							} catch (cause) {
-								await releaseNativeAdmissionFn();
-								throw cause;
-							}
+							exitReceipt = undefined;
+							const result = await rendererRuntime.runPromise(
+								GameEngineResourceFx.pipe(
+									Effect.flatMap((service) => service.closeFx),
+								),
+							);
+							await rendererRuntime.runPromise(
+								GameDirectoryCatalog.pipe(
+									Effect.flatMap((catalog) => catalog.awaitIdleFx),
+								),
+							);
+							if (result.type === "none") return;
+							await router.navigate({
+								to: "/action/exit",
+								replace: true,
+							});
+							assertTerminalRouteFn(result);
+							exitReceipt = result;
 						}),
 					),
 					(removeFn) => Effect.sync(removeFn),
@@ -124,17 +90,12 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 				yield* Effect.acquireRelease(
 					Effect.sync(() =>
 						lifecycle.onBeforeCloseReadyFn(async () => {
-							const resource = exitReceipt;
-							if (resource === undefined) return;
-							try {
-								assertTerminalRouteFn(resource);
-								// Visible close retains the completed paint; hidden close can finish without renderer frames.
-								await rendererRuntime.runPromise(waitForActiveViewTransitionFx());
-								assertTerminalRouteFn(resource);
-							} catch (cause) {
-								await releaseNativeAdmissionFn();
-								throw cause;
-							}
+							const result = exitReceipt;
+							if (result === undefined) return;
+							assertTerminalRouteFn(result);
+							// Visible close retains the completed paint; hidden close can finish without renderer frames.
+							await rendererRuntime.runPromise(waitForActiveViewTransitionFx());
+							assertTerminalRouteFn(result);
 						}),
 					),
 					(removeFn) => Effect.sync(removeFn),

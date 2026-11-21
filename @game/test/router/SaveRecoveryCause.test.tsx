@@ -21,8 +21,7 @@ import {
 
 let fatal: unknown;
 vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
+	const original = await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {
@@ -46,13 +45,11 @@ const createRecoveryHarnessFn = async (
 	vi.useRealTimers();
 	try {
 		const failed = await rendererRuntime.runPromiseExit(
-			Effect.scoped(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.acquireLeaseFx({
-							packageId,
-						}),
-					),
+			GameEngineResourceFx.pipe(
+				Effect.flatMap((service) =>
+					service.openFx({
+						packageId,
+					}),
 				),
 			),
 		);

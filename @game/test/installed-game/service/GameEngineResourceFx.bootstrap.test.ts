@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 
@@ -16,48 +16,47 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 			.mockReturnValueOnce(Effect.fail(bootstrapFailure))
 			.mockReturnValueOnce(Effect.succeed(secondResource));
 		const harness = createHarness(createResourceFx);
-		const first = harness.startLease("package:first");
-		await expect(first.promise).rejects.toBe(bootstrapFailure);
-		await expect(harness.discardFailed("package:wrong")).rejects.toThrow(
-			"exact failed bootstrap resource",
-		);
+		await expect(harness.open("package:first")).rejects.toBe(bootstrapFailure);
+		const receipt = harness.failure();
+		expect(receipt.packageId).toBe("package:first");
+		await expect(
+			harness.discardFailed({
+				...receipt,
+			}),
+		).rejects.toThrow("exact failed bootstrap resource");
 
-		const blocked = harness.startLease("package:second");
-		await expect(blocked.promise).rejects.toBe(bootstrapFailure);
+		await expect(harness.open("package:second")).rejects.toBe(bootstrapFailure);
 		expect(createResourceFx).toHaveBeenCalledOnce();
 
-		await harness.discardFailed("package:first");
-		const second = harness.startLease("package:second");
-		expect((await second.promise).resource).toBe(secondResource);
+		await harness.discardFailed(receipt);
+		await expect(harness.open("package:second")).resolves.toBe(secondResource);
 		expect(createResourceFx).toHaveBeenCalledTimes(2);
-		await second.close();
 	});
 	it("replays bootstrap defects as defects until their failed state is discarded", async () => {
 		const defect = new Error("bootstrap defect");
 		const createResourceFx = vi.fn(() => Effect.die(defect));
 		const harness = createHarness(createResourceFx);
-		const first = harness.startLeaseExit("package:defect");
-		const firstExit = await first.promise;
-		const second = harness.startLeaseExit("package:other");
-		const secondExit = await second.promise;
+		const firstExit = await harness.openExit("package:defect");
+		const secondExit = await harness.openExit("package:other");
 
-		expect(Exit.isFailure(firstExit)).toBe(true);
-		expect(Exit.isFailure(secondExit)).toBe(true);
-		if (Exit.isFailure(firstExit) && Exit.isFailure(secondExit)) {
-			expect(Cause.hasDies(firstExit.cause)).toBe(true);
-			expect(Cause.hasDies(secondExit.cause)).toBe(true);
-			expect(Cause.squash(firstExit.cause)).toBe(defect);
-			expect(Cause.squash(secondExit.cause)).toBe(defect);
-			expect(Cause.findErrorOption(firstExit.cause)._tag).toBe("None");
-			expect(Cause.findErrorOption(secondExit.cause)._tag).toBe("None");
+		for (const exit of [
+			firstExit,
+			secondExit,
+		]) {
+			expect(Exit.isFailure(exit)).toBe(true);
+			if (Exit.isFailure(exit)) {
+				expect(Cause.hasDies(exit.cause)).toBe(true);
+				expect(Cause.squash(exit.cause)).toBe(defect);
+				expect(Cause.findErrorOption(exit.cause)._tag).toBe("None");
+			}
 		}
 		expect(createResourceFx).toHaveBeenCalledOnce();
-		await expect(harness.recoverFailedSave("package:defect")).rejects.toThrow(
+		const receipt = harness.failure();
+		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow(
 			"exact verified bootstrap save failure",
 		);
-		await harness.discardFailed("package:defect");
-		await first.close();
-		await second.close();
+		await harness.discardFailed(receipt);
+		expect(harness.current()._tag).toBe("Idle");
 	});
 	it("rejects save recovery when bootstrap failure also contains a defect", async () => {
 		const saveFailure = new GameSaveBootstrapError({
@@ -72,52 +71,45 @@ describe("GameEngineResourceFx / bootstrap failure", () => {
 		);
 		const clearSaveFx = vi.fn(() => Effect.void);
 		const harness = createHarness(() => Effect.failCause(mixedCause), clearSaveFx);
-		const failed = harness.startLeaseExit("package:mixed");
-		const exit = await failed.promise;
+		const exit = await harness.openExit("package:mixed");
 
 		expect(Exit.isFailure(exit)).toBe(true);
 		if (Exit.isFailure(exit)) {
 			expect(Cause.hasFails(exit.cause)).toBe(true);
 			expect(Cause.hasDies(exit.cause)).toBe(true);
 		}
-		await expect(harness.recoverFailedSave("package:mixed")).rejects.toThrow(
+		const receipt = harness.failure();
+		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow(
 			"exact verified bootstrap save failure",
 		);
 		expect(clearSaveFx).not.toHaveBeenCalled();
-		await harness.discardFailed("package:mixed");
-		await failed.close();
+		await harness.discardFailed(receipt);
 	});
 	it("replays a mixed critical bootstrap Cause without collapsing its defect", async () => {
 		const criticalFailure = new CriticalGameLifecycleError({
 			operation: "engine-ownership",
 			cause: new Error("bootstrap ownership failure"),
 		});
-		const bootstrapDefect = new Error("bootstrap defect");
-		const mixedCause = Cause.combine(Cause.fail(criticalFailure), Cause.die(bootstrapDefect));
-		const creationGate = Effect.runSync(Deferred.make<void>());
-		const createResourceFx = vi.fn(() =>
-			Deferred.await(creationGate).pipe(Effect.andThen(Effect.failCause(mixedCause))),
+		const mixedCause = Cause.combine(
+			Cause.fail(criticalFailure),
+			Cause.die(new Error("bootstrap defect")),
 		);
+		const createResourceFx = vi.fn(() => Effect.failCause(mixedCause));
 		const harness = createHarness(createResourceFx);
-		const first = harness.startLeaseExit("package:mixed-critical");
-		const closeClaim = harness.claimForClose();
-		Effect.runSync(Deferred.succeed(creationGate, undefined));
 
-		const firstExit = await first.promise;
-		await expect(closeClaim).resolves.toBeNull();
-		const second = harness.startLeaseExit("package:other");
-		const secondExit = await second.promise;
-		expect(Exit.isFailure(firstExit)).toBe(true);
-		expect(Exit.isFailure(secondExit)).toBe(true);
-		if (Exit.isFailure(firstExit) && Exit.isFailure(secondExit)) {
-			expect(Cause.hasDies(firstExit.cause)).toBe(true);
-			expect(Cause.hasDies(secondExit.cause)).toBe(true);
-			expect(Cause.findErrorOption(firstExit.cause)).toEqual(Option.some(criticalFailure));
-			expect(Cause.findErrorOption(secondExit.cause)).toEqual(Option.some(criticalFailure));
+		const firstExit = await harness.openExit("package:mixed-critical");
+		const secondExit = await harness.openExit("package:other");
+		for (const exit of [
+			firstExit,
+			secondExit,
+		]) {
+			expect(Exit.isFailure(exit)).toBe(true);
+			if (Exit.isFailure(exit)) {
+				expect(Cause.hasDies(exit.cause)).toBe(true);
+				expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(criticalFailure));
+			}
 		}
 		expect(createResourceFx).toHaveBeenCalledOnce();
-		await harness.discardFailed("package:mixed-critical");
-		await first.close();
-		await second.close();
+		await harness.discardFailed(harness.failure());
 	});
 });

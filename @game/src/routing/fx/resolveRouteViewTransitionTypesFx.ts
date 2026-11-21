@@ -29,7 +29,7 @@ const resolveVisualRouteIdFn = (routeId: TransitionMatch["routeId"]): VisualRout
 			"/_app/action/discard-failed-game",
 			"/_app/action/load-game/$packageId",
 			"/_app/action/recover-game-save",
-			"/_app/game/$packageId/action/exit",
+			"/_app/action/exit",
 			"/_app/game/$packageId/action/leave",
 			"/_app/game/$packageId/action/load",
 			"/_app/game/$packageId/action/reset",

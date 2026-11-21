@@ -1,4 +1,5 @@
 import { Cause, Deferred, Effect, Exit, Option, Scope } from "effect";
+import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { describe, expect, it, vi } from "vitest";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
@@ -43,30 +44,21 @@ describe("GameEngineResourceFx / application session retirement", () => {
 					clearSaveFx: () => Effect.void,
 				}).pipe(Effect.provideService(Scope.Scope, scope)),
 			);
-			const lease = await Effect.runPromise(
-				service
-					.acquireLeaseFx({
-						packageId: "failed-retirement",
-					})
-					.pipe(Effect.provideService(Scope.Scope, scope)),
+			await Effect.runPromise(
+				service.openFx({
+					packageId: "failed-retirement",
+				}),
 			);
-			await Effect.runPromise(service.adoptLeaseFx(lease));
 			const first = Effect.runPromiseExit(service.retireFx);
 			await Effect.runPromise(Deferred.await(started));
 			const concurrent = Effect.runPromiseExit(service.retireFx);
-			await expect(
-				Effect.runPromise(
-					service.releaseFx({
-						resource,
-					}),
-				),
-			).rejects.toThrow("retired");
+			await expect(Effect.runPromise(service.releaseFx(resource))).rejects.toThrow("retired");
 			Effect.runSync(Deferred.succeed(finish, undefined));
 			const exits = await Promise.all([
 				first,
 				concurrent,
 			]);
-			const current = await Effect.runPromiseExit(service.currentFx);
+			const current = Effect.runSync(service.currentFx);
 			const closed = await Effect.runPromiseExit(Scope.close(scope, Exit.void));
 
 			for (const exit of exits) {
@@ -95,13 +87,11 @@ describe("GameEngineResourceFx / application session retirement", () => {
 					}
 				} else expect(preserved).toBe(defect);
 			}
-			expect(Exit.isFailure(current)).toBe(true);
-			if (Exit.isFailure(current)) {
-				const failure = Cause.findErrorOption(current.cause);
-				expect(Option.isSome(failure)).toBe(true);
-				if (Option.isSome(failure))
-					expect(failure.value).toBe(resource.getCriticalFailureFn());
-			}
+			expect(current).toMatchObject({
+				_tag: "Broken",
+				error: resource.getCriticalFailureFn(),
+				frozen: null,
+			});
 			expect(events).toEqual([
 				"discard",
 				"host-released",
@@ -120,20 +110,15 @@ describe("GameEngineResourceFx / application session retirement", () => {
 		});
 		const create = vi.fn(() => Effect.succeed(resource));
 		const harness = createHarness(create, clear);
-		const owner = harness.startLease("retired");
-		const lease = await owner.promise;
-		await harness.adopt(lease);
+		await harness.open("retired");
 
 		await harness.retire();
-		await expect(harness.current()).resolves.toBeNull();
-		await expect(harness.adopt(lease)).rejects.toThrow("retired");
+		expect(harness.current()._tag).toBe("Closed");
 		await expect(harness.reset(resource)).rejects.toThrow("retired");
-		await expect(harness.recoverFailedSave("retired")).rejects.toThrow("retired");
-		const successor = harness.startLease("successor");
-		await expect(successor.promise).rejects.toThrow("retired");
-		await expect(harness.claimForClose()).resolves.toBeNull();
-		await successor.close();
-		await owner.close();
+		await expect(harness.open("successor")).rejects.toThrow("retired");
+		await expect(harness.close()).resolves.toEqual({
+			type: "none",
+		});
 		await harness.runtime.dispose();
 		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
 
@@ -143,7 +128,7 @@ describe("GameEngineResourceFx / application session retirement", () => {
 		expect(create).toHaveBeenCalledOnce();
 	});
 
-	it("cancels pending acquisition despite a native close claim and never adopts its late result", async () => {
+	it("discards a late open result and never publishes it as usable", async () => {
 		const save = vi.fn();
 		const discard = vi.fn();
 		const creation = Effect.runSync(Deferred.make<InstalledGameEngineResource>());
@@ -154,35 +139,42 @@ describe("GameEngineResourceFx / application session retirement", () => {
 		});
 		const create = vi.fn(() => Effect.uninterruptible(Deferred.await(creation)));
 		const harness = createHarness(create);
-		const owner = harness.startLease("late");
-		void owner.promise.catch(() => undefined);
+		const opening = harness.open("late");
 		await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
-		const close = harness.claimForClose();
 		const retired = harness.retire();
 		Effect.runSync(Deferred.succeed(creation, resource));
 
 		await retired;
-		await expect(close).resolves.toBeNull();
-		await expect(harness.current()).resolves.toBeNull();
-		await owner.close();
+		await expect(opening).rejects.toThrow("retired");
+		expect(harness.current()._tag).toBe("Closed");
 		expect(discard).toHaveBeenCalledOnce();
 		expect(save).not.toHaveBeenCalled();
 	});
 
-	it("invalidates an already published provisional lease and discards its exact resource", async () => {
-		const discard = vi.fn();
+	it("joins an admitted close and settles readers only after retirement", async () => {
+		const creation = Effect.runSync(Deferred.make<void>());
 		const resource = makeResource({
-			packageId: "provisional",
-			disposeWithoutSaveFx: Effect.sync(discard),
+			packageId: "close-retire",
 		});
-		const harness = createHarness(() => Effect.succeed(resource));
-		const owner = harness.startLease("provisional");
-		const lease = await owner.promise;
+		const harness = createHarness(() => Deferred.await(creation).pipe(Effect.as(resource)));
+		const opening = harness.open("close-retire").catch((cause: unknown) => cause);
+		const firstClose = harness.close();
+		const retired = harness.retire();
+		const secondClose = harness.close();
+		let settled = false;
+		const settling = harness.runtime.runPromise(harness.service.settledFx).then((state) => {
+			settled = true;
+			return state;
+		});
+		await Promise.resolve();
+		expect(settled).toBe(false);
 
-		await harness.retire();
-		await expect(harness.adopt(lease)).rejects.toThrow("retired");
-		await owner.close();
-		expect(discard).toHaveBeenCalledOnce();
+		Effect.runSync(Deferred.succeed(creation, undefined));
+		expect(await opening).toBeInstanceOf(Error);
+		const result = await firstClose;
+		expect(await secondClose).toBe(result);
+		await retired;
+		expect((await settling)._tag).toBe("Closed");
 	});
 
 	it("joins a failing final save and releases the frozen child Game before host cleanup", async () => {
@@ -198,8 +190,7 @@ describe("GameEngineResourceFx / application session retirement", () => {
 			disposeWithoutSaveFx: Effect.sync(discard),
 		});
 		const harness = createHarness(() => Effect.succeed(resource));
-		const owner = harness.startLease("failing-save");
-		await harness.adopt(await owner.promise);
+		await harness.open("failing-save");
 		const releasing = harness.release(resource).catch((cause: unknown) => cause);
 		await Effect.runPromise(Deferred.await(saving));
 		let finished = false;
@@ -211,10 +202,9 @@ describe("GameEngineResourceFx / application session retirement", () => {
 		expect(discard).not.toHaveBeenCalled();
 		Effect.runSync(Deferred.succeed(finish, undefined));
 
-		await releasing;
+		expect(await releasing).toBeInstanceOf(CriticalGameLifecycleError);
 		await retired;
-		await expect(harness.current()).resolves.toBeNull();
-		await owner.close();
+		expect(harness.current()._tag).toBe("Closed");
 		await harness.runtime.dispose();
 		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
 		expect(discard).toHaveBeenCalledOnce();

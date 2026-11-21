@@ -38,13 +38,13 @@ const openCloseFn = async (saveError?: Error) => {
 	};
 	const navigate = vi.fn(async () => {
 		const result = await rendererRuntime.runPromise(
-			Effect.flatMap(GameEngineResourceFx, (owner) => owner.closeFx(resource)),
+			Effect.flatMap(GameEngineResourceFx, (owner) => owner.closeFx),
 		);
 		state.matches = [
 			{
-				routeId: "/_app/game/$packageId/action/exit",
+				routeId: "/_app/action/exit",
 				status: "success",
-				loaderData: resource,
+				loaderData: result,
 			},
 		];
 		return result;

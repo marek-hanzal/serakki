@@ -94,7 +94,7 @@ const createHarness = async (game: Game) => {
 		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/game/${packageId}/action/exit`,
+				"/action/exit",
 			],
 		}),
 	});
@@ -104,6 +104,13 @@ const createHarness = async (game: Game) => {
 		router,
 	};
 };
+
+const readStateFn = (
+	rendererRuntime: Awaited<ReturnType<typeof createHarness>>["rendererRuntime"],
+) =>
+	rendererRuntime.runSync(
+		GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
+	);
 
 const renderRouter = async (router: Awaited<ReturnType<typeof createHarness>>["router"]) => {
 	const container = document.createElement("div");
@@ -167,12 +174,8 @@ describe("game exit action route", () => {
 		});
 
 		expect(dispose).toHaveBeenCalledOnce();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
+		expect(readStateFn(rendererRuntime)._tag).toBe("Closed");
+		expect(router.state.location.pathname).toBe("/action/exit");
 	});
 
 	it("logs failed finalization but still completes without recovery UI", async () => {
@@ -195,12 +198,10 @@ describe("game exit action route", () => {
 			operation: "game-leave",
 			cause: failure,
 		});
-		const currentFailure = rendererRuntime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)).pipe(
-				Effect.flip,
-			),
-		);
-		expect(currentFailure).toBe(loggedCause);
+		expect(readStateFn(rendererRuntime)).toMatchObject({
+			_tag: "Broken",
+			error: loggedCause,
+		});
 		expect(() => resource.assertUsableFn()).toThrow(loggedCause);
 	});
 
@@ -221,17 +222,11 @@ describe("game exit action route", () => {
 		await leaving;
 		expect(() => resource.assertUsableFn()).toThrow();
 		expect(disposeAttempts).toBe(1);
-		const firstLifecycleFailure = rendererRuntime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)).pipe(
-				Effect.flip,
-			),
-		);
+		const firstLifecycleFailure = readStateFn(rendererRuntime);
+		expect(firstLifecycleFailure._tag).toBe("Broken");
 
 		const exiting = router.navigate({
-			to: "/game/$packageId/action/exit",
-			params: {
-				packageId,
-			},
+			to: "/action/exit",
 			replace: true,
 		});
 		await vi.advanceTimersByTimeAsync(0);
@@ -239,12 +234,7 @@ describe("game exit action route", () => {
 		await exiting;
 
 		expect(disposeAttempts).toBe(1);
-		const terminalLifecycleFailure = rendererRuntime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)).pipe(
-				Effect.flip,
-			),
-		);
-		expect(terminalLifecycleFailure).toBe(firstLifecycleFailure);
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
+		expect(readStateFn(rendererRuntime)).toBe(firstLifecycleFailure);
+		expect(router.state.location.pathname).toBe("/action/exit");
 	});
 });

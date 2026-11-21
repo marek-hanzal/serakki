@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+import { readTestCurrentGameFn } from "~test/support/createTestRendererRuntime";
 import { mountFailureFn, replayClickFn } from "./GameLoadFailureAdmission.test/fixture";
 import { Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
 	clearSaveMock,
 	createGame,
@@ -171,11 +171,9 @@ it.each([
 			await loading;
 		});
 		expect(f.router.state.location.pathname).toBe("/game/replacement/board");
-		expect(
-			f.rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory,
-		).toBe(replacementGame.directory);
+		expect(readTestCurrentGameFn(f.rendererRuntime)?.game.directory).toBe(
+			replacementGame.directory,
+		);
 		expect(saves.get(packageId)).toEqual(saveFailure ? undefined : originalBytes);
 		expect(saves.get("replacement")).toEqual(replacementBytes);
 	},

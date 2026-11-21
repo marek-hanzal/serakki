@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
+import { readTestCurrentGameFn } from "~test/support/createTestRendererRuntime";
 
 import { Effect } from "effect";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
 	clearSaveMock,
 	clickControl,
@@ -24,18 +24,17 @@ afterEach(tearDownGameLoadRouteTest);
 
 describe("game load failure recovery", () => {
 	it("starts fresh after confirmed New Game despite an unreadable current save", async () => {
-		createGameFxMock
-			.mockReturnValueOnce(
-				Effect.fail(
-					new GameSaveBootstrapError({
-						cause: new Error("invalid save"),
-						saveKey: {
-							packageId,
-						},
-					}),
-				),
-			)
-			.mockReturnValue(Effect.succeed(createGame()));
+		const order: string[] = [];
+		clearSaveMock.mockImplementation(async () => {
+			order.push("clear");
+		});
+		// The current save is never read: New Game clears it before creating the Game.
+		createGameFxMock.mockImplementation(() =>
+			Effect.sync(() => {
+				order.push("create");
+				return createGame();
+			}),
+		);
 		const { router } = createHarness(`/action/load-game/${packageId}?newGame=true`);
 		const loading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalled());
@@ -44,7 +43,10 @@ describe("game load failure recovery", () => {
 		expect(clearSaveMock).toHaveBeenCalledExactlyOnceWith({
 			packageId,
 		});
-		expect(createGameFxMock).toHaveBeenCalledTimes(2);
+		expect(order).toEqual([
+			"clear",
+			"create",
+		]);
 		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
 		expect(router.state.location.search).toEqual({});
 	});
@@ -90,11 +92,7 @@ describe("game load failure recovery", () => {
 		await clickControl(container, "Exit to Main Menu");
 
 		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
+		expect(readTestCurrentGameFn(rendererRuntime)).toBeNull();
 		expect(clearSaveMock).not.toHaveBeenCalled();
 	});
 
@@ -122,11 +120,7 @@ describe("game load failure recovery", () => {
 
 		await vi.waitFor(() => expect(clearSaveMock).toHaveBeenCalledOnce());
 		expect(clearSaveMock).toHaveBeenCalledWith(saveKey);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
+		expect(readTestCurrentGameFn(rendererRuntime)).toBeNull();
 		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup);
 
@@ -147,11 +141,7 @@ describe("game load failure recovery", () => {
 		});
 
 		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory,
-		).toBe(game.directory);
+		expect(readTestCurrentGameFn(rendererRuntime)?.game.directory).toBe(game.directory);
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup + 1);
 	});
 

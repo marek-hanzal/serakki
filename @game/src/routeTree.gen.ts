@@ -21,6 +21,7 @@ import { Route as AppLauncherGamesRouteImport } from "./@routes/_app/_launcher/g
 import { Route as AppLauncherMainMenuRouteImport } from "./@routes/_app/_launcher/main-menu"
 import { Route as AppLauncherSettingsRouteImport } from "./@routes/_app/_launcher/settings"
 import { Route as AppActionDiscardFailedGameRouteImport } from "./@routes/_app/action/discard-failed-game"
+import { Route as AppActionExitRouteImport } from "./@routes/_app/action/exit"
 import { Route as AppActionRecoverGameSaveRouteImport } from "./@routes/_app/action/recover-game-save"
 import { Route as AppEnterGamePackageIdRouteImport } from "./@routes/_app/enter-game/$packageId"
 import { Route as AppGamePackageIdRouteImport } from "./@routes/_app/game/$packageId"
@@ -33,7 +34,6 @@ import { Route as AppLauncherSettingsSoundRouteImport } from "./@routes/_app/_la
 import { Route as AppActionLoadGamePackageIdRouteImport } from "./@routes/_app/action/load-game/$packageId"
 import { Route as AppGamePackageIdSceneRouteImport } from "./@routes/_app/game/$packageId/_scene"
 import { Route as AppGamePackageIdSceneBoardRouteImport } from "./@routes/_app/game/$packageId/_scene/board"
-import { Route as AppGamePackageIdActionExitRouteImport } from "./@routes/_app/game/$packageId/action/exit"
 import { Route as AppGamePackageIdActionLeaveRouteImport } from "./@routes/_app/game/$packageId/action/leave"
 import { Route as AppGamePackageIdActionLoadRouteImport } from "./@routes/_app/game/$packageId/action/load"
 import { Route as AppGamePackageIdActionResetRouteImport } from "./@routes/_app/game/$packageId/action/reset"
@@ -97,6 +97,11 @@ const AppActionDiscardFailedGameRoute =
     path: "/action/discard-failed-game",
     getParentRoute: () => AppRoute,
   } as any)
+const AppActionExitRoute = AppActionExitRouteImport.update({
+  id: "/action/exit",
+  path: "/action/exit",
+  getParentRoute: () => AppRoute,
+} as any)
 const AppActionRecoverGameSaveRoute =
   AppActionRecoverGameSaveRouteImport.update({
     id: "/action/recover-game-save",
@@ -162,12 +167,6 @@ const AppGamePackageIdSceneBoardRoute =
     path: "/board",
     getParentRoute: () => AppGamePackageIdSceneRoute,
   } as any)
-const AppGamePackageIdActionExitRoute =
-  AppGamePackageIdActionExitRouteImport.update({
-    id: "/action/exit",
-    path: "/action/exit",
-    getParentRoute: () => AppGamePackageIdRoute,
-  } as any)
 const AppGamePackageIdActionLeaveRoute =
   AppGamePackageIdActionLeaveRouteImport.update({
     id: "/action/leave",
@@ -198,6 +197,7 @@ export interface FileRoutesByFullPath {
   "/main-menu": typeof AppLauncherMainMenuRoute
   "/settings": typeof AppLauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/action/exit": typeof AppActionExitRoute
   "/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
   "/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
   "/game/$packageId": typeof AppGamePackageIdRouteWithChildren
@@ -209,7 +209,6 @@ export interface FileRoutesByFullPath {
   "/action/load-game/$packageId": typeof AppActionLoadGamePackageIdRoute
   "/settings/": typeof AppLauncherSettingsIndexRoute
   "/game/$packageId/board": typeof AppGamePackageIdSceneBoardRoute
-  "/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
   "/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
   "/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
   "/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
@@ -224,6 +223,7 @@ export interface FileRoutesByTo {
   "/games": typeof AppLauncherGamesRoute
   "/main-menu": typeof AppLauncherMainMenuRoute
   "/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/action/exit": typeof AppActionExitRoute
   "/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
   "/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
   "/game/$packageId": typeof AppGamePackageIdRouteWithChildren
@@ -235,7 +235,6 @@ export interface FileRoutesByTo {
   "/action/load-game/$packageId": typeof AppActionLoadGamePackageIdRoute
   "/settings": typeof AppLauncherSettingsIndexRoute
   "/game/$packageId/board": typeof AppGamePackageIdSceneBoardRoute
-  "/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
   "/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
   "/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
   "/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
@@ -254,6 +253,7 @@ export interface FileRoutesById {
   "/_app/_launcher/main-menu": typeof AppLauncherMainMenuRoute
   "/_app/_launcher/settings": typeof AppLauncherSettingsRouteWithChildren
   "/_app/action/discard-failed-game": typeof AppActionDiscardFailedGameRoute
+  "/_app/action/exit": typeof AppActionExitRoute
   "/_app/action/recover-game-save": typeof AppActionRecoverGameSaveRoute
   "/_app/enter-game/$packageId": typeof AppEnterGamePackageIdRoute
   "/_app/game/$packageId": typeof AppGamePackageIdRouteWithChildren
@@ -266,7 +266,6 @@ export interface FileRoutesById {
   "/_app/game/$packageId/_scene": typeof AppGamePackageIdSceneRouteWithChildren
   "/_app/_launcher/settings/": typeof AppLauncherSettingsIndexRoute
   "/_app/game/$packageId/_scene/board": typeof AppGamePackageIdSceneBoardRoute
-  "/_app/game/$packageId/action/exit": typeof AppGamePackageIdActionExitRoute
   "/_app/game/$packageId/action/leave": typeof AppGamePackageIdActionLeaveRoute
   "/_app/game/$packageId/action/load": typeof AppGamePackageIdActionLoadRoute
   "/_app/game/$packageId/action/reset": typeof AppGamePackageIdActionResetRoute
@@ -284,6 +283,7 @@ export interface FileRouteTypes {
     | "/main-menu"
     | "/settings"
     | "/action/discard-failed-game"
+    | "/action/exit"
     | "/action/recover-game-save"
     | "/enter-game/$packageId"
     | "/game/$packageId"
@@ -295,7 +295,6 @@ export interface FileRouteTypes {
     | "/action/load-game/$packageId"
     | "/settings/"
     | "/game/$packageId/board"
-    | "/game/$packageId/action/exit"
     | "/game/$packageId/action/leave"
     | "/game/$packageId/action/load"
     | "/game/$packageId/action/reset"
@@ -310,6 +309,7 @@ export interface FileRouteTypes {
     | "/games"
     | "/main-menu"
     | "/action/discard-failed-game"
+    | "/action/exit"
     | "/action/recover-game-save"
     | "/enter-game/$packageId"
     | "/game/$packageId"
@@ -321,7 +321,6 @@ export interface FileRouteTypes {
     | "/action/load-game/$packageId"
     | "/settings"
     | "/game/$packageId/board"
-    | "/game/$packageId/action/exit"
     | "/game/$packageId/action/leave"
     | "/game/$packageId/action/load"
     | "/game/$packageId/action/reset"
@@ -339,6 +338,7 @@ export interface FileRouteTypes {
     | "/_app/_launcher/main-menu"
     | "/_app/_launcher/settings"
     | "/_app/action/discard-failed-game"
+    | "/_app/action/exit"
     | "/_app/action/recover-game-save"
     | "/_app/enter-game/$packageId"
     | "/_app/game/$packageId"
@@ -351,7 +351,6 @@ export interface FileRouteTypes {
     | "/_app/game/$packageId/_scene"
     | "/_app/_launcher/settings/"
     | "/_app/game/$packageId/_scene/board"
-    | "/_app/game/$packageId/action/exit"
     | "/_app/game/$packageId/action/leave"
     | "/_app/game/$packageId/action/load"
     | "/_app/game/$packageId/action/reset"
@@ -452,6 +451,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppActionDiscardFailedGameRouteImport
       parentRoute: typeof AppRoute
     }
+    "/_app/action/exit": {
+      id: "/_app/action/exit"
+      path: "/action/exit"
+      fullPath: "/action/exit"
+      preLoaderRoute: typeof AppActionExitRouteImport
+      parentRoute: typeof AppRoute
+    }
     "/_app/action/recover-game-save": {
       id: "/_app/action/recover-game-save"
       path: "/action/recover-game-save"
@@ -536,13 +542,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppGamePackageIdSceneBoardRouteImport
       parentRoute: typeof AppGamePackageIdSceneRoute
     }
-    "/_app/game/$packageId/action/exit": {
-      id: "/_app/game/$packageId/action/exit"
-      path: "/action/exit"
-      fullPath: "/game/$packageId/action/exit"
-      preLoaderRoute: typeof AppGamePackageIdActionExitRouteImport
-      parentRoute: typeof AppGamePackageIdRoute
-    }
     "/_app/game/$packageId/action/leave": {
       id: "/_app/game/$packageId/action/leave"
       path: "/action/leave"
@@ -619,7 +618,6 @@ const AppGamePackageIdSceneRouteWithChildren =
 
 interface AppGamePackageIdRouteChildren {
   AppGamePackageIdSceneRoute: typeof AppGamePackageIdSceneRouteWithChildren
-  AppGamePackageIdActionExitRoute: typeof AppGamePackageIdActionExitRoute
   AppGamePackageIdActionLeaveRoute: typeof AppGamePackageIdActionLeaveRoute
   AppGamePackageIdActionLoadRoute: typeof AppGamePackageIdActionLoadRoute
   AppGamePackageIdActionResetRoute: typeof AppGamePackageIdActionResetRoute
@@ -627,7 +625,6 @@ interface AppGamePackageIdRouteChildren {
 
 const AppGamePackageIdRouteChildren: AppGamePackageIdRouteChildren = {
   AppGamePackageIdSceneRoute: AppGamePackageIdSceneRouteWithChildren,
-  AppGamePackageIdActionExitRoute: AppGamePackageIdActionExitRoute,
   AppGamePackageIdActionLeaveRoute: AppGamePackageIdActionLeaveRoute,
   AppGamePackageIdActionLoadRoute: AppGamePackageIdActionLoadRoute,
   AppGamePackageIdActionResetRoute: AppGamePackageIdActionResetRoute,
@@ -640,6 +637,7 @@ interface AppRouteChildren {
   AppLauncherRoute: typeof AppLauncherRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppActionDiscardFailedGameRoute: typeof AppActionDiscardFailedGameRoute
+  AppActionExitRoute: typeof AppActionExitRoute
   AppActionRecoverGameSaveRoute: typeof AppActionRecoverGameSaveRoute
   AppEnterGamePackageIdRoute: typeof AppEnterGamePackageIdRoute
   AppGamePackageIdRoute: typeof AppGamePackageIdRouteWithChildren
@@ -650,6 +648,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLauncherRoute: AppLauncherRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppActionDiscardFailedGameRoute: AppActionDiscardFailedGameRoute,
+  AppActionExitRoute: AppActionExitRoute,
   AppActionRecoverGameSaveRoute: AppActionRecoverGameSaveRoute,
   AppEnterGamePackageIdRoute: AppEnterGamePackageIdRoute,
   AppGamePackageIdRoute: AppGamePackageIdRouteWithChildren,

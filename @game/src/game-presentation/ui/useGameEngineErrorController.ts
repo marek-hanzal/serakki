@@ -1,6 +1,6 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
@@ -16,6 +16,9 @@ export namespace useGameEngineErrorController {
 		readonly canExitFn: () => boolean;
 	}
 }
+
+const readFailureFn = (state: GameEngineResourceFx.State) =>
+	state._tag === "Failed" ? state.failure : null;
 
 /** Owns one bootstrap failure's exit consent; native Links and Router retain navigation settlement. */
 export const useGameEngineErrorController = ({
@@ -39,7 +42,7 @@ export const useGameEngineErrorController = ({
 	const owner = useMemo(
 		() => ({
 			active: false,
-			receipt: rendererRuntime.runSync(service.failedBootstrapFx),
+			receipt: readFailureFn(rendererRuntime.runSync(service.currentFx)),
 		}),
 		[
 			router,
@@ -83,8 +86,7 @@ export const useGameEngineErrorController = ({
 			)
 		)
 			return false;
-		const current = rendererRuntime.runSync(Effect.exit(service.failedBootstrapFx));
-		return Exit.isSuccess(current) && current.value === receipt;
+		return readFailureFn(rendererRuntime.runSync(service.currentFx)) === receipt;
 	};
 	return {
 		failedPackageId,

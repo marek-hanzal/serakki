@@ -48,10 +48,11 @@ export const useGameEntryErrorController = ({
 		owner,
 	]);
 	if (Cause.isCause(error) || error instanceof CriticalGameLifecycleError) throw error;
-	const resource = rendererRuntime.runSync(
+	const state = rendererRuntime.runSync(
 		GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 	);
-	if (resource !== null) throw error;
+	if (state._tag === "Broken") throw state.error;
+	if (state._tag === "Active") throw error;
 	return {
 		blocked: pending,
 		canExitFn: () =>

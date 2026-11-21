@@ -24,8 +24,7 @@ import {
 
 let fatal: unknown;
 vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
+	const original = await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {
@@ -108,11 +107,14 @@ it.each([
 		const clearSaveFx = vi.fn(() => Effect.failCause(scenario.cause));
 		const f = createNewGameHarnessFn(clearSaveFx);
 		const executing = vi.spyOn(f.rendererRuntime, "runPromiseExit");
-		await loadRoute(f.router);
+		const loading = f.router.load();
+		await vi.advanceTimersByTimeAsync(0);
+		await vi.advanceTimersByTimeAsync(2500);
+		await loading;
 		const error = f.router.state.matches.at(-1)?.error;
 		if (scenario.fatal) {
 			expect(Cause.isCause(error)).toBe(true);
-			const execution = executing.mock.results[1];
+			const execution = executing.mock.results[0];
 			if (!execution || execution.type !== "return")
 				throw new Error("Missing confirmed cleanup execution.");
 			const exit = await execution.value;
@@ -150,7 +152,8 @@ it.each([
 			expect(container.querySelector('[data-action="exit to main menu"]')).not.toBeNull();
 		}
 		expect(clearSaveFx).toHaveBeenCalledExactlyOnceWith(bootstrapFailure.saveKey);
-		expect(createGameFxMock).toHaveBeenCalledOnce();
+		// New Game clears the save before creation, so the damaged save is never read.
+		expect(createGameFxMock).not.toHaveBeenCalled();
 	},
 );
 it("does not authorize discard or save cleanup for a mixed ordinary bootstrap Cause", async () => {
@@ -168,7 +171,8 @@ it("does not authorize discard or save cleanup for a mixed ordinary bootstrap Ca
 	expect(container.querySelector('[data-ui="RootFatalErrorPage"]')).not.toBeNull();
 	expect(container.querySelector('[data-action="exit to main menu"]')).toBeNull();
 	expect(container.querySelector('[data-action="clear failed save and exit"]')).toBeNull();
-	expect(clearSaveFx).not.toHaveBeenCalled();
+	// Only New Game's own consented clear ran; the failed bootstrap authorizes no further cleanup.
+	expect(clearSaveFx).toHaveBeenCalledOnce();
 });
 it("settles accepted New Game cleanup after departure without redirecting or replacing its successor", async () => {
 	vi.useRealTimers();
@@ -184,38 +188,32 @@ it("settles accepted New Game cleanup after departure without redirecting or rep
 	const loading = f.router.load();
 	try {
 		await vi.waitFor(() => expect(clearSaveFx).toHaveBeenCalledOnce());
-		const execution = executing.mock.results[1];
+		const execution = executing.mock.results[0];
 		if (!execution || execution.type !== "return")
-			throw new Error("Missing accepted cleanup execution.");
-		const service = f.rendererRuntime.runSync(GameEngineResourceFx);
-		const joined = f.rendererRuntime.runPromiseExit(
-			service.recoverFailedSaveFx({
-				packageId,
-			}),
-		);
+			throw new Error("Missing accepted New Game execution.");
 		await f.router.navigate({
 			to: "/settings/game",
 		});
 		expect(interruptedFn).not.toHaveBeenCalled();
+		const successor = createGame();
+		createGameFxMock.mockReturnValue(Effect.succeed(successor));
 		gate.resolve();
-		expect(Exit.isSuccess(await joined)).toBe(true);
-		createGameFxMock.mockReturnValue(Effect.succeed(createGame()));
-		const successor = await f.rendererRuntime.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const lease = yield* service.acquireLeaseFx({
-						packageId,
-					});
-					return yield* service.adoptLeaseFx(lease);
-				}),
-			),
+		const service = f.rendererRuntime.runSync(GameEngineResourceFx);
+		const reopened = await f.rendererRuntime.runPromise(
+			service.openFx({
+				packageId,
+			}),
 		);
-		expect(Exit.isSuccess(await execution.value)).toBe(true);
+		await execution.value;
 		await loading;
+		expect(reopened.game.diagnosticSessionId).toBe(successor.diagnosticSessionId);
 		expect(f.router.state.location.pathname).toBe("/settings/game");
-		expect(f.rendererRuntime.runSync(service.currentFx)).toBe(successor);
+		expect(f.rendererRuntime.runSync(service.currentFx)).toEqual({
+			_tag: "Active",
+			resource: reopened,
+		});
 		expect(clearSaveFx).toHaveBeenCalledExactlyOnceWith(bootstrapFailure.saveKey);
-		expect(createGameFxMock).toHaveBeenCalledTimes(2);
+		expect(createGameFxMock).toHaveBeenCalledOnce();
 		expect(interruptedFn).not.toHaveBeenCalled();
 	} finally {
 		gate.resolve();

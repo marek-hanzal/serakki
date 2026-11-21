@@ -7,6 +7,7 @@ import { z } from "zod";
 import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { holdWhileClosingFx } from "~/installed-game/fx/holdWhileClosingFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { useGameSaveReturnController } from "~/installed-game/ui/useGameSaveReturnController";
@@ -23,12 +24,14 @@ export const Route = createFileRoute("/_app/game/$packageId/action/load")({
 		const completed = await context.rendererRuntime.runPromiseExit(
 			waitForActiveViewTransitionFx().pipe(
 				Effect.andThen(
-					GameEngineResourceFx.pipe(
-						Effect.flatMap((service) =>
-							service.restoreFx({
-								resource: context.gameEngineResource,
-								slot: deps.slot,
-							}),
+					holdWhileClosingFx(
+						GameEngineResourceFx.pipe(
+							Effect.flatMap((service) =>
+								service.restoreFx({
+									resource: context.gameEngineResource,
+									slot: deps.slot,
+								}),
+							),
 						),
 					),
 				),

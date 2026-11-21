@@ -19,18 +19,22 @@ import {
 
 export const createCloseRouterFn = async (
 	initial: "active" | "provisional" | "empty" = "active",
+	{
+		saveError,
+	}: {
+		/** Fails every final save, as a full disk would. */
+		readonly saveError?: Error;
+	} = {},
 ) => {
 	const idleGate = Deferred.makeUnsafe<void>();
 	const idleStarted = Deferred.makeUnsafe<void>();
 	const creationStarted = Deferred.makeUnsafe<void>();
 	const creationGate = Deferred.makeUnsafe<void>();
-	const disposalStarted = Deferred.makeUnsafe<void>();
-	const disposalGate = Deferred.makeUnsafe<void>();
-	let holdDisposal = false;
+	const discardStarted = Deferred.makeUnsafe<void>();
+	const discardGate = Deferred.makeUnsafe<void>();
 	const created: string[] = [];
 	const saved: string[] = [];
 	const discarded: string[] = [];
-	const restored: string[] = [];
 	const { rendererRuntime } = createTestRendererRuntime({
 		directoryCatalog: {
 			awaitIdleFx: Deferred.succeed(idleStarted, undefined).pipe(
@@ -94,22 +98,18 @@ export const createCloseRouterFn = async (
 					saveKey: {
 						packageId,
 					},
-					prepareRestoreFx: () =>
-						Effect.succeed(
-							Effect.sync(() => {
-								restored.push(packageId);
-							}),
-						),
-					disposeFx: Effect.sync(() => {
-						saved.push(packageId);
-					}),
-					disposeWithoutSaveFx: Effect.gen(function* () {
+					disposeFx:
+						saveError === undefined
+							? Effect.sync(() => {
+									saved.push(packageId);
+								})
+							: Effect.fail(saveError),
+					disposeWithoutSaveFx: Effect.sync(() => {
 						discarded.push(packageId);
-						if (holdDisposal) {
-							yield* Deferred.succeed(disposalStarted, undefined);
-							yield* Deferred.await(disposalGate);
-						}
-					}),
+					}).pipe(
+						Effect.andThen(Deferred.succeed(discardStarted, undefined)),
+						Effect.andThen(Deferred.await(discardGate)),
+					),
 				});
 			}),
 	});
@@ -151,19 +151,16 @@ export const createCloseRouterFn = async (
 		rendererRuntime,
 		router,
 		owner,
+		readStateFn: () => rendererRuntime.runSync(owner.currentFx),
 		created,
 		saved,
 		discarded,
-		restored,
 		idleGate,
 		idleStarted,
 		creationGate,
 		creationStarted,
-		disposalStarted,
-		disposalGate,
-		holdDisposalFn: () => {
-			holdDisposal = true;
-		},
+		discardStarted,
+		discardGate,
 		requestFn: () => {
 			if (!requestFn) throw new Error("Missing close callback");
 			return requestFn();
@@ -175,7 +172,7 @@ export const createCloseRouterFn = async (
 		cleanupFn: async () => {
 			Effect.runSync(Deferred.succeed(idleGate, undefined));
 			Effect.runSync(Deferred.succeed(creationGate, undefined));
-			Effect.runSync(Deferred.succeed(disposalGate, undefined));
+			Effect.runSync(Deferred.succeed(discardGate, undefined));
 			await Effect.runPromise(Scope.close(scope, Exit.void));
 			await rendererRuntime.dispose();
 		},

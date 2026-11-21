@@ -136,16 +136,22 @@ export const createTestRendererRuntime = ({
 	};
 };
 
-/** Creates and adopts one exact active Game through the public scoped service contract. */
+/** Opens one exact active Game through the public lifetime owner. */
 export const adoptTestGameEngineResourceFx = Effect.fn("adoptTestGameEngineResourceFx")(
 	(packageId: string) =>
-		Effect.scoped(
-			Effect.gen(function* () {
-				const service = yield* GameEngineResourceFx;
-				const lease = yield* service.acquireLeaseFx({
-					packageId,
-				});
-				return yield* service.adoptLeaseFx(lease);
+		Effect.flatMap(GameEngineResourceFx, (service) =>
+			service.openFx({
+				packageId,
 			}),
 		),
 );
+
+/** Reads the owner's current active Game, or null while it holds none. */
+export const readTestCurrentGameFn = (
+	rendererRuntime: Pick<ManagedRuntime.ManagedRuntime<GameEngineResourceFx, never>, "runSync">,
+) => {
+	const state = rendererRuntime.runSync(
+		Effect.flatMap(GameEngineResourceFx, (service) => service.currentFx),
+	);
+	return state._tag === "Active" ? state.resource : null;
+};

@@ -6,11 +6,7 @@ import { type InstalledGameEngineResource } from "~/installed-game/type/Installe
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 export namespace acquireGameEngineResourceFx {
-	export type RecordCleanupExitFx = (exit: Exit.Exit<void, unknown>) => Effect.Effect<void>;
-
 	export interface Props {
-		/** Publishes this acquisition's exact rollback result before canonical failure handling. */
-		readonly recordCleanupExitFx?: RecordCleanupExitFx;
 		readonly createGameFx: (packageId: string) => Effect.Effect<Game, unknown, never>;
 		readonly packageId: string;
 		readonly rememberPackageFx: (packageId: string) => Effect.Effect<void, unknown, never>;
@@ -18,15 +14,10 @@ export namespace acquireGameEngineResourceFx {
 }
 
 const discardFailedAcquisitionFx = Effect.fn("discardFailedAcquisitionFx")(
-	(
-		game: Game,
-		acquisitionCause: Cause.Cause<unknown>,
-		recordCleanupExitFx: acquireGameEngineResourceFx.RecordCleanupExitFx,
-	): Effect.Effect<never, unknown, never> =>
+	(game: Game, acquisitionCause: Cause.Cause<unknown>): Effect.Effect<never, unknown, never> =>
 		Effect.exit(game.disposeWithoutSaveFx).pipe(
 			Effect.flatMap((disposeExit) =>
 				Effect.gen(function* () {
-					yield* recordCleanupExitFx(disposeExit);
 					if (Exit.isSuccess(disposeExit))
 						return yield* Effect.failCause(acquisitionCause);
 					const failure = readExactCauseFailureFn(disposeExit.cause);
@@ -59,46 +50,32 @@ const discardFailedAcquisitionFx = Effect.fn("discardFailedAcquisitionFx")(
 
 /**
  * Owns the complete selected-package bootstrap transaction. Once a Game exists,
- * every failed or aborted validation/adoption path discards it before surfacing.
+ * every failed validation or adoption discards it before surfacing. The Game
+ * lifetime owner runs it uninterruptibly, so no caller can abort it midway.
  */
 export const acquireGameEngineResourceFx = Effect.fn("acquireGameEngineResourceFx")(
-	({
-		recordCleanupExitFx = () => Effect.void,
-		createGameFx,
-		packageId,
-		rememberPackageFx,
-	}: acquireGameEngineResourceFx.Props) =>
-		Effect.uninterruptibleMask((restoreFx) =>
-			Effect.gen(function* () {
-				const game = yield* restoreFx(createGameFx(packageId));
-				const adoptionExit = yield* Effect.exit(
-					restoreFx(
-						Effect.gen(function* () {
-							if (game.directory.packageId !== packageId) {
-								return yield* Effect.fail(
-									new CriticalGameLifecycleError({
-										operation: "engine-ownership",
-										cause: new Error(
-											`Game Engine creation returned package ${game.directory.packageId} for requested package ${packageId}.`,
-										),
-									}),
-								);
-							}
-							yield* rememberPackageFx(packageId).pipe(
-								Effect.catch(() => Effect.void),
-							);
-							return yield* createGameEngineResourceFx(game);
-						}),
-					),
-				);
-				if (Exit.isFailure(adoptionExit)) {
-					return yield* discardFailedAcquisitionFx(
-						game,
-						adoptionExit.cause,
-						recordCleanupExitFx,
-					);
-				}
-				return adoptionExit.value;
-			}),
-		) satisfies Effect.Effect<InstalledGameEngineResource, unknown, never>,
+	({ createGameFx, packageId, rememberPackageFx }: acquireGameEngineResourceFx.Props) =>
+		Effect.gen(function* () {
+			const game = yield* createGameFx(packageId);
+			const adoptionExit = yield* Effect.exit(
+				Effect.gen(function* () {
+					if (game.directory.packageId !== packageId) {
+						return yield* Effect.fail(
+							new CriticalGameLifecycleError({
+								operation: "engine-ownership",
+								cause: new Error(
+									`Game Engine creation returned package ${game.directory.packageId} for requested package ${packageId}.`,
+								),
+							}),
+						);
+					}
+					yield* rememberPackageFx(packageId).pipe(Effect.catch(() => Effect.void));
+					return yield* createGameEngineResourceFx(game);
+				}),
+			);
+			if (Exit.isFailure(adoptionExit)) {
+				return yield* discardFailedAcquisitionFx(game, adoptionExit.cause);
+			}
+			return adoptionExit.value;
+		}) satisfies Effect.Effect<InstalledGameEngineResource, unknown, never>,
 );

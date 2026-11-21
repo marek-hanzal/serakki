@@ -19,7 +19,6 @@ import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
@@ -168,10 +167,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 			)
 			.pipe(Effect.flatMap(createGameEngineResourceFx)),
 	);
-	const owner = harness.startLease(config.meta.id);
-	const lease = await owner.promise;
-	await harness.adopt(lease);
-	const resource = lease.resource;
+	const resource = await harness.open(config.meta.id);
 	try {
 		await resource.game.requestFn({
 			op: "save.flush",
@@ -185,19 +181,18 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		});
 		await expect(
 			harness.runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.restoreFx({
-							resource,
-							slot: "manual",
-						}),
-					),
-				),
+				harness.service.restoreFx({
+					resource,
+					slot: "manual",
+				}),
 			),
 		).rejects.toMatchObject({
 			code: "admission-rejected",
 		});
-		expect(await harness.current()).toBe(resource);
+		expect(harness.current()).toEqual({
+			_tag: "Active",
+			resource,
+		});
 		expect(
 			await resource.game.requestFn({
 				op: "board.read",
@@ -236,6 +231,5 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		});
 	} finally {
 		await harness.release(resource);
-		await owner.close();
 	}
 });

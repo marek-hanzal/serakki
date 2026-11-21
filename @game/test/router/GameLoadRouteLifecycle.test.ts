@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
+import { readTestCurrentGameFn } from "~test/support/createTestRendererRuntime";
 
 import { Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { act, createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 import {
 	createLiveGameFn,
@@ -90,11 +90,7 @@ describe("game load action lifecycle", () => {
 			await router.load();
 			expect(router.state.location.pathname).toBe(`/enter-game/${packageId}`);
 			expect(createGameFxMock).not.toHaveBeenCalled();
-			expect(
-				rendererRuntime.runSync(
-					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-				),
-			).toBeNull();
+			expect(readTestCurrentGameFn(rendererRuntime)).toBeNull();
 			const container = await renderRouter(router);
 			const returnControl = container.querySelector<HTMLButtonElement>(
 				'[data-action="return to main menu"]',
@@ -156,11 +152,7 @@ describe("game load action lifecycle", () => {
 
 			expect(createGameFxMock).toHaveBeenCalledOnce();
 			expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
-			expect(
-				rendererRuntime.runSync(
-					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-				)?.game.directory,
-			).toBe(game.directory);
+			expect(readTestCurrentGameFn(rendererRuntime)?.game.directory).toBe(game.directory);
 		} finally {
 			returnGate.resolve();
 			menuRoute.options.loader = original.menuLoader;
@@ -183,10 +175,6 @@ describe("game load action lifecycle", () => {
 		expect(router.state.location.pathname).toBe("/main-menu");
 		expect(createGameFxMock).not.toHaveBeenCalled();
 		expect(clearSaveMock).not.toHaveBeenCalled();
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
+		expect(readTestCurrentGameFn(rendererRuntime)).toBeNull();
 	});
 });

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
-import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { bootstrapRendererControlledCloseFx } from "~/renderer/fx/bootstrapRendererControlledCloseFx";
 import {
@@ -17,7 +16,6 @@ import {
 
 const createRouter = (
 	rendererRuntime: ReturnType<typeof createTestRendererRuntime>["rendererRuntime"],
-	resource: InstalledGameEngineResource,
 ) => {
 	const state: {
 		status: string;
@@ -31,14 +29,14 @@ const createRouter = (
 		matches: [],
 	};
 	const navigate = vi.fn(async () => {
-		await rendererRuntime.runPromise(
-			Effect.flatMap(GameEngineResourceFx, (service) => service.closeFx(resource)),
+		const result = await rendererRuntime.runPromise(
+			Effect.flatMap(GameEngineResourceFx, (service) => service.closeFx),
 		);
 		state.matches = [
 			{
-				routeId: "/_app/game/$packageId/action/exit",
+				routeId: "/_app/action/exit",
 				status: "success",
-				loaderData: resource,
+				loaderData: result,
 			},
 		];
 	});
@@ -61,7 +59,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		vi.useRealTimers();
 		await rendererRuntime.runPromise(adoptTestGameEngineResourceFx("package:close"));
 		const lifecycle = createLifecycle();
-		const router = createRouter(rendererRuntime, resource);
+		const router = createRouter(rendererRuntime);
 		const frames = frameHarness();
 		const finished = Promise.withResolvers<void>();
 		Object.defineProperty(document, "startViewTransition", {
@@ -86,10 +84,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await lifecycle.readBeforeClose()();
 		vi.useFakeTimers();
 		expect(router.navigate).toHaveBeenCalledWith({
-			to: "/game/$packageId/action/exit",
-			params: {
-				packageId: "package:close",
-			},
+			to: "/action/exit",
 			replace: true,
 		});
 

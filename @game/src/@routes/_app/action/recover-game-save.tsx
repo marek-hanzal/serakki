@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { runFailedGameActionFx } from "~/installed-game/fx/runFailedGameActionFx";
 import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 
 const GameSaveRecoverySearchSchema = z
@@ -22,13 +22,7 @@ export const Route = createFileRoute("/_app/action/recover-game-save")({
 		const completed = await context.rendererRuntime.runPromiseExit(
 			waitForActiveViewTransitionFx().pipe(
 				Effect.andThen(
-					GameEngineResourceFx.pipe(
-						Effect.flatMap((service) =>
-							service.recoverFailedSaveFx({
-								packageId: deps.packageId,
-							}),
-						),
-					),
+					runFailedGameActionFx(deps.packageId, (service) => service.recoverFailedSaveFx),
 				),
 			),
 			{

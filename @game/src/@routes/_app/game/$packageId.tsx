@@ -1,6 +1,6 @@
 import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -12,10 +12,9 @@ import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine"
 import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 
 /**
- * Publishes one exact Game resource to all descendants and rejects stale package
- * URLs. Ordinary game routes require a usable resource. Controlled exit instead
- * claims the close-claimed resource because final save/disposal must remain
- * reachable after normal scene use has been intentionally forbidden.
+ * Publishes one exact usable Game resource to all descendants and rejects stale
+ * package URLs. It only reads the lifetime owner's settled state; the owner,
+ * not this route, decides when the Game ends.
  */
 export const Route = createFileRoute("/_app/game/$packageId")({
 	params: {
@@ -25,54 +24,34 @@ export const Route = createFileRoute("/_app/game/$packageId")({
 	beforeLoad: async ({
 		abortController,
 		context,
-		matches,
 		params,
 	}): Promise<{
 		readonly gameEngine: PackageGameEngine;
 		readonly gameEngineResource: InstalledGameEngineResource;
 	}> => {
-		const controlledClose = matches.some(
-			(route) => route.routeId === "/_app/game/$packageId/action/exit",
-		);
-		const resource = await context.rendererRuntime.runPromise(
-			GameEngineResourceFx.pipe(
-				Effect.flatMap((service) =>
-					controlledClose ? service.claimForCloseFx : service.admitCurrentFx,
-				),
-			),
+		const state = await context.rendererRuntime.runPromise(
+			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.settledFx)),
 			{
 				signal: abortController.signal,
 			},
 		);
-		if (resource === null || resource.game.directory.packageId !== params.packageId) {
-			if (controlledClose) {
-				throw new Error("Controlled exit does not own the requested Game.");
-			}
+		if (state._tag === "Broken") throw state.error;
+		if (state._tag !== "Active" || state.resource.game.directory.packageId !== params.packageId)
 			throw redirect({
 				to: "/enter-game/$packageId",
 				params,
 				replace: true,
 			});
-		}
-		if (!controlledClose) resource.assertUsableFn();
+		state.resource.assertUsableFn();
 		return {
-			gameEngine: resource.game,
-			gameEngineResource: resource,
+			gameEngine: state.resource.game,
+			gameEngineResource: state.resource,
 		};
 	},
 	component: createClientOnlyFn(() => {
 		const { gameEngine, gameEngineResource } = Route.useRouteContext();
-		const controlledClose =
-			useMatch({
-				from: "/_app/game/$packageId/action/exit",
-				shouldThrow: false,
-				select: () => true,
-			}) ?? false;
 		return (
-			<GameCriticalFailureBoundary
-				resource={gameEngineResource}
-				controlledClose={controlledClose}
-			>
+			<GameCriticalFailureBoundary resource={gameEngineResource}>
 				{/* The installed-package capability is published alongside shared gameplay. */}
 				<GameEngineProvider
 					key={gameEngine.diagnosticSessionId}

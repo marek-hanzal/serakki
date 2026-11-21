@@ -1,5 +1,5 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect } from "effect";
 import { useLayoutEffect, useMemo } from "react";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -71,9 +71,9 @@ export const useGameSaveReturnController = ({
 			return false;
 		// Finalized resources can still be noncritical; only the live authority may admit this exact Game.
 		const current = rendererRuntime.runSync(
-			Effect.exit(GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx))),
+			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 		);
-		return Exit.isSuccess(current) && current.value === resource;
+		return current._tag === "Active" && current.resource === resource;
 	};
 	return {
 		packageId: match.params.packageId,

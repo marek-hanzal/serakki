@@ -1,12 +1,11 @@
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
-import { Effect, Exit, Fiber, Layer, ManagedRuntime, Scope } from "effect";
+import { Effect, Fiber, Layer, ManagedRuntime } from "effect";
 import { afterEach } from "vitest";
 import { type Game } from "~/installed-game/type/Game";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { type GameEngineLease } from "~/installed-game/service/GameEngineLease";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 export const runtimes: Array<ManagedRuntime.ManagedRuntime<GameEngineResourceFx, never>> = [];
@@ -57,104 +56,46 @@ export const createHarness = (
 		),
 	);
 	runtimes.push(runtime);
-
-	const acquireLeaseEffect = (packageId: string, scope: Scope.Closeable) =>
-		GameEngineResourceFx.pipe(
-			Effect.flatMap((service) =>
-				service.acquireLeaseFx({
-					packageId,
-				}),
-			),
-			Effect.provideService(Scope.Scope, scope),
-		);
-
-	const startLease = (packageId: string) => {
-		const scope = Effect.runSync(Scope.make());
-		return {
-			close: () => Effect.runPromise(Scope.close(scope, Exit.void)),
-			promise: runtime.runPromise(acquireLeaseEffect(packageId, scope)),
-		};
-	};
-
-	const recoverFailedSaveEffect = (packageId: string) =>
-		GameEngineResourceFx.pipe(
-			Effect.flatMap((service) =>
-				service.recoverFailedSaveFx({
-					packageId,
-				}),
-			),
-		);
-	const claimForCloseEffect = GameEngineResourceFx.pipe(
-		Effect.flatMap((service) => service.claimForCloseFx),
-	);
-
+	const service = runtime.runSync(GameEngineResourceFx);
+	const current = () => runtime.runSync(service.currentFx);
 	return {
-		retire: () =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.retireFx)),
-			),
-		claimForClose: () => runtime.runPromise(claimForCloseEffect),
-		close: (resource: InstalledGameEngineResource) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.closeFx(resource))),
-			),
-		adopt: (lease: GameEngineLease) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.adoptLeaseFx(lease))),
-			),
-		current: () =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		discardFailed: (packageId: string) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) => service.discardFailedFx(packageId)),
-				),
-			),
-		recoverFailedSave: (packageId: string) =>
-			runtime.runPromise(recoverFailedSaveEffect(packageId)),
-		release: (resource: InstalledGameEngineResource) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.releaseFx({
-							resource,
-						}),
-					),
-				),
-			),
-		reset: (resource: InstalledGameEngineResource) =>
-			runtime.runPromise(
-				GameEngineResourceFx.pipe(
-					Effect.flatMap((service) =>
-						service.resetFx({
-							resource,
-						}),
-					),
-				),
-			),
 		runtime,
-		startRecovery: (packageId: string) => {
-			const fiber = runtime.runFork(recoverFailedSaveEffect(packageId));
+		service,
+		current,
+		/** Reads the sticky bootstrap receipt the routes pass back to the owner. */
+		failure: () => {
+			const state = current();
+			if (state._tag !== "Failed") throw new Error(`Expected Failed, got ${state._tag}.`);
+			return state.failure;
+		},
+		open: (packageId: string, fresh?: boolean) =>
+			runtime.runPromise(
+				service.openFx({
+					packageId,
+					fresh,
+				}),
+			),
+		openExit: (packageId: string) =>
+			runtime.runPromiseExit(
+				service.openFx({
+					packageId,
+				}),
+			),
+		release: (resource: InstalledGameEngineResource) =>
+			runtime.runPromise(service.releaseFx(resource)),
+		reset: (resource: InstalledGameEngineResource) =>
+			runtime.runPromise(service.resetFx(resource)),
+		close: () => runtime.runPromise(service.closeFx),
+		retire: () => runtime.runPromise(service.retireFx),
+		discardFailed: (failure: GameEngineResourceFx.BootstrapFailure) =>
+			runtime.runPromise(service.discardFailedFx(failure)),
+		recoverFailedSave: (failure: GameEngineResourceFx.BootstrapFailure) =>
+			runtime.runPromise(service.recoverFailedSaveFx(failure)),
+		startRecovery: (failure: GameEngineResourceFx.BootstrapFailure) => {
+			const fiber = runtime.runFork(service.recoverFailedSaveFx(failure));
 			return {
 				interrupt: () => Effect.runPromise(Fiber.interrupt(fiber)),
 				promise: Effect.runPromise(Fiber.join(fiber)),
-			};
-		},
-		startCloseClaim: () => {
-			const fiber = runtime.runFork(claimForCloseEffect);
-			return {
-				exit: Effect.runPromise(Fiber.await(fiber)),
-				interrupt: () => Effect.runPromise(Fiber.interrupt(fiber)),
-			};
-		},
-		startLease,
-		startLeaseExit: (packageId: string) => {
-			const scope = Effect.runSync(Scope.make());
-			return {
-				close: () => Effect.runPromise(Scope.close(scope, Exit.void)),
-				promise: runtime.runPromiseExit(acquireLeaseEffect(packageId, scope)),
 			};
 		},
 	};

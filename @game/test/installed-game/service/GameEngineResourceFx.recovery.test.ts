@@ -2,9 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { Deferred, Effect, Exit } from "effect";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 
 import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
+
+const saveFailure = new GameSaveBootstrapError({
+	cause: new Error("invalid save"),
+	saveKey: {
+		packageId: "package:save",
+	},
+});
 
 describe("GameEngineResourceFx / failed-save recovery", () => {
 	it("discards mismatched creation and preserves exact failed-save recovery", async () => {
@@ -13,29 +20,22 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 			packageId: "package:wrong",
 			disposeWithoutSaveFx: Effect.sync(mismatchDiscard),
 		});
-		const mismatchCreate = vi.fn(() => Effect.succeed(wrongResource));
-		const mismatchHarness = createHarness(mismatchCreate);
-		const mismatch = mismatchHarness.startLease("package:expected");
-		const mismatchFailure = await mismatch.promise.then(
-			() => undefined,
-			(cause: unknown) => cause,
+		const mismatchCreate = vi.fn((packageId: string) =>
+			acquireGameEngineResourceFx({
+				packageId,
+				createGameFx: () => Effect.succeed(wrongResource.game),
+				rememberPackageFx: () => Effect.void,
+			}),
 		);
+		const mismatchHarness = createHarness(mismatchCreate);
+		const mismatchFailure = await mismatchHarness
+			.open("package:expected")
+			.catch((cause: unknown) => cause);
 		expect(mismatchFailure).toBeInstanceOf(CriticalGameLifecycleError);
 		expect(mismatchDiscard).toHaveBeenCalledOnce();
-		const blocked = mismatchHarness.startLease("package:next");
-		const blockedFailure = await blocked.promise.then(
-			() => undefined,
-			(cause: unknown) => cause,
-		);
-		expect(blockedFailure).toBe(mismatchFailure);
+		await expect(mismatchHarness.open("package:next")).rejects.toBe(mismatchFailure);
 		expect(mismatchCreate).toHaveBeenCalledOnce();
 
-		const saveFailure = new GameSaveBootstrapError({
-			cause: new Error("invalid save"),
-			saveKey: {
-				packageId: "package:save",
-			},
-		});
 		const recoveredResource = makeResource({
 			packageId: "package:save",
 		});
@@ -43,49 +43,33 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 			.fn()
 			.mockReturnValueOnce(Effect.fail(saveFailure))
 			.mockReturnValueOnce(Effect.succeed(recoveredResource));
-		const clearFailure = new Error("clear failed");
 		const clear = vi.fn();
 		const clearSaveFx = vi
 			.fn()
-			.mockReturnValueOnce(Effect.fail(clearFailure))
+			.mockReturnValueOnce(Effect.fail(new Error("clear failed")))
 			.mockReturnValueOnce(Effect.sync(clear));
-		const recoveryHarness = createHarness(createAfterRecovery, clearSaveFx);
-		const failed = recoveryHarness.startLease("package:save");
-		await expect(failed.promise).rejects.toBe(saveFailure);
-		const receipt = recoveryHarness.runtime.runSync(
-			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.failedBootstrapFx)),
-		);
-		const replacement = recoveryHarness.startLeaseExit("package:other");
-		const replacementExit = await replacement.promise;
-		await replacement.close();
-		expect(Exit.isFailure(replacementExit)).toBe(true);
-		if (Exit.isFailure(replacementExit)) expect(replacementExit.cause).toEqual(receipt?.cause);
+		const harness = createHarness(createAfterRecovery, clearSaveFx);
+		await expect(harness.open("package:save")).rejects.toBe(saveFailure);
+		const receipt = harness.failure();
+		const replacement = await harness.openExit("package:other");
+		expect(Exit.isFailure(replacement) && replacement.cause).toEqual(receipt.cause);
 		expect(clearSaveFx).not.toHaveBeenCalled();
 		expect(createAfterRecovery).toHaveBeenCalledOnce();
-		await expect(recoveryHarness.discardFailed("package:save")).rejects.toThrow(
-			"Verified save failures",
-		);
-		await expect(recoveryHarness.recoverFailedSave("package:other")).rejects.toThrow(
-			"package identity",
-		);
-		await expect(recoveryHarness.recoverFailedSave("package:save")).rejects.toThrow(
-			"clear failed",
-		);
-		await recoveryHarness.recoverFailedSave("package:save");
+		await expect(harness.discardFailed(receipt)).rejects.toThrow("Verified save failures");
+		await expect(
+			harness.recoverFailedSave({
+				...receipt,
+			}),
+		).rejects.toThrow("exact verified bootstrap save failure");
+		await expect(harness.recoverFailedSave(receipt)).rejects.toThrow("clear failed");
+		expect(harness.failure()).toBe(receipt);
+		await harness.recoverFailedSave(receipt);
 		expect(clearSaveFx).toHaveBeenNthCalledWith(1, saveFailure.saveKey);
 		expect(clearSaveFx).toHaveBeenNthCalledWith(2, saveFailure.saveKey);
 		expect(clear).toHaveBeenCalledOnce();
-		const recovered = recoveryHarness.startLease("package:save");
-		expect((await recovered.promise).resource).toBe(recoveredResource);
-		await recovered.close();
+		await expect(harness.open("package:save")).resolves.toBe(recoveredResource);
 	});
-	it("owns and joins failed-save recovery after one caller is interrupted", async () => {
-		const saveFailure = new GameSaveBootstrapError({
-			cause: new Error("invalid save"),
-			saveKey: {
-				packageId: "package:save",
-			},
-		});
+	it("settles failed-save recovery after its caller is interrupted", async () => {
 		const recoveredResource = makeResource({
 			packageId: "package:save",
 		});
@@ -96,21 +80,17 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 		const clearGate = Effect.runSync(Deferred.make<void>());
 		const clearSaveFx = vi.fn(() => Deferred.await(clearGate));
 		const harness = createHarness(createResourceFx, clearSaveFx);
-		const failed = harness.startLease("package:save");
-		await expect(failed.promise).rejects.toBe(saveFailure);
+		await expect(harness.open("package:save")).rejects.toBe(saveFailure);
 
-		const interruptedCaller = harness.startRecovery("package:save");
+		const interruptedCaller = harness.startRecovery(harness.failure());
 		void interruptedCaller.promise.catch(() => undefined);
-		const joinedCaller = harness.recoverFailedSave("package:save");
 		await vi.waitFor(() => expect(clearSaveFx).toHaveBeenCalledOnce());
 		await interruptedCaller.interrupt();
-		expect(clearSaveFx).toHaveBeenCalledOnce();
+		const opening = harness.open("package:save");
 
 		Effect.runSync(Deferred.succeed(clearGate, undefined));
-		await expect(joinedCaller).resolves.toBeUndefined();
+		await expect(opening).resolves.toBe(recoveredResource);
+		expect(clearSaveFx).toHaveBeenCalledOnce();
 		expect(clearSaveFx).toHaveBeenCalledWith(saveFailure.saveKey);
-		const recovered = harness.startLease("package:save");
-		expect((await recovered.promise).resource).toBe(recoveredResource);
-		await recovered.close();
 	});
 });
