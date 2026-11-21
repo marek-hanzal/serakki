@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -44,7 +44,7 @@ it("admits sliced input and keeps returned bytes owned through rejection, later 
 				padded.fill(0);
 				const start = engine.command(
 					binding.encodeFn({
-						op: Skb2.Command["game.start"],
+						op: Skb3.Command["game.start"],
 						payload: {},
 					}),
 				);
@@ -88,7 +88,7 @@ it("admits sliced input and keeps returned bytes owned through rejection, later 
 
 				const reply = engine.command(
 					binding.encodeFn({
-						op: Skb2.Command["game.acknowledgeEntry"],
+						op: Skb3.Command["game.acknowledgeEntry"],
 						payload: {},
 					}),
 				);

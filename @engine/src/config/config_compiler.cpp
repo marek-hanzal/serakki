@@ -1,4 +1,4 @@
-// long-file: 545 lines; cohesive one-pass Config lowering from SKB2 CoreGameConfig into immutable dense tables.
+// long-file: 545 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -7,7 +7,7 @@
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb2_reader.hpp"
+#include "protocol/skb3_reader.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -53,7 +53,7 @@ void ConfigBuilder::own_uid(DefUid uid) {
     if (!owned_uids.insert(uid).second) bad_cfg("Owned AuthorUID definitions must be globally unique.");
 }
 
-std::uint64_t ConfigBuilder::read_u64(Skb2Val v) {
+std::uint64_t ConfigBuilder::read_u64(Skb3Val v) {
     if (!v.is_number()) bad_cfg("Expected safe integer.");
     const double d = v.as_number();
     if (!std::isfinite(d) || d < 0.0 || d > static_cast<double>(kMaxSafeInt) || std::trunc(d) != d)
@@ -61,7 +61,7 @@ std::uint64_t ConfigBuilder::read_u64(Skb2Val v) {
     return static_cast<std::uint64_t>(d);
 }
 
-DefUid ConfigBuilder::read_uid(Skb2Val v) {
+DefUid ConfigBuilder::read_uid(Skb3Val v) {
     if (!v.is_number()) bad_cfg("Expected u32 UID.");
     const double d = v.as_number();
     if (!std::isfinite(d) || d < 1.0 || d > static_cast<double>(std::numeric_limits<DefUid>::max()) ||
@@ -79,13 +79,13 @@ DefUid ConfigBuilder::read_uid_key(std::string_view key) {
     return uid;
 }
 
-DefUid ConfigBuilder::read_opt_uid(Skb2Val obj, std::string_view key, bool null_ok) {
+DefUid ConfigBuilder::read_opt_uid(Skb3Val obj, std::string_view key, bool null_ok) {
     const auto f = obj.find(key);
     if (!f || (null_ok && f->is_null())) return 0;
     return read_uid(*f);
 }
 
-Reach ConfigBuilder::read_reach(Skb2Val v, bool allow_world) {
+Reach ConfigBuilder::read_reach(Skb3Val v, bool allow_world) {
     const auto s = v.as_string();
     if (s == "any") return Reach::board;
     if (s == "self") return Reach::self;
@@ -97,7 +97,7 @@ Reach ConfigBuilder::read_reach(Skb2Val v, bool allow_world) {
     bad_cfg("Invalid query distance.");
 }
 
-Selector ConfigBuilder::read_selector(Skb2Val v) const {
+Selector ConfigBuilder::read_selector(Skb3Val v) const {
     const auto k = v.at("type").as_string();
     if (k == "any") return {SelectorKind::any, {}};
     if (k == "item") return {SelectorKind::item, ref_item(read_uid(v.at("itemUid")))};
@@ -105,7 +105,7 @@ Selector ConfigBuilder::read_selector(Skb2Val v) const {
     bad_cfg("Invalid selector type.");
 }
 
-QuerySpec ConfigBuilder::read_query(Skb2Val v, bool allow_world) const {
+QuerySpec ConfigBuilder::read_query(Skb3Val v, bool allow_world) const {
     return {read_selector(v.at("selector")), read_reach(v.at("distance"), allow_world)};
 }
 
@@ -148,7 +148,7 @@ void ConfigBuilder::build_interaction_table() {
     }
 }
 
-Config Config::compile(Skb2Val cfg) {
+Config Config::compile(Skb3Val cfg) {
     if (!cfg.is_object()) bad_cfg("Config must be an object.");
     Config out;
     ConfigBuilder b{out, {}};
@@ -232,7 +232,7 @@ Config Config::compile(Skb2Val cfg) {
     if (!items_obj.is_object()) bad_cfg("items must be object.");
     out.items_.reserve(items_obj.size());
     out.item_by_uid_.reserve(items_obj.size());
-    std::vector<Skb2Val> item_vals;
+    std::vector<Skb3Val> item_vals;
     item_vals.reserve(items_obj.size());
     for (const auto entry : items_obj) {
         const DefUid key_uid = b.read_uid_key(entry.key());
@@ -251,7 +251,7 @@ Config Config::compile(Skb2Val cfg) {
     if (!spaces_arr.is_array()) bad_cfg("spaces must be array.");
     out.spaces_.reserve(spaces_arr.size());
     out.space_by_uid_.reserve(spaces_arr.size());
-    std::vector<Skb2Val> space_vals;
+    std::vector<Skb3Val> space_vals;
     space_vals.reserve(spaces_arr.size());
     for (const auto entry : spaces_arr) {
         SpaceDef def;

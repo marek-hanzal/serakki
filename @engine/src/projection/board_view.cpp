@@ -5,7 +5,7 @@
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
@@ -14,7 +14,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace neon {
@@ -147,50 +146,42 @@ BoardView ProjectionService::build_board(World &world, Identity space_id) {
 }
 
 void ProjectionService::write_board(
-    Skb2Writer &w,
+    Skb3Writer &w,
     const BoardView &board,
     std::uint64_t epoch,
     const std::optional<BoardNotice> &notice
 ) {
-    w.object(6);
-    w.field("boardEpoch", epoch);
-    w.field("space", board.space);
-    w.field("spaceUid", board.space_uid);
-    w.key("navigationNotice");
+    w.varint(epoch);
+    w.varint(board.space);
+    w.varint(board.space_uid);
+    w.bool_val(notice.has_value());
     if (notice) {
-        w.object(notice->destroyed_space_uid ? 5U : 3U);
-        w.field("sequence", notice->sequence);
-        w.field("reason", notice->destroyed_space_uid ? "destroyed" : "rebuilt");
-        if (notice->destroyed_space_uid) w.field("destroyedSpaceUid", notice->destroyed_space_uid);
-        w.field("destinationSpaceUid", notice->dest_space_uid);
-        if (notice->destroyed_space_uid) w.field("home", notice->home);
-    } else {
-        w.null_val();
+        w.varint(notice->sequence);
+        const bool destroyed = notice->destroyed_space_uid != 0;
+        w.bool_val(destroyed);
+        if (destroyed) w.varint(notice->destroyed_space_uid);
+        w.varint(notice->dest_space_uid);
+        if (destroyed) w.bool_val(notice->home);
     }
-    w.key("actors");
-    w.array(board.actors.size());
+    w.varint(board.actors.size());
     for (const auto &a : board.actors) {
-        w.array(a.progress ? 8U : 7U);
-        w.int_val(a.id);
-        w.int_val(a.item_uid);
-        w.int_val(a.pos.x);
-        w.int_val(a.pos.y);
-        w.int_val(a.material_uid);
-        w.bool_val(a.running);
-        w.bool_val(a.shortcut);
-        if (a.progress) w.num_val(*a.progress);
+        w.varint(a.id);
+        w.varint(a.item_uid);
+        w.varint(a.pos.x);
+        w.varint(a.pos.y);
+        w.varint(a.material_uid);
+        const std::uint8_t flags = static_cast<std::uint8_t>(
+            (a.running ? 1U : 0U) | (a.shortcut ? 2U : 0U) | (a.progress ? 4U : 0U)
+        );
+        w.u8(flags);
+        if (a.progress) w.f64(*a.progress);
     }
-    w.key("environment");
-    w.object(board.transition ? 2U : 1U);
-    if (board.atmo_uid)
-        w.field("atmosphereUid", board.atmo_uid);
-    else
-        w.field("atmosphereUid", nullptr);
+    w.bool_val(board.atmo_uid != 0);
+    if (board.atmo_uid != 0) w.varint(board.atmo_uid);
+    w.bool_val(board.transition.has_value());
     if (board.transition) {
-        w.key("transition");
-        w.object(2);
-        w.field("progress", board.transition->progress);
-        w.field("fromAtmosphereUid", board.transition->from_atmo_uid);
+        w.f64(board.transition->progress);
+        w.varint(board.transition->from_atmo_uid);
     }
 }
 

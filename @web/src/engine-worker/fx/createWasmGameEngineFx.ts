@@ -39,7 +39,7 @@ export const createWasmGameEngineFx = Effect.fn("createWasmGameEngineFx")(functi
 	}
 	const binding: EngineBinding = {
 		host: "wasm",
-		wireFormat: "serakki-binary-2",
+		wireFormat: "serakki-binary-3",
 		encodeFn: (value) => {
 			const result = encodeEngineMessageFn(value);
 			if (!result.ok) throw new Error(result.diagnostic);

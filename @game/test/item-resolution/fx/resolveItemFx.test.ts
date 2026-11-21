@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import {
 	SyntheticConfigUids as U,
 	syntheticGameConfig,
@@ -39,7 +39,7 @@ describe("canonical catalog ownership", () => {
 						error: [
 							EngineErrorCode.ItemNotFoundError,
 							[
-								Skb2.FailureField.itemUid,
+								Skb3.FailureField.itemUid,
 								itemUid,
 							],
 						],

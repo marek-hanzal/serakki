@@ -1,14 +1,30 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
+#include <optional>
+#include <cstdlib>
 
-namespace neon::skb2 {
+namespace neon::skb3 {
 
-inline constexpr std::uint32_t kMagic = 0x32424b53U; // "SKB2" little-endian
+inline constexpr std::uint32_t kMagic = 0x33424b53U; // "SKB3" little-endian
+inline constexpr double kHundredthsLimit = 0x1p50;
+
+[[nodiscard]] inline std::optional<std::int64_t> hundredths(double value) noexcept {
+    const double units = std::round(value * 100.0);
+    if (!(std::abs(units) <= kHundredthsLimit) || units / 100.0 != value) return std::nullopt;
+    return static_cast<std::int64_t>(units);
+}
 
 enum class MessageKind : std::uint8_t {
-    value = 0,
-    command_reply = 1,
+    construct = 0,
+    command = 1,
+    query = 2,
+    control = 3,
+    snapshot = 4,
+    inspection = 5,
+    failure = 6,
+    value = 7,
 };
 
 enum class ValueTag : std::uint8_t {
@@ -108,4 +124,4 @@ enum class EventTag : std::uint8_t {
     space_init = 14,
 };
 
-} // namespace neon::skb2
+} // namespace neon::skb3

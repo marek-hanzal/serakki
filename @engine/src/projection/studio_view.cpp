@@ -1,82 +1,57 @@
-// long-file: 304 lines; Studio query projections (instances, productionStatus, boardText, inspectState).
+// long-file: 266 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
-#include "error/failure.hpp"
-#include "protocol/world_writer.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "error/failure.hpp"
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3_writer.hpp"
+#include "protocol/world_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
 #include <algorithm>
-#include <stdexcept>
-#include <unordered_set>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <stdexcept>
 #include <string>
-#include <string_view>
-#include <utility>
+#include <unordered_set>
 #include <vector>
+#include <utility>
 
 namespace neon {
 
 namespace {
 
-std::string_view work_status_str(std::uint64_t rem, bool runnable) noexcept {
-    return !runnable ? "paused" : (rem != 0 ? "running" : "awaiting-outcome");
+std::uint8_t work_status_code(std::uint64_t rem, bool runnable) noexcept {
+    return !runnable ? 1U : (rem != 0 ? 2U : 3U);
 }
 
-void write_blocker(Skb2Writer &w, const ConditionResult &gate) {
+void write_witness(Skb3Writer &w, const ConditionResult &gate) {
     if (!gate.condition_uid || gate.witness.rule_index == kNoDef)
         throw std::logic_error("Failed Condition lost its witness.");
-    w.object(4U + (gate.witness.group_uid ? 1U : 0U));
-    w.field("conditionUid", gate.condition_uid);
-    w.field("ruleIndex", gate.witness.rule_index);
-    w.field("hasHint", gate.has_hint);
-    if (gate.witness.group_uid) w.field("ruleSetUid", gate.witness.group_uid);
-    w.field("type", "availability-unmet");
+    w.varint(gate.condition_uid);
+    w.varint(gate.witness.rule_index);
+    const std::uint8_t fl = static_cast<std::uint8_t>((gate.has_hint ? 1U : 0U) | (gate.witness.group_uid ? 2U : 0U));
+    w.u8(fl);
+    if (gate.witness.group_uid) w.varint(gate.witness.group_uid);
 }
 
 } // namespace
 
-void ProjectionService::write_instances(Skb2Writer &w, const World &world, const InstanceFilter &f) const {
+void ProjectionService::write_instances(Skb3Writer &w, const World &world, const InstanceFilter &f) const {
     std::unordered_set<DefUid> def_set(f.definitions.begin(), f.definitions.end());
-    w.object(2);
-    w.key("instances");
-    const std::size_t off = w.open_array();
-    std::size_t count = 0;
+    std::vector<Slot> matched;
+    std::vector<Identity> missing;
 
-    auto emit = [&](Slot s) {
+    auto accept = [&](Slot s) {
         const DefUid uid = world.item_uid(s);
         if ((f.definition && *f.definition != uid) || (!def_set.empty() && !def_set.contains(uid))) return;
-        w.object(5);
-        w.field("itemId", world.item_id(s));
-        w.field("revision", world.item_rev(s));
-        w.field("itemUid", uid);
-        w.key("location");
-        w.val_loc(world.item_loc(s));
-        w.key("schedule");
-        if (world.item_has_schedule(s)) {
-            const auto &def = cfg_.item(world.item_def(s));
-            w.object(def.interval_receipts.size());
-            for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-                const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
-                if (!iv.uid) throw Failure(WireErrorCode::invalid_runtime, iv.uid.error().message);
-                w.num_key(*iv.uid);
-                w.object(1);
-                w.field("remainingMs", world.item_timer_remaining(s, rslot));
-            }
-        } else {
-            w.null_val();
-        }
-        ++count;
+        matched.push_back(s);
     };
 
-    std::vector<Identity> missing;
     if (!f.items.empty()) {
         struct Ordered {
             std::uint64_t order;
@@ -95,22 +70,39 @@ void ProjectionService::write_instances(Skb2Writer &w, const World &world, const
             }
         }
         std::ranges::sort(found, {}, &Ordered::order);
-        for (const auto &o : found) emit(o.slot);
+        for (const auto &o : found) accept(o.slot);
     } else if (f.space) {
         if (const Slot sp = world.find_space(*f.space); sp != kNoSlot) {
-            for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) emit(s);
+            for (Slot s = world.first_space_item(sp); s != kNoSlot; s = world.next_space_item(s)) accept(s);
         }
     } else {
-        for (Slot s = world.first_item(); s != kNoSlot; s = world.next_item(s)) emit(s);
+        for (Slot s = world.first_item(); s != kNoSlot; s = world.next_item(s)) accept(s);
     }
-    w.close_array(off, count);
 
-    w.key("missingItemIds");
-    w.array(missing.size());
-    for (Identity id : missing) w.int_val(id);
+    w.varint(matched.size());
+    for (Slot s : matched) {
+        w.varint(world.item_id(s));
+        w.varint(world.item_rev(s));
+        w.varint(world.item_uid(s));
+        w.write_loc(world.item_loc(s));
+        const bool has_sc = world.item_has_schedule(s);
+        w.bool_val(has_sc);
+        if (has_sc) {
+            const auto &def = cfg_.item(world.item_def(s));
+            w.varint(def.interval_receipts.size());
+            for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
+                const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
+                if (!iv.uid) throw Failure(WireErrorCode::invalid_runtime, iv.uid.error().message);
+                w.varint(*iv.uid);
+                w.varint(world.item_timer_remaining(s, rslot));
+            }
+        }
+    }
+    w.varint(missing.size());
+    for (Identity id : missing) w.varint(id);
 }
 
-void ProjectionService::write_production_status(Skb2Writer &w, World &world, Identity owner_id) {
+void ProjectionService::write_production_status(Skb3Writer &w, World &world, Identity owner_id) {
     const Slot owner = world.find_item(owner_id);
     if (owner == kNoSlot) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, owner_id}}, "Production owner is missing.");
@@ -118,13 +110,10 @@ void ProjectionService::write_production_status(Skb2Writer &w, World &world, Ide
     const auto &item = cfg_.item(world.item_def(owner));
     const Slot active = world.item_job_slot(owner);
 
-    w.object(5);
-    w.field("ownerItemId", owner_id);
-    w.field("itemUid", item.uid);
-    w.key("location");
-    w.val_loc(world.item_loc(owner));
-    w.key("jobs");
-    w.array(active != kNoSlot ? 1U : 0U);
+    w.varint(owner_id);
+    w.varint(item.uid);
+    w.write_loc(world.item_loc(owner));
+    w.varint(active != kNoSlot ? 1U : 0U);
     if (active != kNoSlot) {
         const auto &jb = world.job(active);
         const DefIdx ridx = cfg_.find_recipe(item.idx, jb.recipe_uid);
@@ -137,20 +126,17 @@ void ProjectionService::write_production_status(Skb2Writer &w, World &world, Ide
         }
         const auto run = eval_item_gate(world, owner, cfg_.recipe(ridx).run_while, true);
         const std::uint64_t rem = world.job_remaining_ms(active);
-        w.object(7);
-        w.field("jobId", jb.id);
-        w.field("productionUid", jb.recipe_uid);
-        w.field("durationMs", jb.duration_ms);
-        w.field("remainingMs", rem);
-        w.field("status", work_status_str(rem, run.active));
-        w.field("canContinue", run.active);
-        w.key("blockers");
-        w.array(run.active ? 0U : 1U);
-        if (!run.active) write_blocker(w, run);
+        w.varint(jb.id);
+        w.varint(jb.recipe_uid);
+        w.varint(jb.duration_ms);
+        w.varint(rem);
+        w.u8(work_status_code(rem, run.active));
+        w.bool_val(run.active);
+        w.varint(run.active ? 0U : 1U);
+        if (!run.active) write_witness(w, run);
     }
 
-    w.key("lines");
-    w.array(item.recipes.size());
+    w.varint(item.recipes.size());
     for (DefIdx ridx : item.recipes) {
         const auto &line = cfg_.recipe(ridx);
         const auto avail = eval_item_gate(world, owner, line.available, true);
@@ -162,91 +148,78 @@ void ProjectionService::write_production_status(Skb2Writer &w, World &world, Ide
         );
         const std::size_t rule_cnt = (avail.active ? 0U : 1U) + (run.active ? 0U : 1U);
         const bool enabled = world.item_hold(owner) == 0 && avail.active && run.active;
+        const bool allowed = enabled && missing == 0 && active == kNoSlot;
 
-        w.object(8);
-        w.field("productionUid", line.uid);
-        w.field("shown", shown.active);
-        w.field("enabled", enabled);
-        w.field("runtimeMs", line.runtime_ms);
-        w.field("inputsReady", missing == 0);
-        w.key("inputs");
-        w.array(inputs.size());
+        w.varint(line.uid);
+        const std::uint8_t fl = static_cast<std::uint8_t>(
+            (shown.active ? 1U : 0U) | (enabled ? 2U : 0U) | (missing == 0 ? 4U : 0U) | (allowed ? 8U : 0U)
+        );
+        w.u8(fl);
+        w.varint(line.runtime_ms);
+        w.varint(inputs.size());
         for (std::size_t i = 0; i < inputs.size(); ++i) {
-            w.object(4);
-            w.field("inputIndex", i);
-            w.field("ready", inputs[i].ready);
-            w.field("availableQuantity", inputs[i].available);
-            w.field("missingQuantity", inputs[i].missing);
+            w.varint(i);
+            w.bool_val(inputs[i].ready);
+            w.varint(inputs[i].available);
+            w.varint(inputs[i].missing);
         }
-        w.key("ruleBlockers");
-        w.array(rule_cnt);
-        if (!avail.active) write_blocker(w, avail);
-        if (!run.active) write_blocker(w, run);
-        w.key("start");
-        w.object(2);
-        w.field("allowed", enabled && missing == 0 && active == kNoSlot);
-        w.key("blockers");
-        w.array(rule_cnt + missing + (active != kNoSlot ? 1U : 0U));
-        if (!avail.active) write_blocker(w, avail);
-        if (!run.active) write_blocker(w, run);
+        w.varint(rule_cnt);
+        if (!avail.active) write_witness(w, avail);
+        if (!run.active) write_witness(w, run);
+        w.varint(rule_cnt + missing + (active != kNoSlot ? 1U : 0U));
+        if (!avail.active) {
+            w.u8(0);
+            write_witness(w, avail);
+        }
+        if (!run.active) {
+            w.u8(0);
+            write_witness(w, run);
+        }
         for (std::size_t i = 0; i < inputs.size(); ++i) {
             if (!inputs[i].ready) {
-                w.object(3);
-                w.field("type", "missing-material");
-                w.field("inputIndex", i);
-                w.field("missingQuantity", inputs[i].missing);
+                w.u8(1);
+                w.varint(i);
+                w.varint(inputs[i].missing);
             }
         }
-        if (active != kNoSlot) {
-            w.object(1);
-            w.field("type", "owner-busy");
-        }
+        if (active != kNoSlot) w.u8(2);
     }
 }
 
-void ProjectionService::write_board_text(Skb2Writer &w, const World &world, Identity space_id) const {
+void ProjectionService::write_board_text(Skb3Writer &w, const World &world, Identity space_id) const {
     const Slot sp_slot = world.find_space(space_id);
     if (sp_slot == kNoSlot) {
-        w.object(2);
-        w.field("kind", "not-found");
-        w.field("space", space_id);
+        w.bool_val(false);
+        w.varint(space_id);
         return;
     }
     const auto &sp = world.space(sp_slot);
     const auto &sdef = cfg_.space(sp.active_def);
-    w.object(8);
-    w.field("kind", "ready");
-    w.field("space", space_id);
-    w.field("spaceUid", sdef.uid);
-    w.field("current", space_id == world.current_space());
-    w.field("width", static_cast<std::uint64_t>(sdef.width));
-    w.field("height", static_cast<std::uint64_t>(sdef.height));
-    w.key("mask");
-    w.array(sdef.disabled_mask.size());
+    w.bool_val(true);
+    w.varint(space_id);
+    w.varint(sdef.uid);
+    w.bool_val(space_id == world.current_space());
+    w.varint(sdef.width);
+    w.varint(sdef.height);
+    w.varint(sdef.disabled_mask.size());
     for (const auto pt : sdef.disabled_mask) {
-        w.object(2);
-        w.field("x", pt.x);
-        w.field("y", pt.y);
+        w.varint(pt.x);
+        w.varint(pt.y);
     }
-    w.key("items");
-    w.array(sp.item_count);
+    w.varint(sp.item_count);
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
         const auto loc = world.item_loc(s);
-        w.object(3);
-        w.field("itemId", world.item_id(s));
-        w.field("itemUid", world.item_uid(s));
-        w.key("position");
-        w.object(2);
-        w.field("x", loc.x);
-        w.field("y", loc.y);
+        w.varint(world.item_id(s));
+        w.varint(world.item_uid(s));
+        w.varint(loc.x);
+        w.varint(loc.y);
     }
 }
 
-void ProjectionService::write_inspect_item(Skb2Writer &w, const World &world, Identity selected_item) const {
+void ProjectionService::write_inspect_item(Skb3Writer &w, const World &world, Identity selected_item) const {
     const Slot sel = world.find_item(selected_item);
     if (sel == kNoSlot) {
-        w.object(1);
-        w.field("kind", "not-found");
+        w.u8(1);
         return;
     }
     std::unordered_set<Identity> roots{selected_item};
@@ -261,44 +234,33 @@ void ProjectionService::write_inspect_item(Skb2Writer &w, const World &world, Id
             }
         }
     }
-    w.object(2);
-    w.field("kind", "item");
-    w.key("value");
-    w.object(4);
-    w.key("selectedItem");
-    write_live_item_val(w, world, sel, true);
-    w.key("inventoryRootItems");
-    w.array(roots.size() - 1);
+    w.u8(2);
+    write_live_item(w, world, sel, true);
+    w.varint(roots.size() - 1);
     for (Slot it = world.first_item(); it != kNoSlot; it = world.next_item(it)) {
         if (world.item_id(it) != selected_item && roots.contains(world.item_id(it))) {
-            write_live_item_val(w, world, it, true);
+            write_live_item(w, world, it, true);
         }
     }
-    w.key("jobs");
-    const std::size_t joff = w.open_array();
-    std::size_t jcnt = 0;
+    std::vector<Slot> matched_jobs;
     for (Slot jb = world.first_job(); jb != kNoSlot; jb = world.next_job(jb)) {
-        if (roots.contains(world.job(jb).owner_id)) {
-            write_job_val(w, world, jb);
-            ++jcnt;
-        }
+        if (roots.contains(world.job(jb).owner_id)) matched_jobs.push_back(jb);
     }
-    w.close_array(joff, jcnt);
-    w.key("ownedInventorySpaces");
-    const std::size_t soff = w.open_array();
-    std::size_t scnt = 0;
+    w.varint(matched_jobs.size());
+    for (Slot jb : matched_jobs) write_job(w, world, jb);
+
+    std::vector<Slot> matched_spaces;
     for (Slot sp = world.first_space(); sp != kNoSlot; sp = world.next_space(sp)) {
-        const auto &row = world.space(sp);
-        if (roots.contains(row.owner_id)) {
-            w.object(4);
-            w.field("ownerItemId", row.owner_id);
-            w.field("spaceUid", row.creating_def);
-            w.field("space", row.id);
-            w.field("activeSpaceUid", cfg_.space(row.active_def).uid);
-            ++scnt;
-        }
+        if (roots.contains(world.space(sp).owner_id)) matched_spaces.push_back(sp);
     }
-    w.close_array(soff, scnt);
+    w.varint(matched_spaces.size());
+    for (Slot sp : matched_spaces) {
+        const auto &row = world.space(sp);
+        w.varint(row.owner_id);
+        w.varint(row.creating_def);
+        w.varint(row.id);
+        w.varint(cfg_.space(row.active_def).uid);
+    }
 }
 
 } // namespace neon

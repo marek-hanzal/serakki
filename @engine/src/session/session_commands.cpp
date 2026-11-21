@@ -1,38 +1,34 @@
-// long-file: 677 lines; cohesive command router for all 25 SKB2 gameplay, UI, cheat, and Studio commands.
+// long-file: 660 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
-#include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/outcome_types.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
-#include "protocol/skb2.hpp"
-#include "protocol/skb2_reader.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_reader.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <initializer_list> // IWYU pragma: keep
-#include <stdexcept>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <memory>
 #include <optional>
 #include <span>
+#include <stdexcept>
 #include <string>
-#include <string_view>
 #include <utility>
-#include <variant>
 #include <vector>
+#include <variant>
 
 namespace neon {
 class Random;
@@ -43,55 +39,36 @@ namespace {
     throw Failure(WireErrorCode::invalid_message, msg);
 }
 
-void check_keys(Skb2Val v, std::initializer_list<std::string_view> allowed) {
-    if (!v.is_object()) bad_msg("Expected object.");
-    for (const auto f : v) {
-        if (std::ranges::find(allowed, f.key()) == allowed.end()) bad_msg("Unknown field.");
+enum class OriginKind : std::uint8_t {
+    tool = 0,
+    board_bare = 1,
+    board_ui = 2,
+    detail_ui = 3,
+};
+
+OriginKind read_origin(Skb3Reader &r) noexcept {
+    const std::uint8_t tag = r.u8();
+    switch (tag) {
+    case 0: return OriginKind::tool;
+    case 1: return OriginKind::board_bare;
+    case 2:
+        (void)r.safe_int(false); // boardEpoch
+        return OriginKind::board_ui;
+    case 3:
+        (void)r.safe_int(false); // watchId
+        return OriginKind::detail_ui;
+    default:
+        r.fail();
+        return OriginKind::tool;
     }
 }
 
-Identity read_int(Skb2Val v, bool positive = false) {
-    if (!v.is_number()) bad_msg("Expected integer.");
-    const double d = v.as_number();
-    if (!std::isfinite(d) || d < (positive ? 1.0 : 0.0) || d > static_cast<double>(kMaxSafeInt) ||
-        std::floor(d) != d)
-        bad_msg("Integer out of range.");
-    return static_cast<Identity>(d);
+void check_non_ui_origin(OriginKind k) {
+    if (k != OriginKind::tool && k != OriginKind::board_bare) bad_msg("Invalid origin kind.");
 }
 
-DefUid read_uid(Skb2Val v) {
-    const auto n = read_int(v, true);
-    if (n > UINT32_MAX) bad_msg("UID out of u32 range.");
-    return static_cast<DefUid>(n);
-}
-
-BoardLoc read_loc(Skb2Val v) {
-    check_keys(v, {"space", "position"});
-    const Skb2Val pos = v.at("position");
-    check_keys(pos, {"x", "y"});
-    return {read_int(v.at("space"), true), read_int(pos.at("x")), read_int(pos.at("y"))};
-}
-
-void check_origin(Skb2Val v) {
-    check_keys(v, {"kind"});
-    const auto k = v.at("kind").as_string();
-    if (k != "tool" && k != "board") bad_msg("Invalid origin kind.");
-}
-
-std::string_view read_ui_origin(Skb2Val v) {
-    const auto k = v.at("kind").as_string();
-    if (k == "tool") {
-        check_keys(v, {"kind"});
-    } else if (k == "board") {
-        check_keys(v, {"kind", "boardEpoch"});
-        (void)read_int(v.at("boardEpoch"));
-    } else if (k == "detail") {
-        check_keys(v, {"kind", "watchId"});
-        (void)read_int(v.at("watchId"));
-    } else {
-        bad_msg("Unknown UI origin kind.");
-    }
-    return k;
+void check_ui_origin(OriginKind k) {
+    if (k == OriginKind::board_bare) bad_msg("Invalid UI origin kind.");
 }
 
 struct ItemRef {
@@ -102,20 +79,22 @@ struct ItemRef {
     bool exact = false;
 };
 
-ItemRef read_item_ref(Skb2Val v) {
-    ItemRef r{};
-    r.exact = v.contains("revision");
-    if (r.exact) {
-        check_keys(v, {"itemId", "revision"});
-        r.item = read_int(v.at("itemId"), true);
-        r.rev = read_int(v.at("revision"), true);
+ItemRef read_item_ref(Skb3Reader &r) noexcept {
+    ItemRef ref{};
+    const std::uint8_t tag = r.u8();
+    if (tag == 0U) {
+        ref.exact = false;
+        ref.item = r.safe_int(true);
+        ref.def_uid = r.uid();
+        ref.loc = r.read_loc();
+    } else if (tag == 1U) {
+        ref.exact = true;
+        ref.item = r.safe_int(true);
+        ref.rev = r.safe_int(true);
     } else {
-        check_keys(v, {"itemId", "itemUid", "location"});
-        r.item = read_int(v.at("itemId"), true);
-        r.def_uid = read_uid(v.at("itemUid"));
-        r.loc = read_loc(v.at("location"));
+        r.fail();
     }
-    return r;
+    return ref;
 }
 
 Slot resolve_item_ref(const World &w, const ItemRef &ref) {
@@ -137,65 +116,42 @@ Slot resolve_item_ref(const World &w, const ItemRef &ref) {
     return s;
 }
 
-InteractionTargetView read_ui_target(Skb2Val v) {
-    check_keys(v, {"kind", "location", "occupant"});
-    if (v.at("kind").as_string() != "slot") bad_msg("Target kind must be slot.");
-    InteractionTargetView out{read_loc(v.at("location")), {}};
-    const Skb2Val occ = v.at("occupant");
-    if (!occ.is_null()) {
-        check_keys(occ, {"itemId", "itemUid"});
-        out.occupant = SemanticDropOccupant{read_int(occ.at("itemId"), true), read_uid(occ.at("itemUid"))};
+InteractionTargetView read_slot_target(Skb3Reader &r) noexcept {
+    InteractionTargetView out{r.read_loc(), {}};
+    if (r.read_bool()) {
+        out.occupant = SemanticDropOccupant{r.safe_int(true), r.uid()};
     }
     return out;
 }
 
-SemanticDropCommand read_semantic_drop(Skb2Val actor, Skb2Val target, Identity hold) {
-    check_keys(actor, {"itemId", "itemUid", "location"});
-    const auto tgt = read_ui_target(target);
-    return SemanticDropCommand{
-        hold,
-        {read_int(actor.at("itemId"), true), read_uid(actor.at("itemUid")), read_loc(actor.at("location"))},
-        tgt.location,
-        tgt.occupant,
-    };
-}
+struct ExactTarget {
+    BoardLoc location{};
+    std::optional<ExactDropOccupant> occupant;
+};
 
-DropCommand read_drop_cmd(Skb2Val src) {
-    check_keys(src, {"kind", "itemHoldId", "source", "target"});
-    const auto tag = src.at("kind").as_string();
-    const Skb2Val target = src.at("target");
-    Identity hold = 0;
-    if (const auto h = src.find("itemHoldId")) hold = read_int(*h, true);
-    if (tag == "semantic") return read_semantic_drop(src.at("source"), target, hold);
-    if (tag == "exact") {
-        check_keys(target, {"kind", "location", "occupant"});
-        if (target.at("kind").as_string() != "slot") bad_msg("Drop target kind must be slot.");
-        const Skb2Val actor = src.at("source");
-        check_keys(actor, {"itemId", "revision", "location"});
-        ExactDropCommand cmd{
-            hold,
-            {read_int(actor.at("itemId"), true), read_int(actor.at("revision"), true), read_loc(actor.at("location"))},
-            read_loc(target.at("location")),
-            {},
-        };
-        const Skb2Val occ = target.at("occupant");
-        if (!occ.is_null()) {
-            check_keys(occ, {"itemId", "revision"});
-            cmd.occupant = ExactDropOccupant{read_int(occ.at("itemId"), true), read_int(occ.at("revision"), true)};
-        }
-        return cmd;
+ExactTarget read_exact_target(Skb3Reader &r) noexcept {
+    ExactTarget out{r.read_loc(), {}};
+    if (r.read_bool()) {
+        out.occupant = ExactDropOccupant{r.safe_int(true), r.safe_int(true)};
     }
-    bad_msg("Invalid drop kind.");
+    return out;
 }
 
-ReceiveCommand read_receive_cmd(Skb2Val v) {
-    check_keys(v, {"sourceItemId", "sourceRevision", "targetItemId", "targetRevision"});
-    return {
-        read_int(v.at("sourceItemId"), true),
-        read_int(v.at("sourceRevision"), true),
-        read_int(v.at("targetItemId"), true),
-        read_int(v.at("targetRevision"), true),
-    };
+SemanticDropCommand read_semantic_drop(Skb3Reader &r, Identity hold) noexcept {
+    const Identity item = r.safe_int(true);
+    const DefUid uid = r.uid();
+    const BoardLoc loc = r.read_loc();
+    const auto tgt = read_slot_target(r);
+    return SemanticDropCommand{hold, {item, uid, loc}, tgt.location, tgt.occupant};
+}
+
+ExactDropCommand read_exact_drop(Skb3Reader &r) noexcept {
+    const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
+    const Identity item = r.safe_int(true);
+    const Identity rev = r.safe_int(true);
+    const BoardLoc loc = r.read_loc();
+    const auto tgt = read_exact_target(r);
+    return ExactDropCommand{hold, {item, rev, loc}, tgt.location, tgt.occupant};
 }
 
 } // namespace
@@ -258,46 +214,49 @@ void Session::cancel_job(Slot job_slot) {
     }
 }
 
-CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Random &candidate_rng) {
+CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng) {
     switch (op) {
-    case skb2::CommandOp::ui_item_activate:
-    case skb2::CommandOp::ui_production_start:
-    case skb2::CommandOp::ui_production_cancel_job:
-    case skb2::CommandOp::ui_cheat_remove_item:
-    case skb2::CommandOp::ui_interaction_start:
-    case skb2::CommandOp::ui_interaction_cancel:
-    case skb2::CommandOp::ui_interaction_execute:
-        return dispatch_ui_command(op, payload, candidate_rng);
+    case skb3::CommandOp::ui_item_activate:
+    case skb3::CommandOp::ui_production_start:
+    case skb3::CommandOp::ui_production_cancel_job:
+    case skb3::CommandOp::ui_cheat_remove_item:
+    case skb3::CommandOp::ui_interaction_start:
+    case skb3::CommandOp::ui_interaction_cancel:
+    case skb3::CommandOp::ui_interaction_execute:
+        return dispatch_ui_command(op, r, candidate_rng);
 
-    case skb2::CommandOp::session_preferences: {
-        check_keys(payload, {"simpleMode", "cheats"});
-        cand_simple_mode_ = payload.at("simpleMode").as_bool();
-        cand_cheats_ = payload.at("cheats").as_bool();
+    case skb3::CommandOp::session_preferences: {
+        const bool simple = r.read_bool();
+        const bool cheats = r.read_bool();
+        require_wire_complete(r);
+        cand_simple_mode_ = simple;
+        cand_cheats_ = cheats;
         if (cand_cheats_) world_.set_cheats(true, world_.speed_up());
         return std::monostate{};
     }
-    case skb2::CommandOp::game_acknowledge_entry: {
-        check_keys(payload, {});
+    case skb3::CommandOp::game_acknowledge_entry: {
+        require_wire_complete(r);
         const bool fresh = !world_.entry_seen();
         world_.set_entry_seen(true);
         return fresh;
     }
-    case skb2::CommandOp::cheat_set_speed_up: {
-        check_keys(payload, {"enabled"});
-        world_.set_cheats(world_.cheats_ever_enabled(), payload.at("enabled").as_bool());
+    case skb3::CommandOp::cheat_set_speed_up: {
+        const bool enabled = r.read_bool();
+        require_wire_complete(r);
+        world_.set_cheats(world_.cheats_ever_enabled(), enabled);
         return CheatsResult{world_.cheats_ever_enabled(), world_.speed_up()};
     }
-    case skb2::CommandOp::cheat_set_world_time: {
-        check_keys(payload, {"time"});
-        const double mins = payload.at("time").as_number();
+    case skb3::CommandOp::cheat_set_world_time: {
+        const double mins = r.f64();
+        require_wire_complete(r);
         if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "World time requires Cheat mode.");
         const auto t = Clock::admit(mins);
         if (!t) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
         world_.set_time(*t);
         return std::monostate{};
     }
-    case skb2::CommandOp::game_start: {
-        check_keys(payload, {});
+    case skb3::CommandOp::game_start: {
+        require_wire_complete(r);
         if (world_.current_space() != 0 || world_.item_count() != 0 || world_.space_count() != 0) {
             throw Failure(
                 WireErrorCode::runtime_not_empty,
@@ -325,11 +284,11 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         world_.set_current_space(world_.space(home).id);
         return std::monostate{};
     }
-    case skb2::CommandOp::cheat_spawn_item: {
-        check_keys(payload, {"itemUid", "origin"});
-        const DefUid uid = read_uid(payload.at("itemUid"));
+    case skb3::CommandOp::cheat_spawn_item: {
+        const DefUid uid = r.uid();
         std::optional<BoardLoc> supplied;
-        if (const auto f = payload.find("origin"); f && !f->is_null()) supplied = read_loc(*f);
+        if (r.read_bool()) supplied = r.read_loc();
+        require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_item(uid);
         if (def_idx == kNoDef) {
             throw Failure(
@@ -355,30 +314,31 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         const GridPos pt = (*cells)[0];
         return world_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
     }
-    case skb2::CommandOp::interaction_hold: {
-        const auto ref = read_item_ref(payload);
-        if (ref.exact) bad_msg("Hold requires Board reference.");
-        const Slot s = world_.find_item(ref.item);
-        if (s == kNoSlot || world_.item_uid(s) != ref.def_uid || world_.item_loc(s) != ref.loc ||
-            world_.item_hold(s) != 0)
-            return std::monostate{};
-        return HoldResult{ref.item, world_.hold_item(s)};
+    case skb3::CommandOp::interaction_hold: {
+        const Identity item = r.safe_int(true);
+        const DefUid uid = r.uid();
+        const BoardLoc loc = r.read_loc();
+        require_wire_complete(r);
+        const Slot s = world_.find_item(item);
+        if (s == kNoSlot || world_.item_uid(s) != uid || world_.item_loc(s) != loc || world_.item_hold(s) != 0)
+            return std::optional<HoldResult>{std::nullopt};
+        return std::optional<HoldResult>{HoldResult{item, world_.hold_item(s)}};
     }
-    case skb2::CommandOp::interaction_release: {
-        check_keys(payload, {"itemId", "holdId"});
-        const Identity id = read_int(payload.at("itemId"), true);
-        const Identity hold = read_int(payload.at("holdId"), true);
+    case skb3::CommandOp::interaction_release: {
+        const Identity id = r.safe_int(true);
+        const Identity hold = r.safe_int(true);
+        require_wire_complete(r);
         if (const Slot s = world_.find_item(id); s != kNoSlot && world_.item_hold(s) == hold) {
             world_.release_hold(s);
         }
         return std::monostate{};
     }
-    case skb2::CommandOp::cheat_remove_item: {
-        check_keys(payload, {"origin", "item"});
-        const Skb2Val orig = payload.at("origin");
-        check_origin(orig);
-        const auto ref = read_item_ref(payload.at("item"));
-        if ((orig.at("kind").as_string() == "tool") != ref.exact)
+    case skb3::CommandOp::cheat_remove_item: {
+        const OriginKind origin = read_origin(r);
+        const ItemRef ref = read_item_ref(r);
+        require_wire_complete(r);
+        check_non_ui_origin(origin);
+        if ((origin == OriginKind::tool) != ref.exact)
             bad_msg("Removal reference does not match origin.");
         if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "Cheats are disabled.");
         const Slot s = resolve_item_ref(world_, ref);
@@ -391,25 +351,24 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         }
         return retire_item(s);
     }
-    case skb2::CommandOp::studio_show_space: {
-        check_keys(payload, {"space"});
-        const Identity sp_id = read_int(payload.at("space"), true);
+    case skb3::CommandOp::studio_show_space: {
+        const Identity sp_id = r.safe_int(true);
+        require_wire_complete(r);
         if (world_.find_space(sp_id) == kNoSlot) {
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, sp_id}}, "Space not initialized.");
         }
         world_.set_current_space(sp_id);
         return std::monostate{};
     }
-    case skb2::CommandOp::studio_relocate_item: {
-        check_keys(payload, {"itemId", "location"});
-        const Identity id = read_int(payload.at("itemId"), true);
-        const BoardLoc dst = read_loc(payload.at("location"));
+    case skb3::CommandOp::studio_relocate_item: {
+        const Identity id = r.safe_int(true);
+        const BoardLoc dst = r.read_loc();
+        require_wire_complete(r);
         const Slot s = world_.find_item(id);
         if (s == kNoSlot)
             throw Failure(WireErrorCode::item_not_found, {{FailureField::item_id, id}}, "Item does not exist.");
         if (world_.item_hold(s) != 0)
             throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
-        // Check self-inventory containment.
         Slot anc = world_.find_space(dst.space);
         while (anc != kNoSlot && world_.space(anc).owner_id != 0) {
             const Identity o = world_.space(anc).owner_id;
@@ -442,10 +401,10 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         receipts_.append(PlaceReceipt{id, uid, prev, dst, id});
         return RelocationResult{id, uid, prev, dst};
     }
-    case skb2::CommandOp::studio_reset_space: {
-        check_keys(payload, {"space", "spaceUid"});
-        const Identity sp_id = read_int(payload.at("space"), true);
-        const DefUid sp_uid = read_uid(payload.at("spaceUid"));
+    case skb3::CommandOp::studio_reset_space: {
+        const Identity sp_id = r.safe_int(true);
+        const DefUid sp_uid = r.uid();
+        require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_space(sp_uid);
         if (def_idx == kNoDef)
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space_uid, sp_uid}}, "Space def missing.");
@@ -455,20 +414,24 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         world_.reset_space(sp_slot, def_idx, receipts_, cfg_->start().current_space.uid);
         return std::monostate{};
     }
-    case skb2::CommandOp::production_start:
-    case skb2::CommandOp::item_activate: {
-        const bool is_act = (op == skb2::CommandOp::item_activate);
-        if (is_act)
-            check_keys(payload, {"origin", "item"});
-        else
-            check_keys(payload, {"origin", "ownerItemId", "productionUid"});
-        check_origin(payload.at("origin"));
+    case skb3::CommandOp::production_start:
+    case skb3::CommandOp::item_activate: {
+        const bool is_act = (op == skb3::CommandOp::item_activate);
+        const OriginKind origin = read_origin(r);
+        ItemRef ref{};
         Identity owner_id = 0;
         DefUid recipe_uid = 0;
         if (is_act) {
-            const auto ref = read_item_ref(payload.at("item"));
-            if (ref.exact) bad_msg("Activation requires Board reference.");
+            ref = read_item_ref(r);
             owner_id = ref.item;
+        } else {
+            owner_id = r.safe_int(true);
+            recipe_uid = r.uid();
+        }
+        require_wire_complete(r);
+        check_non_ui_origin(origin);
+        if (is_act) {
+            if (ref.exact) bad_msg("Activation requires Board reference.");
             (void)resolve_item_ref(world_, ref);
             if (ref.loc.space != world_.current_space()) {
                 throw Failure(
@@ -477,9 +440,6 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
                     "Item not in active Space."
                 );
             }
-        } else {
-            owner_id = read_int(payload.at("ownerItemId"), true);
-            recipe_uid = read_uid(payload.at("productionUid"));
         }
         const Slot owner = world_.find_item(owner_id);
         if (owner == kNoSlot)
@@ -501,49 +461,67 @@ CommandResult Session::dispatch_command(skb2::CommandOp op, Skb2Val payload, Ran
         }
         return start_line(owner, ridx, is_act);
     }
-    case skb2::CommandOp::production_cancel_job: {
-        check_keys(payload, {"origin", "ownerItemId", "jobId"});
-        check_origin(payload.at("origin"));
-        const Identity owner_id = read_int(payload.at("ownerItemId"), true);
-        const Identity job_id = read_int(payload.at("jobId"), true);
+    case skb3::CommandOp::production_cancel_job: {
+        const OriginKind origin = read_origin(r);
+        const Identity owner_id = r.safe_int(true);
+        const Identity job_id = r.safe_int(true);
+        require_wire_complete(r);
+        check_non_ui_origin(origin);
         const Slot js = world_.find_job(job_id);
         if (js == kNoSlot || world_.job(js).owner_id != owner_id) return false;
         cancel_job(js);
         return true;
     }
-    case skb2::CommandOp::simulation_advance: {
-        check_keys(payload, {"steps"});
-        const std::uint64_t steps = read_int(payload.at("steps"));
+    case skb3::CommandOp::simulation_advance: {
+        const std::uint64_t steps = r.safe_int(false);
+        require_wire_complete(r);
         if (steps > 6000) bad_msg("Simulation advancement exceeds 6000 steps.");
         sim_.advance(world_, receipts_, candidate_rng, steps);
         return AdvanceResult{steps, steps * kStepMs};
     }
-    case skb2::CommandOp::interaction_drop: {
-        const auto cmd = read_drop_cmd(payload);
+    case skb3::CommandOp::interaction_drop: {
+        const std::uint8_t kind = r.u8();
+        DropCommand cmd;
+        if (kind == 0U) {
+            const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
+            cmd = read_semantic_drop(r, hold);
+        } else if (kind == 1U) {
+            cmd = read_exact_drop(r);
+        } else {
+            r.fail();
+        }
+        require_wire_complete(r);
         return move_.execute_drop(world_, receipts_, cmd, candidate_rng, exec_);
     }
-    case skb2::CommandOp::internal_apply_receive: {
-        const auto cmd = read_receive_cmd(payload);
+    case skb3::CommandOp::internal_apply_receive: {
+        const ReceiveCommand cmd{
+            r.safe_int(true),
+            r.safe_int(true),
+            r.safe_int(true),
+            r.safe_int(true),
+        };
+        require_wire_complete(r);
         return move_.execute_receive(world_, receipts_, cmd, candidate_rng, exec_);
     }
     }
     throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 
-CommandResult Session::dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, Random &candidate_rng) {
+CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng) {
     switch (op) {
-    case skb2::CommandOp::ui_item_activate: {
-        check_keys(payload, {"origin", "item"});
-        (void)read_ui_origin(payload.at("origin"));
-        const auto ref = read_item_ref(payload.at("item"));
+    case skb3::CommandOp::ui_item_activate: {
+        const OriginKind origin = read_origin(r);
+        const ItemRef ref = read_item_ref(r);
+        require_wire_complete(r);
+        check_ui_origin(origin);
         if (ref.exact) bad_msg("UI activation requires semantic identity.");
         const Slot owner = world_.find_item(ref.item);
         if (owner == kNoSlot || world_.item_uid(owner) != ref.def_uid || world_.item_loc(owner) != ref.loc)
-            return skb2::ActivationResult::stale;
+            return skb3::ActivationResult::stale;
         const auto &idef = cfg_->item(world_.item_def(owner));
         if (!idef.trigger) throw Failure(WireErrorCode::invalid_runtime, idef.trigger.error().message);
         if (*idef.trigger == ItemTrigger::open || idef.recipes.size() != 1)
-            return skb2::ActivationResult::open_detail;
+            return skb3::ActivationResult::open_detail;
         const DefIdx ridx = idef.recipes.front();
         const std::size_t mark = world_.undo_mark();
         EvalFrame ef{
@@ -551,37 +529,37 @@ CommandResult Session::dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, 
         };
         const DefRef vis = cfg_->recipe(ridx).visible;
         if (vis.uid != 0 && !cond_.evaluate(vis, ef, false).active)
-            return skb2::ActivationResult::open_detail;
+            return skb3::ActivationResult::open_detail;
         auto started = prod_.start(world_, receipts_, owner, ridx, ef);
         if (!started) {
             if (started.error().block == StartBlock::held) throw start_refusal_to_failure(started.error());
-            return skb2::ActivationResult::open_detail;
+            return skb3::ActivationResult::open_detail;
         }
-        return skb2::ActivationResult::accepted;
+        return skb3::ActivationResult::accepted;
     }
-    case skb2::CommandOp::ui_production_start:
-    case skb2::CommandOp::ui_production_cancel_job: {
-        const bool is_cancel = (op == skb2::CommandOp::ui_production_cancel_job);
-        if (is_cancel)
-            check_keys(payload, {"origin", "ownerItemId", "ownerIdentity", "jobId"});
-        else
-            check_keys(payload, {"origin", "ownerItemId", "ownerIdentity", "productionUid"});
-        if (read_ui_origin(payload.at("origin")) == "tool")
-            bad_msg("UI production command requires UI origin.");
-        const Identity owner_id = read_int(payload.at("ownerItemId"), true);
+    case skb3::CommandOp::ui_production_start:
+    case skb3::CommandOp::ui_production_cancel_job: {
+        const bool is_cancel = (op == skb3::CommandOp::ui_production_cancel_job);
+        const OriginKind origin = read_origin(r);
+        const Identity owner_id = r.safe_int(true);
+        const DefUid owner_uid = r.uid();
+        const BoardLoc owner_loc = r.read_loc();
         DefUid recipe_uid = 0;
+        Identity job_id = 0;
+        if (is_cancel)
+            job_id = r.safe_int(true);
+        else
+            recipe_uid = r.uid();
+        require_wire_complete(r);
+        check_ui_origin(origin);
+        if (origin == OriginKind::tool) bad_msg("UI production command requires UI origin.");
         Slot job_slot = kNoSlot;
         if (is_cancel) {
-            const Identity job_id = read_int(payload.at("jobId"), true);
             job_slot = world_.find_job(job_id);
             if (job_slot == kNoSlot || world_.job(job_slot).owner_id != owner_id) return false;
             recipe_uid = world_.job(job_slot).recipe_uid;
-        } else {
-            recipe_uid = read_uid(payload.at("productionUid"));
         }
-        const Skb2Val ident = payload.at("ownerIdentity");
-        check_keys(ident, {"itemUid", "location"});
-        const ItemRef ref{owner_id, 0, read_uid(ident.at("itemUid")), read_loc(ident.at("location")), false};
+        const ItemRef ref{owner_id, 0, owner_uid, owner_loc, false};
         const Slot owner = resolve_item_ref(world_, ref);
         const DefIdx ridx = cfg_->find_recipe(world_.item_def(owner), recipe_uid);
         if (ridx == kNoDef ||
@@ -600,20 +578,22 @@ CommandResult Session::dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, 
         }
         return start_line(owner, ridx, false);
     }
-    case skb2::CommandOp::ui_cheat_remove_item: {
-        check_keys(payload, {"origin", "item"});
-        const auto kind = read_ui_origin(payload.at("origin"));
-        const auto ref = read_item_ref(payload.at("item"));
-        if (kind == "detail" || ((kind == "tool") != ref.exact))
+    case skb3::CommandOp::ui_cheat_remove_item: {
+        const OriginKind origin = read_origin(r);
+        const ItemRef ref = read_item_ref(r);
+        require_wire_complete(r);
+        check_ui_origin(origin);
+        if (origin == OriginKind::detail_ui || ((origin == OriginKind::tool) != ref.exact))
             bad_msg("Removal reference does not match UI origin.");
         if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "Cheats are disabled.");
         return retire_item(resolve_item_ref(world_, ref));
     }
-    case skb2::CommandOp::ui_interaction_start: {
-        check_keys(payload, {"interactionId", "origin", "source"});
-        (void)read_ui_origin(payload.at("origin"));
-        const std::uint64_t id = read_int(payload.at("interactionId"));
-        const auto ref = read_item_ref(payload.at("source"));
+    case skb3::CommandOp::ui_interaction_start: {
+        const std::uint64_t id = r.safe_int(false);
+        const OriginKind origin = read_origin(r);
+        const ItemRef ref = read_item_ref(r);
+        require_wire_complete(r);
+        check_ui_origin(origin);
         if (ref.exact) bad_msg("Interaction start requires semantic identity.");
         if (pres_.is_retired(id)) return false;
         if (pres_.interaction()) {
@@ -634,9 +614,9 @@ CommandResult Session::dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, 
         };
         return true;
     }
-    case skb2::CommandOp::ui_interaction_cancel: {
-        check_keys(payload, {"interactionId"});
-        const std::uint64_t id = read_int(payload.at("interactionId"));
+    case skb3::CommandOp::ui_interaction_cancel: {
+        const std::uint64_t id = r.safe_int(false);
+        require_wire_complete(r);
         retire_ui_ = id;
         if (const auto &v = pres_.interaction(); v && v->id == id && v->hold) {
             if (const Slot s = world_.find_item(v->source.id); s != kNoSlot && world_.item_hold(s) == v->hold) {
@@ -645,27 +625,30 @@ CommandResult Session::dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, 
         }
         return std::monostate{};
     }
-    case skb2::CommandOp::ui_interaction_execute: {
-        const auto kind = payload.at("kind").as_string();
+    case skb3::CommandOp::ui_interaction_execute: {
+        const std::uint8_t kind = r.u8();
         DropCommand cmd;
-        if (kind == "active") {
-            check_keys(payload, {"kind", "interactionId", "target"});
-            const std::uint64_t id = read_int(payload.at("interactionId"));
+        if (kind == 0U) {
+            const std::uint64_t id = r.safe_int(false);
+            const auto tgt = read_slot_target(r);
+            require_wire_complete(r);
             retire_ui_ = id;
             const auto &v = pres_.interaction();
             if (!v || v->id != id || v->invalidated != InteractionInvalidation::none || !v->hold) {
                 throw Failure(WireErrorCode::interaction_retired, "Interaction no longer owns its source.");
             }
-            const auto tgt = read_ui_target(payload.at("target"));
             cmd = SemanticDropCommand{v->hold, v->source, tgt.location, tgt.occupant};
-        } else if (kind == "semantic") {
-            check_keys(payload, {"kind", "origin", "source", "target"});
-            (void)read_ui_origin(payload.at("origin"));
-            cmd = read_semantic_drop(payload.at("source"), payload.at("target"), 0);
-        } else if (kind == "exact") {
-            cmd = read_drop_cmd(payload);
+        } else if (kind == 1U) {
+            const OriginKind origin = read_origin(r);
+            cmd = read_semantic_drop(r, 0);
+            require_wire_complete(r);
+            check_ui_origin(origin);
+        } else if (kind == 2U) {
+            cmd = read_exact_drop(r);
+            require_wire_complete(r);
         } else {
-            bad_msg("Unknown interaction execution kind.");
+            r.fail();
+            require_wire_complete(r);
         }
         return move_.execute_drop(world_, receipts_, cmd, candidate_rng, exec_);
     }

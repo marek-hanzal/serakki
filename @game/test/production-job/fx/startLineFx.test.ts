@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 const configFn = (stock: number) => {
@@ -261,11 +261,11 @@ describe("paid Production admission", () => {
 						error: [
 							EngineErrorCode.JobOwnerBusyError,
 							[
-								Skb2.FailureField.ownerItemId,
+								Skb3.FailureField.ownerItemId,
 								owner.id,
 							],
 							[
-								Skb2.FailureField.jobIds,
+								Skb3.FailureField.jobIds,
 								[
 									before.state.jobs[0]?.id,
 								],

@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -49,7 +49,7 @@ describe("C++ Item activation", () => {
 									},
 								}),
 							);
-					expect(activateFn()).toBe(Skb2.ActivationResult.OpenDetail);
+					expect(activateFn()).toBe(Skb3.ActivationResult.OpenDetail);
 					fixture.resultFn(
 						fixture.commandFn({
 							op: "simulation.advance",
@@ -75,7 +75,7 @@ describe("C++ Item activation", () => {
 						}),
 					);
 					expect(fixture.readCheckpointFn().state.jobs).toEqual([]);
-					expect(activateFn()).toBe(Skb2.ActivationResult.Accepted);
+					expect(activateFn()).toBe(Skb3.ActivationResult.Accepted);
 					expect(fixture.readCheckpointFn().state.jobs).toHaveLength(1);
 					fixture.resultFn(
 						fixture.commandFn({
@@ -121,7 +121,7 @@ describe("C++ Item activation", () => {
 								},
 							}),
 						),
-					).toBe(Skb2.ActivationResult.OpenDetail);
+					).toBe(Skb3.ActivationResult.OpenDetail);
 					expect(fixture.readCheckpointFn()).toEqual(before);
 					fixture.controlFn("view.set", {
 						viewRevision: 1,
@@ -203,10 +203,10 @@ describe("C++ Item activation", () => {
 								U.tool,
 							].entries())
 								fixture.spawnFn(uid, index + 1);
-							expect(activateFn()).toBe(Skb2.ActivationResult.Accepted);
+							expect(activateFn()).toBe(Skb3.ActivationResult.Accepted);
 						}
 						const before = fixture.readCheckpointFn();
-						expect(activateFn(), scenario).toBe(Skb2.ActivationResult.OpenDetail);
+						expect(activateFn(), scenario).toBe(Skb3.ActivationResult.OpenDetail);
 						expect(fixture.readCheckpointFn(), scenario).toEqual(before);
 						fixture.controlFn("view.set", {
 							viewRevision: 1,
@@ -270,7 +270,7 @@ describe("C++ Item activation", () => {
 								},
 							}),
 						),
-					).toBe(Skb2.ActivationResult.Stale);
+					).toBe(Skb3.ActivationResult.Stale);
 					expect(
 						fixture.commandFn({
 							op: "ui.item.activate",
@@ -286,7 +286,7 @@ describe("C++ Item activation", () => {
 						error: [
 							EngineErrorCode.ItemNotFoundError,
 							[
-								Skb2.FailureField.itemUid,
+								Skb3.FailureField.itemUid,
 								202,
 							],
 						],

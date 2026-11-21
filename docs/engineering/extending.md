@@ -60,8 +60,8 @@ Example to trace: `ResetReceipt` → `EventTag::space_reset` → `space:reset`. 
 1. `@engine/src/world/receipts.hpp` — receipt struct and variant member.
 2. Record the provisional fact at its writer, such as `@engine/src/outcome/executor.cpp` for an Outcome.
 3. `@engine/src/session/session.cpp` — publish surviving facts in `project_receipts`.
-4. Assign the event tag in `@engine/src/protocol/skb2.hpp` and encode it in `@engine/src/protocol/world_writer.cpp`.
-5. `@game/src/engine-worker/constant/Skb2.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
+4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.
+5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
 6. `@game/src/game-event/schema/GameEventEnumSchema.ts` and `@game/src/game-event/schema/GameEventSchema.ts` — event name and variant (parsed in `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`).
 7. For an assignable sound, update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the cue in `@engine/src/session/presentation.cpp`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` and content C2. See the [SFX contract](../game/presentation.md#sfx).
 8. For a Board visual, trace `@engine/src/session/presentation.cpp` → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
@@ -76,7 +76,7 @@ Steps live in [game-worker.md](../domains/game-worker.md#changing-this-island) (
 2. `@game/src/game-worker/fx/createGameWorkerServerFx.ts`
 3. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`
 4. `@game/src/game-worker/fx/createGameWorkerClientFx.ts`
-5. For an engine op, mirror its code in `@engine/src/protocol/skb2.hpp` and `@game/src/engine-worker/constant/Skb2.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts` and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
+5. For an engine op, document its layout in `docs/skb3.md` and mirror its code in `@engine/src/protocol/skb3.hpp` and `@game/src/engine-worker/constant/Skb3.ts`. Update `@game/src/engine-worker/fn/encodeEngineMessageFn.ts`, `@game/src/engine-worker/fn/decodeEngineMessageFn.ts`, and the dispatch in `@engine/src/session/session_commands.cpp` or `session_queries.cpp`.
 6. Add the row to the operations table in `docs/domains/game-worker.md`.
 7. Validate: `mise -C @engine run test` (engine op), `mise -C @game run test -- test/game-worker test/engine-worker`, `mise -C @web run test -- test/engine-worker` (WASM host), module `check`s.
 

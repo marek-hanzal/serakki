@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
@@ -183,8 +183,8 @@ describe("C++ Item primary Action", () => {
 							),
 						).toBe(
 							active
-								? Skb2.ActivationResult.Accepted
-								: Skb2.ActivationResult.OpenDetail,
+								? Skb3.ActivationResult.Accepted
+								: Skb3.ActivationResult.OpenDetail,
 						);
 						if (active) {
 							expect(projection).toMatchObject({

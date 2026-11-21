@@ -1,25 +1,22 @@
-// long-file: 488 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB2 command-reply serialization.
+// long-file: 466 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
-#include "error/failure.hpp"
-#include "protocol/world_writer.hpp"
 #include "admission/admission.hpp"
 #include "config/config_types.hpp"
+#include "error/failure.hpp"
 #include "kernel/clock.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3_reader.hpp"
+#include "protocol/skb3_writer.hpp"
+#include "protocol/world_writer.hpp"
 #include "world/world_types.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <initializer_list> // IWYU pragma: keep
-#include <stdexcept>
-#include <type_traits>
-#include <utility>
 #include <array>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace neon {
@@ -30,111 +27,67 @@ namespace {
     throw Failure(WireErrorCode::invalid_message, msg);
 }
 
-void check_keys(Skb2Val v, std::initializer_list<std::string_view> allowed) {
-    if (!v.is_object()) bad_msg("Expected object.");
-    for (const auto f : v) {
-        if (std::ranges::find(allowed, f.key()) == allowed.end()) bad_msg("Unknown field.");
-    }
+void write_moved(Skb3Writer &w, const MovedActor &m) {
+    w.varint(m.id);
+    w.varint(m.rev);
+    w.write_loc(m.previous);
+    w.write_loc(m.location);
 }
 
-Identity read_int(Skb2Val v, bool positive = false) {
-    if (!v.is_number()) bad_msg("Expected integer.");
-    const double d = v.as_number();
-    if (!std::isfinite(d) || d < (positive ? 1.0 : 0.0) || d > static_cast<double>(kMaxSafeInt) ||
-        std::floor(d) != d)
-        bad_msg("Integer out of range.");
-    return static_cast<Identity>(d);
-}
-
-void write_moved(Skb2Writer &w, const MovedActor &m) {
-    w.object(4);
-    w.field("itemId", m.id);
-    w.field("revision", m.rev);
-    w.key("previousLocation");
-    w.val_loc(m.previous);
-    w.key("location");
-    w.val_loc(m.location);
-}
-
-void write_interacted_actor(Skb2Writer &w, const InteractedActor &a, std::optional<DefUid> def_uid = {}) {
-    w.object(def_uid ? 5U : 4U);
-    w.field("itemId", a.id);
-    w.field("previousRevision", a.prev_rev);
-    w.key("previousLocation");
-    w.val_loc(a.previous);
-    w.key("current");
+void write_interacted_actor(Skb3Writer &w, const InteractedActor &a) {
+    w.varint(a.id);
+    w.varint(a.prev_rev);
+    w.write_loc(a.previous);
+    w.bool_val(a.current.has_value());
     if (a.current) {
-        w.object(4);
-        w.field("itemId", a.current->id);
-        w.field("itemUid", a.current->def_uid);
-        w.field("revision", a.current->rev);
-        w.key("location");
-        w.val_loc(a.current->location);
-    } else {
-        w.null_val();
-    }
-    if (def_uid) w.field("itemUid", *def_uid);
-}
-
-void write_interaction_val(Skb2Writer &w, const InteractionReceipt &e) {
-    w.object(8U + (e.via_move ? 1U : 0U) + (e.target_loc.space ? 1U : 0U));
-    w.field("type", "item:interacted");
-    w.field("space", e.space);
-    w.field("sourceItemId", e.source);
-    w.field("sourceItemUid", e.source_uid);
-    w.field("targetItemId", e.target);
-    w.field("targetItemUid", e.target_uid);
-    w.field("interactionUid", e.rule_uid);
-    w.field("on", e.receive ? "receive" : "apply");
-    if (e.via_move) w.field("via", "move");
-    if (e.target_loc.space) {
-        w.key("targetLocation");
-        w.val_loc(e.target_loc);
+        w.varint(a.current->id);
+        w.varint(a.current->def_uid);
+        w.varint(a.current->rev);
+        w.write_loc(a.current->location);
     }
 }
 
-void write_drop_result(Skb2Writer &w, const DropResult &drop) {
+void write_interaction_body(Skb3Writer &w, const InteractionReceipt &e) {
+    w.varint(e.space);
+    w.varint(e.source);
+    w.varint(e.source_uid);
+    w.varint(e.target);
+    w.varint(e.target_uid);
+    w.varint(e.rule_uid);
+    const std::uint8_t flags = (e.receive ? 1U : 0U) | (e.via_move ? 2U : 0U) |
+                               (e.target_loc.space ? 4U : 0U);
+    w.u8(flags);
+    if (e.target_loc.space) w.write_loc(e.target_loc);
+}
+
+void write_drop_result(Skb3Writer &w, const DropResult &drop) {
     std::visit(
         [&](const auto &e) {
             using T = std::decay_t<decltype(e)>;
             if constexpr (std::is_same_v<T, DropMoved>) {
-                w.object(5);
-                w.field("itemId", e.actor.id);
-                w.field("revision", e.actor.rev);
-                w.key("previousLocation");
-                w.val_loc(e.actor.previous);
-                w.key("location");
-                w.val_loc(e.actor.location);
-                w.field("kind", static_cast<std::uint8_t>(skb2::DropKind::move));
+                w.u8(static_cast<std::uint8_t>(skb3::DropKind::move));
+                write_moved(w, e.actor);
             } else if constexpr (std::is_same_v<T, DropSwapped>) {
-                w.object(3);
-                w.field("kind", static_cast<std::uint8_t>(skb2::DropKind::swap));
-                w.key("source");
+                w.u8(static_cast<std::uint8_t>(skb3::DropKind::swap));
                 write_moved(w, e.source);
-                w.key("target");
                 write_moved(w, e.target);
             } else if constexpr (std::is_same_v<T, DropInteracted>) {
-                w.object(5);
-                w.field("kind", static_cast<std::uint8_t>(skb2::DropKind::interaction));
-                w.field("interactionUid", e.rule_uid);
-                w.field("on", e.on == ContactOn::apply ? "apply" : "receive");
-                w.key("source");
+                w.u8(static_cast<std::uint8_t>(skb3::DropKind::interaction));
+                w.varint(e.rule_uid);
+                w.u8(e.on == ContactOn::apply ? 0U : 1U);
                 write_interacted_actor(w, e.source);
-                w.key("target");
-                write_interacted_actor(w, e.target.actor, e.target.def_uid);
+                write_interacted_actor(w, e.target.actor);
+                w.varint(e.target.def_uid);
             } else if constexpr (std::is_same_v<T, DropIgnored>) {
-                w.object(4);
-                w.field("kind", static_cast<std::uint8_t>(skb2::DropKind::ignored));
-                w.field("reason", "same-location");
-                w.field("itemId", e.id);
-                w.key("location");
-                w.val_loc(e.location);
+                w.u8(static_cast<std::uint8_t>(skb3::DropKind::ignored));
+                w.varint(e.id);
+                w.write_loc(e.location);
             } else if constexpr (std::is_same_v<T, DropRejected>) {
-                w.object(e.target ? 4U : 3U);
-                w.field("kind", static_cast<std::uint8_t>(skb2::DropKind::reject));
-                w.field("reason", static_cast<std::uint8_t>(e.reason));
-                w.field("itemId", e.id);
-                if (e.target) w.field("targetItemId", e.target);
+                w.u8(static_cast<std::uint8_t>(skb3::DropKind::reject));
+                w.u8(static_cast<std::uint8_t>(e.reason));
+                w.varint(e.id);
+                w.bool_val(e.target != 0);
+                if (e.target) w.varint(e.target);
             }
         },
         drop
@@ -187,32 +140,53 @@ Session::Session(
     hydrate_world(world_, cp.state);
 }
 
-std::unique_ptr<Session> Session::create(Skb2Val input) try {
-    check_keys(input, {"config", "preferences", "initial"});
-    const Skb2Val prefs = input.at("preferences");
-    check_keys(prefs, {"simpleMode", "cheats"});
-    const bool simple = prefs.at("simpleMode").as_bool();
-    const bool cheats = prefs.at("cheats").as_bool();
-    const Skb2Val init = input.at("initial");
-    const auto kind = init.at("kind").as_string();
-    auto cfg = std::make_unique<Config>(Config::compile(input.at("config")));
-    if (kind == "restore") {
-        check_keys(init, {"kind", "checkpoint"});
-        const auto cp = admit_checkpoint(init.at("checkpoint"), *cfg);
+bool Session::command_wants_measure(std::string_view bytes) noexcept {
+    return bytes.size() >= 6 && bytes[0] == 'S' && bytes[1] == 'K' && bytes[2] == 'B' &&
+           bytes[3] == '3' &&
+           static_cast<std::uint8_t>(bytes[4]) == static_cast<std::uint8_t>(skb3::MessageKind::command) &&
+           (static_cast<std::uint8_t>(bytes[5]) & 1U) != 0;
+}
+
+void Session::require_wire_complete(const Skb3Reader &r) {
+    if (!r.complete()) throw WireInvalidMessage{};
+}
+
+std::unique_ptr<Session> Session::create(std::string_view bytes) try {
+    Skb3Reader r(bytes);
+    r.read_header(skb3::MessageKind::construct);
+    Skb3Doc cfg_doc;
+    cfg_doc.parse_value(r);
+    const bool simple = r.read_bool();
+    const bool cheats = r.read_bool();
+    const std::uint8_t init_kind = r.u8();
+    if (r.failed()) r.require_complete();
+
+    if (init_kind == 0U) {
+        Random::Words words{};
+        for (std::uint32_t i = 0; i < 4; ++i) {
+            const auto w = r.safe_int(false);
+            if (w > UINT32_MAX) bad_msg("Random word out of u32 range.");
+            words[i] = static_cast<std::uint32_t>(w);
+        }
+        r.require_complete();
+        auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
+        (void)Random(words);
+        return std::unique_ptr<Session>(new Session(std::move(cfg), words, 0, 0, cheats, simple));
+    }
+    if (init_kind == 1U) {
+        auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
+        const auto cp = admit_checkpoint_skb3(r, *cfg);
         return std::unique_ptr<Session>(new Session(std::move(cfg), cp, cheats, simple));
     }
-    if (kind != "new") bad_msg("Unknown initial world kind.");
-    check_keys(init, {"kind", "random"});
-    const Skb2Val rnd = init.at("random");
-    if (!rnd.is_array() || rnd.size() != 4) bad_msg("Random requires 4 u32 words.");
-    Random::Words words{};
-    for (std::uint32_t i = 0; i < 4; ++i) {
-        const auto w = read_int(rnd.elem(i));
-        if (w > UINT32_MAX) bad_msg("Random word out of u32 range.");
-        words[i] = static_cast<std::uint32_t>(w);
+    if (init_kind == 2U) {
+        Skb3Doc cp_doc;
+        cp_doc.parse_value(r);
+        r.require_complete();
+        auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
+        const auto cp = admit_checkpoint(cp_doc.root(), *cfg);
+        return std::unique_ptr<Session>(new Session(std::move(cfg), cp, cheats, simple));
     }
-    (void)Random(words);
-    return std::unique_ptr<Session>(new Session(std::move(cfg), words, 0, 0, cheats, simple));
+    bad_msg("Unknown initial world kind.");
 } catch (const Failure &) {
     throw;
 } catch (const std::invalid_argument &) {
@@ -288,25 +262,32 @@ void Session::project_receipts(Identity original_current) {
     }
 }
 
-void Session::execute_command(Skb2Val request) {
+void Session::execute_command(std::string_view bytes) {
     receipts_.clear();
     published_.clear();
     failure_.reset();
     result_ = std::monostate{};
+    last_op_ = 0;
     cmd_base_cursor_ = world_.identity_cursor();
     cand_cheats_ = cheats_;
     cand_simple_mode_ = simple_mode_;
     retire_ui_.reset();
     start_ui_.reset();
 
+    Skb3Reader r(bytes);
+    r.read_header(skb3::MessageKind::command);
+    (void)r.flags(1U);
+    const std::uint64_t raw_op = r.varint();
+    if (r.failed()) r.require_complete();
+    last_op_ = raw_op;
+
     try {
-        check_keys(request, {"op", "payload", "measure"});
-        if (const auto m = request.find("measure")) (void)m->as_bool();
-        const double op_num = request.at("op").as_number();
-        if (!(op_num >= 0.0 && op_num <= 255.0) || std::trunc(op_num) != op_num)
-            bad_msg("Operation code must be an unsigned byte.");
-        const auto op = static_cast<skb2::CommandOp>(static_cast<std::uint8_t>(op_num));
-        const Skb2Val payload = request.at("payload");
+        if (raw_op == 0 || raw_op > 25) {
+            require_wire_complete(r);
+            if (raw_op > 255) bad_msg("Operation code must be an unsigned byte.");
+            throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
+        }
+        const auto op = static_cast<skb3::CommandOp>(raw_op);
 
         Random candidate_rng = rng_;
         const Identity orig_current = world_.current_space();
@@ -317,7 +298,7 @@ void Session::execute_command(Skb2Val request) {
         world_.clear_dirty();
         World::Savepoint sp(world_);
 
-        result_ = dispatch_command(op, payload, candidate_rng);
+        result_ = dispatch_command(op, r, candidate_rng);
         const auto *adv = std::get_if<AdvanceResult>(&result_);
 
         if (pres_.check_invalidation(world_) != InteractionInvalidation::none) {
@@ -329,11 +310,11 @@ void Session::execute_command(Skb2Val request) {
             }
         }
 
-        const auto *act = std::get_if<skb2::ActivationResult>(&result_);
+        const auto *act = std::get_if<skb3::ActivationResult>(&result_);
         const auto *acc = std::get_if<bool>(&result_);
         const bool ui_read_only =
-            (op == skb2::CommandOp::ui_item_activate && act && *act != skb2::ActivationResult::accepted) ||
-            (op == skb2::CommandOp::ui_interaction_start && acc && !*acc);
+            (op == skb3::CommandOp::ui_item_activate && act && *act != skb3::ActivationResult::accepted) ||
+            (op == skb3::CommandOp::ui_interaction_start && acc && !*acc);
 
         if (!ui_read_only) {
             if (!adv) world_.settle_history(orig_current);
@@ -371,6 +352,8 @@ void Session::execute_command(Skb2Val request) {
             pres_.started_interaction(*start_ui_);
             retire_ui_.reset();
         }
+    } catch (const WireInvalidMessage &) {
+        bad_msg("Malformed SKB3 command.");
     } catch (const Failure &f) {
         failure_ = f;
     } catch (const std::invalid_argument &) {
@@ -419,64 +402,59 @@ void Session::cleanup_interaction(std::uint64_t id) {
     pres_.retire_interaction(id);
 }
 
-void Session::write_command_reply(Skb2Writer &w, std::optional<double> core_ms) const {
-    w.begin_command_reply(seq_, world_.identity_cursor(), static_cast<std::uint32_t>(published_.size()), core_ms.has_value());
+void Session::write_command_reply(Skb3Writer &w, std::optional<double> core_ms) const {
+    w.begin(skb3::MessageKind::command);
+    w.u8(core_ms ? 1U : 0U);
+    w.varint(last_op_);
+    w.varint(seq_);
+    w.varint(world_.identity_cursor());
+    w.varint(published_.size());
     for (std::uint32_t idx : published_) write_receipt_event(w, receipts_.at(idx), receipts_);
     w.u8(failure_ ? 1U : 0U);
     if (failure_) {
-        w.val_failure(*failure_);
+        w.write_failure(*failure_);
     } else {
         std::visit(
             [&](const auto &e) {
                 using T = std::decay_t<decltype(e)>;
                 if constexpr (std::is_same_v<T, std::monostate>) {
-                    w.null_val();
+                    // Empty positional result -> decoded as null by host for void ops.
                 } else if constexpr (std::is_same_v<T, bool>) {
                     w.bool_val(e);
                 } else if constexpr (std::is_same_v<T, AdvanceResult>) {
-                    w.int_val(e.simulated_ms);
+                    w.varint(e.simulated_ms);
                 } else if constexpr (std::is_same_v<T, CheatsResult>) {
-                    w.object(2);
-                    w.field("everEnabled", e.ever_enabled);
-                    w.field("speedUpGameplay", e.speed_up);
+                    w.bool_val(e.ever_enabled);
+                    w.bool_val(e.speed_up);
                 } else if constexpr (std::is_same_v<T, Slot>) {
-                    write_live_item_val(w, world_, e, true);
+                    write_live_item(w, world_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
-                    write_captured_item_val(w, receipts_.capture(e.capture));
+                    write_captured_item(w, receipts_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {
-                    write_job_val(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
-                } else if constexpr (std::is_same_v<T, HoldResult>) {
-                    w.object(2);
-                    w.field("itemId", e.item);
-                    w.field("holdId", e.hold);
+                    write_job(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
+                } else if constexpr (std::is_same_v<T, std::optional<HoldResult>>) {
+                    w.bool_val(e.has_value());
+                    if (e) {
+                        w.varint(e->item);
+                        w.varint(e->hold);
+                    }
                 } else if constexpr (std::is_same_v<T, RelocationResult>) {
-                    w.object(4);
-                    w.field("itemId", e.item);
-                    w.field("itemUid", e.def_uid);
-                    w.key("previousLocation");
-                    w.val_loc(e.previous);
-                    w.key("location");
-                    w.val_loc(e.location);
+                    w.varint(e.item);
+                    w.varint(e.def_uid);
+                    w.write_loc(e.previous);
+                    w.write_loc(e.location);
                 } else if constexpr (std::is_same_v<T, DropResult>) {
                     write_drop_result(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
-                    w.object(3U + (e.source_after ? 1U : 0U) + (e.target_after ? 1U : 0U));
-                    w.key("event");
-                    write_interaction_val(w, e.event);
-                    w.key("sourceBefore");
-                    write_captured_item_val(w, receipts_.capture(e.source_before));
-                    w.key("targetBefore");
-                    write_captured_item_val(w, receipts_.capture(e.target_before));
-                    if (e.source_after) {
-                        w.key("sourceAfter");
-                        write_captured_item_val(w, receipts_.capture(*e.source_after));
-                    }
-                    if (e.target_after) {
-                        w.key("targetAfter");
-                        write_captured_item_val(w, receipts_.capture(*e.target_after));
-                    }
-                } else if constexpr (std::is_same_v<T, skb2::ActivationResult>) {
-                    w.int_val(static_cast<std::uint8_t>(e));
+                    write_interaction_body(w, e.event);
+                    write_captured_item(w, receipts_.capture(e.source_before));
+                    write_captured_item(w, receipts_.capture(e.target_before));
+                    w.bool_val(e.source_after.has_value());
+                    if (e.source_after) write_captured_item(w, receipts_.capture(*e.source_after));
+                    w.bool_val(e.target_after.has_value());
+                    if (e.target_after) write_captured_item(w, receipts_.capture(*e.target_after));
+                } else if constexpr (std::is_same_v<T, skb3::ActivationResult>) {
+                    w.u8(static_cast<std::uint8_t>(e));
                 }
             },
             result_

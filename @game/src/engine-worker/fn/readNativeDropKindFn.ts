@@ -1,9 +1,9 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 
 const kindByCode = new Map<number, (typeof DropItemResultKind)[keyof typeof DropItemResultKind]>(
 	Object.values(DropItemResultKind).map((kind) => [
-		Skb2.DropKind[kind],
+		Skb3.DropKind[kind],
 		kind,
 	]),
 );

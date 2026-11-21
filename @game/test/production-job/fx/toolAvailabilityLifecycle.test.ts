@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -225,7 +225,7 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 					restored.binding.decodeFn(
 						restored.engine.query(
 							restored.binding.encodeFn({
-								op: Skb2.Query["studio.productionStatus"],
+								op: Skb3.Query["studio.productionStatus"],
 								payload: {
 									ownerItemId: a.id,
 								},

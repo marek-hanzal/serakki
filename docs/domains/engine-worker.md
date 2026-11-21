@@ -4,10 +4,11 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 | Concern | Owner |
 | --- | --- |
-| SKB2 operation codes, value tags and compact receipts | [C++ tags](../../@engine/src/protocol/skb2.hpp), [Worker tags](../../@game/src/engine-worker/constant/Skb2.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
-| Numeric errors and deciding references | [EngineErrorCode](../../@game/src/engine-worker/constant/EngineErrorCode.ts), [SKB2 field IDs](../../@game/src/engine-worker/constant/Skb2.ts), [exact wire shape](../../@game/src/engine-worker/schema/EngineErrorSchema.ts), [public error projection](../../@game/src/engine-worker/fn/readEngineRequestErrorFn.ts) |
-| Drop kind and rejection reason codes | [C++ assignments](../../@engine/src/protocol/skb2.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |
-| Item activation result codes and public names | [C++ assignments](../../@engine/src/protocol/skb2.hpp), [Worker result binding](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts), [Game and Studio protocol](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) |
+| Normative SKB3 wire specification | [`docs/skb3.md`](../skb3.md) |
+| SKB3 operation codes, value tags and compact receipts | [C++ tags](../../@engine/src/protocol/skb3.hpp), [Worker tags](../../@game/src/engine-worker/constant/Skb3.ts), [encodeEngineMessageFn](../../@game/src/engine-worker/fn/encodeEngineMessageFn.ts), [decodeEngineMessageFn](../../@game/src/engine-worker/fn/decodeEngineMessageFn.ts) |
+| Numeric errors and deciding references | [EngineErrorCode](../../@game/src/engine-worker/constant/EngineErrorCode.ts), [SKB3 field IDs](../../@game/src/engine-worker/constant/Skb3.ts), [exact wire shape](../../@game/src/engine-worker/schema/EngineErrorSchema.ts), [public error projection](../../@game/src/engine-worker/fn/readEngineRequestErrorFn.ts) |
+| Drop kind and rejection reason codes | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [shared preview and result lookup](../../@game/src/engine-worker/fn/readNativeDropKindFn.ts), [result reader](../../@game/src/engine-worker/schema/NativeDropItemResultSchema.ts) |
+| Item activation result codes and public names | [C++ assignments](../../@engine/src/protocol/skb3.hpp), [Worker result binding](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts), [Game and Studio protocol](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) |
 | Owned byte calls and explicit binding | [GameEngine](../../@game/src/engine-worker/type/GameEngine.ts), [EngineBinding](../../@game/src/engine-worker/type/EngineBinding.ts) |
 | Desktop Node-API admission | [loadNativeGameEngineFx](../../@game/src/engine-worker/fx/loadNativeGameEngineFx.ts) |
 | WASM ABI, imports, memory and terminal instance lifecycle | [createWasmGameEngineFx](../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) |
@@ -19,10 +20,10 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 
 ## Cross-owner invariants
 
-This map is the single owner of SKB2 rules.
+[`docs/skb3.md`](../skb3.md) is the single normative specification of SKB3 wire layouts; C++ and TypeScript each implement directly against it.
 
-- Configuration, constructor input, commands, replies, snapshots and inspection all use SKB2 (`serakki-binary-2`); there is no other format. Kind 0 holds tagged values; kind 1 holds the compact command receipt.
-- Readers validate complete consumption, lengths, tags and UTF-8; malformed bytes fail their single codec and no partial reply escapes.
+- Configuration, constructor input, commands, replies, queries, controls, snapshots, inspection and failures all use SKB3 (`serakki-binary-3`); there is no other format.
+- Readers validate complete consumption, canonical varint and compact `f64` encodings, lengths, tags and UTF-8; malformed bytes fail their single codec and no partial reply escapes.
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command receipts.
 - `snapshot()` keeps live holds; `checkpoint.save` omits transient holds. Both preserve the World.
 - Errors are unsigned 32-bit codes (family in the upper word); deciding references use `[code, [fieldId, value], ...]` ([`failure.hpp`](../../@engine/src/error/failure.hpp)). Human error text belongs to the presenting consumer.
@@ -39,6 +40,6 @@ This map is the single owner of SKB2 rules.
 
 ## Changing this island
 
-- **New operation or receipt:** C++ [SKB2 tags](../../@engine/src/protocol/skb2.hpp) and their mirror [Skb2.ts](../../@game/src/engine-worker/constant/Skb2.ts), both codecs, then the [Game Worker protocol](game-worker.md).
+- **New operation or receipt:** [`docs/skb3.md`](../skb3.md), C++ [SKB3 tags](../../@engine/src/protocol/skb3.hpp) and their mirror [Skb3.ts](../../@game/src/engine-worker/constant/Skb3.ts), both codecs, then the [Game Worker protocol](game-worker.md).
 - **New error or refusal code:** the C++ assignment, `EngineErrorCode` or the drop/result lookup, and the public error projection.
 - Not affected: gameplay rules (C++ only), scene rendering and save encoding.

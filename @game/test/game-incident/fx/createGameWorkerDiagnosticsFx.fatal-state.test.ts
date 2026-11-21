@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
@@ -107,7 +107,7 @@ describe("Game fatal-state diagnostics", () => {
 						EngineErrorSchema.parse([
 							EngineErrorCode.CounterEvaluationError,
 							[
-								Skb2.FailureField.ownerItemId,
+								Skb3.FailureField.ownerItemId,
 								owner.id,
 							],
 						]),

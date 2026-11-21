@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
 import { PlacementTestUids as U, placementTestConfig } from "../support/placementTestConfig";
 
@@ -148,7 +148,7 @@ it("rejects a full enabled-cell destination without allocating revisions", async
 					error: [
 						EngineErrorCode.PlacementUnavailableError,
 						[
-							Skb2.FailureField.reason,
+							Skb3.FailureField.reason,
 							"board:full",
 						],
 					],

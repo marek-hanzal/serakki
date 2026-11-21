@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -88,7 +88,7 @@ it("checks start-only Counter availability and debits exactly once with successf
 					engine.binding.decodeFn(
 						engine.engine.query(
 							engine.binding.encodeFn({
-								op: Skb2.Query["studio.productionStatus"],
+								op: Skb3.Query["studio.productionStatus"],
 								payload: {
 									ownerItemId: owner.id,
 								},

@@ -1,9 +1,9 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { rewriteParityIdentitiesFn } from "~parity/fn/rewriteParityIdentitiesFn";
 import type { ParityIntent } from "~parity/type/ParityIntent";
 
 const failureFieldNames = new Map<number, string>(
-	Object.entries(Skb2.FailureField).map(([name, field]) => [
+	Object.entries(Skb3.FailureField).map(([name, field]) => [
 		field,
 		name,
 	]),

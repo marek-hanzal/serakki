@@ -1,31 +1,30 @@
-// long-file: 307 lines; Node-API boundary owns SKB2 byte copies, JS receiver checks and Session lifetime.
+// long-file: 294 lines; Node-API boundary owns SKB3 byte copies, JS receiver checks and Session lifetime.
 #define NAPI_VERSION 8
 #include <node_api.h>
 
 #include "error/failure.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 
 #include <array>
 #include <chrono>
+#include <cstdint>
 #include <cstring>
 #include <exception>
 #include <memory>
 #include <new>
 #include <optional>
-#include <stdexcept>
-#include <string_view>
-#include <cstdint>
 #include <ratio>
 #include <span>
+#include <stdexcept>
+#include <string_view>
 
 namespace {
 
 using neon::Failure;
 using neon::Session;
-using neon::Skb2Doc;
-using neon::Skb2Writer;
+using neon::Skb3Writer;
 using neon::WireErrorCode;
 
 // Restrict native receiver access to objects constructed by this addon.
@@ -33,8 +32,7 @@ constexpr napi_type_tag kEngineTag{0x4e454f4e53455241ULL, 0x4b4b493230323601ULL}
 
 struct NativeHolder {
     std::unique_ptr<Session> session;
-    Skb2Doc doc;
-    Skb2Writer writer;
+    Skb3Writer writer;
 
     Session &require() const {
         if (!session) throw std::runtime_error("Engine has been released.");
@@ -82,7 +80,7 @@ void throw_host(napi_env env, WireErrorCode code) noexcept {
         (void)napi_throw(env, err);
 }
 
-napi_value copy_out(napi_env env, const Skb2Writer &w) {
+napi_value copy_out(napi_env env, const Skb3Writer &w) {
     const auto span = w.bytes();
     void *dst = nullptr;
     napi_value ab = nullptr, ta = nullptr;
@@ -100,9 +98,9 @@ napi_value guard_napi(napi_env env, Fn &&fn) noexcept {
         return nullptr;
     } catch (const Failure &f) {
         try {
-            Skb2Writer w;
-            w.begin_value();
-            w.val_failure(f);
+            Skb3Writer w;
+            w.begin(neon::skb3::MessageKind::failure);
+            w.write_failure(f);
             napi_value err = nullptr;
             check_napi(env, make_err(env, static_cast<std::uint32_t>(f.wire_code()), false, &err));
             const napi_property_descriptor prop{
@@ -190,8 +188,7 @@ napi_value NAPI_CDECL js_construct(napi_env env, napi_callback_info info) noexce
         check_napi(env, napi_get_new_target(env, info, &nt));
         if (!nt) throw_type(env, WireErrorCode::invalid_native_arguments);
         auto holder = std::make_unique<NativeHolder>();
-        holder->doc.parse(read_bytes(env, args));
-        holder->session = Session::create(holder->doc.root());
+        holder->session = Session::create(read_bytes(env, args));
         check_napi(env, napi_type_tag_object(env, args.recv, &kEngineTag));
         check_napi(env, napi_wrap(env, args.recv, holder.get(), destroy_holder, nullptr, nullptr));
         (void)holder.release();
@@ -204,19 +201,16 @@ napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         auto &s = h.require();
-        h.doc.parse(read_bytes(env, args));
-        const auto root = h.doc.root();
-        const auto m = root.find("measure");
-        const bool measure = m && m->is_bool() && m->as_bool();
+        const auto input = read_bytes(env, args);
+        const bool measure = Session::command_wants_measure(input);
         std::optional<double> core_ms;
         if (measure) {
             const auto t0 = std::chrono::steady_clock::now();
-            s.execute_command(root);
+            s.execute_command(input);
             core_ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
         } else {
-            s.execute_command(root);
+            s.execute_command(input);
         }
-        h.writer.clear();
         s.write_command_reply(h.writer, core_ms);
         return copy_out(env, h.writer);
     });
@@ -226,7 +220,6 @@ napi_value NAPI_CDECL js_snapshot(napi_env env, napi_callback_info info) noexcep
     return guard_napi(env, [&] {
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
-        h.writer.clear();
         h.require().write_snapshot(h.writer, true);
         return copy_out(env, h.writer);
     });
@@ -237,9 +230,7 @@ napi_value NAPI_CDECL js_query(napi_env env, napi_callback_info info) noexcept {
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         auto &s = h.require();
-        h.doc.parse(read_bytes(env, args));
-        h.writer.clear();
-        s.handle_query(h.doc.root(), h.writer);
+        s.handle_query(read_bytes(env, args), h.writer);
         return copy_out(env, h.writer);
     });
 }
@@ -249,9 +240,7 @@ napi_value NAPI_CDECL js_control(napi_env env, napi_callback_info info) noexcept
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         auto &s = h.require();
-        h.doc.parse(read_bytes(env, args));
-        h.writer.clear();
-        s.handle_control(h.doc.root(), h.writer);
+        s.handle_control(read_bytes(env, args), h.writer);
         return copy_out(env, h.writer);
     });
 }
@@ -261,7 +250,6 @@ napi_value NAPI_CDECL js_free(napi_env env, napi_callback_info info) noexcept {
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
         h.session.reset();
-        h.doc = {};
         h.writer.release();
         napi_value undef = nullptr;
         check_napi(env, napi_get_undefined(env, &undef));
@@ -273,7 +261,6 @@ napi_value NAPI_CDECL js_inspect_world(napi_env env, napi_callback_info info) no
     return guard_napi(env, [&] {
         const Args args(env, info);
         auto &h = unwrap_holder(env, args.recv);
-        h.writer.clear();
         h.require().write_world_inspection(h.writer);
         return copy_out(env, h.writer);
     });
@@ -296,7 +283,7 @@ napi_value init_addon(napi_env env, napi_value exports) noexcept {
         );
         check_napi(env, napi_set_named_property(env, exports, "NativeEngine", ctor));
         napi_value fmt = nullptr;
-        check_napi(env, napi_create_string_utf8(env, "serakki-binary-2", NAPI_AUTO_LENGTH, &fmt));
+        check_napi(env, napi_create_string_utf8(env, "serakki-binary-3", NAPI_AUTO_LENGTH, &fmt));
         check_napi(env, napi_set_named_property(env, exports, "wireFormat", fmt));
         return exports;
     });

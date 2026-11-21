@@ -1,12 +1,12 @@
 import { match, P } from "ts-pattern";
 import type { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readEngineErrorCodeFn } from "~/engine-worker/fn/readEngineErrorCodeFn";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
 const diagnosticFieldNames = new Map(
-	Object.entries(Skb2.FailureField).map(([name, field]) => [
+	Object.entries(Skb3.FailureField).map(([name, field]) => [
 		field,
 		name,
 	]),
@@ -97,9 +97,9 @@ export const readEngineRequestErrorFn = (
 						},
 		});
 	const tag = Object.entries(EngineErrorCode).find(([, value]) => value === code)?.[0];
-	const readReferenceFn = (field: (typeof Skb2.FailureField)[keyof typeof Skb2.FailureField]) =>
+	const readReferenceFn = (field: (typeof Skb3.FailureField)[keyof typeof Skb3.FailureField]) =>
 		references.findLast(([id]) => id === field)?.[1];
-	const fields = Skb2.FailureField;
+	const fields = Skb3.FailureField;
 	const itemId =
 		readReferenceFn(fields.itemId) ??
 		readReferenceFn(fields.ownerItemId) ??

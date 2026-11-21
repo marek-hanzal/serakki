@@ -1,12 +1,12 @@
-// WASM reactor ABI version 1: the SKB2 C ABI over the C++ engine. Web is the only
+// WASM reactor ABI version 1: the SKB3 C ABI over the C++ engine. Web is the only
 // consumer (browser demo Worker and Web tests share one image).
 //
 // Host requirements: standard WebAssembly exception handling and growing linear
 // memory. Exports are `memory`, `_initialize()`
 // (once, before any other call) and the `serakki_*` functions below. Arguments and
 // results are unsigned i32, never gameplay identities. Status 0 is success, including
-// an ordinary rejected gameplay command; status 1 leaves a complete SKB2 kind-0
-// numeric error in the output. After every potentially allocating export the host
+// an ordinary rejected gameplay command; status 1 leaves a complete SKB3 kind-6
+// failure frame in the output. After every potentially allocating export the host
 // rereads `memory.buffer`, bounds-checks pointer/length and copies the output before
 // another call.
 //
@@ -15,13 +15,11 @@
 // `proc_exit`): no filesystem, network, randomness, threads or simulation imports;
 // the clock serves only the `measure` command timing.
 #include "error/failure.hpp"
-#include "protocol/skb2.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 
 #include <array>
-#include <bit>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -43,9 +41,9 @@ namespace {
         std::unique_ptr<neon::Session> engine;
         std::unique_ptr<char[]> input;
         std::uint32_t capacity = 0, length = 0;
-        neon::Skb2Doc doc;
-        neon::Skb2Writer writer;
-        std::array<std::uint8_t, 27> emergency{};
+        neon::Skb3Writer writer;
+        std::array<std::uint8_t, 11> emergency{};
+        std::size_t emergency_len = 0;
         bool fallback = false, closed = false;
 
         void begin() noexcept {
@@ -54,21 +52,27 @@ namespace {
         }
 
         void error(WireErrorCode code) noexcept {
-            // SKB2 kind 0, {code: f64}. Allocation failure itself must be encodable
-            // without allocating or retaining a partially written normal response.
-            using neon::skb2::MessageKind;
-            using neon::skb2::ValueTag;
-            emergency = {'S', 'K', 'B', '2', static_cast<std::uint8_t>(MessageKind::value),
-                         static_cast<std::uint8_t>(ValueTag::object_v), 1, 0, 0, 0, 4, 0, 0, 0,
-                         'c', 'o', 'd', 'e', static_cast<std::uint8_t>(ValueTag::number_v), 0, 0, 0, 0, 0, 0, 0, 0};
-            const auto bits = std::bit_cast<std::uint64_t>(static_cast<double>(code));
-            for (std::size_t i = 0; i < sizeof(bits); ++i)
-                emergency[19 + i] = static_cast<std::uint8_t>((bits >> (i * 8)) & 0xffU);
+            // SKB3 kind 6 (failure), kind 0 (plain code), varint(code). Allocation
+            // failure itself must be encodable without allocating.
+            emergency[0] = 'S';
+            emergency[1] = 'K';
+            emergency[2] = 'B';
+            emergency[3] = '3';
+            emergency[4] = static_cast<std::uint8_t>(neon::skb3::MessageKind::failure);
+            emergency[5] = 0;
+            std::size_t n = 6;
+            std::uint32_t v = static_cast<std::uint32_t>(code);
+            while (v >= 0x80U) {
+                emergency[n++] = static_cast<std::uint8_t>((v & 0x7FU) | 0x80U);
+                v >>= 7U;
+            }
+            emergency[n++] = static_cast<std::uint8_t>(v);
+            emergency_len = n;
             fallback = true;
         }
 
         [[nodiscard]] std::span<const std::uint8_t> output() const noexcept {
-            return fallback ? std::span<const std::uint8_t>(emergency) : writer.bytes();
+            return fallback ? std::span<const std::uint8_t>(emergency.data(), emergency_len) : writer.bytes();
         }
 
         [[nodiscard]] std::string_view take(std::uint32_t size) {
@@ -88,9 +92,8 @@ namespace {
             return 0;
         } catch (const Failure &failure) {
             try {
-                session.writer.clear();
-                session.writer.begin_value();
-                session.writer.val_failure(failure);
+                session.writer.begin(neon::skb3::MessageKind::failure);
+                session.writer.write_failure(failure);
             } catch (const std::bad_alloc &) {
                 session.error(WireErrorCode::native_resource_failure);
             } catch (...) {
@@ -132,13 +135,12 @@ std::uint32_t serakki_input_reserve(std::uint32_t length) noexcept {
                : 0;
 }
 
-// Admits SKB2 constructor bytes from the reserved input; success has empty output.
+// Admits SKB3 constructor bytes from the reserved input; success has empty output.
 std::uint32_t serakki_create(std::uint32_t length) noexcept {
     return protect([&] {
         if (session.closed || session.engine)
             throw Failure(WireErrorCode::invalid_message, "WASM instance already used.");
-        session.doc.parse(session.take(length));
-        session.engine = neon::Session::create(session.doc.root());
+        session.engine = neon::Session::create(session.take(length));
     });
 }
 
@@ -152,30 +154,26 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         auto &engine = *session.engine;
         switch (operation) {
         case 1: {
-            session.doc.parse(input);
-            const auto request = session.doc.root();
-            const auto flag = request.find("measure");
-            const bool measure = flag && flag->is_bool() && flag->as_bool();
+            const bool measure = neon::Session::command_wants_measure(input);
             std::optional<double> core_ms;
             if (measure) {
                 const auto started = std::chrono::steady_clock::now();
-                engine.execute_command(request);
+                engine.execute_command(input);
                 core_ms = std::chrono::duration<double, std::milli>(
                               std::chrono::steady_clock::now() - started
                 )
                               .count();
-            } else
-                engine.execute_command(request);
+            } else {
+                engine.execute_command(input);
+            }
             engine.write_command_reply(session.writer, core_ms);
             break;
         }
         case 2:
-            session.doc.parse(input);
-            engine.handle_query(session.doc.root(), session.writer);
+            engine.handle_query(input, session.writer);
             break;
         case 3:
-            session.doc.parse(input);
-            engine.handle_control(session.doc.root(), session.writer);
+            engine.handle_control(input, session.writer);
             break;
         case 4:
         case 6:
@@ -206,7 +204,6 @@ std::uint32_t serakki_close() noexcept {
     return protect([] {
         session.closed = true;
         session.engine.reset();
-        session.doc = {};
         session.input.reset();
         session.capacity = 0;
         session.length = 0;

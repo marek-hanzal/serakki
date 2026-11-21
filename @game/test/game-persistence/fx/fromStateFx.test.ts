@@ -7,7 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect, Result } from "effect";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { describe, expect, it } from "vitest";
@@ -332,7 +332,7 @@ describe("C++ State admission", () => {
 			failure: [
 				EngineErrorCode.ItemNotFoundError,
 				[
-					Skb2.FailureField.itemUid,
+					Skb3.FailureField.itemUid,
 					U.missing,
 				],
 			],

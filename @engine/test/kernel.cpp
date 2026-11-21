@@ -4,17 +4,21 @@
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/timing_wheel.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
 #include "kernel/types.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_reader.hpp"
+#include "protocol/skb3_writer.hpp"
 
-#include <string_view>
-#include <vector>
+#include <array>
+#include <bit>
+#include <cmath>
 #include <cstdint>
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 using namespace neon;
 
@@ -87,19 +91,21 @@ static void test_timing_wheel() {
     NEON_CHECK(due.size() == 1 && due[0] == 1);
 }
 
-static void test_skb2_roundtrip() {
-    Skb2Writer w;
-    w.begin_value();
-    w.object(3);
-    w.field("num", 42.5);
-    w.field("flag", true);
-    w.key("arr");
-    w.array(2);
-    w.str_val("hello");
-    w.null_val();
+static void test_skb3_roundtrip() {
+    // Tagged value roundtrip
+    Skb3Writer w;
+    w.begin(skb3::MessageKind::value);
+    w.val_object(3);
+    w.val_field("num", 42.5);
+    w.val_field("flag", true);
+    w.val_key("arr");
+    w.val_array(2);
+    w.val_str("hello");
+    w.val_null();
 
     const std::string_view sv(reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size());
-    Skb2Doc doc(sv);
+    Skb3Doc doc;
+    doc.parse_standalone(sv);
     const auto r = doc.root();
     NEON_CHECK(r.is_object() && r.size() == 3);
     NEON_CHECK(r.at("num").as_number() == 42.5);
@@ -108,6 +114,57 @@ static void test_skb2_roundtrip() {
     NEON_CHECK(a.is_array() && a.size() == 2);
     NEON_CHECK(a.elem(0).as_string() == "hello");
     NEON_CHECK(a.elem(1).is_null());
+
+    // Compact f64 (short hundredths, -0.0 normalization, and long IEEE 754) + varint/zigzag
+    Skb3Writer p;
+    p.begin(skb3::MessageKind::snapshot);
+    p.varint(0);
+    p.varint(kMaxSafeInt);
+    p.zigzag(-1234567);
+    p.f64(0.0);
+    p.f64(-0.0);
+    p.f64(-1.25);
+    p.f64(0.125); // 3 decimal places -> long form
+    p.hundredths_i64(4250); // 42.5 in pure integer path
+
+    Skb3Reader pr(p.bytes());
+    pr.read_header(skb3::MessageKind::snapshot);
+    NEON_CHECK(pr.varint() == 0);
+    NEON_CHECK(pr.safe_int(true) == kMaxSafeInt);
+    NEON_CHECK(pr.zigzag() == -1234567);
+    const double z1 = pr.f64();
+    const double z2 = pr.f64();
+    NEON_CHECK(z1 == 0.0 && !std::signbit(z1));
+    NEON_CHECK(z2 == 0.0 && !std::signbit(z2));
+    NEON_CHECK(pr.f64() == -1.25);
+    NEON_CHECK(pr.f64() == 0.125);
+    NEON_CHECK(pr.f64() == 42.5);
+    NEON_CHECK(pr.complete());
+
+    // Non-minimal varint must fail
+    const std::array<std::uint8_t, 2> non_min_varint{0x80, 0x00};
+    Skb3Reader nmv(non_min_varint);
+    (void)nmv.varint();
+    NEON_CHECK(nmv.failed());
+
+    // Non-canonical long f64 for 1.5 (fits in short hundredths) must fail
+    auto write_long_f64 = [](double d) {
+        Skb3Writer b;
+        b.u8(1);
+        const auto bits = std::bit_cast<std::uint64_t>(d);
+        for (int i = 0; i < 8; ++i) b.u8(static_cast<std::uint8_t>((bits >> (i * 8)) & 0xFFU));
+        return b;
+    };
+    const auto bad_f64 = write_long_f64(1.5);
+    Skb3Reader bfr(bad_f64.bytes());
+    (void)bfr.f64();
+    NEON_CHECK(bfr.failed());
+
+    // Negative zero in long f64 must fail
+    const auto neg_zero = write_long_f64(-0.0);
+    Skb3Reader nzr(neg_zero.bytes());
+    (void)nzr.f64();
+    NEON_CHECK(nzr.failed());
 }
 
 static void test_clock_and_counter() {
@@ -127,6 +184,6 @@ void test_kernel() {
     test_flat_map();
     test_small_vec();
     test_timing_wheel();
-    test_skb2_roundtrip();
+    test_skb3_roundtrip();
     test_clock_and_counter();
 }

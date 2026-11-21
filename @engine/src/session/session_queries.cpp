@@ -1,33 +1,31 @@
-// long-file: 376 lines; cohesive SKB2 query, control, and world integrity inspection router.
+// long-file: 333 lines; cohesive SKB3 query, control, and world integrity inspection router.
 #include "session/session.hpp"
-#include "error/failure.hpp"
-#include "protocol/world_writer.hpp"
 #include "admission/admission.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/random.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "projection/projection.hpp"
-#include "protocol/skb2.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_reader.hpp"
+#include "protocol/skb3_writer.hpp"
+#include "protocol/world_writer.hpp"
 #include "session/presentation.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
-#include <algorithm>
-#include <cmath>
-#include <initializer_list> // IWYU pragma: keep
-#include <stdexcept>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
-#include <variant>
 #include <vector>
+#include <utility>
 
 namespace neon {
 
@@ -37,241 +35,199 @@ namespace {
     throw Failure(WireErrorCode::invalid_message, msg);
 }
 
-void check_keys(Skb2Val v, std::initializer_list<std::string_view> allowed) {
-    if (!v.is_object()) bad_msg("Expected object.");
-    for (const auto f : v) {
-        if (std::ranges::find(allowed, f.key()) == allowed.end()) bad_msg("Unknown field.");
-    }
-}
-
-Identity read_int(Skb2Val v, bool positive = false) {
-    if (!v.is_number()) bad_msg("Expected integer.");
-    const double d = v.as_number();
-    if (!std::isfinite(d) || d < (positive ? 1.0 : 0.0) || d > static_cast<double>(kMaxSafeInt) ||
-        std::floor(d) != d)
-        bad_msg("Integer out of range.");
-    return static_cast<Identity>(d);
-}
-
-DefUid read_uid(Skb2Val v) {
-    const auto n = read_int(v, true);
-    if (n > UINT32_MAX) bad_msg("UID out of u32 range.");
-    return static_cast<DefUid>(n);
-}
-
-BoardLoc read_loc(Skb2Val v) {
-    check_keys(v, {"space", "position"});
-    const Skb2Val pos = v.at("position");
-    check_keys(pos, {"x", "y"});
-    return {read_int(v.at("space"), true), read_int(pos.at("x")), read_int(pos.at("y"))};
-}
-
-InteractionTargetView read_target(Skb2Val v) {
-    check_keys(v, {"kind", "location", "occupant"});
-    if (v.at("kind").as_string() != "slot") bad_msg("Interaction target requires slot.");
-    InteractionTargetView res{read_loc(v.at("location")), {}};
-    const Skb2Val occ = v.at("occupant");
-    if (!occ.is_null()) {
-        check_keys(occ, {"itemId", "itemUid"});
-        res.occupant = SemanticDropOccupant{read_int(occ.at("itemId"), true), read_uid(occ.at("itemUid"))};
+InteractionTargetView read_target(Skb3Reader &r) noexcept {
+    InteractionTargetView res{r.read_loc(), {}};
+    if (r.read_bool()) {
+        res.occupant = SemanticDropOccupant{r.safe_int(true), r.uid()};
     }
     return res;
 }
 
-template <typename Enum>
-Enum read_op(Skb2Val req) {
-    const double d = req.at("op").as_number();
-    if (!(d >= 0.0 && d <= 255.0) || std::trunc(d) != d) bad_msg("Invalid op code.");
-    return static_cast<Enum>(static_cast<std::uint8_t>(d));
-}
-
 } // namespace
 
-void Session::write_snapshot(Skb2Writer &w, bool include_hold) const {
-    w.begin_value();
-    w.object(4);
-    w.field("sequence", seq_);
-    w.field("identityCursor", world_.identity_cursor());
-    w.key("random");
-    w.array(4);
-    for (std::uint32_t word : rng_.words()) w.int_val(word);
-    w.key("state");
+void Session::write_checkpoint_body(Skb3Writer &w, bool include_hold) const {
+    w.varint(seq_);
+    w.varint(world_.identity_cursor());
+    for (std::uint32_t word : rng_.words()) w.varint(word);
     write_world_state(w, world_, include_hold);
 }
 
-void Session::write_session_view(Skb2Writer &w) const {
+void Session::write_snapshot(Skb3Writer &w, bool include_hold) const {
+    w.begin(skb3::MessageKind::snapshot);
+    write_checkpoint_body(w, include_hold);
+}
+
+void Session::write_context(Skb3Writer &w) const {
     DefUid def_uid = 0;
     if (const Slot sp = world_.find_space(world_.current_space()); sp != kNoSlot) {
         def_uid = cfg_->space(world_.space(sp).active_def).uid;
     }
-    w.object(6);
-    w.field("worldTime", world_.time().minutes());
-    w.field("currentSpace", world_.current_space());
-    w.field("currentSpaceUid", def_uid);
-    if (world_.playlist_uid())
-        w.field("currentPlaylistUid", world_.playlist_uid());
-    else
-        w.field("currentPlaylistUid", nullptr);
-    w.field("entrySeen", world_.entry_seen());
-    w.key("cheats");
-    w.object(3);
-    w.field("enabled", cheats_);
-    w.field("everEnabled", world_.cheats_ever_enabled());
-    w.field("speedUpGameplay", world_.speed_up());
-}
-
-void Session::write_context(Skb2Writer &w) const {
-    w.begin_value();
-    w.object(7);
-    w.field("readSequence", seq_);
-    w.field("identityCursor", world_.identity_cursor());
-    w.field("hasBoardFacts", pres_.has_board_facts());
-    w.key("session");
-    write_session_view(w);
-    w.field("boardEpoch", pres_.epoch());
-    w.key("detail");
+    w.varint(seq_);
+    w.varint(world_.identity_cursor());
+    const std::uint8_t flags = (pres_.has_board_facts() ? 1U : 0U) | (world_.entry_seen() ? 2U : 0U) |
+                               (cheats_ ? 4U : 0U) | (world_.cheats_ever_enabled() ? 8U : 0U) |
+                               (world_.speed_up() ? 16U : 0U);
+    w.u8(flags);
+    w.f64(world_.time().minutes());
+    w.varint(world_.current_space());
+    w.varint(def_uid);
+    w.opt_varint(world_.playlist_uid() ? std::optional<std::uint64_t>{world_.playlist_uid()} : std::nullopt);
+    w.varint(pres_.epoch());
     pres_.write_detail_context(w);
-    w.key("population");
-    w.object(3);
-    w.field("items", static_cast<std::uint64_t>(world_.item_count()));
-    w.field("jobs", static_cast<std::uint64_t>(world_.job_count()));
-    w.field("initializedSpaces", static_cast<std::uint64_t>(world_.space_count()));
+    w.varint(static_cast<std::uint64_t>(world_.item_count()));
+    w.varint(static_cast<std::uint64_t>(world_.job_count()));
+    w.varint(static_cast<std::uint64_t>(world_.space_count()));
 }
 
-void Session::begin_read_reply(Skb2Writer &w) const {
-    w.begin_value();
-    w.object(3);
-    w.field("readSequence", seq_);
-    w.field("identityCursor", world_.identity_cursor());
-    w.key("value");
+void Session::begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const {
+    w.begin(skb3::MessageKind::query);
+    w.varint(static_cast<std::uint64_t>(op));
+    w.varint(seq_);
+    w.varint(world_.identity_cursor());
 }
 
-void Session::handle_query(Skb2Val request, Skb2Writer &w) try {
-    check_keys(request, {"op", "payload"});
-    const auto op = read_op<skb2::QueryOp>(request);
-    const Skb2Val payload = request.at("payload");
+void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
+    Skb3Reader r(bytes);
+    r.read_header(skb3::MessageKind::query);
+    const std::uint64_t raw_op = r.varint();
+    if (r.failed()) r.require_complete();
 
-    if (op == skb2::QueryOp::checkpoint_save) {
-        check_keys(payload, {});
-        write_snapshot(w, false); // Durable save omits ephemeral holds!
+    if (raw_op < 64 || raw_op > 72) {
+        r.require_complete();
+        if (raw_op > 255) bad_msg("Invalid op code.");
+        throw Failure(WireErrorCode::unsupported_operation, "Unknown query operation.");
+    }
+    const auto op = static_cast<skb3::QueryOp>(raw_op);
+
+    switch (op) {
+    case skb3::QueryOp::checkpoint_save: {
+        r.require_complete();
+        w.begin(skb3::MessageKind::query);
+        w.varint(static_cast<std::uint64_t>(op));
+        write_checkpoint_body(w, false); // Durable save omits ephemeral holds!
         return;
     }
-    if (op == skb2::QueryOp::publication_context) {
-        check_keys(payload, {});
+    case skb3::QueryOp::publication_context: {
+        r.require_complete();
+        w.begin(skb3::MessageKind::query);
+        w.varint(static_cast<std::uint64_t>(op));
         write_context(w);
         return;
     }
-    if (op == skb2::QueryOp::publication_read) {
-        check_keys(payload, {"previousBoard"});
-        const Skb2Val pv = payload.at("previousBoard");
+    case skb3::QueryOp::publication_read: {
         std::optional<Presentation::ObservedBoard> prev;
-        if (!pv.is_null()) {
-            prev.emplace(Presentation::ObservedBoard{
-                read_int(pv.at("boardEpoch")),
-                read_int(pv.at("space"), true),
-                {},
-            });
-            const Skb2Val actors = pv.at("actors");
-            if (!actors.is_array()) bad_msg("previousBoard.actors must be array.");
-            prev->actors.reserve(actors.size());
-            for (const auto a : actors) {
-                if (!a.is_array() || a.size() != 3) bad_msg("previousBoard actor tuple invalid.");
-                prev->actors.push_back({read_int(a.elem(0), true), read_uid(a.elem(1)), read_uid(a.elem(2))});
+        if (r.read_bool()) {
+            const std::uint64_t epoch = r.safe_int(false);
+            const Identity space = r.safe_int(true);
+            const std::size_t n = r.count(3);
+            if (r.failed()) r.require_complete();
+            prev.emplace(Presentation::ObservedBoard{epoch, space, {}});
+            prev->actors.reserve(n);
+            for (std::size_t i = 0; i < n; ++i) {
+                prev->actors.push_back({r.safe_int(true), r.uid(), r.uid()});
             }
         }
-        w.begin_value();
-        w.object(7);
-        w.field("readSequence", seq_);
-        w.field("viewRevision", pres_.revision());
-        w.field("simulationStep", pres_.steps());
-        w.field("reset", pres_.reset_pending());
-        w.field("resetRevision", pres_.reset_revision());
-        w.key("liveCurrentSpaceChanged");
+        r.require_complete();
+
+        w.begin(skb3::MessageKind::query);
+        w.varint(static_cast<std::uint64_t>(op));
+        w.varint(seq_);
+        w.varint(pres_.revision());
+        w.varint(pres_.steps());
+        w.bool_val(pres_.reset_pending());
+        w.varint(pres_.reset_revision());
         if (const auto nav = pres_.navigation()) {
-            w.object(nav->initialized ? 2 : 1);
-            w.field("sequence", nav->sequence);
-            if (nav->initialized) w.field("initialized", true);
+            w.bool_val(true);
+            w.varint(nav->sequence);
+            w.bool_val(nav->initialized);
         } else {
-            w.null_val();
+            w.bool_val(false);
         }
-        w.key("view");
         pres_.write_projection(w, proj_, world_, prev ? &*prev : nullptr, simple_mode_);
         return;
     }
-
-    begin_read_reply(w);
-    switch (op) {
-    case skb2::QueryOp::board_read: {
-        check_keys(payload, {"space"});
-        const Identity sp_id = payload.contains("space") ? read_int(payload.at("space"), true)
-                                                         : world_.current_space();
+    case skb3::QueryOp::board_read: {
+        const Identity sp_id = r.read_bool() ? r.safe_int(true) : world_.current_space();
+        r.require_complete();
+        begin_read_reply(w, op);
         const bool found = world_.find_space(sp_id) != kNoSlot;
-        w.object(found ? 2U : 1U);
-        w.field("kind", found ? "ready" : "not-found");
-        if (found) {
-            w.key("board");
-            ProjectionService::write_board(w, proj_.build_board(world_, sp_id), pres_.epoch(), {});
-        }
-        break;
+        w.bool_val(found);
+        if (found) ProjectionService::write_board(w, proj_.build_board(world_, sp_id), pres_.epoch(), {});
+        return;
     }
-    case skb2::QueryOp::studio_instances: {
-        check_keys(payload, {"itemIds", "itemUid", "itemUids", "space"});
+    case skb3::QueryOp::studio_instances: {
         InstanceFilter filter{};
-        if (const auto ids = payload.find("itemIds")) {
-            if (!ids->is_array() || ids->size() == 0 || ids->size() > 200)
-                bad_msg("itemIds requires 1..200 entries.");
-            filter.items.reserve(ids->size());
-            for (const auto e : *ids) filter.items.push_back(read_int(e, true));
+        bool invalid_count = false;
+        if (r.read_bool()) {
+            const std::size_t n = r.count(1);
+            if (r.failed()) r.require_complete();
+            if (n == 0 || n > 200) invalid_count = true;
+            filter.items.reserve(n);
+            for (std::size_t i = 0; i < n; ++i) filter.items.push_back(r.safe_int(true));
         }
-        if (const auto uids = payload.find("itemUids")) {
-            if (!uids->is_array() || uids->size() == 0 || uids->size() > 200)
-                bad_msg("itemUids requires 1..200 entries.");
-            filter.definitions.reserve(uids->size());
-            for (const auto e : *uids) filter.definitions.push_back(read_uid(e));
+        if (r.read_bool()) filter.definition = r.uid();
+        if (r.read_bool()) {
+            const std::size_t n = r.count(1);
+            if (r.failed()) r.require_complete();
+            if (n == 0 || n > 200) invalid_count = true;
+            filter.definitions.reserve(n);
+            for (std::size_t i = 0; i < n; ++i) filter.definitions.push_back(r.uid());
         }
-        if (const auto d = payload.find("itemUid")) filter.definition = read_uid(*d);
-        if (const auto s = payload.find("space")) filter.space = read_int(*s, true);
+        if (r.read_bool()) filter.space = r.safe_int(true);
+        r.require_complete();
+        if (invalid_count) bad_msg("Filter array requires 1..200 entries.");
+        begin_read_reply(w, op);
         proj_.write_instances(w, world_, filter);
-        break;
+        return;
     }
-    case skb2::QueryOp::studio_production_status: {
-        check_keys(payload, {"ownerItemId"});
-        proj_.write_production_status(w, world_, read_int(payload.at("ownerItemId"), true));
-        break;
+    case skb3::QueryOp::studio_production_status: {
+        const Identity owner = r.safe_int(true);
+        r.require_complete();
+        begin_read_reply(w, op);
+        proj_.write_production_status(w, world_, owner);
+        return;
     }
-    case skb2::QueryOp::studio_board_text: {
-        check_keys(payload, {"space"});
-        const Identity sp_id = payload.contains("space") ? read_int(payload.at("space"), true)
-                                                         : world_.current_space();
+    case skb3::QueryOp::studio_board_text: {
+        const Identity sp_id = r.read_bool() ? r.safe_int(true) : world_.current_space();
+        r.require_complete();
+        begin_read_reply(w, op);
         proj_.write_board_text(w, world_, sp_id);
-        break;
+        return;
     }
-    case skb2::QueryOp::studio_inspect_state: {
-        check_keys(payload, {"focus"});
-        const Skb2Val focus = payload.at("focus");
-        const auto kind = focus.at("kind").as_string();
-        if (kind == "world") {
-            check_keys(focus, {"kind"});
-            w.object(2);
-            w.field("kind", "world");
-            w.key("value");
+    case skb3::QueryOp::studio_inspect_state: {
+        const std::uint8_t focus_kind = r.u8();
+        if (focus_kind == 0U) {
+            r.require_complete();
+            begin_read_reply(w, op);
+            w.u8(0);
             write_world_state(w, world_, true);
-        } else if (kind == "item") {
-            check_keys(focus, {"kind", "itemId"});
-            proj_.write_inspect_item(w, world_, read_int(focus.at("itemId"), true));
+        } else if (focus_kind == 1U) {
+            const Identity item_id = r.safe_int(true);
+            r.require_complete();
+            begin_read_reply(w, op);
+            proj_.write_inspect_item(w, world_, item_id);
         } else {
-            bad_msg("Unknown diagnostic focus.");
+            r.fail();
+            r.require_complete();
         }
-        break;
+        return;
     }
-    case skb2::QueryOp::checkpoint_validate: {
-        check_keys(payload, {"checkpoint"});
-        (void)admit_checkpoint(payload.at("checkpoint"), *cfg_);
-        w.object(0);
-        break;
+    case skb3::QueryOp::checkpoint_validate: {
+        const std::uint8_t raw = r.u8();
+        if (raw == 0U) {
+            (void)admit_checkpoint_skb3(r, *cfg_);
+        } else if (raw == 1U) {
+            Skb3Doc doc;
+            doc.parse_value(r);
+            r.require_complete();
+            (void)admit_checkpoint(doc.root(), *cfg_);
+        } else {
+            r.fail();
+            r.require_complete();
+        }
+        begin_read_reply(w, op);
+        return;
     }
-    default:
-        throw Failure(WireErrorCode::unsupported_operation, "Unknown query operation.");
     }
 } catch (const Failure &) {
     throw;
@@ -279,98 +235,99 @@ void Session::handle_query(Skb2Val request, Skb2Writer &w) try {
     bad_msg("Invalid query value.");
 }
 
-void Session::handle_control(Skb2Val request, Skb2Writer &w) try {
-    check_keys(request, {"op", "payload"});
-    const auto op = read_op<skb2::ControlOp>(request);
-    const Skb2Val payload = request.at("payload");
+void Session::handle_control(std::string_view bytes, Skb3Writer &w) try {
+    Skb3Reader r(bytes);
+    r.read_header(skb3::MessageKind::control);
+    const std::uint64_t raw_op = r.varint();
+    if (r.failed()) r.require_complete();
 
-    std::variant<std::monostate, std::uint64_t, bool> reply;
-    switch (op) {
-    case skb2::ControlOp::view_set: {
-        check_keys(payload, {"viewRevision", "boardObservationRevision", "detail"});
-        const std::uint64_t rev = read_int(payload.at("viewRevision"));
-        std::optional<std::uint64_t> obs;
-        std::optional<std::uint64_t> watch;
-        Identity target = 0;
-        const Skb2Val board = payload.at("boardObservationRevision");
-        if (!board.is_null()) {
-            obs = read_int(board);
-            if (*obs > rev) bad_msg("boardObservationRevision exceeds viewRevision.");
-        }
-        const Skb2Val detail = payload.at("detail");
-        if (!detail.is_null()) {
-            check_keys(detail, {"watchId", "target"});
-            watch = read_int(detail.at("watchId"));
-            const Skb2Val tgt = detail.at("target");
-            check_keys(tgt, {"kind", "itemId"});
-            if (tgt.at("kind").as_string() != "instance") bad_msg("Unknown detail target kind.");
-            target = read_int(tgt.at("itemId"), true);
-        }
-        pres_.set_selection(rev, obs, watch, target, seq_);
-        reply = pres_.revision();
-        break;
-    }
-    case skb2::ControlOp::interaction_target: {
-        check_keys(payload, {"interactionId", "targetRevision", "target"});
-        const std::uint64_t id = read_int(payload.at("interactionId"));
-        const std::uint64_t rev = read_int(payload.at("targetRevision"));
-        const Skb2Val tgt = payload.at("target");
-        pres_.set_target(id, rev, tgt.is_null() ? std::nullopt : std::optional{read_target(tgt)});
-        break;
-    }
-    case skb2::ControlOp::publication_consume: {
-        check_keys(payload, {"throughSequence", "viewRevision", "resetRevision", "navigationSequence"});
-        const std::uint64_t through = read_int(payload.at("throughSequence"));
-        const std::uint64_t rev = read_int(payload.at("viewRevision"));
-        const std::uint64_t reset_rev = read_int(payload.at("resetRevision"));
-        if (through > seq_ || rev > pres_.revision() || reset_rev > pres_.reset_revision())
-            bad_msg("Publication consume exceeds engine state.");
-        const Skb2Val nav = payload.at("navigationSequence");
-        std::optional<std::uint64_t> nav_seq;
-        if (!nav.is_null()) {
-            nav_seq = read_int(nav);
-            if (*nav_seq > through) bad_msg("navigationSequence exceeds throughSequence.");
-        }
-        pres_.consume(through, rev, reset_rev, nav_seq);
-        reply = pres_.pending();
-        break;
-    }
-    case skb2::ControlOp::publication_reset: {
-        check_keys(payload, {});
-        pres_.reset();
-        break;
-    }
-    default:
+    if (raw_op < 128 || raw_op > 131) {
+        r.require_complete();
+        if (raw_op > 255) bad_msg("Invalid op code.");
         throw Failure(WireErrorCode::unsupported_operation, "Unknown control operation.");
     }
+    const auto op = static_cast<skb3::ControlOp>(raw_op);
 
-    begin_read_reply(w);
-    w.object(std::holds_alternative<std::monostate>(reply) ? 0U : 1U);
-    if (const auto *rev = std::get_if<std::uint64_t>(&reply))
-        w.field("viewRevision", *rev);
-    else if (const auto *pend = std::get_if<bool>(&reply))
-        w.field("pending", *pend);
+    switch (op) {
+    case skb3::ControlOp::view_set: {
+        const std::uint64_t rev = r.safe_int(false);
+        std::optional<std::uint64_t> obs;
+        if (r.read_bool()) obs = r.safe_int(false);
+        std::optional<std::uint64_t> watch;
+        Identity target = 0;
+        if (r.read_bool()) {
+            watch = r.safe_int(false);
+            target = r.safe_int(true);
+        }
+        r.require_complete();
+        if (obs && *obs > rev) bad_msg("boardObservationRevision exceeds viewRevision.");
+        pres_.set_selection(rev, obs, watch, target, seq_);
+        w.begin(skb3::MessageKind::control);
+        w.varint(static_cast<std::uint64_t>(op));
+        w.varint(seq_);
+        w.varint(world_.identity_cursor());
+        w.varint(pres_.revision());
+        return;
+    }
+    case skb3::ControlOp::interaction_target: {
+        const std::uint64_t id = r.safe_int(false);
+        const std::uint64_t rev = r.safe_int(false);
+        std::optional<InteractionTargetView> tgt;
+        if (r.read_bool()) tgt = read_target(r);
+        r.require_complete();
+        pres_.set_target(id, rev, std::move(tgt));
+        w.begin(skb3::MessageKind::control);
+        w.varint(static_cast<std::uint64_t>(op));
+        w.varint(seq_);
+        w.varint(world_.identity_cursor());
+        return;
+    }
+    case skb3::ControlOp::publication_consume: {
+        const std::uint64_t through = r.safe_int(false);
+        const std::uint64_t rev = r.safe_int(false);
+        const std::uint64_t reset_rev = r.safe_int(false);
+        std::optional<std::uint64_t> nav_seq;
+        if (r.read_bool()) nav_seq = r.safe_int(false);
+        r.require_complete();
+        if (through > seq_ || rev > pres_.revision() || reset_rev > pres_.reset_revision())
+            bad_msg("Publication consume exceeds engine state.");
+        if (nav_seq && *nav_seq > through) bad_msg("navigationSequence exceeds throughSequence.");
+        pres_.consume(through, rev, reset_rev, nav_seq);
+        w.begin(skb3::MessageKind::control);
+        w.varint(static_cast<std::uint64_t>(op));
+        w.varint(seq_);
+        w.varint(world_.identity_cursor());
+        w.bool_val(pres_.pending());
+        return;
+    }
+    case skb3::ControlOp::publication_reset: {
+        r.require_complete();
+        pres_.reset();
+        w.begin(skb3::MessageKind::control);
+        w.varint(static_cast<std::uint64_t>(op));
+        w.varint(seq_);
+        w.varint(world_.identity_cursor());
+        return;
+    }
+    }
 } catch (const Failure &) {
     throw;
 } catch (const std::invalid_argument &) {
     bad_msg("Invalid control value.");
 }
 
-void Session::write_world_inspection(Skb2Writer &w) const {
+void Session::write_world_inspection(Skb3Writer &w) const {
     std::optional<Failure> err;
     try {
         inspect_world_invariants(world_);
     } catch (const Failure &f) {
         err = f;
     }
-    w.begin_value();
-    w.object(err ? 3U : 2U);
-    w.field("engine", "engine");
-    w.field("worldIntegrity", !err);
-    if (err) {
-        w.key("worldIntegrityError");
-        w.val_failure(*err);
-    }
+    w.begin(skb3::MessageKind::inspection);
+    w.text("engine");
+    w.bool_val(!err);
+    w.bool_val(err.has_value());
+    if (err) w.write_failure(*err);
 }
 
 } // namespace neon

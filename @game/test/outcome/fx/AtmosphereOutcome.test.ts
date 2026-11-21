@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
@@ -243,7 +243,7 @@ const setupFx = Effect.fn(function* () {
 				engine.binding.decodeFn(
 					engine.engine.query(
 						engine.binding.encodeFn({
-							op: Skb2.Query["board.read"],
+							op: Skb3.Query["board.read"],
 							payload: {
 								space,
 							},
@@ -341,7 +341,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 							loaded.binding.decodeFn(
 								loaded.engine.query(
 									loaded.binding.encodeFn({
-										op: Skb2.Query["board.read"],
+										op: Skb3.Query["board.read"],
 										payload: {
 											space,
 										},

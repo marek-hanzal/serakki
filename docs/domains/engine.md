@@ -1,6 +1,6 @@
 # C++ engine
 
-The [`@engine`](../../@engine/README.md) core owns one private World per session. The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host it. [Engine Worker](engine-worker.md) owns the SKB2 boundary and its TypeScript side.
+The [`@engine`](../../@engine/README.md) core owns one private World per session. The [Node-API addon](../../@napi/README.md) and the [WASM reactor](#wasm-reactor) host it. [Engine Worker](engine-worker.md) owns the SKB3 boundary ([`docs/skb3.md`](../skb3.md)) and its TypeScript side.
 
 ## Ownership
 
@@ -42,7 +42,7 @@ flowchart LR
 
 ## WASM reactor
 
-[`@wasm/src/wasm.cpp`](../../@wasm/src/wasm.cpp) exposes this core through an SKB2 C ABI for Web only; its header comment owns the ABI, host requirements and WASI imports. [`createWasmGameEngineFx`](../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) is the host side.
+[`@wasm/src/wasm.cpp`](../../@wasm/src/wasm.cpp) exposes this core through an SKB3 C ABI for Web only; its header comment owns the ABI, host requirements and WASI imports. [`createWasmGameEngineFx`](../../@web/src/engine-worker/fx/createWasmGameEngineFx.ts) is the host side.
 
 ## Adding persisted World state
 
@@ -56,4 +56,4 @@ A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 ## Impact
 
-Likely affected: SKB2 mirrors in [engine-worker](engine-worker.md), save shapes in `game-persistence`, benchmark inputs. Not affected: authored project schemas and Studio persistence unless the Catalog projection changes.
+Likely affected: SKB3 mirrors in [engine-worker](engine-worker.md) and [`docs/skb3.md`](../skb3.md), save shapes in `game-persistence`, benchmark inputs. Not affected: authored project schemas and Studio persistence unless the Catalog projection changes.

@@ -12,7 +12,8 @@
 
 namespace neon {
 class Config;
-class Skb2Val;
+class Skb3Reader;
+class Skb3Val;
 class World;
 
 struct SpaceImage {
@@ -57,8 +58,11 @@ struct AdmittedCheckpoint {
     Random::Words random_words{};
 };
 
-// Decodes and strictly validates an SKB2 Checkpoint against `config`.
-AdmittedCheckpoint admit_checkpoint(Skb2Val checkpoint_val, const Config &config);
+// Decodes and strictly validates an SKB3 tagged-value Checkpoint against `config`.
+AdmittedCheckpoint admit_checkpoint(Skb3Val checkpoint_val, const Config &config);
+
+// Decodes and strictly validates a positional SKB3 Checkpoint directly from a streaming reader.
+AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &reader, const Config &config);
 
 // Hydrates an admitted WorldImage into a fresh World.
 void hydrate_world(World &world, const WorldImage &image);

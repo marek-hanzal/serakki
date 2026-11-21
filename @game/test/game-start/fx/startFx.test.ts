@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { startTestConfig, StartTestUids as U } from "~test/game-start/support/startTestConfig";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 
@@ -139,7 +139,7 @@ it("rejects an already populated runtime without changing it", async () => {
 					error: [
 						EngineErrorCode.RuntimeNotEmptyError,
 						[
-							Skb2.FailureField.itemCount,
+							Skb3.FailureField.itemCount,
 							2,
 						],
 					],
@@ -198,7 +198,7 @@ it("rolls back the complete start when an initial Space item cannot resolve", as
 					error: [
 						EngineErrorCode.ItemNotFoundError,
 						[
-							Skb2.FailureField.itemUid,
+							Skb3.FailureField.itemUid,
 							U.missingItem,
 						],
 					],
@@ -247,7 +247,7 @@ it("serializes concurrent start attempts against one empty runtime", async () =>
 						error: [
 							EngineErrorCode.RuntimeNotEmptyError,
 							[
-								Skb2.FailureField.itemCount,
+								Skb3.FailureField.itemCount,
 								1,
 							],
 						],

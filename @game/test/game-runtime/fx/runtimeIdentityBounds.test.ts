@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import {
 	cellFn,
 	createCheckpointFn,
@@ -67,7 +67,7 @@ it("resolves the maximum 32-bit Item UID exactly beside an ordinary Item UID", a
 					fixture.binding.decodeFn(
 						fixture.engine.query(
 							fixture.binding.encodeFn({
-								op: Skb2.Query["studio.instances"],
+								op: Skb3.Query["studio.instances"],
 								payload: {
 									itemUid: maxItemUid,
 								},

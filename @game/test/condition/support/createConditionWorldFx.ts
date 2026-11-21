@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import type { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import {
@@ -135,7 +135,7 @@ export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(functi
 					fixture.binding.decodeFn(
 						fixture.engine.query(
 							fixture.binding.encodeFn({
-								op: Skb2.Query["studio.productionStatus"],
+								op: Skb3.Query["studio.productionStatus"],
 								payload: {
 									ownerItemId,
 								},

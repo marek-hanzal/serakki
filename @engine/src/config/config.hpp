@@ -11,11 +11,11 @@
 #include <cstddef>
 
 namespace neon {
-class Skb2Val;
+class Skb3Val;
 
 class Config {
   public:
-    static Config compile(Skb2Val config_val);
+    static Config compile(Skb3Val config_val);
 
     [[nodiscard]] const StartConfig &start() const noexcept { return start_; }
     [[nodiscard]] std::span<const DefUid> counter_uids() const noexcept { return counter_uids_; }

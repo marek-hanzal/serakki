@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -96,7 +96,7 @@ describe("Board Item semantic identity", () => {
 								},
 							}),
 						),
-					).toBe(Skb2.ActivationResult.Accepted);
+					).toBe(Skb3.ActivationResult.Accepted);
 					const queued = fixture.readCheckpointFn();
 					expect(queued.state.items.find(({ id }) => id === owner.id)?.revision).not.toBe(
 						owner.revision,
@@ -124,7 +124,7 @@ describe("Board Item semantic identity", () => {
 								},
 							}),
 						),
-					).toBe(Skb2.ActivationResult.Stale);
+					).toBe(Skb3.ActivationResult.Stale);
 					expect(
 						fixture
 							.readCheckpointFn()
@@ -200,7 +200,7 @@ describe("Board Item semantic identity", () => {
 						},
 					});
 					expect(fixture.resultFn(reply)).toMatchObject({
-						kind: Skb2.DropKind.swap,
+						kind: Skb3.DropKind.swap,
 					});
 					const after = fixture.readCheckpointFn();
 					expect(after.sequence).toBe(before.sequence + 2);
@@ -334,7 +334,7 @@ describe("Board Item semantic identity", () => {
 									},
 								}),
 							),
-						).toBe(Skb2.ActivationResult.Stale);
+						).toBe(Skb3.ActivationResult.Stale);
 						expect(
 							fixture.commandFn({
 								op: "ui.cheat.removeItem",

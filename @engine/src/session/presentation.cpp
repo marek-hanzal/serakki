@@ -1,11 +1,11 @@
-// long-file: 550 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and view witness diffing.
+// long-file: 536 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 
@@ -43,15 +43,11 @@ std::optional<DefUid> find_material(
     return {};
 }
 
-void write_hint_actor(Skb2Writer &w, const SemanticDropSource &a, DefUid mat_uid) {
-    w.object(3);
-    w.field("itemId", a.id);
-    w.key("location");
-    w.val_loc(a.location);
-    w.key("appearance");
-    w.object(2);
-    w.field("itemUid", a.def_uid);
-    w.field("materialUid", mat_uid);
+void write_hint_actor(Skb3Writer &w, const SemanticDropSource &a, DefUid mat_uid) {
+    w.varint(a.id);
+    w.write_loc(a.location);
+    w.varint(a.def_uid);
+    w.varint(mat_uid);
 }
 
 } // namespace
@@ -410,37 +406,13 @@ void Presentation::reset() {
     facts_.clear();
 }
 
-std::string_view Presentation::sound_name(Sound s) noexcept {
-    switch (s) {
-    case Sound::job_started: return "job:started";
-    case Sound::job_completed: return "job:completed";
-    case Sound::job_aborted: return "job:aborted";
-    case Sound::item_consumed: return "item:consumed";
-    case Sound::item_interacted: return "item:interacted";
-    case Sound::item_spawned: return "item:spawned";
-    case Sound::item_placed: return "item:placed";
-    case Sound::item_moved: return "item:moved";
-    case Sound::item_swapped: return "item:swapped";
-    case Sound::item_disappeared: return "item:disappeared";
-    case Sound::space_changed: return "current-space:changed";
-    }
-    std::unreachable();
-}
-
-void Presentation::write_detail_context(Skb2Writer &w) const {
-    w.object(2);
-    if (watch_)
-        w.field("watchId", *watch_);
-    else
-        w.field("watchId", nullptr);
-    if (watch_ && !subject_.removed)
-        w.field("ownerItemId", subject_.item_id);
-    else
-        w.field("ownerItemId", nullptr);
+void Presentation::write_detail_context(Skb3Writer &w) const {
+    w.opt_varint(watch_);
+    w.opt_varint((watch_ && !subject_.removed) ? std::optional{subject_.item_id} : std::nullopt);
 }
 
 void Presentation::write_projection(
-    Skb2Writer &w,
+    Skb3Writer &w,
     ProjectionService &proj,
     World &world,
     const ObservedBoard *prev,
@@ -449,35 +421,32 @@ void Presentation::write_projection(
     const Identity space = world.current_space();
     const auto board = observation_ ? std::optional{proj.build_board(world, space)} : std::nullopt;
 
-    w.object(4);
-    w.key("board");
-    if (board)
-        ProjectionService::write_board(w, *board, epoch_, notice_);
-    else
-        w.null_val();
+    w.bool_val(board.has_value());
+    if (board) ProjectionService::write_board(w, *board, epoch_, notice_);
 
-    w.key("detail");
-    if (watch_)
-        proj.write_detail(w, world, *watch_, subject_);
-    else
-        w.null_val();
+    w.bool_val(watch_.has_value());
+    if (watch_) proj.write_detail(w, world, *watch_, subject_);
 
-    w.key("interaction");
     if (interaction_)
         proj.write_interaction(w, world, *interaction_, simple_mode);
     else
-        w.null_val();
-
-    w.key("hints");
-    const std::size_t off = w.open_array();
-    std::size_t count = 0;
+        w.bool_val(false);
 
     auto on_board = [&](Identity id) noexcept {
         const Slot s = world.find_item(id);
         return s != kNoSlot && world.item_loc(s).space == space;
     };
 
+    struct EmittedHint {
+        const Fact *fact = nullptr;
+        DefUid mat_a = 0;
+        DefUid mat_b = 0;
+        bool show_origin = false;
+    };
+    std::vector<EmittedHint> emitted;
+
     if (!reset_) {
+        emitted.reserve(facts_.size());
         for (const auto &fact : facts_) {
             if (board) {
                 if (!prev || prev->epoch != epoch_ || fact.space != space) continue;
@@ -485,40 +454,21 @@ void Presentation::write_projection(
                 const auto *ps = std::get_if<ProdStartedFact>(&fact.payload);
                 if (!ps || !watch_ || subject_.removed || ps->owner != subject_.item_id) continue;
             }
-            auto header = [&](std::string_view kind, std::size_t extra) {
-                w.object(3 + extra);
-                w.field("kind", kind);
-                w.field("sequence", fact.sequence);
-                w.field("space", fact.space);
-                ++count;
-            };
             std::visit(
                 [&](const auto &v) {
                     using T = std::decay_t<decltype(v)>;
-                    if constexpr (std::is_same_v<T, ProdStartedFact>) {
-                        header("production-started", 2);
-                        w.field("ownerItemId", v.owner);
-                        w.field("productionUid", v.recipe);
-                    } else if constexpr (std::is_same_v<T, AudioFact>) {
-                        header("audio", 2);
-                        w.field("event", sound_name(v.event));
-                        w.field("strength", v.strength);
+                    if constexpr (std::is_same_v<T, ProdStartedFact> || std::is_same_v<T, AudioFact>) {
+                        emitted.push_back({&fact, 0, 0, false});
                     } else if constexpr (std::is_same_v<T, MatConsumedFact>) {
                         if (prev->space != space || !find_actor(prev->actors, v.source, v.item_uid) ||
                             on_board(v.source) || !on_board(v.owner))
                             return;
-                        header("material-consumed", 2);
-                        w.field("sourceItemId", v.source);
-                        w.field("ownerItemId", v.owner);
+                        emitted.push_back({&fact, 0, 0, false});
                     } else if constexpr (std::is_same_v<T, MoveContactFact>) {
                         const auto sm = find_material(*prev, *board, v.source);
                         const auto tm = find_material(*prev, *board, v.target);
                         if (!sm || !tm) return;
-                        header("move-contact", 2);
-                        w.key("source");
-                        write_hint_actor(w, v.source, *sm);
-                        w.key("target");
-                        write_hint_actor(w, v.target, *tm);
+                        emitted.push_back({&fact, *sm, *tm, false});
                     } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
                         const auto *vis = find_actor(board->actors, v.item.id, v.item.def_uid);
                         if (!vis || vis->pos != GridPos{v.item.location.x, v.item.location.y}) return;
@@ -528,23 +478,59 @@ void Presentation::write_projection(
                                  return a.id == v.origin->item;
                              }) ||
                              on_board(v.origin->item));
-                        header("placement-origin", show_orig ? 2 : 1);
-                        w.key("item");
-                        write_hint_actor(w, v.item, vis->material_uid);
-                        if (show_orig) {
-                            w.key("origin");
-                            w.object(2);
-                            w.field("itemId", v.origin->item);
-                            w.key("location");
-                            w.val_loc(v.origin->location);
-                        }
+                        emitted.push_back({&fact, vis->material_uid, 0, show_orig});
                     }
                 },
                 fact.payload
             );
         }
     }
-    w.close_array(off, count);
+
+    w.varint(emitted.size());
+    for (const auto &h : emitted) {
+        const Fact &fact = *h.fact;
+        std::visit(
+            [&](const auto &v) {
+                using T = std::decay_t<decltype(v)>;
+                if constexpr (std::is_same_v<T, ProdStartedFact>) {
+                    w.u8(0);
+                    w.varint(fact.sequence);
+                    w.varint(fact.space);
+                    w.varint(v.owner);
+                    w.varint(v.recipe);
+                } else if constexpr (std::is_same_v<T, AudioFact>) {
+                    w.u8(1);
+                    w.varint(fact.sequence);
+                    w.varint(fact.space);
+                    w.u8(static_cast<std::uint8_t>(v.event));
+                    w.f64(v.strength);
+                } else if constexpr (std::is_same_v<T, MatConsumedFact>) {
+                    w.u8(2);
+                    w.varint(fact.sequence);
+                    w.varint(fact.space);
+                    w.varint(v.source);
+                    w.varint(v.owner);
+                } else if constexpr (std::is_same_v<T, MoveContactFact>) {
+                    w.u8(3);
+                    w.varint(fact.sequence);
+                    w.varint(fact.space);
+                    write_hint_actor(w, v.source, h.mat_a);
+                    write_hint_actor(w, v.target, h.mat_b);
+                } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
+                    w.u8(4);
+                    w.varint(fact.sequence);
+                    w.varint(fact.space);
+                    write_hint_actor(w, v.item, h.mat_a);
+                    w.bool_val(h.show_origin);
+                    if (h.show_origin) {
+                        w.varint(v.origin->item);
+                        w.write_loc(v.origin->location);
+                    }
+                }
+            },
+            fact.payload
+        );
+    }
 }
 
 } // namespace neon

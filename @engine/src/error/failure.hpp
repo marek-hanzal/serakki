@@ -79,7 +79,7 @@ enum class WireErrorCode : std::uint32_t {
     native_resource_failure = 0x00090002,
 };
 
-// Stable SKB2 FailureField IDs matching Skb2.ts.
+// Stable SKB3 FailureField IDs matching docs/skb3.md and Skb3.ts.
 enum class FailureField : std::uint8_t {
     item_id = 1,
     item_uid = 2,

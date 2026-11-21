@@ -1,6 +1,6 @@
 # Serakki Node-API addon
 
-[`src/napi.cpp`](src/napi.cpp) exposes the [C++ engine](../@engine/README.md) through stable Node-API 8 for Node and Electron. Each instance owns one World and returns copied SKB2 bytes. Architecture: [docs/domains/engine.md](../docs/domains/engine.md).
+[`src/napi.cpp`](src/napi.cpp) exposes the [C++ engine](../@engine/README.md) through stable Node-API 8 for Node and Electron. Each instance owns one World and returns copied SKB3 bytes ([`docs/skb3.md`](../docs/skb3.md)). Architecture: [docs/domains/engine.md](../docs/domains/engine.md).
 
 ## Setup
 

@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
@@ -69,7 +69,7 @@ const runInteractionFx = (
 		expect(reply.outcome).toMatchObject({
 			kind: "ok",
 			result: {
-				kind: Skb2.DropKind.interaction,
+				kind: Skb3.DropKind.interaction,
 			},
 		});
 		return {

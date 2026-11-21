@@ -8,7 +8,7 @@
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
-#include "protocol/skb2.hpp"
+#include "protocol/skb3.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
@@ -289,32 +289,32 @@ ReceiveResult MovementService::execute_receive(
 template <typename Cmd>
 MovementService::DropPlan MovementService::classify_drop(const World &world, const Cmd &cmd) const {
     constexpr bool exact = std::is_same_v<Cmd, ExactDropCommand>;
-    auto rej = [](skb2::DropRejectedReason r) -> DropPlan {
-        return {skb2::DropKind::reject, r, kNoSlot, kNoSlot, {}};
+    auto rej = [](skb3::DropRejectedReason r) -> DropPlan {
+        return {skb3::DropKind::reject, r, kNoSlot, kNoSlot, {}};
     };
 
     const Slot src = world.find_item(cmd.source.id);
     if (cmd.hold && (src == kNoSlot || world.item_hold(src) != cmd.hold))
-        return rej(skb2::DropRejectedReason::stale_source);
+        return rej(skb3::DropRejectedReason::stale_source);
 
     const bool same_loc = (cmd.source.location == cmd.target);
     if constexpr (exact) {
-        if (same_loc) return {skb2::DropKind::ignored, {}, kNoSlot, kNoSlot, {}};
+        if (same_loc) return {skb3::DropKind::ignored, {}, kNoSlot, kNoSlot, {}};
     }
-    if (src == kNoSlot) return rej(skb2::DropRejectedReason::stale_source);
+    if (src == kNoSlot) return rej(skb3::DropRejectedReason::stale_source);
     if constexpr (exact) {
-        if (world.item_rev(src) != cmd.source.rev) return rej(skb2::DropRejectedReason::stale_source);
+        if (world.item_rev(src) != cmd.source.rev) return rej(skb3::DropRejectedReason::stale_source);
     } else {
-        if (world.item_uid(src) != cmd.source.def_uid) return rej(skb2::DropRejectedReason::stale_source);
+        if (world.item_uid(src) != cmd.source.def_uid) return rej(skb3::DropRejectedReason::stale_source);
     }
     if (world.item_hold(src) != 0 && world.item_hold(src) != cmd.hold)
-        return rej(skb2::DropRejectedReason::blocked);
-    if (world.item_loc(src) != cmd.source.location) return rej(skb2::DropRejectedReason::stale_source);
-    if (same_loc) return {skb2::DropKind::ignored, {}, src, kNoSlot, {}};
+        return rej(skb3::DropRejectedReason::blocked);
+    if (world.item_loc(src) != cmd.source.location) return rej(skb3::DropRejectedReason::stale_source);
+    if (same_loc) return {skb3::DropKind::ignored, {}, src, kNoSlot, {}};
 
     if (!cmd.occupant) {
         if (world.item_loc(src).space != cmd.target.space)
-            return rej(skb2::DropRejectedReason::invalid_target);
+            return rej(skb3::DropRejectedReason::invalid_target);
         const Slot sp_slot = world.find_space(cmd.target.space);
         if (sp_slot == kNoSlot) {
             throw Failure(
@@ -325,26 +325,26 @@ MovementService::DropPlan MovementService::classify_drop(const World &world, con
         }
         const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
         if (occ != kNoSlot && world.item_id(occ) != cmd.source.id)
-            return rej(skb2::DropRejectedReason::occupied);
+            return rej(skb3::DropRejectedReason::occupied);
         if (!cfg_.space(world.space(sp_slot).active_def).contains(cmd.target.x, cmd.target.y))
-            return rej(skb2::DropRejectedReason::invalid_target);
-        return {skb2::DropKind::move, {}, src, kNoSlot, {}};
+            return rej(skb3::DropRejectedReason::invalid_target);
+        return {skb3::DropKind::move, {}, src, kNoSlot, {}};
     }
 
     const Slot tgt = world.find_item(cmd.occupant->id);
-    if (tgt == kNoSlot) return rej(skb2::DropRejectedReason::stale_target);
+    if (tgt == kNoSlot) return rej(skb3::DropRejectedReason::stale_target);
     if constexpr (exact) {
-        if (world.item_rev(tgt) != cmd.occupant->rev) return rej(skb2::DropRejectedReason::stale_target);
+        if (world.item_rev(tgt) != cmd.occupant->rev) return rej(skb3::DropRejectedReason::stale_target);
     } else {
-        if (world.item_uid(tgt) != cmd.occupant->def_uid) return rej(skb2::DropRejectedReason::stale_target);
+        if (world.item_uid(tgt) != cmd.occupant->def_uid) return rej(skb3::DropRejectedReason::stale_target);
     }
-    if (world.item_hold(tgt) != 0) return rej(skb2::DropRejectedReason::blocked);
-    if (world.item_loc(tgt) != cmd.target) return rej(skb2::DropRejectedReason::stale_target);
+    if (world.item_hold(tgt) != 0) return rej(skb3::DropRejectedReason::blocked);
+    if (world.item_loc(tgt) != cmd.target) return rej(skb3::DropRejectedReason::stale_target);
     if (world.item_loc(src).space != cmd.target.space)
-        return rej(skb2::DropRejectedReason::invalid_target);
+        return rej(skb3::DropRejectedReason::invalid_target);
     const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
     return {
-        contact ? skb2::DropKind::interaction : skb2::DropKind::swap,
+        contact ? skb3::DropKind::interaction : skb3::DropKind::swap,
         {},
         src,
         tgt,
@@ -352,7 +352,7 @@ MovementService::DropPlan MovementService::classify_drop(const World &world, con
     };
 }
 
-skb2::DropKind MovementService::preview_drop(const World &world, const DropCommand &cmd) const {
+skb3::DropKind MovementService::preview_drop(const World &world, const DropCommand &cmd) const {
     return std::visit([&](const auto &c) { return classify_drop(world, c).kind; }, cmd);
 }
 
@@ -369,7 +369,7 @@ DropResult MovementService::run_drop(
         const Slot src = world.find_item(cmd.source.id);
         if (src == kNoSlot || world.item_hold(src) != cmd.hold) {
             return DropRejected{
-                skb2::DropRejectedReason::stale_source,
+                skb3::DropRejectedReason::stale_source,
                 cmd.source.id,
                 cmd.occupant ? cmd.occupant->id : 0,
             };
@@ -384,11 +384,11 @@ DropResult MovementService::run_drop(
     const auto drop_rmark = receipts.mark();
     try {
     switch (plan.kind) {
-    case skb2::DropKind::ignored:
+    case skb3::DropKind::ignored:
         return DropIgnored{cmd.source.id, cmd.source.location};
-    case skb2::DropKind::reject:
+    case skb3::DropKind::reject:
         return DropRejected{plan.reason, cmd.source.id, cmd.occupant ? cmd.occupant->id : 0};
-    case skb2::DropKind::move: {
+    case skb3::DropKind::move: {
         const Slot src = plan.source_slot;
         const BoardLoc prev = world.item_loc(src);
         const DefUid uid = world.item_uid(src);
@@ -397,7 +397,7 @@ DropResult MovementService::run_drop(
         receipts.append(PlaceReceipt{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
         return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};
     }
-    case skb2::DropKind::swap: {
+    case skb3::DropKind::swap: {
         const Slot src = plan.source_slot;
         const Slot tgt = plan.target_slot;
         const BoardLoc src_prev = world.item_loc(src);
@@ -412,7 +412,7 @@ DropResult MovementService::run_drop(
             {tgt_id, world.item_rev(tgt), tgt_prev, src_prev},
         };
     }
-    case skb2::DropKind::interaction: {
+    case skb3::DropKind::interaction: {
         const Slot src = plan.source_slot;
         const Slot tgt = plan.target_slot;
         const Identity tgt_id = world.item_id(tgt);
@@ -428,7 +428,7 @@ DropResult MovementService::run_drop(
         auto st = run_interaction(world, receipts, pop_mark, src, tgt, *plan.contact, random, executor);
         if (!st) {
             receipts.truncate(drop_rmark);
-            return DropRejected{skb2::DropRejectedReason::blocked, cmd.source.id, tgt_id};
+            return DropRejected{skb3::DropRejectedReason::blocked, cmd.source.id, tgt_id};
         }
 
         receipts.fill(
@@ -457,15 +457,15 @@ DropResult MovementService::run_drop(
         receipts.truncate(drop_rmark);
         const Identity tgt_id = cmd.occupant ? cmd.occupant->id : 0;
         if (err.wire_code() == WireErrorCode::interaction_same_item) {
-            return DropRejected{skb2::DropRejectedReason::blocked, cmd.source.id, tgt_id};
+            return DropRejected{skb3::DropRejectedReason::blocked, cmd.source.id, tgt_id};
         }
         if (err.wire_code() == WireErrorCode::interaction_rule_not_found) {
-            return DropRejected{skb2::DropRejectedReason::invalid_target, cmd.source.id, tgt_id};
+            return DropRejected{skb3::DropRejectedReason::invalid_target, cmd.source.id, tgt_id};
         }
         if (err.wire_code() == WireErrorCode::item_not_found) {
             const Identity missing = err.item_id().value_or(0);
             return DropRejected{
-                missing == tgt_id ? skb2::DropRejectedReason::stale_target : skb2::DropRejectedReason::stale_source,
+                missing == tgt_id ? skb3::DropRejectedReason::stale_target : skb3::DropRejectedReason::stale_source,
                 cmd.source.id,
                 tgt_id,
             };

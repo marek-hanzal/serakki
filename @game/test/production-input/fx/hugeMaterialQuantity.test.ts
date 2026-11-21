@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -95,19 +95,19 @@ it("refuses a maximal material quantity from finite stock without allocating by 
 					error: [
 						EngineErrorCode.LineRunUnavailableError,
 						[
-							Skb2.FailureField.ownerItemId,
+							Skb3.FailureField.ownerItemId,
 							owner.id,
 						],
 						[
-							Skb2.FailureField.productionUid,
+							Skb3.FailureField.productionUid,
 							U.build,
 						],
 						[
-							Skb2.FailureField.reason,
+							Skb3.FailureField.reason,
 							"input-unavailable",
 						],
 						[
-							Skb2.FailureField.inputIndex,
+							Skb3.FailureField.inputIndex,
 							0,
 						],
 					],
@@ -134,7 +134,7 @@ it("refuses a maximal material quantity from finite stock without allocating by 
 							engine.binding.decodeFn(
 								engine.engine.query(
 									engine.binding.encodeFn({
-										op: Skb2.Query["studio.productionStatus"],
+										op: Skb3.Query["studio.productionStatus"],
 										payload: {
 											ownerItemId: owner.id,
 										},

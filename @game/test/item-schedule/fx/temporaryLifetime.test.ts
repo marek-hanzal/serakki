@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -104,7 +104,7 @@ it("restarts empty periods, retains drag identity and restores the exact remaini
 				expect(drop.outcome).toMatchObject({
 					kind: "ok",
 					result: {
-						kind: Skb2.DropKind.move,
+						kind: Skb3.DropKind.move,
 					},
 				});
 				expect(restored.readCheckpointFn().state.items[0]).toMatchObject({

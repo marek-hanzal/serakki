@@ -11,11 +11,10 @@
 #include <span>
 #include <variant>
 #include <vector>
-#include <string_view>
 #include <utility>
 
 namespace neon {
-class Skb2Writer;
+class Skb3Writer;
 class World;
 
 class Presentation {
@@ -152,9 +151,9 @@ class Presentation {
     );
     void reset();
 
-    void write_detail_context(Skb2Writer &w) const;
+    void write_detail_context(Skb3Writer &w) const;
     void write_projection(
-        Skb2Writer &w,
+        Skb3Writer &w,
         ProjectionService &proj,
         World &world,
         const ObservedBoard *prev_board,
@@ -162,8 +161,6 @@ class Presentation {
     );
 
   private:
-    static std::string_view sound_name(Sound s) noexcept;
-
     std::uint64_t revision_ = 0;
     std::optional<std::uint64_t> observation_;
     std::uint64_t observed_after_ = 0;

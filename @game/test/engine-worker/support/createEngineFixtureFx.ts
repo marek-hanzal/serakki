@@ -1,5 +1,5 @@
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
@@ -10,7 +10,7 @@ import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 
 export namespace createEngineFixtureFx {
 	export interface Command {
-		readonly op: keyof typeof Skb2.Command;
+		readonly op: keyof typeof Skb3.Command;
 		/** The authoritative C++ operation admits these raw wire fields; this fixture never evaluates them. */
 		readonly payload: unknown;
 	}
@@ -74,7 +74,7 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 				binding.decodeFn(
 					engine.command(
 						binding.encodeFn({
-							op: Skb2.Command[request.op],
+							op: Skb3.Command[request.op],
 							payload: request.payload,
 						}),
 					),

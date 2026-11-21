@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { z } from "zod";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -29,12 +29,12 @@ export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* 
 			payload: {},
 		}).outcome.kind,
 	).toBe("ok");
-	const controlFn = (op: keyof typeof Skb2.Control, payload: unknown = {}) =>
+	const controlFn = (op: keyof typeof Skb3.Control, payload: unknown = {}) =>
 		EngineReadReplySchema.parse(
 			fixture.binding.decodeFn(
 				fixture.engine.control(
 					fixture.binding.encodeFn({
-						op: Skb2.Control[op],
+						op: Skb3.Control[op],
 						payload,
 					}),
 				),
@@ -50,7 +50,7 @@ export const observeEngineBoardFx = Effect.fn("observeEngineBoardFx")(function* 
 			fixture.binding.decodeFn(
 				fixture.engine.query(
 					fixture.binding.encodeFn({
-						op: Skb2.Query["publication.read"],
+						op: Skb3.Query["publication.read"],
 						payload: {
 							previousBoard: null,
 						},

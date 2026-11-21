@@ -10,7 +10,7 @@
 #include <cstdint>
 
 namespace neon {
-class Skb2Val;
+class Skb3Val;
 
 struct ConfigBuilder {
     Config &out;
@@ -18,11 +18,11 @@ struct ConfigBuilder {
 
     void own_uid(DefUid uid);
 
-    static std::uint64_t read_u64(Skb2Val v);
-    static DefUid read_uid(Skb2Val v);
+    static std::uint64_t read_u64(Skb3Val v);
+    static DefUid read_uid(Skb3Val v);
     static DefUid read_uid_key(std::string_view key);
-    static DefUid read_opt_uid(Skb2Val obj, std::string_view key, bool null_ok = false);
-    static Reach read_reach(Skb2Val v, bool allow_world);
+    static DefUid read_opt_uid(Skb3Val obj, std::string_view key, bool null_ok = false);
+    static Reach read_reach(Skb3Val v, bool allow_world);
 
     [[nodiscard]] DefRef ref_item(DefUid uid) const noexcept { return {uid, out.find_item(uid)}; }
     [[nodiscard]] DefRef ref_space(DefUid uid) const noexcept { return {uid, out.find_space(uid)}; }
@@ -41,12 +41,12 @@ struct ConfigBuilder {
         return {uid, p ? *p : kNoDef};
     }
 
-    Selector read_selector(Skb2Val v) const;
-    QuerySpec read_query(Skb2Val v, bool allow_world) const;
+    Selector read_selector(Skb3Val v) const;
+    QuerySpec read_query(Skb3Val v, bool allow_world) const;
 
     std::uint32_t add_fault(DeferredFault f);
-    CondProgram compile_condition(DefIdx owner_item, Skb2Val cond_val);
-    std::uint32_t compile_outcome(Skb2Val plan_val, bool with_available, bool allow_move);
+    CondProgram compile_condition(DefIdx owner_item, Skb3Val cond_val);
+    std::uint32_t compile_outcome(Skb3Val plan_val, bool with_available, bool allow_move);
     void build_interaction_table();
 };
 

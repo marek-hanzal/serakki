@@ -14,7 +14,7 @@
 namespace neon {
 class ConditionEvaluator;
 class Config;
-class Skb2Writer;
+class Skb3Writer;
 class World;
 struct DefRef;
 struct ItemDef;
@@ -103,30 +103,30 @@ class ProjectionService {
 
     [[nodiscard]] BoardView build_board(World &world, Identity space_id);
     static void write_board(
-        Skb2Writer &w,
+        Skb3Writer &w,
         const BoardView &board,
         std::uint64_t epoch,
         const std::optional<BoardNotice> &notice
     );
 
     void write_detail(
-        Skb2Writer &w,
+        Skb3Writer &w,
         World &world,
         std::uint64_t watch_id,
         const DetailSubject &subject
     );
 
     void write_interaction(
-        Skb2Writer &w,
+        Skb3Writer &w,
         const World &world,
         const ActiveInteractionView &inter,
         bool simple_mode
     );
 
-    void write_instances(Skb2Writer &w, const World &world, const InstanceFilter &filter) const;
-    void write_production_status(Skb2Writer &w, World &world, Identity owner_id);
-    void write_board_text(Skb2Writer &w, const World &world, Identity space_id) const;
-    void write_inspect_item(Skb2Writer &w, const World &world, Identity selected_item) const;
+    void write_instances(Skb3Writer &w, const World &world, const InstanceFilter &filter) const;
+    void write_production_status(Skb3Writer &w, World &world, Identity owner_id);
+    void write_board_text(Skb3Writer &w, const World &world, Identity space_id) const;
+    void write_inspect_item(Skb3Writer &w, const World &world, Identity selected_item) const;
 
   private:
     struct LineViewState {
@@ -157,7 +157,7 @@ class ProjectionService {
         Slot owner_slot,
         std::optional<Slot> active_job_slot
     );
-    static void write_detail_line(Skb2Writer &w, const LineViewState &line);
+    static void write_detail_line(Skb3Writer &w, const LineViewState &line);
 
     const Config &cfg_;
     ConditionEvaluator &cond_;

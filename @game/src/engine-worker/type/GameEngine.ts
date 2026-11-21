@@ -1,4 +1,4 @@
-/** Exact SKB2 byte surface of the C++ engine on both hosts. */
+/** Exact SKB3 byte surface of the C++ engine on both hosts. */
 export interface GameEngine {
 	command(input: Uint8Array): Uint8Array;
 	query(input: Uint8Array): Uint8Array;

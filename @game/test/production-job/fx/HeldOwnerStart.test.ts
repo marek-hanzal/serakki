@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 
@@ -61,7 +61,7 @@ it("refuses a held owner before paid-work exclusion and a false Available withou
 				const held = [
 					EngineErrorCode.ItemHeldError,
 					[
-						Skb2.FailureField.itemId,
+						Skb3.FailureField.itemId,
 						owner.id,
 					],
 				];
@@ -104,11 +104,11 @@ it("refuses a held owner before paid-work exclusion and a false Available withou
 					error: [
 						EngineErrorCode.JobOwnerBusyError,
 						[
-							Skb2.FailureField.ownerItemId,
+							Skb3.FailureField.ownerItemId,
 							owner.id,
 						],
 						[
-							Skb2.FailureField.jobIds,
+							Skb3.FailureField.jobIds,
 							[
 								job.id,
 							],

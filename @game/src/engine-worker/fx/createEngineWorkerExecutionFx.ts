@@ -11,7 +11,7 @@ import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { normalizeGameWorkerErrorFn } from "~/game-worker/fn/normalizeGameWorkerErrorFn";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineWorkerContextSchema } from "~/engine-worker/schema/EngineWorkerContextSchema";
@@ -41,11 +41,11 @@ const publicationConsumed = z.strictObject({
 	pending: z.boolean(),
 });
 const activationNames = {
-	[Skb2.ActivationResult.OpenDetail]: "open-detail",
-	[Skb2.ActivationResult.Accepted]: "accepted",
-	[Skb2.ActivationResult.Stale]: "stale",
+	[Skb3.ActivationResult.OpenDetail]: "open-detail",
+	[Skb3.ActivationResult.Accepted]: "accepted",
+	[Skb3.ActivationResult.Stale]: "stale",
 } as const;
-const activationResult = z.enum(Skb2.ActivationResult).transform((code) => activationNames[code]);
+const activationResult = z.enum(Skb3.ActivationResult).transform((code) => activationNames[code]);
 const relocation = z.strictObject({
 	itemId: RuntimeIdSchema,
 	itemUid: IdSchema,
@@ -195,12 +195,12 @@ export const createEngineWorkerExecutionFx = (
 				);
 			return cause;
 		};
-		const readFn = (op: keyof typeof Skb2.Query, payload: unknown = {}) => {
+		const readFn = (op: keyof typeof Skb3.Query, payload: unknown = {}) => {
 			try {
 				return binding.decodeFn(
 					native.query(
 						binding.encodeFn({
-							op: Skb2.Query[op],
+							op: Skb3.Query[op],
 							payload,
 						}),
 					),
@@ -209,13 +209,13 @@ export const createEngineWorkerExecutionFx = (
 				throw nativeErrorFn(cause);
 			}
 		};
-		const controlFn = (op: keyof typeof Skb2.Control, payload: unknown = {}) => {
+		const controlFn = (op: keyof typeof Skb3.Control, payload: unknown = {}) => {
 			try {
 				return EngineReadReplySchema.parse(
 					binding.decodeFn(
 						native.control(
 							binding.encodeFn({
-								op: Skb2.Control[op],
+								op: Skb3.Control[op],
 								payload,
 							}),
 						),
@@ -380,7 +380,7 @@ export const createEngineWorkerExecutionFx = (
 			}
 		};
 		const commandFn = (
-			op: keyof typeof Skb2.Command,
+			op: keyof typeof Skb3.Command,
 			payload: unknown,
 			simulationSteps = 0,
 		) => {
@@ -392,7 +392,7 @@ export const createEngineWorkerExecutionFx = (
 					binding.decodeFn(
 						native.command(
 							binding.encodeFn({
-								op: Skb2.Command[op],
+								op: Skb3.Command[op],
 								payload,
 							}),
 						),

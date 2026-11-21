@@ -1,4 +1,4 @@
-// long-file: 607 lines; cohesive checkpoint admission, validation, hydration, and independent live-world invariant checker.
+// long-file: 775 lines; cohesive checkpoint admission, world image validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "error/failure.hpp"
@@ -7,7 +7,7 @@
 #include "config/config_types.hpp"
 #include "error/world_issue.hpp"
 #include "kernel/counter.hpp"
-#include "protocol/skb2_reader.hpp"
+#include "protocol/skb3_reader.hpp"
 #include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
@@ -36,28 +36,28 @@ namespace {
     throw Failure(WireErrorCode::invalid_runtime, msg);
 }
 
-void check_fields(Skb2Val v, std::initializer_list<std::string_view> allowed) {
+void check_fields(Skb3Val v, std::initializer_list<std::string_view> allowed) {
     if (!v.is_object()) malformed();
     for (const auto f : v) {
         if (std::ranges::find(allowed, f.key()) == allowed.end()) malformed();
     }
 }
 
-double read_num(Skb2Val v) {
+double read_num(Skb3Val v) {
     if (!v.is_number()) malformed();
     const double d = v.as_number();
     if (!std::isfinite(d)) malformed();
     return d;
 }
 
-std::uint64_t read_int(Skb2Val v, bool allow_zero = true) {
+std::uint64_t read_int(Skb3Val v, bool allow_zero = true) {
     const double d = read_num(v);
     if (d < (allow_zero ? 0.0 : 1.0) || d > static_cast<double>(kMaxSafeInt) || std::trunc(d) != d)
         malformed();
     return static_cast<std::uint64_t>(d);
 }
 
-DefUid read_def(Skb2Val v) {
+DefUid read_def(Skb3Val v) {
     const auto n = read_int(v, false);
     if (n > std::numeric_limits<DefUid>::max()) malformed();
     return static_cast<DefUid>(n);
@@ -72,13 +72,13 @@ std::uint64_t read_key(std::string_view text, std::uint64_t max_v) {
     return out;
 }
 
-CounterVal read_cnum(Skb2Val v) {
+CounterVal read_cnum(Skb3Val v) {
     const auto r = CounterVal::admit(read_num(v));
     if (!r) malformed();
     return *r;
 }
 
-CounterState read_counter(Skb2Val v) {
+CounterState read_counter(Skb3Val v) {
     check_fields(v, {"value", "min", "max"});
     CounterState st{read_cnum(v.at("value")), {}};
     if (const auto mn = v.find("min")) {
@@ -93,7 +93,7 @@ CounterState read_counter(Skb2Val v) {
     return st;
 }
 
-WorldImage decode_state(Skb2Val src) {
+WorldImage decode_state(Skb3Val src) {
     check_fields(
         src,
         {"time",
@@ -419,7 +419,7 @@ void check_image(const WorldImage &img, const Config &cfg) {
 
 } // namespace
 
-AdmittedCheckpoint admit_checkpoint(Skb2Val src, const Config &cfg) {
+AdmittedCheckpoint admit_checkpoint(Skb3Val src, const Config &cfg) {
     try {
         check_fields(src, {"sequence", "identityCursor", "random", "state"});
         const auto seq = read_int(src.at("sequence"));
@@ -452,6 +452,174 @@ AdmittedCheckpoint admit_checkpoint(Skb2Val src, const Config &cfg) {
     } catch (const std::invalid_argument &) {
         malformed();
     }
+}
+
+AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
+    auto check_wire = [&]() {
+        if (r.failed()) r.require_complete();
+    };
+    const auto seq = r.safe_int(false);
+    const auto cursor = r.safe_int(false);
+    Random::Words words{};
+    bool words_oob = false;
+    for (std::uint32_t i = 0; i < 4; ++i) {
+        const auto w = r.safe_int(false);
+        if (w > UINT32_MAX) words_oob = true;
+        words[i] = static_cast<std::uint32_t>(w);
+    }
+
+    WorldImage img{};
+    const std::uint8_t flags = r.flags(0x3FU);
+    check_wire();
+    img.entry_seen = (flags & 1U) != 0;
+    img.cheats_ever_enabled = (flags & 2U) != 0;
+    img.speed_up = (flags & 4U) != 0;
+    const double raw_time = r.f64();
+    img.current_space = r.safe_int(false);
+    if (flags & 8U) img.previous_space = r.safe_int(true);
+    if (flags & 16U) img.playlist_uid = r.uid();
+    check_wire();
+
+    const std::size_t sp_n = r.count(4);
+    check_wire();
+    img.spaces.reserve(sp_n);
+    for (std::size_t i = 0; i < sp_n; ++i) {
+        const Identity id = r.safe_int(true);
+        const Identity owner = r.safe_int(false);
+        const DefUid cdef = r.uid();
+        const DefUid adef = r.uid();
+        check_wire();
+        img.spaces.push_back({id, owner, cdef, adef});
+    }
+
+    bool semantic_bad = words_oob || ((words[0] | words[1] | words[2] | words[3]) == 0);
+    const auto admitted_time = Clock::admit(raw_time);
+    if (!admitted_time)
+        semantic_bad = true;
+    else
+        img.time = *admitted_time;
+
+    const std::size_t it_n = r.count(7);
+    check_wire();
+    img.items.reserve(it_n);
+    for (std::size_t i = 0; i < it_n; ++i) {
+        CapturedItem ci{};
+        ci.id = r.safe_int(true);
+        ci.revision = r.safe_int(true);
+        const std::uint8_t ifl = r.flags(7U);
+        if (ifl & 1U) ci.hold = r.safe_int(true);
+        ci.def_uid = r.uid();
+        ci.location = r.read_loc();
+        check_wire();
+        if (ifl & 2U) {
+            const std::size_t cn = r.count(3);
+            check_wire();
+            ci.counters.emplace();
+            ci.counters->reserve(cn);
+            for (std::size_t j = 0; j < cn; ++j) {
+                const DefUid cuid = r.uid();
+                const std::uint8_t cfl = r.flags(3U);
+                const auto val = CounterVal::admit(r.f64());
+                CounterState st{val.value_or(CounterVal{}), {}};
+                if (!val) semantic_bad = true;
+                if (cfl & 1U) {
+                    const auto mn = CounterVal::admit(r.f64());
+                    if (!mn)
+                        semantic_bad = true;
+                    else {
+                        st.bounds.min_u = mn->units;
+                        st.bounds.mask |= CounterBounds::kHasMin;
+                    }
+                }
+                if (cfl & 2U) {
+                    const auto mx = CounterVal::admit(r.f64());
+                    if (!mx)
+                        semantic_bad = true;
+                    else {
+                        st.bounds.max_u = mx->units;
+                        st.bounds.mask |= CounterBounds::kHasMax;
+                    }
+                }
+                check_wire();
+                if (!st.bounds.admits(st.value)) semantic_bad = true;
+                ci.counters->push_back({cuid, st});
+            }
+            std::ranges::sort(*ci.counters, {}, &NamedCounter::uid);
+        }
+        if (ifl & 4U) {
+            const std::size_t sn = r.count(2);
+            check_wire();
+            ci.schedule.emplace();
+            ci.schedule->reserve(sn);
+            for (std::size_t j = 0; j < sn; ++j) {
+                const DefUid suid = r.uid();
+                const std::uint64_t rem = r.safe_int(false);
+                check_wire();
+                ci.schedule->push_back({suid, rem});
+            }
+            std::ranges::sort(*ci.schedule, {}, &NamedSchedule::uid);
+        }
+        img.items.push_back(std::move(ci));
+    }
+
+    const std::size_t jb_n = r.count(5);
+    check_wire();
+    img.jobs.reserve(jb_n);
+    for (std::size_t i = 0; i < jb_n; ++i) {
+        const Identity jid = r.safe_int(true);
+        const Identity owner = r.safe_int(true);
+        const DefUid rec = r.uid();
+        const std::uint64_t dur = r.safe_int(false);
+        const std::uint64_t rem = r.safe_int(false);
+        check_wire();
+        img.jobs.push_back({jid, owner, rec, dur, rem});
+    }
+
+    if (flags & 32U) {
+        const std::size_t an = r.count(3);
+        check_wire();
+        img.atmospheres.emplace();
+        img.atmospheres->reserve(an);
+        for (std::size_t i = 0; i < an; ++i) {
+            const Identity sp_id = r.safe_int(true);
+            const DefUid target = r.uid();
+            const bool has_tr = r.read_bool();
+            std::optional<AtmoTransition> tr;
+            if (has_tr) {
+                const DefUid from = r.uid();
+                const double dur = r.f64();
+                const double el = r.f64();
+                tr = AtmoTransition{from, dur, el};
+            }
+            check_wire();
+            img.atmospheres->push_back({sp_id, target, tr});
+        }
+        std::stable_sort(
+            img.atmospheres->begin(),
+            img.atmospheres->end(),
+            [](const AtmoImage &a, const AtmoImage &b) {
+                const bool ai = a.space < UINT32_MAX;
+                const bool bi = b.space < UINT32_MAX;
+                return ai != bi ? ai : (ai && a.space < b.space);
+            }
+        );
+    }
+
+    r.require_complete();
+    if (semantic_bad) malformed();
+
+    check_image(img, cfg);
+    auto check_issued = [&](Identity id) {
+        if (id == 0 || id > cursor) malformed();
+    };
+    for (const auto &sp : img.spaces) check_issued(sp.id);
+    for (const auto &it : img.items) {
+        check_issued(it.id);
+        check_issued(it.revision);
+        if (it.hold) check_issued(it.hold);
+    }
+    for (const auto &jb : img.jobs) check_issued(jb.id);
+    return {std::move(img), cursor, seq, words};
 }
 
 void hydrate_world(World &world, const WorldImage &img) {

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { z } from "zod";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
@@ -106,7 +106,7 @@ const measureFx = Effect.gen(function* () {
 			),
 		);
 	const advance = {
-		op: Skb2.Command["simulation.advance"],
+		op: Skb3.Command["simulation.advance"],
 		payload: {
 			steps: 1,
 		},
@@ -116,12 +116,12 @@ const measureFx = Effect.gen(function* () {
 		binding.decodeFn(
 			instance.command(
 				binding.encodeFn({
-					op: Skb2.Command["session.preferences"],
+					op: Skb3.Command["session.preferences"],
 					payload: preferences,
 				}),
 			),
 		);
-		control(Skb2.Control["view.set"], {
+		control(Skb3.Control["view.set"], {
 			viewRevision: 1,
 			boardObservationRevision: 1,
 			detail: null,
@@ -136,20 +136,20 @@ const measureFx = Effect.gen(function* () {
 		let publication: unknown;
 		if (kind === "snapshot") binding.decodeFn(instance.snapshot());
 		else if (kind === "session") {
-			const context = query(Skb2.Query["publication.context"], {});
-			publication = query(Skb2.Query["publication.read"], {
+			const context = query(Skb3.Query["publication.context"], {});
+			publication = query(Skb3.Query["publication.read"], {
 				previousBoard: readPreviousBoardWitnessFn(contextSchema.parse(context), board),
 			});
 			const { readSequence, viewRevision, resetRevision, liveCurrentSpaceChanged } =
 				stampsSchema.parse(publication);
-			control(Skb2.Control["publication.consume"], {
+			control(Skb3.Control["publication.consume"], {
 				throughSequence: readSequence,
 				viewRevision,
 				resetRevision,
 				navigationSequence: liveCurrentSpaceChanged?.sequence ?? null,
 			});
-			if (tick % 10 === 0) query(Skb2.Query["board.read"], {});
-			if (tick % 300 === 0) query(Skb2.Query["checkpoint.save"], {});
+			if (tick % 10 === 0) query(Skb3.Query["board.read"], {});
+			if (tick % 300 === 0) query(Skb3.Query["checkpoint.save"], {});
 		}
 		if (tick > Number(warmup)) samples.push(performance.now() - at);
 		// The host binds the delivered Board for the next witness outside the measured call.

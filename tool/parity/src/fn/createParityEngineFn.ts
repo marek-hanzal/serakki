@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readPreviousBoardWitnessFn } from "~/engine-worker/fn/readPreviousBoardWitnessFn";
 import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import { EngineReadReplySchema } from "~/engine-worker/schema/EngineReadReplySchema";
@@ -110,12 +110,12 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 		lastBoard: z.infer<typeof EnginePublicationSchema>["view"]["board"] = null;
 	const observation = 1;
 
-	const commandFn = (op: keyof typeof Skb2.Command, payload: unknown): ParityOutcome => {
+	const commandFn = (op: keyof typeof Skb3.Command, payload: unknown): ParityOutcome => {
 		const reply = commandReplySchema.parse(
 			binding.decodeFn(
 				engine.command(
 					binding.encodeFn({
-						op: Skb2.Command[op],
+						op: Skb3.Command[op],
 						payload,
 					}),
 				),
@@ -143,7 +143,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 			);
 			return {
 				kind: "accepted",
-				value: op === Skb2.Query["checkpoint.save"] ? raw : EngineReadReplySchema.parse(raw).value,
+				value: op === Skb3.Query["checkpoint.save"] ? raw : EngineReadReplySchema.parse(raw).value,
 				facts: [],
 			};
 		} catch (cause) {
@@ -158,14 +158,14 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 			binding.decodeFn(
 				engine.query(
 					binding.encodeFn({
-						op: Skb2.Query["publication.context"],
+						op: Skb3.Query["publication.context"],
 						payload: {},
 					}),
 				),
 			),
 		);
 	const selectViewFn = () =>
-		readFn("control", Skb2.Control["view.set"], {
+		readFn("control", Skb3.Control["view.set"], {
 			viewRevision: ++viewRevision,
 			boardObservationRevision: observation,
 			detail:
@@ -184,7 +184,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 			binding.decodeFn(
 				engine.query(
 					binding.encodeFn({
-						op: Skb2.Query["publication.read"],
+						op: Skb3.Query["publication.read"],
 						payload: {
 							previousBoard: readPreviousBoardWitnessFn(contextFn(), lastBoard),
 						},
@@ -405,7 +405,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 				);
 			}
 			case "interaction.target":
-				return readFn("control", Skb2.Control["interaction.target"], {
+				return readFn("control", Skb3.Control["interaction.target"], {
 					interactionId: activeInteraction ?? interactionId,
 					targetRevision: ++targetRevision,
 					target: targetFn(intent.target),
@@ -465,7 +465,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 						error: readHostErrorFn(cause),
 					};
 				}
-				const consumed = readFn("control", Skb2.Control["publication.consume"], {
+				const consumed = readFn("control", Skb3.Control["publication.consume"], {
 					throughSequence: read.readSequence,
 					viewRevision: read.viewRevision,
 					resetRevision: read.resetRevision,
@@ -477,7 +477,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 			case "board.read": {
 				const outcome = readFn(
 					"query",
-					Skb2.Query[intent.op],
+					Skb3.Query[intent.op],
 					intent.space === undefined
 						? {}
 						: {
@@ -494,7 +494,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 			case "studio.boardText":
 				return readFn(
 					"query",
-					Skb2.Query[intent.op],
+					Skb3.Query[intent.op],
 					intent.space === undefined
 						? {}
 						: {
@@ -503,14 +503,14 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 				);
 			case "studio.instances": {
 				const { op: _op, ...payload } = intent;
-				return readFn("query", Skb2.Query[intent.op], payload);
+				return readFn("query", Skb3.Query[intent.op], payload);
 			}
 			case "studio.productionStatus":
-				return readFn("query", Skb2.Query[intent.op], {
+				return readFn("query", Skb3.Query[intent.op], {
 					ownerItemId: intent.ownerItemId,
 				});
 			case "studio.inspectState":
-				return readFn("query", Skb2.Query[intent.op], {
+				return readFn("query", Skb3.Query[intent.op], {
 					focus:
 						intent.itemId === null
 							? {
@@ -522,7 +522,7 @@ const openFn = (binding: ParityBinding, world: ParityWorld) => {
 								},
 				});
 			case "checkpoint.restore": {
-				const saved = readFn("query", Skb2.Query["checkpoint.save"], {});
+				const saved = readFn("query", Skb3.Query["checkpoint.save"], {});
 				if (saved.kind !== "accepted") return saved;
 				let restored: GameEngine;
 				try {

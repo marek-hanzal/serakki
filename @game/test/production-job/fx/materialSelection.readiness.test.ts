@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
@@ -66,7 +66,7 @@ it("projects paid Production work while Interval-only owners expose no work", as
 					engine.binding.decodeFn(
 						engine.engine.query(
 							engine.binding.encodeFn({
-								op: Skb2.Query["studio.productionStatus"],
+								op: Skb3.Query["studio.productionStatus"],
 								payload: {
 									ownerItemId,
 								},

@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { loadNodeWasmGameEngineFx } from "~test/engine-worker/support/loadNodeWasmGameEngineFx";
@@ -38,14 +38,14 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 	return {
 		engine,
 		commandFn: (request: {
-			readonly op: keyof typeof Skb2.Command;
+			readonly op: keyof typeof Skb3.Command;
 			readonly payload: unknown;
 		}) =>
 			NativeCommandReplySchema.parse(
 				binding.decodeFn(
 					engine.command(
 						binding.encodeFn({
-							op: Skb2.Command[request.op],
+							op: Skb3.Command[request.op],
 							payload: request.payload,
 						}),
 					),

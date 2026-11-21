@@ -1,5 +1,5 @@
 // long-file: 252 lines; one native drop fixture owns session setup, finite commands, and observation of the same World.
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -70,7 +70,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 				fixture.binding.decodeFn(
 					fixture.engine.query(
 						fixture.binding.encodeFn({
-							op: Skb2.Query["publication.read"],
+							op: Skb3.Query["publication.read"],
 							payload: {
 								previousBoard: previousBoard && {
 									boardEpoch: previousBoard.boardEpoch,
@@ -139,20 +139,20 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 						}),
 					),
 				),
-		queryFn: (op: keyof typeof Skb2.Query, payload: unknown = {}) =>
+		queryFn: (op: keyof typeof Skb3.Query, payload: unknown = {}) =>
 			fixture.binding.decodeFn(
 				fixture.engine.query(
 					fixture.binding.encodeFn({
-						op: Skb2.Query[op],
+						op: Skb3.Query[op],
 						payload,
 					}),
 				),
 			),
-		controlFn: (op: keyof typeof Skb2.Control, payload: unknown = {}) =>
+		controlFn: (op: keyof typeof Skb3.Control, payload: unknown = {}) =>
 			fixture.binding.decodeFn(
 				fixture.engine.control(
 					fixture.binding.encodeFn({
-						op: Skb2.Control[op],
+						op: Skb3.Control[op],
 						payload,
 					}),
 				),
@@ -161,7 +161,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 		observeBoardFn: () => {
 			fixture.engine.control(
 				fixture.binding.encodeFn({
-					op: Skb2.Control["view.set"],
+					op: Skb3.Control["view.set"],
 					payload: {
 						viewRevision: 1,
 						boardObservationRevision: 1,
@@ -180,7 +180,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 					fixture.binding.decodeFn(
 						fixture.engine.query(
 							fixture.binding.encodeFn({
-								op: Skb2.Query["publication.read"],
+								op: Skb3.Query["publication.read"],
 								payload: {
 									previousBoard: null,
 								},
@@ -190,7 +190,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 				);
 			fixture.engine.control(
 				fixture.binding.encodeFn({
-					op: Skb2.Control["publication.consume"],
+					op: Skb3.Control["publication.consume"],
 					payload: {
 						throughSequence: receipt.readSequence,
 						viewRevision: receipt.viewRevision,
@@ -225,7 +225,7 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 			const held = fixture.readCheckpointFn();
 			fixture.engine.control(
 				fixture.binding.encodeFn({
-					op: Skb2.Control["interaction.target"],
+					op: Skb3.Control["interaction.target"],
 					payload: {
 						interactionId,
 						targetRevision: 1,

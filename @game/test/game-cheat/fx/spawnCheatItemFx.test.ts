@@ -4,7 +4,7 @@ import { JobTestUids as U, createJobTestConfig } from "~test/production-job/supp
 import { createDropFixtureFx } from "~test/item-interaction/support/dropItemFixture";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 describe("Cheat item spawning", () => {
 	it("uses ordinary nearest-free Drop from occupied, masked and outside anchors and rolls back a full Board", async () => {
@@ -114,7 +114,7 @@ describe("Cheat item spawning", () => {
 						error: [
 							EngineErrorCode.PlacementUnavailableError,
 							[
-								Skb2.FailureField.reason,
+								Skb3.FailureField.reason,
 								"board:full",
 							],
 						],

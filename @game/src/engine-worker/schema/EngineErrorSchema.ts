@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 
 const codeSchema = z.literal(Object.values(EngineErrorCode));
-const { reason, jobIds, ...numericFields } = Skb2.FailureField;
+const { reason, jobIds, ...numericFields } = Skb3.FailureField;
 const referenceSchema = z.union([
 	z.tuple([
 		z.literal(Object.values(numericFields)),
@@ -23,7 +23,7 @@ const referenceSchema = z.union([
 	]),
 ]);
 
-/** Admit the exact decoded wire value for either SKB2 envelope. */
+/** Admit the exact decoded wire value for either SKB3 error envelope. */
 export const EngineErrorSchema = z.union([
 	z
 		.tuple([

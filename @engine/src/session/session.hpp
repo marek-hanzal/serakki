@@ -2,31 +2,32 @@
 
 #include "condition/condition.hpp"
 #include "config/config.hpp"
+#include "error/failure.hpp"
 #include "kernel/random.hpp"
+#include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "production/material_allocator.hpp"
 #include "production/production.hpp"
 #include "projection/projection.hpp"
-#include "protocol/skb2.hpp"
+#include "protocol/skb3.hpp"
 #include "session/presentation.hpp"
 #include "simulation/simulation.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
-#include "error/failure.hpp"
-#include "kernel/types.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <variant>
 #include <vector>
-#include <cstddef>
 
 namespace neon {
-class Skb2Val;
-class Skb2Writer;
+class Skb3Reader;
+class Skb3Writer;
 struct AdmittedCheckpoint;
 
 struct AdvanceResult {
@@ -70,25 +71,29 @@ using CommandResult = std::variant<
     Slot, // live spawned item slot
     TerminalResult,
     JobSnapshot,
-    HoldResult,
+    std::optional<HoldResult>,
     RelocationResult,
     DropResult,
     ReceiveResult,
-    skb2::ActivationResult,
+    skb3::ActivationResult,
     AdvanceResult>;
 
 class Session {
   public:
-    static std::unique_ptr<Session> create(Skb2Val input);
+    static std::unique_ptr<Session> create(std::string_view bytes);
+    [[nodiscard]] static bool command_wants_measure(std::string_view bytes) noexcept;
 
-    void execute_command(Skb2Val request);
-    void write_command_reply(Skb2Writer &w, std::optional<double> core_ms) const;
-    void write_snapshot(Skb2Writer &w, bool include_hold = true) const;
-    void handle_query(Skb2Val request, Skb2Writer &w);
-    void handle_control(Skb2Val request, Skb2Writer &w);
-    void write_world_inspection(Skb2Writer &w) const;
+    void execute_command(std::string_view bytes);
+    void write_command_reply(Skb3Writer &w, std::optional<double> core_ms) const;
+    void write_snapshot(Skb3Writer &w, bool include_hold = true) const;
+    void handle_query(std::string_view bytes, Skb3Writer &w);
+    void handle_control(std::string_view bytes, Skb3Writer &w);
+    void write_world_inspection(Skb3Writer &w) const;
 
   private:
+    // Wire-framing/primitive violation inside command decoding escapes into out-of-band InvalidMessage.
+    struct WireInvalidMessage {};
+
     Session(
         std::unique_ptr<Config> cfg,
         Random::Words rnd,
@@ -104,8 +109,10 @@ class Session {
         bool simple_mode
     );
 
-    CommandResult dispatch_command(skb2::CommandOp op, Skb2Val payload, Random &candidate_rng);
-    CommandResult dispatch_ui_command(skb2::CommandOp op, Skb2Val payload, Random &candidate_rng);
+    static void require_wire_complete(const Skb3Reader &r);
+
+    CommandResult dispatch_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
+    CommandResult dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
 
     TerminalResult retire_item(Slot item_slot);
     JobSnapshot start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
@@ -113,9 +120,9 @@ class Session {
     void cleanup_interaction(std::uint64_t id);
     void project_receipts(Identity original_current);
 
-    void write_session_view(Skb2Writer &w) const;
-    void write_context(Skb2Writer &w) const;
-    void begin_read_reply(Skb2Writer &w) const;
+    void write_checkpoint_body(Skb3Writer &w, bool include_hold) const;
+    void write_context(Skb3Writer &w) const;
+    void begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const;
 
     std::unique_ptr<Config> cfg_;
     World world_;
@@ -142,6 +149,7 @@ class Session {
     std::vector<std::uint64_t> settled_jobs_bits_;
     std::vector<std::size_t> settled_jobs_dirty_;
     Identity cmd_base_cursor_ = 0;
+    std::uint64_t last_op_ = 0;
     CommandResult result_{};
     std::optional<Failure> failure_;
     std::optional<std::uint64_t> retire_ui_;

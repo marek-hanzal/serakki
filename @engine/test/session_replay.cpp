@@ -1,8 +1,8 @@
 #include "check.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb2.hpp"
-#include "protocol/skb2_reader.hpp"
-#include "protocol/skb2_writer.hpp"
+#include "protocol/skb3.hpp"
+#include "protocol/skb3_reader.hpp"
+#include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 
 #include <algorithm>
@@ -12,75 +12,150 @@
 #include <optional>
 #include <span>
 #include <string_view>
+#include <vector>
+#include <string>
+#include <utility>
 
 using namespace neon;
 
-static std::string_view as_wire_string(const Skb2Writer &w) {
+static std::string_view as_wire_string(const Skb3Writer &w) {
     return {reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()};
 }
 
-static void write_value_body(Skb2Writer &w, std::span<const std::uint8_t> bytes) {
-    // A config or checkpoint is embedded as a value within the constructor's own envelope.
-    constexpr std::size_t envelope_size = sizeof(skb2::kMagic) + sizeof(skb2::MessageKind);
-    for (const auto byte : bytes.subspan(envelope_size)) w.u8(byte);
+static void write_body(Skb3Writer &w, std::span<const std::uint8_t> bytes) {
+    constexpr std::size_t header_size = 5;
+    for (const auto byte : bytes.subspan(header_size)) w.u8(byte);
 }
 
 static std::unique_ptr<Session> make_session(
     std::span<const std::uint8_t> config,
     std::span<const std::uint8_t> checkpoint = {}
 ) {
-    Skb2Writer w;
-    w.begin_value();
-    w.object(3);
-    w.key("config");
-    write_value_body(w, config);
-    w.key("preferences");
-    w.object(2);
-    w.field("simpleMode", false);
-    w.field("cheats", false);
-    w.key("initial");
-    w.object(2);
+    Skb3Writer w;
+    w.begin(skb3::MessageKind::construct);
+    write_body(w, config);
+    w.bool_val(false); // simpleMode
+    w.bool_val(false); // cheats
     if (checkpoint.empty()) {
-        w.field("kind", "new");
-        w.key("random");
-        w.array(4);
-        for (std::uint32_t word = 1; word <= 4; ++word) w.int_val(word);
+        w.u8(0); // new
+        for (std::uint32_t word = 1; word <= 4; ++word) w.varint(word);
     } else {
-        w.field("kind", "restore");
-        w.key("checkpoint");
-        write_value_body(w, checkpoint);
+        w.u8(1); // restore (positional Checkpoint)
+        write_body(w, checkpoint);
     }
-    const Skb2Doc doc(as_wire_string(w));
-    return Session::create(doc.root());
+    return Session::create(as_wire_string(w));
 }
 
-static Skb2Writer command(Session &session, skb2::CommandOp op, const auto &write_payload) {
-    Skb2Writer w;
-    w.begin_value();
-    w.object(2);
-    w.field("op", static_cast<std::uint64_t>(op));
-    w.key("payload");
+static Skb3Writer command(Session &session, skb3::CommandOp op, const auto &write_payload) {
+    Skb3Writer w;
+    w.begin(skb3::MessageKind::command);
+    w.u8(0); // flags: measure=false
+    w.varint(static_cast<std::uint64_t>(op));
     write_payload(w);
-    const Skb2Doc doc(as_wire_string(w));
-    session.execute_command(doc.root());
-    Skb2Writer reply;
+    session.execute_command(as_wire_string(w));
+    Skb3Writer reply;
     session.write_command_reply(reply, {});
     return reply;
 }
 
-static Skb2Writer checkpoint(const Session &session) {
-    Skb2Writer w;
+static Skb3Writer checkpoint(const Session &session) {
+    Skb3Writer w;
     session.write_snapshot(w, false);
     return w;
 }
 
-static void advance_both(Session &left, Session &right, std::uint64_t steps) {
-    const auto payload = [steps](Skb2Writer &w) {
-        w.object(1);
-        w.field("steps", steps);
+struct DecodedSnap {
+    struct Item {
+        Identity id = 0;
+        std::vector<std::pair<DefUid, double>> counters;
+        std::vector<std::pair<DefUid, std::uint64_t>> schedule;
     };
-    const auto a = command(left, skb2::CommandOp::simulation_advance, payload);
-    const auto b = command(right, skb2::CommandOp::simulation_advance, payload);
+    struct Job {
+        Identity id = 0;
+        std::uint64_t remaining_ms = 0;
+    };
+    std::vector<Item> items;
+    std::vector<Job> jobs;
+};
+
+static DecodedSnap decode_snapshot(const Skb3Writer &snap) {
+    Skb3Reader r(snap.bytes());
+    r.read_header(skb3::MessageKind::snapshot);
+    (void)r.safe_int(false); // seq
+    (void)r.safe_int(false); // cursor
+    for (int i = 0; i < 4; ++i) (void)r.safe_int(false); // random
+    const std::uint8_t flags = r.flags(0x3FU);
+    (void)r.f64(); // time
+    (void)r.safe_int(false); // currentSpace
+    if (flags & 8U) (void)r.safe_int(true);
+    if (flags & 16U) (void)r.uid();
+    const std::size_t sp_n = r.count(4);
+    for (std::size_t i = 0; i < sp_n; ++i) {
+        (void)r.safe_int(true);
+        (void)r.safe_int(false);
+        (void)r.uid();
+        (void)r.uid();
+    }
+    DecodedSnap out;
+    const std::size_t it_n = r.count(7);
+    for (std::size_t i = 0; i < it_n; ++i) {
+        DecodedSnap::Item it{};
+        it.id = r.safe_int(true);
+        (void)r.safe_int(true); // rev
+        const std::uint8_t ifl = r.flags(7U);
+        if (ifl & 1U) (void)r.safe_int(true);
+        (void)r.uid();
+        (void)r.read_loc();
+        if (ifl & 2U) {
+            const std::size_t cn = r.count(3);
+            for (std::size_t j = 0; j < cn; ++j) {
+                const DefUid cuid = r.uid();
+                const std::uint8_t cfl = r.flags(3U);
+                const double val = r.f64();
+                if (cfl & 1U) (void)r.f64();
+                if (cfl & 2U) (void)r.f64();
+                it.counters.emplace_back(cuid, val);
+            }
+        }
+        if (ifl & 4U) {
+            const std::size_t sn = r.count(2);
+            for (std::size_t j = 0; j < sn; ++j) {
+                const DefUid suid = r.uid();
+                const std::uint64_t rem = r.safe_int(false);
+                it.schedule.emplace_back(suid, rem);
+            }
+        }
+        out.items.push_back(std::move(it));
+    }
+    const std::size_t jb_n = r.count(5);
+    for (std::size_t i = 0; i < jb_n; ++i) {
+        const Identity jid = r.safe_int(true);
+        (void)r.safe_int(true);
+        (void)r.uid();
+        (void)r.safe_int(false);
+        const std::uint64_t rem = r.safe_int(false);
+        out.jobs.push_back({jid, rem});
+    }
+    if (flags & 32U) {
+        const std::size_t an = r.count(3);
+        for (std::size_t i = 0; i < an; ++i) {
+            (void)r.safe_int(true);
+            (void)r.uid();
+            if (r.read_bool()) {
+                (void)r.uid();
+                (void)r.f64();
+                (void)r.f64();
+            }
+        }
+    }
+    r.require_complete();
+    return out;
+}
+
+static void advance_both(Session &left, Session &right, std::uint64_t steps) {
+    const auto payload = [steps](Skb3Writer &w) { w.varint(steps); };
+    const auto a = command(left, skb3::CommandOp::simulation_advance, payload);
+    const auto b = command(right, skb3::CommandOp::simulation_advance, payload);
     NEON_CHECK(std::ranges::equal(a.bytes(), b.bytes()));
     NEON_CHECK(std::ranges::equal(checkpoint(left).bytes(), checkpoint(right).bytes()));
 }
@@ -88,61 +163,54 @@ static void advance_both(Session &left, Session &right, std::uint64_t steps) {
 void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     auto uninterrupted = make_session(config);
     auto sibling = make_session(config);
-    const auto empty_payload = [](Skb2Writer &w) { w.object(0); };
-    const auto started = command(*uninterrupted, skb2::CommandOp::game_start, empty_payload);
-    const auto other_start = command(*sibling, skb2::CommandOp::game_start, empty_payload);
+    const auto empty_payload = [](Skb3Writer &) {};
+    const auto started = command(*uninterrupted, skb3::CommandOp::game_start, empty_payload);
+    const auto other_start = command(*sibling, skb3::CommandOp::game_start, empty_payload);
     NEON_CHECK(std::ranges::equal(started.bytes(), other_start.bytes()));
 
     const auto initial_bytes = checkpoint(*uninterrupted);
-    const Skb2Doc initial(as_wire_string(initial_bytes));
-    const auto items = initial.root().at("state").at("items");
-    NEON_CHECK(items.size() == 2);
-    const auto owner = static_cast<Identity>(items.elem(0).at("id").as_number());
-    const auto start_job = [owner](Skb2Writer &w) {
-        w.object(3);
-        w.key("origin");
-        w.object(1);
-        w.field("kind", "tool");
-        w.field("ownerItemId", owner);
-        w.field("productionUid", 301U);
+    const auto initial = decode_snapshot(initial_bytes);
+    NEON_CHECK(initial.items.size() == 2);
+    const Identity owner = initial.items[0].id;
+    const auto start_job = [owner](Skb3Writer &w) {
+        w.u8(0); // origin: tool
+        w.varint(owner);
+        w.varint(301U);
     };
-    const auto paid = command(*uninterrupted, skb2::CommandOp::production_start, start_job);
-    const auto other_paid = command(*sibling, skb2::CommandOp::production_start, start_job);
+    const auto paid = command(*uninterrupted, skb3::CommandOp::production_start, start_job);
+    const auto other_paid = command(*sibling, skb3::CommandOp::production_start, start_job);
     NEON_CHECK(std::ranges::equal(paid.bytes(), other_paid.bytes()));
     advance_both(*uninterrupted, *sibling, 7);
 
     const auto saved = checkpoint(*uninterrupted);
-    const Skb2Doc saved_doc(as_wire_string(saved));
-    const auto saved_state = saved_doc.root().at("state");
-    const auto jobs = saved_state.at("jobs");
-    NEON_CHECK(jobs.size() == 1);
-    const auto remaining_ms = static_cast<std::uint64_t>(jobs.elem(0).at("remainingMs").as_number());
+    const auto saved_snap = decode_snapshot(saved);
+    NEON_CHECK(saved_snap.jobs.size() == 1);
+    const std::uint64_t remaining_ms = saved_snap.jobs[0].remaining_ms;
     NEON_CHECK(remaining_ms > 2 * kStepMs && remaining_ms % kStepMs == 0);
-    NEON_CHECK(saved_state.at("items").elem(0).at("schedule").at("201").at("remainingMs").as_number() == 200);
+    NEON_CHECK(saved_snap.items[0].schedule.size() == 1 && saved_snap.items[0].schedule[0].first == 201 &&
+               saved_snap.items[0].schedule[0].second == 200);
 
     auto restored = make_session(config, saved.bytes());
     NEON_CHECK(std::ranges::equal(saved.bytes(), checkpoint(*restored).bytes()));
     advance_both(*uninterrupted, *restored, 1);
     advance_both(*uninterrupted, *restored, remaining_ms / kStepMs - 2);
-    const auto before_due = checkpoint(*restored);
-    const Skb2Doc before_due_doc(as_wire_string(before_due));
-    const auto pending = before_due_doc.root().at("state").at("jobs");
-    NEON_CHECK(pending.size() == 1 && pending.elem(0).at("remainingMs").as_number() == kStepMs);
+    const auto before_due = decode_snapshot(checkpoint(*restored));
+    NEON_CHECK(before_due.jobs.size() == 1 && before_due.jobs[0].remaining_ms == kStepMs);
 
     advance_both(*uninterrupted, *restored, 1);
-    const auto settled = checkpoint(*restored);
-    const Skb2Doc settled_doc(as_wire_string(settled));
-    const auto settled_state = settled_doc.root().at("state");
-    NEON_CHECK(settled_state.at("jobs").size() == 0);
-    NEON_CHECK(settled_state.at("items").elem(0).at("counters").at("101").at("value").as_number() == 17);
+    const auto settled = decode_snapshot(checkpoint(*restored));
+    NEON_CHECK(settled.jobs.empty());
+    NEON_CHECK(settled.items[0].counters.size() == 1 && settled.items[0].counters[0].second == 17.0);
     advance_both(*uninterrupted, *restored, 3);
-    const auto continued = checkpoint(*restored);
-    const Skb2Doc continued_doc(as_wire_string(continued));
-    const auto continued_owner = continued_doc.root().at("state").at("items").elem(0);
-    NEON_CHECK(continued_owner.at("counters").at("101").at("value").as_number() == 18);
+    const auto continued = decode_snapshot(checkpoint(*restored));
+    NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18.0);
 
-    Skb2Writer inspection;
+    Skb3Writer inspection;
     restored->write_world_inspection(inspection);
-    const Skb2Doc inspected(as_wire_string(inspection));
-    NEON_CHECK(inspected.root().at("worldIntegrity").as_bool());
+    Skb3Reader ir(inspection.bytes());
+    ir.read_header(skb3::MessageKind::inspection);
+    NEON_CHECK(ir.text() == "engine");
+    NEON_CHECK(ir.read_bool() == true);
+    NEON_CHECK(ir.read_bool() == false);
+    ir.require_complete();
 }

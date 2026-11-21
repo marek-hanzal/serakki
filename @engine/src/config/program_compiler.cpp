@@ -6,7 +6,7 @@
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "protocol/skb2_reader.hpp"
+#include "protocol/skb3_reader.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -45,7 +45,7 @@ auto outcome_operand(Fn &&fn) -> Compiled<decltype(fn())> {
 
 } // namespace
 
-CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val) {
+CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val) {
     CondProgram prog;
     prog.uid = read_uid(cond_val.at("uid"));
     prog.owner_item = owner_item;
@@ -60,7 +60,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
     };
 
     struct Frame {
-        Skb2Val node;
+        Skb3Val node;
         DefUid group_uid = 0;
         std::uint32_t rule_index = kNoDef;
         std::uint32_t depth = 0;
@@ -68,7 +68,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
         std::optional<std::uint32_t> head;
         std::uint32_t next_child = 0;
         DefUid child_group_uid = 0;
-        Skb2Val children_arr{};
+        Skb3Val children_arr{};
     };
 
     std::vector<Frame> stack;
@@ -80,7 +80,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
         if (f.head) {
             if (f.next_child < f.children_arr.size()) {
                 const std::uint32_t cidx = f.next_child++;
-                const Skb2Val child = f.children_arr.elem(cidx);
+                const Skb3Val child = f.children_arr.elem(cidx);
                 stack.push_back(Frame{child, f.child_group_uid, cidx, f.depth + 1, f.inverted, {}, 0, 0, {}});
             } else {
                 auto &head_ins = out.cond_code_[*f.head];
@@ -91,7 +91,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
             continue;
         }
 
-        const Skb2Val node = f.node;
+        const Skb3Val node = f.node;
         const DefUid grp = f.group_uid;
         const std::uint32_t ridx = f.rule_index;
         const auto instr = static_cast<std::uint32_t>(out.cond_code_.size());
@@ -103,7 +103,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
 
             if (kind == "group") {
                 const DefUid guid = read_uid(node.at("uid"));
-                const Skb2Val ch = node.at("children");
+                const Skb3Val ch = node.at("children");
                 if (!ch.is_array()) syntax_err();
                 if (ch.size() == 0) {
                     push_fault({"", FaultKind::empty_group, 0}, instr, guid, kNoDef);
@@ -190,7 +190,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
                     push_fault({"", FaultKind::missing_group, q.selector.target.uid}, instr, grp, ridx);
             } else if (kind == "pattern") {
                 ins.op = CondOp::pattern;
-                const Skb2Val cells = node.at("cells");
+                const Skb3Val cells = node.at("cells");
                 if (!cells.is_array() || cells.size() == 0 || cells.size() > 8) syntax_err();
                 PatternOp pop{};
                 pop.cells.begin = static_cast<std::uint32_t>(out.pattern_cells_.size());
@@ -210,7 +210,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
                     PatternCell pc{};
                     pc.dx = static_cast<std::int8_t>(dx);
                     pc.dy = static_cast<std::int8_t>(dy);
-                    const Skb2Val ex = cv.at("expect");
+                    const Skb3Val ex = cv.at("expect");
                     if (ex.is_string() && ex.as_string() == "empty") {
                         pc.expect_empty = true;
                         pop.occ_empty_mask |= static_cast<std::uint16_t>(std::uint16_t{1} << bit);
@@ -240,7 +240,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
             } else if (kind == "atmosphere-phase") {
                 ins.op = CondOp::atmo_phase;
                 AtmoPhaseOp aop{};
-                const Skb2Val spv = node.at("space");
+                const Skb3Val spv = node.at("space");
                 const auto spt = spv.at("type").as_string();
                 if (spt == "origin") {
                     out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
@@ -290,14 +290,14 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb2Val cond_val
     return prog;
 }
 
-std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_available, bool allow_move) {
-    auto read_gate = [&](Skb2Val v, bool present) -> Compiled<DefRef> {
+std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_available, bool allow_move) {
+    auto read_gate = [&](Skb3Val v, bool present) -> Compiled<DefRef> {
         return outcome_operand([&] {
             return present ? ref_cond(read_opt_uid(v, "available")) : DefRef{};
         });
     };
 
-    auto read_dest = [&](Skb2Val v, bool drop) -> DestSpec {
+    auto read_dest = [&](Skb3Val v, bool drop) -> DestSpec {
         if (v.is_string() && v.as_string() == "previous") return {DestKind::previous, OwnerRole::self, DefRef{}};
         const DefRef nav_sp = !drop ? ref_space(read_uid(v.at("spaceUid"))) : DefRef{};
         const auto kind = v.at("type").as_string();
@@ -315,7 +315,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
         syntax_err();
     };
 
-    auto compile_effect = [&](Skb2Val ev) -> EffectInstr {
+    auto compile_effect = [&](Skb3Val ev) -> EffectInstr {
         EffectInstr res{};
         res.available = read_gate(ev, true);
         const auto tag = outcome_operand([&] { return ev.at("type").as_string(); });
@@ -372,7 +372,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
         } else if (t == "order") {
             res.body = OrderEff{
                 outcome_operand([&] {
-                    const Skb2Val tv = ev.at("target");
+                    const Skb3Val tv = ev.at("target");
                     OrderTargetSpec spec{};
                     if (!tv.is_object()) syntax_err();
                     const auto tt = tv.at("type").as_string();
@@ -421,7 +421,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
             if (!ie.is_self) {
                 ie.item = outcome_operand([&] { return ref_item(read_uid(ev.at("itemUid"))); });
                 ie.qty = outcome_operand([&] {
-                    const Skb2Val qv = ev.at("quantity");
+                    const Skb3Val qv = ev.at("quantity");
                     if (qv.is_number()) {
                         const auto n = read_u64(qv);
                         if (n == 0) syntax_err();
@@ -441,7 +441,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
         return res;
     };
 
-    auto compile_effect_array = [&](Skb2Val arr) -> Compiled<Slice> {
+    auto compile_effect_array = [&](Skb3Val arr) -> Compiled<Slice> {
         return outcome_operand([&] {
             if (!arr.is_array()) syntax_err();
             const auto begin = static_cast<std::uint32_t>(out.effects_.size());
@@ -451,7 +451,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
         });
     };
 
-    auto compile_chances_array = [&](Skb2Val arr) -> Compiled<Slice> {
+    auto compile_chances_array = [&](Skb3Val arr) -> Compiled<Slice> {
         return outcome_operand([&] {
             if (!arr.is_array() || arr.size() == 0) syntax_err();
             const auto begin = static_cast<std::uint32_t>(out.chances_.size());
@@ -474,7 +474,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
         });
     };
 
-    auto compile_choice = [&](Skb2Val cv, bool weighted) -> ChoiceBranch {
+    auto compile_choice = [&](Skb3Val cv, bool weighted) -> ChoiceBranch {
         ChoiceBranch cb{};
         cb.available = read_gate(cv, weighted);
         cb.weight = weighted ? outcome_operand([&] {
@@ -520,7 +520,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb2Val plan_val, bool with_availab
     if (prog.form) {
         if (*prog.form == OutcomeForm::weighted) {
             prog.choices = outcome_operand([&] {
-                const Skb2Val sets = plan_val.at("sets");
+                const Skb3Val sets = plan_val.at("sets");
                 if (!sets.is_array() || sets.size() == 0) syntax_err();
                 const auto begin = static_cast<std::uint32_t>(out.choices_.size());
                 std::vector<ChoiceBranch> tmp;

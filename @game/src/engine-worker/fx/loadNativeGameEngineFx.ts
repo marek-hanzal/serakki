@@ -16,7 +16,7 @@ export const loadNativeGameEngineFx = (filename: string): Effect.Effect<EngineBi
 				readonly wireFormat?: unknown;
 			} = requireNativeFn(filename);
 			const wireFormat = binding.wireFormat;
-			if (wireFormat !== "serakki-binary-2")
+			if (wireFormat !== "serakki-binary-3")
 				throw new Error("Unsupported native wire format.");
 			return {
 				host: "native",

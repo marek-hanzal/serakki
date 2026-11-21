@@ -1,9 +1,15 @@
-/** Protocol assignments shared with the native SKB2 reader and writer. */
-export const Skb2 = {
-	Magic: 0x32424b53,
+/** Protocol assignments shared against `docs/skb3.md`. */
+export const Skb3 = {
+	Magic: 0x33424b53,
 	MessageKind: {
-		Value: 0,
-		CommandReply: 1,
+		Construct: 0,
+		Command: 1,
+		Query: 2,
+		Control: 3,
+		Snapshot: 4,
+		Inspection: 5,
+		Failure: 6,
+		Value: 7,
 	},
 	Command: {
 		"session.preferences": 1,

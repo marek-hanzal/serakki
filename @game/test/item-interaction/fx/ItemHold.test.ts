@@ -1,4 +1,4 @@
-import { Skb2 } from "~/engine-worker/constant/Skb2";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
@@ -232,7 +232,7 @@ describe("player Item hold", () => {
 							error: [
 								EngineErrorCode.ItemHeldError,
 								[
-									Skb2.FailureField.itemId,
+									Skb3.FailureField.itemId,
 									target.id,
 								],
 							],
@@ -587,7 +587,7 @@ describe("player Item hold", () => {
 						fixture.binding.decodeFn(
 							fixture.engine.query(
 								fixture.binding.encodeFn({
-									op: Skb2.Query["checkpoint.save"],
+									op: Skb3.Query["checkpoint.save"],
 									payload: {},
 								}),
 							),

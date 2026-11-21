@@ -2,7 +2,7 @@
 #pragma once
 
 #include "outcome/outcome_types.hpp"
-#include "protocol/skb2.hpp"
+#include "protocol/skb3.hpp"
 #include "world/receipts.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
@@ -126,7 +126,7 @@ struct DropIgnored {
 };
 
 struct DropRejected {
-    skb2::DropRejectedReason reason = skb2::DropRejectedReason::blocked;
+    skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
     Identity id = 0;
     Identity target = 0;
 };
@@ -168,7 +168,7 @@ class MovementService {
 
     [[nodiscard]] std::optional<SelectedContact> select_contact(DefIdx dragged, DefIdx target) const;
 
-    [[nodiscard]] skb2::DropKind preview_drop(const World &world, const DropCommand &cmd) const;
+    [[nodiscard]] skb3::DropKind preview_drop(const World &world, const DropCommand &cmd) const;
 
     DropResult execute_drop(
         World &world,
@@ -214,8 +214,8 @@ class MovementService {
     };
 
     struct DropPlan {
-        skb2::DropKind kind = skb2::DropKind::reject;
-        skb2::DropRejectedReason reason = skb2::DropRejectedReason::blocked;
+        skb3::DropKind kind = skb3::DropKind::reject;
+        skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
         Slot source_slot = kNoSlot;
         Slot target_slot = kNoSlot;
         std::optional<SelectedContact> contact;
