@@ -35,11 +35,10 @@ export const CounterFields = ({
 				label="Initial value"
 				name={`counter-${value.uid}-initial`}
 				value={value.initial}
-				step={0.01}
 				min={-1_000_000}
 				max={1_000_000}
 				clearLabel="Clear"
-				description="The value for a newly created instance. Enter it explicitly within the bounds. Saved instances keep their current values."
+				description="The whole value for a newly created instance. Enter it explicitly within the bounds. Saved instances keep their current values."
 				error={readStudioFormValidationErrorFn(validationIssues, "initial")}
 				onChangeFn={(initial) =>
 					onChangeFn({
@@ -65,7 +64,6 @@ export const CounterFields = ({
 								label={bound === "min" ? "Minimum" : "Maximum"}
 								name={`counter-${value.uid}-${bound}`}
 								value={limit ?? Number.NaN}
-								step={0.01}
 								min={-1_000_000}
 								max={1_000_000}
 								required={false}

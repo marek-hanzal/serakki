@@ -247,7 +247,7 @@ read one project.json + declared typed media
 
 ## Item Counters
 
-- [`CounterSchema`](../../@game/src/counter/schema/CounterSchema.ts) is the project catalogue; [`InitialCounterSchema`](../../@game/src/counter/schema/InitialCounterSchema.ts) is new-instance equipment only, with at least one bound, `min <= max` and the initial within the bounds; [`CounterNumberSchema`](../../@game/src/counter/schema/CounterNumberSchema.ts) owns precision, and TS and C++ reject nonfinite or out-of-range input before rounding.
+- [`CounterSchema`](../../@game/src/counter/schema/CounterSchema.ts) is the project catalogue. [`InitialCounterSchema`](../../@game/src/counter/schema/InitialCounterSchema.ts) specifies new-instance equipment with at least one bound, `min <= max` and the initial within the bounds. [`CounterNumberSchema`](../../@game/src/counter/schema/CounterNumberSchema.ts) owns the whole-number contract for values, bounds and deltas.
 - Runtime [`CounterStateSchema`](../../@game/src/counter/schema/CounterStateSchema.ts) is validated against the catalogue and its own bounds, not the Item's initial set; hydration never clips or reinitializes.
 - Rules and Outcomes may select any catalogue Counter, declared initially or not. Deletion guards protect catalogue references in initial equipment, Conditions and Outcomes. Project form drafts never carry Counters. Runtime meaning: [game.md](game.md#counters).
 

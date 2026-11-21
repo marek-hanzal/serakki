@@ -1,4 +1,4 @@
-// long-file: 1212 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1220 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
@@ -95,6 +95,14 @@ const safeIntFn = (writer: Writer, value: unknown, positive: boolean): void => {
 		return;
 	}
 	varintFn(writer, value);
+};
+
+const zigzagFn = (writer: Writer, value: unknown): void => {
+	if (typeof value !== "number" || !Number.isInteger(value)) {
+		writer.invalid = true;
+		return;
+	}
+	varintFn(writer, value < 0 ? -value * 2 - 1 : value * 2);
 };
 
 const uidFn = (writer: Writer, value: unknown): void => {
@@ -415,9 +423,9 @@ const encodeCheckpointItemFn = (writer: Writer, elem: unknown): void => {
 			const mn = propFn(writer, cs, "min");
 			const mx = propFn(writer, cs, "max");
 			byteFn(writer, (mn !== undefined ? 1 : 0) | (mx !== undefined ? 2 : 0));
-			f64Fn(writer, propFn(writer, cs, "value"));
-			if (mn !== undefined) f64Fn(writer, mn);
-			if (mx !== undefined) f64Fn(writer, mx);
+			zigzagFn(writer, propFn(writer, cs, "value"));
+			if (mn !== undefined) zigzagFn(writer, mn);
+			if (mx !== undefined) zigzagFn(writer, mx);
 		}
 	}
 	if (schedule !== undefined) {

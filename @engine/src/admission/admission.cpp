@@ -131,11 +131,11 @@ Checkpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
             for (std::size_t j = 0; j < cn; ++j) {
                 const Uid cuid = r.uid();
                 const std::uint8_t cfl = r.flags(3U);
-                const auto val = CounterVal::admit(r.f64());
+                const auto val = CounterVal::admit_integer(r.zigzag());
                 CounterState st{val.value_or(CounterVal{}), {}};
                 if (!val) semantic_bad = true;
                 if (cfl & 1U) {
-                    const auto mn = CounterVal::admit(r.f64());
+                    const auto mn = CounterVal::admit_integer(r.zigzag());
                     if (!mn)
                         semantic_bad = true;
                     else {
@@ -144,7 +144,7 @@ Checkpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
                     }
                 }
                 if (cfl & 2U) {
-                    const auto mx = CounterVal::admit(r.f64());
+                    const auto mx = CounterVal::admit_integer(r.zigzag());
                     if (!mx)
                         semantic_bad = true;
                     else {

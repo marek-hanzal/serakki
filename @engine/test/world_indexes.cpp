@@ -193,20 +193,20 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
         ReceiptArena receipts;
         serakki::random::RandomService random({1, 2, 3, 4});
         simulation.advance(world, receipts, random, 3);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{600});
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{6});
         simulation.advance(world, receipts, random, due_step - 4);
         NEON_CHECK(world.find_job(job_id) == job && world.job_remaining_ms(job) == kStepMs);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{2000});
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{20});
         simulation.advance(world, receipts, random, 1);
         NEON_CHECK(world.find_job(job_id) == kNoSlot && world.item_job_slot(owner) == kNoSlot);
-        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{1700});
+        NEON_CHECK(world.counter_value(owner, counter) == CounterVal{17});
     };
 
     {
         World::Savepoint rejected(world);
         finish_job();
     }
-    NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{500});
+    NEON_CHECK(world.time() == start_time && world.counter_value(owner, counter) == CounterVal{5});
     NEON_CHECK(world.find_job(job_id) == job && world.item_job_slot(owner) == job);
     NEON_CHECK(world.job_remaining_ms(job) == runtime_ms && world.item_timer_remaining(owner, 0) == start_timer);
 

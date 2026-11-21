@@ -68,7 +68,7 @@ void test_world_savepoint_model(const Config &cfg) {
         for (std::size_t x = 0; x < 2; ++x) {
             const Slot slot = world.occupant_at(home, x, 0);
             check(slot != kNoSlot, "missing initial Item");
-            live[0][x] = {world.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{500}};
+            live[0][x] = {world.handle_of(slot), world.item_id(slot), world.item_rev(slot), CounterVal{5}};
         }
         // Identity issuance survives both rollback and temporary rewind.
         Identity cursor = world.identity_cursor();
@@ -189,7 +189,7 @@ void test_world_savepoint_model(const Config &cfg) {
 
                 begin_step("change initial Item Counter after rollback");
                 auto &original = live[0][0];
-                constexpr CounterVal retained_delta{7};
+                const CounterVal retained_delta{round % 4 < 2 ? 1 : -1};
                 (void)world.apply_counter_delta(original.handle.slot, counter, retained_delta);
                 original.counter->units += retained_delta.units;
                 original.revision = ++cursor;

@@ -53,10 +53,13 @@ All fields are positional in the exact order listed. No field names appear on th
 3. `y: varint`
 
 ### `CounterState`
+
+Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]`.
+
 1. `flags: u8` — bit `0`: has `min`, bit `1`: has `max` (bits `2..7` must be `0`)
-2. `value: f64`
-3. `[min: f64]` if bit `0`
-4. `[max: f64]` if bit `1`
+2. `value: zigzag`
+3. `[min: zigzag]` if bit `0`
+4. `[max: zigzag]` if bit `1`
 
 ### `StateItem`
 1. `id: varint`

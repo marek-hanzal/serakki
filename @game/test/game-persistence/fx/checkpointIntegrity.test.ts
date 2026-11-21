@@ -192,3 +192,24 @@ it("refuses to encode checkpoints with Job times beyond the exact integer range"
 		}).ok,
 	).toBe(false);
 });
+
+it("refuses to encode a fractional Counter in a checkpoint", () => {
+	const checkpoint = createCheckpointFn();
+	const owner = checkpoint.state.items[0];
+	if (owner === undefined) throw new Error("Expected a Counter owner.");
+	owner.counters = {
+		[U.charge]: {
+			value: 8.5,
+			min: 0,
+			max: 10,
+		},
+	};
+	expect(
+		encodeEngineMessageFn({
+			op: Skb3.Query["checkpoint.validate"],
+			payload: {
+				checkpoint,
+			},
+		}).ok,
+	).toBe(false);
+});

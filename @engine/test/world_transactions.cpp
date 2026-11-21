@@ -50,17 +50,17 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     const Identity orig_rev0 = w.item_rev(it0);
     const Identity orig_rev1 = w.item_rev(it1);
     const auto orig_c0 = w.counter_state(it0, 0);
-    NEON_CHECK(orig_c0 && orig_c0->value.units == 500);
+    NEON_CHECK(orig_c0 && orig_c0->value.units == 5);
     const serakki::counter::state::CounterState transferred{
-        CounterVal{900}, CounterBounds{200, 1200, orig_c0->bounds.mask}
+        CounterVal{9}, CounterBounds{2, 12, orig_c0->bounds.mask}
     };
 
     {
         World::Savepoint sp(w);
         const std::size_t m0 = w.undo_mark();
 
-        auto d = w.apply_counter_delta(it0, 0, CounterVal{250});
-        NEON_CHECK(d && d->second.value.units == 750 && w.item_rev(it0) != orig_rev0);
+        auto d = w.apply_counter_delta(it0, 0, CounterVal{2});
+        NEON_CHECK(d && d->second.value.units == 7 && w.item_rev(it0) != orig_rev0);
         const Identity delta_rev = w.item_rev(it0);
         const std::size_t before_transfer = w.undo_mark();
         w.set_or_add_counter(it0, 101, 0, transferred);

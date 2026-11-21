@@ -19,7 +19,7 @@ it("projects a saved Counter its Item does not declare in UID order with only it
 		title: "Foreign",
 	});
 	checkpoint.state.items[0]!.counters![foreign] = {
-		value: 2.5,
+		value: 2,
 		min: -1,
 	};
 	await Effect.runPromise(
@@ -29,12 +29,12 @@ it("projects a saved Counter its Item does not declare in UID order with only it
 				expect((yield* readDetailFx(fixture.execution)).counters).toEqual([
 					{
 						uid: foreign,
-						value: 2.5,
+						value: 2,
 						min: -1,
 					},
 					{
 						uid: D.energy,
-						value: 3.25,
+						value: 3,
 						min: 0,
 						max: 10,
 					},

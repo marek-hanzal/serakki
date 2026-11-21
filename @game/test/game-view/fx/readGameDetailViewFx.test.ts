@@ -212,7 +212,7 @@ it("keeps the same watch and identity through real committed Counter changes", a
 				expect(detail.counters).toEqual([
 					{
 						uid: D.energy,
-						value: 2.25,
+						value: 2,
 						min: 0,
 						max: 10,
 					},
@@ -260,7 +260,7 @@ it("projects independently owned recipes and paid material from one native snaps
 				expect(detail.counters).toEqual([
 					{
 						uid: D.energy,
-						value: 3.25,
+						value: 3,
 						min: 0,
 						max: 10,
 					},
@@ -321,7 +321,7 @@ it("follows replacements between publications and retains the exact terminal sub
 				const config = createDetailConfigFn(),
 					checkpoint = createDetailCheckpointFn();
 				checkpoint.state.jobs = [];
-				checkpoint.state.items[0]!.counters![D.energy]!.value = 1.5;
+				checkpoint.state.items[0]!.counters![D.energy]!.value = 1;
 				const line = config.items[1]?.production?.lines.find(
 					(line) => line.uid === D.first,
 				);
@@ -391,7 +391,7 @@ it("follows replacements between publications and retains the exact terminal sub
 				expect(detail.counters).toEqual([
 					{
 						uid: D.energy,
-						value: 1.5,
+						value: 1,
 						min: 0,
 						max: 10,
 					},

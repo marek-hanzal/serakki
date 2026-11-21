@@ -7,21 +7,24 @@
 
 namespace neon {
 
-// Canonical Counter value in hundredths: [-100,000,000 .. +100,000,000] (i.e. [-1e6 .. +1e6]).
+/**
+ * Whole signed amount shared by Counter state, Outcome deltas and Rule thresholds.
+ * The numeric limit caps saturation even when the Item has only one authored bound.
+ */
 struct CounterVal {
-    static constexpr std::int32_t kMaxAbs = 100'000'000;
+    static constexpr std::int32_t kMaxAbs = 1'000'000;
 
     std::int32_t units = 0;
 
-    [[nodiscard]] static std::optional<CounterVal> admit(double v) noexcept {
-        if (!std::isfinite(v) || std::abs(v) > 1'000'000.0) return {};
-        const double scaled = v * 100.0;
-        const double fl = std::floor(scaled);
-        const auto rounded = static_cast<std::int32_t>(fl + (scaled - fl >= 0.5 ? 1.0 : 0.0));
-        return CounterVal{rounded};
+    [[nodiscard]] static std::optional<CounterVal> admit(double value) noexcept {
+        if (!(value >= -kMaxAbs && value <= kMaxAbs) || std::trunc(value) != value) return {};
+        return CounterVal{static_cast<std::int32_t>(value)};
     }
 
-    [[nodiscard]] double number() const noexcept { return static_cast<double>(units) / 100.0; }
+    [[nodiscard]] static constexpr std::optional<CounterVal> admit_integer(std::int64_t value) noexcept {
+        if (value < -kMaxAbs || value > kMaxAbs) return {};
+        return CounterVal{static_cast<std::int32_t>(value)};
+    }
 
     friend constexpr bool operator==(CounterVal, CounterVal) noexcept = default;
 };
@@ -45,13 +48,17 @@ struct CounterBounds {
         return true;
     }
 
-    [[nodiscard]] CounterVal apply(CounterVal v, CounterVal delta) const noexcept {
-        std::int64_t sum = static_cast<std::int64_t>(v.units) + delta.units;
-        sum = std::clamp<std::int64_t>(sum, -CounterVal::kMaxAbs, CounterVal::kMaxAbs);
-        if (mask & kHasMin) sum = std::max<std::int64_t>(sum, min_u);
-        if (mask & kHasMax) sum = std::min<std::int64_t>(sum, max_u);
-        sum = std::clamp<std::int64_t>(sum, -CounterVal::kMaxAbs, CounterVal::kMaxAbs);
-        return CounterVal{static_cast<std::int32_t>(sum)};
+    /**
+     * Each supplied limit has passed the numeric guard. Apply the lower and
+     * then upper limit even in a provisional State with inverted bounds.
+     */
+    [[nodiscard]] CounterVal apply(CounterVal value, CounterVal delta) const noexcept {
+        const std::int64_t sum = static_cast<std::int64_t>(value.units) + delta.units;
+        const auto lower = (mask & kHasMin) ? min_u : -CounterVal::kMaxAbs;
+        const auto upper = (mask & kHasMax) ? max_u : CounterVal::kMaxAbs;
+        return CounterVal{static_cast<std::int32_t>(
+            std::min<std::int64_t>(upper, std::max<std::int64_t>(lower, sum))
+        )};
     }
 
     friend constexpr bool operator==(CounterBounds, CounterBounds) noexcept = default;

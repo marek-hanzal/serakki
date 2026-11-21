@@ -1781,10 +1781,10 @@
 			]
 		},
 		"CounterNumberSchema": {
-			"type": "number",
+			"type": "integer",
 			"minimum": -1000000,
 			"maximum": 1000000,
-			"description": "A finite Counter value from -1,000,000 to 1,000,000, rounded to whole hundredths on admission. The technical guard is not an authored minimum or maximum."
+			"description": "A signed whole Counter amount from -1,000,000 to 1,000,000. Item Counters can define narrower gameplay bounds."
 		},
 		"ConditionSchema": {
 			"type": "object",

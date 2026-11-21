@@ -63,7 +63,6 @@ export const CounterRuleFields = ({
 				<StudioNumberControl
 					label="Minimum value"
 					value={value.min ?? Number.NaN}
-					step={0.01}
 					min={-1_000_000}
 					max={1_000_000}
 					required={false}
@@ -108,7 +107,6 @@ export const CounterRuleFields = ({
 				<StudioNumberControl
 					label="Maximum value"
 					value={value.max ?? Number.NaN}
-					step={0.01}
 					min={-1_000_000}
 					max={1_000_000}
 					required={false}

@@ -32,8 +32,7 @@ export const CounterOutcomeFields = ({
 				clearLabel="Clear"
 				min={-1_000_000}
 				max={1_000_000}
-				step={0.01}
-				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. A present Counter is clipped to its own current bounds. A missing Counter does nothing."
+				description="A positive whole amount adds to the Counter, a negative amount subtracts, and zero leaves it unchanged. A present Counter is clipped to its own current bounds. A missing Counter does nothing."
 				error={readStudioFormValidationErrorFn(validationIssues, "delta")}
 				onChangeFn={(delta) =>
 					onChangeFn({

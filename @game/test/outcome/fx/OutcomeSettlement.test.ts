@@ -50,9 +50,9 @@ it.effect(
 					playlistUid: U.night,
 				},
 				counterChangeFn(5),
-				counterChangeFn(-10.25),
-				counterChangeFn(0.1),
-				counterChangeFn(0.2),
+				counterChangeFn(-11),
+				counterChangeFn(1),
+				counterChangeFn(2),
 			]);
 			const config = configFn(outcome, 3, ownerCounters),
 				line = config.items[U.owner].production?.lines[0];
@@ -118,7 +118,7 @@ it.effect(
 				[U.charge]: {
 					min: 0,
 					max: 10,
-					value: 0.3,
+					value: 3,
 				},
 			});
 			expect(
@@ -144,11 +144,11 @@ it.effect(
 					],
 					[
 						0,
-						0.1,
+						1,
 					],
 					[
-						0.1,
-						0.3,
+						1,
+						3,
 					],
 				].map(([previous, value]) => ({
 					previous: {
@@ -197,7 +197,7 @@ it.effect("rolls navigation back with failed item placement, including repeated 
 	Effect.gen(function* () {
 		const first = tableFn([
 			counterChangeFn(5),
-			counterChangeFn(-10.25),
+			counterChangeFn(-11),
 			{
 				type: "playlist",
 				playlistUid: U.ambient,

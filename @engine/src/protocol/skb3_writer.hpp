@@ -88,9 +88,9 @@ class Skb3Writer {
 
     void write_counter(serakki::counter::state::CounterState c) {
         u8(c.bounds.mask);
-        hundredths_i64(c.value.units);
-        if (c.bounds.mask & CounterBounds::kHasMin) hundredths_i64(c.bounds.min_u);
-        if (c.bounds.mask & CounterBounds::kHasMax) hundredths_i64(c.bounds.max_u);
+        zigzag(c.value.units);
+        if (c.bounds.mask & CounterBounds::kHasMin) zigzag(c.bounds.min_u);
+        if (c.bounds.mask & CounterBounds::kHasMax) zigzag(c.bounds.max_u);
     }
 
     void write_failure(const Failure &f);

@@ -35,7 +35,7 @@ export const createDetailConfigFn = () => {
 	producer.counters = [
 		{
 			uid: D.energy,
-			initial: 3.25,
+			initial: 3,
 			min: 0,
 			max: 10,
 		},
@@ -169,7 +169,7 @@ export const createDetailCheckpointFn = () =>
 					},
 					counters: {
 						[D.energy]: {
-							value: 3.25,
+							value: 3,
 							min: 0,
 							max: 10,
 						},

@@ -40,7 +40,7 @@ Hint: item_section_read edit_item_sections Counter RuleSet Condition Production 
 Hint: Counter initial bounds counters catalogue counterUid
 
 - Project `counters` is the global catalogue of `{ uid, title }`, edited with `edit_project`. It has no values or bounds.
-- Each Item's `counters` holds `{ uid, initial, min?, max? }` for new instances; at least one bound is required and `initial` must fit them. Values round to hundredths.
+- Each Item's `counters` holds `{ uid, initial, min?, max? }` for new instances. Enter whole numbers and provide at least one bound containing the initial value.
 
 ```js
 const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));

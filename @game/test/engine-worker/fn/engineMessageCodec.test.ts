@@ -1,4 +1,4 @@
-// long-file: 303 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
+// long-file: 307 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
 import { describe, expect, it } from "@effect/vitest";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
@@ -207,11 +207,13 @@ describe("C++ SKB3 binary message bytes", () => {
 			varintFn(0xffffffff),
 			varintFn(10),
 			3,
-			shortF64Fn(0),
-			shortF64Fn(-125),
-			shortF64Fn(10000),
 			0,
-			shortF64Fn(150),
+			3, // min -2
+			varintFn(200), // max 100
+			3,
+			4, // value 2
+			3,
+			varintFn(200),
 			0, // outcome ok
 			varintFn(100), // simulatedMs
 			longF64Fn(0.125), // coreMs
@@ -244,11 +246,13 @@ describe("C++ SKB3 binary message bytes", () => {
 					counterUid: 10,
 					previous: {
 						value: 0,
-						min: -1.25,
+						min: -2,
 						max: 100,
 					},
 					state: {
-						value: 1.5,
+						value: 2,
+						min: -2,
+						max: 100,
 					},
 				},
 			],

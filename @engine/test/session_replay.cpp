@@ -86,7 +86,7 @@ static std::span<const std::uint8_t> checkpoint_body(const Skb3Writer &reply) {
 struct DecodedCheckpoint {
     struct Item {
         Identity id = 0;
-        std::vector<std::pair<Uid, double>> counters;
+        std::vector<std::pair<Uid, std::int64_t>> counters;
         std::vector<std::pair<Uid, std::uint64_t>> schedule;
     };
     struct Job {
@@ -129,9 +129,9 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
             for (std::size_t j = 0; j < cn; ++j) {
                 const Uid cuid = r.uid();
                 const std::uint8_t cfl = r.flags(3U);
-                const double val = r.f64();
-                if (cfl & 1U) (void)r.f64();
-                if (cfl & 2U) (void)r.f64();
+                const auto val = r.zigzag();
+                if (cfl & 1U) (void)r.zigzag();
+                if (cfl & 2U) (void)r.zigzag();
                 it.counters.emplace_back(cuid, val);
             }
         }
@@ -218,10 +218,10 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     advance_both(*uninterrupted, *restored, 1);
     const auto settled = decode_checkpoint(checkpoint(*restored));
     NEON_CHECK(settled.jobs.empty());
-    NEON_CHECK(settled.items[0].counters.size() == 1 && settled.items[0].counters[0].second == 17.0);
+    NEON_CHECK(settled.items[0].counters.size() == 1 && settled.items[0].counters[0].second == 17);
     advance_both(*uninterrupted, *restored, 3);
     const auto continued = decode_checkpoint(checkpoint(*restored));
-    NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18.0);
+    NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18);
 
     Skb3Writer inspection;
     restored->write_world_inspection(inspection);

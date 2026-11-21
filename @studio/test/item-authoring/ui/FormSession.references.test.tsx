@@ -165,7 +165,7 @@ it("keeps unsaved local references together through Save", async () => {
 	for (const [field, value] of [
 		[
 			"initial",
-			"4.25",
+			"4",
 		],
 		[
 			"min",
@@ -222,7 +222,7 @@ it("keeps unsaved local references together through Save", async () => {
 	const [initialCounter] = session.form.state.values.counters;
 	expect(initialCounter).toMatchObject({
 		uid: counterUid,
-		initial: 4.25,
+		initial: 4,
 		min: 0,
 		max: 10,
 	});
@@ -285,7 +285,7 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
-			initial: 4.25,
+			initial: 4,
 			min: 0,
 			max: 10,
 		}),

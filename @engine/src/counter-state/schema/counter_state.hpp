@@ -12,8 +12,8 @@ namespace serakki::counter::state {
  */
 struct CounterState {
     /**
-     * Counter value stored in fixed-point hundredths. Rules can inspect it,
-     * and Counter Outcomes change it by applying a delta within the bounds.
+     * Signed whole amount read by Rules and changed by Counter Outcomes.
+     * The result of a delta saturates at this instance's effective bounds.
      */
     neon::CounterVal value{};
 

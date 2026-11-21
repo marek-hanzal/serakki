@@ -1,4 +1,4 @@
-// long-file: 1904 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1910 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -247,27 +247,33 @@ const locationFn = (reader: Reader) => ({
 	},
 });
 
+const zigzagFn = (reader: Reader): number => {
+	const encoded = varintFn(reader);
+	const half = Math.floor(encoded / 2);
+	return encoded % 2 === 0 ? half : -half - 1;
+};
+
 const counterFn = (reader: Reader) => {
 	switch (byteFn(reader)) {
 		case 0:
 			return {
-				value: f64Fn(reader),
+				value: zigzagFn(reader),
 			};
 		case 1:
 			return {
-				value: f64Fn(reader),
-				min: f64Fn(reader),
+				value: zigzagFn(reader),
+				min: zigzagFn(reader),
 			};
 		case 2:
 			return {
-				value: f64Fn(reader),
-				max: f64Fn(reader),
+				value: zigzagFn(reader),
+				max: zigzagFn(reader),
 			};
 		case 3:
 			return {
-				value: f64Fn(reader),
-				min: f64Fn(reader),
-				max: f64Fn(reader),
+				value: zigzagFn(reader),
+				min: zigzagFn(reader),
+				max: zigzagFn(reader),
 			};
 		default:
 			reader.invalid = true;

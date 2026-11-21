@@ -174,11 +174,23 @@ static void test_clock_and_counter() {
     for (int i = 0; i < 38400; ++i) c = c->next_step();
     NEON_CHECK(c->units == 0);
 
-    CounterBounds b{0, 1000, CounterBounds::kHasMin | CounterBounds::kHasMax};
+    CounterBounds b{-2, 10, CounterBounds::kHasMin | CounterBounds::kHasMax};
     auto v = CounterVal::admit(5.0);
     auto d = CounterVal::admit(10.0);
-    NEON_CHECK(v && d);
-    NEON_CHECK(b.apply(*v, *d).units == 1000);
+    NEON_CHECK(v && v->units == 5 && d);
+    NEON_CHECK(!CounterVal::admit(-0.5));
+    NEON_CHECK(!CounterVal::admit_integer(CounterVal::kMaxAbs + 1));
+    NEON_CHECK(b.apply(*v, *d).units == 10);
+    NEON_CHECK(b.apply(*v, CounterVal{-10}).units == -2);
+
+    constexpr CounterVal ceiling{CounterVal::kMaxAbs};
+    constexpr CounterVal floor{-CounterVal::kMaxAbs};
+    constexpr CounterBounds only_min{-2, 0, CounterBounds::kHasMin};
+    constexpr CounterBounds only_max{0, 10, CounterBounds::kHasMax};
+    NEON_CHECK(only_min.apply(ceiling, CounterVal{1}) == ceiling);
+    NEON_CHECK(only_max.apply(floor, CounterVal{-1}) == floor);
+    constexpr CounterBounds inverted{4, 2, CounterBounds::kHasMin | CounterBounds::kHasMax};
+    NEON_CHECK(inverted.apply(*v, CounterVal{-10}).units == 2);
 }
 
 static void test_skb3_tagged_admission() {

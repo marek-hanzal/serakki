@@ -12,7 +12,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { admitFx, checkpointFn, config, state, U } from "./fromStateFx.test/fixture";
 describe("C++ State admission", () => {
-	it.effect("normalizes raw numeric input before gameplay reads", () =>
+	it.effect("wraps admitted world time and restores signed Counters exactly", () =>
 		Effect.gen(function* () {
 			const loaded = GameConfigSchema.parse({
 				...config,
@@ -22,7 +22,7 @@ describe("C++ State admission", () => {
 						counters: [
 							{
 								uid: U.focus,
-								initial: -1.125,
+								initial: -1,
 								min: -2,
 								max: 2,
 							},
@@ -39,7 +39,7 @@ describe("C++ State admission", () => {
 						[U.focus]: {
 							min: -2,
 							max: 2,
-							value: index === 0 ? -1.125 : -0.005,
+							value: index === 0 ? -1 : 0,
 						},
 					},
 				})),
@@ -47,7 +47,7 @@ describe("C++ State admission", () => {
 			const result = yield* admitFx(input, loaded);
 			expect(Result.isSuccess(result)).toBe(true);
 			if (!Result.isSuccess(result)) throw new Error("Numeric restore was rejected.");
-			// Assert raw decoded numbers before the normalizing public State schema runs.
+			// Inspect the native Checkpoint before the public State schema runs.
 			expect(result.success).toMatchObject({
 				state: {
 					time: 0,
@@ -57,7 +57,7 @@ describe("C++ State admission", () => {
 								[U.focus]: {
 									min: -2,
 									max: 2,
-									value: -1.12,
+									value: -1,
 								},
 							},
 						},
@@ -75,7 +75,7 @@ describe("C++ State admission", () => {
 			});
 			const value = CheckpointSchema.parse(result.success);
 			expect(Object.is(value.state.items[1]?.counters?.[U.focus]?.value, -0)).toBe(false);
-			expect(loaded.items[U.tree]?.counters?.[0]?.initial).toBe(-1.12);
+			expect(loaded.items[U.tree]?.counters?.[0]?.initial).toBe(-1);
 		}),
 	);
 	it.effect(
