@@ -10,7 +10,7 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
-					"^(?:main|preload)/index[.]ts$|^utility/game-engine[.]ts$",
+					"^(?:main|preload|engine)/index[.]ts$",
 					// The standalone CLI prepares catalog bundles.
 					"^src/game-catalog/fx/stageBundledGamesFx[.]ts$",
 					"^test/setup[.]ts$",
@@ -41,7 +41,7 @@ module.exports = {
 				"Start generated type registration may recurse through getRouter; every runtime cycle remains forbidden.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 			},
 			to: {
 				circular: true,
@@ -82,7 +82,7 @@ module.exports = {
 			comment: "Production code does not execute packages installed only for development.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
 				],
@@ -105,7 +105,7 @@ module.exports = {
 			comment: "Shipped code never executes repository-only commands or development tooling.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 			},
 			to: {
 				path: "^[.][.]/tool(?:/|$)",
@@ -129,7 +129,7 @@ module.exports = {
 				"Tests may consume active code; active code never consumes tests or test support.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 			},
 			to: {
 				path: "^test(?:/|$)|[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
@@ -141,7 +141,7 @@ module.exports = {
 				"UI consumes non-UI providers. Modules outside UI and application composition never import UI implementation.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
@@ -159,7 +159,7 @@ module.exports = {
 				"Routes are terminal application composition. Active code provides behavior to routes and never imports route registration or route-private helpers.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/(?:@routes(?:/|$)|routeTree[.]gen[.]ts$)",
 				],
@@ -225,7 +225,7 @@ module.exports = {
 				path: "^src/filesystem-write(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/filesystem-write(?:/|$)",
 					"^src/effect-cause(?:/|$)",
@@ -241,7 +241,7 @@ module.exports = {
 				path: "^src/effect-cause(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/effect-cause(?:/|$)",
 				],
@@ -256,7 +256,7 @@ module.exports = {
 				path: "^src/game-value(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/game-value(?:/|$)",
 				],
@@ -271,7 +271,7 @@ module.exports = {
 				path: "^src/item-revision(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/item-revision(?:/|$)",
 					"^src/runtime-identity/schema/RuntimeIdSchema[.]ts$",
@@ -332,7 +332,7 @@ module.exports = {
 				"Only the physical renderer entrypoint starts the explicit downstream bootstrap owner.",
 			severity: "error",
 			from: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^src/renderer/fx/(?:bootstrapRendererFx|activateDesktopDocumentFx)[.]ts$",
 					"^src/router[.]tsx$",
@@ -389,7 +389,7 @@ module.exports = {
 				path: "^preload(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
+				path: "^(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
 					"^contract(?:/|$)",
 					"^preload(?:/|$)",

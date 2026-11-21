@@ -12,7 +12,7 @@ import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import type { TrustedRenderer } from "./security/TrustedRenderer";
 import { readDesktopEngineAddonPathFx } from "./readDesktopEngineAddonPathFx";
 
-/** Main owns utility lifetime and fixed module paths; gameplay travels over the transferred port. */
+/** Main owns the engine process lifetime and fixed module paths; gameplay travels over the transferred port. */
 export const registerGameEngineIpcFx = Effect.fn("registerGameEngineIpcFx")(function* (
 	trustedRenderer: TrustedRenderer,
 ) {
@@ -47,7 +47,7 @@ export const registerGameEngineIpcFx = Effect.fn("registerGameEngineIpcFx")(func
 				: null;
 		const [port] = event.ports;
 		if (
-			// biome-ignore lint/plugin/review-long-condition: Connection format, port count, live-process quota and trusted sender must all pass before forking the utility.
+			// biome-ignore lint/plugin/review-long-condition: Connection format, port count, live-process quota and trusted sender must all pass before forking the engine process.
 			connectionId === null ||
 			!/^[a-zA-Z0-9-]{1,128}$/.test(connectionId) ||
 			event.ports.length !== 1 ||

@@ -3,7 +3,7 @@ import { isMatching, P } from "ts-pattern";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { GameWorkerTransport } from "~/game-worker/type/GameWorkerTransport";
 
-/** The trusted main process starts one fixed C++ utility and transfers the private gameplay port. */
+/** The trusted main process starts one fixed C++ engine process and transfers the private gameplay port. */
 export const createElectronGameWorkerTransportFx = (
 	closeEngineFn: (connectionId: string) => void,
 ): GameWorkerTransport.FactoryFx =>

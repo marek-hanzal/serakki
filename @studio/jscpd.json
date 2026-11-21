@@ -3,7 +3,7 @@
 	"minLines": 8,
 	"minTokens": 80,
 	"mode": "mild",
-	"path": ["src", "main", "preload", "utility", "contract"],
+	"path": ["src", "main", "preload", "contract"],
 	"ignore": ["**/*.test.ts", "**/*.test.tsx", "**/*.d.ts", "**/routeTree.gen.ts"],
 	"ignorePattern": ["(?m)^import\\s[^;]*\\sfrom\\s[\"'][^\"'\\r\\n]+[\"'];"]
 }

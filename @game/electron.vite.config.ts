@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
 				],
 				input: {
 					index: resolve("main/index.ts"),
-					"game-engine": resolve("utility/game-engine.ts"),
+					"game-engine": resolve("engine/index.ts"),
 					build: resolve("src/edition/constant/SerakkiBuild.ts"),
 				},
 				output: {

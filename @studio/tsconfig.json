@@ -40,7 +40,6 @@
 		"contract",
 		"main",
 		"preload",
-		"utility",
 		"src",
 		"test",
 		"*.config.ts",

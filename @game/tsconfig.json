@@ -34,7 +34,7 @@
 		"contract",
 		"main",
 		"preload",
-		"utility",
+		"engine",
 		"src",
 		"test",
 		"*.config.ts",

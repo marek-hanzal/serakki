@@ -149,7 +149,7 @@ run = "biome lint ."
 
 [tasks.deps]
 dir = "{{ config_root }}"
-run = "depcruise src test contract main preload utility vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
+run = "depcruise src test contract main preload engine vite.config.ts vitest.config.ts electron.vite.config.ts vite.aliases.ts --output-type err-long"
 
 [tasks.check]
 depends = ["knip", "test", "typecheck", "lint", "deps", "jscpd"]

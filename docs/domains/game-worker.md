@@ -1,6 +1,6 @@
 # Game Worker
 
-One selected execution owner holds each playable Game's canonical world, simulation, gameplay decisions, Detail subject, interaction hold and save snapshot. Electron selects the native C++ binding in a dedicated utility process; browsers select the same core compiled to WASM in a dedicated Worker. The renderer owns static media, input pixels and presentation. Acquisition failure never changes the selected engine.
+One selected execution owner holds each playable Game's canonical world, simulation, gameplay decisions, Detail subject, interaction hold and save snapshot. Electron selects the native C++ binding in a dedicated engine process; browsers select the same core compiled to WASM in a dedicated Worker. The renderer owns static media, input pixels and presentation. Acquisition failure never changes the selected engine.
 
 This map is the single owner of session lifecycle, pacing and pause-reason rules. The [protocol schema](../../@game/src/game-worker/schema/GameWorkerProtocolSchema.ts) is the exact wire contract; [GameWorkerLimits](../../@game/src/game-worker/constant/GameWorkerLimits.ts) owns the publication and admission budgets.
 
@@ -34,7 +34,7 @@ Admission, projection credit, interaction identity and shutdown share one sessio
 ## Process boundary
 
 - Wire values are plain objects, arrays, scalar IDs and finite errors. No Effect, closure, class instance, hydrated Item or Runtime crosses.
-- Electron's trusted main starts the fixed utility entry and transfers one private MessagePort; it never relays gameplay. Main terminates the utility on host retirement or renderer navigation.
+- Electron's trusted main starts the fixed engine entry ([`@game/engine/index.ts`](../../@game/engine/index.ts)) and transfers one private MessagePort; it never relays gameplay. Main terminates the engine process on host retirement or renderer navigation.
 - Only the chosen backend captures checkpoints or evaluates projections. The shared server sees scalar session facts and delivered DTOs.
 - Resource bytes, URLs, textures and audio buffers stay in the renderer's static catalog. Config crosses once at `session.open`.
 

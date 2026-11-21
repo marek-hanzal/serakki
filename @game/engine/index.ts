@@ -17,14 +17,14 @@ Effect.runFork(
 			const data: unknown = bootstrap.data;
 			const [port] = bootstrap.ports;
 			if (
-				// biome-ignore lint/plugin/review-long-condition: One port and a string addon path are admitted together before the utility can create any engine execution.
+				// biome-ignore lint/plugin/review-long-condition: One port and a string addon path are admitted together before the engine process can create any engine execution.
 				bootstrap.ports.length !== 1 ||
 				typeof data !== "object" ||
 				data === null ||
 				!("addon" in data) ||
 				typeof data.addon !== "string"
 			)
-				throw new Error("Invalid engine utility bootstrap.");
+				throw new Error("Invalid engine process bootstrap.");
 			const addon = data.addon;
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {

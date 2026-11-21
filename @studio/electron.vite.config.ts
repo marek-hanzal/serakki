@@ -25,7 +25,7 @@ export default defineConfig({
 				],
 				input: {
 					index: resolve("main/index.ts"),
-					"game-engine": resolve("utility/game-engine.ts"),
+					"game-engine": resolve("../@game/engine/index.ts"),
 					"imageProcessing.worker": resolve(
 						"src/image-processing/worker/image.worker.ts",
 					),
