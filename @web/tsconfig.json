@@ -29,9 +29,6 @@
 			"~/*": [
 				"../@game/src/*"
 			],
-			"~electron/*": [
-				"../@game/*"
-			],
 			"~web/*": [
 				"./src/*"
 			],
@@ -40,9 +37,6 @@
 			],
 			"~studio/*": [
 				"../@studio/src/*"
-			],
-			"~studio-electron/*": [
-				"../@studio/*"
 			]
 		},
 		"resolveJsonModule": true,

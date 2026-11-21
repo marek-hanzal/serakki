@@ -104,10 +104,7 @@ const usesMaterialSurfaceFn = (
 
 const celestialMaterialArcTiltDegrees = 80;
 
-const readCelestialLightFn = (
-	lighting: AtmosphereLighting,
-	tiltDegrees: number,
-): CelestialLight => {
+const readCelestialLightFn = (lighting: AtmosphereLighting): CelestialLight => {
 	const readBodyFn = (
 		kind: "sun" | "moon",
 	): readonly [
@@ -124,7 +121,7 @@ const readCelestialLightFn = (
 			if (body.kind !== kind) continue;
 			// A vertical arc across the image leans toward the viewer; ground shadows keep their own orbit.
 			const phase = ((315 - body.angle) * Math.PI) / 180;
-			const tilt = (tiltDegrees * Math.PI) / 180;
+			const tilt = (celestialMaterialArcTiltDegrees * Math.PI) / 180;
 			const side = -Math.cos(phase);
 			const forward = Math.sin(phase) * Math.cos(tilt);
 			const dx = (side + forward) * Math.SQRT1_2;
@@ -149,13 +146,12 @@ const readCelestialLightFn = (
 	];
 };
 
-const readCelestialSampleWithTiltFn = (
+const readCelestialSampleFn = (
 	lighting: AtmosphereLighting,
-	tiltDegrees: number,
 ): captureAtmosphereLightingFn.Sample => ({
 	lighting,
 	get celestialLight() {
-		return readCelestialLightFn(lighting, tiltDegrees);
+		return readCelestialLightFn(lighting);
 	},
 });
 
@@ -191,7 +187,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
 	const scope = yield* Scope.make();
-	let materialArcTilt = celestialMaterialArcTiltDegrees;
 	let visible = time;
 	let target = time;
 	let profile = readEnvironmentFn();
@@ -225,7 +220,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let bodyKey: readonly number[] = [];
 	let clearSamplesFn = () => {};
 	let previousUniformField: readonly unknown[] | undefined;
-	const initialSample = readCelestialSampleWithTiltFn(current, materialArcTilt);
+	const initialSample = readCelestialSampleFn(current);
 	let sampleFn: (x: number, y: number) => captureAtmosphereLightingFn.Sample = () =>
 		initialSample;
 	let capturePoints: readonly {
@@ -383,9 +378,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			if (closed) return;
 			clearSamplesFn();
 			clearSamplesFn = () => {};
-			const sampledTilt = materialArcTilt;
-			const readCelestialSampleFn = (lighting: AtmosphereLighting) =>
-				readCelestialSampleWithTiltFn(lighting, sampledTilt);
 			const sampledProfile = profile,
 				sampledTime = visible,
 				sampledHandoff = handoff;
@@ -425,7 +417,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 								},
 								get celestialLight(): CelestialLight {
 									const start = from.celestialLight;
-									const end = readCelestialLightFn(targetSample, sampledTilt);
+									const end = readCelestialLightFn(targetSample);
 									const blendFn = (channel: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7) =>
 										start[channel] + (end[channel] - start[channel]) * progress;
 									return [
@@ -1142,12 +1134,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		}, Effect.uninterruptible);
 		return {
 			applyFrameFx,
-			setCelestialMaterialArcTiltFx: (degrees: number) =>
-				Effect.gen(function* () {
-					if (closed || !Number.isFinite(degrees) || degrees < 0 || degrees > 180) return;
-					materialArcTilt = degrees;
-					yield* refreshFx;
-				}),
 			setStaticTimeFx,
 			readFn: () => current,
 			readBackgroundFn: () => background,

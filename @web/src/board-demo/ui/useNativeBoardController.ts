@@ -8,7 +8,6 @@ import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/b
 export namespace useNativeBoardController {
 	export interface Props {
 		readonly demo: BoardDemoSlot;
-		readonly clockPreview?: boolean;
 	}
 	export interface Output {
 		readonly hostRef: RefObject<HTMLDivElement | null>;
@@ -19,7 +18,6 @@ export namespace useNativeBoardController {
 /** Owns one demo Scope and stops camera wheel events before they reach the document. */
 export function useNativeBoardController({
 	demo,
-	clockPreview = false,
 }: useNativeBoardController.Props): useNativeBoardController.Output {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [session, setSessionFn] = useState<DemoGame>();
@@ -59,7 +57,6 @@ export function useNativeBoardController({
 					const created = yield* Effect.acquireRelease(
 						createDemoBoardFx({
 							demo,
-							clockPreview,
 							onFailureFn: failFn,
 						}),
 						(board) => board.closeFx,
@@ -85,7 +82,6 @@ export function useNativeBoardController({
 		return () => controller.abort();
 	}, [
 		demo,
-		clockPreview,
 	]);
 	if (failure !== undefined) throw failure;
 	return {

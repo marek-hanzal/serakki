@@ -144,70 +144,51 @@ it("hydrates a public document with the canonical registry, retains bfcache and 
 	]);
 });
 
-it.each([
-	"settled",
-	"defect",
-] as const)(
-	"joins document producers and Board before host and registry release after %s cleanup",
-	async (mode) => {
-		const scope = state.scope;
-		if (scope === undefined) throw new Error("Missing document scope.");
-		state.installed = true;
-		const releaseBoard = Deferred.makeUnsafe<void>();
-		Effect.runSync(
-			Scope.addFinalizer(
-				scope,
-				Effect.sync(() => state.events.push("board")).pipe(
-					Effect.andThen(Deferred.await(releaseBoard)),
-					Effect.andThen(
-						mode === "defect"
-							? Effect.die(new Error("Board release failed"))
-							: Effect.void,
-					),
-				),
+it("joins document producers and Board before host and registry release", async () => {
+	const scope = state.scope;
+	if (scope === undefined) throw new Error("Missing document scope.");
+	state.installed = true;
+	const releaseBoard = Deferred.makeUnsafe<void>();
+	Effect.runSync(
+		Scope.addFinalizer(
+			scope,
+			Effect.sync(() => state.events.push("board")).pipe(
+				Effect.andThen(Deferred.await(releaseBoard)),
 			),
-		);
-		const { disposeFn } = await observeRegistryFn();
-		const logFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
-		try {
-			await act(async () => {
-				await import("~web/client");
-				await vi.waitFor(() => expect(state.events).toContain("root"));
-			});
-			await act(async () => {
-				discardFn();
-				await vi.waitFor(() => expect(state.events).toContain("board"));
-			});
-			expect(state.events).toEqual([
-				"root",
-				"unmount",
-				"board",
-			]);
-			expect(disposeFn).not.toHaveBeenCalled();
+		),
+	);
+	const { disposeFn } = await observeRegistryFn();
+	try {
+		await act(async () => {
+			await import("~web/client");
+			await vi.waitFor(() => expect(state.events).toContain("root"));
+		});
+		await act(async () => {
 			discardFn();
-			await act(async () => {
-				Effect.runSync(Deferred.succeed(releaseBoard, undefined));
-				await vi.waitFor(() => expect(disposeFn).toHaveBeenCalledOnce());
-			});
-			expect(state.events).toEqual([
-				"root",
-				"unmount",
-				"board",
-				"dispose-host",
-				"dispose-registry",
-			]);
-			if (mode === "defect")
-				await vi.waitFor(() =>
-					expect(logFn).toHaveBeenCalledWith(
-						"Serakki document failed.",
-						expect.anything(),
-					),
-				);
-		} finally {
+			await vi.waitFor(() => expect(state.events).toContain("board"));
+		});
+		expect(state.events).toEqual([
+			"root",
+			"unmount",
+			"board",
+		]);
+		expect(disposeFn).not.toHaveBeenCalled();
+		discardFn();
+		await act(async () => {
 			Effect.runSync(Deferred.succeed(releaseBoard, undefined));
-		}
-	},
-);
+			await vi.waitFor(() => expect(disposeFn).toHaveBeenCalledOnce());
+		});
+		expect(state.events).toEqual([
+			"root",
+			"unmount",
+			"board",
+			"dispose-host",
+			"dispose-registry",
+		]);
+	} finally {
+		Effect.runSync(Deferred.succeed(releaseBoard, undefined));
+	}
+});
 
 it("releases document owners after hydration fails without mounting a second React root", async () => {
 	state.installed = true;

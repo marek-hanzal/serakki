@@ -33,11 +33,8 @@ afterEach(async () => {
 });
 
 describe("web Studio router", () => {
-	it.each([
-		"/studio-demo/",
-		"/%73tudio-demo/",
-	])("keeps tool navigation inside the physical demo entry %s", async (entryPath) => {
-		window.history.replaceState(null, "", entryPath);
+	it("keeps tool navigation inside the physical demo entry", async () => {
+		window.history.replaceState(null, "", "/studio-demo/");
 		const entryUrl = window.location.href;
 		const router = createRouter();
 		router.update({

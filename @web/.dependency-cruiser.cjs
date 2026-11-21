@@ -11,18 +11,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "renderer-bootstrap-is-terminal",
-			comment: "Only the application's router entrypoint starts the renderer bootstrap.",
-			severity: "error",
-			from: {
-				path: "^src(?:/|$)",
-				pathNot: "^src/router[.]tsx$",
-			},
-			to: {
-				path: "^[.][.]/@game/src/renderer-bootstrap(?:/|$)",
-			},
-		},
-		{
 			name: "no-orphans",
 			comment:
 				"Active modules participate in the graph unless they are explicit execution, worker, configuration, or declaration roots.",
@@ -117,7 +105,6 @@ module.exports = {
 				],
 				pathNot: [
 					"node_modules/@types/",
-					"node_modules/electron(?:/|$)",
 				],
 			},
 		},
@@ -157,17 +144,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "active-code-does-not-import-archive",
-			comment: "The historical source archive is not an active dependency.",
-			severity: "error",
-			from: {
-				path: "^(?![.][.]/)",
-			},
-			to: {
-				path: "^(?:(?:[.][.]/@game/)?src)/_archive(?:/|$)",
-			},
-		},
-		{
 			name: "fn-does-not-import-runtime-fx",
 			comment:
 				"Fn provides total value operations to Fx. A Fn never imports runtime Fx composition; type-only references do not execute an Fx.",
@@ -194,7 +170,6 @@ module.exports = {
 					"^src/@routes(?:/|$)",
 					"^src/(?:client|router|server|start)[.]tsx?$",
 					"^src/routeTree[.]gen[.]ts$",
-					"^src/application-shell/(?:fx/createSerakkiRouterFx|route/createDocumentRootRouteFn)[.]tsx$",
 				],
 			},
 			to: {
@@ -219,13 +194,13 @@ module.exports = {
 		{
 			name: "renderer-code-only-imports-electron-contract",
 			comment:
-				"Electron process APIs belong to main/preload; the renderer consumes only the transport contract so native implementation and process privileges stay outside its bundle.",
+				"Electron process code belongs to Game and Studio main, preload and utility; Web source never imports it, so native implementation and process privileges stay outside the browser bundle.",
 			severity: "error",
 			from: {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^(?:[.][.]/@game/(?:main|preload|utility)|(?:[.][.]/(?:@game|@web)/)?node_modules/electron)(?:/|$)",
+				path: "^[.][.]/@(?:game|studio)/(?:main|preload|utility)(?:/|$)",
 			},
 		},
 	],

@@ -276,16 +276,6 @@ it("keeps flat Items illuminated beside advanced Items and while transmission is
 		expect(midnightKey[7]).toBeGreaterThan(0);
 		Effect.runSync(lighting.setStaticTimeFx(720));
 		prepareFn();
-		const shadowsBeforeTilt = lighting.readFn().bodies;
-		Effect.runSync(lighting.setCelestialMaterialArcTiltFx(90));
-		prepareFn();
-		const verticalKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
-		if (verticalKey === undefined) throw new Error("Missing vertical Material key.");
-		expect(verticalKey[1] / verticalKey[3]).toBeCloseTo(Math.sqrt(3) / 2);
-		expect(verticalKey[2] / verticalKey[3]).toBeCloseTo(0.5);
-		expect(lighting.readFn().bodies).toEqual(shadowsBeforeTilt);
-		Effect.runSync(lighting.setCelestialMaterialArcTiltFx(80));
-		prepareFn();
 		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {

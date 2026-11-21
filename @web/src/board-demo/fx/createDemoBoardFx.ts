@@ -7,11 +7,9 @@ import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/b
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 	({
 		demo,
-		clockPreview = false,
 		onFailureFn,
 	}: {
 		readonly demo: BoardDemoSlot;
-		readonly clockPreview?: boolean;
 		readonly onFailureFn: () => void;
 	}) =>
 		Effect.gen(function* () {
@@ -19,7 +17,6 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 			return yield* createDemoGameFx({
 				spaceUid,
 				onFailureFn,
-				clockPreview,
 				simpleMode: demo === "gameplay",
 			});
 		}),

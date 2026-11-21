@@ -18,7 +18,6 @@ import { Route as LegalRouteImport } from "./@routes/legal"
 import { Route as ProductionDemoRouteImport } from "./@routes/production-demo"
 import { Route as TimelineRouteImport } from "./@routes/timeline"
 import { Route as WikiRouteImport } from "./@routes/wiki"
-import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as AppStudioRouteImport } from "./@routes/_app/studio"
 import { Route as AppStudioDemoRouteImport } from "./@routes/_app/studio-demo"
 import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
@@ -158,11 +157,6 @@ const TimelineRoute = TimelineRouteImport.update({
 const WikiRoute = WikiRouteImport.update({
   id: "/wiki",
   path: "/wiki",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
-  id: "/.well-known/$",
-  path: "/.well-known/$",
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppStudioRoute = AppStudioRouteImport.update({
@@ -1014,7 +1008,6 @@ export interface FileRoutesByFullPath {
   "/production-demo": typeof ProductionDemoRoute
   "/timeline": typeof TimelineRoute
   "/wiki": typeof WikiRouteWithChildren
-  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/studio": typeof AppStudioRouteWithChildren
   "/studio-demo": typeof AppStudioDemoRoute
   "/legal/license": typeof LegalLicenseRoute
@@ -1120,7 +1113,6 @@ export interface FileRoutesByTo {
   "/legal": typeof LegalRouteWithChildren
   "/production-demo": typeof ProductionDemoRoute
   "/timeline": typeof TimelineRoute
-  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/studio": typeof AppStudioRouteWithChildren
   "/studio-demo": typeof AppStudioDemoRoute
   "/legal/license": typeof LegalLicenseRoute
@@ -1210,7 +1202,6 @@ export interface FileRoutesById {
   "/production-demo": typeof ProductionDemoRoute
   "/timeline": typeof TimelineRoute
   "/wiki": typeof WikiRouteWithChildren
-  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/_app/studio": typeof AppStudioRouteWithChildren
   "/_app/studio-demo": typeof AppStudioDemoRoute
   "/legal/license": typeof LegalLicenseRoute
@@ -1319,7 +1310,6 @@ export interface FileRouteTypes {
     | "/production-demo"
     | "/timeline"
     | "/wiki"
-    | "/.well-known/$"
     | "/studio"
     | "/studio-demo"
     | "/legal/license"
@@ -1425,7 +1415,6 @@ export interface FileRouteTypes {
     | "/legal"
     | "/production-demo"
     | "/timeline"
-    | "/.well-known/$"
     | "/studio"
     | "/studio-demo"
     | "/legal/license"
@@ -1514,7 +1503,6 @@ export interface FileRouteTypes {
     | "/production-demo"
     | "/timeline"
     | "/wiki"
-    | "/.well-known/$"
     | "/_app/studio"
     | "/_app/studio-demo"
     | "/legal/license"
@@ -1623,7 +1611,6 @@ export interface RootRouteChildren {
   ProductionDemoRoute: typeof ProductionDemoRoute
   TimelineRoute: typeof TimelineRoute
   WikiRoute: typeof WikiRouteWithChildren
-  DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -1689,13 +1676,6 @@ declare module "@tanstack/react-router" {
       path: "/wiki"
       fullPath: "/wiki"
       preLoaderRoute: typeof WikiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/.well-known/$": {
-      id: "/.well-known/$"
-      path: "/.well-known/$"
-      fullPath: "/.well-known/$"
-      preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/_app/studio": {
@@ -3083,7 +3063,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProductionDemoRoute: ProductionDemoRoute,
   TimelineRoute: TimelineRoute,
   WikiRoute: WikiRouteWithChildren,
-  DotwellKnownSplatRoute: DotwellKnownSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,33 +1,14 @@
-import { FailureScreen } from "~/primitive/ui/FailureScreen";
 import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~web/site-shell/ui/useNearViewportAdmission";
-import { CatchBoundary } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
 import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";
 
-const LiveBoard = lazy(() => import("~web/board-demo/ui/LiveBoard"));
-
-function BoardFailure() {
-	return (
-		<div
-			className="absolute inset-0"
-			data-nosnippet=""
-		>
-			<FailureScreen
-				dataUi="BoardFailure"
-				title="This world could not continue"
-				description="The preview stopped after an unexpected error. Reload the page to try again."
-			/>
-		</div>
-	);
-}
-
+/** The native Game viewport fills its frame; its own document owns runtime, failure and control sizing. */
 export function BoardDemo({
 	demo,
-	frameClassName = "aspect-[2348/1520] rounded-media",
+	frameClassName,
 }: {
 	readonly demo: BoardDemoSlot;
-	readonly frameClassName?: string;
+	readonly frameClassName: string;
 }) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
@@ -41,24 +22,11 @@ export function BoardDemo({
 	);
 	if (admitted && desktop)
 		content = (
-			<CatchBoundary
-				getResetKey={() => demo}
-				errorComponent={BoardFailure}
-				onCatch={(cause) => console.error("Demo Board failed.", cause)}
-			>
-				<Suspense
-					fallback={
-						<div
-							className="absolute inset-0 grid place-content-center bg-media text-paper"
-							data-nosnippet=""
-						>
-							The world is waking up…
-						</div>
-					}
-				>
-					<LiveBoard demo={demo} />
-				</Suspense>
-			</CatchBoundary>
+			<iframe
+				className="block size-full border-0"
+				src={`/board-demo/?board=${demo}`}
+				title={`Play ${demo}`}
+			/>
 		);
 	return (
 		<div

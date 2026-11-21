@@ -11,7 +11,7 @@ import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareP
 import { withBrowserImageProcessingFx } from "~studio/image-processing/fx/withBrowserImageProcessingFx";
 
 export namespace createMemoryStudioLayerFx {
-	export interface Props extends createMemoryProjectRepositoryFx.Props {
+	export interface Props extends Omit<createMemoryProjectRepositoryFx.Props, "prepareMaterialsFx"> {
 		readonly createObjectUrlFn: createMemoryProjectResourceUrlsFx.Props["createObjectUrlFn"];
 		readonly revokeObjectUrlFn: createMemoryProjectResourceUrlsFx.Props["revokeObjectUrlFn"];
 	}
@@ -23,9 +23,8 @@ export const createMemoryStudioLayerFx = Effect.fn("createMemoryStudioLayerFx")(
 ) {
 	const repository = yield* createMemoryProjectRepositoryFx({
 		...props,
-		prepareMaterialsFx:
-			props.prepareMaterialsFx ??
-			((candidate) => withBrowserImageProcessingFx(prepareProjectMaterialsFx(candidate))),
+		prepareMaterialsFx: (candidate) =>
+			withBrowserImageProcessingFx(prepareProjectMaterialsFx(candidate)),
 	});
 	const resourceUrls = yield* createMemoryProjectResourceUrlsFx({
 		captureSourcesFn: repository.captureResourceSourcesFn,

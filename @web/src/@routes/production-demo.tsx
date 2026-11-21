@@ -24,12 +24,6 @@ export const Route = createFileRoute("/production-demo")({
 	ssr: false,
 	preload: false,
 	head: () => ({
-		meta: [
-			{
-				name: "robots",
-				content: "noindex",
-			},
-		],
 		links: [
 			{
 				rel: "stylesheet",

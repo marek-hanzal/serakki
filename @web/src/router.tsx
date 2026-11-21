@@ -19,7 +19,7 @@ export const getRouter = (rendererRuntime: RootContext["rendererRuntime"] = Rend
 				Effect.flatMap(
 					Effect.promise(
 						createClientOnlyFn(
-							() => import("~web/renderer-bootstrap/fx/activateStudioDemoDocumentFx"),
+							() => import("~web/studio-demo/fx/activateStudioDemoDocumentFx"),
 						),
 					),
 					({ activateStudioDemoDocumentFx }) => activateStudioDemoDocumentFx(props),

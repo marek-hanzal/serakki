@@ -1,15 +1,16 @@
 import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~web/site-shell/ui/useNearViewportAdmission";
-import { lazy, Suspense } from "react";
 import type { useProductionDemoController } from "~web/production-demo/ui/useProductionDemoController";
+import { useProductionFrame } from "~web/production-demo/ui/useProductionFrame";
 
-const ProductionFrame = lazy(() => import("~web/production-demo/ui/ProductionFrame"));
-
-/** The landing binds one authored root Item and opens its canonical production controls. */
+/** The landing binds one authored root Item and opens its canonical production controls in their own document. */
 export function ProductionDemo({ onStartFn }: useProductionDemoController.Props) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
-	const pending = (
+	const frameRef = useProductionFrame({
+		onStartFn,
+	});
+	let content = (
 		<div
 			className="p-9 text-muted"
 			data-nosnippet=""
@@ -17,12 +18,18 @@ export function ProductionDemo({ onStartFn }: useProductionDemoController.Props)
 			Opening the workshop…
 		</div>
 	);
-	let content = pending;
 	if (admitted && desktop)
 		content = (
-			<Suspense fallback={pending}>
-				<ProductionFrame onStartFn={onStartFn} />
-			</Suspense>
+			<iframe
+				ref={frameRef}
+				src="/production-demo"
+				title="Serakki production workshop"
+				style={{
+					width: "100%",
+					height: "100%",
+					border: 0,
+				}}
+			/>
 		);
 	return (
 		<div

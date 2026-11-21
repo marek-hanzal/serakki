@@ -1,7 +1,5 @@
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";
 import { readDemoResourceUrlFn } from "~web/demo-game/fn/readDemoResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
@@ -20,12 +18,10 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 		spaceUid,
 		onFailureFn,
 		simpleMode = false,
-		clockPreview = false,
 	}: {
 		readonly spaceUid: number;
 		readonly onFailureFn: () => void;
 		readonly simpleMode?: boolean;
-		readonly clockPreview?: boolean;
 	}) =>
 		Effect.gen(function* () {
 			const pack = yield* readGamePackFx({
@@ -60,10 +56,10 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 						},
 						preferences: {
 							simpleMode,
-							cheats: clockPreview,
+							cheats: false,
 						},
 						simulation: {
-							mode: clockPreview ? "manual" : "automatic",
+							mode: "automatic",
 							speedUpMultiplier: 1,
 						},
 						persistence: {
@@ -71,12 +67,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 						},
 					},
 				});
-				const retireHostFx = yield* bindGameWorkerHostFx(session).pipe(
-					Effect.provideService(
-						RendererLifecycle,
-						yield* createBrowserRendererLifecycleFx(),
-					),
-				);
+				const retireHostFx = yield* bindGameWorkerHostFx(session);
 				const disposeFx = retireHostFx.pipe(
 					Effect.andThen(Effect.tryPromise(() => session.closeFn("discard"))),
 				);

@@ -11,7 +11,6 @@
 | Runtime admission of injected page and demo metadata | [SiteContentSchema](../../@web/src/site-home/schema/SiteContentSchema.ts) |
 | Desktop/mobile selection (1280px boundary) | `site-shell` via [Home](../../@web/src/site-home/ui/Home.tsx) |
 | The only foreground loading indicator, driven by router `status` | [NavigationProgress](../../@web/src/application-shell/ui/NavigationProgress.tsx) |
-| Shared Studio and Game sources | Web aliases `~`, `~studio`, `~web` (Vitest `~test`); never their bundler configuration |
 
 ## Sources and publication
 
@@ -26,16 +25,14 @@
 ## Runtime invariants
 
 - Landing, timeline, changelog and legal documents admit no product runtime, graphics service, account, fetch or clock.
-- Board, production and Studio demos are separate iframe documents (`/board-demo`, `/production-demo`, `/studio-demo`), each owning its runtime and cleanup; public composition never mounts a demo runtime. Only desktop mounts them; mobile shows ordinary Images labelled as computer previews.
+- Public composition never mounts a demo runtime; it embeds the [demo documents](../engineering/architecture.md#public-website-publication) `/board-demo`, `/production-demo` and `/studio-demo` only on desktop, and mobile shows ordinary Images labelled as computer previews.
 - Production frame messages are admitted only after checking exact source, origin and message identity.
 - The Studio demo mounts Studio's own `$projectId` route files through [`__virtual.ts`](../../@web/src/@routes/_app/__virtual.ts) at Studio's IDs (`/_app/studio/...`), so neither route generator rewrites them. Web owns only the pathless [`_app`](../../@web/src/@routes/_app.tsx) host that activates the memory project, the `/studio` host and the entry redirect. [`getRouter`](../../@web/src/router.tsx) gives that document a memory history entered at `/studio-demo`, so the browser URL stays on the public entry.
 - Browser Studio provides temporary authoring without native filesystem, Build or MCP, exposing only supported workspaces. Unpatched TanStack Router can leave rejected navigation promises pending there, an accepted limitation.
-- Engine-backed demos and tests use Web's WASM build ([engine](engine.md#wasm-reactor)).
 - Product surfaces consume [product tokens](../../@game/src/primitive/ui/tokens.css); the public palette derives from the [brand default](../../@game/src/serakki-brand/style/palette.css) in [Web tokens](../../@web/src/site-style/style/tokens.css) and never redefines product roles.
 - The public header sits outside the deferred home compositions, so its first paint never depends on hydration. A pending URL change never adds document spacing or removes landing content before that page leaves the screen.
 - Image loading stays browser-owned; no duplicate fetch or asset cache exists.
-- Game and Studio keep fixed desktop layouts; only the public site has separate desktop and mobile compositions.
 
 ## Impact
 
-Likely affected: public routes, prerender and hydration, demo frame lifecycle, website media exports, social metadata, wiki publication; a change to Studio's `$projectId` route files also changes Web's generated route tree. Not affected: engine decisions, save formats, Studio writes, product admission and the Game/Studio layouts.
+Likely affected: public routes, prerender and hydration, demo frame lifecycle, website media exports, social metadata, wiki publication; a change to Studio's `$projectId` route files also changes Web's generated route tree. Game and Studio dependency changes change the Web bundle; a package imported by more than one of Web, Game and Studio source must be a Web runtime dependency, because Web's `dependencies` are the shared dedupe list of [vite.config.ts](../../@web/vite.config.ts) and Vitest. Not affected: engine decisions, save formats, Studio writes, product admission and the Game/Studio layouts.

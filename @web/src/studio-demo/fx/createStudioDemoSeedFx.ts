@@ -11,7 +11,6 @@ import type { VersionSchema } from "~/game-version/schema/VersionSchema";
 import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { siteContent } from "~web/site-home/constant/siteContent";
 
-/** One browser-only editable projection of the packed playground; no native authoring host is installed. */
 /** Materializes canonical project version parts from admitted external provenance. */
 const parseVersionFn = (version: VersionSchema.Type): VersionPartsSchema.Type => {
 	const separator = version.indexOf(".");

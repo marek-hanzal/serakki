@@ -1,5 +1,4 @@
 @import "~studio/main.css";
-@source "../..";
 
 body {
 	overscroll-behavior: auto;

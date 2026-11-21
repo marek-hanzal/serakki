@@ -8,7 +8,7 @@ import { useDesktopViewport } from "~web/site-shell/ui/useDesktopViewport";
 import { ArtworkImage } from "~web/site-artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { ProductionDemo } from "~web/production-demo/ui/ProductionDemo";
-import { StudioPreview } from "~web/studio-demo/ui/StudioPreview";
+import { StudioDemo } from "~web/studio-demo/ui/StudioDemo";
 import { DesktopHero } from "~web/site-home/ui/DesktopHero";
 import { MakingBear } from "~web/site-home/ui/MakingBear";
 import { PlayInvitation } from "~web/site-home/ui/PlayInvitation";
@@ -54,7 +54,7 @@ function DesktopHomeContent() {
 						{homeProductFacts.studio.context}
 					</p>
 				</div>
-				<StudioPreview />
+				<StudioDemo />
 				<p className="relative z-[2] mx-auto mt-8 mb-0 w-[1120px] text-[17px] text-ink">
 					That’s the actual Studio. Try it here; this temporary playground resets when you
 					leave.

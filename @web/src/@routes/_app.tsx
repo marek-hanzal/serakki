@@ -13,12 +13,6 @@ export const Route = createFileRoute("/_app")({
 	ssr: false,
 	preload: false,
 	head: () => ({
-		meta: [
-			{
-				name: "robots",
-				content: "noindex",
-			},
-		],
 		links: [
 			{
 				rel: "stylesheet",

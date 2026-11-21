@@ -4,6 +4,7 @@ import rehypeMdxToc from "rehype-mdx-toc";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { defineConfig } from "vitest/config";
+import webPackage from "./package.json" with { type: "json" };
 
 // Vitest's Node loader may externalize dependencies relative to imported Game source.
 // Bind these shared modules to one installation, including mock and JSX entrypoints.
@@ -53,18 +54,13 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"~studio": fileURLToPath(new URL("../@studio/src", import.meta.url)),
-			"~studio-electron": fileURLToPath(new URL("../@studio", import.meta.url)),
 			...sharedPackages,
 			"~": fileURLToPath(new URL("../@game/src", import.meta.url)),
 			"~web": fileURLToPath(new URL("./src", import.meta.url)),
 			"~test": fileURLToPath(new URL("./test", import.meta.url)),
 		},
 		dedupe: [
-			"react",
-			"react-dom",
-			"effect",
-			"@effect/atom-react",
-			"@tanstack/react-router",
+			...Object.keys(webPackage.dependencies),
 			"vitest",
 		],
 	},

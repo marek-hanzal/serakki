@@ -10,7 +10,6 @@ import { mountBrowserDocumentFx } from "~/application-runtime/fx/mountBrowserDoc
 void Effect.runPromise(
 	mountBrowserDocumentFx(
 		Effect.gen(function* () {
-			document.documentElement.dataset.host = "browser";
 			yield* Effect.addFinalizer(() =>
 				Effect.gen(function* () {
 					const router = yield* Effect.promise(async () => getRouterInstance());

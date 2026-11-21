@@ -1,5 +1,4 @@
 @import "~/main.css";
-@source "../..";
 
 /* Scale native controls to the web frame, never to the number of detail lines. */
 html {

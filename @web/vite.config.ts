@@ -86,10 +86,11 @@ export default defineConfig(({ command }) => {
 		resolve: {
 			alias: {
 				"~studio": fileURLToPath(new URL("../@studio/src", import.meta.url)),
-				"~studio-electron": fileURLToPath(new URL("../@studio", import.meta.url)),
 				"~": fileURLToPath(new URL("../@game/src", import.meta.url)),
 				"~web": fileURLToPath(new URL("./src", import.meta.url)),
 			},
+			// Game and Studio source resolve packages from their own installations. Web's runtime
+			// dependencies are exactly the packages shared across Web, Game and Studio source.
 			dedupe: Object.keys(webPackage.dependencies),
 		},
 		build: {
@@ -119,9 +120,6 @@ export default defineConfig(({ command }) => {
 				}),
 			},
 			tanstackStart({
-				serverFns: {
-					base: "/_server",
-				},
 				router: {
 					basepath: "/",
 					routesDirectory: "./@routes",

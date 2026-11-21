@@ -1,3 +1,4 @@
+// long-file: 657 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
@@ -646,7 +647,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					},
 				};
 			}),
-			setCelestialMaterialArcTiltFx: lightingOwner.setCelestialMaterialArcTiltFx,
 			capturePngFx: capture.capturePngFx,
 			waitForSpaceFx: capture.waitForSpaceFx,
 			cancelInteractionFx: camera.cancelInteractionFx,
