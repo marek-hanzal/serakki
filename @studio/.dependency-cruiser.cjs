@@ -174,7 +174,7 @@ module.exports = {
 				path: "^src(?:/|$)",
 			},
 			to: {
-				path: "^(?:(?:main|preload|utility)|(?:[.][.]/@game/)?node_modules/electron)(?:/|$)",
+				path: "^(?:(?:[.][.]/@game/)?(?:main|preload|engine)|(?:[.][.]/@game/)?node_modules/electron)(?:/|$)",
 			},
 		},
 		{
@@ -256,7 +256,7 @@ module.exports = {
 				pathNot: "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$",
 			},
 			to: {
-				path: "^contract(?:/|$)",
+				path: "^(?:[.][.]/@game/)?contract(?:/|$)",
 			},
 		},
 		{
@@ -281,9 +281,9 @@ module.exports = {
 				path: "^contract(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|utility|contract|node_modules/electron)(?:/|$)",
+				path: "^(?:(?:[.][.]/@game/)?(?:src|main|preload|engine|contract)|node_modules/electron)(?:/|$)",
 				pathNot: [
-					"^contract(?:/|$)",
+					"^(?:[.][.]/@game/)?contract(?:/|$)",
 				],
 				dependencyTypesNot: [
 					"type-only",
@@ -299,10 +299,9 @@ module.exports = {
 				path: "^preload(?:/|$)",
 			},
 			to: {
-				path: "^(?:src|main|preload|contract)(?:/|$)",
+				path: "^(?:[.][.]/@game/)?(?:src|main|preload|engine|contract)(?:/|$)",
 				pathNot: [
-					"^contract(?:/|$)",
-					"^preload(?:/|$)",
+					"^(?:[.][.]/@game/)?(?:contract|preload)(?:/|$)",
 				],
 			},
 		},

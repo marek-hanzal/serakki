@@ -35,7 +35,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
 | Application version, writer stamp | [`release`](../@game/src/release/constant/SerakkiAppVersion.ts) |
-| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer/fx/bootstrapRendererFx.ts) |
+| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio passes its title to Game's [`createMainWindowFx`](../@game/main/createMainWindowFx.ts) from [`electronMainFx`](../@studio/main/electronMainFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer/fx/bootstrapRendererFx.ts) |
 | Game/Mini edition | [`edition`](../@game/src/edition/constant/SerakkiBuild.ts) |
 | Data roots, `--data` | [`data`](../@game/src/data/fn/createSerakkiUserDataPathsFn.ts) |
 | Preferences | [Game](../@game/src/settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/settings/fx/createPreferencesFx.ts) `settings` |
