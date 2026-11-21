@@ -18,19 +18,6 @@ inline constexpr std::uint32_t kStepMs = 100;
 inline constexpr std::uint32_t kMaxBoardDim = 64;
 inline constexpr std::uint16_t kMoveAllowance = 128;
 
-struct GridPos {
-    std::uint64_t x = 0;
-    std::uint64_t y = 0;
-    friend constexpr bool operator==(GridPos, GridPos) noexcept = default;
-};
-
-struct BoardLoc {
-    serakki::identity::Identity space = 0;
-    std::uint64_t x = 0;
-    std::uint64_t y = 0;
-    friend constexpr bool operator==(BoardLoc, BoardLoc) noexcept = default;
-};
-
 struct ItemHandle {
     Slot slot = kNoSlot;
     std::uint32_t gen = 0;

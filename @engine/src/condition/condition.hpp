@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "error/failure.hpp"
 #include "config/config_types.hpp"
@@ -21,7 +22,7 @@ struct EvalFrame {
     std::size_t self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
     Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
     serakki::identity::Identity subject_id = 0;
-    std::optional<BoardLoc> origin;
+    std::optional<serakki::board::location::Location> origin;
     DefRef author{};
 };
 

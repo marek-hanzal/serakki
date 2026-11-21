@@ -1,9 +1,10 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
-#include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
+#include "location/schema/location.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -80,10 +81,10 @@ class Skb3Writer {
         if (v) varint(*v);
     }
 
-    void write_loc(BoardLoc loc) {
-        varint(loc.space);
-        varint(loc.x);
-        varint(loc.y);
+    void write_loc(serakki::board::location::Location location) {
+        varint(location.space);
+        varint(location.position.x);
+        varint(location.position.y);
     }
 
     void write_counter(serakki::counter::state::CounterState c) {

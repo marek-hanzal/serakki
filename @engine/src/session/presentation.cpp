@@ -1,4 +1,4 @@
-// long-file: 541 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
+// long-file: 544 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
@@ -11,6 +11,8 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <array>
@@ -22,6 +24,7 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using BoardLocation = serakki::board::location::Location;
 
 namespace {
 
@@ -95,8 +98,8 @@ Presentation::Delta Presentation::prepare_delta(
         }
         if (removed) {
             const Slot sp = world.find_space(removed->location.space);
-            const Slot succ =
-                sp != kNoSlot ? world.occupant_at(sp, removed->location.x, removed->location.y) : kNoSlot;
+            const auto &position = removed->location.position;
+            const Slot succ = sp != kNoSlot ? world.occupant_at(sp, position.x, position.y) : kNoSlot;
             delta.subject = succ != kNoSlot
                                 ? DetailSubject{world.item_id(succ), {}, 0}
                                 : DetailSubject{removed->id, *removed, next_seq};
@@ -183,7 +186,7 @@ Presentation::Delta Presentation::prepare_delta(
         auto is_needed = [&](Identity id) noexcept {
             return std::ranges::binary_search(needed_old_ids, id);
         };
-        auto record_first = [&](Identity id, BoardLoc loc) {
+        auto record_first = [&](Identity id, BoardLocation loc) {
             if (is_needed(id)) (void)old_locs.try_emplace(id, loc);
         };
         const std::size_t arena_n = arena.size();
@@ -213,7 +216,7 @@ Presentation::Delta Presentation::prepare_delta(
             }
         }
     }
-    auto old_loc = [&](Identity id) -> std::optional<BoardLoc> {
+    auto old_loc = [&](Identity id) -> std::optional<BoardLocation> {
         if (id == 0 || id > base_cursor) return {};
         if (const auto *p = old_locs.find(id)) return *p;
         return {};
@@ -281,7 +284,7 @@ Presentation::Delta Presentation::prepare_delta(
                     if (e.space != after_cur) return;
                     if (e.via_move) {
                         const auto sl = old_loc(e.source);
-                        const BoardLoc tl = old_loc(e.target).value_or(e.target_loc);
+                        const BoardLocation tl = old_loc(e.target).value_or(e.target_loc);
                         if (sl && tl.space) {
                             push(
                                 e.space,
@@ -476,7 +479,7 @@ void Presentation::write_projection(
                         emitted.push_back({&fact, *sm, *tm, false});
                     } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
                         const auto *vis = find_actor(board->actors, v.item.id, v.item.def_uid);
-                        if (!vis || vis->pos != GridPos{v.item.location.x, v.item.location.y}) return;
+                        if (!vis || vis->pos != v.item.location.position) return;
                         const bool show_orig =
                             v.origin && v.origin->location.space == space &&
                             (std::ranges::any_of(prev->actors, [&](const ObservedActor &a) {

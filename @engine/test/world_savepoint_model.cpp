@@ -9,6 +9,8 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <array>
 #include <cstdint>
@@ -84,7 +86,7 @@ void test_world_savepoint_model(const Config &cfg) {
                     check(world.live(item.handle), "expected Item handle is dead");
                     check(world.item_id(slot) == item.id && world.find_item(item.id) == slot, "Item identity differs");
                     check(world.item_rev(slot) == item.revision, "Item revision differs");
-                    check(world.item_loc(slot) == BoardLoc{home_id, x, y}, "Item location differs");
+                    check(world.item_loc(slot) == serakki::board::location::Location{home_id, {x, y}}, "Item location differs");
                     check(world.has_counter(slot, counter) == item.counter.has_value(), "Counter presence differs");
                     check(world.counter_value(slot, counter) == item.counter, "Counter value differs");
                     ++population;

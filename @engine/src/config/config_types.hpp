@@ -1,6 +1,7 @@
-// long-file: 439 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
+// long-file: 440 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
 #pragma once
 
+#include "grid-position/schema/position.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -398,8 +399,8 @@ struct SpaceDef {
     std::uint8_t width = 0;
     std::uint8_t height = 0;
     std::array<std::uint64_t, 64> enabled_rows{};
-    std::vector<GridPos> enabled_cells;
-    std::vector<GridPos> disabled_mask;
+    std::vector<serakki::grid::Position> enabled_cells;
+    std::vector<serakki::grid::Position> disabled_mask;
     std::vector<InitialBoardItem> initial_board;
     bool initial_board_valid = true;
     DefRef atmosphere{};

@@ -3,6 +3,7 @@
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
 #include "identity/schema/identity.hpp"
+#include "kernel/types.hpp"
 
 #include <bit>
 #include <cmath>

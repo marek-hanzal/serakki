@@ -12,6 +12,7 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -40,7 +41,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &rand
     const DefIdx rec_idx = cfg_.find_recipe(def_idx, jr.recipe_uid);
     if (rec_idx == kNoDef) throw std::logic_error("Paid Job lost its recipe.");
 
-    const BoardLoc orig = world.item_loc(owner);
+    const serakki::board::location::Location orig = world.item_loc(owner);
     const DefUid def_uid = cfg_.item(def_idx).uid;
     const std::uint32_t out_prog = cfg_.recipe(rec_idx).outcome;
     const auto &prog = cfg_.outcome(out_prog);
@@ -99,7 +100,7 @@ void Simulation::pulse_interval(
 ) {
     const DefIdx def_idx = world.item_def(owner_slot);
     const auto &iv = (*cfg_.item(def_idx).intervals)[iv_idx];
-    const BoardLoc orig = world.item_loc(owner_slot);
+    const serakki::board::location::Location orig = world.item_loc(owner_slot);
     const Identity owner_id = world.item_id(owner_slot);
     const DefUid def_uid = cfg_.item(def_idx).uid;
     const std::size_t pop_mark = world.undo_mark();

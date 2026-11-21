@@ -1,4 +1,4 @@
-// long-file: 423 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 435 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
@@ -10,6 +10,8 @@
 #include "outcome/outcome_types.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -24,6 +26,8 @@
 
 namespace neon {
 
+using BoardLocation = serakki::board::location::Location;
+
 namespace {
 
 template <typename T>
@@ -32,11 +36,13 @@ const T &admit(const Compiled<T> &v) {
     return *v;
 }
 
-bool within_reach(Reach r, BoardLoc origin, BoardLoc cand) noexcept {
+bool within_reach(Reach r, BoardLocation origin, BoardLocation cand) noexcept {
     if (r == Reach::world) return true;
     if (origin.space != cand.space) return false;
-    const auto dx = origin.x > cand.x ? origin.x - cand.x : cand.x - origin.x;
-    const auto dy = origin.y > cand.y ? origin.y - cand.y : cand.y - origin.y;
+    const auto dx = origin.position.x > cand.position.x ? origin.position.x - cand.position.x
+                                                       : cand.position.x - origin.position.x;
+    const auto dy = origin.position.y > cand.position.y ? origin.position.y - cand.position.y
+                                                       : cand.position.y - origin.position.y;
     const auto d = std::max(dx, dy);
     switch (r) {
     case Reach::board: return true;
@@ -124,7 +130,7 @@ void OutcomePlanner::prepare_admitted(
     out.pop_mark = frame.eval.pop_mark;
     out.self_mark = frame.eval.self_mark;
     out.ctx_mark = frame.eval.ctx_mark;
-    out.origin = frame.eval.origin.value_or(BoardLoc{});
+    out.origin = frame.eval.origin.value_or(BoardLocation{});
 
     const auto &prog = cfg_.outcome(program_idx);
     out.fast_counters = prog.fast_direct_counters;
@@ -155,7 +161,7 @@ void OutcomePlanner::prepare_admitted(
         }
     };
 
-    auto require_origin = [&]() -> BoardLoc {
+    auto require_origin = [&]() -> BoardLocation {
         if (!frame.eval.origin) {
             throw Failure(
                 WireErrorCode::outcome_context,
@@ -275,7 +281,7 @@ void OutcomePlanner::prepare_admitted(
                 } else if constexpr (std::is_same_v<T, ClockEff>) {
                     out.effects.emplace_back(SelectedClock{admit(b.time)});
                 } else if constexpr (std::is_same_v<T, AtmoEff>) {
-                    const BoardLoc orig = require_origin();
+                    const BoardLocation orig = require_origin();
                     const DefRef aref = admit(b.atmosphere);
                     const double dur = admit(b.duration);
                     out.effects.emplace_back(SelectedAtmo{orig.space, aref.uid, dur});
@@ -303,7 +309,7 @@ void OutcomePlanner::prepare_admitted(
                     if (tgt_sp.uid != 0) {
                         out.effects.emplace_back(SelectedSpaceReset{new_sp, 0, tgt_sp});
                     } else {
-                        const BoardLoc orig = require_origin();
+                        const BoardLocation orig = require_origin();
                         out.effects.emplace_back(SelectedSpaceReset{new_sp, orig.space, {}});
                     }
                 } else if constexpr (std::is_same_v<T, MoveEff>) {
@@ -329,7 +335,7 @@ void OutcomePlanner::prepare_admitted(
                         }
                         out.order_candidates.push_back({self_id, self_def.idx, out.origin});
                     } else {
-                        const BoardLoc orig = require_origin();
+                        const BoardLocation orig = require_origin();
                         if (!spec.item.found() || cfg_.find_recipe(spec.item.idx, rec_uid) == kNoDef) {
                             throw Failure(
                                 WireErrorCode::order_reference,
@@ -352,12 +358,18 @@ void OutcomePlanner::prepare_admitted(
                             std::vector<Ranked> ranked;
                             for (Slot s = w.first_space_item(sp_slot); s != kNoSlot; s = w.next_space_item(s)) {
                                 if (w.item_def(s) != spec.item.idx) continue;
-                                const BoardLoc loc = w.item_loc(s);
+                                const BoardLocation loc = w.item_loc(s);
                                 if (!within_reach(spec.reach, orig, loc)) continue;
-                                const auto dx = orig.x > loc.x ? orig.x - loc.x : loc.x - orig.x;
-                                const auto dy = orig.y > loc.y ? orig.y - loc.y : loc.y - orig.y;
+                                const auto dx = orig.position.x > loc.position.x ? orig.position.x - loc.position.x
+                                                                              : loc.position.x - orig.position.x;
+                                const auto dy = orig.position.y > loc.position.y ? orig.position.y - loc.position.y
+                                                                              : loc.position.y - orig.position.y;
                                 ranked.push_back(
-                                    {std::max(dx, dy), loc.y, loc.x, w.item_id(s), {w.item_id(s), spec.item.idx, loc}}
+                                    {std::max(dx, dy),
+                                     loc.position.y,
+                                     loc.position.x,
+                                     w.item_id(s),
+                                     {w.item_id(s), spec.item.idx, loc}}
                                 );
                             }
                             std::ranges::sort(ranked, [](const Ranked &a, const Ranked &c) {

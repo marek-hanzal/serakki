@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
@@ -51,7 +52,7 @@ struct ItemState {
      * the coordinates to rebuild occupancy. Removal records keep the last
      * cell so a watched detail can follow a successor occupying that cell.
      */
-    neon::BoardLoc location{};
+    board::location::Location location{};
 
     /**
      * Per-Item Counter values and effective bounds, keyed by Counter UID.

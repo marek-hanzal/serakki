@@ -9,6 +9,7 @@
 #include "world/world_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
 
 #include <stdexcept>
 #include <utility>
@@ -102,7 +103,7 @@ std::expected<Slot, StartRefusal> ProductionService::start(
     if (const auto shortage = alloc_.resolve_admitted(world, owner_slot, recipe))
         return std::unexpected(StartRefusal{StartBlock::shortage, owner_id, recipe.uid, 0, *shortage});
 
-    const BoardLoc origin = world.item_loc(owner_slot);
+    const serakki::board::location::Location origin = world.item_loc(owner_slot);
     const std::uint32_t prefix = receipts.reserve();
     const Slot job_slot = world.create_job(owner_slot, recipe_idx);
     const Identity job_id = world.job(job_slot).id;
@@ -134,7 +135,7 @@ void ProductionService::pay(World &world, ReceiptArena &receipts, Identity consu
     for (const auto &claim : alloc_.claims()) {
         if (world.item_id(claim.item_slot) != claim.item_id || world.item_hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");
-        const BoardLoc loc = world.item_loc(claim.item_slot);
+        const serakki::board::location::Location loc = world.item_loc(claim.item_slot);
         const DefUid def_uid = world.item_uid(claim.item_slot);
         auto report = world.retire_item_tree(claim.item_slot, home_uid);
         for (const auto &ab : report.aborted_jobs) {

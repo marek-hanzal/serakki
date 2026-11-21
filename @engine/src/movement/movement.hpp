@@ -1,12 +1,15 @@
-// long-file: 268 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 271 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
+#include "board-location/schema/location.hpp"
+#include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
 #include "world/receipts.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
+#include "location/schema/location.hpp"
 
 #include <array>
 #include <cstdint>
@@ -44,13 +47,13 @@ struct ReceiveResult {
 struct SemanticDropSource {
     serakki::identity::Identity id = 0;
     DefUid def_uid = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct ExactDropSource {
     serakki::identity::Identity id = 0;
     serakki::identity::Identity rev = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct SemanticDropOccupant {
@@ -66,14 +69,14 @@ struct ExactDropOccupant {
 struct SemanticDropCommand {
     serakki::identity::Identity hold = 0;
     SemanticDropSource source{};
-    BoardLoc target{};
+    serakki::board::location::Location target{};
     std::optional<SemanticDropOccupant> occupant;
 };
 
 struct ExactDropCommand {
     serakki::identity::Identity hold = 0;
     ExactDropSource source{};
-    BoardLoc target{};
+    serakki::board::location::Location target{};
     std::optional<ExactDropOccupant> occupant;
 };
 
@@ -82,21 +85,21 @@ using DropCommand = std::variant<SemanticDropCommand, ExactDropCommand>;
 struct MovedActor {
     serakki::identity::Identity id = 0;
     serakki::identity::Identity rev = 0;
-    BoardLoc previous{};
-    BoardLoc location{};
+    serakki::board::location::Location previous{};
+    serakki::board::location::Location location{};
 };
 
 struct CurrentActor {
     serakki::identity::Identity id = 0;
     DefUid def_uid = 0;
     serakki::identity::Identity rev = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct InteractedActor {
     serakki::identity::Identity id = 0;
     serakki::identity::Identity prev_rev = 0;
-    BoardLoc previous{};
+    serakki::board::location::Location previous{};
     std::optional<CurrentActor> current;
 };
 
@@ -123,7 +126,7 @@ struct DropInteracted {
 
 struct DropIgnored {
     serakki::identity::Identity id = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct DropRejected {
@@ -144,10 +147,10 @@ class PlacementPlanner {
   public:
     explicit PlacementPlanner(const Config &cfg) : cfg_(cfg) {}
 
-    [[nodiscard]] std::expected<std::span<const GridPos>, OutcomeRefusal> plan_cells(
+    [[nodiscard]] std::expected<std::span<const serakki::grid::Position>, OutcomeRefusal> plan_cells(
         const World &world,
         Slot space_slot,
-        GridPos anchor,
+        serakki::grid::Position anchor,
         PlacementKind kind,
         std::uint64_t quantity,
         Slot ignored_self_slot,
@@ -157,7 +160,7 @@ class PlacementPlanner {
 
   private:
     const Config &cfg_;
-    std::vector<GridPos> out_;
+    std::vector<serakki::grid::Position> out_;
     std::array<std::uint64_t, 64> occ_{};
 };
 
@@ -199,7 +202,7 @@ class MovementService {
 
   private:
     struct Step {
-        GridPos cell{};
+        serakki::grid::Position cell{};
         Slot contact_slot = kNoSlot;
     };
 

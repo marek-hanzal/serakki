@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -39,15 +40,15 @@ struct ResetReceipt {
 struct MoveReceipt {
     serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
-    BoardLoc previous{};
-    BoardLoc location{};
+    serakki::board::location::Location previous{};
+    serakki::board::location::Location location{};
 };
 
 struct PlaceReceipt {
     serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
-    BoardLoc previous{};
-    BoardLoc location{};
+    serakki::board::location::Location previous{};
+    serakki::board::location::Location location{};
     serakki::identity::Identity origin = 0;
 };
 
@@ -56,8 +57,8 @@ struct SwapReceipt {
     DefUid source_uid = 0;
     serakki::identity::Identity target = 0;
     DefUid target_uid = 0;
-    BoardLoc source_loc{};
-    BoardLoc target_loc{};
+    serakki::board::location::Location source_loc{};
+    serakki::board::location::Location target_loc{};
 };
 
 struct InteractionReceipt {
@@ -69,13 +70,13 @@ struct InteractionReceipt {
     DefUid rule_uid = 0;
     bool receive = false;
     bool via_move = false;
-    BoardLoc target_loc{};
+    serakki::board::location::Location target_loc{};
 };
 
 struct DisappearReceipt {
     serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
     serakki::identity::Identity successor = 0;
     bool visible = true;
 };
@@ -96,7 +97,7 @@ struct SpawnReceipt {
     serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
     serakki::identity::Identity origin = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct ConsumeReceipt {
@@ -104,7 +105,7 @@ struct ConsumeReceipt {
     serakki::identity::Identity source = 0;
     serakki::identity::Identity consumer = 0;
     DefUid item_uid = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct NavReceipt {

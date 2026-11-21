@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
@@ -43,7 +44,7 @@ struct DestroyedItemSnap {
     std::uint32_t gen = 0;
     serakki::identity::Identity rev = 0;
     DefIdx def_idx = kNoDef;
-    BoardLoc loc{};
+    serakki::board::location::Location loc{};
     Slot space_slot = kNoSlot;
     serakki::identity::Identity hold = 0;
     std::uint64_t order_key = 0;

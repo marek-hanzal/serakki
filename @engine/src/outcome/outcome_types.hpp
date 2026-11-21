@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/condition.hpp"
 #include "error/failure.hpp"
@@ -132,7 +133,7 @@ struct SelectedItemDrop {
     std::optional<SelectedDest> dest;
     std::optional<SpawnTarget> target;
     serakki::identity::Identity origin_item = 0;
-    BoardLoc anchor{};
+    serakki::board::location::Location anchor{};
 };
 
 struct SelectedMove {
@@ -144,7 +145,7 @@ struct SelectedMove {
 struct OrderCandidate {
     serakki::identity::Identity id = 0;
     DefIdx def_idx = kNoDef;
-    BoardLoc loc{};
+    serakki::board::location::Location loc{};
 };
 
 struct SelectedOrder {
@@ -171,7 +172,7 @@ using SelectedEffect = std::variant<
 
 struct OutcomeFrame {
     EvalFrame eval;
-    BoardLoc placement_anchor{};
+    serakki::board::location::Location placement_anchor{};
     serakki::identity::Identity interaction_target = 0;
 };
 
@@ -179,7 +180,7 @@ struct SelectedPlan {
     std::size_t pop_mark = 0;
     std::size_t self_mark = 0;
     std::size_t ctx_mark = 0;
-    BoardLoc origin{};
+    serakki::board::location::Location origin{};
     serakki::identity::Identity origin_item = 0;
     DefRef owner_def{};
     bool fast_counters = false;

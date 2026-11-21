@@ -1,4 +1,4 @@
-// long-file: 630 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
+// long-file: 633 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
@@ -12,6 +12,8 @@
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -44,7 +46,7 @@ Slot World::occupant_at(Slot space_slot, std::uint64_t x, std::uint64_t y) const
         return sp.cells[static_cast<std::size_t>(y) * sp.width + x];
     }
     for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
-        if (item_loc_[s].x == x && item_loc_[s].y == y) return s;
+        if (item_loc_[s].position.x == x && item_loc_[s].position.y == y) return s;
     }
     return kNoSlot;
 }
@@ -57,7 +59,8 @@ bool World::cell_matches(Slot space_slot, std::uint64_t x, std::uint64_t y, cons
         return def != kNoDef && cfg_.matches(def, sel);
     }
     for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
-        if (item_loc_[s].x == x && item_loc_[s].y == y && cfg_.matches(item_def_[s], sel)) return true;
+        if (item_loc_[s].position.x == x && item_loc_[s].position.y == y && cfg_.matches(item_def_[s], sel))
+            return true;
     }
     return false;
 }

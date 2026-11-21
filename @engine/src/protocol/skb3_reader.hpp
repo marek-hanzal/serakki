@@ -1,8 +1,11 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
+#include "location/schema/coordinate.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
+#include "location/schema/location.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -88,11 +91,11 @@ class Skb3Reader {
         return f;
     }
 
-    [[nodiscard]] BoardLoc read_loc() noexcept {
-        const serakki::identity::Identity sp = safe_int(true);
-        const std::uint64_t x = safe_int(false);
-        const std::uint64_t y = safe_int(false);
-        return {sp, x, y};
+    [[nodiscard]] serakki::board::location::Location read_loc() noexcept {
+        const serakki::identity::Identity space = safe_int(true);
+        const serakki::location::Coordinate x = safe_int(false);
+        const serakki::location::Coordinate y = safe_int(false);
+        return {space, {x, y}};
     }
 
     void read_header(skb3::MessageKind expected_kind);

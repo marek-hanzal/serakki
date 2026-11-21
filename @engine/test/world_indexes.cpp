@@ -17,6 +17,8 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <array>
 #include <cstddef>
@@ -52,13 +54,13 @@ static void check_board_indexes(const World &world) {
             const auto loc = world.item_loc(item);
             if (loc.space != board.id) continue;
 
-            NEON_CHECK(world.find_item(id) == item && def.contains(loc.x, loc.y));
+            NEON_CHECK(world.find_item(id) == item && def.contains(loc.position.x, loc.position.y));
             const auto item_def = world.item_def(item);
-            const auto cell = loc.y * def.width + loc.x;
+            const auto cell = loc.position.y * def.width + loc.position.x;
             NEON_CHECK(cells[cell] == kNoSlot);
             cells[cell] = item;
             cell_defs[cell] = item_def;
-            rows[loc.y] |= std::uint64_t{1} << loc.x;
+            rows[loc.position.y] |= std::uint64_t{1} << loc.position.x;
             ++population;
             ++by_item[item_def];
             ++total_by_item[item_def];

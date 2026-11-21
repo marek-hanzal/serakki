@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -53,8 +54,8 @@ struct HoldResult {
 struct RelocationResult {
     serakki::identity::Identity item = 0;
     DefUid def_uid = 0;
-    BoardLoc previous{};
-    BoardLoc location{};
+    serakki::board::location::Location previous{};
+    serakki::board::location::Location location{};
 };
 
 struct JobSnapshot {

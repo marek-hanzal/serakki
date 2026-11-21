@@ -1,6 +1,7 @@
-// long-file: 472 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 473 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
@@ -171,13 +172,13 @@ class World {
         Slot sp_slot,
         const Selector &sel,
         Reach reach,
-        BoardLoc origin,
+        serakki::board::location::Location origin,
         std::uint64_t stop_at = std::numeric_limits<std::uint64_t>::max()
     ) const noexcept;
     [[nodiscard]] std::uint64_t count_population(
         const Selector &sel,
         Reach reach,
-        BoardLoc origin,
+        serakki::board::location::Location origin,
         std::uint64_t stop_at = std::numeric_limits<std::uint64_t>::max()
     ) const noexcept;
 
@@ -226,7 +227,7 @@ class World {
     [[nodiscard]] serakki::identity::Identity item_rev(Slot s) const noexcept { return item_rev_[s]; }
     [[nodiscard]] DefIdx item_def(Slot s) const noexcept { return item_def_[s]; }
     [[nodiscard]] DefUid item_uid(Slot s) const noexcept { return cfg_.item(item_def_[s]).uid; }
-    [[nodiscard]] BoardLoc item_loc(Slot s) const noexcept { return item_loc_[s]; }
+    [[nodiscard]] serakki::board::location::Location item_loc(Slot s) const noexcept { return item_loc_[s]; }
     [[nodiscard]] Slot item_space_slot(Slot s) const noexcept { return item_space_slot_[s]; }
     [[nodiscard]] serakki::identity::Identity item_hold(Slot s) const noexcept { return item_hold_[s]; }
     [[nodiscard]] Slot item_job_slot(Slot s) const noexcept { return item_job_slot_[s]; }
@@ -255,7 +256,7 @@ class World {
         serakki::identity::Identity rev,
         serakki::identity::Identity hold,
         DefIdx def_idx,
-        BoardLoc loc,
+        serakki::board::location::Location loc,
         Slot space_slot,
         bool has_counters,
         ItemCounters counters,
@@ -406,7 +407,7 @@ class World {
     std::vector<std::uint32_t> item_gen_;
     std::vector<serakki::identity::Identity> item_rev_;
     std::vector<DefIdx> item_def_;
-    std::vector<BoardLoc> item_loc_;
+    std::vector<serakki::board::location::Location> item_loc_;
     std::vector<Slot> item_space_slot_;
     std::vector<serakki::identity::Identity> item_hold_;
     std::vector<Slot> item_job_slot_;

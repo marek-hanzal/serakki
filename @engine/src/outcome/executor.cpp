@@ -1,4 +1,4 @@
-// long-file: 475 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 480 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
@@ -15,6 +15,9 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "grid-position/schema/position.hpp"
+#include "location/schema/location.hpp"
 
 #include <stdexcept>
 #include <type_traits>
@@ -28,6 +31,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using BoardLocation = serakki::board::location::Location;
+using serakki::grid::Position;
 class Random;
 
 namespace {
@@ -233,7 +238,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     const Slot s = world.find_item(e.owner_id);
                     if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
-                    const BoardLoc loc = world.item_loc(s);
+                    const BoardLocation loc = world.item_loc(s);
                     const DefUid uid = world.item_uid(s);
                     auto rep = world.retire_item_tree(s, home_uid);
                     emit_retire(receipts, std::move(rep), e.owner_id);
@@ -243,14 +248,14 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     const Slot s = world.find_item(e.owner_id);
                     if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
-                    const BoardLoc loc = world.item_loc(s);
+                    const BoardLocation loc = world.item_loc(s);
                     const Slot sp_slot = world.item_space_slot(s);
                     const DefUid old_uid = world.item_uid(s);
                     std::vector<ItemCounterEntry> saved_counters(
                         world.item_counters(s).begin(), world.item_counters(s).end()
                     );
                     auto rep = world.retire_item_tree(s, home_uid);
-                    const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
+                    const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.position.x, loc.position.y);
                     const Identity succ_id = world.item_id(succ);
                     emit_retire(receipts, std::move(rep), e.owner_id);
                     receipts.append(DisappearReceipt{e.owner_id, old_uid, loc, succ_id, true});
@@ -358,7 +363,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
 
                     // Resolve destination space & anchor.
                     Slot dst_slot = kNoSlot;
-                    GridPos anchor{e.anchor.x, e.anchor.y};
+                    Position anchor = e.anchor.position;
                     const bool is_dest_err = e.dest.has_value();
 
                     if (e.target) {
@@ -381,9 +386,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             if (owner_slot == kNoSlot) {
                                 return std::unexpected(dest_err(DestFailReason::missing_owner, "missing-owner"));
                             }
-                            const BoardLoc oloc = world.item_loc(owner_slot);
+                            const BoardLocation oloc = world.item_loc(owner_slot);
                             dst_slot = world.item_space_slot(owner_slot);
-                            anchor = {oloc.x, oloc.y};
+                            anchor = oloc.position;
                             break;
                         }
                         case DestKind::previous: {
@@ -443,9 +448,9 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
 
                     const Identity dst_sp_id = world.space(dst_slot).id;
                     if (e.is_self) {
-                        const GridPos pt = (*cells)[0];
-                        const BoardLoc prev_loc = world.item_loc(self_slot);
-                        const BoardLoc next_loc{dst_sp_id, pt.x, pt.y};
+                        const Position pt = (*cells)[0];
+                        const BoardLocation prev_loc = world.item_loc(self_slot);
+                        const BoardLocation next_loc{dst_sp_id, pt};
                         const DefUid uid = world.item_uid(self_slot);
                         if (prev_loc == next_loc) {
                             (void)world.revise_item(self_slot);
@@ -454,10 +459,10 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         }
                         receipts.append(PlaceReceipt{e.self_id, uid, prev_loc, next_loc, e.self_id});
                     } else {
-                        for (const GridPos pt : *cells) {
+                        for (const Position pt : *cells) {
                             const Slot spawned = world.spawn_item(e.item.idx, dst_slot, pt.x, pt.y);
                             receipts.append(
-                                SpawnReceipt{world.item_id(spawned), e.item.uid, e.origin_item, {dst_sp_id, pt.x, pt.y}}
+                                SpawnReceipt{world.item_id(spawned), e.item.uid, e.origin_item, {dst_sp_id, pt}}
                             );
                         }
                     }

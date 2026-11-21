@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 
@@ -49,12 +50,12 @@ struct JobTimeIssue {
 
 struct LocationIssue {
     serakki::identity::Identity item = 0;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 struct OccupiedLocationIssue {
     std::vector<serakki::identity::Identity> items;
-    BoardLoc location{};
+    serakki::board::location::Location location{};
 };
 
 using WorldIssue = std::variant<

@@ -1,4 +1,4 @@
-// long-file: 664 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 669 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -19,6 +19,9 @@
 #include "world/world_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "grid-position/schema/position.hpp"
+#include "location/schema/location.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -35,6 +38,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using BoardLocation = serakki::board::location::Location;
+using serakki::grid::Position;
 class Random;
 
 namespace {
@@ -79,7 +84,7 @@ struct ItemRef {
     Identity item = 0;
     Identity rev = 0;
     DefUid def_uid = 0;
-    BoardLoc loc{};
+    BoardLocation loc{};
     bool exact = false;
 };
 
@@ -129,7 +134,7 @@ InteractionTargetView read_slot_target(Skb3Reader &r) noexcept {
 }
 
 struct ExactTarget {
-    BoardLoc location{};
+    BoardLocation location{};
     std::optional<ExactDropOccupant> occupant;
 };
 
@@ -144,7 +149,7 @@ ExactTarget read_exact_target(Skb3Reader &r) noexcept {
 SemanticDropCommand read_semantic_drop(Skb3Reader &r, Identity hold) noexcept {
     const Identity item = r.safe_int(true);
     const DefUid uid = r.uid();
-    const BoardLoc loc = r.read_loc();
+    const BoardLocation loc = r.read_loc();
     const auto tgt = read_slot_target(r);
     return SemanticDropCommand{hold, {item, uid, loc}, tgt.location, tgt.occupant};
 }
@@ -153,7 +158,7 @@ ExactDropCommand read_exact_drop(Skb3Reader &r) noexcept {
     const Identity hold = r.read_bool() ? r.safe_int(true) : 0;
     const Identity item = r.safe_int(true);
     const Identity rev = r.safe_int(true);
-    const BoardLoc loc = r.read_loc();
+    const BoardLocation loc = r.read_loc();
     const auto tgt = read_exact_target(r);
     return ExactDropCommand{hold, {item, rev, loc}, tgt.location, tgt.occupant};
 }
@@ -164,7 +169,7 @@ TerminalResult Session::retire_item(Slot item_slot) {
     const Identity id = world_.item_id(item_slot);
     if (world_.item_hold(item_slot) != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
-    const BoardLoc loc = world_.item_loc(item_slot);
+    const BoardLocation loc = world_.item_loc(item_slot);
     const DefUid uid = world_.item_uid(item_slot);
     receipts_.append(DisappearReceipt{id, uid, loc, 0, true});
     auto rep = world_.retire_item_tree(item_slot, cfg_->start().current_space.uid);
@@ -290,7 +295,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::cheat_spawn_item: {
         const DefUid uid = r.uid();
-        std::optional<BoardLoc> supplied;
+        std::optional<BoardLocation> supplied;
         if (r.read_bool()) supplied = r.read_loc();
         require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_item(uid);
@@ -310,18 +315,18 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::space_not_found, std::move(refs), "Space has no active Board.");
         }
         const auto &sdef = cfg_->space(world_.space(sp_slot).active_def);
-        const GridPos anchor = supplied ? GridPos{supplied->x, supplied->y} : GridPos{sdef.width / 2U, sdef.height / 2U};
+        const Position anchor = supplied ? supplied->position : Position{sdef.width / 2U, sdef.height / 2U};
         auto cells = place_.plan_cells(
             world_, sp_slot, anchor, PlacementKind::drop, 1, kNoSlot, candidate_rng, false
         );
         if (!cells) throw outcome_refusal_to_failure(cells.error());
-        const GridPos pt = (*cells)[0];
+        const Position pt = (*cells)[0];
         return world_.spawn_item(def_idx, sp_slot, pt.x, pt.y);
     }
     case skb3::CommandOp::interaction_hold: {
         const Identity item = r.safe_int(true);
         const DefUid uid = r.uid();
-        const BoardLoc loc = r.read_loc();
+        const BoardLocation loc = r.read_loc();
         require_wire_complete(r);
         const Slot s = world_.find_item(item);
         if (s == kNoSlot || world_.item_uid(s) != uid || world_.item_loc(s) != loc || world_.item_hold(s) != 0)
@@ -366,7 +371,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::studio_relocate_item: {
         const Identity id = r.safe_int(true);
-        const BoardLoc dst = r.read_loc();
+        const BoardLocation dst = r.read_loc();
         require_wire_complete(r);
         const Slot s = world_.find_item(id);
         if (s == kNoSlot)
@@ -392,16 +397,16 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, dst.space}}, "Space missing.");
         }
         const auto &sdef = cfg_->space(world_.space(dst_sp).active_def);
-        const Slot occ = world_.occupant_at(dst_sp, dst.x, dst.y);
-        if (!sdef.contains(dst.x, dst.y) || (occ != kNoSlot && occ != s)) {
+        const Slot occ = world_.occupant_at(dst_sp, dst.position.x, dst.position.y);
+        if (!sdef.contains(dst.position.x, dst.position.y) || (occ != kNoSlot && occ != s)) {
             throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
         }
-        const BoardLoc prev = world_.item_loc(s);
+        const BoardLocation prev = world_.item_loc(s);
         const DefUid uid = world_.item_uid(s);
         if (prev == dst)
             (void)world_.revise_item(s);
         else
-            world_.relocate_item(s, dst_sp, dst.x, dst.y, true);
+            world_.relocate_item(s, dst_sp, dst.position.x, dst.position.y, true);
         receipts_.append(PlaceReceipt{id, uid, prev, dst, id});
         return RelocationResult{id, uid, prev, dst};
     }
@@ -547,7 +552,7 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         const OriginKind origin = read_origin(r);
         const Identity owner_id = r.safe_int(true);
         const DefUid owner_uid = r.uid();
-        const BoardLoc owner_loc = r.read_loc();
+        const BoardLocation owner_loc = r.read_loc();
         DefUid recipe_uid = 0;
         Identity job_id = 0;
         if (is_cancel)

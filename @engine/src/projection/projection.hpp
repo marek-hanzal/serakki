@@ -1,5 +1,7 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
+#include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "movement/movement.hpp"
@@ -25,7 +27,7 @@ struct BoardActorView {
     serakki::identity::Identity id = 0;
     DefUid item_uid = 0;
     DefUid material_uid = 0;
-    GridPos pos{};
+    serakki::grid::Position pos{};
     std::optional<double> progress;
     bool running = false;
     bool shortcut = false;
@@ -60,7 +62,7 @@ struct DetailSubject {
 enum class InteractionInvalidation : std::uint8_t { none, unavailable, moved };
 
 struct InteractionTargetView {
-    BoardLoc location{};
+    serakki::board::location::Location location{};
     std::optional<SemanticDropOccupant> occupant;
 };
 

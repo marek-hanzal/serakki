@@ -1,9 +1,11 @@
-// long-file: 744 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
+// long-file: 750 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
 #include "world/undo_journal.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -380,11 +382,11 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
     }
     case UndoOp::move_same_space: {
         const Slot s = e.slot;
-        const auto cur_x = static_cast<std::uint32_t>(item_loc_[s].x);
-        const auto cur_y = static_cast<std::uint32_t>(item_loc_[s].y);
+        const auto cur_x = static_cast<std::uint32_t>(item_loc_[s].position.x);
+        const auto cur_y = static_cast<std::uint32_t>(item_loc_[s].position.y);
         remove_item_from_grid(s);
-        item_loc_[s].x = e.p.move_same.x;
-        item_loc_[s].y = e.p.move_same.y;
+        item_loc_[s].position.x = e.p.move_same.x;
+        item_loc_[s].position.y = e.p.move_same.y;
         place_item_in_grid(s);
         if constexpr (kRollback) {
             if (e.flags & 1U) item_rev_[s] = e.p.move_same.rev;
@@ -399,8 +401,8 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
         const Slot s = e.slot;
         auto &snap = undo_move_snaps_[e.p.snap.idx];
         const Slot cur_sp = item_space_slot_[s];
-        const std::uint64_t cur_x = item_loc_[s].x;
-        const std::uint64_t cur_y = item_loc_[s].y;
+        const std::uint64_t cur_x = item_loc_[s].position.x;
+        const std::uint64_t cur_y = item_loc_[s].position.y;
         const Slot cur_prev = item_space_prev_[s];
         const Slot cur_next = item_space_next_[s];
 
@@ -413,8 +415,8 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
             attach_item_to_space_lists(s, snap.old_sp, snap.old_prev, snap.old_next);
             inc_pop_counts(snap.old_sp, item_def_[s]);
         }
-        item_loc_[s].x = snap.old_x;
-        item_loc_[s].y = snap.old_y;
+        item_loc_[s].position.x = snap.old_x;
+        item_loc_[s].position.y = snap.old_y;
         place_item_in_grid(s);
 
         if constexpr (!kRollback) {
@@ -601,7 +603,7 @@ void World::toggle_entry(UndoEntry &e, const RewindSnapMarks *replay_marks) {
 std::uint64_t World::count_population(
     const Selector &sel,
     Reach reach,
-    BoardLoc origin,
+    serakki::board::location::Location origin,
     std::uint64_t stop_at
 ) const noexcept {
     // O(1) world-wide query ("spaces")!
@@ -623,7 +625,7 @@ std::uint64_t World::count_population_in_space(
     Slot sp_slot,
     const Selector &sel,
     Reach reach,
-    BoardLoc origin,
+    serakki::board::location::Location origin,
     std::uint64_t stop_at
 ) const noexcept {
     if (reach == Reach::world) return count_population(sel, reach, origin, stop_at);
@@ -649,20 +651,22 @@ std::uint64_t World::count_population_in_space(
     // Fast path for indexed boards (99.999% of runtime).
     if (sp.board_indexed) {
         if (reach == Reach::self) {
-            if (origin.x >= sp.width || origin.y >= sp.height) return 0;
-            const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
+            if (origin.position.x >= sp.width || origin.position.y >= sp.height) return 0;
+            const DefIdx def =
+                sp.cell_defs[static_cast<std::size_t>(origin.position.y) * sp.width + origin.position.x];
             return (def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0;
         }
         if (reach == Reach::away) {
-            if (origin.x >= sp.width || origin.y >= sp.height) return total;
-            const DefIdx def = sp.cell_defs[static_cast<std::size_t>(origin.y) * sp.width + origin.x];
+            if (origin.position.x >= sp.width || origin.position.y >= sp.height) return total;
+            const DefIdx def =
+                sp.cell_defs[static_cast<std::size_t>(origin.position.y) * sp.width + origin.position.x];
             return total - ((def != kNoDef && cfg_.matches(def, sel)) ? 1 : 0);
         }
 
         // Bitboard Chebyshev neighborhood: close (1), near-close (1..2), near (2).
         const int radius = (reach == Reach::adjacent) ? 1 : 2;
-        const int cx = static_cast<int>(origin.x);
-        const int cy = static_cast<int>(origin.y);
+        const int cx = static_cast<int>(origin.position.x);
+        const int cy = static_cast<int>(origin.position.y);
         const int y0 = std::max(0, cy - radius);
         const int y1 = std::min(static_cast<int>(sp.height) - 1, cy + radius);
         const int x0 = std::max(0, cx - radius);
@@ -723,8 +727,10 @@ std::uint64_t World::count_population_in_space(
     for (Slot s = sp.item_head; s != kNoSlot; s = item_space_next_[s]) {
         if (!cfg_.matches(item_def_[s], sel)) continue;
         const auto &loc = item_loc_[s];
-        const std::uint64_t dx = origin.x > loc.x ? origin.x - loc.x : loc.x - origin.x;
-        const std::uint64_t dy = origin.y > loc.y ? origin.y - loc.y : loc.y - origin.y;
+        const std::uint64_t dx = origin.position.x > loc.position.x ? origin.position.x - loc.position.x
+                                                                   : loc.position.x - origin.position.x;
+        const std::uint64_t dy = origin.position.y > loc.position.y ? origin.position.y - loc.position.y
+                                                                   : loc.position.y - origin.position.y;
         const std::uint64_t d = std::max(dx, dy);
         bool ok = false;
         switch (reach) {

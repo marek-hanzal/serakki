@@ -18,6 +18,7 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
 
 #include <cstdint>
 #include <cstdio>

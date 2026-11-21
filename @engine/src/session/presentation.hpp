@@ -1,5 +1,6 @@
 #pragma once
 
+#include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
 #include "projection/projection.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -63,7 +64,7 @@ class Presentation {
     struct PlaceOriginFact {
         struct Origin {
             serakki::identity::Identity item = 0;
-            BoardLoc location{};
+            serakki::board::location::Location location{};
         };
         SemanticDropSource item{};
         std::optional<Origin> origin;
@@ -180,7 +181,7 @@ class Presentation {
     std::vector<Fact> facts_;
     mutable std::vector<serakki::identity::Identity> scratch_old_ids_;
     mutable std::vector<serakki::identity::Identity> scratch_moved_items_;
-    mutable FlatMap<serakki::identity::Identity, BoardLoc> scratch_old_locs_;
+    mutable FlatMap<serakki::identity::Identity, serakki::board::location::Location> scratch_old_locs_;
 };
 
 } // namespace neon

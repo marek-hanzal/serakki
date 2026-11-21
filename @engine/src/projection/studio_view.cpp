@@ -1,4 +1,4 @@
-// long-file: 269 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 271 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -10,6 +10,8 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "board-location/schema/location.hpp"
+#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -214,8 +216,8 @@ void ProjectionService::write_board_text(Skb3Writer &w, const World &world, Iden
         const auto loc = world.item_loc(s);
         w.varint(world.item_id(s));
         w.varint(world.item_uid(s));
-        w.varint(loc.x);
-        w.varint(loc.y);
+        w.varint(loc.position.x);
+        w.varint(loc.position.y);
     }
 }
 
