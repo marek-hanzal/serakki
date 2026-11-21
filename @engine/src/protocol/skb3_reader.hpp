@@ -179,7 +179,10 @@ class Skb3Val {
     std::string_view key_{};
 };
 
-// Flat arena-backed SKB3 tagged-value parser (used for construct.config and restore_raw).
+/**
+ * Holds the parsed SKB3 value while the authored Config is compiled.
+ * Its keys and strings refer to the input bytes for the document's lifetime.
+ */
 class Skb3Doc {
   public:
     Skb3Doc() = default;

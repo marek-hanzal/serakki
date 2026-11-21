@@ -7,10 +7,7 @@ import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import {
-	createMalformedCommandInputsFn,
-	createMalformedRawValueQueriesFn,
-} from "./nativeSkb3Admission.test/fixture";
+import { createMalformedCommandInputsFn } from "./nativeSkb3Admission.test/fixture";
 
 /** Reads the durable checkpoint bytes through the engine's save query. */
 const saveFn = (engine: GameEngine, encodeFn: (value: unknown) => Uint8Array) =>
@@ -68,19 +65,6 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 					]),
 				);
 
-				const malformedQueries = createMalformedRawValueQueriesFn();
-				expect(
-					malformedQueries.map(([name, input]) => [
-						name,
-						refusalFn(() => engine.query(input)),
-					]),
-				).toEqual(
-					malformedQueries.map(([name]) => [
-						name,
-						{ code: EngineErrorCode.InvalidMessage },
-					]),
-				);
-
 				const ops = [
 					[258, EngineErrorCode.InvalidMessage],
 					[Skb3.Query["publication.context"], EngineErrorCode.UnsupportedOperation],
@@ -112,32 +96,6 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 						result: true,
 					},
 				});
-			}),
-		),
-	);
-});
-
-it("reads 8000 nested SKB3 arrays without exhausting the native stack", async () => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const { binding, engine } = yield* engineFx();
-				let nested: unknown = null;
-				for (let depth = 0; depth < 8000; depth++) nested = [nested];
-				expect(() =>
-					engine.query(
-						binding.encodeFn({
-							op: Skb3.Query["checkpoint.validate"],
-							payload: {
-								checkpoint: nested,
-							},
-						}),
-					),
-				).toThrow(
-					expect.objectContaining({
-						code: EngineErrorCode.InvalidRuntime,
-					}),
-				);
 			}),
 		),
 	);

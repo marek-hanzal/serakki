@@ -1,4 +1,5 @@
 #include "check.hpp"
+#include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
@@ -180,10 +181,47 @@ static void test_clock_and_counter() {
     NEON_CHECK(b.apply(*v, *d).units == 1000);
 }
 
+static void test_skb3_tagged_admission() {
+    using namespace std::string_view_literals;
+    const std::array malformed{
+        "\x07"sv,                                    // unknown tag
+        "\x04\x02\xc0\xaf"sv,                        // overlong UTF-8
+        "\x04\x03\xed\xa0\x80"sv,                    // encoded surrogate
+        "\x04\x04\xf4\x90\x80\x80"sv,                // code point above U+10FFFF
+        "\x06\x01\x02\xc0\xaf\x00"sv,                // overlong UTF-8 object key
+        "\x05\xff\xff\xff\xff\x0f"sv,                // array count beyond remaining input
+    };
+    Skb3Writer writer;
+    Skb3Doc document;
+    for (const auto payload : malformed) {
+        writer.begin(skb3::MessageKind::value);
+        for (const char byte : payload) writer.u8(static_cast<std::uint8_t>(byte));
+        try {
+            document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});
+            NEON_CHECK(false);
+        } catch (const Failure &failure) {
+            NEON_CHECK(failure.wire_code() == WireErrorCode::invalid_message);
+        }
+    }
+
+    constexpr int depth = 8000;
+    writer.begin(skb3::MessageKind::value);
+    for (int level = 0; level < depth; ++level) writer.val_array(1);
+    writer.val_null();
+    document.parse_standalone({reinterpret_cast<const char *>(writer.bytes().data()), writer.size()});
+    auto value = document.root();
+    for (int level = 0; level < depth; ++level) {
+        NEON_CHECK(value.is_array() && value.size() == 1);
+        value = value.elem(0);
+    }
+    NEON_CHECK(value.is_null());
+}
+
 void test_kernel() {
     test_flat_map();
     test_small_vec();
     test_timing_wheel();
     test_skb3_roundtrip();
+    test_skb3_tagged_admission();
     test_clock_and_counter();
 }

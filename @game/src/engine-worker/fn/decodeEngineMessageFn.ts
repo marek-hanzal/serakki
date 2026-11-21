@@ -1,4 +1,4 @@
-// long-file: 1920 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1904 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -1750,10 +1750,6 @@ interface Construct {
 		| {
 				readonly kind: "restore";
 				readonly checkpoint: unknown;
-		  }
-		| {
-				readonly kind: "restore_raw";
-				readonly checkpoint: unknown;
 		  };
 }
 
@@ -1780,15 +1776,6 @@ const constructFn = (reader: Reader): Construct | undefined => {
 				initial: {
 					kind: "restore",
 					checkpoint: checkpointFn(reader),
-				},
-			};
-		case 2:
-			return {
-				config,
-				preferences,
-				initial: {
-					kind: "restore_raw",
-					checkpoint: taggedValueFn(reader),
 				},
 			};
 		default:

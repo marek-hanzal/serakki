@@ -1,7 +1,6 @@
-// long-file: 336 lines; cohesive SKB3 query, control, and world integrity inspection router.
+// long-file: 324 lines; cohesive SKB3 query, control, and world integrity inspection router.
 #include "session/session.hpp"
 #include "admission/admission.hpp"
-#include "checkpoint/fn/read_tagged_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -216,18 +215,7 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
         return;
     }
     case skb3::QueryOp::checkpoint_validate: {
-        const std::uint8_t raw = r.u8();
-        if (raw == 0U) {
-            (void)admit_checkpoint_skb3(r, *cfg_);
-        } else if (raw == 1U) {
-            Skb3Doc doc;
-            doc.parse_value(r);
-            r.require_complete();
-            (void)serakki::checkpoint::read_tagged_checkpoint(doc.root(), *cfg_);
-        } else {
-            r.fail();
-            r.require_complete();
-        }
+        (void)admit_checkpoint_skb3(r, *cfg_);
         begin_read_reply(w, op);
         return;
     }

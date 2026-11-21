@@ -1,4 +1,4 @@
-// long-file: 1228 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1212 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
@@ -555,36 +555,34 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 	if (atmoRaw !== undefined) encodeCheckpointAtmospheresFn(writer, atmoRaw);
 };
 
-const tryEncodeCheckpointFn = (writer: Writer, input: unknown): boolean => {
-	const savedOffset = writer.offset;
-	const rollbackFn = () => {
-		writer.offset = savedOffset;
-		writer.invalid = false;
-		return false;
-	};
-	const cp = requirePlainFn(writer, input);
-	if (cp === undefined || !checkKeysFn(writer, cp, ["sequence", "identityCursor", "random", "state"]))
-		return rollbackFn();
-	safeIntFn(writer, propFn(writer, cp, "sequence"), false);
-	safeIntFn(writer, propFn(writer, cp, "identityCursor"), false);
-	const random = propFn(writer, cp, "random");
+const encodeCheckpointFn = (writer: Writer, input: unknown): void => {
+	const checkpoint = requirePlainFn(writer, input);
+	if (
+		checkpoint === undefined ||
+		!checkKeysFn(writer, checkpoint, ["sequence", "identityCursor", "random", "state"])
+	)
+		return;
+	safeIntFn(writer, propFn(writer, checkpoint, "sequence"), false);
+	safeIntFn(writer, propFn(writer, checkpoint, "identityCursor"), false);
+	const random = propFn(writer, checkpoint, "random");
 	if (
 		!Array.isArray(random) ||
 		Object.getPrototypeOf(random) !== Array.prototype ||
 		random.length !== 4
-	)
-		return rollbackFn();
-	for (let i = 0; i < 4; i++) {
-		const desc = Object.getOwnPropertyDescriptor(random, i);
-		if (desc === undefined || !Object.hasOwn(desc, "value")) return rollbackFn();
-		const w = desc.value;
-		if (typeof w !== "number" || !Number.isSafeInteger(w) || w < 0 || w > MAX_U32)
-			return rollbackFn();
-		varintFn(writer, w);
+	) {
+		writer.invalid = true;
+		return;
 	}
-	encodeCheckpointStateFn(writer, propFn(writer, cp, "state"));
-	if (writer.invalid) return rollbackFn();
-	return true;
+	for (let i = 0; i < 4; i++) {
+		const descriptor = Object.getOwnPropertyDescriptor(random, i);
+		const word = descriptor && Object.hasOwn(descriptor, "value") ? descriptor.value : undefined;
+		if (typeof word !== "number" || !Number.isSafeInteger(word) || word < 0 || word > MAX_U32) {
+			writer.invalid = true;
+			return;
+		}
+		varintFn(writer, word);
+	}
+	encodeCheckpointStateFn(writer, propFn(writer, checkpoint, "state"));
 };
 
 // Descriptor admission avoids executing accessors. Optional object fields may be
@@ -992,18 +990,10 @@ const encodeQueryPayloadFn = (writer: Writer, op: number, rawPayload: unknown): 
 			}
 			return;
 		}
-		case Skb3.Query["checkpoint.validate"]: {
+		case Skb3.Query["checkpoint.validate"]:
 			if (!checkKeysFn(writer, payload, ["checkpoint"])) return;
-			const cp = propFn(writer, payload, "checkpoint");
-			const tagAt = writer.offset;
-			byteFn(writer, 0);
-			if (!tryEncodeCheckpointFn(writer, cp)) {
-				writer.offset = tagAt;
-				byteFn(writer, 1);
-				encodeTaggedValueFn(writer, cp);
-			}
+			encodeCheckpointFn(writer, propFn(writer, payload, "checkpoint"));
 			return;
-		}
 		default:
 			writer.invalid = true;
 	}
@@ -1120,14 +1110,8 @@ const encodeConstructFn = (writer: Writer, input: object): void => {
 		}
 	} else if (kind === "restore") {
 		if (!checkKeysFn(writer, initial, ["kind", "checkpoint"])) return;
-		const cp = propFn(writer, initial, "checkpoint");
-		const tagAt = writer.offset;
 		byteFn(writer, 1);
-		if (!tryEncodeCheckpointFn(writer, cp)) {
-			writer.offset = tagAt;
-			byteFn(writer, 2);
-			encodeTaggedValueFn(writer, cp);
-		}
+		encodeCheckpointFn(writer, propFn(writer, initial, "checkpoint"));
 	} else {
 		writer.invalid = true;
 	}

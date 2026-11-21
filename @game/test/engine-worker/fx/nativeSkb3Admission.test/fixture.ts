@@ -1,11 +1,8 @@
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
-const { ValueTag: Tag } = Skb3;
 const magic = [0x53, 0x4b, 0x42, 0x33] as const;
 const commandFn = (...body: readonly number[]) =>
 	Uint8Array.from([...magic, Skb3.MessageKind.Command, ...body]);
-const queryValidateRawFn = (...body: readonly number[]) =>
-	Uint8Array.from([...magic, Skb3.MessageKind.Query, Skb3.Query["checkpoint.validate"], 1, ...body]);
 const numberFn = (value: number) => {
 	const bytes = new Uint8Array(8);
 	new DataView(bytes.buffer).setFloat64(0, value, true);
@@ -52,13 +49,3 @@ export const createMalformedCommandInputsFn = (
 		["-Infinity long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(Number.NEGATIVE_INFINITY))],
 	];
 };
-
-/** Named malformed SKB3 tagged-value inputs for `checkpoint.validate` raw admission. */
-export const createMalformedRawValueQueriesFn = (): readonly (readonly [string, Uint8Array])[] => [
-	["unknown value tag", queryValidateRawFn(7)],
-	["overlong UTF-8", queryValidateRawFn(Tag.String, 2, 0xc0, 0xaf)],
-	["UTF-8 encoded surrogate", queryValidateRawFn(Tag.String, 3, 0xed, 0xa0, 0x80)],
-	["code point above U+10FFFF", queryValidateRawFn(Tag.String, 4, 0xf4, 0x90, 0x80, 0x80)],
-	["overlong UTF-8 object key", queryValidateRawFn(Tag.Object, 1, 2, 0xc0, 0xaf, Tag.Null)],
-	["excessive array count", queryValidateRawFn(Tag.Array, 0xff, 0xff, 0xff, 0xff, 0x0f)],
-];

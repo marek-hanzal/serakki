@@ -29,7 +29,7 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `text` | `varint(byteLen)` + `byteLen` UTF-8 bytes | Rejects invalid UTF-8 (overlong sequences, surrogates `U+D800..U+DFFF`, code points `> U+10FFFF`). Leading BOM is preserved as payload data. |
 | `opt<T>` / `null<T>` | `u8(0)` (absent / `null`), or `u8(1)` followed by `T` | Values `> 1` rejected |
 | `array<T>` | `varint(count)` followed by `count` elements of `T` | `count <= remainingBytes / minElementBytes` |
-| `value` | Tagged dynamic value (used for `construct.config`, `restore_raw` checkpoint admission, and standalone `MessageKind::value`) | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `3` + `f64` = number, `4` + `text` = string, `5` + `array<value>` = array, `6` + `varint(count)` + `(text, value)*` = object. |
+| `value` | Tagged dynamic value for `construct.config` and standalone `MessageKind::value` | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `3` + `f64` = number, `4` + `text` = string, `5` + `array<value>` = array, `6` + `varint(count)` + `(text, value)*` = object. |
 
 ## Message kinds
 
@@ -183,7 +183,6 @@ Each event starts with `tag: u8`:
 4. `initialKind: u8`:
    - `0` (`new`): `random: [varint; 4]`
    - `1` (`restore`): `checkpoint: Checkpoint`
-   - `2` (`restore_raw`): `checkpoint: value` (raw untrusted input for admission tests)
 
 ---
 
@@ -259,7 +258,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 | `69` | `studio.productionStatus` | `ownerItemId: varint` | `ReadReply<ProductionStatus>` |
 | `70` | `studio.boardText` | `space: opt<varint>` | `ReadReply<BoardText>` |
 | `71` | `studio.inspectState` | `focusKind: u8` (`0` = world, `1` = item + `itemId: varint`) | `ReadReply<InspectState>` |
-| `72` | `checkpoint.validate` | `raw: u8` (`0` = `Checkpoint`, `1` = `value`) + payload | `ReadReply<Empty>` (empty object `{}`) |
+| `72` | `checkpoint.validate` | `Checkpoint` | `ReadReply<Empty>` (empty object `{}`) |
 
 ### Query reply layouts
 

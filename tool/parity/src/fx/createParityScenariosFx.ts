@@ -167,22 +167,10 @@ export const createParityScenariosFx = ({
 					value: world.config,
 				},
 				preferences: world.preferences,
-				initial: match(world.initial)
-					.with(
-						{
-							kind: "restore_raw",
-						},
-						({ checkpoint }) => ({
-							kind: "restore" as const,
-							checkpoint,
-						}),
-					)
-					.otherwise((initial) => initial),
+				initial: world.initial,
 			} as const;
 			const name = file.slice(0, 12);
 			playersFn(`harvest/${name}`, harvested.config, Math.min(seeds, 2), harvested);
-			// Keep raw checkpoint values for the base admission comparison.
-			if (world.initial.kind === "restore_raw") continue;
 			const shifted = match(world.initial)
 				.with(
 					{

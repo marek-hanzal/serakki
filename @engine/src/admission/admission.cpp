@@ -1,13 +1,13 @@
-// long-file: 386 lines; positional checkpoint reading, World hydration, and live integrity checks.
+// long-file: 390 lines; positional checkpoint reading, World hydration, and live integrity checks.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
-#include "checkpoint/error/malformed_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "error/failure.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
@@ -33,6 +33,7 @@
 #include <limits>
 #include <optional>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <cstddef>
 #include <cstdint>
@@ -43,7 +44,6 @@
 namespace neon {
 
 using serakki::checkpoint::Checkpoint;
-using serakki::checkpoint::malformed_checkpoint;
 using serakki::world::state::validate_world_state;
 using serakki::identity::Identity;
 using serakki::uid::Uid;
@@ -59,6 +59,10 @@ using serakki::item::state::ItemCounterState;
 using serakki::item::state::ItemIntervalState;
 using serakki::item::state::ItemState;
 using serakki::world::state::WorldState;
+
+[[noreturn]] void malformed_checkpoint() {
+    throw Failure(WireErrorCode::invalid_runtime, "Invalid numeric checkpoint.");
+}
 
 } // namespace
 

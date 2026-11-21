@@ -2,7 +2,10 @@ import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
+import { encodeEngineMessageFn } from "~/engine-worker/fn/encodeEngineMessageFn";
 import type { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
+import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { config, createCheckpointFn, IntegrityUids as U } from "./checkpointIntegrity.test/fixture";
 
@@ -55,14 +58,6 @@ const cases: readonly {
 			remainingMs: 778,
 			reason: "remaining-exceeds-duration",
 		}),
-	},
-	{
-		name: "Job times beyond the exact integer range",
-		changeFn: ({ state }) => {
-			state.jobs[0]!.durationMs = Number.MAX_SAFE_INTEGER + 1;
-			state.jobs[0]!.remainingMs = Number.MAX_SAFE_INTEGER + 1;
-		},
-		expected: invalid,
 	},
 	{
 		name: "two distinct paid Jobs on one owner",
@@ -167,4 +162,33 @@ it.each(cases)("refuses a checkpoint with $name", async ({ changeFn, expected })
 	const result = await Effect.runPromise(admitFx(checkpoint));
 	expect(Result.isFailure(result)).toBe(true);
 	if (Result.isFailure(result)) expect(result.failure).toEqual(expected);
+});
+
+it("refuses to encode checkpoints with Job times beyond the exact integer range", () => {
+	const checkpoint = createCheckpointFn();
+	const job = checkpoint.state.jobs[0];
+	if (job === undefined) throw new Error("Expected a running Job in the checkpoint.");
+	job.durationMs = Number.MAX_SAFE_INTEGER + 1;
+	job.remainingMs = job.durationMs;
+	expect(
+		encodeEngineMessageFn({
+			config: readCoreGameConfigFn(config),
+			preferences: {
+				simpleMode: false,
+				cheats: false,
+			},
+			initial: {
+				kind: "restore",
+				checkpoint,
+			},
+		}).ok,
+	).toBe(false);
+	expect(
+		encodeEngineMessageFn({
+			op: Skb3.Query["checkpoint.validate"],
+			payload: {
+				checkpoint,
+			},
+		}).ok,
+	).toBe(false);
 });

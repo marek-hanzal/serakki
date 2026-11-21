@@ -6,7 +6,7 @@ import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
-/** Raw checkpoint admission preserves corrupt input and unnormalized output as test evidence. */
+/** Sends a positional checkpoint directly to native admission and reads the resulting save or refusal. */
 export const readEngineAdmissionFx = Effect.fnUntraced(function* ({
 	config,
 	checkpoint,

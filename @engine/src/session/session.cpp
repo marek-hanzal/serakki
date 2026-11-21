@@ -1,8 +1,7 @@
-// long-file: 480 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 471 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
-#include "checkpoint/fn/read_tagged_checkpoint.hpp"
 #include "checkpoint/schema/checkpoint.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
@@ -190,14 +189,6 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     if (init_kind == 1U) {
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
         const auto checkpoint = admit_checkpoint_skb3(r, *cfg);
-        return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
-    }
-    if (init_kind == 2U) {
-        Skb3Doc cp_doc;
-        cp_doc.parse_value(r);
-        r.require_complete();
-        auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
-        const auto checkpoint = serakki::checkpoint::read_tagged_checkpoint(cp_doc.root(), *cfg);
         return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
     }
     bad_msg("Unknown initial world kind.");
