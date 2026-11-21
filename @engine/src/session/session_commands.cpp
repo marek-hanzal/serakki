@@ -1,4 +1,4 @@
-// long-file: 673 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 674 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -24,6 +24,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <cstddef>
 #include <cstdint>

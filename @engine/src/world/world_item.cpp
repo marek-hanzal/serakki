@@ -1,4 +1,4 @@
-// long-file: 670 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
+// long-file: 671 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -17,6 +17,7 @@
 #include "location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
 #include <array>

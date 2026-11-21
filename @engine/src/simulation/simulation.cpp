@@ -5,16 +5,18 @@
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
+#include "job-handle/schema/job_handle.hpp"
 #include "kernel/counter.hpp"
+#include "kernel/types.hpp"
 #include "outcome/executor.hpp"
 #include "outcome/planner.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
-#include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -28,13 +30,14 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::job::handle::JobHandle;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
 class Random;
 
-void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj) {
-    const Slot live = world.find_job(rj.id);
-    if (live == kNoSlot || live != rj.slot) return;
+void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, JobHandle handle) {
+    const Slot live = world.find_job(handle.id);
+    if (live == kNoSlot || live != handle.slot) return;
     const auto jr = world.job(live);
     if (world.job_remaining_ms(live) != 0)
         throw std::logic_error("Completion cohort contains non-ready Job.");
@@ -151,10 +154,10 @@ void Simulation::advance(World &world, ReceiptArena &receipts, Random &random, s
         for (Slot js : due_uncond_) ready_jobs_.push_back({world.job(js).id, js});
 
         if (ready_jobs_.size() > 1) {
-            std::ranges::sort(ready_jobs_, {}, &ReadyJob::id);
+            std::ranges::sort(ready_jobs_, {}, &JobHandle::id);
         }
-        for (const ReadyJob rj : ready_jobs_) {
-            complete_job(world, receipts, random, rj);
+        for (const JobHandle handle : ready_jobs_) {
+            complete_job(world, receipts, random, handle);
         }
 
         // Phase 3: Advance scheduled items present at step start in ascending item_id order.

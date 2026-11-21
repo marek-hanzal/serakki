@@ -12,6 +12,7 @@
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <stdexcept>
 #include <utility>

@@ -1,6 +1,7 @@
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
@@ -91,7 +92,7 @@ Slot World::import_job(
 
     const bool conditional = (recipe_idx != kNoDef && cfg_.recipe(recipe_idx).run_while.uid != 0);
     auto &j = jobs_[s];
-    j = JobRow{};
+    j = serakki::job::runtime::JobRuntime{};
     j.id = id;
     j.owner_id = owner_id;
     j.owner_slot = owner_slot;

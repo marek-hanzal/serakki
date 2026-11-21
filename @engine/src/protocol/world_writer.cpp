@@ -1,4 +1,4 @@
-// long-file: 262 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
+// long-file: 263 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
 #include "protocol/world_writer.hpp"
 
 #include "config/config.hpp"
@@ -17,6 +17,7 @@
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <cstddef>
 #include <optional>

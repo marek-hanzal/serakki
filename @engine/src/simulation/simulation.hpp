@@ -1,7 +1,8 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "item-handle/schema/item_handle.hpp"
+#include "job-handle/schema/job_handle.hpp"
 #include "outcome/outcome_types.hpp"
 #include "slot/schema/slot.hpp"
 
@@ -30,17 +31,12 @@ class Simulation {
     void advance(World &world, ReceiptArena &receipts, Random &random, std::uint64_t steps);
 
   private:
-    struct ReadyJob {
-        serakki::identity::Identity id = 0;
-        serakki::slot::Slot slot = kNoSlot;
-    };
-
     struct TimerTurn {
         serakki::identity::Identity id = 0;
-        ItemHandle handle{};
+        serakki::item::handle::ItemHandle handle{};
     };
 
-    void complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj);
+    void complete_job(World &world, ReceiptArena &receipts, Random &random, serakki::job::handle::JobHandle handle);
     void pulse_interval(
         World &world, ReceiptArena &receipts, Random &random, serakki::slot::Slot owner_slot, std::uint32_t iv_idx
     );
@@ -52,7 +48,7 @@ class Simulation {
 
     std::vector<serakki::slot::Slot> runnable_cond_;
     std::vector<serakki::slot::Slot> due_uncond_;
-    std::vector<ReadyJob> ready_jobs_;
+    std::vector<serakki::job::handle::JobHandle> ready_jobs_;
     std::vector<serakki::slot::Slot> due_owner_slots_;
     std::vector<TimerTurn> timer_turns_;
     std::vector<std::uint32_t> due_intervals_;

@@ -1,4 +1,4 @@
-// long-file: 289 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 290 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -16,6 +16,7 @@
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
 #include <stdexcept>

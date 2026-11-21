@@ -2,6 +2,7 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/random.hpp"
@@ -20,6 +21,7 @@
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <array>
 #include <cstddef>
@@ -106,7 +108,7 @@ static void test_board_indexes_and_reused_slots(const Config &cfg) {
     const Slot other = world.spawn_item(other_def, remote, 63, 3);
     const auto item_slots = world.raw_item_slots();
     const auto space_slots = world.raw_spaces().size();
-    ItemHandle discarded{};
+    serakki::item::handle::ItemHandle discarded{};
     Slot discarded_inventory = kNoSlot;
 
     const auto check_original = [&] {

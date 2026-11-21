@@ -69,28 +69,6 @@ struct SpaceRow {
     serakki::slot::Slot trans_next = kNoSlot;
 };
 
-struct JobRow {
-    serakki::identity::Identity id = 0;
-    serakki::identity::Identity owner_id = 0;
-    serakki::slot::Slot owner_slot = kNoSlot;
-    serakki::uid::Uid recipe_uid = 0;
-    DefIdx recipe_idx = kNoDef;
-    std::uint64_t duration_ms = 0;
-    std::uint64_t remaining_ms = 0;
-    std::uint64_t deadline_ms = 0;
-    bool conditional = false;
-    bool ready = false;
-    bool alive = false;
-    bool wheel_dirty = false;
-
-    // Intrusive all-jobs list
-    serakki::slot::Slot prev = kNoSlot;
-    serakki::slot::Slot next = kNoSlot;
-    // Intrusive conditional-jobs list
-    serakki::slot::Slot cond_prev = kNoSlot;
-    serakki::slot::Slot cond_next = kNoSlot;
-};
-
 enum class StepPhase : std::uint8_t { idle, jobs, intervals, atmospheres };
 
 struct AbortedJobInfo {

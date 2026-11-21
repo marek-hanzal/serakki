@@ -1,4 +1,4 @@
-// long-file: 809 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 810 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -26,6 +26,7 @@
 #include "board-location/schema/location.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 
 #include <algorithm>
 #include <charconv>

@@ -2,6 +2,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/random.hpp"
@@ -27,7 +28,7 @@ using serakki::slot::Slot;
 
 void test_world_savepoint_model(const Config &cfg) {
     struct Item {
-        ItemHandle handle{};
+        serakki::item::handle::ItemHandle handle{};
         Identity id = 0;
         Identity revision = 0;
         std::optional<CounterVal> counter;

@@ -17,18 +17,4 @@ inline constexpr std::uint32_t kStepMs = 100;
 inline constexpr std::uint32_t kMaxBoardDim = 64;
 inline constexpr std::uint16_t kMoveAllowance = 128;
 
-struct ItemHandle {
-    serakki::slot::Slot slot = kNoSlot;
-    std::uint32_t gen = 0;
-    explicit constexpr operator bool() const noexcept { return slot != kNoSlot; }
-    friend constexpr bool operator==(ItemHandle, ItemHandle) noexcept = default;
-};
-
-struct JobHandle {
-    serakki::slot::Slot slot = kNoSlot;
-    serakki::identity::Identity id = 0;
-    explicit constexpr operator bool() const noexcept { return slot != kNoSlot; }
-    friend constexpr bool operator==(JobHandle, JobHandle) noexcept = default;
-};
-
 } // namespace neon

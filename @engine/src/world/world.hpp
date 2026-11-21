@@ -1,4 +1,4 @@
-// long-file: 517 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 527 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -6,7 +6,9 @@
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "counter-state/schema/counter_state.hpp"
+#include "item-handle/schema/item_handle.hpp"
 #include "item-state/schema/item_state.hpp"
+#include "job-runtime/schema/job_runtime.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
@@ -241,10 +243,14 @@ class World {
         const auto *p = item_by_id_.find(id);
         return p ? *p : kNoSlot;
     }
-    [[nodiscard]] bool live(ItemHandle h) const noexcept {
-        return h.slot < item_id_.size() && item_id_[h.slot] != 0 && item_gen_[h.slot] == h.gen;
+    [[nodiscard]] bool live(serakki::item::handle::ItemHandle handle) const noexcept {
+        return handle.slot < item_id_.size() &&
+               item_id_[handle.slot] != 0 &&
+               item_gen_[handle.slot] == handle.generation;
     }
-    [[nodiscard]] ItemHandle handle_of(serakki::slot::Slot s) const noexcept { return {s, item_gen_[s]}; }
+    [[nodiscard]] serakki::item::handle::ItemHandle handle_of(serakki::slot::Slot slot) const noexcept {
+        return {slot, item_gen_[slot]};
+    }
     [[nodiscard]] serakki::identity::Identity item_id(serakki::slot::Slot s) const noexcept { return item_id_[s]; }
     [[nodiscard]] serakki::identity::Identity item_rev(serakki::slot::Slot s) const noexcept { return item_rev_[s]; }
     [[nodiscard]] DefIdx item_def(serakki::slot::Slot s) const noexcept { return item_def_[s]; }
@@ -320,7 +326,9 @@ class World {
     [[nodiscard]] serakki::slot::Slot next_job(serakki::slot::Slot s) const noexcept { return jobs_[s].next; }
     [[nodiscard]] serakki::slot::Slot first_cond_job() const noexcept { return cond_job_head_; }
     [[nodiscard]] serakki::slot::Slot next_cond_job(serakki::slot::Slot s) const noexcept { return jobs_[s].cond_next; }
-    [[nodiscard]] const JobRow &job(serakki::slot::Slot s) const noexcept { return jobs_[s]; }
+    [[nodiscard]] const serakki::job::runtime::JobRuntime &job(serakki::slot::Slot slot) const noexcept {
+        return jobs_[slot];
+    }
     [[nodiscard]] std::uint64_t job_remaining_ms(serakki::slot::Slot s) const noexcept;
     [[nodiscard]] serakki::slot::Slot find_job(serakki::identity::Identity id) const noexcept {
         const auto *p = job_by_id_.find(id);
@@ -352,7 +360,9 @@ class World {
     // --- Internal Access for Inspector ---
     [[nodiscard]] const std::vector<SpaceRow> &raw_spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::size_t raw_item_slots() const noexcept { return item_id_.size(); }
-    [[nodiscard]] const std::vector<JobRow> &raw_jobs() const noexcept { return jobs_; }
+    [[nodiscard]] const std::vector<serakki::job::runtime::JobRuntime> &raw_jobs() const noexcept {
+        return jobs_;
+    }
 
   private:
     enum class ToggleMode : std::uint8_t { rewind, replay, rollback };
@@ -479,7 +489,7 @@ class World {
     std::vector<std::uint32_t> global_count_by_group_;
 
     // Jobs
-    std::vector<JobRow> jobs_;
+    std::vector<serakki::job::runtime::JobRuntime> jobs_;
     std::vector<serakki::slot::Slot> free_job_slots_;
     std::vector<serakki::slot::Slot> deferred_free_jobs_;
     serakki::slot::Slot job_head_ = kNoSlot;
