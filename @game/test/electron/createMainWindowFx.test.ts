@@ -143,11 +143,12 @@ const getWindowFn = (): TestWindow => {
 };
 
 const createTestMainWindowFx = Effect.fn("createTestMainWindowFx")(
-	(props: Omit<createMainWindowFx.Props, "windowModeControllerOwnership">) =>
+	(props: Omit<createMainWindowFx.Props, "title" | "windowModeControllerOwnership">) =>
 		Effect.gen(function* () {
 			const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 			return yield* createMainWindowFx({
 				...props,
+				title: "Serakki",
 				windowModeControllerOwnership,
 			});
 		}),

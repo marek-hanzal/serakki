@@ -6,7 +6,7 @@ import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailure
 import { setGraphicsSettingAtom } from "~studio/settings/atom/setGraphicsSettingAtom";
 import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
-import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
+import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { SettingsCommandState } from "~studio/settings/type/SettingsCommandState";
 
 type SettingsCommand =

@@ -2,14 +2,30 @@ import { app, BrowserWindow, dialog } from "electron";
 import { Effect } from "effect";
 import { z } from "zod";
 
+export namespace admitApplicationInstanceFx {
+	export interface Props {
+		readonly data: string;
+		/** Steam and local play are separate identities; an application without Steam passes false. */
+		readonly steam: boolean;
+		readonly parallelPreview: boolean;
+		/** Shown to a second launch whose data directory or provider differs. */
+		readonly refusal: {
+			readonly title: string;
+			readonly message: string;
+		};
+		readonly onSecondInstanceFn?: (argv: readonly string[], directory: string) => void;
+	}
+}
+
 /** A second launch may focus this process only when its data and provider match. */
 export const admitApplicationInstanceFx = Effect.fn("admitApplicationInstanceFx")(
-	(
-		data: string,
-		steam: boolean,
-		parallelPreview: boolean,
-		onSecondInstanceFn?: (argv: readonly string[], directory: string) => void,
-	) =>
+	({
+		data,
+		steam,
+		parallelPreview,
+		refusal,
+		onSecondInstanceFn,
+	}: admitApplicationInstanceFx.Props) =>
 		Effect.sync(() => {
 			if (parallelPreview) return true;
 			if (
@@ -32,10 +48,7 @@ export const admitApplicationInstanceFx = Effect.fn("admitApplicationInstanceFx"
 					.strict()
 					.safeParse(candidate);
 				if (!launch.success || launch.data.data !== data || launch.data.steam !== steam) {
-					dialog.showErrorBox(
-						"Serakki is already running",
-						"Close the running Serakki application before opening a different data directory or switching between Steam and local play.",
-					);
+					dialog.showErrorBox(refusal.title, refusal.message);
 					return;
 				}
 				// Electron may reorder its second-instance argv; forward the original caller payload.

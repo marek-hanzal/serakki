@@ -1,49 +1,46 @@
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
-import type { WindowModeSchema } from "./window/WindowModeSchema";
+import { SerakkiElectronApi as GameElectronApi } from "~electron/contract/SerakkiElectronApi";
 
+/** Studio speaks Game's channel names for the capabilities it shares and adds project authoring. */
 export namespace SerakkiElectronApi {
 	export const channels = {
-		developerModeRead: "serakki:development:read",
-		backendClientBind: "serakki:backend:client:bind",
-		engineConnect: "serakki:engine:connect",
-		engineStatus: "serakki:engine:status",
-		engineClose: "serakki:engine:close",
+		developerModeRead: GameElectronApi.channels.developerModeRead,
+		backendClientBind: GameElectronApi.channels.backendClientBind,
+		engineConnect: GameElectronApi.channels.engineConnect,
+		engineStatus: GameElectronApi.channels.engineStatus,
+		engineClose: GameElectronApi.channels.engineClose,
+		diagnosticsOpenDirectory: GameElectronApi.channels.diagnosticsOpenDirectory,
+		diagnosticsExport: GameElectronApi.channels.diagnosticsExport,
+		userDataOpenDirectory: GameElectronApi.channels.userDataOpenDirectory,
+		windowModeRead: GameElectronApi.channels.windowModeRead,
+		windowModeWrite: GameElectronApi.channels.windowModeWrite,
+		windowModeChanged: GameElectronApi.channels.windowModeChanged,
+		windowVisible: GameElectronApi.channels.windowVisible,
+		simulationPauseRead: GameElectronApi.channels.simulationPauseRead,
+		simulationPauseChanged: GameElectronApi.channels.simulationPauseChanged,
+		beforeClose: GameElectronApi.channels.beforeClose,
+		closeReady: GameElectronApi.channels.closeReady,
+		closeFailed: GameElectronApi.channels.closeFailed,
+		requestClose: GameElectronApi.channels.requestClose,
+		forceClose: GameElectronApi.channels.forceClose,
+
 		clipboardWriteText: "serakki:clipboard:write-text",
 		studioProjectImportJsonDirectory: "serakki:studio:project:import-json-directory",
 		studioProjectOpenDirectory: "serakki:studio:project:open-directory",
-		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
-		diagnosticsExport: "serakki:diagnostics:export",
-		userDataOpenDirectory: "serakki:user-data:open-directory",
-		windowModeRead: "serakki:window:mode:read",
-		windowModeWrite: "serakki:window:mode:write",
-		windowModeChanged: "serakki:window:mode:changed",
-		windowVisible: "serakki:lifecycle:window-visible",
-		simulationPauseRead: "serakki:lifecycle:simulation-pause:read",
-		simulationPauseChanged: "serakki:lifecycle:simulation-pause:changed",
-		beforeClose: "serakki:lifecycle:before-close",
-		closeReady: "serakki:lifecycle:close-ready",
-		closeFailed: "serakki:lifecycle:close-failed",
-		requestClose: "serakki:lifecycle:request-close",
-		forceClose: "serakki:lifecycle:force-close",
 	} as const;
 
-	/** Revision prevents an initial read from overwriting a newer pause/resume event. */
-	export interface SimulationPauseState {
-		readonly revision: number;
-		readonly paused: boolean;
-	}
-
-	export interface Api {
-		readonly development: {
-			readonly readFn: () => Promise<boolean>;
-		};
-		readonly backend: {
-			readonly bindClientFn: (clientId: string) => Promise<void>;
-		};
-		readonly engine: {
-			readonly closeFn: (connectionId: string) => void;
-		};
+	/** Studio has no Steam overlay, import-file picker, hard reset, system pause or close-ready stage. */
+	export interface Api
+		extends Pick<
+			GameElectronApi.Api,
+			"development" | "backend" | "engine" | "diagnostics" | "window"
+		> {
+		readonly userData: Pick<GameElectronApi.Api["userData"], "openDirectoryFn">;
+		readonly lifecycle: Omit<
+			GameElectronApi.Api["lifecycle"],
+			"onSystemPauseFn" | "onBeforeCloseReadyFn"
+		>;
 		readonly clipboard: {
 			readonly writeTextFn: (text: string) => Promise<void>;
 		};
@@ -54,30 +51,6 @@ export namespace SerakkiElectronApi {
 			readonly openProjectDirectoryFn: (
 				root: string,
 			) => Promise<StudioProjectTransport.Result<void>>;
-		};
-		readonly diagnostics: {
-			readonly openDirectoryFn: () => Promise<void>;
-			readonly exportFn: () => Promise<boolean>;
-		};
-		readonly userData: {
-			readonly openDirectoryFn: () => Promise<void>;
-		};
-		readonly window: {
-			readonly readModeFn: () => Promise<WindowModeSchema.Type>;
-			readonly writeModeFn: (mode: WindowModeSchema.Type) => Promise<void>;
-			readonly onModeChangedFn: (
-				listenerFn: (mode: WindowModeSchema.Type) => void,
-			) => () => void;
-		};
-		readonly lifecycle: {
-			readonly readSimulationPauseFn: () => Promise<SimulationPauseState>;
-			readonly onSimulationPauseFn: (
-				listenerFn: (state: SimulationPauseState) => void,
-			) => () => void;
-			readonly waitUntilVisibleFn: () => Promise<number>;
-			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
-			readonly requestCloseFn: () => Promise<void>;
-			readonly forceCloseFn: () => void;
 		};
 	}
 }

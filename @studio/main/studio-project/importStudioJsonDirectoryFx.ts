@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import type { ProjectDescriptorSchema } from "~studio/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 
 export namespace importStudioJsonDirectoryFx {
 	export interface Props {

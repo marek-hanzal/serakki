@@ -5,14 +5,31 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSteamPlatformFx } from "~electron/main/createSteamPlatformFx";
 
 const sdk = vi.hoisted(() => ({
-	loadFn: vi.fn(), initFn: vi.fn(), shutdownFn: vi.fn(), closeFn: vi.fn(),
-	identityFn: vi.fn<() => { id: bigint; name: string } | undefined>(),
-	enabledFn: vi.fn(() => true), presentFn: vi.fn(() => false),
-	activateFn: vi.fn(), dispatchFn: vi.fn<(onActivationFn: (active: boolean) => void) => void>(),
+	loadFn: vi.fn(),
+	initFn: vi.fn(),
+	shutdownFn: vi.fn(),
+	closeFn: vi.fn(),
+	identityFn:
+		vi.fn<
+			() =>
+				| {
+						id: bigint;
+						name: string;
+				  }
+				| undefined
+		>(),
+	enabledFn: vi.fn(() => true),
+	presentFn: vi.fn(() => false),
+	activateFn: vi.fn(),
+	dispatchFn: vi.fn<(onActivationFn: (active: boolean) => void) => void>(),
 }));
 
 vi.mock("~electron/main/loadSteamNativeFx", () => ({
-	loadSteamNativeFx: () => Effect.try(() => { sdk.loadFn(); return sdk; }),
+	loadSteamNativeFx: () =>
+		Effect.try(() => {
+			sdk.loadFn();
+			return sdk;
+		}),
 }));
 
 vi.mock("~electron/main/attachSteamOverlaySurfaceFx", () => ({
@@ -38,7 +55,10 @@ const acquireFn = async (libraryPath: string | undefined = "steam-test") => {
 beforeEach(() => {
 	vi.resetAllMocks();
 	vi.stubEnv("SteamAppId", undefined);
-	sdk.identityFn.mockReturnValue({ id: 76561198000000001n, name: "Player" });
+	sdk.identityFn.mockReturnValue({
+		id: 76561198000000001n,
+		name: "Player",
+	});
 	sdk.enabledFn.mockReturnValue(true);
 	sdk.presentFn.mockReturnValue(false);
 });
@@ -48,7 +68,9 @@ afterEach(async () => {
 });
 
 it("keeps unavailable Steam optional and releases partially acquired native resources", async () => {
-	sdk.initFn.mockImplementation(() => { throw new Error("Steam init failed"); });
+	sdk.initFn.mockImplementation(() => {
+		throw new Error("Steam init failed");
+	});
 	const { identity } = await acquireFn();
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		type: "unavailable",
@@ -78,7 +100,10 @@ it("reads exact live identity, stops callbacks before shutdown, and can acquire 
 			name: "Player",
 		},
 	});
-	sdk.identityFn.mockReturnValue({ id: 76561198000000001n, name: "Renamed" });
+	sdk.identityFn.mockReturnValue({
+		id: 76561198000000001n,
+		name: "Renamed",
+	});
 	expect(await Effect.runPromise(identity.readFx)).toMatchObject({
 		user: {
 			name: "Renamed",
@@ -144,8 +169,12 @@ it("pauses on activation, settles dispatch failures, and rejects unavailable or 
 	await vi.waitFor(() =>
 		expect(sendFn).toHaveBeenCalledExactlyOnceWith("serakki:lifecycle:system-paused"),
 	);
-	sdk.dispatchFn.mockImplementationOnce(() => { throw new Error("Invalid Steam callback"); });
-	await vi.waitFor(async () => expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure"));
+	sdk.dispatchFn.mockImplementationOnce(() => {
+		throw new Error("Invalid Steam callback");
+	});
+	await vi.waitFor(async () =>
+		expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure"),
+	);
 	expect((await Effect.runPromise(Effect.result(overlay.readFx)))._tag).toBe("Failure");
 	await Effect.runPromise(Scope.close(scope, Exit.void));
 	const calls = sdk.enabledFn.mock.calls.length;

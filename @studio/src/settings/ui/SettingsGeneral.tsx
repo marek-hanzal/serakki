@@ -1,4 +1,4 @@
-import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
+import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Select } from "~/primitive/ui/Select";
 import { AppWindow, Maximize, Monitor, type LucideIcon } from "lucide-react";

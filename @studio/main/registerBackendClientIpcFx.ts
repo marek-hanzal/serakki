@@ -2,9 +2,9 @@ import { ipcMain, type WebContents } from "electron";
 import { Effect } from "effect";
 import { z } from "zod";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
-import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
-import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
-import type { NativeClientAdmission } from "~studio-electron/main/security/NativeClientAdmission";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
+import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import type { BackendClients } from "~studio/client/service/BackendClients";
 
 /** Native process death ends the client lifetime; transient SSE reconnect only replaces its generation. */

@@ -2,9 +2,9 @@ import type { IpcMainInvokeEvent } from "electron";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
-import { ElectronMainError } from "~studio-electron/main/ElectronMainError";
+import { ElectronMainError } from "~electron/main/ElectronMainError";
 import { registerSerakkiElectronIpcFx } from "~studio-electron/main/registerSerakkiElectronIpcFx";
-import { createWindowModeControllerOwnershipFx } from "~studio-electron/main/window/createWindowModeControllerOwnershipFx";
+import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
 
 const electron = vi.hoisted(() => {

@@ -4,12 +4,12 @@ import { userInfo } from "node:os";
 import { mkdirSync } from "node:fs";
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
 import { electronMainFx } from "./electronMainFx";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { Effect, Exit, Scope } from "effect";
 import { writeFatalApplicationLogFx } from "./diagnostics/writeFatalApplicationLogFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { createStudioUserDataPathsFn } from "~studio/data/fn/createStudioUserDataPathsFn";
-import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
+import { readDiagnosticPathRootsFx } from "~electron/main/diagnostics/readDiagnosticPathRootsFx";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const launchArguments = Effect.runSync(

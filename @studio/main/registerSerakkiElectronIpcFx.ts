@@ -13,14 +13,14 @@ import {
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
-import { WindowModeSchema } from "../contract/window/WindowModeSchema";
-import { createSystemSimulationPauseFx } from "./createSystemSimulationPauseFx";
+import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { createSystemSimulationPauseFx } from "~electron/main/createSystemSimulationPauseFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
-import type { NativeClientAdmission } from "./security/NativeClientAdmission";
-import type { TrustedRenderer } from "./security/TrustedRenderer";
-import type { WindowPreferences } from "./window/createFilesystemWindowPreferencesFx";
-import type { WindowModeControllerOwnership } from "./window/createWindowModeControllerOwnershipFx";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
+import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
+import type { WindowModeControllerOwnership } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 let registered = false;
 const maxClipboardTextLength = 65_536;

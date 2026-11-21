@@ -2,7 +2,7 @@ import { readdir } from "node:fs/promises";
 import { Deferred, Effect } from "effect";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
-import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { studioProjectIpcProject } from "./support/createStudioProjectIpcRepository";
 import { createNativeProjectSessionFn } from "./registerStudioProjectIpc.session.test/fixture";
 

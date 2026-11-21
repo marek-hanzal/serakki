@@ -20,7 +20,7 @@ import { type SoundChannelSchema } from "~/settings/schema/SoundChannelSchema";
 import { type SoundSettings } from "~/settings/type/SoundSettings";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { type WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";
+import { type WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { SettingsCommandAtom } from "~studio/settings/atom/SettingsCommandAtom";
 import { type SettingsCommandState } from "~studio/settings/type/SettingsCommandState";
 export namespace useSettingsModel {

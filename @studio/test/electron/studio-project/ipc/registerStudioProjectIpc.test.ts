@@ -2,10 +2,10 @@ import type { IpcMainInvokeEvent } from "electron";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
-import { ElectronMainError } from "~studio-electron/main/ElectronMainError";
+import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
-import type { TrustedRenderer } from "~studio-electron/main/security/TrustedRenderer";
+import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import { createStudioProjectIpcRepository } from "./support/createStudioProjectIpcRepository";
 import type { StudioDiagnosticLog } from "~studio/diagnostics/service/StudioDiagnosticLog";
 

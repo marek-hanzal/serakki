@@ -1,6 +1,9 @@
-// long-file: 392 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 309 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+import { installProcessDiagnosticsFx } from "./diagnostics/installProcessDiagnosticsFx";
+import { registerWindowReplacementFx } from "./window/registerWindowReplacementFx";
+import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope } from "effect";
-import { app, BrowserWindow, dialog, nativeTheme } from "electron";
+import { app, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
@@ -10,7 +13,6 @@ import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 import { resolveSerakkiUserDataPathsFx } from "~/data/fx/resolveSerakkiUserDataPathsFx";
 import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
-import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
 import { createFilesystemPreferencesFx } from "~/settings/fx/createFilesystemPreferencesFx";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
@@ -122,7 +124,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					: undefined,
 		});
 	}).pipe(Effect.onError((cause) => Scope.close(backendScope, Exit.failCause(cause))));
-	if (!(yield* admitApplicationInstanceFx(userDataPaths.root, steamRequested, parallelPreview))) {
+	if (
+		!(yield* admitApplicationInstanceFx({
+			data: userDataPaths.root,
+			steam: steamRequested,
+			parallelPreview,
+			refusal: {
+				title: "Serakki is already running",
+				message:
+					"Close the running Serakki application before opening a different data directory or switching between Steam and local play.",
+			},
+		}))
+	) {
 		yield* Scope.close(backendScope, Exit.void);
 		app.quit();
 		return;
@@ -166,90 +179,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			}),
 		),
 	);
-	const formatCauseTextFn = (cause: unknown) =>
-		formatApplicationDiagnosticTextFn({
-			value: cause,
-			pathRoots,
-		});
-	const writeApplicationSafelyFx = (record: ApplicationLogRecordSchema.Type) =>
-		diagnostics.writeApplicationFx(record).pipe(
-			Effect.catch((cause) =>
-				Effect.sync(() =>
-					console.error(
-						formatApplicationDiagnosticTextFn({
-							value: cause,
-							pathRoots,
-						}),
-					),
-				),
-			),
-		);
-	yield* diagnostics
-		.writeApplicationFx({
-			level: "info",
-			message: "Application started",
-			body: "Electron main entered the application lifecycle.",
-		})
-		.pipe(
-			Effect.catch((cause) =>
-				Effect.sync(() =>
-					console.error(
-						formatApplicationDiagnosticTextFn({
-							value: cause,
-							pathRoots,
-						}),
-					),
-				),
-			),
-		);
-	yield* Effect.sync(() => {
-		const reportFatalProcessErrorFn = (
-			error: Error,
-			origin: NodeJS.UncaughtExceptionOrigin,
-		) => {
-			try {
-				ElectronMainRuntime.runSync(
-					diagnostics.writeApplicationFx({
-						level: "fatal",
-						message: "Main process crashed",
-						body: formatApplicationDiagnosticTextFn({
-							value: error,
-							pathRoots,
-							prefix: `Origin: ${origin}`,
-						}),
-					}),
-				);
-			} catch (cause) {
-				console.error(
-					"Serakki could not record the fatal main-process error.",
-					formatApplicationDiagnosticTextFn({
-						value: cause,
-						pathRoots,
-					}),
-				);
-			}
-		};
-		process.on("uncaughtExceptionMonitor", reportFatalProcessErrorFn);
-		app.once("will-quit", () => {
-			process.off("uncaughtExceptionMonitor", reportFatalProcessErrorFn);
-			void ElectronMainRuntime.runPromise(
-				diagnostics
-					.writeApplicationFx({
-						level: "info",
-						message: "Application stopping",
-						body: "Electron emitted will-quit.",
-					})
-					.pipe(Effect.andThen(diagnostics.closeFx)),
-			).catch((cause) => {
-				console.error(
-					"Serakki diagnostic log could not be closed.",
-					formatApplicationDiagnosticTextFn({
-						value: cause,
-						pathRoots,
-					}),
-				);
-			});
-		});
+	const { formatCauseTextFn, writeApplicationSafelyFx } = yield* installProcessDiagnosticsFx({
+		diagnostics,
+		pathRoots,
 	});
 	yield* registerPersistenceQuitFx(Scope.close(backendScope, Exit.void), pathRoots);
 	yield* registerMemoryWatchdogFx(writeApplicationSafelyFx, diagnostics.writeFx).pipe(
@@ -352,6 +284,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const createWindowFx = windowPreferences.readModeFx.pipe(
 		Effect.flatMap((windowMode) =>
 			createMainWindowFx({
+				title: SerakkiWindowTitle,
 				trustedRenderer,
 				windowMode,
 				windowModeControllerOwnership,
@@ -367,26 +300,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		body: "The renderer loaded and the native window was registered.",
 	});
 
-	yield* Effect.sync(() => {
-		app.on("activate", () => {
-			if (BrowserWindow.getAllWindows().length === 0) {
-				void ElectronMainRuntime.runPromise(createWindowFx).catch((error) => {
-					console.error(
-						"Serakki could not create a replacement window.",
-						formatApplicationDiagnosticTextFn({
-							value: error,
-							pathRoots,
-						}),
-					);
-					void ElectronMainRuntime.runPromise(
-						writeApplicationSafelyFx({
-							level: "error",
-							message: "Replacement window creation failed",
-							body: formatCauseTextFn(error),
-						}),
-					);
-				});
-			}
-		});
+	yield* registerWindowReplacementFx({
+		createWindowFx,
+		pathRoots,
+		formatCauseTextFn,
+		writeApplicationSafelyFx,
 	});
 });

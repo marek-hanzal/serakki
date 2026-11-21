@@ -2,7 +2,6 @@ import { app, BrowserWindow, ipcMain, Menu, screen } from "electron";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect, Exit } from "effect";
-import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { ElectronMainError } from "./ElectronMainError";
 import { registerControlledWindowCloseFx } from "./registerControlledWindowCloseFx";
@@ -15,6 +14,7 @@ import type { WindowModeSchema } from "../contract/window/WindowModeSchema";
 
 export namespace createMainWindowFx {
 	export interface Props {
+		readonly title: string;
 		readonly trustedRenderer: Pick<
 			TrustedRenderer,
 			"registerWindowFx" | "isTrustedIpcSenderFn" | "rendererUrl"
@@ -27,6 +27,7 @@ export namespace createMainWindowFx {
 
 export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 	({
+		title,
 		trustedRenderer,
 		windowMode,
 		windowModeControllerOwnership,
@@ -39,7 +40,7 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 			const window = new BrowserWindow({
 				...bounds,
 				show: false,
-				title: SerakkiWindowTitle,
+				title,
 				icon: app.isPackaged
 					? resolve(process.resourcesPath, "start/public/icon-512.png")
 					: resolve("assets/icon-512.png"),

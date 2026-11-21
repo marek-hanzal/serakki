@@ -33,7 +33,18 @@ beforeEach(() => {
 
 it("refuses to route another profile or provider into the existing window", async () => {
 	const forwardFn = vi.fn();
-	await Effect.runPromise(admitApplicationInstanceFx("/steam/account-a", true, false, forwardFn));
+	await Effect.runPromise(
+		admitApplicationInstanceFx({
+			data: "/steam/account-a",
+			steam: true,
+			parallelPreview: false,
+			refusal: {
+				title: "Serakki is already running",
+				message: "Close the running Serakki application first.",
+			},
+			onSecondInstanceFn: forwardFn,
+		}),
+	);
 	const listener: unknown = harness.on.mock.calls[0]?.[1];
 	if (typeof listener !== "function") throw new Error("Missing second-instance callback.");
 	listener(undefined, [], "", {

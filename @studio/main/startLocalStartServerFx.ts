@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { app, session } from "electron";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
-import { ElectronMainError } from "./ElectronMainError";
+import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { LocalServerAdmission } from "~studio/server/service/LocalServerAdmission";
 
 const defaultPort = 32310;

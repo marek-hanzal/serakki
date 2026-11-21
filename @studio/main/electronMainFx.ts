@@ -1,11 +1,12 @@
-// long-file: 594 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 504 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+import { installProcessDiagnosticsFx } from "~electron/main/diagnostics/installProcessDiagnosticsFx";
+import { registerWindowReplacementFx } from "~electron/main/window/registerWindowReplacementFx";
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
-import type { ApplicationLogRecordSchema } from "~/diagnostics/schema/ApplicationLogRecordSchema";
 import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
 import { installLocalBackendFx } from "~studio/server/fx/installLocalBackendFx";
 import type { LocalBackend } from "~studio/server/service/LocalBackend";
@@ -16,28 +17,28 @@ import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStu
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
-import { createMainWindowFx } from "./createMainWindowFx";
+import { createMainWindowFx } from "~electron/main/createMainWindowFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
-import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { ElectronMainRuntime } from "./ElectronMainRuntime";
+import { readDiagnosticPathRootsFx } from "~electron/main/diagnostics/readDiagnosticPathRootsFx";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
-import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
-import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
+import { registerBackendClientIpcFx } from "~studio-electron/main/registerBackendClientIpcFx";
+import { registerGameEngineIpcFx } from "~electron/main/registerGameEngineIpcFx";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
-import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
+import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
 import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";
 import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioProjectIpcFx";
-import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
-import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
+import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
+import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
-import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
-import { registerMemoryWatchdogFx } from "./registerMemoryWatchdogFx";
-import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
+import { admitApplicationInstanceFx } from "~electron/main/admitApplicationInstanceFx";
+import { registerMemoryWatchdogFx } from "~electron/main/registerMemoryWatchdogFx";
+import { registerPersistenceQuitFx } from "~electron/main/registerPersistenceQuitFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* (
@@ -61,10 +62,15 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		  }
 		| undefined;
 	if (
-		!(yield* admitApplicationInstanceFx(
-			userDataPaths.root,
+		!(yield* admitApplicationInstanceFx({
+			data: userDataPaths.root,
+			steam: false,
 			parallelPreview,
-			(argv, directory) => {
+			refusal: {
+				title: "Serakki Studio is already running",
+				message: "Close the running Studio before opening a different data directory.",
+			},
+			onSecondInstanceFn: (argv, directory) => {
 				if (secondLaunchFn === undefined)
 					pendingLaunch = {
 						argv,
@@ -72,7 +78,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 					};
 				else secondLaunchFn(argv, directory);
 			},
-		))
+		}))
 	) {
 		yield* Scope.close(backendScope, Exit.void);
 		app.quit();
@@ -103,90 +109,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			}),
 		),
 	);
-	const formatCauseTextFn = (cause: unknown) =>
-		formatApplicationDiagnosticTextFn({
-			value: cause,
-			pathRoots,
-		});
-	const writeApplicationSafelyFx = (record: ApplicationLogRecordSchema.Type) =>
-		diagnostics.writeApplicationFx(record).pipe(
-			Effect.catch((cause) =>
-				Effect.sync(() =>
-					console.error(
-						formatApplicationDiagnosticTextFn({
-							value: cause,
-							pathRoots,
-						}),
-					),
-				),
-			),
-		);
-	yield* diagnostics
-		.writeApplicationFx({
-			level: "info",
-			message: "Application started",
-			body: "Electron main entered the application lifecycle.",
-		})
-		.pipe(
-			Effect.catch((cause) =>
-				Effect.sync(() =>
-					console.error(
-						formatApplicationDiagnosticTextFn({
-							value: cause,
-							pathRoots,
-						}),
-					),
-				),
-			),
-		);
-	yield* Effect.sync(() => {
-		const reportFatalProcessErrorFn = (
-			error: Error,
-			origin: NodeJS.UncaughtExceptionOrigin,
-		) => {
-			try {
-				ElectronMainRuntime.runSync(
-					diagnostics.writeApplicationFx({
-						level: "fatal",
-						message: "Main process crashed",
-						body: formatApplicationDiagnosticTextFn({
-							value: error,
-							pathRoots,
-							prefix: `Origin: ${origin}`,
-						}),
-					}),
-				);
-			} catch (cause) {
-				console.error(
-					"Serakki could not record the fatal main-process error.",
-					formatApplicationDiagnosticTextFn({
-						value: cause,
-						pathRoots,
-					}),
-				);
-			}
-		};
-		process.on("uncaughtExceptionMonitor", reportFatalProcessErrorFn);
-		app.once("will-quit", () => {
-			process.off("uncaughtExceptionMonitor", reportFatalProcessErrorFn);
-			void ElectronMainRuntime.runPromise(
-				diagnostics
-					.writeApplicationFx({
-						level: "info",
-						message: "Application stopping",
-						body: "Electron emitted will-quit.",
-					})
-					.pipe(Effect.andThen(diagnostics.closeFx)),
-			).catch((cause) => {
-				console.error(
-					"Serakki diagnostic log could not be closed.",
-					formatApplicationDiagnosticTextFn({
-						value: cause,
-						pathRoots,
-					}),
-				);
-			});
-		});
+	const { formatCauseTextFn, writeApplicationSafelyFx } = yield* installProcessDiagnosticsFx({
+		diagnostics,
+		pathRoots,
 	});
 	const studioProjectServiceOwnership: StudioProjectServiceOwnership =
 		yield* createFilesystemStudioProjectRepositoryFx({
@@ -493,6 +418,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const createWindowFx = windowPreferences.readModeFx.pipe(
 		Effect.flatMap((windowMode) =>
 			createMainWindowFx({
+				title: "Serakki Studio",
 				trustedRenderer,
 				windowMode,
 				windowModeControllerOwnership,
@@ -569,26 +495,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		body: "The renderer loaded and the native window was registered.",
 	});
 
-	yield* Effect.sync(() => {
-		app.on("activate", () => {
-			if (BrowserWindow.getAllWindows().length === 0) {
-				void ElectronMainRuntime.runPromise(createWindowFx).catch((error) => {
-					console.error(
-						"Serakki could not create a replacement window.",
-						formatApplicationDiagnosticTextFn({
-							value: error,
-							pathRoots,
-						}),
-					);
-					void ElectronMainRuntime.runPromise(
-						writeApplicationSafelyFx({
-							level: "error",
-							message: "Replacement window creation failed",
-							body: formatCauseTextFn(error),
-						}),
-					);
-				});
-			}
-		});
+	yield* registerWindowReplacementFx({
+		createWindowFx,
+		pathRoots,
+		formatCauseTextFn,
+		writeApplicationSafelyFx,
 	});
 });

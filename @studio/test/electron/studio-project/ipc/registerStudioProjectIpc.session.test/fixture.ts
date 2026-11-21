@@ -6,11 +6,11 @@ import type { BrowserWindow } from "electron";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi";
-import { ElectronMainRuntime } from "~studio-electron/main/ElectronMainRuntime";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { createDiagnosticLogFx } from "~studio-electron/main/diagnostics/createDiagnosticLogFx";
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
 import { registerBackendClientIpcFx } from "~studio-electron/main/registerBackendClientIpcFx";
-import { createTrustedRendererFx } from "~studio-electron/main/security/createTrustedRendererFx";
+import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
 import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
 import {
 	createStudioProjectIpcRepository,
