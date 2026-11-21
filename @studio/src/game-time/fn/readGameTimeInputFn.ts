@@ -1,6 +1,6 @@
 import { GameClock } from "~/game-time/constant/GameClock";
 
-/** Clocks return game milliseconds before midnight. Durations return game minutes up to one full day. */
+/** Parses HH:mm into whole game milliseconds. Duration input also accepts a full day. */
 export const readGameTimeInputFn = (
 	value: string,
 	kind: "clock" | "duration" = "clock",
@@ -9,9 +9,6 @@ export const readGameTimeInputFn = (
 	if (match === null) return undefined;
 	const hours = Number(match[1]);
 	const minutes = Number(match[2] ?? 0);
-	if (hours < 24) {
-		const totalMinutes = hours * 60 + minutes;
-		return kind === "duration" ? totalMinutes : totalMinutes * GameClock.MinuteMs;
-	}
-	return kind === "duration" && hours === 24 && minutes === 0 ? 1440 : undefined;
+	if (hours < 24) return hours * GameClock.HourMs + minutes * GameClock.MinuteMs;
+	return kind === "duration" && hours === 24 && minutes === 0 ? GameClock.DayMs : undefined;
 };

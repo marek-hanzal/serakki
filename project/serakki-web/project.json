@@ -2271,7 +2271,7 @@
 							"title": "Midnight",
 							"timeOfDayMs": 0,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2295,7 +2295,7 @@
 							"title": "Late night",
 							"timeOfDayMs": 5400000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2319,7 +2319,7 @@
 							"title": "Dawn",
 							"timeOfDayMs": 21600000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2343,7 +2343,7 @@
 							"title": "Morning",
 							"timeOfDayMs": 27000000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2367,7 +2367,7 @@
 							"title": "Noon",
 							"timeOfDayMs": 43200000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2391,7 +2391,7 @@
 							"title": "Afternoon",
 							"timeOfDayMs": 48600000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2415,7 +2415,7 @@
 							"title": "Dusk",
 							"timeOfDayMs": 64800000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2439,7 +2439,7 @@
 							"title": "Night",
 							"timeOfDayMs": 70200000,
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -2472,7 +2472,7 @@
 							"title": "Daylight",
 							"timeOfDayMs": 43200000,
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2518,7 +2518,7 @@
 							"title": "Daylight",
 							"timeOfDayMs": 43200000,
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2565,7 +2565,7 @@
 							"title": "Morning",
 							"timeOfDayMs": 25200000,
 							"blend": {
-								"duration": 50
+								"durationMs": 3000000
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2603,7 +2603,7 @@
 							"title": "Daylight",
 							"timeOfDayMs": 43200000,
 							"blend": {
-								"duration": 50
+								"durationMs": 3000000
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2641,7 +2641,7 @@
 							"title": "Dusk",
 							"timeOfDayMs": 64800000,
 							"blend": {
-								"duration": 50
+								"durationMs": 3000000
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -2679,7 +2679,7 @@
 							"title": "Blue Night",
 							"timeOfDayMs": 70200000,
 							"blend": {
-								"duration": 50
+								"durationMs": 3000000
 							},
 							"frame": {
 								"maxBrightness": 1,

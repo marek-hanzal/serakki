@@ -17,7 +17,7 @@ export const readAtmosphereTimelineSegmentFn = (
 	const next = phases.findIndex((phase) => phase.timeOfDayMs > time);
 	const target = phases[next < 0 ? 0 : next]!;
 	const phase = phases.at(next <= 0 ? -1 : next - 1)!;
-	const durationMs = Math.round(target.blend.duration * GameClock.MinuteMs);
+	const { durationMs } = target.blend;
 	const start = target.timeOfDayMs + (next < 0 ? GameClock.DayMs : 0) - durationMs;
 	return {
 		phase,

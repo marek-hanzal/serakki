@@ -87,7 +87,7 @@ const night = {
 } satisfies AtmosphereLightingFrameSchema.Type;
 
 const blend = {
-	duration: 45,
+	durationMs: 45 * GameClock.MinuteMs,
 } as const;
 
 /** Outdoor palette with clock-driven celestial lighting and phase-authored strength. */

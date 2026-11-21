@@ -57,14 +57,14 @@ export const AtmosphereLightingSchema = z
 			}
 			const gapMs =
 				phase.timeOfDayMs - preceding.timeOfDayMs + (index === 0 ? GameClock.DayMs : 0);
-			if (Math.round(phase.blend.duration * GameClock.MinuteMs) > gapMs)
+			if (phase.blend.durationMs > gapMs)
 				context.addIssue({
 					code: "custom",
 					path: [
 						"phases",
 						index,
 						"blend",
-						"duration",
+						"durationMs",
 					],
 					message: "The blend must fit between this phase and the preceding phase.",
 				});

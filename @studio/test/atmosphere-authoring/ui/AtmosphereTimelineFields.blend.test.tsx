@@ -49,7 +49,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 			title: `Phase ${index}`,
 			timeOfDayMs,
 			blend: {
-				duration: 0,
+				durationMs: 0,
 			},
 			frame: {
 				maxBrightness: 1,
@@ -140,10 +140,11 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 		expect(current).toBe(initial);
 		const panel = durationFn().closest('[data-ui="StudioFormPanel"]');
 
-		await commitDurationFn("00:45");
+		await commitDurationFn("06:00");
 		expect(current.phases[1].blend).toEqual({
-			duration: 45,
+			durationMs: 21_600_000,
 		});
+		expect(durationFn().value).toBe("06:00");
 		expect(durationFn().closest('[data-ui="StudioFormPanel"]')).toBe(panel);
 
 		const accepted = current;
@@ -153,7 +154,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 		await commitDurationFn("00:00");
 		expect(durationFn().dataset.uiInvalid).toBe("false");
 		expect(current.phases[1].blend).toEqual({
-			duration: 0,
+			durationMs: 0,
 		});
 	} finally {
 		await act(async () => root.unmount());

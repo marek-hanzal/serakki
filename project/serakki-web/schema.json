@@ -866,15 +866,15 @@
 				"blend": {
 					"type": "object",
 					"properties": {
-						"duration": {
-							"type": "number",
+						"durationMs": {
+							"type": "integer",
 							"minimum": 0,
-							"exclusiveMaximum": 1440,
-							"description": "Game minutes leading up to this phase. Zero applies the appearance at its time."
+							"exclusiveMaximum": 86400000,
+							"description": "Whole game milliseconds leading up to this phase. Zero applies the appearance at phase start."
 						}
 					},
 					"required": [
-						"duration"
+						"durationMs"
 					],
 					"additionalProperties": false
 				}

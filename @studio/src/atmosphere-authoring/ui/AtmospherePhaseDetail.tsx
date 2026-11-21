@@ -1,4 +1,3 @@
-import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -35,7 +34,7 @@ export const AtmospherePhaseDetail = ({
 					{allDay ? null : (
 						<Fact
 							label="Transition duration"
-							value={formatGameTimeFn(blend.duration * GameClock.MinuteMs)}
+							value={formatGameTimeFn(blend.durationMs)}
 						/>
 					)}
 					<Fact

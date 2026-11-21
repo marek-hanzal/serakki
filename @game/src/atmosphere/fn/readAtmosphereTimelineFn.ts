@@ -16,7 +16,6 @@ export const readAtmosphereTimelineFn = (
 	return {
 		from,
 		to: blend.target.frame,
-		// Fractional authored durations can round the canonical opening slightly earlier.
-		progress: Math.min(1, blend.elapsed),
+		progress: blend.elapsed,
 	};
 };

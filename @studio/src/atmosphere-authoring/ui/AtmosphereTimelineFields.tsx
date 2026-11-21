@@ -32,10 +32,10 @@ const readBlendErrorFn = (
 	const phase = phases[index];
 	const previous = phases.at(index - 1);
 	if (phases.length < 2 || phase === undefined || previous === undefined) return undefined;
-	const duration = phase.blend.duration;
-	if (!Number.isFinite(duration)) return "Enter a transition duration in HH:mm.";
-	const gap = readIncomingGapFn(phase.timeOfDayMs, previous.timeOfDayMs);
-	return Math.round(duration * GameClock.MinuteMs) > gap
+	const { durationMs } = phase.blend;
+	if (!Number.isFinite(durationMs)) return "Enter a transition duration in HH:mm.";
+	const gapMs = readIncomingGapFn(phase.timeOfDayMs, previous.timeOfDayMs);
+	return durationMs > gapMs
 		? `The transition must fit between ${formatGameTimeFn(previous.timeOfDayMs)} and ${formatGameTimeFn(phase.timeOfDayMs)}.`
 		: undefined;
 };
@@ -47,17 +47,14 @@ const canInsertPhaseFn = (
 	if (phases.some((phase) => phase.timeOfDayMs === time)) return false;
 	if (phases.length < 2) return true;
 	const next = phases.find((phase) => phase.timeOfDayMs > time) ?? phases[0];
-	return (
-		Math.round(next.blend.duration * GameClock.MinuteMs) <=
-		readIncomingGapFn(next.timeOfDayMs, time)
-	);
+	return next.blend.durationMs <= readIncomingGapFn(next.timeOfDayMs, time);
 };
 
 const clearIncomingBlendFn = (phase: z.infer<typeof AtmospherePhaseSchema>) => ({
 	...phase,
 	blend: {
 		...phase.blend,
-		duration: 0,
+		durationMs: 0,
 	},
 });
 
@@ -150,7 +147,7 @@ export const AtmosphereTimelineFields = ({
 					timeOfDayMs: addTime,
 					frame: structuredClone(frame),
 					blend: {
-						duration: 0,
+						durationMs: 0,
 					},
 				},
 				-1,
@@ -200,13 +197,10 @@ export const AtmosphereTimelineFields = ({
 			renderItemContentFn={(entry, label) => {
 				const { timeOfDayMs, blend } = phases[entry];
 				const start =
-					(timeOfDayMs -
-						Math.round(blend.duration * GameClock.MinuteMs) +
-						GameClock.DayMs) %
-					GameClock.DayMs;
+					(timeOfDayMs - blend.durationMs + GameClock.DayMs) % GameClock.DayMs;
 				return (
 					<StudioCollectionOption label={label}>
-						{phases.length > 1 && blend.duration > 0 ? (
+						{phases.length > 1 && blend.durationMs > 0 ? (
 							<span className="text-xs text-subtle tabular-nums">
 								Transition {formatGameTimeFn(start)}–{formatGameTimeFn(timeOfDayMs)}
 							</span>
@@ -305,13 +299,13 @@ export const AtmosphereTimelineFields = ({
 										summary={match(phase.blend)
 											.with(
 												{
-													duration: 0,
+													durationMs: 0,
 												},
 												() => "Instant change",
 											)
 											.otherwise(
-												({ duration }) =>
-													`${formatGameTimeFn(duration * GameClock.MinuteMs)} · Whole scene blend`,
+												({ durationMs }) =>
+													`${formatGameTimeFn(durationMs)} · Whole scene blend`,
 											)}
 										icon={Clock}
 										onOpenFn={openFn}
@@ -328,14 +322,14 @@ export const AtmosphereTimelineFields = ({
 											dataUi="AtmosphereBlendDuration"
 											kind="duration"
 											title="Transition duration"
-											time={phase.blend.duration}
+											time={phase.blend.durationMs}
 											invalid={blendError !== undefined}
-											onCommitFn={(duration) => {
+											onCommitFn={(durationMs) => {
 												const replacement = {
 													...phase,
 													blend: {
 														...phase.blend,
-														duration,
+														durationMs,
 													},
 												};
 												const error = readBlendErrorFn(

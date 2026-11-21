@@ -66,7 +66,7 @@ const atmosphereFn = (uid: number, phaseUid: number, color: string) => ({
 				title: "All day",
 				timeOfDayMs: 0,
 				blend: {
-					duration: 0,
+					durationMs: 0,
 				},
 				frame: {
 					maxBrightness: 0.9,

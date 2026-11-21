@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import { GameClock } from "~/game-time/constant/GameClock";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -52,12 +51,12 @@ export const AtmosphereOutcomeFields = ({
 					dataUi="AtmosphereOutcomeDuration"
 					kind="duration"
 					title="Transition duration"
-					time={value.durationMs / GameClock.MinuteMs}
+					time={value.durationMs}
 					invalid={durationError !== undefined}
-					onChangeFn={(minutes) =>
+					onChangeFn={(durationMs) =>
 						onChangeFn({
 							...value,
-							durationMs: minutes * GameClock.MinuteMs,
+							durationMs,
 						})
 					}
 				/>

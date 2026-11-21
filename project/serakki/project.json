@@ -12,7 +12,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.025,
@@ -36,7 +36,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0,
@@ -60,7 +60,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.04,
@@ -84,7 +84,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.015,
@@ -108,7 +108,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.6,
@@ -132,7 +132,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.015,
@@ -156,7 +156,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0.06,
@@ -180,7 +180,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"bloom": 0,

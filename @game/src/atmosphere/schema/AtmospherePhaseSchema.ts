@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GameClock } from "~/game-time/constant/GameClock";
 import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -12,12 +13,12 @@ export const AtmospherePhaseSchema = z
 		frame: AtmosphereLightingFrameSchema,
 		blend: z
 			.object({
-				duration: z
-					.number()
-					.min(0)
-					.lt(1440)
+				durationMs: z
+					.int()
+					.nonnegative()
+					.lt(GameClock.DayMs)
 					.describe(
-						"Game minutes leading up to this phase. Zero applies the appearance at its time.",
+						"Whole game milliseconds leading up to this phase. Zero applies the appearance at phase start.",
 					),
 			})
 			.strict(),

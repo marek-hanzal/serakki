@@ -8,7 +8,7 @@ import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
-	/** Game milliseconds for a clock, game minutes for a duration. */
+	/** Whole game milliseconds. Clock mode wraps at midnight and duration mode permits one full day. */
 	readonly time: number;
 	readonly onBlurFn?: () => void;
 	readonly disabled?: boolean;
@@ -53,18 +53,17 @@ export const StudioTimeInput = ({
 	}>();
 	// A persisted owner's reset retires local text; the live clock never overwrites an active edit.
 	const retained = onChangeFn === undefined || Object.is(draft?.time, time) ? draft : undefined;
-	const displayScale = kind === "duration" ? GameClock.MinuteMs : 1;
-	const text =
-		retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time * displayScale));
+	const text = retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time));
 	const stepFn = (text: string, minutes: number) => {
 		const current = readGameTimeInputFn(text, kind);
 		if (current === undefined) return false;
+		const steppedTime = current + minutes * GameClock.MinuteMs;
 		const next =
 			kind === "duration"
-				? Math.max(0, Math.min(GameClock.DayMs / GameClock.MinuteMs, current + minutes))
-				: (current + minutes * GameClock.MinuteMs + GameClock.DayMs) % GameClock.DayMs;
+				? Math.max(0, Math.min(GameClock.DayMs, steppedTime))
+				: (steppedTime + GameClock.DayMs) % GameClock.DayMs;
 		setDraftFn({
-			text: formatGameTimeFn(next * displayScale),
+			text: formatGameTimeFn(next),
 			edited: true,
 			time: next,
 		});

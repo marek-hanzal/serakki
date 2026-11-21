@@ -13,7 +13,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -52,7 +52,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -90,7 +90,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -133,7 +133,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -177,7 +177,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -215,7 +215,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -259,7 +259,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -302,7 +302,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -345,7 +345,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -393,7 +393,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"background": {
@@ -440,7 +440,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"bloom": 0.015,
@@ -470,7 +470,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"bloom": 0.01,
@@ -500,7 +500,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -538,7 +538,7 @@
 						},
 						{
 							"blend": {
-								"duration": 150
+								"durationMs": 9000000
 							},
 							"frame": {
 								"background": {
@@ -576,7 +576,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -614,7 +614,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -652,7 +652,7 @@
 						},
 						{
 							"blend": {
-								"duration": 150
+								"durationMs": 9000000
 							},
 							"frame": {
 								"background": {
@@ -690,7 +690,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -737,7 +737,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 80
+								"durationMs": 4800000
 							},
 							"frame": {
 								"background": {
@@ -774,7 +774,7 @@
 						},
 						{
 							"blend": {
-								"duration": 80
+								"durationMs": 4800000
 							},
 							"frame": {
 								"background": {
@@ -820,7 +820,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"bloom": 0.05,
@@ -853,7 +853,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"bloom": 0.015,
@@ -884,7 +884,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -919,7 +919,7 @@
 						},
 						{
 							"blend": {
-								"duration": 150
+								"durationMs": 9000000
 							},
 							"frame": {
 								"background": {
@@ -954,7 +954,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -989,7 +989,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -1024,7 +1024,7 @@
 						},
 						{
 							"blend": {
-								"duration": 150
+								"durationMs": 9000000
 							},
 							"frame": {
 								"background": {
@@ -1059,7 +1059,7 @@
 						},
 						{
 							"blend": {
-								"duration": 180
+								"durationMs": 10800000
 							},
 							"frame": {
 								"background": {
@@ -1103,7 +1103,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 0
+								"durationMs": 0
 							},
 							"frame": {
 								"bloom": 0.045,
@@ -1134,7 +1134,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -1170,7 +1170,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -1206,7 +1206,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -1242,7 +1242,7 @@
 						},
 						{
 							"blend": {
-								"duration": 120
+								"durationMs": 7200000
 							},
 							"frame": {
 								"background": {
@@ -1278,7 +1278,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -1324,7 +1324,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1359,7 +1359,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1394,7 +1394,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1432,7 +1432,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1470,7 +1470,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -1508,7 +1508,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1546,7 +1546,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1584,7 +1584,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1629,7 +1629,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1673,7 +1673,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1717,7 +1717,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -1761,7 +1761,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1805,7 +1805,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -1849,7 +1849,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -1893,7 +1893,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -1937,7 +1937,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -1981,7 +1981,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -2035,7 +2035,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -2079,7 +2079,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -2122,7 +2122,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -2165,7 +2165,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -2209,7 +2209,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -2252,7 +2252,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"durationMs": 2700000
 							},
 							"frame": {
 								"background": {
@@ -2296,7 +2296,7 @@
 						},
 						{
 							"blend": {
-								"duration": 60
+								"durationMs": 3600000
 							},
 							"frame": {
 								"background": {
@@ -2339,7 +2339,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -2382,7 +2382,7 @@
 						},
 						{
 							"blend": {
-								"duration": 30
+								"durationMs": 1800000
 							},
 							"frame": {
 								"background": {
@@ -2435,7 +2435,7 @@
 					"phases": [
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -2471,7 +2471,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -2507,7 +2507,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
@@ -2543,7 +2543,7 @@
 						},
 						{
 							"blend": {
-								"duration": 120
+								"durationMs": 7200000
 							},
 							"frame": {
 								"background": {
@@ -2579,7 +2579,7 @@
 						},
 						{
 							"blend": {
-								"duration": 90
+								"durationMs": 5400000
 							},
 							"frame": {
 								"background": {
