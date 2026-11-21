@@ -1,4 +1,4 @@
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 

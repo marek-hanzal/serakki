@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { z } from "zod";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -57,7 +58,7 @@ vi.mock("~studio/condition/ui/ConditionControl", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retires abandoned creation and preserves optional availability through operation edits", async () => {
-	let current: OutcomeSchema.Type[] = [];
+	let current: z.infer<typeof OutcomeSchema>[] = [];
 	const changes = vi.fn();
 	const Fixture = () => {
 		const [value, setValueFn] = useState(current);

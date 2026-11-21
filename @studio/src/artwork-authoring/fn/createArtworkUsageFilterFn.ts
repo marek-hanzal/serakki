@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 
 /** Matches authored references, regardless of channel strength or Material assignment to Items. */
 export const createArtworkUsageFilterFn = (

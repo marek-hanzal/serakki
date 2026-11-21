@@ -13,11 +13,11 @@ import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
 	export type Roll = Omit<z.infer<typeof OutcomeRollSchema>, "outcome"> & {
-		readonly outcome: OutcomeSchema.Type[];
+		readonly outcome: z.infer<typeof OutcomeSchema>[];
 	};
 
 	export type OutcomeSequence = Omit<z.infer<typeof OutcomeSequenceSchema>, "outcome"> & {
-		readonly outcome: OutcomeSchema.Type[];
+		readonly outcome: z.infer<typeof OutcomeSchema>[];
 	};
 
 	export type OutcomeRoll = Omit<z.infer<typeof OutcomeRollsSchema>, "roll"> & {

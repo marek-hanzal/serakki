@@ -15,7 +15,7 @@ import { readRequiredStudioCollectionErrorFn } from "~studio/studio-control/fn/r
 import { Dice5, Layers, Sparkles } from "lucide-react";
 import { useContext } from "react";
 import { StudioFormPanelsContext } from "~studio/studio-control/ui/StudioFormPanelsContext";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
 import { match } from "ts-pattern";
 
 /** Removing the last set removes the optional outcome table from its owner. */

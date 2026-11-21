@@ -1,6 +1,6 @@
 # Serakki Privacy Policy
 
-Last updated: 2026-11-09
+Last updated: 2026-11-21
 
 > This policy covers the Serakki website and browser previews, the desktop games and Studio, and the information you choose to send for support. Desktop files and diagnostics stay on your device unless you share them or use a separate feature such as Steam Cloud.
 
@@ -22,7 +22,7 @@ Bunny provides website hosting and CDN delivery. To serve and secure requests it
 
 ## 3. Desktop files and Steam
 
-Serakki Mini, the full desktop game and Studio store saves, preferences, projects, imported resources and diagnostics on your device. The applications do not automatically send me gameplay history, usage reports, diagnostic reports or your files. Local logs and a failed game's incident snapshot may contain technical details and authored content. New logs apply best-effort masking to known filesystem paths. Other paths or older logs may still contain identifying details.
+Serakki Mini, the full desktop game and Studio store saves, preferences, projects, imported resources and diagnostics on your device. The applications do not automatically send me gameplay history, usage reports, diagnostic reports or your files. Local logs may contain technical details and authored content. New logs apply best-effort masking to known filesystem paths. Other paths or older logs may still contain identifying details.
 
 When Steam integration is active, the application can read your Steam ID and display name locally. The Steam ID selects the local data directory for that Steam user. Valve handles Steam accounts, purchases and store records. If Steam Cloud is available and enabled, the Steam client synchronizes the eligible save files configured for that edition. You can manage synchronization in Steam. Studio projects and diagnostic archives are outside Serakki's Steam Cloud configuration. Other backups and synchronization tools you enable follow their own settings.
 
@@ -43,10 +43,10 @@ You can connect desktop Studio to an agent through MCP. The connected client can
 Export Diagnostics creates a ZIP file at the location you select. It stays there until you choose to share or remove it. The standard archive contains:
 
 - The export time, application version, operating-system platform and release, CPU architecture, and display dimensions and scale factor.
-- Filtered support logs. These include timestamps, severity and technical summaries. For installed games and Studio Board sessions they can include session identifiers, game or project versions, gameplay events, and performance or failure details.
-- The last played game's package identifier, version and content hash, plus its available save slots and backups. Saves can contain progress, game state and authored content.
+- Filtered support logs. These include timestamps, severity, the application version and platform, short technical and failure summaries, and memory-usage measurements. For installed games and Studio Board sessions they can include session identifiers, the start and end of each session, game versions or project revisions, Item activations, and Studio Board commands with their results.
+- From the games, the last played game's package identifier, version and content hash, plus its available save slots and backups. Saves can contain progress, game state and authored content. Studio archives contain no saves.
 
-The standard ZIP excludes complete Studio projects, game packages and artwork or audio bundles, detailed application and MCP logs, and the separate local incident snapshot. Structured support records redact designated sensitive fields. This filtering can leave identifying information in authored content and saves. Files you attach separately can contain information that the standard ZIP excludes.
+The standard ZIP excludes complete Studio projects, game packages and artwork or audio bundles, and detailed application and MCP logs. Structured support records redact designated sensitive fields. This filtering can leave identifying information in authored content and saves. Files you attach separately can contain information that the standard ZIP excludes.
 
 I may use OpenAI Codex to analyse a diagnostic archive you send, solely to investigate the reported issue and develop fixes. I provide the archive or relevant extracts without adding your name, contact details, support correspondence or other attachments. I use a personal OpenAI account with model improvement enabled. OpenAI may use content provided through that account to improve its models under its applicable terms and data controls.
 
@@ -70,7 +70,7 @@ Website operational records are kept for the period needed for delivery, trouble
 
 Where records are needed for a legal obligation or claim, including any remaining records from the retired hosted product, I keep the relevant material for the applicable retention or limitation period. I do not use those retained records to operate accounts or market the product.
 
-Local logs rotate. A later failed session can replace the local incident snapshot. Your local saves, projects and exported archives are subject to your device, store and backup settings. I cannot remotely access or delete those files.
+Local logs rotate and keep a bounded number of older files. Your local saves, projects and exported archives are subject to your device, store and backup settings. I cannot remotely access or delete those files.
 
 ## 9. Your privacy rights
 

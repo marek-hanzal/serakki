@@ -1,4 +1,4 @@
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import type { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";

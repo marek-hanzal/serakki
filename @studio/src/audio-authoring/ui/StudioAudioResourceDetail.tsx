@@ -20,7 +20,7 @@ import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 
 import { SfxEventPresentation } from "~studio/sfx-authoring/constant/SfxEventPresentation";
 import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";

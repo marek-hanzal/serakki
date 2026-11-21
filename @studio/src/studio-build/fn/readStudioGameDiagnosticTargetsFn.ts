@@ -2,7 +2,7 @@ import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match, P } from "ts-pattern";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { readProjectSectionForPathFn } from "~studio/project-authoring/fn/readProjectSectionForPathFn";

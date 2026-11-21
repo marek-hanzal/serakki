@@ -1,4 +1,3 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
@@ -85,15 +84,16 @@ it.effect("places one random spawn on enabled cells beyond occupants with exact 
 				},
 			];
 		}
+		const outcome = [
+			configuredDrop({
+				itemUid: U.boardOnly,
+				placement: "random",
+				quantity: 1,
+			}),
+		];
 		const setup = yield* createPlacementFixtureFx({
 			config,
-			outcome: [
-				configuredDrop({
-					itemUid: U.boardOnly,
-					placement: "random",
-					quantity: 1,
-				}),
-			],
+			outcome,
 		});
 		const origin = setup.spawnFn(U.origin, 1, 1);
 		setup.spawnFn(U.blocker, 1, 0);
@@ -105,7 +105,8 @@ it.effect("places one random spawn on enabled cells beyond occupants with exact 
 			0,
 		];
 		const fixture = yield* createPlacementFixtureFx({
-			config: serializeGameConfigFn(setup.config),
+			config,
+			outcome,
 			checkpoint: before,
 		});
 		expect(fixture.advanceFn().outcome.kind).toBe("ok");

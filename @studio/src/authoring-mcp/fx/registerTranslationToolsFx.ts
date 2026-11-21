@@ -1,7 +1,7 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
-import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
@@ -15,7 +15,7 @@ import { PatchTranslationsInputSchema } from "~studio/authoring-mcp/schema/Patch
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
 import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 

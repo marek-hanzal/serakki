@@ -7,7 +7,7 @@ import type { ResourceProjectionSchema } from "~/game-config-resource/schema/Res
 
 import { useStudioAudioResourceDeleteController } from "~studio/audio-authoring/ui/useStudioAudioResourceDeleteController";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 
 import { SfxEventPresentation } from "~studio/sfx-authoring/constant/SfxEventPresentation";
 import { DangerButton } from "~/primitive/ui/DangerButton";

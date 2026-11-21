@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
+import { DiagnosticRecordEntityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

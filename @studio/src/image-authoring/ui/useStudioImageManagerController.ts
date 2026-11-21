@@ -5,7 +5,7 @@ import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioProjectSearch } from "~studio/authoring-session/ui/useStudioProjectSearch";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { useStudioResourceImport } from "~studio/resource-authoring/ui/useStudioResourceImport";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 

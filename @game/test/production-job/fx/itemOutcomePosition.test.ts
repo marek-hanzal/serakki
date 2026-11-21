@@ -1,9 +1,10 @@
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { InventoryTestUids as U } from "~test/space/support/inventoryTestConfig";
+import {
+	InventoryTestUids as U,
+	readEnterRollSetFn,
+} from "~test/space/support/inventoryTestConfig";
 import { fixtureFn, runOutputFx, ItemOutcomeSpaceUids as S } from "./itemOutcomeSpace.test/fixture";
 
 it.effect(
@@ -78,9 +79,7 @@ it.effect(
 								},
 				};
 			}
-			const output = readOutcomeRollsFn(
-				readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
-			)[0]!.outcome;
+			const output = readEnterRollSetFn(config).roll[0].outcome;
 			output.shift();
 			const positioned = output[0]!;
 			if (positioned.type !== "item" || positioned.subject !== "item")
@@ -165,9 +164,7 @@ it.effect(
 				board: [],
 			});
 			checkpoint.state.items = checkpoint.state.items.filter(({ id }) => id === owner.id);
-			const output = readOutcomeRollsFn(
-				readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
-			)[0]!.outcome;
+			const output = readEnterRollSetFn(config).roll[0].outcome;
 			output.shift();
 			const positioned = output[0]!;
 			if (positioned.type !== "item" || positioned.subject !== "item")

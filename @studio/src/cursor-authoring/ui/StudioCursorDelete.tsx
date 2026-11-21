@@ -1,6 +1,6 @@
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
+import { CursorSlotLabels } from "~studio/game-config/constant/CursorSlotLabels";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { RotateCcw } from "lucide-react";
 import { StudioFormError } from "~studio/authoring-session/ui/StudioFormError";

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { z } from "zod";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -35,7 +36,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("authors a positioned Drop in Target and restores the chosen Space for ordinary placement", async () => {
 	const spaceUid = 201;
 	const initial: Extract<
-		OutcomeSchema.Type,
+		z.infer<typeof OutcomeSchema>,
 		{
 			type: "item";
 		}
@@ -53,7 +54,7 @@ it("authors a positioned Drop in Target and restores the chosen Space for ordina
 			max: 1,
 		},
 	};
-	let current: OutcomeSchema.Type = initial;
+	let current: z.infer<typeof OutcomeSchema> = initial;
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);

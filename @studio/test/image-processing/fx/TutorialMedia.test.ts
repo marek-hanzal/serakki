@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";

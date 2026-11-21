@@ -9,8 +9,6 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Effect, Exit, Scope } from "effect";
@@ -149,16 +147,6 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 							typeof window === "undefined"
 								? undefined
 								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-				Effect.provideService(
-					GameIncidentStorage,
-					Effect.runSync(
-						createTestGameIncidentStorageFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.incident,
 						),
 					),
 				),

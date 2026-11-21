@@ -3,10 +3,10 @@ import { Effect, FileSystem, Path } from "effect";
 
 import { collectSourceFilesFx } from "~studio/game-config-source/fx/collectSourceFilesFx";
 import { parseGameSourceFileFx } from "~studio/game-config-source/fx/parseGameSourceFileFx";
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import { DiagnosticSeverityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 
 export namespace readGameSourceFilesFx {
 	export interface Props {

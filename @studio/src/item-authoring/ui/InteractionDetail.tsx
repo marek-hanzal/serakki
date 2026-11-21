@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
@@ -11,7 +12,7 @@ import { SelectorDetail } from "./SelectorDetail";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { OutcomeDetail } from "./OutcomeDetail";
-import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
+import { readInteractionSubjectsFn } from "~studio/item-definition/fn/readInteractionSubjectsFn";
 
 export const InteractionDetail = ({
 	direction,
@@ -27,7 +28,7 @@ export const InteractionDetail = ({
 	readonly interaction: InteractionSchema.Type;
 }) => {
 	const project = useStudioProject();
-	const [branch, setBranchFn] = useState<InteractionSchema.Participant>("dragged");
+	const [branch, setBranchFn] = useState<InteractionParticipant>("dragged");
 	const action = interaction[branch];
 	const subjects = readInteractionSubjectsFn({
 		item,

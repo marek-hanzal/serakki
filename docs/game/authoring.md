@@ -19,11 +19,11 @@ The map of the authored game contract: the completed Config aggregate, cross-sch
 | `space` | Space definitions: UID, dimensions, disabled-cell mask, initial Items, Atmosphere | [`SpaceSchema`](../../@game/src/space/schema/SpaceSchema.ts), [`SpaceLayoutSchema`](../../@game/src/space/schema/SpaceLayoutSchema.ts) |
 | `sfx-event` | Assignable SFX vocabulary across committed gameplay and explicit presentation interactions | [`SfxEventEnumSchema`](../../@game/src/sfx-event/schema/SfxEventEnumSchema.ts) |
 | `pack-translation` | Portable content translations and runtime reading | [`PackTranslationsSchema`](../../@game/src/pack-translation/schema/PackTranslationsSchema.ts) |
-| `game-pack` | Compiled pack format and admission | [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts), [`admitGamePackFx`](../../@game/src/game-pack/fx/admitGamePackFx.ts) |
+| `game-pack` | Compiled pack format | [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts) |
 | `game-config-source` (Studio) | `ProjectSchema`, source discovery and parsing | [`ProjectSchema`](../../@studio/src/game-config-source/schema/ProjectSchema.ts), [`collectSourceFilesFx`](../../@studio/src/game-config-source/fx/collectSourceFilesFx.ts) |
 | `game-config-resource` (Studio) | Typed source descriptors, usage, square Artwork checks, AVIF preparation, Ogg/Opus header admission, visual pack Optimize | [`ResourceSchema`](../../@studio/src/game-config-resource/schema/ResourceSchema.ts), [`optimizeVisualResourceFx`](../../@studio/src/game-config-resource/fx/optimizeVisualResourceFx.ts) |
-| `game-config-diagnostic` | Provenance-aware validation vocabulary | [`GameDiagnosticsSchema`](../../@game/src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
-| `game-config-validation` | Completed-config semantic validation and blocking diagnostics | [`validatePreparedGameConfigFx`](../../@game/src/game-config-validation/fx/validatePreparedGameConfigFx.ts), [`validateConfigReferencesFn`](../../@game/src/game-config-validation/fn/validateConfigReferencesFn.ts) |
+| `game-config-diagnostic` (Studio) | Provenance-aware validation vocabulary | [`GameDiagnosticsSchema`](../../@studio/src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
+| `game-config-validation` (Studio) | Completed-config semantic validation and blocking diagnostics | [`validatePreparedGameConfigFx`](../../@studio/src/game-config-validation/fx/validatePreparedGameConfigFx.ts), [`validateConfigReferencesFn`](../../@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts) |
 | `game-config-compiler` (Studio) | Snapshot admission, validation orchestration and compilation result | [`compileGameDirectoryFx`](../../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
 
 ## Compile and build
@@ -39,7 +39,7 @@ read one project.json + declared typed media
 → assert no errors
 → Build: simplify authored programs and compile immutable Board topology
 → Build: write compiled pack.json and flat resource bodies
-→ Game: read pack.json, admit compiled config and resolve declared media lazily
+→ Game: parse pack.json, gate the writer major and resolve declared media lazily
 ```
 
 ### Source admission
@@ -69,15 +69,15 @@ read one project.json + declared typed media
 - Build selects Music from every playlist and includes all Artwork, Images, SFX and generated Material bodies.
 - Each visual `.pack.avif` is copied unchanged to its flat `<uid>.avif`; Build never processes images or falls back to originals. Audio and Material bodies keep their exact bytes.
 - Build validates the original authored config, then [`optimizeGameConfigFn`](../../@studio/src/game-config/fn/optimizeGameConfigFn.ts) simplifies the compiled payload; the project never receives this projection.
-- Colliding portable output names reject before any output is written; compiled pack admission rejects the same collisions.
+- Colliding portable output names reject before any output is written.
 - [`normalizeGameConfigFn`](../../@game/src/game-config/fn/normalizeGameConfigFn.ts) owns canonical field order for project writes, transport, Export, packs and hashes.
 
 ## Validation
 
 - Validation extends beyond Zod shape parsing: config-key identity, reference integrity, semantic relationships and cycles, capability compatibility, resource existence and usage, and runtime preconditions. Diagnostics preserve source and entity provenance. Config validation never decodes or stages media.
-- [`validateConfigReferencesFn`](../../@game/src/game-config-validation/fn/validateConfigReferencesFn.ts) is the one reference-integrity walker. Missing-reference diagnostics, form feedback and repository write admission share it; Item, Group, Counter, Space, playlist, Atmosphere and Atmosphere phase deletion blockers derive from it by hypothetical removal. Atmosphere usage listings are the same blockers, from one pass that removes every Atmosphere ([`readAtmosphereDeleteBlockersFn`](../../@studio/src/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn.ts)). The walker checks every Material reference that [`readMaterialUsagesFn`](../../@game/src/artwork-material/fn/readMaterialUsagesFn.ts) enumerates; Material deletion blockers and usage listings read `readMaterialUsagesFn` directly.
+- [`validateConfigReferencesFn`](../../@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts) is the one reference-integrity walker. Missing-reference diagnostics, form feedback and repository write admission share it; Item, Group, Counter, Space, playlist, Atmosphere and Atmosphere phase deletion blockers derive from it by hypothetical removal. Atmosphere usage listings are the same blockers, from one pass that removes every Atmosphere ([`readAtmosphereDeleteBlockersFn`](../../@studio/src/atmosphere-authoring/fn/readAtmosphereDeleteBlockersFn.ts)). The walker checks every Material reference that [`readMaterialUsagesFn`](../../@studio/src/artwork-material/fn/readMaterialUsagesFn.ts) enumerates; Material deletion blockers and usage listings read `readMaterialUsagesFn` directly.
 - Validation checks every actual reference, including in unavailable or zero-chance branches and dormant Conditions.
-- [`validateItemReachabilityFn`](../../@game/src/game-config-validation/fn/validateItemReachabilityFn.ts) adds advisory warnings: `item:unreachable` for an Item that never appears from the start and `item:dangling` for an Item with no authored relationship. Reachability ignores Conditions and Rules, so it over-approximates; warnings never block Build or admission.
+- [`validateItemReachabilityFn`](../../@studio/src/game-config-validation/fn/validateItemReachabilityFn.ts) adds advisory warnings: `item:unreachable` for an Item that never appears from the start and `item:dangling` for an Item with no authored relationship. Reachability ignores Conditions and Rules, so it over-approximates; warnings never block Build.
 - Repository writes validate references under the write guard. Removing a definition can never strand a reference, including through complete config replacement.
 - Unrelated pre-existing broken references do not block an unrelated edit. A missing or wrong-type resource reference in a changed Item, Material, playlist or SFX event rejects with its exact config path before any file write, revision change or publication.
 
@@ -97,7 +97,7 @@ read one project.json + declared typed media
 - `start.currentSpaceUid` must occur in `start.initialSpaceUids` before Build; see [Spaces](#spaces).
 - Optional `meta.introduction` is the author's Markdown letter; [presentation.md](presentation.md#game-entry-and-tutorial) owns when it appears.
 - Introduction and Item-description Markdown embed project visuals with `![Caption](artwork:UID)` and `![Caption](image:UID)`, including reference-style definitions. These references are decorative: missing or wrongly typed ones never block Save or Build.
-- Actual image references in the English introduction, Item descriptions and current source-matching translations participate in Usage and guarded deletion; code examples, ordinary links, unused definitions and stale translations do not. [`readMarkdownResourcesFn`](../../@game/src/game-config-resource/fn/readMarkdownResourcesFn.ts) owns extraction; the Markdown remains the sole reference source.
+- Actual image references in the English introduction, Item descriptions and current source-matching translations participate in Usage and guarded deletion; code examples, ordinary links, unused definitions and stale translations do not. [`readMarkdownResourcesFn`](../../@studio/src/game-config-resource/fn/readMarkdownResourcesFn.ts) owns extraction; the Markdown remains the sole reference source.
 
 ## Resources
 

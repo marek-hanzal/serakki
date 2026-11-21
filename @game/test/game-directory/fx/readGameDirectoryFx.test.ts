@@ -55,6 +55,14 @@ const config = GameConfigSchema.parse({
 	items: {},
 });
 
+/** The Hero Image is the only media `config` references. */
+const resources = [
+	{
+		uid: U.hero,
+		type: "image",
+	},
+] as const;
+
 describe("compiled game admission", () => {
 	it.effect("admits 64-cell axes and rejects oversized fallback and Space boards", () =>
 		Effect.gen(function* () {
@@ -62,7 +70,7 @@ describe("compiled game admission", () => {
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
 
-			yield* writeTestGameDirectoryFx(root, config);
+			yield* writeTestGameDirectoryFx(root, config, resources);
 			const loaded = yield* readGameDirectoryFx({
 				input: root,
 			});
@@ -125,7 +133,7 @@ describe("compiled game admission", () => {
 						}),
 					))._tag,
 				).toBe("Failure");
-				yield* writeTestGameDirectoryFx(root, config);
+				yield* writeTestGameDirectoryFx(root, config, resources);
 				yield* fs.writeFileString(path.join(root, "project.json"), "invalid Studio source");
 				yield* fs.remove(path.join(root, `${U.hero}.avif`));
 				const readFn = vi.fn(fs.readFile);
@@ -148,13 +156,13 @@ describe("compiled game admission", () => {
 	);
 
 	it.effect(
-		"rejects wrong identity, semantic and resource references and writer major before exposing game input",
+		"rejects wrong identity and writer major before exposing game input",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				yield* writeTestGameDirectoryFx(root, config);
+				yield* writeTestGameDirectoryFx(root, config, resources);
 				const packPath = path.join(root, "pack.json");
 				const pack = JSON.parse(yield* fs.readFileString(packPath));
 				yield* fs.writeFileString(
@@ -185,44 +193,10 @@ describe("compiled game admission", () => {
 						],
 					},
 				});
-				pack.config.spaces[0].atmosphereUid = 999_001;
-				pack.resources[0].type = "artwork";
-				yield* fs.writeFileString(packPath, JSON.stringify(pack));
-				expect(
-					yield* Effect.result(
-						readGameDirectoryFx({
-							input: root,
-						}),
-					),
-				).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "GameValidationError",
-						diagnostics: [
-							{
-								code: "config:missing-reference",
-								path: [
-									"spaces",
-									0,
-									"atmosphereUid",
-								],
-								referenceId: 999_001,
-							},
-							{
-								code: "resource:type-mismatch",
-								path: [
-									"resources",
-									"hero",
-								],
-								expectedType: "image",
-								actualType: "artwork",
-							},
-						],
-					},
-				});
 				yield* writeTestGameDirectoryFx(
 					root,
 					config,
+					resources,
 					config.meta.id,
 					"1.0",
 					`${Number(SerakkiAppVersion.split(".")[0]) + 1}.0.0`,
@@ -247,7 +221,7 @@ describe("compiled game admission", () => {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
-			yield* writeTestGameDirectoryFx(root, config);
+			yield* writeTestGameDirectoryFx(root, config, resources);
 			const packPath = path.join(root, "pack.json");
 			const collidingPack = JSON.parse(yield* fs.readFileString(packPath));
 			collidingPack.resources.push({
@@ -286,7 +260,7 @@ describe("compiled game admission", () => {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
-			yield* writeTestGameDirectoryFx(root, config);
+			yield* writeTestGameDirectoryFx(root, config, resources);
 			const before = (yield* readGameDirectoryFx({
 				input: root,
 			})).contentHash;

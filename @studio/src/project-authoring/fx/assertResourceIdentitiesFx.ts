@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { Effect } from "effect";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 

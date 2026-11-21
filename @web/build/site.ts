@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readArtworkMaterialFn } from "../../@game/src/artwork-material/fn/readArtworkMaterialFn.ts";
@@ -31,7 +32,7 @@ export const readSiteContentFn = ({
 	packHash,
 	bindings,
 }: {
-	readonly pack: GamePackSchema.Type;
+	readonly pack: z.infer<typeof GamePackSchema>;
 	readonly packUrl: string;
 	readonly packHash: string;
 	readonly bindings: typeof site;

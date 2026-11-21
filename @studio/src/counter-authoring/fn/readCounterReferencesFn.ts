@@ -1,5 +1,5 @@
 import { isMatching } from "ts-pattern";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
 /** Every authored reference that would dangle without the Counter; each one blocks its deletion. */

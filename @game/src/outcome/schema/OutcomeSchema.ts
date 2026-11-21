@@ -32,7 +32,3 @@ export const OutcomeSchema = z
 		description:
 			"One authored item, counter, order, move, remove, replace, space, space-reset, time, atmosphere or playlist outcome.",
 	});
-export type OutcomeSchema = typeof OutcomeSchema;
-export namespace OutcomeSchema {
-	export type Type = z.infer<OutcomeSchema>;
-}

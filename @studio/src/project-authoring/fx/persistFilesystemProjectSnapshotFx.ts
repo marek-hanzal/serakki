@@ -7,7 +7,7 @@ import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/seriali
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import type { ProjectState } from "~studio/project-authoring/type/ProjectState";
 import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import type { MemoryProjectResource } from "~studio/project-resource/type/MemoryProjectResource";
 
 /**

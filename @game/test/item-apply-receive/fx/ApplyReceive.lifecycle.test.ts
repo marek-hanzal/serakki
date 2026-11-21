@@ -1,4 +1,5 @@
-// long-file: 337 lines; one busy-participant lifecycle contract for Apply/Receive source, target and Replace construction.
+// long-file: 338 lines; one busy-participant lifecycle contract for Apply/Receive source, target and Replace construction.
+import type { z } from "zod";
 import { Effect } from "effect";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "@effect/vitest";
@@ -30,7 +31,7 @@ const L = {
 /** One paid Line consuming the Output role as its material. */
 const productionFn = (
 	uid: number,
-	outcome: OutcomePlanSchema.Type = {
+	outcome: z.infer<typeof OutcomePlanSchema> = {
 		type: "sequence",
 		outcome: [],
 	},

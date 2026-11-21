@@ -1,5 +1,5 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import { isMatching } from "ts-pattern";
 
 /** Studio and MCP use the canonical reference traversal, including every outcome owner. */

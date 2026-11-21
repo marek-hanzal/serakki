@@ -41,8 +41,3 @@ export const GamePackSchema = z
 				],
 			});
 	});
-
-export type GamePackSchema = typeof GamePackSchema;
-export namespace GamePackSchema {
-	export type Type = z.infer<GamePackSchema>;
-}

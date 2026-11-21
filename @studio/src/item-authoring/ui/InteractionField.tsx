@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
-import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { SelectorControl } from "~studio/production-authoring/ui/SelectorControl";
@@ -18,7 +18,7 @@ const BranchAction = ({
 	thisItemLabel,
 	onChangeFn,
 }: {
-	readonly branch: InteractionSchema.Participant;
+	readonly branch: InteractionParticipant;
 	readonly interaction: ProductionDraft.Interaction;
 	readonly thisItemLabel?: string;
 	readonly onChangeFn: (value: ProductionDraft.InteractionBranch | undefined) => void;

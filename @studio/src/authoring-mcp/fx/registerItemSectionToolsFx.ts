@@ -1,6 +1,6 @@
 import { readAuthoringTextResultFn } from "~studio/authoring-mcp/fn/readAuthoringTextResultFn";
 import { readStaleProjectReadResultFn } from "~studio/authoring-mcp/fn/readStaleProjectReadResultFn";
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";

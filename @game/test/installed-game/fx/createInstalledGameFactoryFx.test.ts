@@ -7,11 +7,7 @@ import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboard
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Effect, Exit, Scope } from "effect";
@@ -127,18 +123,11 @@ const createFixture = () => {
 it("creates fresh isolated sessions and pins host storage, preferences and diagnostics across later callbacks", async () => {
 	const fixture = createFixture();
 	const records: DiagnosticRecordSchema.Type[] = [];
-	const incidents: GameIncidentWriteSchema.Type[] = [];
 	const diagnostics: ApplicationDiagnostics = {
 		writeApplicationLogFx: () => Effect.die("Unused application log"),
 		writeDiagnosticRecordFx: (record) =>
 			Effect.sync(() => {
 				records.push(record);
-			}),
-	};
-	const incidentStorage: GameIncidentStorage = {
-		writeFx: (incident) =>
-			Effect.sync(() => {
-				incidents.push(incident);
 			}),
 	};
 
@@ -164,7 +153,6 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 				writeFx: () => Effect.void,
 			}),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),
-			Effect.provideService(GameIncidentStorage, incidentStorage),
 		),
 	);
 	const run = <A, E>(effect: Effect.Effect<A, E>) =>
@@ -188,9 +176,6 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 				Effect.provideService(ApplicationDiagnostics, {
 					...diagnostics,
 					writeDiagnosticRecordFx: () => Effect.die("Decoy diagnostics"),
-				}),
-				Effect.provideService(GameIncidentStorage, {
-					writeFx: () => Effect.die("Decoy incident archive"),
 				}),
 			),
 		);
@@ -239,16 +224,7 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 		expect(fixture.calls).toContain("write:manual");
 		expect(fixture.calls).toContain("list");
 		expect(fixture.calls).toContain("restore");
-		first.failStopFn("host", new Error("Factory-selected failed session"));
 		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
-		await vi.waitFor(() =>
-			expect(records.some((record) => record.event === "session-failed")).toBe(true),
-		);
-		expect(incidents).toHaveLength(1);
-		expect(
-			GameIncidentSnapshotSchema.parse(JSON.parse(incidents[0]?.gameJson ?? "{}")).config.meta
-				.id,
-		).toBe(fixture.packageId);
 	} finally {
 		await run(first.disposeWithoutSaveFx);
 		await run(second.disposeWithoutSaveFx);
@@ -274,16 +250,6 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 							typeof window === "undefined"
 								? undefined
 								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-				Effect.provideService(
-					GameIncidentStorage,
-					Effect.runSync(
-						createTestGameIncidentStorageFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.incident,
 						),
 					),
 				),

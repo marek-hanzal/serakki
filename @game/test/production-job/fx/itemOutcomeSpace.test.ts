@@ -1,11 +1,12 @@
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { InventoryTestUids as U } from "~test/space/support/inventoryTestConfig";
+import {
+	InventoryTestUids as U,
+	readEnterRollSetFn,
+} from "~test/space/support/inventoryTestConfig";
 import {
 	fixtureFn,
 	runOutputFx,
@@ -58,9 +59,7 @@ it.effect(
 			checkpoint.state.items = checkpoint.state.items.filter(
 				({ id }) => id === owner.id || id === blocker.id,
 			);
-			const output = readOutcomeRollsFn(
-				readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
-			)[0]!.outcome;
+			const output = readEnterRollSetFn(config).roll[0].outcome;
 			output.unshift({
 				type: "space",
 				space: {
@@ -128,9 +127,7 @@ it.effect(
 					y: 0,
 				},
 			];
-			const output = readOutcomeRollsFn(
-				readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
-			)[0]!.outcome;
+			const output = readEnterRollSetFn(config).roll[0].outcome;
 			const positioned = output[1]!;
 			if (positioned.type !== "item" || positioned.subject !== "item")
 				throw new Error("Expected Item outcome");

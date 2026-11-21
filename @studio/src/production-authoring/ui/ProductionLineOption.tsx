@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~studio/space/fn/readSpaceDestinationLabelFn";

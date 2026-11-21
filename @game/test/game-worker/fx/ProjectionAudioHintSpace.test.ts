@@ -1,7 +1,10 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createDiagnosticExecutionFx } from "~test/game-incident/fx/createGameWorkerDiagnosticsFx.test/fixture";
-import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
+import {
+	createSessionConfigFn,
+	createSessionFixtureFx,
+	createSessionOpenFn,
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("keeps each completion at its event-time Space after portal transport and owner removal", async () => {
 	const config = createSessionConfigFn(0);
@@ -75,12 +78,11 @@ it("keeps each completion at its event-time Space after portal transport and own
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
-				const fixture = yield* createDiagnosticExecutionFx({
-					config,
+				const fixture = yield* createSessionFixtureFx({
+					open: createSessionOpenFn(config),
 				});
 				const before = yield* fixture.checkpointFx;
 				const moving = before.state.items.find(({ itemUid }) => itemUid === 1)!;
-				const home = before.state.spaces.find(({ creatingDef }) => creatingDef === 10)!.id;
 				const remote = before.state.spaces.find(
 					({ creatingDef }) => creatingDef === 11,
 				)!.id;
@@ -138,9 +140,9 @@ it("keeps each completion at its event-time Space after portal transport and own
 						steps: 1,
 					},
 				});
-				const after = yield* fixture.execution.captureDiagnosticsFx;
-				expect(after.checkpoint.state.currentSpace).toBe(remote);
-				expect(after.checkpoint.state.items.some(({ id }) => id === moving.id)).toBe(false);
+				const after = yield* fixture.checkpointFx;
+				expect(after.state.currentSpace).toBe(remote);
+				expect(after.state.items.some(({ id }) => id === moving.id)).toBe(false);
 				const completed = yield* fixture.execution.readProjectionFx(arrived.view.board);
 				expect(
 					completed?.view.hints.filter(
@@ -149,25 +151,10 @@ it("keeps each completion at its event-time Space after portal transport and own
 				).toEqual([
 					{
 						kind: "audio",
-						sequence: after.checkpoint.sequence,
+						sequence: after.sequence,
 						space: remote,
 						event: "job:completed",
 						strength: 2,
-					},
-				]);
-				expect(
-					after.history.entries
-						.flatMap(({ events }) => events)
-						.filter(({ type }) => type === "job:completed")
-						.map(({ details }) => details),
-				).toMatchObject([
-					{
-						productionUid: 30,
-						space: home,
-					},
-					{
-						productionUid: 31,
-						space: remote,
 					},
 				]);
 			}),

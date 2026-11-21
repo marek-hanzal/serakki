@@ -3,7 +3,7 @@ import { Console, Effect } from "effect";
 
 import { buildGameDirectoryFx } from "~studio/game-build/fx/buildGameDirectoryFx";
 import { printGameDiagnosticsForCliFx } from "~cli/serakki-cli/fx/printGameDiagnosticsForCliFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
 
 namespace runBuildCommandFx {
 	export interface Props {

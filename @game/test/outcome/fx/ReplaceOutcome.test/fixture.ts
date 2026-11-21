@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { configFn, order, OrderTestUids as U } from "../OrderOutcome.test/fixture";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
@@ -64,4 +65,4 @@ export const laterSelfOutcomes = [
 		...replacement,
 		itemUid: U.tool,
 	},
-] satisfies readonly OutcomeSchema.Type[];
+] satisfies readonly z.infer<typeof OutcomeSchema>[];

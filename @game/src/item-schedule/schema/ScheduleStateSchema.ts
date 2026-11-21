@@ -14,6 +14,3 @@ export const ScheduleStateSchema = z
 		id: "ScheduleStateSchema",
 	});
 export type ScheduleStateSchema = typeof ScheduleStateSchema;
-export namespace ScheduleStateSchema {
-	export type Type = z.infer<ScheduleStateSchema>;
-}

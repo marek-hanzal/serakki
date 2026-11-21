@@ -6,8 +6,8 @@ import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackg
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";

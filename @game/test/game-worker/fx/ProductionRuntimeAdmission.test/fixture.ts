@@ -4,8 +4,8 @@ import {
 	createRootSource,
 	createSimpleItem,
 	createLine,
-	ValidationTestUids,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+	SourceTestUids,
+} from "~test/game-config/support/testConfigSource";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 export const LineRuntimeAdmissionTestUids = {
@@ -165,9 +165,9 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			},
 			spaces: [
 				{
-					atmosphereUid: ValidationTestUids.defaultAtmosphere,
+					atmosphereUid: SourceTestUids.defaultAtmosphere,
 					mask: [],
-					uid: ValidationTestUids.initialSpace,
+					uid: SourceTestUids.initialSpace,
 					title: "Initial",
 					width: 3,
 					height: 3,

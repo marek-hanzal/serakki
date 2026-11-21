@@ -3,10 +3,10 @@ import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { validateLineContextsFn } from "~/game-config-validation/fn/validateLineContextsFn";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticRecordEntityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
+import { validateLineContextsFn } from "~studio/game-config-validation/fn/validateLineContextsFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 

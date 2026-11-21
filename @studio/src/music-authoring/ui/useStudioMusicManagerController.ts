@@ -3,7 +3,7 @@ import type { ResourceProjectionSchema } from "~/game-config-resource/schema/Res
 import { useMemo, useState } from "react";
 import { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 
 export namespace useStudioMusicManagerController {
 	export type View = "all" | "unused";

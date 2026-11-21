@@ -11,7 +11,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { renameProjectIdentityFx } from "~studio/project-authoring/fx/renameProjectIdentityFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";

@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertProjectResourceReferencesFx } from "~studio/project-authoring/fx/assertProjectResourceReferencesFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

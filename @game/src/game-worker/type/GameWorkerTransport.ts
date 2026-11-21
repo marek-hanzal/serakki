@@ -2,7 +2,7 @@ import type { Effect } from "effect";
 
 /** A host selects one process owner before session acquisition; transport loss never changes engines. */
 export interface GameWorkerTransport {
-	readonly postMessageFn: (message: unknown, transfer?: Transferable[]) => void;
+	readonly postMessageFn: (message: unknown) => void;
 	readonly subscribeFn: (
 		onMessageFn: (message: unknown) => void,
 		onErrorFn: (cause: unknown) => void,

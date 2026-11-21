@@ -13,7 +13,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { useStudioGroupFormController } from "~studio/group-authoring/ui/useStudioGroupFormController";
 import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

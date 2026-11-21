@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";

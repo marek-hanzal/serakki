@@ -57,8 +57,7 @@ export const createElectronGameWorkerTransportFx = (
 				clearTimeout(timer);
 				resumeFn(
 					Effect.succeed({
-						postMessageFn: (message, transfer) =>
-							channel.port1.postMessage(message, transfer ?? []),
+						postMessageFn: (message) => channel.port1.postMessage(message),
 						subscribeFn: (onMessageFn, errorFn) => {
 							onErrorFn = errorFn;
 							const messageFn = (incoming: MessageEvent<unknown>) =>

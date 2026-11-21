@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { z } from "zod";
 
 import {
 	createMemoryHistory,
@@ -44,8 +45,8 @@ vi.mock("~studio/production-authoring/ui/OutcomeFields", () => ({
 		value,
 		onChangeFn,
 	}: {
-		value: OutcomeSchema.Type;
-		onChangeFn: (value: OutcomeSchema.Type) => void;
+		value: z.infer<typeof OutcomeSchema>;
+		onChangeFn: (value: z.infer<typeof OutcomeSchema>) => void;
 	}) =>
 		createElement(
 			"button",

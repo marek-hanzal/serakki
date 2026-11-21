@@ -1,7 +1,7 @@
 // long-file: 254 lines; one SFX page visit: audio library composition, live drag and hover target and the event assignment command share one visit-currency check.
 import type { z } from "zod";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";

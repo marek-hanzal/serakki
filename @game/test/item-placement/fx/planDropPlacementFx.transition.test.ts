@@ -1,4 +1,3 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
 import { describe } from "vitest";
@@ -14,20 +13,21 @@ describe("C++ drop placement transition", () => {
 		const runFn = () =>
 			Effect.scoped(
 				Effect.gen(function* () {
-					const setup = yield* createPlacementFixtureFx({
-						outcome: [
-							{
-								...configuredDrop({
-									itemUid: U.boardOnly,
-									placement: "random",
-									quantity: 2,
-								}),
-								quantity: {
-									min: 2,
-									max: 3,
-								},
+					const outcome = [
+						{
+							...configuredDrop({
+								itemUid: U.boardOnly,
+								placement: "random",
+								quantity: 2,
+							}),
+							quantity: {
+								min: 2,
+								max: 3,
 							},
-						],
+						},
+					];
+					const setup = yield* createPlacementFixtureFx({
+						outcome,
 					});
 					const origin = setup.spawnFn(U.origin, 0),
 						checkpoint = setup.readCheckpointFn();
@@ -38,7 +38,7 @@ describe("C++ drop placement transition", () => {
 						0x40200,
 					];
 					const fixture = yield* createPlacementFixtureFx({
-						config: serializeGameConfigFn(setup.config),
+						outcome,
 						checkpoint,
 					});
 					expect(fixture.advanceFn().outcome.kind).toBe("ok");

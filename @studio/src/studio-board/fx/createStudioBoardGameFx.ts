@@ -7,7 +7,7 @@ import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame"
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
-import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
+import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
 
 export namespace createStudioBoardGameFx {
 	export interface Props {
@@ -49,17 +49,15 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 			project.projectId,
 		);
 		const sessionId = yield* yield* RuntimeIdentityFx;
-		const diagnostics = yield* installGameDiagnosticsFx({
+		const diagnostics = yield* installGameSessionDiagnosticsFx({
 			projectId: project.projectId,
 			projectRevision: project.revision,
-			config,
 			restored: false,
 			runRendererEffectFn: Effect.runSync,
 			sessionId,
 		});
 		const client = yield* createGameWorkerClientFx({
 			sessionId,
-			diagnosticsFn: diagnostics.acceptFn,
 			open: {
 				config: serializeCompiledGameConfigFn(config),
 				initial: {
@@ -75,10 +73,6 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 				},
 				persistence: {
 					kind: "none",
-				},
-				diagnostics: {
-					projectId: project.projectId,
-					projectRevision: project.revision,
 				},
 			},
 		});

@@ -2,11 +2,11 @@ import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/format
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { validateLineContextsFn } from "~/game-config-validation/fn/validateLineContextsFn";
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
-import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
-import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
+import { validateLineContextsFn } from "~studio/game-config-validation/fn/validateLineContextsFn";
+import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
+import { readItemOutcomeEntriesFn } from "~studio/game-config-validation/fn/readItemOutcomeEntriesFn";
+import { readOutcomePositionIssuesFn } from "~studio/game-config-validation/fn/readOutcomePositionIssuesFn";
 import { isMatching, match, P } from "ts-pattern";
 
 export namespace createItemAuthoringValidatorFn {

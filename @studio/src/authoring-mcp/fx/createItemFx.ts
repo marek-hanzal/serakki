@@ -1,5 +1,5 @@
 import { readProjectOwnedUidsFn } from "~studio/game-config-source/fn/readProjectOwnedUidsFn";
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
+import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~studio/authoring-mcp/fn/createItemMutationResultFn";
 import { allocateProjectUidFx } from "~studio/project-authoring/fx/allocateProjectUidFx";

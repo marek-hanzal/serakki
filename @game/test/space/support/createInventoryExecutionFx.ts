@@ -24,11 +24,13 @@ export const createInventoryExecutionFx = (
 					kind: "restore",
 					checkpoint,
 				},
-				diagnostics: {
-					projectId: "inventory-test",
-					projectRevision: 0,
-				},
 			},
+		});
+		// Observing the Board makes the native presentation classify each navigation into its notice.
+		fixture.execution.setSelectionFn({
+			viewRevision: 1,
+			boardObservationRevision: 1,
+			detail: null,
 		});
 		const stateFx = fixture.checkpointFx.pipe(Effect.map(({ state }) => state));
 		const advanceFx = (steps: number) =>
@@ -101,15 +103,9 @@ export const createInventoryExecutionFx = (
 					},
 				});
 			});
-		const navigationFx = fixture.execution.captureDiagnosticsFx.pipe(
-			Effect.map(
-				({ history }) =>
-					history.entries
-						.at(-1)
-						?.events.filter(({ type }) => type === "current-space:changed")
-						.map(({ details }) => details) ?? [],
-			),
-		);
+		const navigationFx = fixture.execution
+			.readProjectionFx(null)
+			.pipe(Effect.map((projection) => projection?.view.board?.navigationNotice ?? null));
 		return {
 			...fixture,
 			stateFx,

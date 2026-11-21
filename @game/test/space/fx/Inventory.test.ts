@@ -1,11 +1,10 @@
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import {
 	inventoryTestConfigFn,
 	inventoryCheckpointFn,
 	InventoryTestUids as U,
+	readEnterRollSetFn,
 } from "~test/space/support/inventoryTestConfig";
 import { createInventoryExecutionFx } from "~test/space/support/createInventoryExecutionFx";
 
@@ -18,14 +17,11 @@ it.effect(
 				...structuredClone(config.spaces[0]!),
 				uid: 28,
 			});
-			const first = structuredClone(
-				readOutcomeSetsFn(config.items[U.warehouse]!.production!.lines[0]!.outcome!)[0]!,
-			);
-			if (!("weight" in first)) throw new Error("Missing weighted alternative.");
+			const first = structuredClone(readEnterRollSetFn(config));
 			const second = structuredClone(first);
 			first.weight = 1;
 			second.weight = 1;
-			const navigation = readOutcomeRollsFn(second)[0]!.outcome[0]!;
+			const navigation = second.roll[0].outcome[0];
 			if (navigation.type !== "space" || typeof navigation.space !== "object")
 				throw new Error("Missing Inventory destination.");
 			navigation.space.spaceUid = 28;

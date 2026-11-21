@@ -1,6 +1,6 @@
 import { match, P } from "ts-pattern";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 

@@ -16,7 +16,7 @@ const itemOutcome = {
 	placement: "drop",
 } satisfies z.infer<typeof ItemOutcomeSchema>;
 
-const drops: OutcomeSchema.Type[] = [];
+const drops: z.infer<typeof OutcomeSchema>[] = [];
 
 const roll = {
 	chance: 1,

@@ -4,7 +4,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	createLine,
 	createProducerItem,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+} from "~test/game-config/support/testConfigSource";
 
 const Uids = {
 	owner: 101,

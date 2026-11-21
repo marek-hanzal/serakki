@@ -1,8 +1,9 @@
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { Effect } from "effect";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -12,7 +13,7 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
-	readonly interactionBranches: Map<number, Set<InteractionSchema.Participant>>;
+	readonly interactionBranches: Map<number, Set<InteractionParticipant>>;
 	readonly productionIndexes: Set<number>;
 	readonly clearIntervalOutputs: Set<number>;
 }
@@ -31,7 +32,7 @@ export namespace forceDeleteFx {
 		readonly removedInteractionBranches: ReadonlyArray<{
 			readonly ownerItemUid: number;
 			readonly ruleNumber: number;
-			readonly branch: InteractionSchema.Participant;
+			readonly branch: InteractionParticipant;
 		}>;
 		readonly clearedIntervalOutputs: readonly number[];
 		readonly removedSpaceEntries: ReadonlyArray<{
@@ -152,7 +153,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					const cleanup = cleanupForFn(Number(owner));
 					const removals =
 						cleanup.interactionBranches.get(rule) ??
-						new Set<InteractionSchema.Participant>();
+						new Set<InteractionParticipant>();
 					removals.add(branch);
 					cleanup.interactionBranches.set(rule, removals);
 				},

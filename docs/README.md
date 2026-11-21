@@ -18,7 +18,7 @@ Dense ownership islands and module internals in [`domains/`](domains). A map nam
 - [studio-control](domains/studio-control.md): shared Studio fields, forms, selection.
 - [authoring-mcp](domains/authoring-mcp.md): MCP tools, transport, lifecycle.
 - [image-processing](domains/image-processing.md): Studio image and audio CPU work.
-- [cli](domains/cli.md): product CLI commands, incidents, distribution.
+- [cli](domains/cli.md): product CLI commands, distribution.
 - [steam](domains/steam.md): Steam identity, overlay, storage and Cloud.
 - [web](domains/web.md): website build and landing.
 
@@ -40,7 +40,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Data roots, `--data` | [`application-data`](../@game/src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | Preferences | [Game](../@game/src/application-settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/application-settings/fx/createPreferencesFx.ts) `application-settings` |
 | Logs and support export | [`application-diagnostics`](../@game/src/application-diagnostics/constant/DiagnosticLogFiles.ts) |
-| Incident capture | [`game-incident`](../@game/src/game-incident/fx/installGameDiagnosticsFx.ts); replay and slicing: [cli](domains/cli.md) |
+| Game session start/end log records | [`installGameSessionDiagnosticsFx`](../@game/src/playable-game/fx/installGameSessionDiagnosticsFx.ts) |
 | Player UI language | [`game-language`](../@game/src/game-language/atom/GameLanguageAtom.ts) |
 | Authored content translations | `pack-translation` in [Game](../@game/src/pack-translation/schema/PackTranslationsSchema.ts) and [Studio](../@studio/src/pack-translation/fn/exportPackTranslationsFn.ts) |
 | Package route parameters | [`PackageRouteParamsSchema`](../@game/src/application-shell/schema/PackageRouteParamsSchema.ts) |

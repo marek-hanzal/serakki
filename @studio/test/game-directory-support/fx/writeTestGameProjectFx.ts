@@ -2,7 +2,7 @@ import { Effect, FileSystem, Path } from "effect";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 
 /** Opaque media placeholders exercise source compilation without invoking native codecs. */

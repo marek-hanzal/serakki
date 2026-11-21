@@ -78,7 +78,6 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					});
 				const factory = createEngineWorkerExecutionFx(loadTestEngineBindingFx());
 				const execution = yield* factory({
-					sessionId: "native-owner",
 					open,
 					isSavingEnabledFn: () => active,
 					writeSaveFx,
@@ -242,7 +241,6 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					),
 				).toBe(true);
 				const restored = yield* factory({
-					sessionId: "restored-native",
 					open: {
 						...open,
 						initial: {

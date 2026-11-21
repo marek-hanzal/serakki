@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 import { readOutcomePresentationFn } from "~studio/production-authoring/fn/readOutcomePresentationFn";
@@ -15,7 +16,7 @@ export const readOutcomeCollectionSummaryFn = ({
 	counters,
 	readItemLabelFn,
 }: Omit<readOutcomePresentationFn.Props, "outcome" | "selfItemUid"> & {
-	readonly outcomes: readonly OutcomeSchema.Type[];
+	readonly outcomes: readonly z.infer<typeof OutcomeSchema>[];
 }) => {
 	const entries = outcomes.map((outcome) =>
 		readOutcomePresentationFn({

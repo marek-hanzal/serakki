@@ -1,9 +1,10 @@
+import type { z } from "zod";
 import type { ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { DetailReference } from "~studio/item-authoring/ui/DetailReference";
@@ -75,7 +76,7 @@ export const OutcomeDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly selfItemUid?: number | null;
 	readonly emptyLabel?: string;
-	readonly outcome: OutcomePlanSchema.Type | InteractionBranchSchema.Type | IntervalSchema.Type;
+	readonly outcome: z.infer<typeof OutcomePlanSchema> | InteractionBranchSchema.Type | IntervalSchema.Type;
 	readonly title?: ReactNode;
 	readonly description?: ReactNode;
 }) => {

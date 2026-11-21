@@ -6,7 +6,7 @@ import { readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 

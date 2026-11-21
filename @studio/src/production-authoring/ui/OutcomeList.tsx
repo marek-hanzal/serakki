@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 import { useLineAuthoringItems } from "~studio/production-authoring/ui/useLineAuthoringItems";
 import { Markdown } from "~/primitive/ui/Markdown";
@@ -33,7 +34,7 @@ const outcomeTypeLabels = {
 	atmosphere: "Atmosphere",
 	time: "Time",
 	playlist: "Playlist",
-} satisfies Record<OutcomeSchema.Type["type"], string>;
+} satisfies Record<z.infer<typeof OutcomeSchema>["type"], string>;
 
 export const OutcomeList = ({
 	inline = false,
@@ -43,8 +44,8 @@ export const OutcomeList = ({
 }: {
 	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
-	readonly value: OutcomeSchema.Type[];
+	readonly onChangeFn: (outcomes: z.infer<typeof OutcomeSchema>[]) => void;
+	readonly value: z.infer<typeof OutcomeSchema>[];
 }) => {
 	const panelWorkspace = useContext(StudioFormPanelsContext);
 	const readItemLabelFn = useStudioItemOptionLabel();
@@ -75,7 +76,7 @@ export const OutcomeList = ({
 			readItemLabelFn,
 		}),
 	);
-	const onEditFn = (edit: editStudioCollectionFn.Edit<OutcomeSchema.Type>) =>
+	const onEditFn = (edit: editStudioCollectionFn.Edit<z.infer<typeof OutcomeSchema>>) =>
 		onChangeFn(editStudioCollectionFn(value, edit));
 	const catalog = {
 		atmospheres: project.config.atmospheres,
@@ -84,7 +85,7 @@ export const OutcomeList = ({
 		spaces: project.config.spaces,
 		conditions,
 	};
-	const appendOutcomeFn = (outcome: OutcomeSchema.Type) =>
+	const appendOutcomeFn = (outcome: z.infer<typeof OutcomeSchema>) =>
 		onEditFn({
 			type: "append",
 			value: outcome,

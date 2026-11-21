@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import { GameSourceProvenanceSchema } from "~/game-config-diagnostic/schema/GameSourceProvenanceSchema";
+import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import { GameSourceProvenanceSchema } from "~studio/game-config-diagnostic/schema/GameSourceProvenanceSchema";
 
 export const GameCompilationResultSchema = z
 	.object({

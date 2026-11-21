@@ -8,7 +8,7 @@ import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectio
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
-import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
+import { CursorSlotLabels } from "~studio/game-config/constant/CursorSlotLabels";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 

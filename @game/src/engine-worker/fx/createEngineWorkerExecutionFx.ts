@@ -28,14 +28,7 @@ import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { readEngineIncidentFn } from "~/game-incident/fn/readEngineIncidentFn";
-import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
-import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 const publicationConsumed = z.strictObject({
 	pending: z.boolean(),
@@ -62,11 +55,9 @@ export const createEngineWorkerExecutionFx = (
 	bindingFx: Effect.Effect<EngineBinding, unknown>,
 ): GameWorkerExecution.FactoryFx =>
 	Effect.fn("createEngineWorkerExecutionFx")(function* ({
-		sessionId,
 		open,
 		isSavingEnabledFn,
 		writeSaveFx,
-		performancePort,
 	}) {
 		const config = prepareGameConfigFn(open.config, "compiled");
 		const binding = yield* bindingFx;
@@ -78,7 +69,6 @@ export const createEngineWorkerExecutionFx = (
 						random: yield* createGameRandomStateFx(),
 					};
 		const clock = yield* Clock.Clock;
-		const startedAt = new Date(clock.currentTimeMillisUnsafe()).toISOString();
 		let released = false;
 		const native = yield* Effect.acquireRelease(
 			Effect.try({
@@ -136,18 +126,7 @@ export const createEngineWorkerExecutionFx = (
 		let notification = 0;
 		const saveMutex = yield* Semaphore.make(1);
 		const runSaveFn = yield* FiberSet.makeRuntime<never>();
-		const performance =
-			performancePort === undefined
-				? undefined
-				: yield* createEnginePerformanceFx(performancePort, sessionId, binding.host);
-		const history: GameDiagnosticHistoryEntrySchema.Type[] = [];
-		const diagnosticRecords: DiagnosticRecordSchema.Type[] = [];
-		let totalEntries = 0;
-		// Counts successful commit-producing command rows; idle steps and error-only rows are excluded.
-		let semanticTransitions = 0;
-		let previousObservation: number | undefined;
 		let activeInteractionId: number | null = null;
-		const diagnosticIdentity = open.diagnostics;
 
 		const stopTimersFn = () => {
 			clearTimeout(tickTimer);
@@ -298,94 +277,7 @@ export const createEngineWorkerExecutionFx = (
 				);
 			}, open.persistence.autosaveIntervalMs);
 		};
-		const recordDiagnosticsFn = (
-			reply: NativeCommandReplySchema.Type,
-			before: EngineWorkerContextSchema.Type | undefined,
-		) => {
-			if (
-				// biome-ignore lint/plugin/review-long-condition: Enabled diagnostics record the initial entry, event-producing replies and failures; these are independent reasons to retain this reply.
-				open.diagnostics !== undefined &&
-				(totalEntries === 0 || reply.events.length > 0 || reply.outcome.kind === "error")
-			) {
-				const observedAtMs = clock.currentTimeMillisUnsafe();
-				// The compact removal audit has its own bounded retention. History may
-				// truncate a large transaction before its final paid owner is removed.
-				for (const event of reply.events) {
-					if (
-						!isMatching(
-							{
-								type: "job:aborted",
-							},
-							event,
-						)
-					)
-						continue;
-					const parsed = GameEventSchema.parse(event);
-					if (parsed.type !== "job:aborted") continue;
-					const { type, ...details } = parsed;
-					diagnosticRecords.push({
-						category: [
-							"game",
-							"removal",
-						],
-						event: type,
-						level: "info",
-						sessionId,
-						data: {
-							sequence: reply.sequence,
-							...details,
-						},
-					});
-					if (diagnosticRecords.length > 127) diagnosticRecords.shift();
-				}
-				if (
-					reply.outcome.kind === "ok" &&
-					before !== undefined &&
-					reply.sequence > before.readSequence
-				)
-					semanticTransitions += 1;
-				let truncated = reply.events.length > 100;
-				const events = reply.events.slice(0, 100).map((event) => {
-					const details = toDiagnosticValueResultFn(event);
-					truncated ||= details.truncated;
-					return {
-						type: isMatching(
-							{
-								type: P.string,
-							},
-							event,
-						)
-							? event.type
-							: "native-event",
-						details: details.value,
-						relatedItems: [],
-					};
-				});
-				history.push({
-					sequence: reply.sequence,
-					observedAt: new Date(observedAtMs).toISOString(),
-					initial: totalEntries === 0,
-					elapsedSincePreviousMs:
-						previousObservation === undefined
-							? null
-							: Math.max(0, observedAtMs - previousObservation),
-					itemCount: context.population.items,
-					jobCount: context.population.jobs,
-					events,
-					truncated,
-				});
-				previousObservation = observedAtMs;
-				totalEntries++;
-				if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
-			}
-		};
-		const commandFn = (
-			op: keyof typeof Skb3.Command,
-			payload: unknown,
-			simulationSteps = 0,
-		) => {
-			const before = context;
-			const started = clock.monotonicTimeNanosUnsafe();
+		const commandFn = (op: keyof typeof Skb3.Command, payload: unknown) => {
 			let reply: NativeCommandReplySchema.Type;
 			try {
 				reply = NativeCommandReplySchema.parse(
@@ -402,41 +294,6 @@ export const createEngineWorkerExecutionFx = (
 				throw nativeErrorFn(cause);
 			}
 			context = readContextFn();
-			const durationMs = Number(clock.monotonicTimeNanosUnsafe() - started) / 1_000_000;
-			if (
-				simulationSteps > 0 &&
-				before !== undefined &&
-				reply.outcome.kind === "ok" &&
-				performance !== undefined
-			) {
-				const counts = new Map<string, number>();
-				for (const event of reply.events.slice(0, 2048))
-					if (
-						isMatching(
-							{
-								type: P.string,
-							},
-							event,
-						)
-					)
-						counts.set(event.type, (counts.get(event.type) ?? 0) + 1);
-				performance.recordFn({
-					sequence: reply.sequence,
-					simulationSteps,
-					durationMs,
-					itemsBefore: before.population.items,
-					jobsBefore: before.population.jobs,
-					initializedSpacesBefore: before.population.initializedSpaces,
-					committedEvents: reply.events.length,
-					eventsCounted: Math.min(reply.events.length, 2048),
-					itemMoves: counts.get("item:moved") ?? 0,
-					itemSwaps: counts.get("item:swapped") ?? 0,
-					jobsStarted: counts.get("job:started") ?? 0,
-					jobsCompleted: counts.get("job:completed") ?? 0,
-					jobsAborted: counts.get("job:aborted") ?? 0,
-				});
-			}
-			recordDiagnosticsFn(reply, before);
 			notifyFn();
 			scheduleSaveFn();
 			if (reply.outcome.kind === "error") throw readEngineRequestErrorFn(reply.outcome.error);
@@ -456,13 +313,9 @@ export const createEngineWorkerExecutionFx = (
 				if (paused || released || closing || fatal !== null) return;
 				const started = clock.monotonicTimeNanosUnsafe();
 				try {
-					commandFn(
-						"simulation.advance",
-						{
-							steps: 1,
-						},
-						1,
-					);
+					commandFn("simulation.advance", {
+						steps: 1,
+					});
 				} catch (cause) {
 					freezeFn("tick", cause);
 				}
@@ -581,7 +434,7 @@ export const createEngineWorkerExecutionFx = (
 								},
 								({ op, payload }) => {
 									const simulatedMs = NonNegativeIntegerSchema.parse(
-										commandFn(op, payload, payload.steps),
+										commandFn(op, payload),
 									);
 									return {
 										op,
@@ -825,18 +678,6 @@ export const createEngineWorkerExecutionFx = (
 			});
 			activeInteractionId = null;
 		};
-		const captureDiagnosticsFx = (captureCheckpointFn: () => CheckpointSchema.Type) =>
-			Effect.try(() => ({
-				checkpoint: captureCheckpointFn(),
-				semanticTransitions,
-				records: structuredClone(diagnosticRecords),
-				history: {
-					retainedLimit: GAME_DIAGNOSTIC_HISTORY_LIMIT,
-					totalEntries,
-					// Cold evidence must not retain mutable aliases into the session's bounded history.
-					entries: structuredClone(history),
-				},
-			}));
 		return {
 			readSnapshotFn: () => ({
 				sequence: context.readSequence,
@@ -901,26 +742,7 @@ export const createEngineWorkerExecutionFx = (
 				stopTimersFn();
 				if (!released) retireInteractionFn();
 			}).pipe(Effect.andThen(saveMutex.withPermits(1)(Effect.void))),
-			captureDiagnosticsFx: captureDiagnosticsFx(readCheckpointFn),
-			captureIncidentFx:
-				diagnosticIdentity === undefined
-					? Effect.succeed(null)
-					: Effect.gen(function* () {
-							const { checkpoint, history, records } =
-								yield* captureDiagnosticsFx(readSaveCheckpointFn);
-							return readEngineIncidentFn({
-								config,
-								checkpoint,
-								identity: diagnosticIdentity,
-								sessionId,
-								restored: open.initial.kind === "restore",
-								startedAt,
-								capturedAt: new Date(clock.currentTimeMillisUnsafe()).toISOString(),
-								history,
-								records,
-								fatal,
-							});
-						}),
+			readCheckpointFx: Effect.try(readCheckpointFn),
 			setSelectionFn: (selection) => {
 				const result = z
 					.strictObject({

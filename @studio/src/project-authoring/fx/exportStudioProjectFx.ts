@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import { saveDirectoryFx } from "~studio/browser/fx/saveDirectoryFx";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { serializeProjectSnapshotFn } from "~studio/project-authoring/fn/serializeProjectSnapshotFn";

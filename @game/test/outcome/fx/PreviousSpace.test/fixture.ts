@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
@@ -50,7 +51,7 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 	line.runtimeMs = duration;
 	const recipes: [
 		number,
-		OutcomePlanSchema.Type,
+		z.infer<typeof OutcomePlanSchema>,
 	][] = [
 		[
 			P.toB,

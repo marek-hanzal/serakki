@@ -4,7 +4,7 @@ import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/App
 import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 import { diagnosticBatchByteLimit } from "~/application-diagnostics/constant/diagnosticBatchByteLimit";
 
-/** Ordered best-effort telemetry; incident snapshots use their separate immediate transport. */
+/** Ordered best-effort renderer diagnostic records. */
 export const DiagnosticBatchSchema = z
 	.object({
 		records: z

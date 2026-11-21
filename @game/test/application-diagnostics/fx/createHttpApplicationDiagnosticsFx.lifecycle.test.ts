@@ -1,4 +1,3 @@
-import { createDiagnosticExecutionFx } from "~test/game-incident/fx/createGameWorkerDiagnosticsFx.test/fixture";
 import { fromJSON } from "seroval";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -11,11 +10,9 @@ import { vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
-import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
+import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
 import { DiagnosticLogFiles } from "~/application-diagnostics/constant/DiagnosticLogFiles";
-import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
 
 vi.mock("electron", () => ({
@@ -86,7 +83,7 @@ it.effect(
 		}),
 );
 it.effect(
-	"delivers a Board header before buffer pressure and flushes its failure into CLI-readable logs",
+	"flushes the Board session start record into the main-process session log",
 	() =>
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -122,17 +119,7 @@ it.effect(
 					subscribeSessionReplacedFn: () => () => {},
 					fetchFn,
 				});
-				const fixture = yield* createDiagnosticExecutionFx({
-					config: startTestConfig,
-					sessionId: "http:diagnostics",
-					identity: {
-						projectId: "project:test",
-						projectRevision: 17,
-					},
-				});
-				const config = fixture.config;
-				const installed = yield* installGameDiagnosticsFx({
-					config,
+				const installed = yield* installGameSessionDiagnosticsFx({
 					sessionId: "http:diagnostics",
 					projectId: "project:test",
 					projectRevision: 17,
@@ -140,7 +127,7 @@ it.effect(
 					runRendererEffectFn: Effect.runSync,
 				}).pipe(Effect.provideService(ApplicationDiagnostics, diagnostics));
 				yield* Effect.addFinalizer(() =>
-					installed.closeFx("discarded", fixture.execution.readSnapshotFn().sequence),
+					installed.closeFx("discarded", 0),
 				);
 				yield* TestClock.adjust(0);
 				expect(fetchFn).toHaveBeenCalledOnce();
@@ -152,32 +139,6 @@ it.effect(
 						}),
 					}),
 				]);
-				for (let index = 0; index < diagnosticBatchRecordLimit + 50; index++)
-					yield* diagnostics.writeDiagnosticRecordFx({
-						level: "info",
-						category: [
-							"game",
-							"performance",
-						],
-						event: `sample-${index}`,
-						sessionId: installed.sessionId,
-					});
-				expect(fetchFn).toHaveBeenCalledOnce();
-				fixture.execution.freezeFn("presentation", new Error("Board failure"));
-				yield* fixture.execution.quiesceFx;
-				const captured = yield* fixture.captureFx;
-				yield* Effect.promise(() => installed.acceptFn(captured));
-				yield* TestClock.adjust(0);
-				expect(fetchFn).toHaveBeenCalledTimes(2);
-				expect(batches[1]?.records).toHaveLength(diagnosticBatchRecordLimit);
-				expect(batches[1]?.records.at(-1)).toEqual(
-					expect.objectContaining({
-						type: "diagnostic",
-						record: expect.objectContaining({
-							event: "session-failed",
-						}),
-					}),
-				);
 				// Request admission precedes completion of the asynchronous backend log writes.
 				yield* Effect.promise(() => Promise.all(responses));
 				const emitted = readFileSync(join(directory, DiagnosticLogFiles.session), "utf8")
@@ -189,15 +150,8 @@ it.effect(
 						expect.objectContaining({
 							message: "session-started",
 							properties: expect.objectContaining({
-								sessionId: installed.sessionId,
+								sessionId: "http:diagnostics",
 								projectRevision: 17,
-							}),
-						}),
-						expect.objectContaining({
-							message: "session-failed",
-							properties: expect.objectContaining({
-								sessionId: installed.sessionId,
-								source: "presentation",
 							}),
 						}),
 					]),

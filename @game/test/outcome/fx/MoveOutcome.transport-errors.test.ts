@@ -2,8 +2,6 @@ import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import {
 	createEngineFixtureFx,
 	createStartedEngineFixtureFx,
@@ -23,10 +21,16 @@ it.effect(
 				spaceUid: T.room,
 			});
 			const interaction = config.items[T.portal].interactions?.[0];
-			if (interaction?.dragged === undefined) throw new Error("Missing incoming transport.");
+			if (interaction?.dragged?.type !== "sequence")
+				throw new Error("Missing incoming transport.");
 			const transport = InteractionBranchSchema.options[1].parse({
 				type: "roll",
-				roll: readOutcomeRollsFn(readOutcomeSetsFn(interaction.dragged)[0]),
+				roll: [
+					{
+						chance: 1,
+						outcome: interaction.dragged.outcome,
+					},
+				],
 			});
 			interaction.dragged = transport;
 			transport.roll.push({

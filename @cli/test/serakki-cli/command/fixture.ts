@@ -23,7 +23,7 @@ export const U = {
 	water: 6,
 };
 
-export const createCliTestConfig = () =>
+const createCliTestConfig = () =>
 	GameConfigSchema.parse({
 		groups: [],
 		counters: [],

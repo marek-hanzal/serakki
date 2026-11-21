@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { match } from "ts-pattern";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ConditionControl } from "~studio/condition/ui/ConditionControl";
@@ -21,11 +22,11 @@ export const OutcomeFields = ({
 	onChangeFn,
 	value,
 }: {
-	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
-	readonly value: OutcomeSchema.Type;
+	readonly onChangeFn: (outcome: z.infer<typeof OutcomeSchema>) => void;
+	readonly value: z.infer<typeof OutcomeSchema>;
 }) => {
 	const validationIssues = useFormValidationIssues(value);
-	const changeOperationFn = (outcome: OutcomeSchema.Type) =>
+	const changeOperationFn = (outcome: z.infer<typeof OutcomeSchema>) =>
 		onChangeFn({
 			...outcome,
 			available: value.available,

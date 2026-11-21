@@ -1,4 +1,4 @@
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";

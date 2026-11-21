@@ -13,7 +13,7 @@ import { createCatalogInputSchemaFx } from "~studio/authoring-mcp/fx/createCatal
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { readCollectionPageCallsFn } from "~studio/authoring-mcp/fn/readCollectionPageCallsFn";
 import { readCollectionPageResultFn } from "~studio/authoring-mcp/fn/readCollectionPageResultFn";
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";

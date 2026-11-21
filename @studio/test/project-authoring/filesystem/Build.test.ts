@@ -14,7 +14,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 
 let harness: ProjectTestHarness;

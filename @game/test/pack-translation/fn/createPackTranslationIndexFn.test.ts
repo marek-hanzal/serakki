@@ -1,12 +1,11 @@
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTranslationIndexFn";
 import {
 	createRootSource,
 	createSimpleItem,
 	createLine,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+} from "~test/game-config/support/testConfigSource";
 
 it("keeps translations isolated by identity through Line reorder and rejects changed English sources", () => {
 	const canonical = createRootSource({
@@ -189,7 +188,7 @@ it("keeps translations isolated by identity through Line reorder and rejects cha
 	expect(index.cs.translateHintFn(61002, 61203, "Find water")).toBe("Druhá voda");
 	expect(index.cs.translateHintFn(61001, 61202, "Find water")).toBe("Find water");
 
-	const changed = serializeGameConfigFn(reordered);
+	const changed = structuredClone(canonical);
 	const changedFirst = changed.items[61001];
 	const changedCounter = changed.counters.find(({ uid }) => uid === 61401);
 	if (changedFirst === undefined || changedCounter === undefined)

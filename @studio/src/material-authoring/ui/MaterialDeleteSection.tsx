@@ -1,6 +1,6 @@
 import { CloudSun } from "lucide-react";
 import { match } from "ts-pattern";
-import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
+import { readMaterialUsagesFn } from "~studio/artwork-material/fn/readMaterialUsagesFn";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";

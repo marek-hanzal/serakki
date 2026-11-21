@@ -2,7 +2,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
-import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 

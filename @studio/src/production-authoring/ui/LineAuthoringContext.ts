@@ -7,6 +7,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 
 export namespace LineAuthoringContext {
 	export interface Value {
@@ -14,7 +15,7 @@ export namespace LineAuthoringContext {
 		readonly ownerIsSelf?: boolean;
 		readonly interaction?: {
 			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;
-			readonly branch: InteractionSchema.Participant;
+			readonly branch: InteractionParticipant;
 		};
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;

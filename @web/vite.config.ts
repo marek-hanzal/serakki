@@ -13,6 +13,7 @@ import { defineConfig } from "vite";
 import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 import site from "./site.json" with { type: "json" };
+import type { z } from "zod";
 import type { GamePackSchema } from "../@game/src/game-pack/schema/GamePackSchema.ts";
 import { readSiteContentFn } from "./build/site.ts";
 import { SiteContentSchema } from "./src/site-home/schema/SiteContentSchema.ts";
@@ -25,7 +26,7 @@ const generatedPublicRoot = fileURLToPath(new URL("./.out/site/public", import.m
 const packRoot = new URL("../project/serakki-web/build/", import.meta.url);
 const packSource = readFileSync(new URL("pack.json", packRoot));
 // The CLI validates this exact build output with GamePackSchema before writing it.
-const pack: GamePackSchema.Type = JSON.parse(packSource.toString("utf8"));
+const pack: z.infer<typeof GamePackSchema> = JSON.parse(packSource.toString("utf8"));
 const packHash = createHash("sha256").update(packSource).digest("hex");
 const packBasePath = `/__packs/site/${packHash}`;
 const packUrl = new URL(`${packBasePath}/pack.json`, siteOrigin).href;

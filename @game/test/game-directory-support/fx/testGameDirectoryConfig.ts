@@ -101,3 +101,15 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 		},
 	},
 });
+
+/** The media `testGameDirectoryConfig` references: its Hero Image and the water Material Artwork. */
+export const testGameDirectoryResources = [
+	{
+		uid: U.hero,
+		type: "image",
+	},
+	{
+		uid: U.waterArtwork,
+		type: "artwork",
+	},
+] as const;

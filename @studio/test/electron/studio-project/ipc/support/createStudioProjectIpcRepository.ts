@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import {
 	studioTestResources,
 	studioTestPayload,

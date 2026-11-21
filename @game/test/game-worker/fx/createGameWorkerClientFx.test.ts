@@ -25,7 +25,7 @@ const gateFn = () => {
 	};
 };
 const fixtureFn = async (
-	props: Partial<Pick<createGameWorkerClientFx.Props, "saveFn" | "diagnosticsFn">> & {
+	props: Partial<Pick<createGameWorkerClientFx.Props, "saveFn">> & {
 		holdViews?: () => boolean;
 		corruptNextView?: () => boolean;
 		holdMutationReplies?: () => boolean;
@@ -115,10 +115,6 @@ const fixtureFn = async (
 								kind: "host",
 								autosaveIntervalMs: 300_000,
 							},
-				diagnostics: {
-					projectId: "test",
-					projectRevision: 1,
-				},
 			},
 			...props,
 		}).pipe(Scope.provide(scope)),
@@ -635,38 +631,4 @@ it("coalesces 1000 interaction targets and clears pending preview before an expl
 	await new Promise((resolve) => setTimeout(resolve, 45));
 	const sent = worker.toWorker.map((message) => GameWorkerProtocolSchema.parse(message));
 	expect(sent.filter((message) => message.kind === "interaction-target")).toHaveLength(1);
-});
-
-it("delivers terminal evidence once and joins the archive write before closing", async () => {
-	const archived = gateFn();
-	const archive = gateFn();
-	const captures = vi.fn();
-	const { client, worker } = await fixtureFn({
-		diagnosticsFn: async (capture) => {
-			captures(capture);
-			archived.resolveFn();
-			await archive.promise;
-		},
-	});
-	client.failStopFn("presentation", new Error("Renderer failed"));
-	await archived.promise;
-	let closed = false;
-	const close = client.closeFn("discard").then(() => {
-		closed = true;
-	});
-	await vi.waitFor(() =>
-		expect(
-			worker.toHost.some(
-				(message) =>
-					message.kind === "reply" &&
-					message.outcome.kind === "ok" &&
-					message.outcome.result.op === "session.close",
-			),
-		).toBe(true),
-	);
-	expect(closed).toBe(false);
-	archive.resolveFn();
-	await close;
-	expect(captures).toHaveBeenCalledOnce();
-	expect(captures.mock.calls[0]?.[0].text.failure).toContain("Renderer failed");
 });

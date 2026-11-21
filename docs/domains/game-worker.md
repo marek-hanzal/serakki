@@ -93,8 +93,8 @@ prepared → active → closing → closed
 ### Close and saves
 
 - Close stops admission and automatic work, cancels uncommitted queued work, joins protected work and performs the requested final flush or discard. It never waits for the final view ACK.
-- Save requests carry one checkpoint from the backend's canonical read boundary, including RNG and the outside-rollback identity cursor. Durable saves and incident archives omit transient holds; exact diagnostic checkpoints keep them.
+- Save requests carry one checkpoint from the backend's canonical read boundary, including RNG and the outside-rollback identity cursor. Durable saves omit transient holds; the exact cold checkpoint read keeps them.
 - Only an accepted host write advances the durable receipt. The host owns encoding and storage.
 - A failed flush keeps the frozen session for retry or explicit discard. Discard releases the transport after accepted host work drains, and the caller still receives the close failure.
-- The host joins accepted save and archive promises before releasing media, letting a successor reuse the save slot or terminating the transport.
+- The host joins accepted save promises before releasing media, letting a successor reuse the save slot or terminating the transport.
 - Replacement invalidates the old session ID, subscriptions, Detail watches, interaction IDs and media capability.

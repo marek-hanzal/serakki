@@ -1,5 +1,5 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
+import { CursorSlotLabels } from "~studio/game-config/constant/CursorSlotLabels";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { ResourceReferenceControl } from "~studio/authoring-form/ui/ResourceReferenceControl";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";

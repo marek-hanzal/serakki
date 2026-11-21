@@ -1,8 +1,5 @@
-import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { createElectronGameWorkerTransportFx } from "~/game-worker/fx/createElectronGameWorkerTransportFx";
-import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
-import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { createElectronPlatformOverlayFx } from "~/platform-overlay/fx/createElectronPlatformOverlayFx";
 import { Effect, Layer } from "effect";
@@ -24,18 +21,13 @@ import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsF
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
-		return Layer.mergeAll(
-			Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection)),
-			Layer.effect(GameIncidentStorage, createHttpGameIncidentStorageFx(connection)),
-		);
+		return Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection));
 	}),
 );
 
@@ -44,27 +36,6 @@ const NativeHostLayer = Layer.mergeAll(
 	Layer.succeed(
 		GameWorkerTransportFx,
 		createElectronGameWorkerTransportFx((id) => window.serakki.engine.closeFn(id)),
-	),
-	Layer.succeed(GameWorkerPerformancePort, (worker) =>
-		Effect.sync(() => {
-			let channel: MessageChannel | undefined;
-			try {
-				channel = new MessageChannel();
-				window.postMessage(
-					SerakkiElectronApi.channels.enginePerformanceConnect,
-					window.location.origin,
-					[
-						channel.port2,
-					],
-				);
-				worker.postMessageFn(GameWorkerPerformancePortMessage, [
-					channel.port1,
-				]);
-			} catch {
-				channel?.port1.close();
-				channel?.port2.close();
-			}
-		}),
 	),
 	Layer.effect(
 		DeveloperMode,

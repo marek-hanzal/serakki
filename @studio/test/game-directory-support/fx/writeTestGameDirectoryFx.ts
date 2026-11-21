@@ -4,7 +4,7 @@ import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVers
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 
 /** A synthetic compiled artifact; no Studio files are needed for Game admission. */

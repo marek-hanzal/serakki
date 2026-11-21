@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -72,7 +73,7 @@ export const createIntervalPhaseConfigFn = (
 export const intervalFn = (
 	uid: number,
 	intervalMs: number,
-	outcome: OutcomeSchema.Type[] = [],
+	outcome: z.infer<typeof OutcomeSchema>[] = [],
 ): ItemSchema.Type["interval"] => [
 	{
 		uid,
@@ -82,7 +83,7 @@ export const intervalFn = (
 	},
 ];
 
-export const payOrder: OutcomeSchema.Type = {
+export const payOrder: z.infer<typeof OutcomeSchema> = {
 	type: "order",
 	productionUid: U.pay,
 	target: {

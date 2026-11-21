@@ -1,7 +1,5 @@
 import { Effect, Scheduler } from "effect";
 import type { MessageEvent as UtilityMessageEvent } from "electron";
-import { GameWorkerPerformancePortMessage } from "~/game-performance/constant/GameWorkerPerformancePortMessage";
-import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
@@ -30,35 +28,11 @@ Effect.runFork(
 			const addon = data.addon;
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {
-				let performancePort: EnginePerformancePort | undefined;
-				let started = false;
 				const server = yield* createGameWorkerServerFx({
 					createExecutionFx: createEngineWorkerExecutionFx(loadNativeGameEngineFx(addon)),
-					readPerformancePortFn: () => performancePort,
 					postMessageFn: (message) => port.postMessage(message),
 				});
-				const receiveFn = (event: UtilityMessageEvent) => {
-					const message: unknown = event.data;
-					if (message === GameWorkerPerformancePortMessage) {
-						const [performance] = event.ports;
-						if (!started && performancePort === undefined && event.ports.length === 1)
-							performancePort = {
-								postMessageFn: (value) => performance.postMessage(value),
-								closeFn: () => performance.close(),
-								subscribeFn: (onMessageFn) => {
-									const onPollFn = (incoming: UtilityMessageEvent) =>
-										onMessageFn(incoming.data);
-									performance.on("message", onPollFn);
-									performance.start();
-									return () => performance.removeListener("message", onPollFn);
-								},
-							};
-						else for (const rejected of event.ports) rejected.close();
-						return;
-					}
-					started = true;
-					server.receiveFn(message);
-				};
+				const receiveFn = (event: UtilityMessageEvent) => server.receiveFn(event.data);
 				const closeFx = Effect.callback<void>((resumeFn) => {
 					const closeFn = () => {
 						server.transportErrorFn(new Error("Engine host port closed."));
@@ -76,7 +50,6 @@ Effect.runFork(
 						Effect.sync(() => {
 							port.removeListener("message", receiveFn);
 							port.close();
-							performancePort?.closeFn();
 						}),
 				);
 				process.parentPort.postMessage("ready");

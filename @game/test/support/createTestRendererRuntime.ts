@@ -39,8 +39,6 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -49,7 +47,6 @@ export interface TestRendererRuntimeProps {
 	readonly diagnosticsFiles?: DiagnosticsFiles;
 	readonly gameDirectorySelection?: GameDirectorySelection;
 	readonly lastPlayedPackage?: LastPlayedPackage;
-	readonly gameIncidentStorage?: GameIncidentStorage;
 
 	readonly applicationUserData?: ApplicationUserData;
 
@@ -89,11 +86,6 @@ export const createTestRendererRuntime = ({
 	),
 	lastPlayedPackage = Effect.runSync(
 		createTestLastPlayedPackageFx(() => readTestRendererApiFn().launcher),
-	),
-	gameIncidentStorage = Effect.runSync(
-		createTestGameIncidentStorageFx(() =>
-			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.incident,
-		),
 	),
 	applicationUserData = Effect.runSync(
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
@@ -150,7 +142,6 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 			Layer.succeed(LastPlayedPackage, lastPlayedPackage),
-			Layer.succeed(GameIncidentStorage, gameIncidentStorage),
 			Layer.succeed(ApplicationUserData, applicationUserData),
 
 			Layer.succeed(GameDirectoryStorage, directoryStorage),

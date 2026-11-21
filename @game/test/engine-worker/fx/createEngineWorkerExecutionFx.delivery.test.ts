@@ -1,9 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import {
-	createSessionFixtureFx,
-	createSessionOpenFn,
-} from "~test/engine-worker/support/createSessionFixtureFx";
+import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
 
 describe("C++ execution commit delivery", () => {
 	it.effect(
@@ -44,45 +41,6 @@ describe("C++ execution commit delivery", () => {
 					nested?.();
 					unsubscribe();
 				}
-			}),
-	);
-	it.effect(
-		"keeps paid-start and completion event batches in their exact committed checkpoint order",
-		() =>
-			Effect.gen(function* () {
-				const { execution, commandFx, startFx } = yield* createSessionFixtureFx({
-					open: {
-						...createSessionOpenFn(),
-						diagnostics: {
-							projectId: "game:session",
-							projectRevision: 0,
-						},
-					},
-				});
-				yield* startFx;
-				yield* commandFx({
-					op: "simulation.advance",
-					payload: {
-						steps: 2,
-					},
-				});
-				const { checkpoint, history } = yield* execution.captureDiagnosticsFx;
-				expect(checkpoint.state.jobs).toHaveLength(0);
-				expect(checkpoint.state.items.filter((item) => item.itemUid === 2)).toHaveLength(1);
-				const batches = history.entries.filter((entry) =>
-					entry.events.some((event) => event.type.startsWith("job:")),
-				);
-				expect(batches.map((entry) => entry.events.map((event) => event.type))).toEqual([
-					[
-						"job:started",
-					],
-					[
-						"job:completed",
-						"item:spawned",
-					],
-				]);
-				expect(batches[0]?.sequence).toBeLessThan(batches[1]?.sequence ?? 0);
-				expect(batches.at(-1)?.sequence).toBe(checkpoint.sequence);
 			}),
 	);
 	it.effect(

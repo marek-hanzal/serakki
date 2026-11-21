@@ -1,6 +1,6 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~studio/outcome/fn/readOutcomeRollsFn";
+import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~studio/production-authoring/type/ProductionDraft";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -8,7 +8,7 @@ import { readConditionItemUidsFn } from "~studio/condition/fn/readConditionItemU
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
+import { readInteractionOutcomeEntriesFn } from "~studio/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
 export const readCapabilityRelatedTermsFn = (

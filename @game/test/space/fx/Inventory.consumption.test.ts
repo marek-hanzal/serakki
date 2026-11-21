@@ -197,14 +197,11 @@ it.effect(
 			expect(
 				started.items.find(({ id }) => id === producer.id)?.counters?.[energyUid]?.value,
 			).toBe(2);
-			expect(yield* fixture.navigationFx).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: room,
-					currentSpace: home,
-					destroyedSpaceUid: U.room,
-				},
-			]);
+			expect(yield* fixture.navigationFx).toMatchObject({
+				reason: "destroyed",
+				destroyedSpaceUid: U.room,
+				home: true,
+			});
 			expect((yield* fixture.checkpointFx).random).toEqual(before.random);
 			const saved = yield* fixture.checkpointFx;
 			const restored = yield* createInventoryExecutionFx(config, saved);

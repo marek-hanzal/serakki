@@ -82,7 +82,6 @@ export const createDataApiTestFn = (
 				writeFx: () => unusedFx,
 				writeApplicationFx: () => unusedFx,
 			},
-			writeIncidentFx: () => unusedFx,
 		},
 		preferences,
 	};
@@ -101,7 +100,6 @@ export const createDataApiTestFn = (
 		},
 		diagnosticDelivery: {
 			diagnostics: input.diagnostics ?? base.diagnosticDelivery.diagnostics,
-			writeIncidentFx: input.writeIncidentFx ?? base.diagnosticDelivery.writeIncidentFx,
 		},
 	};
 	let admittedLocal = local;

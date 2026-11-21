@@ -5,7 +5,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { assertGameConfigValidFx } from "~studio/game-config-compiler/fx/assertGameConfigValidFx";
 import { compileGameDirectoryFx } from "~studio/game-config-compiler/fx/compileGameDirectoryFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
 import type { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import {
 	StudioTestUids,

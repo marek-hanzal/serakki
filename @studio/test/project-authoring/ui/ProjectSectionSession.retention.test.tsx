@@ -2,7 +2,7 @@
 import { changeInput, roots, state, StudioProjectForm } from "./ProjectSectionSession.test/fixture";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";

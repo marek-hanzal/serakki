@@ -46,7 +46,7 @@ export const itemOutcome = {
 	},
 	placement: "drop",
 } as const;
-export const tableFn = <Outcome extends OutcomeSchema.Type>(outcome: readonly Outcome[]) => ({
+export const tableFn = <Outcome extends z.infer<typeof OutcomeSchema>>(outcome: readonly Outcome[]) => ({
 	type: "sequence" as const,
 	outcome: [
 		...outcome,
@@ -67,7 +67,7 @@ export const spaceFn = (space: z.infer<typeof SpaceDestinationSchema>) =>
 	({
 		type: "space",
 		space,
-	}) satisfies OutcomeSchema.Type;
+	}) satisfies z.infer<typeof OutcomeSchema>;
 
 /** The owner's gates: night (false at the noon start) and a reward anywhere on its Board. */
 const ownerConditions = [
@@ -118,7 +118,7 @@ const ownerConditions = [
 ] satisfies NonNullable<ItemSchema.Type["conditions"]>;
 
 export const configFn = (
-	outcome: OutcomePlanSchema.Type,
+	outcome: z.infer<typeof OutcomePlanSchema>,
 	width = 3,
 	counters?: readonly InitialCounterSchema.Type[],
 ) =>

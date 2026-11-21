@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -28,7 +29,7 @@ const T = TimeOutcomeUids;
 
 export type TimeOutcomePath = "job" | "interval";
 
-const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
+const tableFn = (outcome: readonly z.infer<typeof OutcomeSchema>[]) =>
 	OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
@@ -45,7 +46,7 @@ const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 		],
 	});
 
-const timeFn = (time: number): OutcomeSchema.Type => ({
+const timeFn = (time: number): z.infer<typeof OutcomeSchema> => ({
 	type: "time",
 	time,
 });

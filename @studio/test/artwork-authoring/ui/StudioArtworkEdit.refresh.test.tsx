@@ -4,7 +4,7 @@ import { StudioTestUids } from "~test/project-authoring/support/studioTestPayloa
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {

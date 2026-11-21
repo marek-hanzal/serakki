@@ -14,9 +14,3 @@ export const OutcomePlanSchema = z
 		id: "OutcomePlanSchema",
 		description: "Direct outcomes, ordered rolls, or weighted alternative sets.",
 	});
-
-export type OutcomePlanSchema = typeof OutcomePlanSchema;
-
-export namespace OutcomePlanSchema {
-	export type Type = z.infer<OutcomePlanSchema>;
-}

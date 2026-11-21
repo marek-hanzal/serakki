@@ -9,6 +9,8 @@ import type { StartSchema } from "~/game-start/schema/StartSchema";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { prepareGameSourceProvenanceFn } from "~studio/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 
 export const ValidationTestUids = {
 	initialSpace: 201,
@@ -56,7 +58,7 @@ export const createLine = ({
 }: {
 	readonly uid: IdSchema.Type;
 	readonly input?: ReadonlyArray<z.infer<typeof InputSchema>>;
-	readonly outcome?: OutcomePlanSchema.Type;
+	readonly outcome?: z.infer<typeof OutcomePlanSchema>;
 	readonly title?: string;
 }) =>
 	ProductionLineSchema.parse({
@@ -68,7 +70,7 @@ export const createLine = ({
 		outcome,
 	});
 
-export const createExpiryLine = (outcome: OutcomePlanSchema.Type, uid: IdSchema.Type) =>
+export const createExpiryLine = (outcome: z.infer<typeof OutcomePlanSchema>, uid: IdSchema.Type) =>
 	createLine({
 		uid,
 		outcome,
@@ -187,5 +189,18 @@ export const createRootSource = ({
 		start,
 		spaces,
 		items,
+	}),
+});
+
+/** Prepares one validator snapshot whose authored Items all come from the fixture's single source file. */
+export const prepareRootSource = ({ path, value }: ReturnType<typeof createRootSource>) => ({
+	config: prepareGameConfigFn(value),
+	provenance: prepareGameSourceProvenanceFn({
+		items: Object.fromEntries(
+			Object.keys(value.items).map((itemUid) => [
+				itemUid,
+				path,
+			]),
+		),
 	}),
 });

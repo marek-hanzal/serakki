@@ -2,7 +2,7 @@
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { readStudioGameDiagnosticTargetsFn } from "~studio/studio-build/fn/readStudioGameDiagnosticTargetsFn";
 import type { StudioDiagnosticTarget } from "~studio/studio-build/type/StudioDiagnosticTarget";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";

@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
@@ -30,18 +31,18 @@ export const output = {
 		max: 1,
 	},
 	placement: "drop",
-} satisfies OutcomeSchema.Type;
+} satisfies z.infer<typeof OutcomeSchema>;
 /** The target resets the walker's home, emits output, then drops the walker. */
 export const reset = {
 	type: "space-reset",
 	spaceUid: L.cleared,
 	targetSpaceUid: L.cleared,
-} satisfies OutcomeSchema.Type;
+} satisfies z.infer<typeof OutcomeSchema>;
 export const selfDrop = {
 	type: "item",
 	subject: "self",
 	placement: "drop",
-} satisfies OutcomeSchema.Type;
+} satisfies z.infer<typeof OutcomeSchema>;
 
 /**
  * The walker Moves twice from the cleared home: into the portal, which drops it into its fresh

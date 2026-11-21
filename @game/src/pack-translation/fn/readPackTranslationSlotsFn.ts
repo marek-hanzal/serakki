@@ -1,5 +1,5 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
+import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationTargetSchema } from "~/pack-translation/schema/PackTranslationTargetSchema";
 

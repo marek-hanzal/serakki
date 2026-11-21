@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGameSourceFx";
 import { assertGameConfigValidFx } from "~studio/game-config-compiler/fx/assertGameConfigValidFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
 import {
 	createRootSource,
 	createLine,

@@ -1,5 +1,5 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 
 /** One hypothetical removal uses the same exact reference traversal as canonical admission. */
 export const readPlaylistDeleteBlockersFn = (config: GameConfig, playlistUid: number) =>

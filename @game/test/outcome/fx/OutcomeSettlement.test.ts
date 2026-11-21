@@ -1,9 +1,8 @@
-// long-file: 374 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture; the formatter expands the receipts.
+// long-file: 378 lines; one Outcome-settlement navigation owner: mixed rolls, rollback retries, the Default start and round-trip suppression share the owner fixture; the formatter expands the receipts.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { z } from "zod";
 import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
@@ -60,7 +59,7 @@ it.effect(
 			if (line === undefined) throw new Error("Settlement fixture lost its ordinary recipe.");
 			const extraRecipes: [
 				number,
-				OutcomeSchema.Type[],
+				z.infer<typeof OutcomeSchema>[],
 			][] = [
 				[
 					901,
@@ -210,7 +209,12 @@ it.effect("rolls navigation back with failed item placement, including repeated 
 		]);
 		const outcome = OutcomeRollsSchema.parse({
 			type: "roll",
-			roll: readOutcomeRollsFn(first),
+			roll: [
+				{
+					chance: 1,
+					outcome: first.outcome,
+				},
+			],
 		});
 		outcome.roll.push({
 			chance: 1,

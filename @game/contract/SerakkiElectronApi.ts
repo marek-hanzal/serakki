@@ -8,7 +8,6 @@ export namespace SerakkiElectronApi {
 		overlayRead: "serakki:overlay:read",
 		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
-		enginePerformanceConnect: "serakki:engine-performance:connect",
 		engineConnect: "serakki:engine:connect",
 		engineStatus: "serakki:engine:status",
 		engineClose: "serakki:engine:close",

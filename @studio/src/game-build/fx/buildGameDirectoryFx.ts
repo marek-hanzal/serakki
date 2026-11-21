@@ -4,18 +4,18 @@ import { copyFile, writeFile } from "node:fs/promises";
 import { Effect, FileSystem, Path } from "effect";
 import { compileGameDirectoryFx } from "~studio/game-config-compiler/fx/compileGameDirectoryFx";
 import { assertGameConfigValidFx } from "~studio/game-config-compiler/fx/assertGameConfigValidFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticSeverityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { optimizeGameConfigFn } from "~studio/game-config/fn/optimizeGameConfigFn";
 import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~studio/game-config-resource/constant/ResourceProcessingConcurrency";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 
 export namespace buildGameDirectoryFx {
 	export interface Props {

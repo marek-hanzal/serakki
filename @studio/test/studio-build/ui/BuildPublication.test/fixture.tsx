@@ -29,7 +29,7 @@ import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import * as AsyncResult from "effect/reactivity/AsyncResult";

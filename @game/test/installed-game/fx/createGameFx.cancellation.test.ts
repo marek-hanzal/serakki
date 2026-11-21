@@ -13,8 +13,6 @@ import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -110,10 +108,6 @@ it.effect(
 				Effect.provideService(
 					ApplicationDiagnostics,
 					yield* createTestApplicationDiagnosticsFx(() => undefined),
-				),
-				Effect.provideService(
-					GameIncidentStorage,
-					yield* createTestGameIncidentStorageFx(() => undefined),
 				),
 				Effect.forkChild,
 			);

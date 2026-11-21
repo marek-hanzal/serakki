@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 
 import { configFn, itemFn } from "./MoveTargets.test/fixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

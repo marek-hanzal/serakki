@@ -1,10 +1,7 @@
 import type { Effect, Scope } from "effect";
-import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import type { GameDiagnosticHistory } from "~/game-incident/type/GameDiagnosticHistory";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 /** One selected engine owns gameplay, query and projection semantics behind finite worker values. */
 export interface GameWorkerExecution {
@@ -22,14 +19,10 @@ export interface GameWorkerExecution {
 	/** Retires interaction ownership before final flush/discard and backend release. */
 	readonly closeFx: (save: "flush" | "discard") => Effect.Effect<void, unknown>;
 	readonly freezeFn: (source: GameWorkerExecution.FatalSource, cause: unknown) => void;
-	/** Joins fatal producers/commands and retires interaction ownership before incident capture. */
+	/** Joins fatal producers/commands and retires interaction ownership after the first failure. */
 	readonly quiesceFx: Effect.Effect<void, unknown>;
-	/** Explicit cold evidence read; ordinary projection never captures a complete checkpoint. */
-	readonly captureDiagnosticsFx: Effect.Effect<GameWorkerExecution.DiagnosticSnapshot, unknown>;
-	readonly captureIncidentFx: Effect.Effect<
-		GameWorkerProtocolSchema.DiagnosticCapture | null,
-		unknown
-	>;
+	/** Explicit cold read of the exact checkpoint, transient holds included; ordinary projection never captures one. */
+	readonly readCheckpointFx: Effect.Effect<CheckpointSchema.Type, unknown>;
 	readonly setSelectionFn: (selection: GameWorkerProtocolSchema.ViewSelection) => number;
 	/** Rebaselines backend facts/navigation after the common publisher loses its acknowledged base. */
 	readonly resetProjectionFn: () => void;
@@ -45,12 +38,6 @@ export namespace GameWorkerExecution {
 	/** The first unrecoverable background failure stage of one exact session. */
 	export type FatalSource = "autosave" | "presentation" | "runtime" | "tick";
 
-	export interface DiagnosticSnapshot {
-		readonly checkpoint: CheckpointSchema.Type;
-		readonly history: GameDiagnosticHistory;
-		readonly records: readonly DiagnosticRecordSchema.Type[];
-		readonly semanticTransitions: number;
-	}
 	export type Operation = Exclude<
 		GameWorkerProtocolSchema.Operation,
 		{
@@ -127,13 +114,11 @@ export namespace GameWorkerExecution {
 		readonly liveCurrentSpaceChanged: GameWorkerProtocolSchema.Frame["liveCurrentSpaceChanged"];
 	}
 	export interface Props {
-		readonly sessionId: string;
 		readonly open: GameWorkerProtocolSchema.Open;
 		readonly isSavingEnabledFn: () => boolean;
 		readonly writeSaveFx: (
 			save: GameWorkerProtocolSchema.HostSave,
 		) => Effect.Effect<GameWorkerProtocolSchema.SaveReceipt, unknown>;
-		readonly performancePort?: EnginePerformancePort;
 	}
 	/** Bootstrap is complete on return; failed/interrupted acquisition releases its private backend. */
 	export type FactoryFx = (

@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";
 import type { readMarkdownResourceFn } from "~/game-config-resource/fn/readMarkdownResourceFn";
-import { readMarkdownResourcesFn } from "~/game-config-resource/fn/readMarkdownResourcesFn";
+import { readMarkdownResourcesFn } from "~studio/game-config-resource/fn/readMarkdownResourcesFn";
 import { ResourceMarkdown } from "~/resource-delivery/ui/ResourceMarkdown";
 import { MarkdownResourceImage } from "~/resource-delivery/ui/MarkdownResourceImage";
 import { Status } from "~/primitive/ui/Status";

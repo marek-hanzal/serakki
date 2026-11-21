@@ -5,7 +5,7 @@ import {
 	createStartedEngineFixtureFx,
 	restoreEngineFixtureFx,
 } from "~test/engine-worker/support/createEngineFixtureFx";
-import { createOutput } from "~test/game-config-validation/support/gameValidationTestSource";
+import { createOutput } from "~test/game-config/support/testConfigSource";
 import { ClockTestUids as U, createClockConfig } from "./clockSchedule.test/fixture";
 
 it.effect.each([

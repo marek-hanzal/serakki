@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
-import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
+import { escapeJsonLineSeparatorsFn } from "~/single-line-text/fn/escapeJsonLineSeparatorsFn";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";
 import { formatBoardCommandResponseFn } from "~studio/authoring-mcp/fn/formatBoardCommandResponseFn";
 import { formatMcpErrorFn } from "~studio/authoring-mcp/fn/formatMcpErrorFn";

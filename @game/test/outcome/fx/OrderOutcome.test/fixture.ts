@@ -212,7 +212,7 @@ export const configFn = ({ material = false, height = 2, board = {} }: configFn.
  */
 export const setupFx = Effect.fn(function* (
 	config: ReturnType<typeof configFn>,
-	outcome?: OutcomeSchema.Type[],
+	outcome?: z.infer<typeof OutcomeSchema>[],
 ) {
 	if (outcome !== undefined) {
 		config.items[O.water].interval = undefined;

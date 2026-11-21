@@ -1,4 +1,5 @@
-// long-file: 287 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
+// long-file: 288 lines; one atomic Move attempt contract: routing scope, blocking, selector re-evaluation and rollback share one Interval fixture.
+import type { z } from "zod";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -24,7 +25,7 @@ const locationFn = (space: number, x: number) => ({
 });
 const configFn = (
 	width: number,
-	outcome: OutcomeSchema.Type[] = [
+	outcome: z.infer<typeof OutcomeSchema>[] = [
 		move,
 	],
 ) =>

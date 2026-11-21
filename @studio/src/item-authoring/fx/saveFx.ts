@@ -1,4 +1,4 @@
-import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
+import { readItemLineEntriesFn } from "~/production/fn/readItemLineEntriesFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Cause, Clock, Effect, Exit } from "effect";

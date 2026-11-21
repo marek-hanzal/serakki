@@ -2,7 +2,7 @@ import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFor
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { useStudioBuildArtifactController } from "./useStudioBuildArtifactController";
 import { useStudioBuildSaveController } from "./useStudioBuildSaveController";
 import { use, useLayoutEffect, useMemo, useState } from "react";

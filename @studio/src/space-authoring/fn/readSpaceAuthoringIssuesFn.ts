@@ -3,7 +3,7 @@ import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
 import { isMatching, P } from "ts-pattern";
 
 /** One Space Save validates its own references and identities while unfinished peers remain editable. */

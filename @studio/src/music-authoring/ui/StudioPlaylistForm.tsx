@@ -17,7 +17,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioChoiceControl } from "~studio/studio-control/ui/StudioChoiceControl";
 import { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useStudioPlaylistFormController";
 import { readPlaylistDeleteBlockersFn } from "~studio/music-authoring/fn/readPlaylistDeleteBlockersFn";

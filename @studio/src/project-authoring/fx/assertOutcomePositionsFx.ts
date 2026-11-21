@@ -1,8 +1,8 @@
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
-import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
+import { readItemOutcomeEntriesFn } from "~studio/game-config-validation/fn/readItemOutcomeEntriesFn";
+import { readOutcomePositionIssuesFn } from "~studio/game-config-validation/fn/readOutcomePositionIssuesFn";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 

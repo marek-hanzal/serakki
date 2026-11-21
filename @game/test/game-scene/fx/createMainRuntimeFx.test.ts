@@ -6,7 +6,6 @@ import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import {
 	createDragActor,
 	createItem,
@@ -14,6 +13,7 @@ import {
 import {
 	createFx,
 	sceneConfig,
+	sceneSource,
 	state,
 	resetSceneMocksFn,
 } from "~test/game-scene/fx/createMainRuntimeFx.test/fixture";
@@ -35,7 +35,7 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 	const client = yield* createGameWorkerClientFx({
 		sessionId: crypto.randomUUID(),
 		open: {
-			config: compileGameConfigFn(serializeGameConfigFn(sceneConfig)),
+			config: compileGameConfigFn(sceneSource),
 			initial: {
 				kind: "new",
 			},

@@ -3,7 +3,7 @@
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";

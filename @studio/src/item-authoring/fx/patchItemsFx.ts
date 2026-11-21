@@ -1,7 +1,7 @@
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

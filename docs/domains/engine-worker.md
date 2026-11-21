@@ -27,14 +27,14 @@ This owner hosts the canonical [C++ core](../../@engine/README.md) through an ex
 - Command, query and control use disjoint numeric `op` codes; a code from another channel is rejected. Query and control use one pinned read fence and never advance RNG or identity or clear command receipts.
 - `snapshot()` keeps live holds; `checkpoint.save` omits transient holds. Both preserve the World.
 - Errors are unsigned 32-bit codes (family in the upper word); deciding references use `[code, [fieldId, value], ...]` ([`failure.hpp`](../../@engine/src/error/failure.hpp)). Human error text belongs to the presenting consumer.
-- Deciding error references carry numeric field IDs until the public error projection adds names for Game Worker errors and incident diagnostics.
+- Deciding error references carry numeric field IDs until the public error projection adds names for Game Worker errors.
 - Expected command refusal leaves its owner usable. A WASM trap makes that Instance terminal.
 - Each returned byte view owns its data; C++ output is borrowed only until the next call.
 - Each execution owns an independent Instance, C++ World and buffers. Only a compiled WASM Module may be cached per host scope.
 - WASI imports expose only clocks, an empty environment and bounded stdout/stderr: no filesystem, network, randomness or threads.
 - Native addon and WASM load failures fail the selected host; there is no fallback binding.
 - Queries and ephemeral controls use separate byte methods and never execute commands or clear receipts.
-- Ordinary host work reads scalar context and current C++ projections. Complete checkpoints cross only explicit save, restore, inspection or cold diagnostic boundaries. No live JavaScript world exists.
+- Ordinary host work reads scalar context and current C++ projections. Complete checkpoints cross only explicit save, restore or inspection boundaries. No live JavaScript world exists.
 - C++ writes Board rows, Detail, drop previews, assistance candidates and cosmetic hints in their final semantic shape. The Worker only binds static labels and resolves Condition witnesses against the authored catalog.
 - Pacing, save ordering and session lifecycle belong to [Game Worker](game-worker.md#time-and-lifecycle); `createEngineWorkerExecutionFx` implements them for both bindings.
 

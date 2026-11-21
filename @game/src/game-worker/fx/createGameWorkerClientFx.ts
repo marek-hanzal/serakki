@@ -1,4 +1,3 @@
-import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
 import { GameWorkerTransportFx } from "~/game-worker/context/GameWorkerTransportFx";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
@@ -15,9 +14,6 @@ import { applyGameViewFrameFn } from "~/game-worker/fn/applyGameViewFrameFn";
 
 export namespace createGameWorkerClientFx {
 	export interface Props {
-		readonly diagnosticsFn?: (
-			capture: GameWorkerProtocolSchema.DiagnosticCapture,
-		) => Promise<void>;
 		readonly sessionId: string;
 		readonly open: GameWorkerProtocolSchema.Open;
 		readonly saveFn?: (
@@ -75,9 +71,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	sessionId,
 	open,
 	saveFn,
-	diagnosticsFn,
 }: createGameWorkerClientFx.Props) {
-	const attachPerformanceFx = yield* GameWorkerPerformancePort;
 	const createTransportFx = yield* GameWorkerTransportFx;
 	const transport = yield* createTransportFx(sessionId).pipe(
 		Effect.mapError((cause) => normalizeGameWorkerErrorFn(cause, "outcome-unknown")),
@@ -131,8 +125,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	const statusListeners = new Set<() => void>();
 	const fatalListeners = new Set<() => void>();
 	const hostWrites = new Set<Promise<void>>();
-	const diagnosticWrites = new Set<Promise<void>>();
-	let diagnosticReceived = false;
 	const observers = new Set<{
 		sequence: number;
 		resolveFn: () => void;
@@ -525,16 +517,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			},
 		);
 	};
-	const acceptDiagnosticsFn = (capture: GameWorkerProtocolSchema.DiagnosticCapture) => {
-		if (diagnosticReceived || diagnosticsFn === undefined) return;
-		diagnosticReceived = true;
-		// Terminal evidence is admitted before close ACK on this ordered port and outlives Worker termination.
-		const writing = Promise.resolve()
-			.then(() => diagnosticsFn(capture))
-			.catch(() => undefined);
-		diagnosticWrites.add(writing);
-		void writing.then(() => diagnosticWrites.delete(writing));
-	};
 	const onMessageFn = (candidate: unknown) => {
 		if (!active) return;
 		const parsed = isMatching(
@@ -617,12 +599,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 					if (error !== undefined) publishFatalFn(error);
 					notifyFn(statusListeners);
 				},
-			)
-			.with(
-				{
-					kind: "diagnostics",
-				},
-				({ capture }) => acceptDiagnosticsFn(capture),
 			)
 			.with(
 				{
@@ -757,10 +733,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				};
 			} finally {
 				// Transport loss while close is in flight cannot let accepted host I/O outlive this boundary.
-				await Promise.allSettled([
-					...hostWrites,
-					...diagnosticWrites,
-				]);
+				await Promise.allSettled(hostWrites);
 			}
 			active = false;
 			disposed = true;
@@ -795,7 +768,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	// Rollback retains accepted host I/O even if the Worker failed before acquisition completed.
 	yield* Effect.addFinalizer(() => Effect.promise(() => closeFn("discard")));
-	if (attachPerformanceFx !== undefined) yield* attachPerformanceFx(transport);
 	const opened = yield* Effect.tryPromise({
 		try: (signal) =>
 			requestFn(

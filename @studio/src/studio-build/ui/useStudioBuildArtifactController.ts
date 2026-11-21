@@ -11,8 +11,8 @@ import type { StudioProjectBuildSchema } from "~studio/studio-build/schema/Studi
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";

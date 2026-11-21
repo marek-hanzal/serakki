@@ -24,7 +24,7 @@ const L = {
 const gateForgeFn = (
 	config: ReturnType<typeof configFn>,
 	root: z.infer<typeof ConditionSchema>["root"],
-	outcome: OutcomeSchema.Type[],
+	outcome: z.infer<typeof OutcomeSchema>[],
 ) => {
 	const forge = config.items[U.forge];
 	config.items[U.water].interval = undefined;

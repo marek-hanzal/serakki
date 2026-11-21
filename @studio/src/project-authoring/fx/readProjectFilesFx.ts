@@ -6,7 +6,7 @@ import { compileGameSourceFx } from "~studio/game-config-compiler/fx/compileGame
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { assertUniqueLineUidsFx } from "~studio/project-authoring/fx/assertUniqueLineUidsFx";
-import { readPortablePathCollisionFn } from "~/game-directory/fn/readPortablePathCollisionFn";
+import { readPortablePathCollisionFn } from "~studio/game-directory/fn/readPortablePathCollisionFn";
 import { createProjectPathsFx } from "~studio/project-authoring/fx/createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "~studio/project-authoring/fx/readProjectResourceMetadataFx";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";

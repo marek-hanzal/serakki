@@ -15,8 +15,7 @@ import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreErro
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
@@ -26,7 +25,7 @@ import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMaj
 export namespace createGameFx {
 	export interface Props {
 		packageId: string;
-		runRendererEffectFn: installGameDiagnosticsFx.Props["runRendererEffectFn"];
+		runRendererEffectFn: installGameSessionDiagnosticsFx.Props["runRendererEffectFn"];
 	}
 }
 
@@ -42,7 +41,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			packageId,
 		});
 		const saveStorage = yield* GameSaveStorage;
-		const incidentStorage = yield* GameIncidentStorage;
 		const preferences = yield* GameOnboardingPreferences;
 		const clock = yield* Clock.Clock;
 		const saveKey = {
@@ -62,17 +60,14 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
 		const identityFx = yield* RuntimeIdentityFx;
 		const sessionId = yield* identityFx;
-		const diagnostics = yield* installGameDiagnosticsFx({
-			incidentStorage,
+		const diagnostics = yield* installGameSessionDiagnosticsFx({
 			directory: loaded.descriptor,
-			config,
 			restored: checkpoint !== undefined,
 			runRendererEffectFn,
 			sessionId,
 		});
 		const client = yield* createGameWorkerClientFx({
 			sessionId,
-			diagnosticsFn: diagnostics.acceptFn,
 			open: {
 				config: loaded.payload.config,
 				initial:
@@ -92,12 +87,6 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				persistence: {
 					kind: "host",
 					autosaveIntervalMs: 300_000,
-				},
-				diagnostics: {
-					packageId: loaded.descriptor.packageId,
-					contentHash: loaded.descriptor.contentHash,
-					gameVersion: loaded.descriptor.version,
-					serakkiVersion: loaded.descriptor.serakki,
 				},
 			},
 			saveFn: (request) =>

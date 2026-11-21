@@ -158,7 +158,6 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 		sleep: (duration) => hostClock.sleep(duration),
 	};
 	const execution = yield* createTestEngineExecutionFx({
-		sessionId: "session-test",
 		open: {
 			...open,
 			persistence: persist
@@ -191,9 +190,7 @@ export const createSessionFixtureFx = Effect.fnUntraced(function* ({
 			},
 			onCommitFn,
 		);
-	const checkpointFx = execution.captureDiagnosticsFx.pipe(
-		Effect.map(({ checkpoint }) => checkpoint),
-	);
+	const checkpointFx = execution.readCheckpointFx;
 	const startFx = Effect.gen(function* () {
 		const checkpoint = yield* checkpointFx;
 		const owner = checkpoint.state.items.find((item) => item.itemUid === 1);

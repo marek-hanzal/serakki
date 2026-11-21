@@ -353,55 +353,55 @@ const unavailable = () => {
 	throw new Error("The scene must not execute gameplay.");
 };
 const fixture = createGameWorkerClientFixture();
+/** The authored scene config; `sceneConfig` is its prepared runtime catalog. */
+export const sceneSource = GameConfigSchema.parse({
+	groups: [],
+	counters: [],
+	materials: [],
+	atmospheres: [
+		{
+			lighting: {
+				shadowCapacity: 1,
+				phases: [],
+			},
+			uid: Uids.atmosphereDefault,
+			title: "Default",
+		},
+	],
+	cursors: {},
+	meta: {
+		id: "scene",
+		title: "Scene",
+		defaultSpaceSize: {
+			width: 3,
+			height: 3,
+		},
+	},
+	resources: {
+		hero: 501,
+	},
+	start: {
+		time: 720,
+		currentSpaceUid: Uids.home,
+		initialSpaceUids: [
+			Uids.home,
+		],
+	},
+	items: {},
+	spaces: [
+		{
+			uid: Uids.home,
+			title: "home",
+			width: 3,
+			height: 3,
+			atmosphereUid: Uids.atmosphereDefault,
+			board: [],
+		},
+	],
+});
 const game = {
 	...fixture.client,
-	config: prepareGameConfigFn(
-		GameConfigSchema.parse({
-			groups: [],
-			counters: [],
-			materials: [],
-			atmospheres: [
-				{
-					lighting: {
-						shadowCapacity: 1,
-						phases: [],
-					},
-					uid: Uids.atmosphereDefault,
-					title: "Default",
-				},
-			],
-			cursors: {},
-			meta: {
-				id: "scene",
-				title: "Scene",
-				defaultSpaceSize: {
-					width: 3,
-					height: 3,
-				},
-			},
-			resources: {
-				hero: 501,
-			},
-			start: {
-				time: 720,
-				currentSpaceUid: Uids.home,
-				initialSpaceUids: [
-					Uids.home,
-				],
-			},
-			items: {},
-			spaces: [
-				{
-					uid: Uids.home,
-					title: "home",
-					width: 3,
-					height: 3,
-					atmosphereUid: Uids.atmosphereDefault,
-					board: [],
-				},
-			],
-		}),
-	),
+	config: prepareGameConfigFn(sceneSource),
 	resources: [],
 	getResourceUrlFn: unavailable,
 	reportCriticalFailureFn: unavailable,

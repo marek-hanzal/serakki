@@ -17,8 +17,6 @@ import { createPreferencesFx } from "~/application-settings/fx/createPreferences
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -84,16 +82,6 @@ const createGameFx = ({
 						typeof window === "undefined"
 							? undefined
 							: readTestRendererApiFn()?.diagnostics,
-					),
-				),
-			),
-			Effect.provideService(
-				GameIncidentStorage,
-				Effect.runSync(
-					createTestGameIncidentStorageFx(() =>
-						typeof window === "undefined"
-							? undefined
-							: readTestRendererApiFn()?.incident,
 					),
 				),
 			),

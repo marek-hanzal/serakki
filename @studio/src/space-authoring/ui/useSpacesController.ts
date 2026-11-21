@@ -2,7 +2,7 @@ import type { z } from "zod";
 import { useMemo, useState } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
+import { readAuthoredSpaceReferencesFn } from "~studio/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery";

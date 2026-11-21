@@ -45,7 +45,6 @@ describe("C++ execution bootstrap lifecycle", () => {
 		const exit = await Effect.runPromiseExit(
 			Effect.scoped(
 				createEngineWorkerExecutionFx(Effect.succeed(observed))({
-					sessionId: "bootstrap-failure",
 					open: createSessionOpenFn(),
 					isSavingEnabledFn: () => true,
 					writeSaveFx: () => Effect.die("Bootstrap must not publish a save."),
@@ -92,7 +91,6 @@ describe("C++ execution bootstrap lifecycle", () => {
 						),
 					);
 					const creating = yield* createEngineWorkerExecutionFx(acquisition)({
-						sessionId: "bootstrap-interrupted",
 						open: createSessionOpenFn(),
 						isSavingEnabledFn: () => true,
 						writeSaveFx: () =>

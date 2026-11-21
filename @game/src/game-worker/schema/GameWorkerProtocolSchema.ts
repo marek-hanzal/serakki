@@ -1,4 +1,4 @@
-// long-file: 1193 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
+// long-file: 1157 lines; one wire contract admits the Game Worker envelopes, their operations, and view settlement.
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
@@ -19,8 +19,6 @@ import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicatio
 import { RuntimeInstancesSchema } from "~/engine-worker/schema/RuntimeInstancesSchema";
 import { GameViewPublicationFields, GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameWorkerErrorSchema } from "./GameWorkerErrorSchema";
-import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
-import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 const counterSchema = NonNegativeIntegerSchema;
 const emptySchema = z.object({}).strict();
@@ -220,24 +218,6 @@ const openSchema = z
 				speedUpMultiplier: z.number().finite().positive(),
 			})
 			.strict(),
-		diagnostics: z
-			.union([
-				z
-					.object({
-						packageId: OpaqueIdSchema,
-						contentHash: z.string().min(1),
-						gameVersion: z.string().min(1),
-						serakkiVersion: z.string().min(1),
-					})
-					.strict(),
-				z
-					.object({
-						projectId: OpaqueIdSchema,
-						projectRevision: counterSchema,
-					})
-					.strict(),
-			])
-			.optional(),
 		persistence: z.discriminatedUnion("kind", [
 			z
 				.object({
@@ -591,14 +571,6 @@ const operationSchema = z.discriminatedUnion("op", [
 		})
 		.strict(),
 ]);
-
-const diagnosticCaptureSchema = z
-	.object({
-		checkpoint: CheckpointSchema,
-		text: GameIncidentWriteSchema.shape.text,
-		records: z.array(DiagnosticRecordSchema).max(128),
-	})
-	.strict();
 
 const hostSaveReceiptSchema = z
 	.object({
@@ -1064,13 +1036,6 @@ export const GameWorkerProtocolSchema = z
 		z
 			.object({
 				...headerFields,
-				kind: z.literal("diagnostics"),
-				capture: diagnosticCaptureSchema,
-			})
-			.strict(),
-		z
-			.object({
-				...headerFields,
 				kind: z.literal("request"),
 				requestId: counterSchema,
 				operation: operationSchema,
@@ -1189,5 +1154,4 @@ export namespace GameWorkerProtocolSchema {
 	export type SaveReceipt = z.infer<typeof saveReceiptSchema>;
 	export type HostSave = z.infer<typeof hostSaveSchema>;
 	export type HostSaveReceipt = z.infer<typeof hostSaveReceiptSchema>;
-	export type DiagnosticCapture = z.infer<typeof diagnosticCaptureSchema>;
 }

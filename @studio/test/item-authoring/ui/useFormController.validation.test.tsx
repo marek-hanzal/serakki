@@ -7,7 +7,7 @@ import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createFixture, projectAtom } from "./useFormController.validation.test/fixture";
 

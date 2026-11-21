@@ -53,14 +53,11 @@ it.effect("returns to the existing rebuilt home instead of surviving history aft
 		const home = saved.state.items.filter(({ location }) => location.space === 1);
 		expect(home).toHaveLength(1);
 		expect(removed.items.filter(({ location }) => location.space === 1)).toEqual(home);
-		expect(yield* restored.navigationFx).toEqual([
-			{
-				type: "current-space:changed",
-				previousSpace: two.currentSpace,
-				currentSpace: 1,
-				destroyedSpaceUid: U.room,
-			},
-		]);
+		expect(yield* restored.navigationFx).toMatchObject({
+			reason: "destroyed",
+			destroyedSpaceUid: U.room,
+			home: true,
+		});
 		expect(removed.spaces.some(({ id }) => id === two.currentSpace)).toBe(false);
 		expect(removed.items.some(({ location }) => location.space === two.currentSpace)).toBe(
 			false,
@@ -97,14 +94,11 @@ it.effect(
 			expect(inner.spaces).toHaveLength(3);
 			expect(inner.previousSpace).toBe(outer.currentSpace);
 			const removed = yield* fixture.removeFx(first.id);
-			expect(yield* fixture.navigationFx).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: inner.currentSpace,
-					currentSpace: 1,
-					destroyedSpaceUid: U.room,
-				},
-			]);
+			expect(yield* fixture.navigationFx).toMatchObject({
+				reason: "destroyed",
+				destroyedSpaceUid: U.room,
+				home: true,
+			});
 			expect(removed.currentSpace).toBe(1);
 			expect(removed.previousSpace).toBeUndefined();
 			expect(removed.spaces).toEqual(checkpoint.state.spaces);
@@ -181,13 +175,10 @@ it.effect(
 					activeDef: U.room7,
 				},
 			]);
-			expect(yield* fixture.navigationFx).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: outer.currentSpace,
-					currentSpace: 1,
-					destroyedSpaceUid: U.room,
-				},
-			]);
+			expect(yield* fixture.navigationFx).toMatchObject({
+				reason: "destroyed",
+				destroyedSpaceUid: U.room,
+				home: true,
+			});
 		}),
 );

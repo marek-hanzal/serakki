@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";

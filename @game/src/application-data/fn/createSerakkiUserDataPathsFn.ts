@@ -11,7 +11,6 @@ export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths
 		game: {
 			root: gameRoot,
 			games: join(gameRoot, "games"),
-			incidents: join(gameRoot, "incidents"),
 			preferences: join(gameRoot, "preferences"),
 			saves: join(gameRoot, "saves"),
 		},

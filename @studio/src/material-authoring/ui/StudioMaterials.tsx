@@ -1,7 +1,7 @@
 // long-file: 282 lines; one Material catalogue: search, usage filter and the virtual card grid share the catalogue's preview renderer and usage counts.
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
-import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
+import { readMaterialUsagesFn } from "~studio/artwork-material/fn/readMaterialUsagesFn";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { BadgeCheck, ImageOff, Layers3, LoaderCircle, Plus, SearchX } from "lucide-react";
 import { memo, useCallback, useMemo, useState } from "react";

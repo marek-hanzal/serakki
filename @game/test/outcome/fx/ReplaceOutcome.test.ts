@@ -23,7 +23,7 @@ import {
 /** Adds the near forge's Replace Line rolling `rolls`; `full` fills every free home cell with tools. */
 const setupFx = Effect.fn(function* (
 	current: typeof config,
-	rolls: readonly (readonly OutcomeSchema.Type[])[],
+	rolls: readonly (readonly z.infer<typeof OutcomeSchema>[])[],
 	full = false,
 	counter?: z.infer<typeof CounterStateSchema>,
 ) {
@@ -202,7 +202,7 @@ it.effect(
 						},
 					],
 				],
-			] satisfies OutcomeSchema.Type[][][]) {
+			] satisfies z.infer<typeof OutcomeSchema>[][][]) {
 				const { engine, seed, near, startFn, stepFn } = yield* setupFx(
 					structuredClone(config),
 					rolls,
@@ -248,7 +248,7 @@ it.effect(
 				type: "counter-transfer",
 				counterUid: U.coins,
 			} as const;
-			const sequence: OutcomeSchema.Type[] = [
+			const sequence: z.infer<typeof OutcomeSchema>[] = [
 				{
 					type: "counter",
 					counterUid: U.coins,

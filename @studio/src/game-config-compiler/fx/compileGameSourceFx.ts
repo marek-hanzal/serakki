@@ -1,18 +1,18 @@
 import { Effect } from "effect";
 
-import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
+import { DiagnosticCodeEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticSeverityEnumSchema } from "~studio/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
-import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
+import { validatePreparedGameConfigFx } from "~studio/game-config-validation/fx/validatePreparedGameConfigFx";
+import type { DiagnosticPathSchema } from "~studio/game-config-diagnostic/schema/DiagnosticPathSchema";
 import type { GameCompilationResultSchema } from "../schema/GameCompilationResultSchema";
 import type { GameSourceFile } from "~studio/game-config-source/type/GameSourceFile";
-import type { GameSourceProvenanceSchema } from "~/game-config-diagnostic/schema/GameSourceProvenanceSchema";
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import type { GameSourceProvenanceSchema } from "~studio/game-config-diagnostic/schema/GameSourceProvenanceSchema";
+import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";
-import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
+import { validateGameResourcesFn } from "~studio/game-config-validation/fn/validateGameResourcesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
+import { prepareGameSourceProvenanceFn } from "~studio/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 
 const SourceFields = [
 	"meta",

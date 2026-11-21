@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
-import { validateOutcomePositionsFn } from "~/game-config-validation/fn/validateOutcomePositionsFn";
+import { prepareGameSourceProvenanceFn } from "~studio/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
+import { validateOutcomePositionsFn } from "~studio/game-config-validation/fn/validateOutcomePositionsFn";
 import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";

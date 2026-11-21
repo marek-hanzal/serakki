@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -13,7 +14,7 @@ import { PlacementTestUids as U, placementTestConfig } from "./placementTestConf
 export namespace createPlacementFixtureFx {
 	export interface Props {
 		readonly config?: GameConfigSchema.Type;
-		readonly outcome?: readonly OutcomeSchema.Type[];
+		readonly outcome?: readonly z.infer<typeof OutcomeSchema>[];
 		readonly checkpoint?: CheckpointSchema.Type;
 	}
 }

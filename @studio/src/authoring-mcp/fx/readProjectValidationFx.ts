@@ -1,12 +1,12 @@
-import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
+import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { prepareGameSourceProvenanceFn } from "~/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
+import { prepareGameSourceProvenanceFn } from "~studio/game-config-diagnostic/fn/prepareGameSourceProvenanceFn";
 import { Effect } from "effect";
 
-import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
-import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
+import { validatePreparedGameConfigFx } from "~studio/game-config-validation/fx/validatePreparedGameConfigFx";
+import { validateGameResourcesFn } from "~studio/game-config-validation/fn/validateGameResourcesFn";
 
 /** Reads accepted-project diagnostics without copying its immutable Config snapshot. */
 export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(function* (

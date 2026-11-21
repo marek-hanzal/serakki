@@ -1,5 +1,4 @@
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
-import type { EnginePerformancePort } from "~/game-performance/type/EnginePerformancePort";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
@@ -161,11 +160,9 @@ const readLifecycleAdmissionFn = (
 export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(function* ({
 	postMessageFn,
 	createExecutionFx,
-	readPerformancePortFn,
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
 	readonly createExecutionFx: GameWorkerExecution.FactoryFx;
-	readonly readPerformancePortFn?: () => EnginePerformancePort | undefined;
 }) {
 	const ownerScope = yield* Scope.make();
 	const runFn = yield* FiberSet.makeRuntime<never, void, never>().pipe(Scope.provide(ownerScope));
@@ -196,7 +193,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		result: Deferred.Deferred<HostReply["outcome"], GameWorkerErrorSchema.Type>;
 	} | null = null;
 	let fatal: GameWorkerErrorSchema.Type | null = null;
-	let fatalCaptureDone: Deferred.Deferred<void> | null = null;
+	let fatalQuiesceDone: Deferred.Deferred<void> | null = null;
 	let transportAvailable = true;
 	let lastRequestId = -1;
 	let ordinaryCount = 0;
@@ -333,8 +330,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				opening,
 			].find((request) => request?.phase === "protected") ?? null;
 		if (running?.phase === "planning") running.phase = "cancelled";
-		const captureDone = Deferred.makeUnsafe<void>();
-		fatalCaptureDone = captureDone;
+		const quiesceDone = Deferred.makeUnsafe<void>();
+		fatalQuiesceDone = quiesceDone;
 		lifecycle = "frozen";
 		paused = true;
 		publication?.stopFn();
@@ -358,29 +355,9 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				yield* execution?.quiesceFx ?? Effect.void;
 				if (settlingRequest?.fiber !== null && settlingRequest?.fiber !== undefined)
 					yield* Fiber.await(settlingRequest.fiber);
-				// Capture only after the last admitted canonical assignment; evidence cannot replace its failure.
-				if (sessionId !== null && execution !== null) {
-					const capturedSessionId = sessionId;
-					yield* execution.captureIncidentFx.pipe(
-						Effect.flatMap((capture) =>
-							capture === null
-								? Effect.void
-								: Effect.sync(() =>
-										postFn({
-											protocol: 1,
-											sessionId: capturedSessionId,
-											kind: "diagnostics",
-											capture,
-										}),
-									),
-						),
-						// Evidence cannot replace the exact first fatal status.
-						Effect.catchCause(() => Effect.void),
-					);
-				}
 			}).pipe(
-				Effect.ensuring(Deferred.succeed(captureDone, undefined)),
-				// Failed terminal cleanup or evidence cannot replace the already-published first failure.
+				Effect.ensuring(Deferred.succeed(quiesceDone, undefined)),
+				// Failed terminal cleanup cannot replace the already-published first failure.
 				Effect.catchCause(() => Effect.void),
 			),
 		);
@@ -520,7 +497,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							yield* cancelFx(current.message.requestId);
 						yield* Fiber.join(current.fiber);
 					}
-					if (fatalCaptureDone !== null) yield* Deferred.await(fatalCaptureDone);
+					if (fatalQuiesceDone !== null) yield* Deferred.await(fatalQuiesceDone);
 					const previousWrite = lastCurrentWrite;
 					yield* execution.closeFx(activated && save === "flush" ? "flush" : "discard");
 					return {
@@ -564,11 +541,9 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					new Error("Opening requires the admitted session identity."),
 				);
 			const created = yield* createExecutionFx({
-				sessionId,
 				open: payload,
 				isSavingEnabledFn: () => activated,
 				writeSaveFx: writeHostFx,
-				performancePort: readPerformancePortFn?.(),
 			}).pipe(Scope.provide(ownerScope));
 			execution = created;
 			let previousSpeedUp = created.readSnapshotFn().session.cheats.speedUpGameplay;

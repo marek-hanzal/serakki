@@ -1,4 +1,4 @@
-// long-file: 265 lines; one synthetic Inventory world owns its config and its exact restore checkpoint shape.
+// long-file: 273 lines; one synthetic Inventory world owns its config and its exact restore checkpoint shape.
 import type { z } from "zod";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -183,6 +183,14 @@ export const inventoryTestConfigFn = () =>
 			},
 		],
 	});
+
+/** The Warehouse Enter Line's single certain roll set, returned for tests that reshape it in place. */
+export const readEnterRollSetFn = (config: ReturnType<typeof inventoryTestConfigFn>) => {
+	const plan = config.items[U.warehouse]!.production!.lines[0]!.outcome;
+	const set = plan?.type === "roll-set" ? plan.sets[0] : undefined;
+	if (set?.type !== "roll") throw new Error("Missing the certain Enter roll.");
+	return set;
+};
 
 export const inventoryStateFn = (
 	items: readonly {

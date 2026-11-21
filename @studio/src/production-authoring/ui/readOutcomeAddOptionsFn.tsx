@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import {
 	Clock,
 	CloudSun,
@@ -21,7 +22,7 @@ import type { ActionMenuOption } from "~studio/studio-control/type/ActionMenuOpt
 /** Outcome kinds an author may add in this line context, each with its starting draft. */
 export const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
-	onSelectFn: (outcome: OutcomeSchema.Type) => void,
+	onSelectFn: (outcome: z.infer<typeof OutcomeSchema>) => void,
 	allowSelf: boolean,
 	allowMove: boolean,
 ): readonly ActionMenuOption[] => {

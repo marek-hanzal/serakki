@@ -9,33 +9,6 @@ import { Effect } from "effect";
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { cliTestPayload } from "./fixture";
 
-const readRejectedOutputFn = (
-	cause: unknown,
-): {
-	readonly stderr: string;
-	readonly stdout: string;
-} => {
-	if (typeof cause !== "object" || cause === null) {
-		throw new Error("Expected CLI rejection with captured output.", {
-			cause,
-		});
-	}
-	if (!("stderr" in cause) || typeof cause.stderr !== "string") {
-		throw new Error("Expected CLI rejection stderr.", {
-			cause,
-		});
-	}
-	if (!("stdout" in cause) || typeof cause.stdout !== "string") {
-		throw new Error("Expected CLI rejection stdout.", {
-			cause,
-		});
-	}
-	return {
-		stderr: cause.stderr,
-		stdout: cause.stdout,
-	};
-};
-
 const execFileAsync = promisify(execFile);
 let root = "";
 
@@ -50,7 +23,7 @@ afterEach(async () => {
 	});
 });
 
-describe("game incident CLI", () => {
+describe("serakki CLI", () => {
 	it("discovers Studio projects only in the explicitly selected user data directory", async () => {
 		const data = join(root, "selected profile");
 		const repository = await Effect.runPromise(
@@ -83,50 +56,6 @@ describe("game incident CLI", () => {
 			);
 		} finally {
 			await Effect.runPromise(repository.closeFx);
-		}
-	}, 15_000);
-	it("reports invalid replay requests without framework stacks or physical paths", async () => {
-		const missingIncident = join(root, "missing-incident");
-		const runRejectedReplayFn = async (args: readonly string[]) =>
-			execFileAsync(
-				process.execPath,
-				[
-					".out/build/serakki.mjs",
-					"game",
-					"replay",
-					...args,
-				],
-				{
-					env: process.env,
-				},
-			).catch(readRejectedOutputFn);
-		const invalidTimeout = await runRejectedReplayFn([
-			"--incident",
-			missingIncident,
-			"--until-fatal",
-			"--timeout-ms",
-			"0",
-		]);
-		const missingInput = await runRejectedReplayFn([
-			"--incident",
-			missingIncident,
-			"--until-fatal",
-			"--timeout-ms",
-			"10",
-		]);
-		const invalidTimeoutOutput = `${invalidTimeout.stdout}${invalidTimeout.stderr}`;
-		const missingInputOutput = `${missingInput.stdout}${missingInput.stderr}`;
-
-		expect(invalidTimeoutOutput).toContain("--timeout-ms must be between 1 and 300000");
-		expect(missingInputOutput).toContain("Could not read the replay game");
-		for (const output of [
-			invalidTimeoutOutput,
-			missingInputOutput,
-		]) {
-			expect(output).not.toContain(root);
-			expect(output).not.toContain("app.asar");
-			expect(output).not.toContain("file:///");
-			expect(output).not.toMatch(/\n\s+at\s/u);
 		}
 	}, 15_000);
 });

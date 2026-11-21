@@ -2,7 +2,7 @@ import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { createHash } from "node:crypto";
 import { optimizeGameConfigFn } from "~studio/game-config/fn/optimizeGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { Effect } from "effect";
 import { expect, it, onTestFinished, vi } from "vitest";

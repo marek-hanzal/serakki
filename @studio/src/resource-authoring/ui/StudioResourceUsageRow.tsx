@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 
-import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import type { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ProjectSectionId } from "~studio/project-authoring/type/ProjectSectionId";
 
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";

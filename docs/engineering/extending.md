@@ -17,7 +17,7 @@ Example to trace: `space-reset` (receipt, reference) or `counter-transfer` (plan
 1. `docs/game/game.md` — gameplay semantics first (Outcomes and randomness, or the owning section).
 2. `@game/src/outcome/schema/<Name>OutcomeSchema.ts` — new strict Zod variant with `.meta({ id })` and `.describe()` texts.
 3. `@game/src/outcome/schema/OutcomeEnumSchema.ts` — add the tag; `@game/src/outcome/schema/OutcomeSchema.ts` — add to the union and its description.
-4. `@game/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
+4. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, only if the Outcome names a UID.
 5. `@studio/src/game-config/fn/optimizeGameConfigFn.ts`, `@studio/src/outcome/fn/optimizeOutcomeTableFn.ts` — normally untouched (they rearrange leaves generically); change only if the new type merges or simplifies.
 6. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — normally untouched: Outcomes cross inside `production.lines` / `interactions` unchanged. Strip here only presentation-only fields.
 7. `@engine/src/config/config_types.hpp` — compiled Outcome instruction.
@@ -41,7 +41,7 @@ Example to trace: `in-space` (reference) or `atmosphere-phase` (nested scope).
 
 1. `docs/game/game.md` — Rule semantics (Conditions, In Space and Pattern Rules).
 2. `@game/src/rule/schema/RuleSchema.ts` — new union member extended with the shared `fields` (`not`, `hint`); a large schema gets its own file beside `PatternRuleSchema.ts` or in its owning domain (`@game/src/counter/schema/CounterRuleSchema.ts`).
-3. `@game/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, if the Rule names a UID.
+3. `@studio/src/game-config-validation/fn/validateConfigReferencesFn.ts` — reference checks, if the Rule names a UID.
 4. `@game/src/game-config/fn/readCoreGameConfigFn.ts` — `readRuleFn` passes Rules through; change only for presentation-only fields.
 5. `@engine/src/config/config_types.hpp` — compiled Condition opcode and operand.
 6. `@engine/src/config/program_compiler.cpp` — Rule lowering in `compile_condition` and deferred faults for operands admitted at run time.
@@ -62,7 +62,7 @@ Example to trace: `ResetReceipt` → `EventTag::space_reset` → `space:reset`. 
 3. `@engine/src/session/session.cpp` — publish surviving facts in `project_receipts`.
 4. Document the event in `docs/skb3.md`, assign the event tag in `@engine/src/protocol/skb3.hpp`, and encode it in `@engine/src/protocol/world_writer.cpp`.
 5. `@game/src/engine-worker/constant/Skb3.ts` — mirror `EventTag`; `@game/src/engine-worker/fn/decodeEngineMessageFn.ts` — decode case.
-6. `@game/src/game-event/schema/GameEventEnumSchema.ts` and `@game/src/game-event/schema/GameEventSchema.ts` — event name and variant (parsed in `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts`).
+6. `@game/src/game-event/schema/GameEventEnumSchema.ts` — event name.
 7. For an assignable sound, update `@game/src/sfx-event/schema/SfxEventEnumSchema.ts`, the cue in `@engine/src/session/presentation.cpp`, the label in `@studio/src/sfx-authoring/constant/SfxEventPresentation.ts` and content C2. See the [SFX contract](../game/presentation.md#sfx).
 8. For a Board visual, trace `@engine/src/session/presentation.cpp` → `@game/src/game-view/schema/GameViewSchema.ts` → `@game/src/game-scene/ui/useBoardSurfaceController.ts`.
 9. Prove publication through the affected engine scenario. When encoding changes, prove the codec boundary in `@game/test/engine-worker/fn/engineMessageCodec.test.ts`.
@@ -105,7 +105,7 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 9. Protocol: `@game/src/game-worker/schema/GameWorkerProtocolSchema.ts` — `openSchema.shape.preferences` (reused by `session.preferences`); `@game/src/game-worker/fx/createGameWorkerServerFx.ts` if the server reads it.
 10. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts` — forwards `open.preferences` to engine create and the `session.preferences` command; usually unchanged.
 11. Admit the preference in `Session::create` in `@engine/src/session/session.cpp` and the `session_preferences` command in `session_commands.cpp`. The candidate and committed fields live in `session.hpp`.
-12. Every other session creator must supply the field: `@game/src/playable-game/fx/createExampleGameFx.ts` with its callers `@game/src/game-onboarding/fx/createTutorialGameFx.ts` and `@web/src/demo-game/fx/createDemoGameFx.ts` (the production demo's default; `@web/src/board-demo/fx/createDemoBoardFx.ts` forwards the Board demo's value), `@game/src/game-config-validation/fx/validateStartStateFx.ts`, `@studio/src/studio-board/fx/createStudioBoardGameFx.ts`, and test support `createEngineFixtureFx.ts` in `@game/test/engine-worker/support/`, `@studio/test/engine-worker/support/`, `@web/test/engine-worker/support/`.
+12. Every other session creator must supply the field: `@game/src/playable-game/fx/createExampleGameFx.ts` with its callers `@game/src/game-onboarding/fx/createTutorialGameFx.ts` and `@web/src/demo-game/fx/createDemoGameFx.ts` (the production demo's default; `@web/src/board-demo/fx/createDemoBoardFx.ts` forwards the Board demo's value), `@studio/src/game-config-validation/fx/validateStartStateFx.ts`, `@studio/src/studio-board/fx/createStudioBoardGameFx.ts`, and test support `createEngineFixtureFx.ts` in `@game/test/engine-worker/support/`, `@studio/test/engine-worker/support/`, `@web/test/engine-worker/support/`.
 13. Validate: `mise -C @engine run test`, `mise -C @game run check`, `mise -C @studio run check`, `mise -C @web run check`.
 
 ## 7. New Studio editor field for an existing schema field

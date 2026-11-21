@@ -6,7 +6,6 @@ export namespace SerakkiElectronApi {
 	export const channels = {
 		developerModeRead: "serakki:development:read",
 		backendClientBind: "serakki:backend:client:bind",
-		enginePerformanceConnect: "serakki:engine-performance:connect",
 		engineConnect: "serakki:engine:connect",
 		engineStatus: "serakki:engine:status",
 		engineClose: "serakki:engine:close",

@@ -29,7 +29,7 @@ export const spaceIdFn = (
 export const reset = {
 	type: "space-reset",
 	spaceUid: U.next,
-} satisfies OutcomeSchema.Type;
+} satisfies z.infer<typeof OutcomeSchema>;
 export const item = {
 	subject: "item" as const,
 	type: "item",
@@ -39,8 +39,8 @@ export const item = {
 		max: 1,
 	},
 	placement: "random",
-} satisfies OutcomeSchema.Type;
-const lineFn = (uid: number, outcome: OutcomeSchema.Type[]) => ({
+} satisfies z.infer<typeof OutcomeSchema>;
+const lineFn = (uid: number, outcome: z.infer<typeof OutcomeSchema>[]) => ({
 	uid,
 	title: `Line ${uid}`,
 	runtimeMs: 0,
@@ -49,7 +49,7 @@ const lineFn = (uid: number, outcome: OutcomeSchema.Type[]) => ({
 	outcome: tableFn(outcome),
 });
 /** A tree on the start and the remote Board; the remote tree runs Line 901 with `outcomes`. */
-const configFn = (outcomes: OutcomeSchema.Type[]) =>
+const configFn = (outcomes: z.infer<typeof OutcomeSchema>[]) =>
 	createTestConfigFn({
 		items: [
 			{
@@ -138,7 +138,7 @@ const configFn = (outcomes: OutcomeSchema.Type[]) =>
 		},
 	});
 
-export const setupFx = Effect.fn(function* (outcomes: OutcomeSchema.Type[]) {
+export const setupFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSchema>[]) {
 	const engine = yield* createStartedEngineFixtureFx({
 		config: prepareGameConfigFn(configFn(outcomes)),
 	});

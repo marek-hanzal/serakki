@@ -1,7 +1,7 @@
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { readItemAuthoringPopulationFn } from "~studio/item-authoring/fn/readItemAuthoringPopulationFn";
-import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
+import { readInteractionSubjectsFn } from "~studio/item-definition/fn/readInteractionSubjectsFn";
 import { useLineAuthoring } from "~studio/production-authoring/ui/useLineAuthoring";
 
 /** Actual Self and query pickers share the current draft, including unsaved group membership. */

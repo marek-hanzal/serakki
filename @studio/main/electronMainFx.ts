@@ -21,7 +21,6 @@ import type { StudioProjectServiceOwnership } from "~studio/project-authoring/se
 import { createMainWindowFx } from "./createMainWindowFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
@@ -480,9 +479,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		clients,
 		releaseClientFn,
 	});
-	yield* registerEnginePerformanceIpcFx(userDataPaths.diagnostics, trustedRenderer).pipe(
-		Scope.provide(backendScope),
-	);
 	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
 	yield* registerSerakkiElectronIpcFx({
 		developerMode,

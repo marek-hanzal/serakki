@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 

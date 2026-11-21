@@ -3,7 +3,7 @@ import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/sc
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { useStudioResourceDeleteController } from "~studio/resource-authoring/ui/useStudioResourceDeleteController";
 
 export namespace useStudioArtworkDeleteController {

@@ -26,7 +26,7 @@ const queryDistanceLabels = {
 
 export namespace readOutcomePresentationFn {
 	export interface Props {
-		readonly outcome: OutcomeSchema.Type;
+		readonly outcome: z.infer<typeof OutcomeSchema>;
 		readonly selfItemUid?: number | null;
 		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
 			readonly production?: {
@@ -43,7 +43,7 @@ export namespace readOutcomePresentationFn {
 		readonly readItemLabelFn: (itemUid: number, fallback: string) => string;
 	}
 	export interface Output {
-		readonly outcome: OutcomeSchema.Type;
+		readonly outcome: z.infer<typeof OutcomeSchema>;
 		readonly label: string;
 		readonly searchTerms: readonly (string | number)[];
 		readonly summary: string;

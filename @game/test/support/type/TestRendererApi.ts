@@ -3,7 +3,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import type { SoundSettings } from "~/application-settings/type/SoundSettings";
@@ -84,9 +83,6 @@ export namespace TestRendererApi {
 			readonly writeApplicationFn: (record: ApplicationLogRecordSchema.Type) => Promise<void>;
 			readonly openDirectoryFn: () => Promise<void>;
 			readonly exportFn: () => Promise<boolean>;
-		};
-		readonly incident: {
-			readonly writeFn: (incident: GameIncidentWriteSchema.Type) => Promise<void>;
 		};
 		readonly userData: {
 			readonly hardResetFn: () => Promise<void>;

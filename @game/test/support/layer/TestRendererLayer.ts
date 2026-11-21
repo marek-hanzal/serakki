@@ -40,8 +40,6 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -118,12 +116,6 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(
 		LastPlayedPackage,
 		createTestLastPlayedPackageFx(() => readTestRendererApiFn().launcher),
-	),
-	Layer.effect(
-		GameIncidentStorage,
-		createTestGameIncidentStorageFx(() =>
-			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.incident,
-		),
 	),
 	Layer.effect(
 		ApplicationUserData,

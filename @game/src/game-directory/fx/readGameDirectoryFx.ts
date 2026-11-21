@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { admitGamePackFx } from "~/game-pack/fx/admitGamePackFx";
+import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { GameDirectory } from "../type/GameDirectory";
 
-/** Game accepts only a compiled pack; Studio sources never provide a fallback. */
+/** Game accepts only a compiled pack; Studio Build owns its semantic validity, so loading checks only the writer major. */
 export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 	input,
 }: {
@@ -31,7 +31,8 @@ export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 						cause,
 					}),
 	});
-	yield* admitGamePackFx(pack);
+	const incompatibility = readSerakkiVersionIncompatibilityFn("Game", pack.serakki);
+	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);
 	return {
 		root,
 		config: pack.config,

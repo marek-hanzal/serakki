@@ -3,7 +3,7 @@ import { Unlink } from "lucide-react";
 import { useMemo } from "react";
 
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { StudioResourceUsageRow } from "~studio/resource-authoring/ui/StudioResourceUsageRow";
 import { Status } from "~/primitive/ui/Status";
 

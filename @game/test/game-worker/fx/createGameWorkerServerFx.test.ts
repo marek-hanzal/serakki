@@ -222,7 +222,7 @@ describe("createGameWorkerServerFx", () => {
 		}
 	});
 
-	it("publishes terminal evidence after an interrupted protected assignment and before close acknowledgement", async () => {
+	it("settles an interrupted protected assignment before acknowledging close of a frozen session", async () => {
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		let blocked = false;
@@ -238,12 +238,7 @@ describe("createGameWorkerServerFx", () => {
 			}),
 		);
 		try {
-			await fixture.openFn({
-				diagnostics: {
-					projectId: "terminal-test",
-					projectRevision: 1,
-				},
-			});
+			await fixture.openFn();
 			await fixture.requestFn({
 				op: "session.activate",
 				payload: {},
@@ -269,7 +264,6 @@ describe("createGameWorkerServerFx", () => {
 						message.kind === "status" && message.control.lifecycle === "frozen",
 				),
 			).toBe(true);
-			expect(fixture.messages.some((message) => message.kind === "diagnostics")).toBe(false);
 			const closeId = fixture.sendFn({
 				op: "session.close",
 				payload: {
@@ -288,25 +282,6 @@ describe("createGameWorkerServerFx", () => {
 						kind: "ok",
 					},
 				}),
-			);
-			const capture = fixture.messages.find((message) => message.kind === "diagnostics");
-			if (capture?.kind !== "diagnostics") throw new Error("Missing terminal evidence.");
-			expect(capture.capture.checkpoint.state.items).toContainEqual(
-				expect.objectContaining({
-					itemUid: U.water,
-				}),
-			);
-			expect(
-				capture.capture.records.find((record) => record.level === "fatal"),
-			).toMatchObject({
-				data: {
-					source: "presentation",
-				},
-			});
-			expect(fixture.messages.indexOf(capture)).toBeLessThan(
-				fixture.messages.findIndex(
-					(message) => message.kind === "reply" && message.requestId === closeId,
-				),
 			);
 			expect(
 				fixture.messages.some(

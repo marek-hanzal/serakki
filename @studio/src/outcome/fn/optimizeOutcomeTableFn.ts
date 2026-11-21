@@ -24,8 +24,8 @@ const optimizeBlockFn = (block: Block): Block => {
 export function optimizeOutcomeTableFn(
 	outcome: InteractionBranchSchema.Type,
 ): InteractionBranchSchema.Type;
-export function optimizeOutcomeTableFn(outcome: OutcomePlanSchema.Type): OutcomePlanSchema.Type;
-export function optimizeOutcomeTableFn(outcome: OutcomePlanSchema.Type): OutcomePlanSchema.Type {
+export function optimizeOutcomeTableFn(outcome: z.infer<typeof OutcomePlanSchema>): z.infer<typeof OutcomePlanSchema>;
+export function optimizeOutcomeTableFn(outcome: z.infer<typeof OutcomePlanSchema>): z.infer<typeof OutcomePlanSchema> {
 	if (outcome.type !== "roll-set") return optimizeBlockFn(outcome);
 
 	const [first, ...rest] = outcome.sets;

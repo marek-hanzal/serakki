@@ -50,7 +50,7 @@ describe("Diagnostic log", () => {
 		},
 	];
 	it.each(sessionIdentities)(
-		"retains game and Studio failure evidence for export and CLI inspection: %j",
+		"redacts sensitive game and Studio session fields in exported support records: %j",
 		async (identity) => {
 			const directory = mkdtempSync(join(tmpdir(), "serakki-session-diagnostics-"));
 			temporaryDirectories.push(directory);
@@ -68,16 +68,11 @@ describe("Diagnostic log", () => {
 							},
 						},
 						{
-							event: "session-failed",
+							event: "synthetic-failure",
 							data: {
 								source: "presentation",
 								error: "private failure at /Users/player/project",
-								errorTruncated: false,
 								sequence: 7,
-								lastCommitted: null,
-								lastCommittedTruncated: false,
-								relatedItems: [],
-								relatedItemsTruncated: false,
 							},
 						},
 					];
@@ -88,7 +83,7 @@ describe("Diagnostic log", () => {
 								"game",
 								"session",
 							],
-							level: record.event === "session-failed" ? "warning" : "info",
+							level: record.event === "synthetic-failure" ? "warning" : "info",
 							sessionId: "session:custom",
 							...record,
 						}),
@@ -108,9 +103,9 @@ describe("Diagnostic log", () => {
 				expect(emitted).toEqual(
 					expect.arrayContaining([
 						expect.objectContaining({
-							message: "session-failed",
+							message: "synthetic-failure",
 							properties: expect.objectContaining({
-								event: "session-failed",
+								event: "synthetic-failure",
 								sessionId: "session:custom",
 								source: "presentation",
 								sequence: 7,

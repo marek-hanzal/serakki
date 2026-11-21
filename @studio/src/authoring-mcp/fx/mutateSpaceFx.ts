@@ -5,7 +5,7 @@ import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/format
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~studio/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { isMatching, match, P } from "ts-pattern";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -17,8 +17,8 @@ import type { EditSpaceInputSchema } from "~studio/authoring-mcp/schema/EditSpac
 import type { EditSpaceCellsInputSchema } from "~studio/authoring-mcp/schema/EditSpaceCellsInputSchema";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
+import { validateConfigReferencesFn } from "~studio/game-config-validation/fn/validateConfigReferencesFn";
+import { validateItemLineUidsFn } from "~studio/game-config-validation/fn/validateItemLineUidsFn";
 
 export namespace mutateSpaceFx {
 	export type Change =

@@ -14,8 +14,8 @@ import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectR
 import { buildGameDirectoryFx } from "~studio/game-build/fx/buildGameDirectoryFx";
 import { hashGameDirectoryFx } from "~studio/game-directory/fx/hashGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
-import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import { GameValidationError } from "~studio/game-config-diagnostic/error/GameValidationError";
+import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
 import { withProjectLockFx } from "~studio/project-authoring/fx/withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";

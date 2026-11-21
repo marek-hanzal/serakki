@@ -13,7 +13,7 @@ export const createBrowserGameWorkerTransportFx: GameWorkerTransport.FactoryFx =
 			}),
 	);
 	return {
-		postMessageFn: (message, transfer) => worker.postMessage(message, transfer ?? []),
+		postMessageFn: (message) => worker.postMessage(message),
 		subscribeFn: (onMessageFn, onErrorFn) => {
 			const messageFn = (event: MessageEvent<unknown>) => onMessageFn(event.data);
 			const errorFn = (event: ErrorEvent) =>

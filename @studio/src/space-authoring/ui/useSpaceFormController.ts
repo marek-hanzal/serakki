@@ -2,7 +2,7 @@
 import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import { Cause, Exit, Option } from "effect";
 import { readProjectCommandFailureFn } from "~studio/project-authoring/fn/readProjectCommandFailureFn";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

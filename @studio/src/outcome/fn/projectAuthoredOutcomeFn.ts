@@ -5,7 +5,7 @@ import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import { readDropDestinationLabelFn } from "~studio/outcome/fn/readDropDestinationLabelFn";
 import { readDropTargetLabelFn } from "~studio/outcome/fn/readDropTargetLabelFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeSetsFn } from "~studio/outcome/fn/readOutcomeSetsFn";
 
 import type { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
@@ -19,7 +19,7 @@ type ItemTitles = ReadonlyMap<number, Pick<ItemSchema.Type, "title" | "productio
 type AtmosphereTitles = readonly Pick<z.infer<typeof AtmosphereSchema>, "uid" | "title">[];
 
 const projectOutcomeFn = (
-	outcome: OutcomeSchema.Type,
+	outcome: z.infer<typeof OutcomeSchema>,
 	items: ItemTitles,
 	groups: readonly z.infer<typeof GroupSchema>[],
 	spaces: readonly z.infer<typeof SpaceSchema>[] = [],
@@ -253,7 +253,7 @@ const projectOutcomeFn = (
 
 /** Projects canonical authored table into the shared visible table structure. */
 export const projectAuthoredOutcomeFn = (
-	table: OutcomePlanSchema.Type | undefined,
+	table: z.infer<typeof OutcomePlanSchema> | undefined,
 	items: ItemTitles,
 	groups: readonly z.infer<typeof GroupSchema>[],
 	spaces: readonly z.infer<typeof SpaceSchema>[] = [],

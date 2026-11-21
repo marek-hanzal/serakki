@@ -12,6 +12,7 @@ import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeT
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
+	testGameDirectoryResources,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { TestNodeServicesLayer } from "~test/support/layer/TestNodeServicesLayer";
 
@@ -92,7 +93,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const packageId = "game:\udc00";
 	const input = join(root, "source");
 	await Effect.runPromise(
-		writeTestGameDirectoryFx(input, testGameDirectoryConfig, packageId).pipe(
+		writeTestGameDirectoryFx(input, testGameDirectoryConfig, testGameDirectoryResources, packageId).pipe(
 			Effect.provide(TestNodeServicesLayer),
 		),
 	);
@@ -154,7 +155,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 it("retires a stale acquisition without releasing a successor from the same HTTP client identity", async () => {
 	const input = join(root, "source");
 	await Effect.runPromise(
-		writeTestGameDirectoryFx(input, testGameDirectoryConfig, "game").pipe(
+		writeTestGameDirectoryFx(input, testGameDirectoryConfig, testGameDirectoryResources, "game").pipe(
 			Effect.provide(TestNodeServicesLayer),
 		),
 	);

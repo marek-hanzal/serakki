@@ -53,7 +53,6 @@ Owners: [`SerakkiAppVersion`](../../@game/src/application-version/constant/Serak
 | Studio build descriptor | [`StudioProjectBuildSchema`](../../@studio/src/studio-build/schema/StudioProjectBuildSchema.ts) | Disposable; invalidated by later authored changes. |
 | Translation exchange | [`PackTranslationExchangeSchema`](../../@studio/src/pack-translation/schema/PackTranslationExchangeSchema.ts) | Authoring interchange, not a project sidecar or runtime format. |
 | Studio catalog | [`ProjectCatalogSchema`](../../@studio/src/project-authoring/schema/ProjectCatalogSchema.ts) | Discovery roots, ownership and timestamps only; never project identity or mutable fields. |
-| Latest incident | [`GameIncidentSnapshotSchema`](../../@game/src/game-incident/schema/GameIncidentSnapshotSchema.ts) | Debugging projection, not an interchange format ([`GameIncidentFiles`](../../@game/src/game-incident/constant/GameIncidentFiles.ts)). |
 | Diagnostics support ZIP | — | Support projection, not a persistence format ([PRIVACY.md](../../PRIVACY.md#5-what-export-diagnostics-contains)). |
 
 - Selecting a translation language changes no config or save bytes; authoring a translation changes the project revision and pack hash.
@@ -78,7 +77,7 @@ Owners: [`SerakkiAppVersion`](../../@game/src/application-version/constant/Serak
 - Game opens only a compiled directory: flat `pack.json` plus `<encoded resource UID>.avif`/`.ogg` bodies.
 - Exact `pack.json` bytes own content identity.
 - No Studio source, source-schema reference, filesystem path or CDN URL is present; there is no source fallback.
-- Admission reads `pack.json`, reuses completed-config invariants and typed resource validation, and never opens media.
+- Admission parses `pack.json` against `GamePackSchema`, gates the writer major and never opens media. A pack is trusted Build output: Game and Web do not repeat semantic validation, and a hand-edited pack is unsupported.
 - Explicit export, install or staging verifies declared media sizes and hashes.
 - Projects, packs and catalog descriptors carry no application target; Mini admits only its bundled default slot ([game-catalog](../domains/game-catalog.md)).
 - Studio projects are private authoring inputs and never playable without Build.

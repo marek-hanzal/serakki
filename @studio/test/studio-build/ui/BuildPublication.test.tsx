@@ -12,7 +12,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { saveStudioBuildFx } from "~studio/studio-build/fx/saveStudioBuildFx";
 
 const saving = vi.hoisted(() => ({

@@ -1,6 +1,6 @@
 // long-file: 260 lines; one diagnostic-path location mapper: the starting board, Space and Item owners each resolve against the current snapshot, and the Item branch reads section, Rule, Line, Interaction and Outcome identity from one Item-relative path.
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
+import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
@@ -43,7 +43,7 @@ export namespace readDiagnosticLocationFn {
 					readonly productionUid?: number;
 					readonly intervalUid?: number;
 					readonly interaction?: number;
-					readonly interactionBranch?: InteractionSchema.Participant;
+					readonly interactionBranch?: InteractionParticipant;
 					readonly outcomeSet?: number;
 					readonly outcomeRoll?: number;
 					readonly outcomeIndex?: number;

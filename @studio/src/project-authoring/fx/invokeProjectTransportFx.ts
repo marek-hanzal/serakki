@@ -4,7 +4,7 @@ import { isMatching, match, P } from "ts-pattern";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { type ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
-import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
 const parseEnvelopeFn = <Value>(
 	candidate: StudioProjectTransport.Result<Value>,

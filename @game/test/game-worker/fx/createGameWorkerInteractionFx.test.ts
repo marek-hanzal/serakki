@@ -21,7 +21,6 @@ const fixtureFx = Effect.fn(function* (
 	});
 	const open = createSessionOpenFn(config);
 	const execution = yield* createTestEngineExecutionFx({
-		sessionId: "interaction-test",
 		open: {
 			...open,
 			preferences: {
@@ -46,9 +45,7 @@ const fixtureFx = Effect.fn(function* (
 			},
 			() => true,
 		);
-	const checkpointFx = execution.captureDiagnosticsFx.pipe(
-		Effect.map(({ checkpoint }) => checkpoint),
-	);
+	const checkpointFx = execution.readCheckpointFx;
 	const initial = yield* checkpointFx;
 	const sourceItem = initial.state.items.find(
 		({ itemUid, location }) => itemUid === U.water && location.position.x === 0,

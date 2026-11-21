@@ -34,5 +34,4 @@ export const InteractionSchema = BranchesSchema.extend({
 export type InteractionSchema = typeof InteractionSchema;
 export namespace InteractionSchema {
 	export type Type = z.infer<InteractionSchema>;
-	export type Participant = "dragged" | "receiver";
 }

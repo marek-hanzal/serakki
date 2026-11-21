@@ -1,7 +1,5 @@
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import {
 	inventoryTestConfigFn,
 	inventoryStateFn,
@@ -17,9 +15,9 @@ it.effect("keeps transport separate when the interaction references another temp
 			...structuredClone(config.spaces[0]!),
 			uid: 28,
 		});
-		const drop = readOutcomeRollsFn(
-			readOutcomeSetsFn(config.items[U.warehouse]!.interactions![0]!.dragged)[0],
-		)[0].outcome[0];
+		const dragged = config.items[U.warehouse]!.interactions![0]!.dragged;
+		const set = dragged?.type === "roll-set" ? dragged.sets[0] : undefined;
+		const drop = set?.type === "roll" ? set.roll[0].outcome[0] : undefined;
 		if (
 			drop?.type !== "item" ||
 			typeof drop.destination !== "object" ||
@@ -94,8 +92,7 @@ it.effect(
 				},
 			];
 			const fixture = yield* createInventoryExecutionFx(config);
-			const { checkpoint: before, history: beforeHistory } =
-				yield* fixture.execution.captureDiagnosticsFx;
+			const before = yield* fixture.checkpointFx;
 			const result = yield* fixture.interactFx(
 				before.state.items[2]!.id,
 				before.state.items[0]!.id,
@@ -109,15 +106,11 @@ it.effect(
 					targetItemId: before.state.items[0]!.id,
 				},
 			});
-			const { checkpoint: after, history: afterHistory } =
-				yield* fixture.execution.captureDiagnosticsFx;
+			const after = yield* fixture.checkpointFx;
 			expect(after.state).toEqual(before.state);
 			expect(after.sequence).toBe(before.sequence);
 			expect(after.random).toEqual(before.random);
 			expect(after.identityCursor).toBeGreaterThan(before.identityCursor);
-			expect(afterHistory.entries.flatMap(({ events }) => events)).toEqual(
-				beforeHistory.entries.flatMap(({ events }) => events),
-			);
 			expect(
 				after.state.spaces.some(({ ownerId }) => ownerId === before.state.items[0]!.id),
 			).toBe(false);

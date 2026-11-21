@@ -1,6 +1,6 @@
 import { Data } from "effect";
-import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
+import type { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticsSchema";
+import type { DiagnosticPathSchema } from "~studio/game-config-diagnostic/schema/DiagnosticPathSchema";
 import type { ProjectRepositoryOperation } from "~studio/project-authoring/type/ProjectRepositoryOperation";
 
 /** One canonical studio-project repository operation failed. */

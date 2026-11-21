@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { admitGamePackFx } from "~/game-pack/fx/admitGamePackFx";
+import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
 
 interface Props {
 	readonly url: string;
@@ -8,7 +8,7 @@ interface Props {
 	readonly expectedProjectId: string;
 }
 
-/** CDN/cache responses become game input only after exact-byte release and project admission. */
+/** CDN/cache responses become game input only after exact-byte release, project and writer-major checks. */
 export const readGamePackFx = Effect.fn("readGamePackFx")(
 	({ url, expectedHash, expectedProjectId }: Props) =>
 		Effect.tryPromise(async (signal) => {
@@ -68,5 +68,10 @@ export const readGamePackFx = Effect.fn("readGamePackFx")(
 			if (pack.projectId !== expectedProjectId)
 				throw new Error("The game pack belongs to a different project.");
 			return pack;
-		}).pipe(Effect.tap(admitGamePackFx)),
+		}).pipe(
+			Effect.tap((pack) => {
+				const incompatibility = readSerakkiVersionIncompatibilityFn("Game", pack.serakki);
+				return incompatibility === undefined ? Effect.void : Effect.fail(incompatibility);
+			}),
+		),
 );

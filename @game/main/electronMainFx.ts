@@ -1,6 +1,5 @@
 // long-file: 407 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope } from "effect";
-import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
@@ -14,7 +13,6 @@ import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
-import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { admitApplicationInstanceFx } from "./admitApplicationInstanceFx";
@@ -26,7 +24,6 @@ import { createMainWindowFx } from "./createMainWindowFx";
 import { createSteamPlatformFx } from "./createSteamPlatformFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
-import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
 import { registerGameEngineIpcFx } from "./registerGameEngineIpcFx";
@@ -283,9 +280,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
-	const mainContext = yield* Effect.context<
-		FileSystem.FileSystem | Path.Path | ChildProcessSpawner
-	>();
 	const runBackendPromiseFn = yield* FiberSet.makeRuntimePromise<
 		FileSystem.FileSystem | Path.Path
 	>().pipe(Scope.provide(backendScope));
@@ -319,12 +313,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		preferences,
 		diagnosticDelivery: {
 			diagnostics,
-			writeIncidentFx: (incident) =>
-				writeLatestGameIncidentFx({
-					incident,
-					incidentsRoot: userDataPaths.game.incidents,
-					pathRoots,
-				}).pipe(Effect.provide(mainContext)),
 		},
 	};
 	const uninstallLocalBackendFn = yield* installLocalBackendFx(backend);
@@ -349,9 +337,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		clients,
 		releaseClientFn,
 	});
-	yield* registerEnginePerformanceIpcFx(userDataPaths.diagnostics, trustedRenderer).pipe(
-		Scope.provide(backendScope),
-	);
 	yield* registerGameEngineIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
 	yield* registerSerakkiElectronIpcFx({
 		developerMode,

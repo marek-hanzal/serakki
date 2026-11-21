@@ -9,6 +9,7 @@ import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeT
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
+	testGameDirectoryResources,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 const iconRead = vi.hoisted<{
@@ -29,7 +30,7 @@ let root = "";
 const run = Effect.runPromise;
 const writeGame = (path: string, id: string, version = "1.0", config = testGameDirectoryConfig) =>
 	Effect.runPromise(
-		writeTestGameDirectoryFx(path, config, id, version).pipe(
+		writeTestGameDirectoryFx(path, config, testGameDirectoryResources, id, version).pipe(
 			Effect.provide(TestNodeServicesLayer),
 		),
 	);

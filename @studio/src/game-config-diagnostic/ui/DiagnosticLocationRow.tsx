@@ -1,6 +1,6 @@
 import { Map as MapIcon } from "lucide-react";
 import { match } from "ts-pattern";
-import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
+import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";

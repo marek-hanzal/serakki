@@ -8,7 +8,6 @@ import type { InstalledGameFactory } from "~/installed-game/service/InstalledGam
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 
 /** Pins only the host dependencies needed by future Game creation; every request owns a fresh session. */
@@ -24,7 +23,6 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 	const clock = yield* Clock.Clock;
 	const onboardingPreferences = yield* GameOnboardingPreferences;
 	const diagnostics = yield* ApplicationDiagnostics;
-	const incidentStorage = yield* GameIncidentStorage;
 	return {
 		createFx: Effect.fn("InstalledGameFactory.createFx")((packageId: string) =>
 			createGameFx({
@@ -40,7 +38,6 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 				Effect.provideService(Clock.Clock, clock),
 				Effect.provideService(GameOnboardingPreferences, onboardingPreferences),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
-				Effect.provideService(GameIncidentStorage, incidentStorage),
 			),
 		),
 	} satisfies InstalledGameFactory;

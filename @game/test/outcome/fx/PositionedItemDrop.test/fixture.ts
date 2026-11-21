@@ -81,7 +81,7 @@ const receiveAny = {
 } satisfies InteractionSchema.Type;
 
 /** The actor's zero-time Line emits `outcomes`; the remote Board is initialized only with a target. */
-export const configFn = (outcomes: OutcomeSchema.Type[], remote: boolean) =>
+export const configFn = (outcomes: z.infer<typeof OutcomeSchema>[], remote: boolean) =>
 	createTestConfigFn({
 		items: [
 			{

@@ -39,12 +39,12 @@ export const AtmosphereLineUids = {
 const A = AtmosphereTestUids;
 const P = AtmosphereLineUids;
 
-const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): OutcomeSchema.Type => ({
+const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): z.infer<typeof OutcomeSchema> => ({
 	type: "atmosphere",
 	atmosphereUid,
 	duration,
 });
-const lineFn = (uid: number, outcome: OutcomeSchema.Type[]) => ({
+const lineFn = (uid: number, outcome: z.infer<typeof OutcomeSchema>[]) => ({
 	uid,
 	title: `Line ${uid}`,
 	runtimeMs: 0,

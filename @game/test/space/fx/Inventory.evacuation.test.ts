@@ -46,7 +46,7 @@ it.effect(
 			];
 			const fixture = yield* createInventoryExecutionFx(config);
 			yield* fixture.enterFx(4);
-			const viewed = yield* fixture.enterFx(2);
+			yield* fixture.enterFx(2);
 			yield* fixture.interactFx(2, 4);
 			const after = yield* fixture.stateFx;
 			const destination = after.spaces.find(
@@ -57,14 +57,12 @@ it.effect(
 				inventoryCheckpointFn().state.spaces[0],
 				destination,
 			]);
-			expect(yield* fixture.navigationFx).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: viewed.currentSpace,
-					currentSpace: destination.id,
-					destroyedSpaceUid: U.room,
-				},
-			]);
+			expect(yield* fixture.navigationFx).toMatchObject({
+				reason: "destroyed",
+				destroyedSpaceUid: U.room,
+				destinationSpaceUid: U.initial,
+				home: false,
+			});
 		}),
 );
 it.effect(
@@ -98,13 +96,7 @@ it.effect(
 			const destination = after.spaces.find(({ creatingDef }) => creatingDef === U.initial)!;
 			expect(after.currentSpace).toBe(destination.id);
 			expect(after.spaces.some(({ id }) => id === viewed.currentSpace)).toBe(false);
-			expect(yield* fixture.navigationFx).toEqual([
-				{
-					type: "current-space:changed",
-					previousSpace: viewed.currentSpace,
-					currentSpace: destination.id,
-				},
-			]);
+			expect(yield* fixture.navigationFx).toBeNull();
 		}),
 );
 it.effect(
@@ -147,6 +139,6 @@ it.effect(
 			expect(after.state.previousSpace).toBe(before.state.previousSpace);
 			expect(after.state.jobs).toEqual(before.state.jobs);
 			expect(after.random).toEqual(before.random);
-			expect(yield* fixture.navigationFx).toEqual([]);
+			expect(yield* fixture.navigationFx).toBeNull();
 		}),
 );

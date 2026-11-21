@@ -71,13 +71,6 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 
 window.addEventListener("message", (event: MessageEvent<unknown>) => {
 	if (event.source !== window || event.origin !== window.location.origin) return;
-	const performanceConnect =
-		event.data === SerakkiElectronApi.channels.enginePerformanceConnect &&
-		event.ports.length === 1;
-	if (performanceConnect)
-		ipcRenderer.postMessage(event.data, null, [
-			...event.ports,
-		]);
 	if (
 		// biome-ignore lint/plugin/review-long-condition: The renderer handshake admits one engine channel, a string connection ID and exactly one port after checking the incoming shape.
 		typeof event.data === "object" &&

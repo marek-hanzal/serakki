@@ -1,3 +1,4 @@
+import type { z } from "zod";
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -12,7 +13,7 @@ import {
 } from "./PositionedItemDrop.test/fixture";
 
 /** Optionally places a working target on the remote Board, then completes the actor's Line once. */
-const runFx = Effect.fn(function* (outcomes: OutcomeSchema.Type[], targetX: number | undefined) {
+const runFx = Effect.fn(function* (outcomes: z.infer<typeof OutcomeSchema>[], targetX: number | undefined) {
 	const engine = yield* createStartedEngineFixtureFx({
 		config: prepareGameConfigFn(configFn(outcomes, targetX !== undefined)),
 	});
