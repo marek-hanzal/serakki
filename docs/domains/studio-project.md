@@ -15,7 +15,7 @@ Repository operations live in [`ProjectRepository`](../../@studio/src/project-au
 | Native import and directory dialogs | [registerStudioProjectIpcFx](../../@studio/main/studio-project/ipc/registerStudioProjectIpcFx.ts) |
 | Build admission and output rules | [BuildCommandAtoms](../../@studio/src/studio-build/atom/BuildCommandAtoms.ts), [createBuildOperationsFx](../../@studio/src/project-authoring/fx/createBuildOperationsFx.ts) |
 | Export and Save as | [exportStudioProjectFx](../../@studio/src/project-authoring/fx/exportStudioProjectFx.ts), [saveStudioBuildFx](../../@studio/src/studio-build/fx/saveStudioBuildFx.ts), shared [saveDirectoryFx](../../@studio/src/browser/fx/saveDirectoryFx.ts) |
-| Route execution retirement before Board release | [createDocumentRouteSessionFx](../../@studio/src/application-shell/fx/createDocumentRouteSessionFx.ts) |
+| Route execution retirement before Board release | [createDocumentRouteSessionFx](../../@studio/src/routing/fx/createDocumentRouteSessionFx.ts) |
 
 ## Transport and ownership
 

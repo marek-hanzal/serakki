@@ -5,8 +5,8 @@ import { match } from "ts-pattern";
 import type { Game } from "~/installed-game/type/Game";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { requestRendererCloseFx } from "~/renderer/fx/requestRendererCloseFx";
 import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
 
 type GameMenuCommand = "save" | "save-and-exit";

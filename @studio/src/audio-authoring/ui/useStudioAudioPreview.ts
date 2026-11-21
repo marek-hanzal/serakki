@@ -12,7 +12,7 @@ import {
 	useSyncExternalStore,
 } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { useResourceUrls } from "~studio/authoring-session/ui/useResourceUrls";
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";

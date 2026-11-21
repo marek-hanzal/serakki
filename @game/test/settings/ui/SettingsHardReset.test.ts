@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { act, createElement, type ComponentProps } from "react";
 import { RouterProvider } from "@tanstack/react-router";
 import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";

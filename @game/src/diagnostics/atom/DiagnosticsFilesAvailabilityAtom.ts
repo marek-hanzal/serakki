@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 
 export const DiagnosticsFilesAvailabilityAtom = RendererCommandRuntime.atom(
 	Effect.map(DiagnosticsFiles, (files) => ({

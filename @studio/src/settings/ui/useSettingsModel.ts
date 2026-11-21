@@ -9,7 +9,7 @@ import {
 	useMemo,
 	type MouseEvent,
 } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 import { GraphicsSettingsAtom } from "~/settings/atom/GraphicsSettingsAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";

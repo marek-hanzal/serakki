@@ -2,7 +2,7 @@ import { useMatches } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 export namespace useItemNotFoundDiagnostic {

@@ -8,7 +8,7 @@ import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { DiagnosticsFilesAvailabilityAtom } from "~/diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import { ExportDiagnosticsAtom } from "~/diagnostics/atom/ExportDiagnosticsAtom";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";

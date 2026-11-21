@@ -1,7 +1,7 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useCallback, useRef } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";

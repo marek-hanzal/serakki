@@ -8,7 +8,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 | --- | --- |
 | Entry route and its continuation | [`enter-game` route](../../@game/src/@routes/_app/enter-game/$packageId.tsx), [`useNativeGameEntryNavigation`](../../@game/src/game-onboarding/ui/useNativeGameEntryNavigation.ts) (Router retains settlement) |
 | Save-state decision shared with installed bootstrap | [`readGameEntryStateFx`](../../@game/src/game-onboarding/fx/readGameEntryStateFx.ts) → [`readGameSaveStateFx`](../../@game/src/installed-game/fx/readGameSaveStateFx.ts) |
-| Welcome media lease and `serakki-entry` transition | [`createRouteLeaseFx`](../../@game/src/application-shell/fx/createRouteLeaseFx.ts), [`resolveRouteViewTransitionTypesFx`](../../@game/src/application-shell/fx/resolveRouteViewTransitionTypesFx.ts) |
+| Welcome media lease and `serakki-entry` transition | [`createRouteLeaseFx`](../../@game/src/routing/fx/createRouteLeaseFx.ts), [`resolveRouteViewTransitionTypesFx`](../../@game/src/routing/fx/resolveRouteViewTransitionTypesFx.ts) |
 | Installed entry receipt after first real Board readiness | [`EnteredGameBoard`](../../@game/src/game-onboarding/ui/EnteredGameBoard.tsx), [`createGameEntryAcknowledgementFx`](../../@game/src/game-onboarding/fx/createGameEntryAcknowledgementFx.ts) |
 | Stored `tutorialSeen` | `settings/createPreferencesFx`; Electron via [`createHttpPreferencesFx`](../../@game/src/settings/fx/createHttpPreferencesFx.ts) |
 | Practice sessions | [`createTutorialGameFx`](../../@game/src/game-onboarding/fx/createTutorialGameFx.ts) over the save-less [`createExampleGameFx`](../../@game/src/playable-game/fx/createExampleGameFx.ts) shared with the website demos, borrowing `game-worker`, `game-shell` and [`game-scene`](game-scene.md) |

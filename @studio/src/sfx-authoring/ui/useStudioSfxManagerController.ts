@@ -7,8 +7,8 @@ import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { use, useCallback, useMemo, useState } from "react";
 
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";

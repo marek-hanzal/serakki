@@ -1,7 +1,7 @@
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { useEffect, useState } from "react";
 import { Cause, Effect, Exit } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createTutorialGameFx } from "~/game-onboarding/fx/createTutorialGameFx";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 

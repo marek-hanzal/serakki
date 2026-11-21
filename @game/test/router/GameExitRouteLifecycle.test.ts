@@ -1,5 +1,5 @@
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 

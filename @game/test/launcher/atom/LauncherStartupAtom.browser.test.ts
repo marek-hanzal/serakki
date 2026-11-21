@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import {

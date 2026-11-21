@@ -29,9 +29,9 @@ vi.mock("~/primitive/ui/PrimaryButton", async (importOriginalFn) => {
 		},
 	};
 });
-vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) => {
+vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~/application-shell/ui/RootFatalErrorView")>();
+		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {

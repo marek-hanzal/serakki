@@ -1,4 +1,4 @@
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { Effect } from "effect";
 
 import { openDiagnosticDirectoryFx } from "~/diagnostics/fx/openDiagnosticDirectoryFx";

@@ -3,8 +3,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { requestRendererCloseFx } from "~/renderer/fx/requestRendererCloseFx";
 
 export namespace MainMenuExitCommandAtom {
 	export type State =

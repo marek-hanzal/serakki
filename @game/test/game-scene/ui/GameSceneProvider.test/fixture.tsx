@@ -4,7 +4,7 @@ import { StrictMode, act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRuntimeContext";

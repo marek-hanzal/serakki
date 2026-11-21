@@ -5,7 +5,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";

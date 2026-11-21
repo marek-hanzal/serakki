@@ -5,7 +5,7 @@ import { expect, it } from "@effect/vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 

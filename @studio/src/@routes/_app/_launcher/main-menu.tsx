@@ -6,8 +6,8 @@ import { MenuStyle } from "~/primitive/constant/MenuStyle";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { requestRendererCloseFx } from "~/renderer/fx/requestRendererCloseFx";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
 
 export const Route = createFileRoute("/_app/_launcher/main-menu")({

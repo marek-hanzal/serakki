@@ -7,7 +7,7 @@ import type { useStudioResourceDeleteController } from "~studio/resource-authori
 import { useStudioArtworkDeleteController } from "~studio/artwork-authoring/ui/useStudioArtworkDeleteController";
 import { useStudioImageDeleteController } from "~studio/image-authoring/ui/useStudioImageDeleteController";
 import { useStudioAudioResourceDeleteController } from "~studio/audio-authoring/ui/useStudioAudioResourceDeleteController";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";

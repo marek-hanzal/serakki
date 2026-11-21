@@ -3,7 +3,7 @@ import { Cause, Deferred, Effect, Exit, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import type { Game } from "~/installed-game/type/Game";

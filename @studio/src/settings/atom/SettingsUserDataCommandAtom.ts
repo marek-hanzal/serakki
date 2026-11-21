@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { createSettingsDirectoryCommandAtomFx } from "~/settings/fx/createSettingsDirectoryCommandAtomFx";
 import { ApplicationUserData } from "~studio/data/service/ApplicationUserData";
 

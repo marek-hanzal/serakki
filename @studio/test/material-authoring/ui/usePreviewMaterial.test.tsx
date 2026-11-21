@@ -71,7 +71,7 @@ vi.mock("~studio/authoring-session/ui/useResourceUrl", () => ({
 		return url;
 	},
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runPromiseExit: Effect.runPromiseExit,
 		runSyncExit: (effect: Effect.Effect<unknown, unknown, ApplicationDiagnostics>) =>

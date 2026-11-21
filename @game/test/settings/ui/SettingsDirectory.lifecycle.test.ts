@@ -2,7 +2,7 @@
 import { Effect } from "effect";
 import { act, createElement, type ComponentProps } from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
 import { SettingsDiagnosticsCommandAtom } from "~/settings/atom/SettingsDiagnosticsCommandAtom";
 import { SettingsUserDataCommandAtom } from "~/settings/atom/SettingsUserDataCommandAtom";

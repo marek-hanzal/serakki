@@ -13,7 +13,7 @@ The `game-worker` domain owns the server, client, scheduler, publication and tra
 | Canonical browser Worker entry and scoped execution root | [gameEngine.worker](../../@web/src/game-worker/worker/gameEngine.worker.ts) |
 | Shared C++ execution and semantic projections for both bindings | [createEngineWorkerExecutionFx](../../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts) ([engine-worker](engine-worker.md)) |
 | Interaction source, Item hold, target validation and drop | [C++ presentation owner](../../@engine/src/session/presentation.hpp) |
-| Host system pause source and retirement | [bindGameWorkerHostFx](../../@game/src/playable-game/fx/bindGameWorkerHostFx.ts), [RendererLifecycle](../../@game/src/application-runtime/service/RendererLifecycle.ts) |
+| Host system pause source and retirement | [bindGameWorkerHostFx](../../@game/src/playable-game/fx/bindGameWorkerHostFx.ts), [RendererLifecycle](../../@game/src/renderer/service/RendererLifecycle.ts) |
 
 Admission, projection credit, interaction identity and shutdown share one session lifetime. There is no second Runtime store, generic RPC registry or command hierarchy.
 
@@ -88,7 +88,7 @@ prepared → active → closing → closed
 - Each reason keeps exact optional holder identities, so a retired scene's `loading` claim cannot release its successor's.
 - Holders stay host-local. The wire carries one revisioned paused boolean, sent only on change.
 - A `loading` pause joins the reply's applied view sequence, so scene preparation includes the last in-flight Tick.
-- `system` comes from the host's [`RendererLifecycle`](../../@game/src/application-runtime/service/RendererLifecycle.ts): Electron suspend/lock state or browser document visibility. The Worker never derives pause from time gaps. A native resume does not close Game Menu.
+- `system` comes from the host's [`RendererLifecycle`](../../@game/src/renderer/service/RendererLifecycle.ts): Electron suspend/lock state or browser document visibility. The Worker never derives pause from time gaps. A native resume does not close Game Menu.
 
 ### Close and saves
 

@@ -6,8 +6,8 @@ import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSecti
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useParams } from "@tanstack/react-router";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";

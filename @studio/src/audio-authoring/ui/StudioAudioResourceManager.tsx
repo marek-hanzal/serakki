@@ -7,7 +7,7 @@ import { Scrollable } from "~/primitive/ui/Scrollable";
 import { Markdown } from "~/primitive/ui/Markdown";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
 import { match, P } from "ts-pattern";
 import type { ReactNode } from "react";

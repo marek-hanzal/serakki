@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { act, type ComponentProps } from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import type { useSettingsModel } from "~/settings/ui/useSettingsModel";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";

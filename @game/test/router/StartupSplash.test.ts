@@ -1,4 +1,4 @@
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 // @vitest-environment jsdom
 

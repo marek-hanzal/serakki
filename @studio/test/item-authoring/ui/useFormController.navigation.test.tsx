@@ -20,8 +20,8 @@ import {
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

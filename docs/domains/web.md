@@ -10,7 +10,7 @@
 | Demo UID bindings and build-time projection from the CLI pack | [site.json](../../@web/site.json), [build/site.ts](../../@web/build/site.ts), [Vite/Nitro config](../../@web/vite.config.ts) |
 | Runtime admission of injected page and demo metadata | [SiteContentSchema](../../@web/src/site-home/schema/SiteContentSchema.ts) |
 | Desktop/mobile selection (1280px boundary) | `site-shell` via [Home](../../@web/src/site-home/ui/Home.tsx) |
-| The only foreground loading indicator, driven by router `status` | [NavigationProgress](../../@studio/src/application-shell/ui/NavigationProgress.tsx) (Studio) |
+| The only foreground loading indicator, driven by router `status` | [NavigationProgress](../../@studio/src/routing/ui/NavigationProgress.tsx) (Studio) |
 
 ## Sources and publication
 

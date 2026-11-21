@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import { ExportDiagnosticsAtom } from "~/diagnostics/atom/ExportDiagnosticsAtom";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 const exportFx = vi.fn<() => Effect.Effect<boolean, unknown>>();
 const registries: AtomRegistry.AtomRegistry[] = [];

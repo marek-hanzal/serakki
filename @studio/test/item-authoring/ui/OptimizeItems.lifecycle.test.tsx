@@ -4,7 +4,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

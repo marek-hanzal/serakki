@@ -4,7 +4,7 @@ import type { VersionPartsSchema } from "~studio/game-version/schema/VersionPart
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/atom/StudioProjectReplacementEpochAtom";
 import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 

@@ -2,7 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 /**

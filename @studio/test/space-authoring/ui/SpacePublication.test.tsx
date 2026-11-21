@@ -14,7 +14,7 @@ import type { StudioNumberControl } from "~studio/studio-control/ui/StudioNumber
 import type { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import type { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import { mountFormFn, projectFn, space } from "./SpacePublication.test/fixture";
 

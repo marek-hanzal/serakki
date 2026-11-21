@@ -5,7 +5,7 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { isMatching, P } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";

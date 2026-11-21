@@ -1,12 +1,12 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { RootContext } from "~/application-shell/context/RootContext";
-import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import type { RootContext } from "~/routing/context/RootContext";
+import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
-import { ScrollToTopSelectors } from "~studio/application-shell/constant/ScrollToTopSelectors";
-import { resolveRouteViewTransitionTypesFx } from "~web/application-shell/fx/resolveRouteViewTransitionTypesFx";
+import { ScrollToTopSelectors } from "~studio/routing/constant/ScrollToTopSelectors";
+import { resolveRouteViewTransitionTypesFx } from "~web/routing/fx/resolveRouteViewTransitionTypesFx";
 import { waitForVisibleArtworkFx } from "~web/site-artwork/fx/waitForVisibleArtworkFx";
 import type { StudioDemoActivation } from "~web/studio-demo/type/StudioDemoActivation";
 import { routeTree } from "./routeTree.gen";

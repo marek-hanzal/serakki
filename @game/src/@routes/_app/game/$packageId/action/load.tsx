@@ -4,8 +4,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
-import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";

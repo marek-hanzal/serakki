@@ -2,7 +2,7 @@
 import { useStudioUidCreation } from "~studio/authoring-session/ui/useStudioUidCreation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
 import { isMatching, match, P } from "ts-pattern";
@@ -14,7 +14,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { FormValues } from "~studio/item-authoring/type/FormValues";
 import { createFormSchema } from "~studio/item-authoring/schema/createFormSchema";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { saveFx } from "~studio/item-authoring/fx/saveFx";
 import { StudioForm } from "~studio/authoring-form/ui/StudioForm";

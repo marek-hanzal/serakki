@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { Effect, Layer } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 

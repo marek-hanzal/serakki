@@ -1,5 +1,5 @@
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { Effect, Layer } from "effect";

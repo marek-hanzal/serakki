@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 

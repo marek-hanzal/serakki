@@ -9,7 +9,7 @@ import {
 import { Cause, Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 

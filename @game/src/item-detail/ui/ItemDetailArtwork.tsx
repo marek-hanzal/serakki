@@ -2,7 +2,7 @@ import type { Exit } from "effect";
 import { ImageOff, LoaderCircle } from "lucide-react";
 import { useContext, useEffect, useState, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ItemDetailArtworkContext } from "~/item-detail/context/ItemDetailArtworkContext";
 import type { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtworkFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

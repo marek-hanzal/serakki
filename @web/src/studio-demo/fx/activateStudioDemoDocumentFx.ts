@@ -1,10 +1,10 @@
 import type { AnyRouter } from "@tanstack/react-router";
 import { Effect, Layer, Scope } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
-import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~studio/routing/fx/createDocumentRouteSessionFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
-import type { RootContext } from "~/application-shell/context/RootContext";
+import type { RootContext } from "~/routing/context/RootContext";
 import { createBrowserClipboardFx } from "~web/clipboard/fx/createBrowserClipboardFx";
 import { createMemoryStudioLayerFx } from "~web/studio-demo/fx/createMemoryStudioLayerFx";
 import { createStudioDemoSeedFx } from "~web/studio-demo/fx/createStudioDemoSeedFx";

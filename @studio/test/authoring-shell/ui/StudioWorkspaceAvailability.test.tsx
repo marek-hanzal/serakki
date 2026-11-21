@@ -11,7 +11,7 @@ const admission = vi.hoisted(() => ({
 	build: vi.fn(),
 }));
 
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		contextEffect: Effect.succeed(Context.empty()),
 		runSync: Effect.runSync,

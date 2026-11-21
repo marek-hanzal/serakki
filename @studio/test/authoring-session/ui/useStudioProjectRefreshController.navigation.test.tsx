@@ -4,7 +4,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 beforeAll(() => {
@@ -27,7 +27,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProjectRefreshController } from "~studio/authoring-session/ui/useStudioProjectRefreshController";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";

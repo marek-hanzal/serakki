@@ -4,8 +4,8 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 import { Effect } from "effect";
 import { z } from "zod";
 
-import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { FailedGameActionErrorPage } from "~/installed-game/ui/FailedGameActionErrorPage";
 

@@ -1,7 +1,7 @@
 import { Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { isMatching, match } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";

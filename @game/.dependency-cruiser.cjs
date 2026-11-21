@@ -146,7 +146,7 @@ module.exports = {
 					"^src/[^\\n]*/ui(?:/|$)",
 					"^src/@routes(?:/|$)",
 					"^src/(?:client|router|server|start)[.]tsx?$|^src/routeTree[.]gen[.]ts$",
-					"^src/application-shell/fn/createDocumentRootRouteFn[.]tsx$",
+					"^src/routing/fn/createDocumentRootRouteFn[.]tsx$",
 				],
 			},
 			to: {
@@ -334,12 +334,12 @@ module.exports = {
 			from: {
 				path: "^(?:src|main|preload|utility|contract)(?:/|$)",
 				pathNot: [
-					"^src/renderer-bootstrap(?:/|$)",
+					"^src/renderer/fx/(?:bootstrapRendererFx|activateDesktopDocumentFx)[.]ts$",
 					"^src/router[.]tsx$",
 				],
 			},
 			to: {
-				path: "^src/renderer-bootstrap(?:/|$)",
+				path: "^src/renderer/fx/(?:bootstrapRendererFx|activateDesktopDocumentFx)[.]ts$",
 			},
 		},
 		{

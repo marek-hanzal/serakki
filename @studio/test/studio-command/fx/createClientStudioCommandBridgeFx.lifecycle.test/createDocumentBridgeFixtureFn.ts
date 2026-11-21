@@ -7,9 +7,9 @@ import { Context, Deferred, Effect, Layer, ManagedRuntime, Scope, SubscriptionRe
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { vi } from "vitest";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import type { RootContext } from "~/application-shell/context/RootContext";
-import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import type { RootContext } from "~/routing/context/RootContext";
+import { createDocumentRouteSessionFx } from "~studio/routing/fx/createDocumentRouteSessionFx";
 import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
@@ -22,7 +22,7 @@ import { StudioProjectHost } from "~studio/project-authoring/service/StudioProje
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";

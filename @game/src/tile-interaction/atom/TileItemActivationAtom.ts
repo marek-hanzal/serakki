@@ -1,4 +1,4 @@
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRef from "effect/reactivity/AtomRef";
@@ -7,7 +7,7 @@ import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameA
 import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
 import { toDiagnosticValueFn } from "~/diagnostics/fn/toDiagnosticValueFn";
 import { writeDiagnosticRecordFx } from "~/diagnostics/fx/writeDiagnosticRecordFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 

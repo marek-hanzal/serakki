@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import { useGamePresentationRetirement } from "~/game-shell/ui/useGamePresentationRetirement";
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: Effect.runSync,
 	},

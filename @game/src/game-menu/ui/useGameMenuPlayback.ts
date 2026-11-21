@@ -2,8 +2,8 @@ import type { GamePresentation } from "~/playable-game/type/GamePresentation";
 import { Cause, Effect, Fiber } from "effect";
 import { useCallback, useLayoutEffect } from "react";
 
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 

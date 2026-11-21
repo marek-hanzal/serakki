@@ -1,4 +1,4 @@
-import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
+import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-router";
 import { Effect } from "effect";

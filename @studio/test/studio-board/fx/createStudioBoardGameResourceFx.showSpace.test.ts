@@ -2,7 +2,7 @@ import { Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";

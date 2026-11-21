@@ -3,8 +3,8 @@ import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSc
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { use, useMemo } from "react";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";

@@ -5,8 +5,8 @@ import { act, type ChangeEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { useStudioArtworkManagerController } from "~studio/artwork-authoring/ui/useStudioArtworkManagerController";
 import type { useStudioImageManagerController } from "~studio/image-authoring/ui/useStudioImageManagerController";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { createFixtureFn } from "./StudioVisualCatalog.shortcuts.test/fixture";
 

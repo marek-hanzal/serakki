@@ -5,7 +5,7 @@ import { Effect, Layer } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import {
 	createDetailProjectionFn,

@@ -1,8 +1,8 @@
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { useAtomSet } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioProjectRefreshController } from "~studio/authoring-session/ui/useStudioProjectRefreshController";
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

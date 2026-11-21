@@ -7,7 +7,7 @@ import { routeTree } from "~/routeTree.gen";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 import {
 	createTestRendererRuntime,
 	type TestRendererRuntimeProps,
@@ -20,9 +20,9 @@ import {
 } from "./GameLoadRouteLifecycle.test/fixture";
 
 let fatal: unknown;
-vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) => {
+vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~/application-shell/ui/RootFatalErrorView")>();
+		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {

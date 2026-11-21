@@ -2,7 +2,7 @@
 import { Cause, Effect, Exit } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import {
 	createResourceFn,

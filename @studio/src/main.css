@@ -7,8 +7,8 @@
 @import "./studio-control/ui/studio-control.css";
 @import "../../@game/src/primitive/ui/failure-screen.css";
 @import "../../@game/src/game-shell/ui/game-shell.css";
-@import "../../@game/src/application-shell/ui/route-transitions.css";
-@import "./application-shell/ui/route-transitions.css";
+@import "../../@game/src/routing/ui/route-transitions.css";
+@import "./routing/ui/route-transitions.css";
 
 @source ".";
 

@@ -9,7 +9,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { BoardSurface } from "~/game-scene/ui/BoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 const ActorIds = {
 	producer: 10035,

@@ -1,4 +1,4 @@
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~web/website-runtime/fx/createBrowserRendererLifecycleFx";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";

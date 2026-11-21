@@ -5,10 +5,10 @@ import { Canvas } from "~/primitive/ui/Canvas";
 import { GameLanguageProvider } from "~/game-language/ui/GameLanguageProvider";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { LauncherAudio } from "~/launcher/ui/LauncherAudio";
-import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
-import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
-import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
-import type { RootContext } from "~/application-shell/context/RootContext";
+import { GraphicsUnavailablePage } from "~/routing/ui/GraphicsUnavailablePage";
+import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";
+import { RootFatalErrorView } from "~/routing/ui/RootFatalErrorView";
+import type { RootContext } from "~/routing/context/RootContext";
 import stylesheetUrl from "~/main.css?url";
 import launcherStylesheetUrl from "~/launcher/ui/launcher.css?url";
 export const Route = createFileRoute("/_app")({

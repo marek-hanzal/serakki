@@ -6,7 +6,7 @@ import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnos
 import { createClientStudioCommandBridgeFx } from "~studio/studio-command/fx/createClientStudioCommandBridgeFx";
 import type { StudioCommandTransport } from "~studio/studio-command/service/StudioCommandTransport";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

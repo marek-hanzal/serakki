@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { GraphicsSettingsAtom } from "~/settings/atom/GraphicsSettingsAtom";
 import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
 import type { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";

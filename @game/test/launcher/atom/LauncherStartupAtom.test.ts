@@ -2,7 +2,7 @@
 import { Cause, Effect, Exit, Layer, Scope } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { TestPreferences } from "~test/support/TestPreferences";

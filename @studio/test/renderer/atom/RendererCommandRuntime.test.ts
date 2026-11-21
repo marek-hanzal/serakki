@@ -1,0 +1,81 @@
+import { Effect, Layer } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { afterEach, describe, expect, it } from "vitest";
+
+const state = {
+	acquired: 0,
+	released: 0,
+};
+
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
+import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
+
+Effect.runSync(
+	RendererRuntime.installFx(
+		Layer.effect(
+			ProjectRepository,
+			Effect.acquireRelease(
+				Effect.sync(() => {
+					state.acquired += 1;
+					return UnavailableStudioProjectRepository;
+				}),
+				() =>
+					Effect.sync(() => {
+						state.released += 1;
+					}),
+			),
+		),
+	),
+);
+
+const publishedAtom = Atom.make<ProjectRepository.Service | undefined>(undefined);
+const commandAtom = RendererCommandRuntime.fn(() =>
+	Effect.gen(function* () {
+		const repository = yield* ProjectRepository;
+		const registry = yield* AtomRegistry.AtomRegistry;
+		yield* Atom.set(publishedAtom, repository);
+		return {
+			repository,
+			registry,
+		};
+	}),
+);
+const registries: AtomRegistry.AtomRegistry[] = [];
+
+afterEach(async () => {
+	for (const registry of registries.splice(0)) registry.dispose();
+	await RendererRuntime.dispose();
+});
+
+describe("Renderer command Context boundary", () => {
+	it("defers process acquisition, publishes through the active registry and leaves process release to its root", async () => {
+		expect(state.acquired).toBe(0);
+		const first = AtomRegistry.make();
+		const second = AtomRegistry.make();
+		registries.push(first, second);
+		const unmounts = [];
+		let firstRepository: ProjectRepository.Service | undefined;
+		for (const registry of registries) {
+			unmounts.push(registry.mount(commandAtom), registry.mount(publishedAtom));
+			registry.set(commandAtom, undefined);
+			const result = await Effect.runPromise(
+				AtomRegistry.getResult(registry, commandAtom, {
+					suspendOnWaiting: true,
+				}),
+			);
+			expect(result.registry).toBe(registry);
+			expect(registry.get(publishedAtom)).toBe(result.repository);
+			if (firstRepository === undefined) firstRepository = result.repository;
+			else expect(result.repository).toBe(firstRepository);
+		}
+		expect(state.acquired).toBe(1);
+		for (const unmountFn of unmounts) unmountFn();
+		for (const registry of registries.splice(0)) registry.dispose();
+		expect(state.released).toBe(0);
+		await RendererRuntime.dispose();
+		expect(state.released).toBe(1);
+	});
+});

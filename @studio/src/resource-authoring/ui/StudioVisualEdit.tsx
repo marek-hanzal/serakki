@@ -3,7 +3,7 @@ import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
 import { FileQuestion } from "lucide-react";
 

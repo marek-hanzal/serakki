@@ -4,7 +4,7 @@ import { Cause, Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx";

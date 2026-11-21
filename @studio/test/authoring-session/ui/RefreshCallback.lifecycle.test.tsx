@@ -4,9 +4,9 @@ import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./RefreshCallback.test/fixture";
 

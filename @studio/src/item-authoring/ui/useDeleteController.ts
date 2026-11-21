@@ -5,7 +5,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";

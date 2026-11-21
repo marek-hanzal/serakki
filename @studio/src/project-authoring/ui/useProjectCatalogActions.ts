@@ -3,7 +3,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useCallback, useContext, useEffect, useRef } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { StudioProjectTransfer } from "~studio/project-authoring/service/StudioProjectTransfer";
 import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/StudioProjectDirectoryHost";

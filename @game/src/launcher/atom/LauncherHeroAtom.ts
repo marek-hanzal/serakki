@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 
 /** Resolves and preloads the application's Hero for one attempt. */

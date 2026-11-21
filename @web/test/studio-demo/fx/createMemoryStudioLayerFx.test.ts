@@ -2,9 +2,9 @@ import { Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";

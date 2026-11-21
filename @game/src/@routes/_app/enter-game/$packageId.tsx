@@ -1,5 +1,5 @@
 import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
-import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
+import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option, Scope } from "effect";
@@ -9,7 +9,7 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { GameEntry } from "~/game-onboarding/ui/GameEntry";
 import { useGameEntryErrorController } from "~/game-onboarding/ui/useGameEntryErrorController";
 import { useNativeGameEntryNavigation } from "~/game-onboarding/ui/useNativeGameEntryNavigation";
-import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
+import { createRouteLeaseFx } from "~/routing/fx/createRouteLeaseFx";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";

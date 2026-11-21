@@ -8,7 +8,7 @@ import { setCursorSizeAtom } from "~/settings/atom/setCursorSizeAtom";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import {
 	useCallback,

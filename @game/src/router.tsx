@@ -3,9 +3,9 @@ import type { Router } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
+import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
 export const getRouter = (): Router<typeof routeTree, "never", false> =>
 	Effect.runSync(
 		createSerakkiRouterFx({
@@ -18,7 +18,7 @@ export const getRouter = (): Router<typeof routeTree, "never", false> =>
 				Effect.flatMap(
 					Effect.promise(
 						createClientOnlyFn(
-							() => import("~/renderer-bootstrap/fx/activateDesktopDocumentFx"),
+							() => import("~/renderer/fx/activateDesktopDocumentFx"),
 						),
 					),
 					({ activateDesktopDocumentFx }) => activateDesktopDocumentFx(props),

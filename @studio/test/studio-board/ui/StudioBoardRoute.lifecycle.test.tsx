@@ -9,10 +9,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";

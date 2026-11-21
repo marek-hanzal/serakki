@@ -4,8 +4,8 @@ import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";

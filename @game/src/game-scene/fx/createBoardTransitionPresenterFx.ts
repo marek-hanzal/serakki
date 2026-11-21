@@ -2,7 +2,7 @@
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Cause, Deferred, Effect, Exit, Scope } from "effect";
 import { match, P } from "ts-pattern";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 interface Props {

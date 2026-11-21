@@ -9,10 +9,10 @@ import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectro
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
+import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
 import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
 import { SoundPreferences } from "~studio/settings/service/SoundPreferences";

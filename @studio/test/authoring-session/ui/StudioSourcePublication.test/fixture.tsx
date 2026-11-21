@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioProjectProvider } from "~studio/authoring-session/ui/StudioProjectProvider";
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";

@@ -37,7 +37,7 @@ afterEach(async () => {
 	fixture = undefined;
 	vi.restoreAllMocks();
 });
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 const useItemFn = () => {
 	const item = RendererAtomRegistry.get(StudioProjectAtom("view-a"))?.config.itemById.get(

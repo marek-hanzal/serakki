@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import {

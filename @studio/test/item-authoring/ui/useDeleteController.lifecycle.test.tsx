@@ -2,7 +2,7 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 // @vitest-environment jsdom
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { mountFn, pathFn, projectFn, readFn } from "./useDeleteController.lifecycle.test/fixture";
 

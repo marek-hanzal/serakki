@@ -1,7 +1,7 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createArtworkPreviewFx } from "~studio/tile-rendering/fx/createArtworkPreviewFx";
 
 export namespace useArtworkPreviewController {

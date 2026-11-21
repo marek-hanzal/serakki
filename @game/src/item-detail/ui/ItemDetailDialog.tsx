@@ -6,7 +6,7 @@ import "./item-detail-transitions.css";
 import { X } from "lucide-react";
 import { match } from "ts-pattern";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";

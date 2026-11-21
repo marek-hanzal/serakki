@@ -3,7 +3,7 @@ import { useMatch, useMatches } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect } from "react";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { PackageAudio } from "~/game-audio/service/PackageAudio";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";

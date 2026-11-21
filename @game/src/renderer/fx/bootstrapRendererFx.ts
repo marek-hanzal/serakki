@@ -1,0 +1,95 @@
+import type { RegisteredRouter } from "@tanstack/react-router";
+import { bootstrapPreferencesFx } from "~/settings/fx/bootstrapPreferencesFx";
+import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
+import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";
+import { Deferred, Effect, Exit, Option, Scope } from "effect";
+
+import { bootstrapGameDirectoryCatalogFx } from "~/game-catalog/fx/bootstrapGameDirectoryCatalogFx";
+import { bootstrapRendererLifecycleFx } from "~/renderer/fx/bootstrapRendererLifecycleFx";
+import { bootstrapRendererControlledCloseFx } from "~/renderer/fx/bootstrapRendererControlledCloseFx";
+import { installRendererNativeDragGuardFx } from "~/renderer/fx/installRendererNativeDragGuardFx";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
+import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
+import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
+
+/** Owns the ordered renderer-process bootstrap from platform adapters to React. */
+export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
+	(
+		router: RegisteredRouter,
+		lifecycle: Pick<Window["serakki"]["lifecycle"], "onBeforeCloseFn" | "onBeforeCloseReadyFn">,
+	) =>
+		Effect.gen(function* () {
+			const rootElement = document.body;
+			// All bootstrap producers retire together before the host, including failed partial admission.
+			const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
+			const connection = yield* BackendConnection;
+			const gameOwner = yield* Effect.serviceOption(GameEngineResourceFx);
+			const replaced = yield* Deferred.make<void>();
+			let current = true;
+			const onSessionReplacedFn = () => {
+				if (!current) return;
+				current = false;
+				const retirement = Effect.runPromiseExit(
+					Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
+				);
+
+				const navigation = router.navigate({
+					to: "/session-replaced",
+					ignoreBlocker: true,
+					replace: true,
+				});
+				Effect.runSync(Deferred.succeed(replaced, undefined));
+				// Commit unmounts the replaced product before its route producers, Board and host retire.
+				void Promise.all([
+					retirement,
+					navigation,
+				])
+					.then(([retirementExit]) =>
+						Effect.runPromise(
+							(Exit.isFailure(retirementExit)
+								? Effect.failCause(retirementExit.cause)
+								: Effect.void
+							).pipe(Effect.ensuring(router.options.context.documentRetirementFx)),
+						),
+					)
+					.catch((cause) =>
+						console.error("Serakki could not retire its replaced session.", cause),
+					);
+			};
+			yield* Effect.acquireRelease(
+				Effect.sync(() => connection.subscribeSessionReplacedFn(onSessionReplacedFn)),
+				(unsubscribeFn) => Effect.sync(unsubscribeFn),
+			);
+
+			return yield* Effect.gen(function* () {
+				document.title = SerakkiWindowTitle;
+				if (!(yield* readGraphicsAvailabilityFx()))
+					return yield* Effect.fail(new RendererGraphicsUnavailableError());
+
+				yield* bootstrapGameDirectoryCatalogFx();
+				yield* Effect.acquireRelease(
+					installRendererNativeDragGuardFx({
+						root: rootElement,
+					}),
+					(removeFn) => Effect.sync(removeFn),
+				);
+				yield* bootstrapRendererLifecycleFx();
+				yield* bootstrapWindowModeSyncFx();
+				yield* bootstrapPreferencesFx();
+				yield* bootstrapLauncherFx();
+
+				yield* bootstrapRendererControlledCloseFx({
+					lifecycle,
+					rendererRuntime: RendererRuntime,
+					router,
+				});
+			}).pipe(
+				Effect.provideService(Scope.Scope, bootstrapScope),
+				Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),
+				Effect.raceFirst(Deferred.await(replaced).pipe(Effect.as(null))),
+			);
+		}),
+);

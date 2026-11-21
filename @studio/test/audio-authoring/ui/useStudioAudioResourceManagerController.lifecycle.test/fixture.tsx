@@ -16,8 +16,8 @@ import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioAudioResourceManagerController } from "~studio/audio-authoring/ui/useStudioAudioResourceManagerController";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";

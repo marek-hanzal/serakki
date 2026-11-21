@@ -1,8 +1,8 @@
 // long-file: 346 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
-import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
-import type { RouteLease } from "~/application-shell/type/RouteLease";
+import { createRouteLeaseFx } from "~/routing/fx/createRouteLeaseFx";
+import type { RouteLease } from "~/routing/type/RouteLease";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -20,7 +20,7 @@ const probes = vi.hoisted(() => ({
 vi.mock("~/game-onboarding/fx/prepareGameEntryFx", () => ({
 	prepareGameEntryFx: (packageId: string) => probes.prepareFx(packageId),
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: Effect.runSync,
 		runPromiseExit: (

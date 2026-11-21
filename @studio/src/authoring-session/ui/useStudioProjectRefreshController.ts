@@ -1,12 +1,12 @@
 import { Effect, Option } from "effect";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 

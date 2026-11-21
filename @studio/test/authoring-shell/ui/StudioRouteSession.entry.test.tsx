@@ -15,8 +15,8 @@ import { Effect, Exit, Result, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
+import { encodeRouteIdFn } from "~/routing/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/routing/fn/decodeRouteIdFn";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
 it("cold mounts the real Item form through exact route identity before any desktop route initialization, using the selected host over a decoy caller registry", async () => {

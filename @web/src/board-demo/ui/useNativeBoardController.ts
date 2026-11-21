@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createDemoBoardFx } from "~web/board-demo/fx/createDemoBoardFx";
 import type { DemoGame } from "~web/demo-game/type/DemoGame";
 import type { boardDemoSlots as BoardDemoSlot } from "~web/board-demo/constant/boardDemoSlots";

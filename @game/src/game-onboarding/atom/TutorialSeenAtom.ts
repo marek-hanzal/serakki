@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { Preferences } from "~/settings/service/Preferences";
 
 /** Settings reads fresh preference memory each time it mounts, including after world entry. */

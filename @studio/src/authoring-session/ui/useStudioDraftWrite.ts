@@ -1,6 +1,6 @@
 import { Cause, type Effect, Exit, Option } from "effect";
 import { useCallback } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readProjectCommandFailureFn } from "~studio/project-authoring/fn/readProjectCommandFailureFn";
 
 /** Promise-based drafts receive exact expected rejections; defects retain their complete Cause. */

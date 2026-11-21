@@ -3,7 +3,7 @@ import type { GameSceneRuntimeContext } from "~/game-scene/context/GameSceneRunt
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { Cause, Deferred, Effect, Exit } from "effect";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 

@@ -1,6 +1,6 @@
 import { Exit, Scope } from "effect";
 import { useCallback } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { frameTutorialBoardFx } from "~/game-onboarding/fx/frameTutorialBoardFx";
 import type { TutorialSpaceUid } from "~/game-onboarding/type/TutorialSpaceUid";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";

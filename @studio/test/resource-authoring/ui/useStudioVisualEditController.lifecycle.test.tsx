@@ -6,7 +6,7 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -78,7 +78,7 @@ vi.mock("~studio/authoring-session/ui/useStudioUnsavedChangesRegistration", () =
 	},
 }));
 
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import(
 		"~studio/project-authoring/service/ProjectRepository"

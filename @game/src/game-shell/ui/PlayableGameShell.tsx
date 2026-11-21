@@ -6,7 +6,7 @@ import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { ItemDetailDialog } from "~/item-detail/ui/ItemDetailDialog";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
-import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
+import { RouteBackdrop } from "~/routing/ui/RouteBackdrop";
 import { GameSceneProvider } from "~/game-scene/ui/GameSceneProvider";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { useGameCursor } from "~/game-scene/ui/useGameCursor";

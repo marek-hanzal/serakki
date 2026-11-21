@@ -1,8 +1,8 @@
 import { vi } from "vitest";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";

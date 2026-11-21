@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import type { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 
 /** Web document visibility drives demo presentation and pause; browser closure stays browser-owned. */
 export const createBrowserRendererLifecycleFx = () =>

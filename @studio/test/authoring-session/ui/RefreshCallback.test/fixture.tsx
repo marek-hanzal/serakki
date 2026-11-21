@@ -10,8 +10,8 @@ import { act, createContext, use } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUnsavedChanges";
 import { useStudioProjectRefreshController } from "~studio/authoring-session/ui/useStudioProjectRefreshController";

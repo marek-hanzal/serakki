@@ -29,7 +29,7 @@ vi.mock("~studio/authoring-shell/ui/useStudioFormNavigation", () => ({
 		canActFn: () => state.allowed,
 	}),
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	return {
 		RendererRuntime: {

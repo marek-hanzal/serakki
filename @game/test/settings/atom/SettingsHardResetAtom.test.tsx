@@ -14,7 +14,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SettingsHardResetAtom } from "~/settings/atom/SettingsHardResetAtom";
 import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 

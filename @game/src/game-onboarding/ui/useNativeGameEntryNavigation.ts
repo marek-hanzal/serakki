@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useMemo } from "react";
-import type { RouteLease } from "~/application-shell/type/RouteLease";
+import type { RouteLease } from "~/routing/type/RouteLease";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 
 export namespace useNativeGameEntryNavigation {

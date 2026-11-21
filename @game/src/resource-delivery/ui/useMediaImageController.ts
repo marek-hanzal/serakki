@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 

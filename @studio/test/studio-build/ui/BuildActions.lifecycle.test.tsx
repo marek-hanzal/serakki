@@ -5,7 +5,7 @@ import { act } from "react";
 
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 const state = vi.hoisted(() => ({
 	saveFx: vi.fn(),

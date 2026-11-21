@@ -20,7 +20,7 @@ import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";

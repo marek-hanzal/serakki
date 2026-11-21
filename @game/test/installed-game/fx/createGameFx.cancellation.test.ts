@@ -3,7 +3,7 @@ import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectorySto
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Preferences } from "~/settings/service/Preferences";
 import { FixedPreferences } from "~test/support/FixedPreferences";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { Cause, Deferred, Effect, Exit, Fiber, Tracer } from "effect";

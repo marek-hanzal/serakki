@@ -17,7 +17,7 @@ const state = vi.hoisted(() => {
 	};
 });
 
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { Effect, Layer, ManagedRuntime, SubscriptionRef } = await import("effect");
 	const { StudioBuildRepository } = await import(
 		"~studio/studio-build/service/StudioBuildRepository"

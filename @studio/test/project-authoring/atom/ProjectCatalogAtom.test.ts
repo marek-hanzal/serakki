@@ -18,7 +18,7 @@ const source = vi.hoisted(() => {
 		>(),
 	};
 });
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import(
 		"~studio/project-authoring/service/ProjectRepository"

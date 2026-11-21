@@ -35,7 +35,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Save codec and slot storage | [`game-persistence`](../@game/src/game-persistence/fx/createFilesystemGameSaveFilesFx.ts) |
 | Autosave timer and save settlement | [`createEngineWorkerExecutionFx`](../@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts); interval set by [`createGameFx`](../@game/src/installed-game/fx/createGameFx.ts) |
 | Application version, writer stamp | [`release`](../@game/src/release/constant/SerakkiAppVersion.ts) |
-| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
+| Window title, edition identity | Game [`SerakkiWindowTitle`](../@game/src/edition/constant/SerakkiWindowTitle.ts); Studio sets its title in [`createMainWindowFx`](../@studio/main/createMainWindowFx.ts) and [`bootstrapRendererFx`](../@studio/src/renderer/fx/bootstrapRendererFx.ts) |
 | Game/Mini edition | [`edition`](../@game/src/edition/constant/SerakkiBuild.ts) |
 | Data roots, `--data` | [`data`](../@game/src/data/fn/createSerakkiUserDataPathsFn.ts) |
 | Preferences | [Game](../@game/src/settings/fx/createPreferencesFx.ts), [Studio](../@studio/src/settings/fx/createPreferencesFx.ts) `settings` |
@@ -44,7 +44,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Game session start/end log records | [`installGameSessionDiagnosticsFx`](../@game/src/playable-game/fx/installGameSessionDiagnosticsFx.ts) |
 | Player UI language | [`game-language`](../@game/src/game-language/atom/GameLanguageAtom.ts) |
 | Authored content translations | `pack-translation` in [Game](../@game/src/pack-translation/schema/PackTranslationsSchema.ts) and [Studio](../@studio/src/pack-translation/fn/exportPackTranslationsFn.ts) |
-| Package route parameters | [`PackageRouteParamsSchema`](../@game/src/application-shell/schema/PackageRouteParamsSchema.ts) |
+| Package route parameters | [`PackageRouteParamsSchema`](../@game/src/routing/schema/PackageRouteParamsSchema.ts) |
 | Save/package filename encoding | [`encodeGameProjectFileStemFn`](../@game/src/game-directory/fn/encodeGameProjectFileStemFn.ts) |
 | Media HTTP delivery | [`resource-delivery`](../@game/src/resource-delivery/fx/serveResourceFx.ts) |
 | Studio resource URLs | [`ProjectResourceUrls`](../@studio/src/project-resource/service/ProjectResourceUrls.ts) |

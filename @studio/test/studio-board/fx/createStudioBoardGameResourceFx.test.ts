@@ -17,11 +17,11 @@ import { TestClock } from "effect/testing";
 
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import * as BoardGameFactory from "~studio/studio-board/fx/createStudioBoardGameFx";
-import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
+import { RendererLifecycleError } from "~/renderer/error/RendererLifecycleError";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import {
 	StudioTestUids as U,

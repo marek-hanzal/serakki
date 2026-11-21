@@ -4,7 +4,7 @@ import { Cause, Clock, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { Game } from "~/installed-game/type/Game";
 

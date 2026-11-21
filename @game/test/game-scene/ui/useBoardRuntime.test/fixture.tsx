@@ -3,7 +3,7 @@ import { act, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

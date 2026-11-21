@@ -1,8 +1,8 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
-import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/reset")({

@@ -9,7 +9,7 @@ import { Effect, Exit } from "effect";
 import { act, createElement } from "react";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { refreshStudioProjectFx } from "~studio/authoring-session/fx/refreshStudioProjectFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

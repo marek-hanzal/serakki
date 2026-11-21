@@ -1,14 +1,14 @@
 import { afterEach, vi } from "vitest";
 import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import * as BoardGameFactory from "~studio/studio-board/fx/createStudioBoardGameFx";
-import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
+import { RendererLifecycleError } from "~/renderer/error/RendererLifecycleError";
 import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 afterEach(() => {

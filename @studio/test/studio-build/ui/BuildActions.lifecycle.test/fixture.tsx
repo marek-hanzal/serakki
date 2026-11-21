@@ -6,7 +6,7 @@ import { vi } from "vitest";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { SerakkiAppVersion } from "~/release/constant/SerakkiAppVersion";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { saveStudioBuildFx } from "~studio/studio-build/fx/saveStudioBuildFx";
 import { BuildCommandAtoms } from "~studio/studio-build/atom/BuildCommandAtoms";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";

@@ -5,7 +5,7 @@ import { useCallback, useContext, useMemo, type RefObject } from "react";
 import { GraphicsSettingsAtom } from "~/settings/atom/GraphicsSettingsAtom";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TileItemActivationAtom } from "~/tile-interaction/atom/TileItemActivationAtom";
 import { Effect } from "effect";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";

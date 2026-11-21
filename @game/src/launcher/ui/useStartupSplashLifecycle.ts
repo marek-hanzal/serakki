@@ -8,9 +8,9 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "react";
 import { match, P } from "ts-pattern";
 
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
+import { RendererLifecycleUnavailableError } from "~/renderer/error/RendererLifecycleUnavailableError";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";

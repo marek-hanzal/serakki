@@ -10,7 +10,7 @@ import { StudioProjectDirectoryHost } from "~studio/project-authoring/service/St
 import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogAtom } from "~studio/project-authoring/atom/ProjectCatalogAtom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 
 export namespace ProjectCatalogCommandAtom {

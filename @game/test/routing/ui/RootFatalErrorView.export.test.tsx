@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+import { Effect, Layer, ManagedRuntime } from "effect";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { createElectronDiagnosticsFilesFx } from "~/diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/diagnostics/service/DiagnosticsFiles";
+import { RootFatalErrorView } from "~/routing/ui/RootFatalErrorView";
+
+let runtime: ManagedRuntime.ManagedRuntime<ApplicationDiagnostics, never>;
+vi.mock("~/renderer/service/RendererRuntime", () => ({
+	RendererRuntime: {
+		runSyncExit: (effect: Effect.Effect<unknown, unknown, ApplicationDiagnostics>) =>
+			runtime.runSyncExit(effect),
+		runPromiseExit: (effect: Effect.Effect<unknown, unknown, ApplicationDiagnostics>) =>
+			runtime.runPromiseExit(effect),
+	},
+}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const nativeExportFn = vi.fn<() => Promise<boolean>>();
+const logFx = vi.fn<ApplicationDiagnostics["writeApplicationLogFx"]>();
+const consoleErrorFn = vi.fn<typeof console.error>();
+let host: HTMLDivElement;
+let root: ReturnType<typeof createRoot>;
+
+beforeEach(() => {
+	vi.spyOn(console, "error").mockImplementation(consoleErrorFn);
+	logFx.mockReturnValue(Effect.void);
+	runtime = ManagedRuntime.make(
+		Layer.mergeAll(
+			Layer.effect(
+				DiagnosticsFiles,
+				createElectronDiagnosticsFilesFx(() => ({
+					openDirectoryFn: async () => {},
+					exportFn: nativeExportFn,
+				})),
+			),
+			Layer.succeed(ApplicationDiagnostics, {
+				writeApplicationLogFx: logFx,
+				writeDiagnosticRecordFx: () => Effect.void,
+			}),
+		),
+	);
+	host = document.createElement("div");
+	document.body.append(host);
+	root = createRoot(host);
+});
+afterEach(async () => {
+	await act(async () => root.unmount());
+	host.remove();
+	await runtime.dispose();
+	vi.resetAllMocks();
+});
+
+const exportButtonFn = () => {
+	const button = host.querySelector<HTMLButtonElement>('[data-action="export diagnostics"]');
+	if (button === null) throw new Error("Missing fatal diagnostics export.");
+	return button;
+};
+
+it("allows retry after cancellation and reports a native failure without breaking Close", async () => {
+	const closeFn = vi.fn();
+	const failure = new Error("disk rejected /Users/synthetic/private-project");
+	nativeExportFn
+		.mockResolvedValueOnce(false)
+		.mockRejectedValueOnce(failure)
+		.mockResolvedValue(true);
+	await act(async () =>
+		root.render(
+			<RootFatalErrorView
+				error="fatal"
+				onCloseFn={closeFn}
+			/>,
+		),
+	);
+	await act(async () => exportButtonFn().click());
+	expect(exportButtonFn().disabled).toBe(false);
+	await act(async () => exportButtonFn().click());
+	expect(exportButtonFn().disabled).toBe(false);
+	expect(host.textContent).not.toContain(failure.message);
+	expect(logFx).toHaveBeenLastCalledWith(
+		expect.objectContaining({
+			level: "error",
+			body: expect.stringContaining(failure.message),
+		}),
+	);
+	await act(async () => exportButtonFn().click());
+	expect(nativeExportFn).toHaveBeenCalledTimes(3);
+	await act(async () =>
+		host.querySelector<HTMLButtonElement>('[data-action="close serakki"]')?.click(),
+	);
+	await act(async () => exportButtonFn().click());
+	expect(closeFn).toHaveBeenCalledOnce();
+	expect(nativeExportFn).toHaveBeenCalledTimes(3);
+	expect(consoleErrorFn.mock.calls.flat().join(" ")).not.toContain(failure.message);
+});

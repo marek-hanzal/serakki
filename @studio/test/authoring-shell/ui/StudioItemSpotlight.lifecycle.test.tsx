@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createFixtureFn } from "./StudioItemSpotlight.test/fixture";

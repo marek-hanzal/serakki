@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 import { readTileActorVisualFx } from "~studio/tile-presentation/fx/readTileActorVisualFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";

@@ -1,7 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
 import { Effect, Exit, Scope } from "effect";
 import { type PropsWithChildren, useContext, useLayoutEffect, useState } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createProjectResourceUrlStoreFx } from "~studio/authoring-session/fx/createProjectResourceUrlStoreFx";
 import { ResourceUrlContext } from "~studio/authoring-session/ui/ResourceUrlContext";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";

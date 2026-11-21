@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { Preferences } from "~/settings/service/Preferences";
 import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
 

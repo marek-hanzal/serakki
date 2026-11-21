@@ -1,7 +1,7 @@
 // long-file: 408 lines; one Project form draft session: source capture, admitted Save with its one-shot invalid-field reveal, discard and unsaved-change registration share one native Form lifetime.
 import { P } from "ts-pattern";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
 import { readStudioFormIssuesFn } from "~studio/studio-control/fn/readStudioFormIssuesFn";
@@ -18,7 +18,7 @@ import { applyProjectFormDraftFn } from "~studio/project-authoring/fn/applyProje
 import { readProjectFormValuesFn } from "~studio/project-authoring/fn/readProjectFormValuesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { StudioForm } from "~studio/authoring-form/ui/StudioForm";
 import { useAuthoringFormValidation } from "~studio/authoring-form/ui/useAuthoringFormValidation";

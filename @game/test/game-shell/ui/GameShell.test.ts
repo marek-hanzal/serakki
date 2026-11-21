@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { Deferred, Effect, Fiber } from "effect";
 import { act, createElement, type ReactNode, useEffect, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";

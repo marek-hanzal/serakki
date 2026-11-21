@@ -5,7 +5,7 @@ import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/Proj
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import { defaultSoundSettings } from "~/settings/constant/defaultSoundSettings";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";

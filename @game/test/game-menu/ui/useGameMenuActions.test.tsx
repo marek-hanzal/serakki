@@ -6,8 +6,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";

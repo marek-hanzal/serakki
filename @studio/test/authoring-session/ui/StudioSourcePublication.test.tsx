@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createFixture } from "./StudioSourcePublication.test/fixture";
 
 beforeAll(() => {

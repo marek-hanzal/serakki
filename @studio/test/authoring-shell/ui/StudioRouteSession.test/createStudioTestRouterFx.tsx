@@ -4,11 +4,11 @@ import { Effect } from "effect";
 import { routeTree } from "~studio/routeTree.gen";
 import { Route as DesktopRoute } from "~studio/@routes/_app";
 import { Route as StudioRoute } from "~studio/@routes/_app/studio";
-import type { RootContext } from "~/application-shell/context/RootContext";
+import type { RootContext } from "~/routing/context/RootContext";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { Canvas } from "~/primitive/ui/Canvas";
-import { createDocumentRouteSessionFx } from "~studio/application-shell/fx/createDocumentRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~studio/routing/fx/createDocumentRouteSessionFx";
 
 export namespace createStudioTestRouterFx {
 	export interface Props {

@@ -13,8 +13,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, StrictMode } from "react";
 import { createRoot, type RootOptions } from "react-dom/client";
 import { afterEach, vi } from "vitest";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
+import type { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
 import { useStartupSplashLifecycle } from "~/launcher/ui/useStartupSplashLifecycle";
 

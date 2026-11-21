@@ -1,11 +1,11 @@
 // long-file: 488 lines; one menu-intent owner: the action-claim lease, command and navigation settlement, panel receipts, F5/F9 admission and the settled notice read and retire one intent state.
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { match, P } from "ts-pattern";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
 import {
 	useCallback,
@@ -27,7 +27,7 @@ import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { hasModifierKeyFn } from "~/primitive/fn/hasModifierKeyFn";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";

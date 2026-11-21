@@ -5,17 +5,17 @@ import { Effect } from "effect";
 
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./SpaceCommands.lifecycle.test/fixture";
 
-vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
+vi.mock("~/renderer/service/RendererRuntime", async (importOriginal) => {
 	const { RendererRuntime: runtime } =
-		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
+		await importOriginal<typeof import("~/renderer/service/RendererRuntime")>();
 	return {
 		RendererRuntime: {
 			contextEffect: runtime.contextEffect,

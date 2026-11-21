@@ -34,7 +34,7 @@ const state = vi.hoisted(
 		writeAdmission: undefined,
 	}),
 );
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+vi.mock("~/renderer/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: () => state.writeAdmission,
 	},

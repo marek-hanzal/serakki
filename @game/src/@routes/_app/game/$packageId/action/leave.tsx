@@ -2,9 +2,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 
-import { GameLeaveDestinationSchema } from "~/application-shell/schema/GameLeaveDestinationSchema";
-import { readActionRouteFailureFn } from "~/application-shell/fn/readActionRouteFailureFn";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { GameLeaveDestinationSchema } from "~/routing/schema/GameLeaveDestinationSchema";
+import { readActionRouteFailureFn } from "~/routing/fn/readActionRouteFailureFn";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 export const Route = createFileRoute("/_app/game/$packageId/action/leave")({

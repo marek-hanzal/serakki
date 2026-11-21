@@ -18,7 +18,7 @@ import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
 

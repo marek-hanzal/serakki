@@ -3,7 +3,7 @@ import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/cr
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";

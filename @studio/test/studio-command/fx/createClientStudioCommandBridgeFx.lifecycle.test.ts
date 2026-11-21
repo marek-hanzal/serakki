@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Deferred, Effect } from "effect";
 import { afterAll, expect, it } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { createDocumentBridgeFixtureFn } from "./createClientStudioCommandBridgeFx.lifecycle.test/createDocumentBridgeFixtureFn";
 
 afterAll(() => RendererAtomRegistry.dispose());

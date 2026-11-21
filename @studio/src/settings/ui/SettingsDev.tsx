@@ -3,7 +3,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
 import { useAtomValue } from "@effect/atom-react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ApplicationUserData } from "~studio/data/service/ApplicationUserData";
 import { SettingsOpenActionRow } from "~studio/settings/ui/SettingsOpenActionRow";
 import { useSettingsDirectoryController } from "~studio/settings/ui/useSettingsDirectoryController";

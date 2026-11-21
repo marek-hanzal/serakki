@@ -4,7 +4,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
 import { useAtomValue } from "@effect/atom-react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ApplicationUserData } from "~/data/service/ApplicationUserData";
 import { SettingsHardReset } from "~/settings/ui/SettingsHardReset";
 import { SettingsOpenActionRow } from "~/settings/ui/SettingsOpenActionRow";

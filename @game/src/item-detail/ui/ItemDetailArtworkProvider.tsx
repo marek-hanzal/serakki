@@ -1,6 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState, type PropsWithChildren } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailArtworkContext } from "~/item-detail/context/ItemDetailArtworkContext";
 import { createItemDetailArtworkFx } from "~/item-detail/fx/createItemDetailArtworkFx";

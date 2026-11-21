@@ -12,8 +12,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioProjectContext } from "~studio/authoring-session/ui/StudioProjectContext";
 import { StudioShellNavigationContext } from "~studio/authoring-shell/ui/StudioShellNavigationContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";

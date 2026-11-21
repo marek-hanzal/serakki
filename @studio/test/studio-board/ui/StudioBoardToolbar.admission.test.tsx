@@ -3,9 +3,9 @@ import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog
 import { useAtomValue } from "@effect/atom-react";
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioBoardGameAtom } from "~studio/studio-board/atom/StudioBoardGameAtom";
 import { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";

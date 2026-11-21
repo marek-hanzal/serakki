@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { WebsiteRendererLayer } from "~web/website-runtime/layer/WebsiteRendererLayer";
 
 /** Isolated Board/production documents share one diagnostics host across route reentry. */

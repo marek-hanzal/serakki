@@ -1,5 +1,5 @@
 import { SettingsPanel } from "~studio/settings/ui/SettingsPanel";
-import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
+import { DeveloperMode } from "~/renderer/service/DeveloperMode";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 

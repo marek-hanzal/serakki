@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { CursorSizeAtom } from "~/settings/atom/CursorSizeAtom";
 import { CursorSizeSchema } from "~/settings/schema/CursorSizeSchema";
 import { Preferences } from "~/settings/service/Preferences";

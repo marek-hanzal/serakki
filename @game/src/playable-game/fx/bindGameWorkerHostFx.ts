@@ -1,5 +1,5 @@
 import { Effect, Exit, Scope } from "effect";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 
 /** Host pause reasons are pushed only on change; closing joins their accepted control messages. */

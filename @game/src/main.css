@@ -5,6 +5,6 @@
 @import "./primitive/ui/shared-primitives.css";
 @import "./primitive/ui/failure-screen.css";
 @import "./game-shell/ui/game-shell.css";
-@import "./application-shell/ui/route-transitions.css";
+@import "./routing/ui/route-transitions.css";
 
 @source ".";

@@ -17,9 +17,9 @@ import {
 
 let fatal: unknown;
 let retryFn: (() => void) | undefined;
-vi.mock("~/application-shell/ui/RootFatalErrorView", async (importOriginalFn) => {
+vi.mock("~/routing/ui/RootFatalErrorView", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~/application-shell/ui/RootFatalErrorView")>();
+		await importOriginalFn<typeof import("~/routing/ui/RootFatalErrorView")>();
 	return {
 		...original,
 		RootFatalErrorView: (props: ComponentProps<typeof original.RootFatalErrorView>) => {

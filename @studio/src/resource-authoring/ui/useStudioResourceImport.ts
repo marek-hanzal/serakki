@@ -4,8 +4,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useMemo, useRef, type ChangeEventHandler, type RefObject } from "react";
 
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";

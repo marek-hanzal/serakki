@@ -1,6 +1,6 @@
 import { Effect, Fiber } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectCatalogReadRequestAtom } from "~studio/project-authoring/atom/ProjectCatalogReadRequestAtom";

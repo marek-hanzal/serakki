@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import { TileItemActivationAtom } from "~/tile-interaction/atom/TileItemActivationAtom";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createGameEngineFixture } from "~test/game-presentation/support/createGameEngineFixture";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";

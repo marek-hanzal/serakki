@@ -21,7 +21,7 @@ const state = vi.hoisted<{
 	game: undefined,
 	owner: undefined,
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+vi.mock("~/renderer/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	return {
 		RendererRuntime: {

@@ -3,7 +3,7 @@ import { Deferred, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioVisualDropZone } from "~studio/resource-authoring/ui/StudioVisualDropZone";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 

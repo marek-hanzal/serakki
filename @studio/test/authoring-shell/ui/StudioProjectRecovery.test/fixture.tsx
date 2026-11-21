@@ -10,13 +10,13 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
-import type { RootContext } from "~/application-shell/context/RootContext";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import type { RootContext } from "~/routing/context/RootContext";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { StudioHostNavigationContext } from "~studio/authoring-shell/ui/StudioHostNavigationContext";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
 import { StudioProjectRoute } from "~studio/authoring-shell/ui/StudioProjectRoute";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 
 const captured = vi.hoisted(
 	(): {

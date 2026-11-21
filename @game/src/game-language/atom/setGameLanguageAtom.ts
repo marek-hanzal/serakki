@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { Preferences } from "~/settings/service/Preferences";

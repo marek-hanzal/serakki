@@ -4,8 +4,8 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
+import { createSerakkiRouterFx } from "~/routing/fx/createSerakkiRouterFx";
+import { resolveRouteViewTransitionTypesFx } from "~/routing/fx/resolveRouteViewTransitionTypesFx";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
 const originalUrl = window.location.href;

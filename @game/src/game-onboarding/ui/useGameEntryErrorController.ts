@@ -1,7 +1,7 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
 import { useLayoutEffect, useMemo } from "react";
-import type { RootContext } from "~/application-shell/context/RootContext";
+import type { RootContext } from "~/routing/context/RootContext";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 

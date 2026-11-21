@@ -1,6 +1,6 @@
 // long-file: 485 lines; one serialized Studio Board owner: sync, reset, publish, release, mode and command batches share one lifecycle permit, current session, state ref, launch routing and scene-capture registration.
 import type { StudioBoardLaunchSearchSchema } from "~studio/studio-board/schema/StudioBoardLaunchSearchSchema";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import type { StudioBoardModeSchema } from "~studio/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

@@ -7,7 +7,7 @@ import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFor
 import { useCallback, useState } from "react";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { saveStudioResourceMetadataFx } from "~studio/game-config-resource/fx/saveStudioResourceMetadataFx";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";

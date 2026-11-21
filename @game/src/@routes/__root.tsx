@@ -1,4 +1,4 @@
-import { createDocumentRootRouteFn } from "~/application-shell/fn/createDocumentRootRouteFn";
+import { createDocumentRootRouteFn } from "~/routing/fn/createDocumentRootRouteFn";
 import stylesheetUrl from "~/main.css?url";
 
 export const Route = createDocumentRootRouteFn({

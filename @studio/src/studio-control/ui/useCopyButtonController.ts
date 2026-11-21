@@ -1,7 +1,7 @@
 import { Effect, Exit, Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
 import { useLayoutEffect, useRef, useState } from "react";
 

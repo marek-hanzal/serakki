@@ -2,7 +2,7 @@
 import { createFixtureFn } from "~test/item-authoring/support/itemRouterFixture";
 import { act, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { DetailSectionRoute } from "~studio/item-authoring/ui/DetailSectionRoute";
 import type { InteractionsCollectionDetail } from "~studio/item-authoring/ui/InteractionsCollectionDetail";

@@ -3,7 +3,7 @@
 import { Effect } from "effect";
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
+import { installRendererNativeDragGuardFx } from "~/renderer/fx/installRendererNativeDragGuardFx";
 import {
 	dragFn,
 	mountFn,

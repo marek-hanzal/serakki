@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 
 /** Polls only the repository's in-memory status while this exact project is mounted. */

@@ -19,7 +19,7 @@ import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectRes
 import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 

@@ -2,7 +2,7 @@ import type { MouseEventHandler, PropsWithChildren, ReactNode } from "react";
 import { CursorClassName } from "~/primitive/constant/CursorClassName";
 import type { CursorSemantic } from "~/primitive/type/CursorSemantic";
 import { LauncherHero } from "~/launcher/ui/LauncherHero";
-import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
+import { RouteBackdrop } from "~/routing/ui/RouteBackdrop";
 
 const layoutClassNames = {
 	"split-catalog":

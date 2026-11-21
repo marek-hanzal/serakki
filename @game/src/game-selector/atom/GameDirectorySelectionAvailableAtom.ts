@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 
 /** Projects the selected host's optional native picker capability. */

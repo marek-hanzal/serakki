@@ -17,8 +17,8 @@ import { editStudioVisualFx } from "~studio/resource-authoring/fx/editStudioVisu
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 import { useResourceUrl } from "~studio/authoring-session/ui/useResourceUrl";

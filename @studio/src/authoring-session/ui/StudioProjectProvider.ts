@@ -8,7 +8,7 @@ import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { createStudioProjectSearchFx } from "~studio/project-search/fx/createStudioProjectSearchFx";
 
 /** Publishes one committed repository snapshot to the mounted Studio tree. */

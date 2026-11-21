@@ -1,4 +1,4 @@
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
+import { createTestRootContextFn } from "~test/routing/fn/createTestRootContextFn";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -12,8 +12,8 @@ import { Effect, Layer } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { StudioUnsavedChangesOwnerAtom } from "~studio/authoring-session/atom/StudioUnsavedChangesOwnerAtom";
 import { createStudioUnsavedChangesOwnerFx } from "~studio/authoring-session/fx/createStudioUnsavedChangesOwnerFx";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
@@ -25,7 +25,7 @@ import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepo
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 
 import { UnavailableStudioProjectRepository } from "~test/support/layer/TestRendererLayer";
-import type { RootContext } from "~/application-shell/context/RootContext";
+import type { RootContext } from "~/routing/context/RootContext";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";

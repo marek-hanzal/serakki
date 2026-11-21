@@ -13,7 +13,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import {

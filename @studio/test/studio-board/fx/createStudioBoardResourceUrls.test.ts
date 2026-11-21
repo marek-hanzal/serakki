@@ -9,7 +9,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";

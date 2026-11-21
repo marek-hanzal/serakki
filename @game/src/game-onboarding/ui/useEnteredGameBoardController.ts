@@ -1,6 +1,6 @@
 import { Cause, Exit } from "effect";
 import { useCallback } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { acknowledgeEnteredGameBoardFx } from "~/game-onboarding/fx/acknowledgeEnteredGameBoardFx";
 import { usePackageGameEngine } from "~/game-presentation/ui/usePackageGameEngine";
 

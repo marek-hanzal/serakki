@@ -3,7 +3,7 @@ import { Cause, Deferred, Effect, Exit, Layer } from "effect";
 import { act, Component, type PropsWithChildren } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
@@ -25,9 +25,9 @@ const state = vi.hoisted(() => {
 		navigateFn: vi.fn().mockResolvedValue(undefined),
 	};
 });
-vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
+vi.mock("~/renderer/service/RendererRuntime", async (importOriginal) => {
 	const { RendererRuntime: runtime } =
-		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
+		await importOriginal<typeof import("~/renderer/service/RendererRuntime")>();
 	return {
 		RendererRuntime: {
 			installFx: runtime.installFx,

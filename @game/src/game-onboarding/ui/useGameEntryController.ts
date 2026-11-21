@@ -1,9 +1,9 @@
-import type { RouteLease } from "~/application-shell/type/RouteLease";
+import type { RouteLease } from "~/routing/type/RouteLease";
 import { match } from "ts-pattern";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 

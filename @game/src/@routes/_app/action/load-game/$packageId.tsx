@@ -1,11 +1,11 @@
 import { readCurrentGameForEntryFx } from "~/game-onboarding/fx/readCurrentGameForEntryFx";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { PackageRouteParamsSchema } from "~/application-shell/schema/PackageRouteParamsSchema";
+import { PackageRouteParamsSchema } from "~/routing/schema/PackageRouteParamsSchema";
 
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
+import { waitForActiveViewTransitionFx } from "~/routing/fx/waitForActiveViewTransitionFx";
 import { GameEntrySearchSchema } from "~/game-onboarding/schema/GameEntrySearchSchema";
 import { GameEngineErrorView } from "~/game-presentation/ui/GameEngineErrorView";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";

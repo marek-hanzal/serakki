@@ -4,7 +4,7 @@ import { Effect, Layer } from "effect";
 import { act, useState } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";

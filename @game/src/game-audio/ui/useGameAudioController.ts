@@ -11,7 +11,7 @@ import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntime
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererCommandRuntime } from "~/renderer/atom/RendererCommandRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";

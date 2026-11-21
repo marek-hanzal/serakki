@@ -15,9 +15,9 @@ import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourc
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
+import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
+import { RendererLifecycleOwnerAtom } from "~/renderer/atom/RendererLifecycleOwnerAtom";
 import { Preferences } from "~/settings/service/Preferences";
 import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";

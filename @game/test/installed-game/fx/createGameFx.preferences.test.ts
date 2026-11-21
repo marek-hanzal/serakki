@@ -1,6 +1,6 @@
 // long-file: 312 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/settings/atom/SettingsCommandAtom";
 import { SimpleModePreferenceAtom } from "~/settings/atom/SimpleModePreferenceAtom";
 import { CheatAvailabilityAtom } from "~/settings/atom/CheatAvailabilityAtom";

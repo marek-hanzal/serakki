@@ -13,7 +13,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/settings/atom/SoundSettingsAtom";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
