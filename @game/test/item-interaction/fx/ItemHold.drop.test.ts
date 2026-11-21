@@ -69,6 +69,46 @@ describe("held item drop", () => {
 			),
 		);
 	});
+	it("releases the hold when an exact drop rejects a stale target", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fixture = yield* createDropFixtureFx(configFn()),
+						source = fixture.spawnFn(U.source, 0),
+						target = fixture.spawnFn(U.target, 3),
+						hold = fixture.holdFn(source);
+					const before = fixture.readCheckpointFn();
+					const { result, reply } = fixture.dropFn({
+						kind: "exact",
+						source: exactReferenceFn(source),
+						itemHoldId: hold.holdId,
+						target: {
+							kind: "slot",
+							location: target.location,
+							occupant: {
+								itemId: target.id,
+								revision: target.revision + 1,
+							},
+						},
+					});
+					expect(result).toEqual({
+						kind: "reject",
+						reason: "stale-target",
+						itemId: source.id,
+						targetItemId: target.id,
+					});
+					expect(reply.events).toEqual([]);
+					const after = fixture.readCheckpointFn();
+					expect(after.state.items.find(({ id }) => id === source.id)).toEqual({
+						...source,
+						itemHoldId: undefined,
+					});
+					expect(after.sequence).toBe(before.sequence + 1);
+					expect(after.identityCursor).toBe(before.identityCursor);
+				}),
+			),
+		);
+	});
 	it("rejects stale drop ownership and ignores late cleanup of a successor hold", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
