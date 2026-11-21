@@ -97,8 +97,10 @@ static void test_skb3_roundtrip() {
     // Tagged value roundtrip
     Skb3Writer w;
     w.begin(skb3::MessageKind::value);
-    w.val_object(3);
-    w.val_field("num", 42.5);
+    w.val_object(4);
+    constexpr auto max_integer = static_cast<std::int64_t>(kMaxSafeInt);
+    w.val_field("min", -max_integer);
+    w.val_field("max", max_integer);
     w.val_field("flag", true);
     w.val_key("arr");
     w.val_array(2);
@@ -109,8 +111,9 @@ static void test_skb3_roundtrip() {
     Skb3Doc doc;
     doc.parse_standalone(sv);
     const auto r = doc.root();
-    NEON_CHECK(r.is_object() && r.size() == 3);
-    NEON_CHECK(r.at("num").as_number() == 42.5);
+    NEON_CHECK(r.is_object() && r.size() == 4);
+    NEON_CHECK(r.at("min").as_integer() == -max_integer);
+    NEON_CHECK(r.at("max").as_integer() == max_integer);
     NEON_CHECK(r.at("flag").as_bool() == true);
     const auto a = r.at("arr");
     NEON_CHECK(a.is_array() && a.size() == 2);
@@ -174,15 +177,15 @@ static void test_clock_and_counter() {
     auto c = Clock::admit_integer(0);
     NEON_CHECK(c && c->milliseconds == 0);
     NEON_CHECK(c->next_step().milliseconds == 2'250);
+    NEON_CHECK(!Clock::admit_integer(-1));
     NEON_CHECK(!Clock::admit_integer(Clock::kDayMs));
     for (int i = 0; i < 38400; ++i) c = c->next_step();
     NEON_CHECK(c->milliseconds == 0);
 
     CounterBounds b{-2, 10, CounterBounds::kHasMin | CounterBounds::kHasMax};
-    auto v = CounterVal::admit(5.0);
-    auto d = CounterVal::admit(10.0);
+    auto v = CounterVal::admit_integer(5);
+    auto d = CounterVal::admit_integer(10);
     NEON_CHECK(v && v->units == 5 && d);
-    NEON_CHECK(!CounterVal::admit(-0.5));
     NEON_CHECK(!CounterVal::admit_integer(CounterVal::kMaxAbs + 1));
     NEON_CHECK(b.apply(*v, *d).units == 10);
     NEON_CHECK(b.apply(*v, CounterVal{-10}).units == -2);
@@ -200,7 +203,10 @@ static void test_clock_and_counter() {
 static void test_skb3_tagged_admission() {
     using namespace std::string_view_literals;
     const std::array malformed{
-        "\x07"sv,                                    // unknown tag
+        "\x03"sv,                                    // unknown tag
+        "\x07\x80\x00"sv,                            // non-minimal integer
+        "\x07\x80\x80\x80\x80\x80\x80\x80\x20"sv,    // 2^53
+        "\x07\xff\xff\xff\xff\xff\xff\xff\x1f"sv,    // -2^53
         "\x04\x02\xc0\xaf"sv,                        // overlong UTF-8
         "\x04\x03\xed\xa0\x80"sv,                    // encoded surrogate
         "\x04\x04\xf4\x90\x80\x80"sv,                // code point above U+10FFFF

@@ -115,7 +115,7 @@ struct Skb3Node {
     skb3::ValueTag tag = skb3::ValueTag::null_v;
     std::uint32_t a = 0; // string offset or child begin index
     std::uint32_t b = 0; // string len or child count
-    double num = 0.0;
+    std::int64_t integer = 0;
 };
 
 struct Skb3Member {
@@ -139,13 +139,13 @@ class Skb3Val {
         const auto t = tag();
         return t == skb3::ValueTag::true_v || t == skb3::ValueTag::false_v;
     }
-    [[nodiscard]] bool is_number() const noexcept { return tag() == skb3::ValueTag::number_v; }
+    [[nodiscard]] bool is_integer() const noexcept { return tag() == skb3::ValueTag::integer_v; }
     [[nodiscard]] bool is_string() const noexcept { return tag() == skb3::ValueTag::string_v; }
     [[nodiscard]] bool is_array() const noexcept { return tag() == skb3::ValueTag::array_v; }
     [[nodiscard]] bool is_object() const noexcept { return tag() == skb3::ValueTag::object_v; }
 
     [[nodiscard]] bool as_bool() const;
-    [[nodiscard]] double as_number() const;
+    [[nodiscard]] std::int64_t as_integer() const;
     [[nodiscard]] std::string_view as_string() const;
     [[nodiscard]] std::uint32_t size() const noexcept;
 

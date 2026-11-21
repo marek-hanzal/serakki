@@ -98,11 +98,10 @@ class Skb3Writer {
     // Tagged `value` helpers (used for tests and standalone value serialization).
     void val_null() { u8(static_cast<std::uint8_t>(skb3::ValueTag::null_v)); }
     void val_bool(bool v) { u8(static_cast<std::uint8_t>(v ? skb3::ValueTag::true_v : skb3::ValueTag::false_v)); }
-    void val_num(double v) {
-        u8(static_cast<std::uint8_t>(skb3::ValueTag::number_v));
-        f64(v);
+    void val_int(std::int64_t v) {
+        u8(static_cast<std::uint8_t>(skb3::ValueTag::integer_v));
+        zigzag(v);
     }
-    void val_int(std::uint64_t v) { val_num(static_cast<double>(v)); }
     void val_str(std::string_view s) {
         u8(static_cast<std::uint8_t>(skb3::ValueTag::string_v));
         text(s);
@@ -120,17 +119,13 @@ class Skb3Writer {
         text(k);
         val_null();
     }
-    void val_field(std::string_view k, bool v) {
+    void val_field(std::string_view k, std::integral auto v) {
         text(k);
-        val_bool(v);
-    }
-    void val_field(std::string_view k, std::unsigned_integral auto v) {
-        text(k);
-        val_int(static_cast<std::uint64_t>(v));
-    }
-    void val_field(std::string_view k, double v) {
-        text(k);
-        val_num(v);
+        if constexpr (std::same_as<decltype(v), bool>) {
+            val_bool(v);
+        } else {
+            val_int(static_cast<std::int64_t>(v));
+        }
     }
     void val_field(std::string_view k, std::string_view v) {
         text(k);

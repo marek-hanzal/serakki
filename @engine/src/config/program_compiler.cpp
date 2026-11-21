@@ -10,7 +10,6 @@
 #include "uid/schema/uid.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 #include <cstdint>
 #include <exception>
@@ -148,12 +147,12 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
                 CounterRangeOp cr{};
                 cr.counter = cref;
                 if (const auto mn = node.find("min")) {
-                    const auto mv = CounterVal::admit(mn->as_number());
+                    const auto mv = CounterVal::admit_integer(mn->as_integer());
                     if (!mv) syntax_err();
                     cr.min_v = *mv;
                 }
                 if (const auto mx = node.find("max")) {
-                    const auto mv = CounterVal::admit(mx->as_number());
+                    const auto mv = CounterVal::admit_integer(mx->as_integer());
                     if (!mv) syntax_err();
                     cr.max_v = *mv;
                 }
@@ -171,8 +170,8 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
                 }
             } else if (kind == "time") {
                 ins.op = CondOp::clock_range;
-                const auto mn = Clock::admit(node.at("min").as_number());
-                const auto mx = Clock::admit(node.at("max").as_number());
+                const auto mn = Clock::admit_integer(node.at("min").as_integer());
+                const auto mx = Clock::admit_integer(node.at("max").as_integer());
                 if (!mn || !mx) syntax_err();
                 operand = ClockRangeOp{*mn, *mx};
             } else if (kind == "range") {
@@ -201,11 +200,8 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
                 std::uint16_t seen_mask = 0;
                 out.cond_probes_.push_back({ProbeKind::origin, instr, op_idx, grp, ridx});
                 for (const auto cv : cells) {
-                    const double dxd = cv.at("dx").as_number();
-                    const double dyd = cv.at("dy").as_number();
-                    if (std::trunc(dxd) != dxd || std::trunc(dyd) != dyd) syntax_err();
-                    const int dx = static_cast<int>(dxd);
-                    const int dy = static_cast<int>(dyd);
+                    const auto dx = cv.at("dx").as_integer();
+                    const auto dy = cv.at("dy").as_integer();
                     if (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0)) syntax_err();
                     const unsigned bit = static_cast<unsigned>((dy + 1) * 3 + (dx + 1));
                     if (seen_mask & (std::uint16_t{1} << bit)) syntax_err();
@@ -331,7 +327,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
             res.body = CounterEff{
                 outcome_operand([&] { return ref_counter(read_uid(ev.at("counterUid"))); }),
                 outcome_operand([&] {
-                    const auto d = CounterVal::admit(ev.at("delta").as_number());
+                    const auto d = CounterVal::admit_integer(ev.at("delta").as_integer());
                     if (!d) syntax_err();
                     return *d;
                 }),
@@ -340,7 +336,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
             res.body = TransferEff{outcome_operand([&] { return ref_counter(read_uid(ev.at("counterUid"))); })};
         } else if (t == "time") {
             res.body = ClockEff{outcome_operand([&] {
-                const auto c = Clock::admit(ev.at("timeOfDayMs").as_number());
+                const auto c = Clock::admit_integer(ev.at("timeOfDayMs").as_integer());
                 if (!c) syntax_err();
                 return *c;
             })};
@@ -425,7 +421,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
                 ie.item = outcome_operand([&] { return ref_item(read_uid(ev.at("itemUid"))); });
                 ie.qty = outcome_operand([&] {
                     const Skb3Val qv = ev.at("quantity");
-                    if (qv.is_number()) {
+                    if (qv.is_integer()) {
                         const auto n = read_u64(qv);
                         if (n == 0) syntax_err();
                         return QuantityRange{n, n};

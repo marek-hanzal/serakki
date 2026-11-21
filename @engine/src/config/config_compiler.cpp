@@ -16,7 +16,6 @@
 #include <stdexcept>
 #include <array>
 #include <charconv>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -59,20 +58,17 @@ void ConfigBuilder::own_uid(Uid uid) {
 }
 
 std::uint64_t ConfigBuilder::read_u64(Skb3Val v) {
-    if (!v.is_number()) bad_cfg("Expected safe integer.");
-    const double d = v.as_number();
-    if (!std::isfinite(d) || d < 0.0 || d > static_cast<double>(kMaxSafeInt) || std::trunc(d) != d)
-        bad_cfg("Safe integer out of range.");
-    return static_cast<std::uint64_t>(d);
+    if (!v.is_integer()) bad_cfg("Expected safe integer.");
+    const auto value = v.as_integer();
+    if (value < 0) bad_cfg("Safe integer out of range.");
+    return static_cast<std::uint64_t>(value);
 }
 
 Uid ConfigBuilder::read_uid(Skb3Val v) {
-    if (!v.is_number()) bad_cfg("Expected u32 UID.");
-    const double d = v.as_number();
-    if (!std::isfinite(d) || d < 1.0 || d > static_cast<double>(std::numeric_limits<Uid>::max()) ||
-        std::trunc(d) != d)
-        bad_cfg("Author UID out of range.");
-    return static_cast<Uid>(d);
+    if (!v.is_integer()) bad_cfg("Expected u32 UID.");
+    const auto value = v.as_integer();
+    if (value < 1 || value > std::numeric_limits<Uid>::max()) bad_cfg("Author UID out of range.");
+    return static_cast<Uid>(value);
 }
 
 Uid ConfigBuilder::read_uid_key(std::string_view key) {
@@ -200,7 +196,7 @@ Config Config::compile(Skb3Val cfg) {
                     for (const auto ph : *phases) {
                         const Uid puid = b.read_uid(ph.at("uid"));
                         b.own_uid(puid);
-                        const auto t = Clock::admit(ph.at("timeOfDayMs").as_number());
+                        const auto t = Clock::admit_integer(ph.at("timeOfDayMs").as_integer());
                         if (!t) bad_cfg("Atmosphere phase time invalid.");
                         def.phases.push_back({puid, *t});
                     }
@@ -271,7 +267,7 @@ Config Config::compile(Skb3Val cfg) {
     {
         const auto st = cfg.at("start");
         if (!st.is_object()) bad_cfg("start must be object.");
-        const auto t = Clock::admit(st.at("timeOfDayMs").as_number());
+        const auto t = Clock::admit_integer(st.at("timeOfDayMs").as_integer());
         if (!t) bad_cfg("start.timeOfDayMs invalid.");
         out.start_.time = *t;
         out.start_.current_space = b.ref_space(b.read_uid(st.at("currentSpaceUid")));
@@ -412,17 +408,17 @@ Config Config::compile(Skb3Val cfg) {
             if (!cnts->is_array()) bad_cfg("item.counters must be array.");
             for (const auto c : *cnts) {
                 const DefRef cref = b.ref_counter(b.read_uid(c.at("uid")));
-                const auto init = CounterVal::admit(c.at("initial").as_number());
+                const auto init = CounterVal::admit_integer(c.at("initial").as_integer());
                 if (!init) bad_cfg("Invalid initial counter.");
                 CounterBounds bounds{};
                 if (const auto mn = c.find("min")) {
-                    const auto mv = CounterVal::admit(mn->as_number());
+                    const auto mv = CounterVal::admit_integer(mn->as_integer());
                     if (!mv) bad_cfg("Invalid counter min.");
                     bounds.min_u = mv->units;
                     bounds.mask |= CounterBounds::kHasMin;
                 }
                 if (const auto mx = c.find("max")) {
-                    const auto mv = CounterVal::admit(mx->as_number());
+                    const auto mv = CounterVal::admit_integer(mx->as_integer());
                     if (!mv) bad_cfg("Invalid counter max.");
                     bounds.max_u = mv->units;
                     bounds.mask |= CounterBounds::kHasMax;

@@ -1,4 +1,4 @@
-// long-file: 331 lines; cohesive SKB3 streaming cursor, canonical varint/f64/UTF-8 decoding, and iterative Skb3Doc parser.
+// long-file: 333 lines; cohesive SKB3 streaming cursor, canonical varint/f64/UTF-8 decoding, and iterative Skb3Doc parser.
 #include "protocol/skb3_reader.hpp"
 
 #include "error/failure.hpp"
@@ -190,11 +190,13 @@ void Skb3Doc::parse_value(Skb3Reader &r) {
         case skb3::ValueTag::true_v:
             node.tag = skb3::ValueTag::true_v;
             break;
-        case skb3::ValueTag::number_v:
-            node.tag = skb3::ValueTag::number_v;
-            node.num = r.f64();
-            if (r.failed()) bad_msg("Invalid SKB3 number.");
+        case skb3::ValueTag::integer_v: {
+            constexpr auto max = static_cast<std::int64_t>(kMaxSafeInt);
+            node.tag = skb3::ValueTag::integer_v;
+            node.integer = r.zigzag();
+            if (r.failed() || node.integer < -max || node.integer > max) bad_msg("Invalid SKB3 integer.");
             break;
+        }
         case skb3::ValueTag::string_v: {
             const std::string_view sv = r.text();
             if (r.failed()) bad_msg("Invalid SKB3 string.");
@@ -266,9 +268,9 @@ bool Skb3Val::as_bool() const {
     throw std::invalid_argument("Expected boolean.");
 }
 
-double Skb3Val::as_number() const {
-    if (tag() != skb3::ValueTag::number_v) throw std::invalid_argument("Expected number.");
-    return doc_->nodes_[node_].num;
+std::int64_t Skb3Val::as_integer() const {
+    if (!is_integer()) throw std::invalid_argument("Expected integer.");
+    return doc_->nodes_[node_].integer;
 }
 
 std::string_view Skb3Val::as_string() const {

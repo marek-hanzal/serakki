@@ -15,7 +15,7 @@ All multi-byte fixed integers and floats are little-endian. Every message begins
 
 `wireFormat` advertised by native bindings is `"serakki-binary-3"`.
 
-Every reader validates complete consumption (no trailing bytes), canonical primitive encodings, UTF-8 validity, and bounded collection counts. Any violation rejects the whole message with `InvalidMessage` (`196609`) without producing a partial value or mutating engine state.
+Every reader validates complete consumption (no trailing bytes), canonical primitive encodings, UTF-8 validity, and bounded collection counts. Any violation rejects the whole message with `InvalidMessage` (`65537`) without producing a partial value or mutating engine state.
 
 ### Primitive types
 
@@ -29,7 +29,7 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `text` | `varint(byteLen)` + `byteLen` UTF-8 bytes | Rejects invalid UTF-8 (overlong sequences, surrogates `U+D800..U+DFFF`, code points `> U+10FFFF`). Leading BOM is preserved as payload data. |
 | `opt<T>` / `null<T>` | `u8(0)` (absent / `null`), or `u8(1)` followed by `T` | Values `> 1` rejected |
 | `array<T>` | `varint(count)` followed by `count` elements of `T` | `count <= remainingBytes / minElementBytes` |
-| `value` | Tagged dynamic value for `construct.config` and standalone `MessageKind::value` | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `3` + `f64` = number, `4` + `text` = string, `5` + `array<value>` = array, `6` + `varint(count)` + `(text, value)*` = object. |
+| `value` | Tagged dynamic value for `construct.config` and standalone `MessageKind::value` | Tag `u8`: `0` = `null`, `1` = `false`, `2` = `true`, `4` + `text` = string, `5` + `array<value>` = array, `6` + `varint(count)` + `(text, value)*` = object, `7` + `zigzag` = signed integer in `[-(2^53 - 1), 2^53 - 1]`. Other tags are invalid. |
 
 ## Message kinds
 

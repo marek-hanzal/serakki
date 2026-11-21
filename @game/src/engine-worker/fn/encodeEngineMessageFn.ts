@@ -1,13 +1,11 @@
-// long-file: 1224 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1207 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
-const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
 const MAX_U32 = 0xffffffff;
 const utf8Encoder = new TextEncoder();
 
 interface Writer {
 	bytes: Uint8Array;
-	view: DataView | null;
 	offset: number;
 	invalid: boolean;
 }
@@ -34,7 +32,6 @@ const reserveFn = (writer: Writer, count: number): boolean => {
 		const next = new Uint8Array(nextLen);
 		next.set(writer.bytes.subarray(0, writer.offset));
 		writer.bytes = next;
-		writer.view = null;
 	}
 	return true;
 };
@@ -98,11 +95,17 @@ const safeIntFn = (writer: Writer, value: unknown, positive: boolean): void => {
 };
 
 const zigzagFn = (writer: Writer, value: unknown): void => {
-	if (typeof value !== "number" || !Number.isInteger(value)) {
+	if (typeof value !== "number" || !Number.isSafeInteger(value)) {
 		writer.invalid = true;
 		return;
 	}
-	varintFn(writer, value < 0 ? -value * 2 - 1 : value * 2);
+	/* Keep the sign in the first byte so the ZigZag value can use all 54 bits. */
+	const negative = value < 0;
+	const magnitude = negative ? -value - 1 : value;
+	const tail = Math.floor(magnitude / 64);
+	const first = (magnitude % 64) * 2 + (negative ? 1 : 0);
+	byteFn(writer, first | (tail === 0 ? 0 : 0x80));
+	if (tail !== 0) varintFn(writer, tail);
 };
 
 const uidFn = (writer: Writer, value: unknown): void => {
@@ -116,25 +119,6 @@ const uidFn = (writer: Writer, value: unknown): void => {
 		return;
 	}
 	varintFn(writer, value);
-};
-
-const f64Fn = (writer: Writer, value: unknown): void => {
-	if (typeof value !== "number" || !Number.isFinite(value)) {
-		writer.invalid = true;
-		return;
-	}
-	const normalized = value === 0 ? 0 : value;
-	const units = Math.round(normalized * 100);
-	if (Math.abs(units) <= MAX_SHORT_HUNDREDTHS && units / 100 === normalized) {
-		const zz = units >= 0 ? units * 2 : -units * 2 - 1;
-		varintFn(writer, zz * 2);
-		return;
-	}
-	if (!reserveFn(writer, 9)) return;
-	writer.bytes[writer.offset++] = 1;
-	if (writer.view === null) writer.view = new DataView(writer.bytes.buffer);
-	writer.view.setFloat64(writer.offset, normalized, true);
-	writer.offset += 8;
 };
 
 const textFn = (writer: Writer, value: string): void => {
@@ -646,8 +630,8 @@ const encodeTaggedValueFn = (writer: Writer, root: unknown): void => {
 				byteFn(writer, value ? Skb3.ValueTag.True : Skb3.ValueTag.False);
 				break;
 			case "number":
-				byteFn(writer, Skb3.ValueTag.Number);
-				f64Fn(writer, value);
+				byteFn(writer, Skb3.ValueTag.Integer);
+				zigzagFn(writer, value);
 				break;
 			case "string":
 				byteFn(writer, Skb3.ValueTag.String);
@@ -1155,7 +1139,6 @@ export const encodeEngineMessageFn = (input: unknown): encodeEngineMessageFn.Res
 	try {
 		const writer: Writer = {
 			bytes: new Uint8Array(64),
-			view: null,
 			offset: 0,
 			invalid: false,
 		};

@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <optional>
 
@@ -15,11 +14,6 @@ struct CounterVal {
     static constexpr std::int32_t kMaxAbs = 1'000'000;
 
     std::int32_t units = 0;
-
-    [[nodiscard]] static std::optional<CounterVal> admit(double value) noexcept {
-        if (!(value >= -kMaxAbs && value <= kMaxAbs) || std::trunc(value) != value) return {};
-        return CounterVal{static_cast<std::int32_t>(value)};
-    }
 
     [[nodiscard]] static constexpr std::optional<CounterVal> admit_integer(std::int64_t value) noexcept {
         if (value < -kMaxAbs || value > kMaxAbs) return {};

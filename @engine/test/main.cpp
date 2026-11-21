@@ -59,7 +59,7 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
     w.val_field("currentSpaceUid", std::uint64_t{10});
     w.val_key("initialSpaceUids");
     w.val_array(1);
-    w.val_num(10.0);
+    w.val_int(10);
 
     w.val_key("items");
     w.val_object(2);
@@ -78,9 +78,9 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
     w.val_array(1);
     w.val_object(4);
     w.val_field("uid", std::uint64_t{101});
-    w.val_field("initial", 5.0);
-    w.val_field("min", 0.0);
-    w.val_field("max", 20.0);
+    w.val_field("initial", 5);
+    w.val_field("min", 0);
+    w.val_field("max", 20);
     w.val_key("interval");
     w.val_array(1);
     w.val_object(4);
@@ -92,7 +92,7 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
     w.val_object(3);
     w.val_field("type", "counter");
     w.val_field("counterUid", std::uint64_t{101});
-    w.val_field("delta", 1.0);
+    w.val_field("delta", 1);
 
     w.val_key("production");
     w.val_object(1);
@@ -111,7 +111,7 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
     w.val_object(3);
     w.val_field("type", "counter");
     w.val_field("counterUid", 101U);
-    w.val_field("delta", -4.0);
+    w.val_field("delta", -4);
 
     w.val_key("2");
     w.val_object(5);

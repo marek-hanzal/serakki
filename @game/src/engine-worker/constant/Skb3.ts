@@ -58,10 +58,10 @@ export const Skb3 = {
 		Null: 0,
 		False: 1,
 		True: 2,
-		Number: 3,
 		String: 4,
 		Array: 5,
 		Object: 6,
+		Integer: 7,
 	},
 	DropKind: {
 		move: 1,

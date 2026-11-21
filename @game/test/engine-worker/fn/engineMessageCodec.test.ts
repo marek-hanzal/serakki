@@ -1,4 +1,4 @@
-// long-file: 307 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
+// long-file: 335 lines; byte-level SKB3 codec proofs share wire fixtures for admission and exact decoded values per docs/skb3.md.
 import { describe, expect, it } from "@effect/vitest";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { decodeEngineMessageFn } from "~/engine-worker/fn/decodeEngineMessageFn";
@@ -32,10 +32,6 @@ const varintFn = (value: number) => {
 	out.push(v);
 	return Uint8Array.from(out);
 };
-const shortF64Fn = (hundredths: number) => {
-	const zz = hundredths >= 0 ? hundredths * 2 : -hundredths * 2 - 1;
-	return varintFn(zz * 2);
-};
 const longF64Fn = (value: number) => {
 	const bytes = new Uint8Array(9);
 	bytes[0] = 1;
@@ -60,8 +56,18 @@ const cmdHeaderFn = (op: number, events = 0, flags = 0) =>
 
 describe("C++ SKB3 binary message bytes", () => {
 	it("round-trips owned generic DTO bytes with -0 normalization and optional-field omission", () => {
+		const values = [
+			null,
+			false,
+			true,
+			-0,
+			-65,
+			Number.MIN_SAFE_INTEGER,
+			Number.MAX_SAFE_INTEGER,
+			"\uFEFF\0ř 🐾",
+		];
 		const source = {
-			values: [null, false, true, -0, 1.5, 0.125, "\uFEFF\0ř 🐾"],
+			values: values.slice(),
 			optional: undefined,
 			["__proto__"]: {
 				safe: true,
@@ -79,16 +85,18 @@ describe("C++ SKB3 binary message bytes", () => {
 				varintFn(3),
 				textFn("values"),
 				Skb3.ValueTag.Array,
-				varintFn(7),
+				varintFn(8),
 				Skb3.ValueTag.Null,
 				Skb3.ValueTag.False,
 				Skb3.ValueTag.True,
-				Skb3.ValueTag.Number,
-				shortF64Fn(0),
-				Skb3.ValueTag.Number,
-				shortF64Fn(150),
-				Skb3.ValueTag.Number,
-				longF64Fn(0.125),
+				Skb3.ValueTag.Integer,
+				0,
+				Skb3.ValueTag.Integer,
+				bytesFn(0x81, 0x01),
+				Skb3.ValueTag.Integer,
+				bytesFn(0xfd, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
+				Skb3.ValueTag.Integer,
+				bytesFn(0xfe, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
 				Skb3.ValueTag.String,
 				textFn("\uFEFF\0ř 🐾"),
 				textFn("__proto__"),
@@ -107,8 +115,9 @@ describe("C++ SKB3 binary message bytes", () => {
 		const decoded = decodeEngineMessageFn(view);
 		expect(decoded.ok).toBe(true);
 		if (!decoded.ok) return;
+		values[3] = 0;
 		const expected = {
-			values: [null, false, true, 0, 1.5, 0.125, "\uFEFF\0ř 🐾"],
+			values,
 			["__proto__"]: {
 				safe: true,
 			},
@@ -119,6 +128,17 @@ describe("C++ SKB3 binary message bytes", () => {
 		expect(source).toHaveProperty("optional");
 		view.fill(0);
 		expect(decoded.value).toEqual(expected);
+	});
+
+	it("rejects a fractional value in Construct.config", () => {
+		const construct = {
+			config: { start: { timeOfDayMs: 1 } },
+			preferences: { simpleMode: false, cheats: false },
+			initial: { kind: "new", random: [1, 2, 3, 4] },
+		};
+		expect(encodeEngineMessageFn(construct).ok).toBe(true);
+		construct.config.start.timeOfDayMs = 0.5;
+		expect(encodeEngineMessageFn(construct).ok).toBe(false);
 	});
 
 	it("rejects unsupported DTOs and malformed generic messages without invoking getters", () => {
@@ -146,6 +166,9 @@ describe("C++ SKB3 binary message bytes", () => {
 			1n,
 			NaN,
 			Infinity,
+			0.5,
+			Number.MIN_SAFE_INTEGER - 1,
+			Number.MAX_SAFE_INTEGER + 1,
 			new Date(0),
 			new Uint8Array(1),
 			[undefined],
@@ -170,11 +193,10 @@ describe("C++ SKB3 binary message bytes", () => {
 			generic(0, 0),
 			generic(Skb3.ValueTag.Array, varintFn(0xffffffff)),
 			generic(Skb3.ValueTag.Object, varintFn(1)),
-			generic(Skb3.ValueTag.Number, longF64Fn(NaN)),
-			generic(Skb3.ValueTag.Number, longF64Fn(Infinity)),
-			generic(Skb3.ValueTag.Number, longF64Fn(-0)),
-			generic(Skb3.ValueTag.Number, longF64Fn(1.5)), // non-canonical long form
-			generic(Skb3.ValueTag.Number, 3), // odd tag != 1
+			generic(3),
+			generic(Skb3.ValueTag.Integer, 0x80, 0x00),
+			generic(Skb3.ValueTag.Integer, varintFn(2 ** 54)),
+			generic(Skb3.ValueTag.Integer, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x1f),
 			generic(Skb3.ValueTag.Array, 0x80, 0x00), // non-minimal varint
 			generic(Skb3.ValueTag.String, varintFn(1), 255),
 			generic(Skb3.ValueTag.String, varintFn(2), 0xc0, 0xaf),
@@ -186,8 +208,8 @@ describe("C++ SKB3 binary message bytes", () => {
 			Skb3.ValueTag.Object,
 			varintFn(1),
 			textFn("value"),
-			Skb3.ValueTag.Number,
-			shortF64Fn(150),
+			Skb3.ValueTag.Integer,
+			varintFn(300),
 		);
 		for (let size = 0; size < complete.byteLength; size++)
 			expect(decodeEngineMessageFn(complete.subarray(0, size)).ok).toBe(false);
@@ -269,6 +291,7 @@ describe("C++ SKB3 binary message bytes", () => {
 
 	it("rejects partial/corrupt replies and bounds 8192-deep nested values", () => {
 		const empty = bytesFn(cmdHeaderFn(Skb3.Command["game.start"]), 0);
+		const measured = bytesFn(cmdHeaderFn(Skb3.Command["game.start"], 0, 1), 0);
 		for (let size = 0; size < empty.byteLength; size++)
 			expect(decodeEngineMessageFn(empty.subarray(0, size)).ok).toBe(false);
 		const unknownFlag = empty.slice();
@@ -277,6 +300,11 @@ describe("C++ SKB3 binary message bytes", () => {
 			bytesFn(empty, 0),
 			unknownFlag,
 			bytesFn(cmdHeaderFn(Skb3.Command["game.start"], 1), 255, 0),
+			bytesFn(measured, longF64Fn(NaN)),
+			bytesFn(measured, longF64Fn(Infinity)),
+			bytesFn(measured, longF64Fn(-0)),
+			bytesFn(measured, longF64Fn(1.5)), // non-canonical long form
+			bytesFn(measured, 3), // odd f64 tag outside encoding
 			new TextEncoder().encode('{"sequence":1,"events":[]}'),
 			bytesFn(new TextEncoder().encode("SKB2"), 1, 0),
 		])

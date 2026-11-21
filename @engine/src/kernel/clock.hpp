@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cmath>
 #include <cstdint>
 #include <optional>
 
@@ -17,14 +16,8 @@ struct Clock {
 
     std::uint32_t milliseconds = 0;
 
-    [[nodiscard]] static std::optional<Clock> admit(double milliseconds) noexcept {
-        if (!(milliseconds >= 0 && milliseconds < kDayMs) || std::trunc(milliseconds) != milliseconds)
-            return {};
-        return Clock{static_cast<std::uint32_t>(milliseconds)};
-    }
-
-    [[nodiscard]] static constexpr std::optional<Clock> admit_integer(std::uint64_t milliseconds) noexcept {
-        if (milliseconds >= kDayMs) return {};
+    [[nodiscard]] static constexpr std::optional<Clock> admit_integer(std::int64_t milliseconds) noexcept {
+        if (milliseconds < 0 || milliseconds >= kDayMs) return {};
         return Clock{static_cast<std::uint32_t>(milliseconds)};
     }
 

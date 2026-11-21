@@ -1,4 +1,4 @@
-// long-file: 1921 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1931 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -248,9 +248,19 @@ const locationFn = (reader: Reader) => ({
 });
 
 const zigzagFn = (reader: Reader): number => {
-	const encoded = varintFn(reader);
-	const half = Math.floor(encoded / 2);
-	return encoded % 2 === 0 ? half : -half - 1;
+	/* The sign stays in the first byte. The remaining magnitude must fit a JS safe integer. */
+	const first = byteFn(reader);
+	const negative = (first & 1) !== 0;
+	let magnitude = (first & 0x7f) >>> 1;
+	if (first >= 0x80) {
+		const tail = varintFn(reader);
+		magnitude += tail * 64;
+		if (tail === 0 || magnitude > Number.MAX_SAFE_INTEGER - (negative ? 1 : 0)) {
+			reader.invalid = true;
+			return 0;
+		}
+	}
+	return negative ? -magnitude - 1 : magnitude;
 };
 
 const counterFn = (reader: Reader) => {
@@ -1688,8 +1698,8 @@ const taggedValueFn = (reader: Reader): unknown => {
 			case Skb3.ValueTag.True:
 				value = true;
 				break;
-			case Skb3.ValueTag.Number:
-				value = f64Fn(reader);
+			case Skb3.ValueTag.Integer:
+				value = zigzagFn(reader);
 				break;
 			case Skb3.ValueTag.String:
 				value = textFn(reader);
