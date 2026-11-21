@@ -1,4 +1,4 @@
-// long-file: 585 lines; World transaction journal (32B algebraic involution undo), header writers, and bitboard O(1) population queries.
+// long-file: 599 lines; the World journal restores canonical values and the indexes used by pinned reads.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
@@ -263,6 +263,13 @@ void World::toggle_entry(UndoEntry &e) {
         rebuild_space_grid(e.slot);
         return;
     }
+    case UndoOp::space_index_mode: {
+        auto &sp = spaces_[e.slot];
+        sp.board_indexed = !sp.board_indexed;
+        // The unindexed draft keeps the grid at the transition mark.
+        if (sp.board_indexed) rebuild_space_grid(e.slot);
+        return;
+    }
     case UndoOp::space_atmo: {
         auto &sp = spaces_[e.slot];
         const SpaceAtmoState cur = sp.atmo;
@@ -330,6 +337,13 @@ void World::toggle_entry(UndoEntry &e) {
         snap.old_y = cur_y;
         snap.old_prev = cur_prev;
         snap.old_next = cur_next;
+        return;
+    }
+    case UndoOp::item_swap: {
+        auto &swap = e.p.item_swap;
+        swap_item_cells(e.slot, swap.other);
+        std::swap(item_rev_[e.slot], swap.rev);
+        std::swap(item_rev_[swap.other], swap.other_rev);
         return;
     }
     case UndoOp::item_rev: {

@@ -1,4 +1,4 @@
-// long-file: 630 lines; Item SoA lifecycle, recursive inventory cleanup, relocation, swap, hold, revision, and inline counters.
+// long-file: 638 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 #include <utility>
 #include <vector>
 
@@ -504,15 +505,24 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
     dirty_ = true;
 }
 
-void World::swap_items(Slot a, Slot b) {
-    const Slot sp_a = item_space_slot_[a];
-    const Slot sp_b = item_space_slot_[b];
-    const auto loc_a = item_loc_[a];
-    const auto loc_b = item_loc_[b];
-    relocate_item(a, sp_b, loc_b.x, loc_b.y, true);
-    relocate_item(b, sp_a, loc_a.x, loc_a.y, true);
+void World::swap_item_cells(Slot a, Slot b) {
+    remove_item_from_grid(a);
+    remove_item_from_grid(b);
+    std::swap(item_loc_[a], item_loc_[b]);
     place_item_in_grid(a);
     place_item_in_grid(b);
+}
+
+void World::swap_items(Slot a, Slot b) {
+    if (a == b || item_space_slot_[a] != item_space_slot_[b])
+        throw std::logic_error("Swap requires two distinct Items in the same Board.");
+    const Identity rev_a = next_identity();
+    const Identity rev_b = next_identity();
+    log_entry({.op = UndoOp::item_swap, .slot = a, .p = {b, item_rev_[a], item_rev_[b]}});
+    swap_item_cells(a, b);
+    item_rev_[a] = rev_a;
+    item_rev_[b] = rev_b;
+    dirty_ = true;
 }
 
 Identity World::revise_item(Slot s) {
@@ -572,14 +582,13 @@ World::apply_counter_delta(Slot s, DefIdx counter_idx, CounterVal delta) {
             if (after == before) return std::pair{before, after};
             const Identity next_rev = next_identity();
             if (tx_depth_ > 0 && !rewinding_) {
-                UndoEntry e{};
-                e.op = UndoOp::item_counter_set;
-                e.flags = 1U;
-                e.aux16 = static_cast<std::uint16_t>(i);
-                e.slot = s;
-                e.p.counter_rev.state = before;
-                e.p.counter_rev.rev = item_rev_[s];
-                undo_log_.push_back(e);
+                undo_log_.push_back({
+                    .op = UndoOp::item_counter_set,
+                    .flags = 1U,
+                    .aux16 = static_cast<std::uint16_t>(i),
+                    .slot = s,
+                    .p = {before, item_rev_[s]},
+                });
             }
             entries[i].state = after;
             item_rev_[s] = next_rev;
@@ -597,13 +606,12 @@ void World::set_or_add_counter(Slot s, DefUid uid, DefIdx counter_idx, CounterSt
     if (pos < vec.size() && vec[pos].uid == uid) {
         if (vec[pos].state == st) return;
         if (tx_depth_ > 0 && !rewinding_) {
-            UndoEntry e{};
-            e.op = UndoOp::item_counter_set;
-            e.flags = 0U;
-            e.aux16 = static_cast<std::uint16_t>(pos);
-            e.slot = s;
-            e.p.counter_rev.state = vec[pos].state;
-            undo_log_.push_back(e);
+            undo_log_.push_back({
+                .op = UndoOp::item_counter_set,
+                .aux16 = static_cast<std::uint16_t>(pos),
+                .slot = s,
+                .p = {vec[pos].state, 0},
+            });
         }
         vec[pos].state = st;
         dirty_ = true;

@@ -1,9 +1,6 @@
-// long-file: 329 lines; the synthetic World fixture exercises transactions through both World and Session.
 #include "check.hpp"
-#include "admission/admission.hpp"
 #include "config/config.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/counter.hpp"
 #include "kernel/random.hpp"
 #include "outcome/executor.hpp"
 #include "protocol/skb2.hpp"
@@ -30,14 +27,13 @@
 #include <memory>
 #include <optional>
 #include <span>
-#include <string>
-#include <utility>
 
 using namespace neon;
 
 void test_kernel();
+void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg);
 
-static void write_test_config(Skb2Writer &w) {
+static void write_test_config(Skb2Writer &w, bool duplicate_reset_cell = false) {
     w.object(6);
     w.key("counters");
     w.array(1);
@@ -88,23 +84,22 @@ static void write_test_config(Skb2Writer &w) {
     w.key("spaces");
     w.array(2);
     for (std::uint64_t suid : {std::uint64_t{10}, std::uint64_t{11}}) {
+        const bool invalid_board = duplicate_reset_cell && suid == 11;
         w.object(6);
         w.field("uid", suid);
-        w.field("width", std::uint64_t{4});
-        w.field("height", std::uint64_t{4});
+        w.field("width", invalid_board ? 3U : 4U);
+        w.field("height", invalid_board ? 2U : 4U);
         w.key("mask");
         w.array(0);
         w.key("board");
-        if (suid == 10) {
+        if (suid == 10 || invalid_board) {
             w.array(2);
-            w.object(3);
-            w.field("x", std::uint64_t{0});
-            w.field("y", std::uint64_t{0});
-            w.field("itemUid", std::uint64_t{1});
-            w.object(3);
-            w.field("x", std::uint64_t{1});
-            w.field("y", std::uint64_t{0});
-            w.field("itemUid", std::uint64_t{1});
+            for (std::uint64_t x = 0; x < 2; ++x) {
+                w.object(3);
+                w.field("x", invalid_board ? std::uint64_t{1} : x);
+                w.field("y", invalid_board ? 1U : 0U);
+                w.field("itemUid", std::uint64_t{1});
+            }
         } else {
             w.array(0);
         }
@@ -121,90 +116,12 @@ static void write_test_config(Skb2Writer &w) {
     w.array(0);
 }
 
-static Config compile_test_config() {
+static Config compile_test_config(bool duplicate_reset_cell = false) {
     Skb2Writer cw;
     cw.begin_value();
-    write_test_config(cw);
+    write_test_config(cw, duplicate_reset_cell);
     Skb2Doc cdoc(std::string_view(reinterpret_cast<const char *>(cw.bytes().data()), cw.bytes().size()));
     return Config::compile(cdoc.root());
-}
-
-static void test_world_undo_and_rewind_involution() {
-    const Config cfg = compile_test_config();
-    World w(cfg);
-    w.set_time(cfg.start().time);
-    const Slot sp10 = w.ensure_global_space(cfg.find_space(10), nullptr);
-    const Slot sp11 = w.ensure_global_space(cfg.find_space(11), nullptr);
-    w.set_current_space(w.space(sp10).id);
-    inspect_world_invariants(w);
-
-    const Slot it0 = w.occupant_at(sp10, 0, 0);
-    const Slot it1 = w.occupant_at(sp10, 1, 0);
-    NEON_CHECK(it0 != kNoSlot && it1 != kNoSlot);
-    const Identity orig_rev0 = w.item_rev(it0);
-    const Identity orig_rev1 = w.item_rev(it1);
-    const auto orig_c0 = w.counter_value(it0, 0);
-    NEON_CHECK(orig_c0 && orig_c0->units == 500);
-
-    {
-        World::Savepoint sp(w);
-        const std::size_t m0 = w.undo_mark();
-
-        // Mutate: fused counter+rev, same-space move+rev, swap, cross-space move, spawn, retire.
-        auto d = w.apply_counter_delta(it0, 0, CounterVal{250});
-        NEON_CHECK(d && d->second.value.units == 750 && w.item_rev(it0) != orig_rev0);
-        w.relocate_item(it0, sp10, 2, 2, true);
-        NEON_CHECK(w.occupant_at(sp10, 2, 2) == it0 && w.occupant_at(sp10, 0, 0) == kNoSlot);
-        w.swap_items(it0, it1);
-        NEON_CHECK(w.occupant_at(sp10, 2, 2) == it1 && w.occupant_at(sp10, 1, 0) == it0);
-        w.relocate_item(it1, sp11, 3, 3, true);
-        NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.item_space_slot(it1) == sp11);
-        const Slot spawned = w.spawn_item(0, sp10, 3, 0);
-        NEON_CHECK(w.item_count() == 3);
-
-        // RewindGuard to m0 must see original state, then replay back to mutated state!
-        {
-            World::RewindGuard g(w, m0);
-            NEON_CHECK(w.item_count() == 2);
-            NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
-            NEON_CHECK(w.counter_value(it0, 0)->units == 500);
-            NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
-            inspect_world_invariants(w);
-        }
-        NEON_CHECK(w.item_count() == 3);
-        NEON_CHECK(w.occupant_at(sp11, 3, 3) == it1 && w.occupant_at(sp10, 3, 0) == spawned);
-        NEON_CHECK(w.counter_value(it0, 0)->units == 750);
-        inspect_world_invariants(w);
-        // Savepoint rolls back on scope exit!
-    }
-    NEON_CHECK(w.item_count() == 2);
-    NEON_CHECK(w.item_rev(it0) == orig_rev0 && w.item_rev(it1) == orig_rev1);
-    NEON_CHECK(w.counter_value(it0, 0)->units == 500);
-    NEON_CHECK(w.occupant_at(sp10, 0, 0) == it0 && w.occupant_at(sp10, 1, 0) == it1);
-    inspect_world_invariants(w);
-}
-
-static void test_world_savepoint_restores_dirty() {
-    const Config cfg = compile_test_config();
-    World world(cfg);
-    World::Savepoint outer(world);
-    {
-        World::Savepoint inner(world);
-        world.set_entry_seen(true);
-        NEON_CHECK(world.dirty());
-    }
-    NEON_CHECK(!world.entry_seen());
-    NEON_CHECK(!world.dirty());
-
-    world.set_entry_seen(true);
-    {
-        World::Savepoint inner(world);
-        world.set_entry_seen(false);
-    }
-    NEON_CHECK(world.entry_seen());
-    NEON_CHECK(world.dirty());
-    outer.commit();
-    NEON_CHECK(world.dirty());
 }
 
 static void test_outcome_stops_when_inventory_origin_is_destroyed() {
@@ -320,8 +237,7 @@ static void test_session_replay_determinism() {
 
 int main() {
     test_kernel();
-    test_world_undo_and_rewind_involution();
-    test_world_savepoint_restores_dirty();
+    test_world_transactions(compile_test_config(), compile_test_config(true));
     test_outcome_stops_when_inventory_origin_is_destroyed();
     test_session_replay_determinism();
     std::printf("All engine-neon native tests passed.\n");

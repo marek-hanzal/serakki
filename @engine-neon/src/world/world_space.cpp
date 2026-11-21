@@ -1,4 +1,4 @@
-// long-file: 556 lines; Space lifecycle, spatial grid and cell_defs mirror, O(1) population counters, Atmosphere transitions, and history settlement.
+// long-file: 559 lines; the Space writers keep geometry, occupancy, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -146,7 +146,7 @@ Slot World::create_space(Identity owner_id, DefUid creating_def, DefIdx active_d
 }
 
 void World::populate_space_initial(Slot space_slot, ReceiptArena *, bool) {
-    const auto &sp = spaces_[space_slot];
+    auto &sp = spaces_[space_slot];
     const auto &def = cfg_.space(sp.active_def);
     if (!def.initial_board_valid) {
         // Initial board may contain invalid/duplicate cells: defer location errors to admission validation.
@@ -159,7 +159,10 @@ void World::populate_space_initial(Slot space_slot, ReceiptArena *, bool) {
                 );
             }
             if (!def.contains(entry.x, entry.y) || occupant_at(space_slot, entry.x, entry.y) != kNoSlot) {
-                spaces_[space_slot].board_indexed = false;
+                if (sp.board_indexed) {
+                    log_entry({.op = UndoOp::space_index_mode, .slot = space_slot});
+                    sp.board_indexed = false;
+                }
                 mark_needs_admission();
             }
             (void)spawn_item(entry.item.idx, space_slot, entry.x, entry.y);

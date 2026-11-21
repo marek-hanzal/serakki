@@ -85,11 +85,13 @@ enum class UndoOp : std::uint8_t {
     create_space,
     destroy_space,
     space_active_def,
+    space_index_mode,
     space_atmo,
     create_item,
     destroy_item,
     move_same_space, // flags & 1 => fused rev swap
     move_cross_space,
+    item_swap,
     item_rev,
     item_hold,
     item_counter_set, // flags & 1 => fused rev swap
@@ -119,6 +121,11 @@ struct UndoEntry {
         } counter_rev;
         struct {
             Identity rev;
+            Identity other_rev;
+            Slot other;
+        } item_swap;
+        struct {
+            Identity rev;
             std::uint32_t x;
             std::uint32_t y;
         } move_same;
@@ -127,6 +134,8 @@ struct UndoEntry {
         } snap;
 
         Payload() noexcept : u64{0, 0, 0} {}
+        Payload(CounterState state, Identity rev) noexcept : counter_rev{state, rev} {}
+        Payload(Slot other, Identity rev, Identity other_rev) noexcept : item_swap{rev, other_rev, other} {}
     } p{};
 };
 

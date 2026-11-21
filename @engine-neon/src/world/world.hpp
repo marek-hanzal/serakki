@@ -1,4 +1,4 @@
-// long-file: 388 lines; canonical World declaration holds the semantic reads and writers with their storage and undo journal.
+// long-file: 389 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "config/config.hpp"
@@ -274,6 +274,7 @@ class World {
     void detach_item_from_world_list(Slot item_slot);
     void place_item_in_grid(Slot item_slot);
     void remove_item_from_grid(Slot item_slot);
+    void swap_item_cells(Slot first, Slot second);
     void inc_pop_counts(Slot space_slot, DefIdx def_idx) noexcept;
     void dec_pop_counts(Slot space_slot, DefIdx def_idx) noexcept;
     void rebuild_space_grid(Slot space_slot);
