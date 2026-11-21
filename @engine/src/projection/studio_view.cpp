@@ -1,4 +1,4 @@
-// long-file: 271 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 275 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -12,6 +12,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -27,6 +29,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 namespace {
 
@@ -47,12 +51,12 @@ void write_witness(Skb3Writer &w, const ConditionResult &gate) {
 } // namespace
 
 void ProjectionService::write_instances(Skb3Writer &w, const World &world, const InstanceFilter &f) const {
-    std::unordered_set<DefUid> def_set(f.definitions.begin(), f.definitions.end());
+    std::unordered_set<Uid> def_set(f.definitions.begin(), f.definitions.end());
     std::vector<Slot> matched;
     std::vector<Identity> missing;
 
     auto accept = [&](Slot s) {
-        const DefUid uid = world.item_uid(s);
+        const Uid uid = world.item_uid(s);
         if ((f.definition && *f.definition != uid) || (!def_set.empty() && !def_set.contains(uid))) return;
         matched.push_back(s);
     };

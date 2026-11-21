@@ -1,4 +1,4 @@
-// long-file: 669 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 673 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -22,6 +22,8 @@
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -40,6 +42,8 @@ namespace neon {
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 class Random;
 
 namespace {
@@ -83,7 +87,7 @@ void check_ui_origin(OriginKind k) {
 struct ItemRef {
     Identity item = 0;
     Identity rev = 0;
-    DefUid def_uid = 0;
+    Uid def_uid = 0;
     BoardLocation loc{};
     bool exact = false;
 };
@@ -148,7 +152,7 @@ ExactTarget read_exact_target(Skb3Reader &r) noexcept {
 
 SemanticDropCommand read_semantic_drop(Skb3Reader &r, Identity hold) noexcept {
     const Identity item = r.safe_int(true);
-    const DefUid uid = r.uid();
+    const Uid uid = r.uid();
     const BoardLocation loc = r.read_loc();
     const auto tgt = read_slot_target(r);
     return SemanticDropCommand{hold, {item, uid, loc}, tgt.location, tgt.occupant};
@@ -170,7 +174,7 @@ TerminalResult Session::retire_item(Slot item_slot) {
     if (world_.item_hold(item_slot) != 0)
         throw Failure(WireErrorCode::item_held, {{FailureField::item_id, id}}, "Item is held.");
     const BoardLocation loc = world_.item_loc(item_slot);
-    const DefUid uid = world_.item_uid(item_slot);
+    const Uid uid = world_.item_uid(item_slot);
     receipts_.append(DisappearReceipt{id, uid, loc, 0, true});
     auto rep = world_.retire_item_tree(item_slot, cfg_->start().current_space.uid);
     for (const auto &ab : rep.aborted_jobs) {
@@ -294,7 +298,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         return std::monostate{};
     }
     case skb3::CommandOp::cheat_spawn_item: {
-        const DefUid uid = r.uid();
+        const Uid uid = r.uid();
         std::optional<BoardLocation> supplied;
         if (r.read_bool()) supplied = r.read_loc();
         require_wire_complete(r);
@@ -325,7 +329,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::interaction_hold: {
         const Identity item = r.safe_int(true);
-        const DefUid uid = r.uid();
+        const Uid uid = r.uid();
         const BoardLocation loc = r.read_loc();
         require_wire_complete(r);
         const Slot s = world_.find_item(item);
@@ -402,7 +406,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
         }
         const BoardLocation prev = world_.item_loc(s);
-        const DefUid uid = world_.item_uid(s);
+        const Uid uid = world_.item_uid(s);
         if (prev == dst)
             (void)world_.revise_item(s);
         else
@@ -412,7 +416,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     }
     case skb3::CommandOp::studio_reset_space: {
         const Identity sp_id = r.safe_int(true);
-        const DefUid sp_uid = r.uid();
+        const Uid sp_uid = r.uid();
         require_wire_complete(r);
         const DefIdx def_idx = cfg_->find_space(sp_uid);
         if (def_idx == kNoDef)
@@ -429,7 +433,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         const OriginKind origin = read_origin(r);
         ItemRef ref{};
         Identity owner_id = 0;
-        DefUid recipe_uid = 0;
+        Uid recipe_uid = 0;
         if (is_act) {
             ref = read_item_ref(r);
             owner_id = ref.item;
@@ -551,9 +555,9 @@ CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Ra
         const bool is_cancel = (op == skb3::CommandOp::ui_production_cancel_job);
         const OriginKind origin = read_origin(r);
         const Identity owner_id = r.safe_int(true);
-        const DefUid owner_uid = r.uid();
+        const Uid owner_uid = r.uid();
         const BoardLocation owner_loc = r.read_loc();
-        DefUid recipe_uid = 0;
+        Uid recipe_uid = 0;
         Identity job_id = 0;
         if (is_cancel)
             job_id = r.safe_int(true);

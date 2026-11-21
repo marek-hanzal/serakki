@@ -11,6 +11,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <cstdint>
@@ -21,6 +23,7 @@
 
 using namespace neon;
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 void test_world_savepoint_model(const Config &cfg) {
     struct Item {
@@ -55,7 +58,7 @@ void test_world_savepoint_model(const Config &cfg) {
         const Identity home_id = world.space(home).id;
         world.set_current_space(home_id);
         const DefIdx item_def = cfg.find_item(2);
-        constexpr DefUid counter_uid = 101;
+        constexpr serakki::uid::Uid counter_uid = 101;
         const DefIdx counter = cfg.find_counter(counter_uid);
         constexpr CounterBounds bounds{0, 2000, CounterBounds::kHasMin | CounterBounds::kHasMax};
         check(item_def != kNoDef && counter != kNoDef, "missing fixture definition");

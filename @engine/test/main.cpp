@@ -19,6 +19,7 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -28,6 +29,7 @@
 #include <vector>
 
 using namespace neon;
+using serakki::slot::Slot;
 
 void test_kernel();
 void test_world_transactions(const Config &cfg, const Config &invalid_reset_cfg);

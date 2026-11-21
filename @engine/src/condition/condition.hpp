@@ -5,6 +5,8 @@
 #include "error/failure.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -20,7 +22,7 @@ struct EvalFrame {
     std::size_t pop_mark = 0;     // undo_mark of pinned population snapshot
     std::size_t ctx_mark = 0;     // undo_mark of pre-effect context snapshot (usually == pop_mark)
     std::size_t self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
-    Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
+    serakki::slot::Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
     serakki::identity::Identity subject_id = 0;
     std::optional<serakki::board::location::Location> origin;
     DefRef author{};
@@ -31,7 +33,7 @@ class ConditionEvaluator {
     explicit ConditionEvaluator(const Config &cfg);
 
     [[nodiscard]] ConditionResult evaluate(DefRef cond, const EvalFrame &frame, bool explain = false);
-    [[nodiscard]] ConditionResult evaluate_uid(DefUid uid, const EvalFrame &frame, bool explain = false);
+    [[nodiscard]] ConditionResult evaluate_uid(serakki::uid::Uid uid, const EvalFrame &frame, bool explain = false);
 
   private:
     struct GroupFrame {
@@ -40,7 +42,7 @@ class ConditionEvaluator {
         std::uint32_t rejected = kNoDef;
     };
 
-    ConditionResult execute(const CondProgram *prog, DefUid uid, const EvalFrame &frame, bool explain);
+    ConditionResult execute(const CondProgram *prog, serakki::uid::Uid uid, const EvalFrame &frame, bool explain);
 
     const Config &cfg_;
     std::vector<GroupFrame> groups_;

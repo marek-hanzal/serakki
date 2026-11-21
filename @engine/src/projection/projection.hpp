@@ -8,6 +8,8 @@
 #include "production/material_allocator.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -25,8 +27,8 @@ struct RecipeDef;
 
 struct BoardActorView {
     serakki::identity::Identity id = 0;
-    DefUid item_uid = 0;
-    DefUid material_uid = 0;
+    serakki::uid::Uid item_uid = 0;
+    serakki::uid::Uid material_uid = 0;
     serakki::grid::Position pos{};
     std::optional<double> progress;
     bool running = false;
@@ -35,20 +37,20 @@ struct BoardActorView {
 
 struct BoardNotice {
     std::uint64_t sequence = 0;
-    DefUid dest_space_uid = 0;
-    DefUid destroyed_space_uid = 0; // 0 means "rebuilt", nonzero means "destroyed"
+    serakki::uid::Uid dest_space_uid = 0;
+    serakki::uid::Uid destroyed_space_uid = 0; // 0 means "rebuilt", nonzero means "destroyed"
     bool home = false;
 };
 
 struct BoardView {
     struct Transition {
         double progress = 0.0;
-        DefUid from_atmo_uid = 0;
+        serakki::uid::Uid from_atmo_uid = 0;
     };
 
     serakki::identity::Identity space = 0;
-    DefUid space_uid = 0;
-    DefUid atmo_uid = 0;
+    serakki::uid::Uid space_uid = 0;
+    serakki::uid::Uid atmo_uid = 0;
     std::optional<Transition> transition;
     std::vector<BoardActorView> actors;
 };
@@ -77,8 +79,8 @@ struct ActiveInteractionView {
 
 struct InstanceFilter {
     std::optional<serakki::identity::Identity> space;
-    std::optional<DefUid> definition;
-    std::vector<DefUid> definitions;
+    std::optional<serakki::uid::Uid> definition;
+    std::vector<serakki::uid::Uid> definitions;
     std::vector<serakki::identity::Identity> items;
 };
 
@@ -93,13 +95,13 @@ class ProjectionService {
         : cfg_(cfg), cond_(cond), alloc_(alloc), move_(move) {}
 
     [[nodiscard]] ConditionResult
-    eval_item_gate(World &world, Slot owner_slot, DefRef cond_ref, bool explain);
+    eval_item_gate(World &world, serakki::slot::Slot owner_slot, DefRef cond_ref, bool explain);
 
-    [[nodiscard]] DefUid material_for(World &world, Slot owner_slot);
-    [[nodiscard]] bool shortcut_available(World &world, Slot owner_slot);
+    [[nodiscard]] serakki::uid::Uid material_for(World &world, serakki::slot::Slot owner_slot);
+    [[nodiscard]] bool shortcut_available(World &world, serakki::slot::Slot owner_slot);
     [[nodiscard]] bool control_enabled(
         World &world,
-        Slot owner_slot,
+        serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
         std::optional<serakki::identity::Identity> job_id = {}
     );
@@ -133,7 +135,7 @@ class ProjectionService {
 
   private:
     struct LineViewState {
-        DefUid recipe_uid = 0;
+        serakki::uid::Uid recipe_uid = 0;
         std::uint64_t runtime_ms = 0;
         std::size_t input_count = 0;
         bool visible = false;
@@ -157,8 +159,8 @@ class ProjectionService {
         World &world,
         const ItemDef &item,
         const RecipeDef &line,
-        Slot owner_slot,
-        std::optional<Slot> active_job_slot
+        serakki::slot::Slot owner_slot,
+        std::optional<serakki::slot::Slot> active_job_slot
     );
     static void write_detail_line(Skb3Writer &w, const LineViewState &line);
 

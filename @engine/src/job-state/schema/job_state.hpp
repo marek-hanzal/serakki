@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 
@@ -34,7 +34,7 @@ struct JobState {
      * UID of the Production line in the owning Item's definition. The line
      * supplies the rules for advancing and completing this run.
      */
-    neon::DefUid recipe = 0;
+    serakki::uid::Uid recipe = 0;
 
     /**
      * Total work in milliseconds assigned at start. Published progress is

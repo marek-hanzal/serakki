@@ -1,4 +1,4 @@
-// long-file: 286 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 289 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -14,6 +14,8 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -28,6 +30,7 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 namespace {
 
@@ -155,7 +158,7 @@ void ProjectionService::write_detail(
 
     const serakki::item::state::ItemState *ret = subject.removed ? &*subject.removed : nullptr;
     const Identity id = live != kNoSlot ? world.item_id(live) : ret->id;
-    const DefUid def_uid = live != kNoSlot ? world.item_uid(live) : ret->def_uid;
+    const serakki::uid::Uid def_uid = live != kNoSlot ? world.item_uid(live) : ret->def_uid;
     const DefIdx def_idx = cfg_.find_item(def_uid);
     if (def_idx == kNoDef) {
         throw Failure(WireErrorCode::item_not_found, {{FailureField::item_uid, def_uid}}, "Detail Item is missing.");

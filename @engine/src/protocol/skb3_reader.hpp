@@ -6,6 +6,7 @@
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -73,13 +74,13 @@ class Skb3Reader {
         return v;
     }
 
-    [[nodiscard]] DefUid uid() noexcept {
+    [[nodiscard]] serakki::uid::Uid uid() noexcept {
         const std::uint64_t v = varint();
         if (v == 0 || v > UINT32_MAX) [[unlikely]] {
             fail();
             return 0;
         }
-        return static_cast<DefUid>(v);
+        return static_cast<serakki::uid::Uid>(v);
     }
 
     [[nodiscard]] std::uint8_t flags(std::uint8_t mask) noexcept {

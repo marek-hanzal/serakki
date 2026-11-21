@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 namespace serakki::atmosphere::state {
 
@@ -15,7 +15,7 @@ struct AtmosphereTransitionState {
      * UID of the Atmosphere shown on the source side of the front. If a
      * new selection interrupts a blend, the previous target is this source.
      */
-    neon::DefUid from_uid = 0;
+    serakki::uid::Uid from_uid = 0;
 
     /**
      * Total duration of the blend in game minutes. An active blend has a

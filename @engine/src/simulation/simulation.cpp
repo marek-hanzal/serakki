@@ -13,6 +13,8 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -26,6 +28,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 class Random;
 
 void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj) {
@@ -42,7 +46,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &rand
     if (rec_idx == kNoDef) throw std::logic_error("Paid Job lost its recipe.");
 
     const serakki::board::location::Location orig = world.item_loc(owner);
-    const DefUid def_uid = cfg_.item(def_idx).uid;
+    const Uid def_uid = cfg_.item(def_idx).uid;
     const std::uint32_t out_prog = cfg_.recipe(rec_idx).outcome;
     const auto &prog = cfg_.outcome(out_prog);
     if (prog.fast_direct_counters) {
@@ -102,7 +106,7 @@ void Simulation::pulse_interval(
     const auto &iv = (*cfg_.item(def_idx).intervals)[iv_idx];
     const serakki::board::location::Location orig = world.item_loc(owner_slot);
     const Identity owner_id = world.item_id(owner_slot);
-    const DefUid def_uid = cfg_.item(def_idx).uid;
+    const Uid def_uid = cfg_.item(def_idx).uid;
     const std::size_t pop_mark = world.undo_mark();
     EvalFrame ef{world, pop_mark, pop_mark, pop_mark, owner_slot, owner_id, orig, {def_uid, def_idx}};
     OutcomeFrame of{ef, orig, 0};

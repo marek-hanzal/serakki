@@ -2,7 +2,7 @@
 
 #include "board-location/schema/location.hpp"
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -13,7 +13,7 @@ namespace neon {
 
 struct CounterIssue {
     serakki::identity::Identity item = 0;
-    DefUid counter = 0;
+    serakki::uid::Uid counter = 0;
     bool known = false;
 };
 
@@ -33,13 +33,13 @@ struct AtmosphereIssue {
 };
 
 struct PlaylistIssue {
-    DefUid playlist = 0;
+    serakki::uid::Uid playlist = 0;
 };
 
 struct JobReferenceIssue {
     serakki::identity::Identity job = 0;
     serakki::identity::Identity owner = 0;
-    std::optional<DefUid> recipe;
+    std::optional<serakki::uid::Uid> recipe;
 };
 
 struct JobTimeIssue {

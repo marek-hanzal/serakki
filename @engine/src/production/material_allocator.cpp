@@ -1,4 +1,4 @@
-// long-file: 311 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 313 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
 
 #include "error/failure.hpp"
@@ -7,6 +7,7 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "board-location/schema/location.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -23,6 +24,7 @@
 namespace neon {
 
 using BoardLocation = serakki::board::location::Location;
+using serakki::slot::Slot;
 
 namespace {
 

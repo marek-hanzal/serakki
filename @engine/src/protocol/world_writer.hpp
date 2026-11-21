@@ -1,8 +1,9 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 #include "world/receipts.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 
@@ -15,13 +16,13 @@ class Skb3Writer;
 class World;
 
 void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState &item);
-void write_live_item(Skb3Writer &w, const World &world, Slot item_slot, bool include_hold = true);
-void write_job(Skb3Writer &w, const World &world, Slot job_slot);
+void write_live_item(Skb3Writer &w, const World &world, serakki::slot::Slot item_slot, bool include_hold = true);
+void write_job(Skb3Writer &w, const World &world, serakki::slot::Slot job_slot);
 void write_job(
     Skb3Writer &w,
     serakki::identity::Identity id,
     serakki::identity::Identity owner,
-    DefUid recipe,
+    serakki::uid::Uid recipe,
     std::uint64_t dur,
     std::uint64_t rem
 );

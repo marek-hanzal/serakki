@@ -4,7 +4,7 @@
 #include "identity/schema/identity.hpp"
 #include "item-state/schema/item_counter_state.hpp"
 #include "item-state/schema/item_interval_state.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <optional>
 #include <vector>
@@ -45,7 +45,7 @@ struct ItemState {
      * UID of the authored Item definition. Restore resolves this UID through
      * Config so the instance regains its artwork, rules and Production lines.
      */
-    neon::DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
 
     /**
      * Space identity and coordinates of the Item's Board cell. Restore uses

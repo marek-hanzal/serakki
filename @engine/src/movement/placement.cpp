@@ -9,6 +9,7 @@
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -27,6 +28,7 @@
 namespace neon {
 
 using serakki::grid::Position;
+using serakki::slot::Slot;
 
 namespace {
 

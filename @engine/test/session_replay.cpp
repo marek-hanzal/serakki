@@ -5,6 +5,7 @@
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
 #include "identity/schema/identity.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -19,6 +20,7 @@
 
 using namespace neon;
 using serakki::identity::Identity;
+using serakki::uid::Uid;
 
 static std::string_view as_wire_string(const Skb3Writer &w) {
     return {reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()};
@@ -84,8 +86,8 @@ static std::span<const std::uint8_t> checkpoint_body(const Skb3Writer &reply) {
 struct DecodedCheckpoint {
     struct Item {
         Identity id = 0;
-        std::vector<std::pair<DefUid, double>> counters;
-        std::vector<std::pair<DefUid, std::uint64_t>> schedule;
+        std::vector<std::pair<Uid, double>> counters;
+        std::vector<std::pair<Uid, std::uint64_t>> schedule;
     };
     struct Job {
         Identity id = 0;
@@ -125,7 +127,7 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
         if (ifl & 2U) {
             const std::size_t cn = r.count(3);
             for (std::size_t j = 0; j < cn; ++j) {
-                const DefUid cuid = r.uid();
+                const Uid cuid = r.uid();
                 const std::uint8_t cfl = r.flags(3U);
                 const double val = r.f64();
                 if (cfl & 1U) (void)r.f64();
@@ -136,7 +138,7 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
         if (ifl & 4U) {
             const std::size_t sn = r.count(2);
             for (std::size_t j = 0; j < sn; ++j) {
-                const DefUid suid = r.uid();
+                const Uid suid = r.uid();
                 const std::uint64_t rem = r.safe_int(false);
                 it.schedule.emplace_back(suid, rem);
             }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 namespace serakki::space::state {
 
@@ -32,13 +32,13 @@ struct SpaceState {
      * UID of the definition named when the Space was created. Together with
      * owner, it forms the lookup address that finds this instance after resets.
      */
-    neon::DefUid creating_def = 0;
+    serakki::uid::Uid creating_def = 0;
 
     /**
      * UID of the definition supplying the current Board layout and usable cells.
      * A reset can choose a different layout for this same instance.
      */
-    neon::DefUid active_def = 0;
+    serakki::uid::Uid active_def = 0;
 };
 
 }

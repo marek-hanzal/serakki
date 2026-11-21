@@ -10,6 +10,8 @@
 #include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <stdexcept>
 #include <utility>
@@ -21,6 +23,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 Failure start_refusal_to_failure(StartRefusal r) {
     switch (r.block) {
@@ -124,19 +128,19 @@ ProductionService::cancel(World &world, ReceiptArena &receipts, Slot job_slot) {
     if (owner_slot == kNoSlot) throw std::logic_error("Paid Job lost its live owner.");
     if (world.item_hold(owner_slot) != 0) return std::unexpected(jr.owner_id);
     const Identity sp_id = world.item_loc(owner_slot).space;
-    const DefUid def_uid = world.item_uid(owner_slot);
+    const Uid def_uid = world.item_uid(owner_slot);
     world.erase_job(job_slot);
     receipts.append(WorkReceipt{WorkEventKind::cancelled, sp_id, jr.id, jr.owner_id, def_uid, jr.recipe_uid});
     return {};
 }
 
 void ProductionService::pay(World &world, ReceiptArena &receipts, Identity consumer) {
-    const DefUid home_uid = cfg_.start().current_space.uid;
+    const Uid home_uid = cfg_.start().current_space.uid;
     for (const auto &claim : alloc_.claims()) {
         if (world.item_id(claim.item_slot) != claim.item_id || world.item_hold(claim.item_slot) != 0)
             throw std::logic_error("Admitted material cohort became stale.");
         const serakki::board::location::Location loc = world.item_loc(claim.item_slot);
-        const DefUid def_uid = world.item_uid(claim.item_slot);
+        const Uid def_uid = world.item_uid(claim.item_slot);
         auto report = world.retire_item_tree(claim.item_slot, home_uid);
         for (const auto &ab : report.aborted_jobs) {
             if (ab.owner_id == claim.item_id) {

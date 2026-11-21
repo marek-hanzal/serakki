@@ -1,4 +1,4 @@
-// long-file: 439 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 443 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -11,6 +11,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <array>
@@ -27,20 +29,22 @@
 namespace neon {
 
 using BoardLocation = serakki::board::location::Location;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 namespace {
 
 struct FaultDetails {
-    DefUid counter = 0;
-    DefUid group = 0;
-    DefUid space = 0;
-    DefUid atmo = 0;
-    DefUid phase = 0;
+    Uid counter = 0;
+    Uid group = 0;
+    Uid space = 0;
+    Uid atmo = 0;
+    Uid phase = 0;
 };
 
 [[noreturn]] void reject_cond(
-    DefUid cond_uid,
-    DefUid author_uid,
+    Uid cond_uid,
+    Uid author_uid,
     const char *reason,
     RuleWitness witness = {},
     FaultDetails d = {}
@@ -139,14 +143,14 @@ ConditionResult ConditionEvaluator::evaluate(DefRef cond, const EvalFrame &frame
     return execute(prog, cond.uid, frame, explain);
 }
 
-ConditionResult ConditionEvaluator::evaluate_uid(DefUid uid, const EvalFrame &frame, bool explain) {
+ConditionResult ConditionEvaluator::evaluate_uid(Uid uid, const EvalFrame &frame, bool explain) {
     const DefIdx idx = frame.author.found() ? cfg_.find_condition(frame.author.idx, uid) : kNoDef;
     return execute(idx != kNoDef ? &cfg_.condition(idx) : nullptr, uid, frame, explain);
 }
 
 ConditionResult ConditionEvaluator::execute(
     const CondProgram *prog,
-    DefUid uid,
+    Uid uid,
     const EvalFrame &frame,
     bool explain
 ) {

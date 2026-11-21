@@ -1,4 +1,4 @@
-// long-file: 566 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
+// long-file: 569 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -7,6 +7,7 @@
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3_reader.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -23,6 +24,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::uid::Uid;
 
 namespace {
 
@@ -53,7 +56,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
     prog.probes.begin = static_cast<std::uint32_t>(out.cond_probes_.size());
     prog.prereqs.begin = static_cast<std::uint32_t>(out.cond_prereqs_.size());
 
-    auto push_fault = [&](DeferredFault f, std::uint32_t instr, DefUid grp, std::uint32_t ridx) {
+    auto push_fault = [&](DeferredFault f, std::uint32_t instr, Uid grp, std::uint32_t ridx) {
         const std::uint32_t fidx = add_fault(std::move(f));
         out.cond_probes_.push_back({ProbeKind::fault, instr, fidx, grp, ridx});
         prog.has_fault_probe = true;
@@ -61,13 +64,13 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
 
     struct Frame {
         Skb3Val node;
-        DefUid group_uid = 0;
+        Uid group_uid = 0;
         std::uint32_t rule_index = kNoDef;
         std::uint32_t depth = 0;
         bool inverted = false;
         std::optional<std::uint32_t> head;
         std::uint32_t next_child = 0;
-        DefUid child_group_uid = 0;
+        Uid child_group_uid = 0;
         Skb3Val children_arr{};
     };
 
@@ -92,7 +95,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
         }
 
         const Skb3Val node = f.node;
-        const DefUid grp = f.group_uid;
+        const Uid grp = f.group_uid;
         const std::uint32_t ridx = f.rule_index;
         const auto instr = static_cast<std::uint32_t>(out.cond_code_.size());
 
@@ -102,7 +105,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
             const bool inv = f.inverted != node.flag("not", false);
 
             if (kind == "group") {
-                const DefUid guid = read_uid(node.at("uid"));
+                const Uid guid = read_uid(node.at("uid"));
                 const Skb3Val ch = node.at("children");
                 if (!ch.is_array()) syntax_err();
                 if (ch.size() == 0) {
@@ -252,7 +255,7 @@ CondProgram ConfigBuilder::compile_condition(DefIdx owner_item, Skb3Val cond_val
                     syntax_err();
                 }
                 aop.atmosphere = ref_atmo(read_uid(node.at("atmosphereUid")));
-                const DefUid puid = read_opt_uid(node, "phaseUid", true);
+                const Uid puid = read_opt_uid(node, "phaseUid", true);
                 if (puid) {
                     aop.phase.uid = puid;
                     if (aop.atmosphere.found()) {

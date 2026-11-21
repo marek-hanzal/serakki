@@ -1,4 +1,4 @@
-// long-file: 480 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 484 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
@@ -18,6 +18,8 @@
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <stdexcept>
 #include <type_traits>
@@ -33,6 +35,8 @@ namespace neon {
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 class Random;
 
 namespace {
@@ -41,7 +45,7 @@ OutcomeRefusal held_err(Identity id) {
     return {HeldRefusal{id}, "The Item is held by an interaction."};
 }
 
-OutcomeRefusal space_err(Identity sp, DefUid uid, const char *msg) {
+OutcomeRefusal space_err(Identity sp, Uid uid, const char *msg) {
     return {SpaceRefusal{sp, uid}, msg};
 }
 
@@ -97,7 +101,7 @@ OutcomeStatus OutcomeExecutor::attempt(
         world.item_id(frame.eval.self_slot) == frame.eval.subject_id) {
         const Slot s = frame.eval.self_slot;
         if (world.item_hold(s) != 0) return std::unexpected(held_err(frame.eval.subject_id));
-        const DefUid suid = cfg_.item(world.item_def(s)).uid;
+        const Uid suid = cfg_.item(world.item_def(s)).uid;
         const auto &cb = cfg_.choices(*prog.choices)[0];
         for (const auto &ef : cfg_.effects(*cb.entries)) {
             const auto &ce = std::get<CounterEff>(ef.body);
@@ -167,7 +171,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     if (plan.empty()) return {};
     const Slot origin_slot = world.find_space(plan.origin.space);
     if (origin_slot == kNoSlot) return {};
-    const DefUid home_uid = cfg_.start().current_space.uid;
+    const Uid home_uid = cfg_.start().current_space.uid;
     std::optional<ReplaceReceipt> last_replace;
 
     auto init_space_for = [&](DefRef sp_ref, Identity owner_id) -> std::expected<Slot, OutcomeRefusal> {
@@ -239,7 +243,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (s == kNoSlot || world.item_def(s) != plan.owner_def.idx) return {};
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     const BoardLocation loc = world.item_loc(s);
-                    const DefUid uid = world.item_uid(s);
+                    const Uid uid = world.item_uid(s);
                     auto rep = world.retire_item_tree(s, home_uid);
                     emit_retire(receipts, std::move(rep), e.owner_id);
                     receipts.append(DisappearReceipt{e.owner_id, uid, loc, 0, true});
@@ -250,7 +254,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (world.item_hold(s) != 0) return std::unexpected(held_err(e.owner_id));
                     const BoardLocation loc = world.item_loc(s);
                     const Slot sp_slot = world.item_space_slot(s);
-                    const DefUid old_uid = world.item_uid(s);
+                    const Uid old_uid = world.item_uid(s);
                     std::vector<ItemCounterEntry> saved_counters(
                         world.item_counters(s).begin(), world.item_counters(s).end()
                     );
@@ -451,7 +455,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         const Position pt = (*cells)[0];
                         const BoardLocation prev_loc = world.item_loc(self_slot);
                         const BoardLocation next_loc{pt, dst_sp_id};
-                        const DefUid uid = world.item_uid(self_slot);
+                        const Uid uid = world.item_uid(self_slot);
                         if (prev_loc == next_loc) {
                             (void)world.revise_item(self_slot);
                         } else {

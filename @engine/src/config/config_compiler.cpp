@@ -1,4 +1,4 @@
-// long-file: 547 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
+// long-file: 550 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -10,6 +10,7 @@
 #include "kernel/types.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -31,6 +32,8 @@
 
 namespace neon {
 
+using serakki::uid::Uid;
+
 namespace {
 
 [[noreturn]] void bad_cfg(const char *msg) {
@@ -51,7 +54,7 @@ auto defer_fault(Fn &&fn, const char *msg = "Invalid functional Config operand."
 
 } // namespace
 
-void ConfigBuilder::own_uid(DefUid uid) {
+void ConfigBuilder::own_uid(Uid uid) {
     if (!owned_uids.insert(uid).second) bad_cfg("Owned AuthorUID definitions must be globally unique.");
 }
 
@@ -63,17 +66,17 @@ std::uint64_t ConfigBuilder::read_u64(Skb3Val v) {
     return static_cast<std::uint64_t>(d);
 }
 
-DefUid ConfigBuilder::read_uid(Skb3Val v) {
+Uid ConfigBuilder::read_uid(Skb3Val v) {
     if (!v.is_number()) bad_cfg("Expected u32 UID.");
     const double d = v.as_number();
-    if (!std::isfinite(d) || d < 1.0 || d > static_cast<double>(std::numeric_limits<DefUid>::max()) ||
+    if (!std::isfinite(d) || d < 1.0 || d > static_cast<double>(std::numeric_limits<Uid>::max()) ||
         std::trunc(d) != d)
         bad_cfg("Author UID out of range.");
-    return static_cast<DefUid>(d);
+    return static_cast<Uid>(d);
 }
 
-DefUid ConfigBuilder::read_uid_key(std::string_view key) {
-    DefUid uid = 0;
+Uid ConfigBuilder::read_uid_key(std::string_view key) {
+    Uid uid = 0;
     const auto [ptr, ec] = std::from_chars(key.data(), key.data() + key.size(), uid);
     if (key.empty() || key.front() == '0' || ec != std::errc{} || ptr != key.data() + key.size() ||
         uid == 0)
@@ -81,7 +84,7 @@ DefUid ConfigBuilder::read_uid_key(std::string_view key) {
     return uid;
 }
 
-DefUid ConfigBuilder::read_opt_uid(Skb3Val obj, std::string_view key, bool null_ok) {
+Uid ConfigBuilder::read_opt_uid(Skb3Val obj, std::string_view key, bool null_ok) {
     const auto f = obj.find(key);
     if (!f || (null_ok && f->is_null())) return 0;
     return read_uid(*f);
@@ -160,7 +163,7 @@ Config Config::compile(Skb3Val cfg) {
         out.counter_uids_.reserve(cs->size());
         out.counter_by_uid_.reserve(cs->size());
         for (const auto entry : *cs) {
-            const DefUid uid = b.read_uid(entry.at("uid"));
+            const Uid uid = b.read_uid(entry.at("uid"));
             b.own_uid(uid);
             const auto idx = static_cast<DefIdx>(out.counter_uids_.size());
             out.counter_uids_.push_back(uid);
@@ -173,7 +176,7 @@ Config Config::compile(Skb3Val cfg) {
         out.group_uids_.reserve(gs->size());
         out.group_by_uid_.reserve(gs->size());
         for (const auto entry : *gs) {
-            const DefUid uid = b.read_uid(entry.at("uid"));
+            const Uid uid = b.read_uid(entry.at("uid"));
             b.own_uid(uid);
             const auto idx = static_cast<DefIdx>(out.group_uids_.size());
             out.group_uids_.push_back(uid);
@@ -195,7 +198,7 @@ Config Config::compile(Skb3Val cfg) {
                     if (!phases->is_array()) bad_cfg("atmosphere phases must be array.");
                     def.phases.reserve(phases->size());
                     for (const auto ph : *phases) {
-                        const DefUid puid = b.read_uid(ph.at("uid"));
+                        const Uid puid = b.read_uid(ph.at("uid"));
                         b.own_uid(puid);
                         const auto t = Clock::admit(ph.at("time").as_number());
                         if (!t) bad_cfg("Atmosphere phase time invalid.");
@@ -219,14 +222,14 @@ Config Config::compile(Skb3Val cfg) {
             out.playlist_uids_.reserve(pls->size());
             out.playlist_by_uid_.reserve(pls->size());
             for (const auto entry : *pls) {
-                const DefUid uid = b.read_uid_key(entry.key());
+                const Uid uid = b.read_uid_key(entry.key());
                 b.own_uid(uid);
                 const auto idx = static_cast<DefIdx>(out.playlist_uids_.size());
                 out.playlist_uids_.push_back(uid);
                 out.playlist_by_uid_.insert_or_assign(uid, idx);
             }
         }
-        const DefUid def_pl = b.read_opt_uid(*music, "defaultPlaylistUid", true);
+        const Uid def_pl = b.read_opt_uid(*music, "defaultPlaylistUid", true);
         if (def_pl) out.default_playlist_ = b.ref_playlist(def_pl);
     }
 
@@ -237,8 +240,8 @@ Config Config::compile(Skb3Val cfg) {
     std::vector<Skb3Val> item_vals;
     item_vals.reserve(items_obj.size());
     for (const auto entry : items_obj) {
-        const DefUid key_uid = b.read_uid_key(entry.key());
-        const DefUid body_uid = b.read_uid(entry.at("uid"));
+        const Uid key_uid = b.read_uid_key(entry.key());
+        const Uid body_uid = b.read_uid(entry.at("uid"));
         if (key_uid != body_uid) bad_cfg("Item record key must equal item.uid.");
         b.own_uid(body_uid);
         ItemDef def;
@@ -275,7 +278,7 @@ Config Config::compile(Skb3Val cfg) {
         const auto init_arr = st.at("initialSpaceUids");
         if (!init_arr.is_array()) bad_cfg("start.initialSpaceUids must be array.");
         out.start_.initial_spaces.reserve(init_arr.size());
-        std::unordered_set<DefUid> seen_init;
+        std::unordered_set<Uid> seen_init;
         for (const auto s : init_arr) {
             const DefRef r = b.ref_space(b.read_uid(s));
             if (!r.found() || !seen_init.insert(r.uid).second) {
@@ -320,7 +323,7 @@ Config Config::compile(Skb3Val cfg) {
         }
         if (sp.enabled_cells.empty()) bad_cfg("Space must have at least one enabled cell.");
 
-        const DefUid atmo_uid = b.read_opt_uid(v, "atmosphereUid", true);
+        const Uid atmo_uid = b.read_opt_uid(v, "atmosphereUid", true);
         if (atmo_uid) sp.atmosphere = b.ref_atmo(atmo_uid);
 
         if (const auto board = v.find("board")) {
@@ -344,7 +347,7 @@ Config Config::compile(Skb3Val cfg) {
         if (const auto conds = v.find("conditions")) {
             if (!conds->is_array()) bad_cfg("item.conditions must be array.");
             for (const auto cval : *conds) {
-                const DefUid cuid = b.read_uid(cval.at("uid"));
+                const Uid cuid = b.read_uid(cval.at("uid"));
                 b.own_uid(cuid);
                 const auto cidx = static_cast<DefIdx>(out.cond_programs_.size());
                 out.cond_by_uid_.insert_or_assign(cuid, cidx);
@@ -473,7 +476,7 @@ Config Config::compile(Skb3Val cfg) {
                 for (const auto iv : *ivs) {
                     IntervalDef d;
                     d.uid = defer_fault([&] {
-                        const DefUid u = b.read_uid(iv.at("uid"));
+                        const Uid u = b.read_uid(iv.at("uid"));
                         b.own_uid(u);
                         return u;
                     });

@@ -1,4 +1,4 @@
-// long-file: 469 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 473 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
@@ -10,6 +10,8 @@
 #include "protocol/world_writer.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <span>
@@ -23,6 +25,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 namespace {
 
@@ -225,7 +229,7 @@ void Session::project_receipts(Identity original_current) {
                (settled_jobs_bits_[word] & (std::uint64_t{1} << (off % 64))) != 0;
     };
 
-    DefUid destroyed_def = 0;
+    Uid destroyed_def = 0;
     for (std::size_t i = 0; i < count; ++i) {
         const bool keep = std::visit(
             [&](const auto &v) -> bool {
@@ -294,7 +298,7 @@ void Session::execute_command(std::string_view bytes) {
 
         Random candidate_rng = rng_;
         const Identity orig_current = world_.current_space();
-        const DefUid orig_def = [&]() -> DefUid {
+        const Uid orig_def = [&]() -> Uid {
             const Slot s = world_.find_space(orig_current);
             return s != kNoSlot ? cfg_->space(world_.space(s).active_def).uid : 0;
         }();
@@ -377,7 +381,7 @@ void Session::cleanup_interaction(std::uint64_t id) {
     if (lease && lease->id == id && lease->hold) {
         World::Savepoint sp(world_);
         const Identity prev = world_.current_space();
-        const DefUid prev_def = [&]() -> DefUid {
+        const Uid prev_def = [&]() -> Uid {
             const Slot sp_slot = world_.find_space(prev);
             return sp_slot != kNoSlot ? cfg_->space(world_.space(sp_slot).active_def).uid : 0;
         }();

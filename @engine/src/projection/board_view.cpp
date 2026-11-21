@@ -10,6 +10,8 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -19,6 +21,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::slot::Slot;
 
 namespace {
 
@@ -48,7 +52,7 @@ ProjectionService::eval_item_gate(World &world, Slot owner_slot, DefRef cond_ref
     return cond_.evaluate(cond_ref, ef, explain);
 }
 
-DefUid ProjectionService::material_for(World &world, Slot owner_slot) {
+serakki::uid::Uid ProjectionService::material_for(World &world, Slot owner_slot) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     const auto &aw = admit(item.artwork);
     for (const auto &alt : aw.alternatives) {

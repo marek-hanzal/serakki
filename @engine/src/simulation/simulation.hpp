@@ -3,6 +3,7 @@
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -31,7 +32,7 @@ class Simulation {
   private:
     struct ReadyJob {
         serakki::identity::Identity id = 0;
-        Slot slot = kNoSlot;
+        serakki::slot::Slot slot = kNoSlot;
     };
 
     struct TimerTurn {
@@ -40,17 +41,19 @@ class Simulation {
     };
 
     void complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj);
-    void pulse_interval(World &world, ReceiptArena &receipts, Random &random, Slot owner_slot, std::uint32_t iv_idx);
+    void pulse_interval(
+        World &world, ReceiptArena &receipts, Random &random, serakki::slot::Slot owner_slot, std::uint32_t iv_idx
+    );
 
     const Config &cfg_;
     ConditionEvaluator &cond_;
     OutcomePlanner &planner_;
     OutcomeExecutor &executor_;
 
-    std::vector<Slot> runnable_cond_;
-    std::vector<Slot> due_uncond_;
+    std::vector<serakki::slot::Slot> runnable_cond_;
+    std::vector<serakki::slot::Slot> due_uncond_;
     std::vector<ReadyJob> ready_jobs_;
-    std::vector<Slot> due_owner_slots_;
+    std::vector<serakki::slot::Slot> due_owner_slots_;
     std::vector<TimerTurn> timer_turns_;
     std::vector<std::uint32_t> due_intervals_;
     SelectedPlan job_plan_;

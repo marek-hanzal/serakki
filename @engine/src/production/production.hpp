@@ -3,6 +3,8 @@
 #include "identity/schema/identity.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -21,7 +23,7 @@ enum class StartBlock : std::uint8_t { held, busy, available, run_while, shortag
 struct StartRefusal {
     StartBlock block = StartBlock::held;
     serakki::identity::Identity owner = 0;
-    DefUid recipe = 0;
+    serakki::uid::Uid recipe = 0;
     serakki::identity::Identity blocking_job = 0;
     std::size_t input_index = 0;
 };
@@ -33,16 +35,16 @@ class ProductionService {
     ProductionService(const Config &cfg, ConditionEvaluator &cond, MaterialAllocator &alloc)
         : cfg_(cfg), cond_(cond), alloc_(alloc) {}
 
-    [[nodiscard]] std::expected<Slot, StartRefusal> start(
+    [[nodiscard]] std::expected<serakki::slot::Slot, StartRefusal> start(
         World &world,
         ReceiptArena &receipts,
-        Slot owner_slot,
+        serakki::slot::Slot owner_slot,
         DefIdx recipe_idx,
         const EvalFrame &gate_frame
     );
 
     [[nodiscard]] std::expected<void, serakki::identity::Identity>
-    cancel(World &world, ReceiptArena &receipts, Slot job_slot);
+    cancel(World &world, ReceiptArena &receipts, serakki::slot::Slot job_slot);
 
   private:
     void pay(World &world, ReceiptArena &receipts, serakki::identity::Identity consumer);

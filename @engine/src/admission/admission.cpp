@@ -1,4 +1,4 @@
-// long-file: 805 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 809 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -24,6 +24,8 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -45,6 +47,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 namespace {
 
@@ -81,10 +85,10 @@ std::uint64_t read_int(Skb3Val v, bool allow_zero = true) {
     return static_cast<std::uint64_t>(d);
 }
 
-DefUid read_def(Skb3Val v) {
+Uid read_def(Skb3Val v) {
     const auto n = read_int(v, false);
-    if (n > std::numeric_limits<DefUid>::max()) malformed();
-    return static_cast<DefUid>(n);
+    if (n > std::numeric_limits<Uid>::max()) malformed();
+    return static_cast<Uid>(n);
 }
 
 std::uint64_t read_key(std::string_view text, std::uint64_t max_v) {
@@ -180,7 +184,7 @@ WorldState decode_state(Skb3Val src) {
             ci.counters->reserve(cs->size());
             for (const auto entry : *cs) {
                 ci.counters->push_back(
-                    {static_cast<DefUid>(read_key(entry.key(), UINT32_MAX)), read_counter(entry)}
+                    {static_cast<Uid>(read_key(entry.key(), UINT32_MAX)), read_counter(entry)}
                 );
             }
             std::ranges::sort(*ci.counters, {}, &ItemCounterState::uid);
@@ -192,7 +196,7 @@ WorldState decode_state(Skb3Val src) {
             for (const auto entry : *sc) {
                 check_fields(entry, {"remainingMs"});
                 ci.schedule->push_back(
-                    {static_cast<DefUid>(read_key(entry.key(), UINT32_MAX)),
+                    {static_cast<Uid>(read_key(entry.key(), UINT32_MAX)),
                      read_int(entry.at("remainingMs"))}
                 );
             }
@@ -341,7 +345,7 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
     std::vector<WorldIssue> issues;
     for (const auto &it : img.items) {
         if (it.counters) {
-            std::unordered_set<DefUid> seen_c;
+            std::unordered_set<Uid> seen_c;
             for (const auto &c : *it.counters) {
                 const bool known = cfg.find_counter(c.uid) != kNoDef;
                 if (!known || !c.state.bounds.admits(c.state.value))
@@ -353,7 +357,7 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
         if (!def.intervals) malformed(def.intervals.error().message.c_str());
         const auto &timers = *def.intervals;
         bool bad_phase = it.schedule && it.schedule->size() != timers.size();
-        std::unordered_map<DefUid, std::uint64_t> phases;
+        std::unordered_map<Uid, std::uint64_t> phases;
         if (it.schedule) {
             for (const auto &ph : *it.schedule) {
                 if (!phases.emplace(ph.uid, ph.remaining_ms).second) bad_phase = true;
@@ -513,8 +517,8 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     for (std::size_t i = 0; i < sp_n; ++i) {
         const Identity id = r.safe_int(true);
         const Identity owner = r.safe_int(false);
-        const DefUid cdef = r.uid();
-        const DefUid adef = r.uid();
+        const Uid cdef = r.uid();
+        const Uid adef = r.uid();
         check_wire();
         img.spaces.push_back({id, owner, cdef, adef});
     }
@@ -544,7 +548,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
             ci.counters.emplace();
             ci.counters->reserve(cn);
             for (std::size_t j = 0; j < cn; ++j) {
-                const DefUid cuid = r.uid();
+                const Uid cuid = r.uid();
                 const std::uint8_t cfl = r.flags(3U);
                 const auto val = CounterVal::admit(r.f64());
                 CounterState st{val.value_or(CounterVal{}), {}};
@@ -579,7 +583,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
             ci.schedule.emplace();
             ci.schedule->reserve(sn);
             for (std::size_t j = 0; j < sn; ++j) {
-                const DefUid suid = r.uid();
+                const Uid suid = r.uid();
                 const std::uint64_t rem = r.safe_int(false);
                 check_wire();
                 ci.schedule->push_back({suid, rem});
@@ -595,7 +599,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     for (std::size_t i = 0; i < jb_n; ++i) {
         const Identity jid = r.safe_int(true);
         const Identity owner = r.safe_int(true);
-        const DefUid rec = r.uid();
+        const Uid rec = r.uid();
         const std::uint64_t dur = r.safe_int(false);
         const std::uint64_t rem = r.safe_int(false);
         check_wire();
@@ -609,11 +613,11 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
         img.atmospheres->reserve(an);
         for (std::size_t i = 0; i < an; ++i) {
             const Identity space_id = r.safe_int(true);
-            const DefUid target_uid = r.uid();
+            const Uid target_uid = r.uid();
             const bool has_transition = r.read_bool();
             std::optional<AtmosphereTransitionState> transition;
             if (has_transition) {
-                const DefUid from_uid = r.uid();
+                const Uid from_uid = r.uid();
                 const double duration = r.f64();
                 const double elapsed = r.f64();
                 transition = AtmosphereTransitionState{from_uid, duration, elapsed};

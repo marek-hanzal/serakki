@@ -1,7 +1,7 @@
 #pragma once
 
 #include "counter-state/schema/counter_state.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 namespace serakki::item::state {
 
@@ -14,7 +14,7 @@ struct ItemCounterState {
      * UID of the Counter definition. Restore uses it to resolve the live
      * Counter index in the current Config.
      */
-    neon::DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
 
     /**
      * Current value and effective bounds. Restore preserves these bounds so

@@ -1,4 +1,4 @@
-// long-file: 494 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+// long-file: 498 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
@@ -15,6 +15,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <type_traits>
@@ -30,6 +32,8 @@ namespace neon {
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 class Random;
 
 namespace {
@@ -183,7 +187,7 @@ OutcomeStatus MovementService::execute_move(
 
     const Slot tgt = step->contact_slot;
     const Identity tgt_id = world.item_id(tgt);
-    const DefUid tgt_uid = world.item_uid(tgt);
+    const Uid tgt_uid = world.item_uid(tgt);
     const BoardLocation tgt_loc = world.item_loc(tgt);
     const auto contact = select_contact(world.item_def(src), world.item_def(tgt));
     if (!contact) {
@@ -265,8 +269,8 @@ ReceiveResult MovementService::execute_receive(
     res.source_before = receipts.store_capture(world.read_item_state(src, true));
     res.target_before = receipts.store_capture(world.read_item_state(tgt, true));
     const BoardLocation src_loc = world.item_loc(src);
-    const DefUid src_uid = world.item_uid(src);
-    const DefUid tgt_uid = world.item_uid(tgt);
+    const Uid src_uid = world.item_uid(src);
+    const Uid tgt_uid = world.item_uid(tgt);
 
     const std::uint32_t prefix = receipts.reserve();
     const std::size_t pop_mark = world.undo_mark();
@@ -397,7 +401,7 @@ DropResult MovementService::run_drop(
     case skb3::DropKind::move: {
         const Slot src = plan.source_slot;
         const BoardLocation prev = world.item_loc(src);
-        const DefUid uid = world.item_uid(src);
+        const Uid uid = world.item_uid(src);
         const Slot dst_sp = world.find_space(cmd.target.space);
         world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
         receipts.append(PlaceReceipt{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
@@ -408,8 +412,8 @@ DropResult MovementService::run_drop(
         const Slot tgt = plan.target_slot;
         const BoardLocation src_prev = world.item_loc(src);
         const BoardLocation tgt_prev = world.item_loc(tgt);
-        const DefUid src_uid = world.item_uid(src);
-        const DefUid tgt_uid = world.item_uid(tgt);
+        const Uid src_uid = world.item_uid(src);
+        const Uid tgt_uid = world.item_uid(tgt);
         const Identity tgt_id = world.item_id(tgt);
         world.swap_items(src, tgt);
         receipts.append(SwapReceipt{cmd.source.id, src_uid, tgt_id, tgt_uid, src_prev, tgt_prev});
@@ -426,8 +430,8 @@ DropResult MovementService::run_drop(
         const Identity tgt_prev_rev = world.item_rev(tgt);
         const BoardLocation src_prev_loc = world.item_loc(src);
         const BoardLocation tgt_prev_loc = world.item_loc(tgt);
-        const DefUid src_uid = world.item_uid(src);
-        const DefUid tgt_uid = world.item_uid(tgt);
+        const Uid src_uid = world.item_uid(src);
+        const Uid tgt_uid = world.item_uid(tgt);
 
         const std::uint32_t prefix = receipts.reserve();
         const std::size_t pop_mark = world.undo_mark();

@@ -1,4 +1,4 @@
-// long-file: 632 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
+// long-file: 636 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
@@ -13,6 +13,8 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -29,6 +31,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 DefRef World::effective_atmosphere(Slot space_slot) const noexcept {
     const auto &sp = spaces_[space_slot];
@@ -147,7 +151,7 @@ void World::rebuild_space_grid(Slot space_slot) {
     }
 }
 
-Slot World::import_space(Identity id, Identity owner_id, DefUid creating_def, DefIdx active_def, bool indexed) {
+Slot World::import_space(Identity id, Identity owner_id, Uid creating_def, DefIdx active_def, bool indexed) {
     Slot slot = kNoSlot;
     if (!free_space_slots_.empty()) {
         slot = free_space_slots_.back();
@@ -198,7 +202,7 @@ Slot World::import_space(Identity id, Identity owner_id, DefUid creating_def, De
     return slot;
 }
 
-Slot World::create_space(Identity owner_id, DefUid creating_def, DefIdx active_def) {
+Slot World::create_space(Identity owner_id, Uid creating_def, DefIdx active_def) {
     const Identity id = next_identity();
     const Slot slot = import_space(id, owner_id, creating_def, active_def, true);
     UndoEntry e{};
@@ -240,7 +244,7 @@ void World::populate_space_initial(Slot space_slot, ReceiptArena *, bool) {
 }
 
 Slot World::ensure_global_space(DefIdx def_idx, ReceiptArena *receipts) {
-    const DefUid uid = cfg_.space(def_idx).uid;
+    const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(0, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(0, uid, def_idx);
@@ -250,7 +254,7 @@ Slot World::ensure_global_space(DefIdx def_idx, ReceiptArena *receipts) {
 }
 
 Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptArena *receipts) {
-    const DefUid uid = cfg_.space(def_idx).uid;
+    const Uid uid = cfg_.space(def_idx).uid;
     const Slot existing = find_space_addr(owner_id, uid);
     if (existing != kNoSlot) return existing;
     const Slot s = create_space(owner_id, uid, def_idx);
@@ -262,7 +266,7 @@ Slot World::ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptAre
     return s;
 }
 
-void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, DefUid home_uid) {
+void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, Uid home_uid) {
     // 1. Destroy all items in this space (and recursively their inventories).
     // Roots directly on this board stay first in board order; descendants from owned inventories
     // follow sorted in World row order (`item_order_key_`).
@@ -323,7 +327,7 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
 
     // 4. Populate fresh initial items and record ResetReceipt.
     populate_space_initial(space_slot, &receipts, true);
-    const DefUid new_uid = cfg_.space(new_def_idx).uid;
+    const Uid new_uid = cfg_.space(new_def_idx).uid;
     receipts.append(ResetReceipt{spaces_[space_slot].id, new_uid, false});
     dirty_ = true;
 }
@@ -389,7 +393,7 @@ void World::restore_space_from_snap(const DestroyedSpaceSnap &snap) {
     ++space_count_;
 }
 
-void World::destroy_space_into(Slot space_slot, RetireReport &report, DefUid home_uid) {
+void World::destroy_space_into(Slot space_slot, RetireReport &report, Uid home_uid) {
     SmallVec<Slot, 16> children;
     for (Slot s = spaces_[space_slot].item_head; s != kNoSlot; s = item_space_next_[s]) {
         children.push_back(s);
@@ -401,7 +405,7 @@ void World::destroy_space_into(Slot space_slot, RetireReport &report, DefUid hom
     }
 
     const Identity destroyed_id = spaces_[space_slot].id;
-    const DefUid destroyed_def_uid = cfg_.space(spaces_[space_slot].active_def).uid;
+    const Uid destroyed_def_uid = cfg_.space(spaces_[space_slot].active_def).uid;
 
     if (hdr_.previous_space == destroyed_id) set_previous_space(0);
 
@@ -545,7 +549,7 @@ void World::install_atmosphere(
     set_has_atmosphere_map(true);
 }
 
-void World::select_atmosphere(Identity space_id, DefUid target_uid, double duration) {
+void World::select_atmosphere(Identity space_id, Uid target_uid, double duration) {
     auto fail = [&](const char *reason) {
         return Failure(
             WireErrorCode::atmosphere_transition,

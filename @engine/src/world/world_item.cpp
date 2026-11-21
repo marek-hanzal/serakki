@@ -1,4 +1,4 @@
-// long-file: 666 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
+// long-file: 670 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -15,6 +15,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <array>
@@ -30,6 +32,8 @@ namespace neon {
 using serakki::counter::state::CounterState;
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 void World::attach_item_to_world_list(Slot s, Slot prev, Slot next) {
     item_world_prev_[s] = prev;
@@ -404,11 +408,11 @@ void World::restore_item_from_snap(const DestroyedItemSnap &snap) {
     if (snap.has_schedule) activate_item_timers(s);
 }
 
-void World::retire_item_into(Slot root_slot, RetireReport &report, DefUid home_uid) {
+void World::retire_item_into(Slot root_slot, RetireReport &report, Uid home_uid) {
     if (item_id_[root_slot] == 0) return;
 
     const Identity id = item_id_[root_slot];
-    const DefUid def_uid = cfg_.item(item_def_[root_slot]).uid;
+    const Uid def_uid = cfg_.item(item_def_[root_slot]).uid;
     const BoardLocation loc = item_loc_[root_slot];
     report.items.push_back(read_item_state(root_slot, true));
     report.item_orders.push_back(item_order_key_[root_slot]);
@@ -442,7 +446,7 @@ void World::retire_item_into(Slot root_slot, RetireReport &report, DefUid home_u
     dirty_ = true;
 }
 
-RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
+RetireReport World::retire_item_tree(Slot root_slot, Uid home_uid) {
     RetireReport report{};
     retire_item_into(root_slot, report, home_uid);
     // Root item stays first; sort all descendant removals once in World row order (`item_order_key_`).
@@ -628,7 +632,7 @@ World::apply_counter_delta(Slot s, DefIdx counter_idx, CounterVal delta) {
     return {};
 }
 
-void World::set_or_add_counter(Slot s, DefUid uid, DefIdx counter_idx, CounterState st) {
+void World::set_or_add_counter(Slot s, Uid uid, DefIdx counter_idx, CounterState st) {
     auto &vec = item_counters_[s];
     std::uint32_t pos = 0;
     while (pos < vec.size() && vec[pos].uid < uid) ++pos;

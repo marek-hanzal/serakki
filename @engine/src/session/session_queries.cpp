@@ -1,4 +1,4 @@
-// long-file: 333 lines; cohesive SKB3 query, control, and world integrity inspection router.
+// long-file: 334 lines; cohesive SKB3 query, control, and world integrity inspection router.
 #include "session/session.hpp"
 #include "admission/admission.hpp"
 #include "config/config.hpp"
@@ -17,6 +17,8 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -57,8 +59,8 @@ void Session::write_checkpoint_body(Skb3Writer &w) const {
 }
 
 void Session::write_context(Skb3Writer &w) const {
-    DefUid def_uid = 0;
-    if (const Slot sp = world_.find_space(world_.current_space()); sp != kNoSlot) {
+    serakki::uid::Uid def_uid = 0;
+    if (const serakki::slot::Slot sp = world_.find_space(world_.current_space()); sp != kNoSlot) {
         def_uid = cfg_->space(world_.space(sp).active_def).uid;
     }
     w.varint(seq_);

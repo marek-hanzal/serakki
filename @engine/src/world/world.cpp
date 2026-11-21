@@ -1,10 +1,12 @@
-// long-file: 745 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
+// long-file: 748 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
 #include "world/undo_journal.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -16,6 +18,7 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 World::World(const Config &config)
     : cfg_(config),
@@ -213,7 +216,7 @@ void World::set_previous_space(Identity space) {
     dirty_ = true;
 }
 
-void World::set_playlist(DefUid uid) {
+void World::set_playlist(serakki::uid::Uid uid) {
     if (hdr_.playlist_uid == uid) return;
     log_header();
     hdr_.playlist_uid = uid;

@@ -2,7 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <optional>
 
@@ -30,7 +30,7 @@ struct AtmosphereState {
      * UID of the selected Atmosphere definition. Gameplay uses its phases
      * immediately. For rendering, it is the destination of the visual blend.
      */
-    neon::DefUid target_uid = 0;
+    serakki::uid::Uid target_uid = 0;
 
     /**
      * Progress of an unfinished visual blend toward target_uid. An immediate

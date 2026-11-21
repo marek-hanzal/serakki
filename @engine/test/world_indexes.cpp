@@ -19,6 +19,7 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <cstddef>
@@ -29,6 +30,7 @@
 
 using namespace neon;
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 static void check_board_indexes(const World &world) {
     const auto &cfg = world.config();

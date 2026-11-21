@@ -2,6 +2,7 @@
 
 #include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -19,7 +20,7 @@ class MaterialAllocator {
   public:
     struct Claim {
         std::size_t input_index = 0;
-        Slot item_slot = kNoSlot;
+        serakki::slot::Slot item_slot = kNoSlot;
         serakki::identity::Identity item_id = 0;
     };
 
@@ -33,15 +34,15 @@ class MaterialAllocator {
 
     void admit(const RecipeDef &recipe);
     [[nodiscard]] std::optional<std::size_t>
-    resolve_admitted(const World &world, Slot owner_slot, const RecipeDef &recipe);
-    [[nodiscard]] bool ready(const World &world, Slot owner_slot, const RecipeDef &recipe);
+    resolve_admitted(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
+    [[nodiscard]] bool ready(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     [[nodiscard]] std::vector<Availability>
-    inspect(const World &world, Slot owner_slot, const RecipeDef &recipe);
+    inspect(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     [[nodiscard]] std::span<const Claim> claims() const noexcept { return claims_; }
 
   private:
     struct Source {
-        Slot slot = kNoSlot;
+        serakki::slot::Slot slot = kNoSlot;
         serakki::identity::Identity id = 0;
         DefIdx def_idx = kNoDef;
         std::uint8_t x = 0;
@@ -62,9 +63,9 @@ class MaterialAllocator {
     static constexpr std::size_t kAbsent = static_cast<std::size_t>(-1);
 
     [[nodiscard]] std::uint64_t
-    count_single(const World &world, Slot owner_slot, const MaterialReq &req) const;
+    count_single(const World &world, serakki::slot::Slot owner_slot, const MaterialReq &req) const;
     [[nodiscard]] std::optional<std::size_t>
-    match(const World &world, Slot owner_slot, const RecipeDef &recipe);
+    match(const World &world, serakki::slot::Slot owner_slot, const RecipeDef &recipe);
     bool augment(std::size_t input);
 
     const Config &cfg_;

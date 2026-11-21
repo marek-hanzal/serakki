@@ -1,4 +1,4 @@
-// long-file: 271 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 273 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -10,6 +10,8 @@
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <cstdint>
@@ -46,7 +48,7 @@ struct ReceiveResult {
 
 struct SemanticDropSource {
     serakki::identity::Identity id = 0;
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
     serakki::board::location::Location location{};
 };
 
@@ -58,7 +60,7 @@ struct ExactDropSource {
 
 struct SemanticDropOccupant {
     serakki::identity::Identity id = 0;
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
 };
 
 struct ExactDropOccupant {
@@ -91,7 +93,7 @@ struct MovedActor {
 
 struct CurrentActor {
     serakki::identity::Identity id = 0;
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
     serakki::identity::Identity rev = 0;
     serakki::board::location::Location location{};
 };
@@ -105,7 +107,7 @@ struct InteractedActor {
 
 struct InteractedTarget {
     InteractedActor actor{};
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
 };
 
 struct DropMoved {
@@ -118,7 +120,7 @@ struct DropSwapped {
 };
 
 struct DropInteracted {
-    DefUid rule_uid = 0;
+    serakki::uid::Uid rule_uid = 0;
     ContactOn on = ContactOn::apply;
     InteractedActor source{};
     InteractedTarget target{};
@@ -149,11 +151,11 @@ class PlacementPlanner {
 
     [[nodiscard]] std::expected<std::span<const serakki::grid::Position>, OutcomeRefusal> plan_cells(
         const World &world,
-        Slot space_slot,
+        serakki::slot::Slot space_slot,
         serakki::grid::Position anchor,
         PlacementKind kind,
         std::uint64_t quantity,
-        Slot ignored_self_slot,
+        serakki::slot::Slot ignored_self_slot,
         Random &random,
         bool is_dest_error
     );
@@ -203,13 +205,13 @@ class MovementService {
   private:
     struct Step {
         serakki::grid::Position cell{};
-        Slot contact_slot = kNoSlot;
+        serakki::slot::Slot contact_slot = kNoSlot;
     };
 
     struct BfsCell {
         std::uint32_t seen_epoch = 0;
         std::uint32_t endpoint_epoch = 0;
-        Slot endpoint_slot = kNoSlot;
+        serakki::slot::Slot endpoint_slot = kNoSlot;
     };
 
     struct QueueEntry {
@@ -220,8 +222,8 @@ class MovementService {
     struct DropPlan {
         skb3::DropKind kind = skb3::DropKind::reject;
         skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
-        Slot source_slot = kNoSlot;
-        Slot target_slot = kNoSlot;
+        serakki::slot::Slot source_slot = kNoSlot;
+        serakki::slot::Slot target_slot = kNoSlot;
         std::optional<SelectedContact> contact;
     };
 
@@ -239,7 +241,7 @@ class MovementService {
 
     std::optional<Step> route_step(
         const World &world,
-        Slot source_slot,
+        serakki::slot::Slot source_slot,
         const std::optional<Selector> &target_sel,
         Random &random
     );
@@ -248,8 +250,8 @@ class MovementService {
         World &world,
         ReceiptArena &receipts,
         std::size_t pop_mark,
-        Slot source_slot,
-        Slot target_slot,
+        serakki::slot::Slot source_slot,
+        serakki::slot::Slot target_slot,
         const SelectedContact &contact,
         Random &random,
         OutcomeExecutor &executor

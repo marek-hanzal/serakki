@@ -1,7 +1,8 @@
-// long-file: 294 lines; cohesive O(1) 100ms-step timing wheel with 512-bit non-empty ring mask and zero-alloc horizon rebucketing.
+// long-file: 295 lines; cohesive O(1) 100ms-step timing wheel with 512-bit non-empty ring mask and zero-alloc horizon rebucketing.
 #pragma once
 
 #include "kernel/types.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <bit>
@@ -44,7 +45,7 @@ class TimingWheel {
         min_far_step_ = std::numeric_limits<std::uint64_t>::max();
     }
 
-    void ensure_slot(Slot slot) {
+    void ensure_slot(serakki::slot::Slot slot) {
         if (slot >= loc_.size()) loc_.resize(static_cast<std::size_t>(slot) + 1);
     }
 
@@ -52,11 +53,11 @@ class TimingWheel {
     [[nodiscard]] std::uint32_t size() const noexcept { return active_count_; }
     [[nodiscard]] bool empty() const noexcept { return active_count_ == 0; }
 
-    [[nodiscard]] bool contains(Slot slot) const noexcept {
+    [[nodiscard]] bool contains(serakki::slot::Slot slot) const noexcept {
         return slot < loc_.size() && loc_[slot].bucket != kAbsentBucket;
     }
 
-    [[nodiscard]] std::uint64_t deadline(Slot slot) const noexcept {
+    [[nodiscard]] std::uint64_t deadline(serakki::slot::Slot slot) const noexcept {
         return loc_[slot].deadline_ms;
     }
 
@@ -64,7 +65,7 @@ class TimingWheel {
         return deadline_ms == 0 ? 0 : (deadline_ms + (kStepMs - 1)) / kStepMs;
     }
 
-    void insert(Slot slot, std::uint64_t deadline_ms) {
+    void insert(serakki::slot::Slot slot, std::uint64_t deadline_ms) {
         ensure_slot(slot);
         auto &loc = loc_[slot];
         if (loc.bucket != kAbsentBucket) {
@@ -77,7 +78,7 @@ class TimingWheel {
         ++active_count_;
     }
 
-    void erase(Slot slot) noexcept {
+    void erase(serakki::slot::Slot slot) noexcept {
         if (slot >= loc_.size()) return;
         auto &loc = loc_[slot];
         const std::uint16_t b = loc.bucket;
@@ -88,7 +89,7 @@ class TimingWheel {
         --active_count_;
     }
 
-    void rekey(Slot slot, std::uint64_t new_deadline_ms) {
+    void rekey(serakki::slot::Slot slot, std::uint64_t new_deadline_ms) {
         ensure_slot(slot);
         auto &loc = loc_[slot];
         if (loc.bucket == kAbsentBucket) {
@@ -109,7 +110,7 @@ class TimingWheel {
     }
 
     // Updates deadline in place right before a bulk reset_horizon() call, avoiding intermediate bucket moves.
-    void set_deadline_deferred(Slot slot, std::uint64_t new_deadline_ms) {
+    void set_deadline_deferred(serakki::slot::Slot slot, std::uint64_t new_deadline_ms) {
         if (slot >= loc_.size() || loc_[slot].bucket == kAbsentBucket) {
             insert(slot, new_deadline_ms);
             return;
@@ -119,7 +120,7 @@ class TimingWheel {
 
     // Collects all slots with deadline_ms <= now_ms (i.e. step <= target_step) into `out`.
     // Does NOT remove them from the wheel; caller rekeys/erases them as appropriate.
-    void collect_due(std::uint64_t now_ms, std::vector<Slot> &out) {
+    void collect_due(std::uint64_t now_ms, std::vector<serakki::slot::Slot> &out) {
         out.clear();
         const std::uint64_t target_step = now_ms / kStepMs;
         if (active_count_ == 0) {
@@ -158,13 +159,13 @@ class TimingWheel {
         }
 
         // Collect from overdue bucket and the current target_step ring bucket.
-        for (Slot s : buckets_[kOverdueBucket]) {
+        for (serakki::slot::Slot s : buckets_[kOverdueBucket]) {
             if (loc_[s].deadline_ms <= now_ms) out.push_back(s);
         }
         if (target_step >= horizon_) {
             const auto b = static_cast<std::uint16_t>(target_step & kWheelMask);
             if (ring_bit(b)) {
-                for (Slot s : buckets_[b]) {
+                for (serakki::slot::Slot s : buckets_[b]) {
                     if (loc_[s].deadline_ms <= now_ms) out.push_back(s);
                 }
             }
@@ -201,7 +202,7 @@ class TimingWheel {
 
         horizon_ = new_h;
         min_far_step_ = std::numeric_limits<std::uint64_t>::max();
-        for (Slot s : rebucket_scratch_) {
+        for (serakki::slot::Slot s : rebucket_scratch_) {
             const std::uint16_t b = bucket_for(loc_[s].deadline_ms);
             place_in_bucket(s, b);
         }
@@ -219,7 +220,7 @@ class TimingWheel {
         return kFarBucket;
     }
 
-    void place_in_bucket(Slot slot, std::uint16_t b) {
+    void place_in_bucket(serakki::slot::Slot slot, std::uint16_t b) {
         auto &vec = buckets_[b];
         if (b < kWheelSize && vec.empty()) {
             nonempty_mask_[b >> 6U] |= (std::uint64_t{1} << (b & 63U));
@@ -233,10 +234,10 @@ class TimingWheel {
         }
     }
 
-    void remove_from_bucket(Slot slot, std::uint16_t b) noexcept {
+    void remove_from_bucket(serakki::slot::Slot slot, std::uint16_t b) noexcept {
         auto &vec = buckets_[b];
         const std::uint32_t idx = loc_[slot].index_in_bucket;
-        const Slot last = vec.back();
+        const serakki::slot::Slot last = vec.back();
         vec.pop_back();
         if (idx < vec.size()) {
             vec[idx] = last;
@@ -250,7 +251,7 @@ class TimingWheel {
     void drain_ring_to_overdue(std::uint16_t b) {
         auto &vec = buckets_[b];
         while (!vec.empty()) {
-            const Slot s = vec.back();
+            const serakki::slot::Slot s = vec.back();
             vec.pop_back();
             place_in_bucket(s, kOverdueBucket);
         }
@@ -262,10 +263,10 @@ class TimingWheel {
         std::uint64_t next_min = std::numeric_limits<std::uint64_t>::max();
         std::size_t i = 0;
         while (i < far.size()) {
-            const Slot s = far[i];
+            const serakki::slot::Slot s = far[i];
             const std::uint64_t ds = step_of(loc_[s].deadline_ms);
             if (ds < target_step + kWheelSize) {
-                const Slot last = far.back();
+                const serakki::slot::Slot last = far.back();
                 far.pop_back();
                 if (i < far.size()) {
                     far[i] = last;
@@ -282,10 +283,10 @@ class TimingWheel {
         min_far_step_ = next_min;
     }
 
-    std::vector<std::vector<Slot>> buckets_;
+    std::vector<std::vector<serakki::slot::Slot>> buckets_;
     std::vector<Locator> loc_;
     std::array<std::uint64_t, 8> nonempty_mask_{};
-    std::vector<Slot> rebucket_scratch_;
+    std::vector<serakki::slot::Slot> rebucket_scratch_;
     std::uint32_t active_count_ = 0;
     std::uint64_t horizon_ = 0;
     std::uint64_t min_far_step_ = std::numeric_limits<std::uint64_t>::max();

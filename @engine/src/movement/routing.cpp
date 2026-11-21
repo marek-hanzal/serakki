@@ -1,4 +1,4 @@
-// long-file: 408 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
+// long-file: 411 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -9,6 +9,7 @@
 #include "world/world_types.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <cstdint>
@@ -19,6 +20,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::slot::Slot;
 
 namespace {
 

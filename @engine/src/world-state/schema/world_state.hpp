@@ -5,7 +5,7 @@
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 #include "space-state/schema/space_state.hpp"
 
 #include <optional>
@@ -65,7 +65,7 @@ struct WorldState {
      * UID of the selected background playlist. It lets audio resume the
      * selection made during play. Zero selects silence.
      */
-    neon::DefUid playlist_uid = 0;
+    serakki::uid::Uid playlist_uid = 0;
 
     /**
      * Initialized global and Item-owned Spaces in World order. Import

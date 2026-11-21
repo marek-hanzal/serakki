@@ -7,6 +7,8 @@
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/world_types.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -39,19 +41,19 @@ using ItemDeadlines = SmallVec<std::uint64_t, 2>;
 
 // Snapshots stored in side buffers only for rare structural mutations inside a transaction.
 struct DestroyedItemSnap {
-    Slot slot = kNoSlot;
+    serakki::slot::Slot slot = kNoSlot;
     serakki::identity::Identity id = 0;
     std::uint32_t gen = 0;
     serakki::identity::Identity rev = 0;
     DefIdx def_idx = kNoDef;
     serakki::board::location::Location loc{};
-    Slot space_slot = kNoSlot;
+    serakki::slot::Slot space_slot = kNoSlot;
     serakki::identity::Identity hold = 0;
     std::uint64_t order_key = 0;
-    Slot world_prev = kNoSlot;
-    Slot world_next = kNoSlot;
-    Slot space_prev = kNoSlot;
-    Slot space_next = kNoSlot;
+    serakki::slot::Slot world_prev = kNoSlot;
+    serakki::slot::Slot world_next = kNoSlot;
+    serakki::slot::Slot space_prev = kNoSlot;
+    serakki::slot::Slot space_next = kNoSlot;
     bool has_counters_field = false;
     ItemCounters counters;
     bool has_schedule = false;
@@ -60,46 +62,46 @@ struct DestroyedItemSnap {
 };
 
 struct DestroyedSpaceSnap {
-    Slot slot = kNoSlot;
+    serakki::slot::Slot slot = kNoSlot;
     serakki::identity::Identity id = 0;
     serakki::identity::Identity owner_id = 0;
-    DefUid creating_def = 0;
+    serakki::uid::Uid creating_def = 0;
     DefIdx active_def = kNoDef;
     bool board_indexed = true;
-    Slot prev_space = kNoSlot;
-    Slot next_space = kNoSlot;
-    Slot owner_prev = kNoSlot;
-    Slot owner_next = kNoSlot;
+    serakki::slot::Slot prev_space = kNoSlot;
+    serakki::slot::Slot next_space = kNoSlot;
+    serakki::slot::Slot owner_prev = kNoSlot;
+    serakki::slot::Slot owner_next = kNoSlot;
     SpaceAtmoState atmo{};
-    Slot atmo_prev = kNoSlot;
-    Slot atmo_next = kNoSlot;
+    serakki::slot::Slot atmo_prev = kNoSlot;
+    serakki::slot::Slot atmo_next = kNoSlot;
 };
 
 struct DestroyedJobSnap {
-    Slot slot = kNoSlot;
+    serakki::slot::Slot slot = kNoSlot;
     serakki::identity::Identity id = 0;
-    Slot owner_slot = kNoSlot;
+    serakki::slot::Slot owner_slot = kNoSlot;
     DefIdx recipe_idx = kNoDef;
-    DefUid recipe_uid = 0;
+    serakki::uid::Uid recipe_uid = 0;
     std::uint64_t duration_ms = 0;
     std::uint64_t remaining_ms = 0;
     std::uint64_t deadline_ms = 0;
     bool conditional = false;
     bool ready = false;
-    Slot prev = kNoSlot;
-    Slot next = kNoSlot;
+    serakki::slot::Slot prev = kNoSlot;
+    serakki::slot::Slot next = kNoSlot;
 };
 
 struct MoveCrossSnap {
-    Slot old_sp = kNoSlot;
-    Slot old_prev = kNoSlot;
-    Slot old_next = kNoSlot;
+    serakki::slot::Slot old_sp = kNoSlot;
+    serakki::slot::Slot old_prev = kNoSlot;
+    serakki::slot::Slot old_next = kNoSlot;
     std::uint64_t old_x = 0;
     std::uint64_t old_y = 0;
 };
 
 struct CounterAddSnap {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
     serakki::counter::state::CounterState state{};
     bool present = false;
@@ -134,7 +136,7 @@ struct UndoEntry {
     UndoOp op = UndoOp::header;
     std::uint8_t flags = 0;
     std::uint16_t aux16 = 0;
-    Slot slot = kNoSlot;
+    serakki::slot::Slot slot = kNoSlot;
 
     union Payload {
         struct {
@@ -149,7 +151,7 @@ struct UndoEntry {
         struct {
             serakki::identity::Identity rev;
             serakki::identity::Identity other_rev;
-            Slot other;
+            serakki::slot::Slot other;
         } item_swap;
         struct {
             serakki::identity::Identity rev;
@@ -163,7 +165,9 @@ struct UndoEntry {
         Payload() noexcept : u64{0, 0, 0} {}
         Payload(serakki::counter::state::CounterState state, serakki::identity::Identity rev) noexcept
             : counter_rev{state, rev} {}
-        Payload(Slot other, serakki::identity::Identity rev, serakki::identity::Identity other_rev) noexcept
+        Payload(
+            serakki::slot::Slot other, serakki::identity::Identity rev, serakki::identity::Identity other_rev
+        ) noexcept
             : item_swap{rev, other_rev, other} {}
     } p{};
 

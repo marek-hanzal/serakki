@@ -1,4 +1,4 @@
-// long-file: 431 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 434 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
@@ -12,6 +12,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -27,6 +29,7 @@
 namespace neon {
 
 using BoardLocation = serakki::board::location::Location;
+using serakki::slot::Slot;
 
 namespace {
 
@@ -314,7 +317,7 @@ void OutcomePlanner::prepare_admitted(
                     require_self();
                     out.effects.emplace_back(SelectedMove{self_id, self_def, admit(b.target)});
                 } else if constexpr (std::is_same_v<T, OrderEff>) {
-                    const DefUid rec_uid = admit(b.recipe_uid);
+                    const serakki::uid::Uid rec_uid = admit(b.recipe_uid);
                     const OrderTargetSpec spec = admit(b.target);
                     SelectedOrder so{};
                     so.is_self = spec.is_self;

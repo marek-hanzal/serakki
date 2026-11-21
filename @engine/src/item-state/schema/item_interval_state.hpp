@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 
@@ -15,7 +15,7 @@ struct ItemIntervalState {
      * UID of the Interval in the Item's definition. Restore uses it to find
      * the corresponding timer on the live Item.
      */
-    neon::DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
 
     /**
      * Simulation milliseconds remaining until the next firing. Admission

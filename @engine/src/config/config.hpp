@@ -3,6 +3,7 @@
 #include "config/config_types.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -18,8 +19,8 @@ class Config {
     static Config compile(Skb3Val config_val);
 
     [[nodiscard]] const StartConfig &start() const noexcept { return start_; }
-    [[nodiscard]] std::span<const DefUid> counter_uids() const noexcept { return counter_uids_; }
-    [[nodiscard]] std::span<const DefUid> group_uids() const noexcept { return group_uids_; }
+    [[nodiscard]] std::span<const serakki::uid::Uid> counter_uids() const noexcept { return counter_uids_; }
+    [[nodiscard]] std::span<const serakki::uid::Uid> group_uids() const noexcept { return group_uids_; }
     [[nodiscard]] std::span<const ItemDef> items() const noexcept { return items_; }
     [[nodiscard]] std::span<const SpaceDef> spaces() const noexcept { return spaces_; }
     [[nodiscard]] std::span<const AtmosphereDef> atmospheres() const noexcept { return atmospheres_; }
@@ -27,27 +28,27 @@ class Config {
     [[nodiscard]] DefRef default_playlist() const noexcept { return default_playlist_; }
     [[nodiscard]] bool has_music() const noexcept { return has_music_; }
 
-    [[nodiscard]] DefIdx find_counter(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_counter(serakki::uid::Uid uid) const noexcept {
         const auto *p = counter_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_group(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_group(serakki::uid::Uid uid) const noexcept {
         const auto *p = group_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_item(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_item(serakki::uid::Uid uid) const noexcept {
         const auto *p = item_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_space(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_space(serakki::uid::Uid uid) const noexcept {
         const auto *p = space_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_atmosphere(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_atmosphere(serakki::uid::Uid uid) const noexcept {
         const auto *p = atmo_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
-    [[nodiscard]] DefIdx find_playlist(DefUid uid) const noexcept {
+    [[nodiscard]] DefIdx find_playlist(serakki::uid::Uid uid) const noexcept {
         const auto *p = playlist_by_uid_.find(uid);
         return p ? *p : kNoDef;
     }
@@ -58,13 +59,13 @@ class Config {
     [[nodiscard]] const RecipeDef &recipe(DefIdx i) const noexcept { return recipes_[i]; }
     [[nodiscard]] const CondProgram &condition(DefIdx i) const noexcept { return cond_programs_[i]; }
 
-    [[nodiscard]] DefIdx find_condition(DefIdx item_idx, DefUid cond_uid) const noexcept {
+    [[nodiscard]] DefIdx find_condition(DefIdx item_idx, serakki::uid::Uid cond_uid) const noexcept {
         const auto *p = cond_by_uid_.find(cond_uid);
         if (!p) return kNoDef;
         return cond_programs_[*p].owner_item == item_idx ? *p : kNoDef;
     }
 
-    [[nodiscard]] DefIdx find_recipe(DefIdx item_idx, DefUid recipe_uid) const noexcept {
+    [[nodiscard]] DefIdx find_recipe(DefIdx item_idx, serakki::uid::Uid recipe_uid) const noexcept {
         const auto *p = recipe_by_uid_.find(recipe_uid);
         if (!p) return kNoDef;
         return recipes_[*p].owner_item == item_idx ? *p : kNoDef;
@@ -140,9 +141,9 @@ class Config {
     [[nodiscard]] InteractionHit compute_interaction_hit(DefIdx dragged, DefIdx target) const noexcept;
 
     StartConfig start_{};
-    std::vector<DefUid> counter_uids_;
-    std::vector<DefUid> group_uids_;
-    std::vector<DefUid> playlist_uids_;
+    std::vector<serakki::uid::Uid> counter_uids_;
+    std::vector<serakki::uid::Uid> group_uids_;
+    std::vector<serakki::uid::Uid> playlist_uids_;
     DefRef default_playlist_{};
     bool has_music_ = false;
 
@@ -152,14 +153,14 @@ class Config {
     std::vector<RecipeDef> recipes_;
     std::vector<CondProgram> cond_programs_;
 
-    FlatMap<DefUid, DefIdx> counter_by_uid_;
-    FlatMap<DefUid, DefIdx> group_by_uid_;
-    FlatMap<DefUid, DefIdx> item_by_uid_;
-    FlatMap<DefUid, DefIdx> space_by_uid_;
-    FlatMap<DefUid, DefIdx> atmo_by_uid_;
-    FlatMap<DefUid, DefIdx> playlist_by_uid_;
-    FlatMap<DefUid, DefIdx> cond_by_uid_;
-    FlatMap<DefUid, DefIdx> recipe_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> counter_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> group_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> item_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> space_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> atmo_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> playlist_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> cond_by_uid_;
+    FlatMap<serakki::uid::Uid, DefIdx> recipe_by_uid_;
 
     std::vector<CondInstr> cond_code_;
     std::vector<CondProbe> cond_probes_;

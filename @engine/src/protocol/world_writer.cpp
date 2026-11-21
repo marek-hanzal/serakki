@@ -1,4 +1,4 @@
-// long-file: 257 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
+// long-file: 262 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
 #include "protocol/world_writer.hpp"
 
 #include "config/config.hpp"
@@ -8,12 +8,15 @@
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/clock.hpp"
+#include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -26,6 +29,8 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState &item) {
     writer.varint(item.id);
@@ -85,7 +90,7 @@ void write_live_item(Skb3Writer &w, const World &world, Slot s, bool include_hol
     }
 }
 
-void write_job(Skb3Writer &w, Identity id, Identity owner, DefUid recipe, std::uint64_t dur, std::uint64_t rem) {
+void write_job(Skb3Writer &w, Identity id, Identity owner, Uid recipe, std::uint64_t dur, std::uint64_t rem) {
     w.varint(id);
     w.varint(owner);
     w.varint(recipe);

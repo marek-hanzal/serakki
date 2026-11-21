@@ -5,8 +5,8 @@
 #include "projection/projection.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
-#include "kernel/types.hpp"
 #include "movement/movement.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -24,8 +24,8 @@ class Presentation {
   public:
     struct ObservedActor {
         serakki::identity::Identity id = 0;
-        DefUid item_uid = 0;
-        DefUid material_uid = 0;
+        serakki::uid::Uid item_uid = 0;
+        serakki::uid::Uid material_uid = 0;
     };
 
     struct ObservedBoard {
@@ -50,12 +50,12 @@ class Presentation {
 
     struct ProdStartedFact {
         serakki::identity::Identity owner = 0;
-        DefUid recipe = 0;
+        serakki::uid::Uid recipe = 0;
     };
     struct MatConsumedFact {
         serakki::identity::Identity source = 0;
         serakki::identity::Identity owner = 0;
-        DefUid item_uid = 0;
+        serakki::uid::Uid item_uid = 0;
     };
     struct MoveContactFact {
         SemanticDropSource source{};
@@ -125,13 +125,13 @@ class Presentation {
     [[nodiscard]] Delta prepare_delta(
         const World &world,
         serakki::identity::Identity before_cur,
-        DefUid before_def,
+        serakki::uid::Uid before_def,
         serakki::identity::Identity base_cursor,
         const ReceiptArena &arena,
         std::span<const std::uint32_t> published,
         std::uint64_t next_seq,
         std::uint64_t steps,
-        DefUid home_uid
+        serakki::uid::Uid home_uid
     ) const;
 
     void apply_delta(Delta delta) noexcept;

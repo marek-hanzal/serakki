@@ -18,6 +18,8 @@
 #include "simulation/simulation.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -53,7 +55,7 @@ struct HoldResult {
 
 struct RelocationResult {
     serakki::identity::Identity item = 0;
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
     serakki::board::location::Location previous{};
     serakki::board::location::Location location{};
 };
@@ -61,7 +63,7 @@ struct RelocationResult {
 struct JobSnapshot {
     serakki::identity::Identity id = 0;
     serakki::identity::Identity owner = 0;
-    DefUid recipe = 0;
+    serakki::uid::Uid recipe = 0;
     std::uint64_t duration_ms = 0;
     std::uint64_t remaining_ms = 0;
 };
@@ -70,7 +72,7 @@ using CommandResult = std::variant<
     std::monostate,
     bool,
     CheatsResult,
-    Slot, // live spawned item slot
+    serakki::slot::Slot, // live spawned item slot
     TerminalResult,
     JobSnapshot,
     std::optional<HoldResult>,
@@ -115,9 +117,9 @@ class Session {
     CommandResult dispatch_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
     CommandResult dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
 
-    TerminalResult retire_item(Slot item_slot);
-    JobSnapshot start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
-    void cancel_job(Slot job_slot);
+    TerminalResult retire_item(serakki::slot::Slot item_slot);
+    JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
+    void cancel_job(serakki::slot::Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
     void project_receipts(serakki::identity::Identity original_current);
 

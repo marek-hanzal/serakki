@@ -8,6 +8,7 @@
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "config/config_types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 #include <expected>
@@ -35,7 +36,7 @@ struct FullRefusal {};
 
 struct SpaceRefusal {
     serakki::identity::Identity space = 0;
-    DefUid def_uid = 0;
+    serakki::uid::Uid def_uid = 0;
 };
 
 enum class DestFailReason : std::uint8_t { missing_owner, missing_previous, self_inventory, full };
@@ -45,7 +46,7 @@ struct DestRefusal {
 };
 
 struct InteractionRefusal {
-    DefUid rule_uid = 0;
+    serakki::uid::Uid rule_uid = 0;
     bool receiver = false;
     serakki::identity::Identity changed_item = 0;
     ConditionResult condition{};
@@ -81,7 +82,7 @@ struct SelectedDest {
 
 struct SelectedCounter {
     serakki::identity::Identity owner_id = 0;
-    DefUid owner_uid = 0;
+    serakki::uid::Uid owner_uid = 0;
     DefRef counter{};
     CounterVal delta{};
 };
@@ -97,7 +98,7 @@ struct SelectedClock {
 
 struct SelectedAtmo {
     serakki::identity::Identity space = 0;
-    DefUid atmo_uid = 0;
+    serakki::uid::Uid atmo_uid = 0;
     double duration = 0.0;
 };
 
@@ -151,7 +152,7 @@ struct OrderCandidate {
 struct SelectedOrder {
     bool is_self = false;
     serakki::identity::Identity self_id = 0;
-    DefUid recipe_uid = 0;
+    serakki::uid::Uid recipe_uid = 0;
     std::uint32_t cand_begin = 0;
     std::uint32_t cand_count = 0;
 };

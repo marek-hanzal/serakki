@@ -1,4 +1,4 @@
-// long-file: 544 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
+// long-file: 549 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
@@ -6,6 +6,7 @@
 #include "config/config_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
+#include "kernel/types.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
@@ -13,6 +14,8 @@
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
 #include "location/schema/location.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <array>
@@ -25,23 +28,25 @@ namespace neon {
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
+using serakki::uid::Uid;
+using serakki::slot::Slot;
 
 namespace {
 
-DefUid cur_space_def_uid(const World &w) noexcept {
+Uid cur_space_def_uid(const World &w) noexcept {
     const Slot sp = w.find_space(w.current_space());
     return sp != kNoSlot ? w.config().space(w.space(sp).active_def).uid : 0;
 }
 
 template <typename Actor>
-const Actor *find_actor(const std::vector<Actor> &actors, Identity id, DefUid uid) noexcept {
+const Actor *find_actor(const std::vector<Actor> &actors, Identity id, Uid uid) noexcept {
     for (const auto &a : actors) {
         if (a.id == id && a.item_uid == uid) return &a;
     }
     return nullptr;
 }
 
-std::optional<DefUid> find_material(
+std::optional<Uid> find_material(
     const Presentation::ObservedBoard &prev,
     const BoardView &cur,
     const SemanticDropSource &actor
@@ -51,7 +56,7 @@ std::optional<DefUid> find_material(
     return {};
 }
 
-void write_hint_actor(Skb3Writer &w, const SemanticDropSource &a, DefUid mat_uid) {
+void write_hint_actor(Skb3Writer &w, const SemanticDropSource &a, Uid mat_uid) {
     w.varint(a.id);
     w.write_loc(a.location);
     w.varint(a.def_uid);
@@ -75,13 +80,13 @@ InteractionInvalidation Presentation::check_invalidation(const World &world) con
 Presentation::Delta Presentation::prepare_delta(
     const World &world,
     Identity before_cur,
-    DefUid before_def,
+    Uid before_def,
     Identity base_cursor,
     const ReceiptArena &arena,
     std::span<const std::uint32_t> published,
     std::uint64_t next_seq,
     std::uint64_t steps,
-    DefUid home_uid
+    Uid home_uid
 ) const {
     Delta delta{};
     delta.steps = steps;
@@ -107,7 +112,7 @@ Presentation::Delta Presentation::prepare_delta(
     }
 
     const Identity after_cur = world.current_space();
-    const DefUid after_def = cur_space_def_uid(world);
+    const Uid after_def = cur_space_def_uid(world);
 
     bool initialized = false;
     bool rebuilt = false;
@@ -447,8 +452,8 @@ void Presentation::write_projection(
 
     struct EmittedHint {
         const Fact *fact = nullptr;
-        DefUid mat_a = 0;
-        DefUid mat_b = 0;
+        Uid mat_a = 0;
+        Uid mat_b = 0;
         bool show_origin = false;
     };
     std::vector<EmittedHint> emitted;

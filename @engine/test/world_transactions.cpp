@@ -1,4 +1,4 @@
-// long-file: 393 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
+// long-file: 395 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
 #include "check.hpp"
 #include "admission/admission.hpp"
 #include "condition/condition.hpp"
@@ -22,6 +22,7 @@
 #include "world/world_types.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "identity/schema/identity.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <array>
 #include <cstddef>
@@ -32,6 +33,7 @@
 
 using namespace neon;
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
     World w(cfg);

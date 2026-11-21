@@ -8,6 +8,7 @@
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -16,6 +17,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::slot::Slot;
 
 std::uint64_t World::item_timer_remaining(Slot s, std::uint32_t receipt_slot) const noexcept {
     const std::uint64_t dl = item_timer_deadlines_[s][receipt_slot];

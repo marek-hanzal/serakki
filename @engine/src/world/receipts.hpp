@@ -4,7 +4,7 @@
 #include "identity/schema/identity.hpp"
 #include "counter-state/schema/counter_state.hpp"
 #include "item-state/schema/item_state.hpp"
-#include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <cstdint>
 #include <variant>
@@ -27,26 +27,26 @@ struct WorkReceipt {
     serakki::identity::Identity space = 0;
     serakki::identity::Identity job = 0;
     serakki::identity::Identity owner = 0;
-    DefUid item_uid = 0;
-    DefUid recipe_uid = 0;
+    serakki::uid::Uid item_uid = 0;
+    serakki::uid::Uid recipe_uid = 0;
 };
 
 struct ResetReceipt {
     serakki::identity::Identity space = 0;
-    DefUid space_uid = 0;
+    serakki::uid::Uid space_uid = 0;
     bool initialization = false;
 };
 
 struct MoveReceipt {
     serakki::identity::Identity item = 0;
-    DefUid item_uid = 0;
+    serakki::uid::Uid item_uid = 0;
     serakki::board::location::Location previous{};
     serakki::board::location::Location location{};
 };
 
 struct PlaceReceipt {
     serakki::identity::Identity item = 0;
-    DefUid item_uid = 0;
+    serakki::uid::Uid item_uid = 0;
     serakki::board::location::Location previous{};
     serakki::board::location::Location location{};
     serakki::identity::Identity origin = 0;
@@ -54,9 +54,9 @@ struct PlaceReceipt {
 
 struct SwapReceipt {
     serakki::identity::Identity source = 0;
-    DefUid source_uid = 0;
+    serakki::uid::Uid source_uid = 0;
     serakki::identity::Identity target = 0;
-    DefUid target_uid = 0;
+    serakki::uid::Uid target_uid = 0;
     serakki::board::location::Location source_loc{};
     serakki::board::location::Location target_loc{};
 };
@@ -64,10 +64,10 @@ struct SwapReceipt {
 struct InteractionReceipt {
     serakki::identity::Identity space = 0;
     serakki::identity::Identity source = 0;
-    DefUid source_uid = 0;
+    serakki::uid::Uid source_uid = 0;
     serakki::identity::Identity target = 0;
-    DefUid target_uid = 0;
-    DefUid rule_uid = 0;
+    serakki::uid::Uid target_uid = 0;
+    serakki::uid::Uid rule_uid = 0;
     bool receive = false;
     bool via_move = false;
     serakki::board::location::Location target_loc{};
@@ -75,7 +75,7 @@ struct InteractionReceipt {
 
 struct DisappearReceipt {
     serakki::identity::Identity item = 0;
-    DefUid item_uid = 0;
+    serakki::uid::Uid item_uid = 0;
     serakki::board::location::Location location{};
     serakki::identity::Identity successor = 0;
     bool visible = true;
@@ -83,8 +83,8 @@ struct DisappearReceipt {
 
 struct CounterReceiptEv {
     serakki::identity::Identity item = 0;
-    DefUid item_uid = 0;
-    DefUid counter_uid = 0;
+    serakki::uid::Uid item_uid = 0;
+    serakki::uid::Uid counter_uid = 0;
     serakki::counter::state::CounterState previous{};
     serakki::counter::state::CounterState state{};
 };
@@ -95,7 +95,7 @@ struct RemoveReceipt {
 
 struct SpawnReceipt {
     serakki::identity::Identity item = 0;
-    DefUid item_uid = 0;
+    serakki::uid::Uid item_uid = 0;
     serakki::identity::Identity origin = 0;
     serakki::board::location::Location location{};
 };
@@ -104,14 +104,14 @@ struct ConsumeReceipt {
     serakki::identity::Identity space = 0;
     serakki::identity::Identity source = 0;
     serakki::identity::Identity consumer = 0;
-    DefUid item_uid = 0;
+    serakki::uid::Uid item_uid = 0;
     serakki::board::location::Location location{};
 };
 
 struct NavReceipt {
     serakki::identity::Identity previous = 0;
     serakki::identity::Identity current = 0;
-    DefUid destroyed_def = 0;
+    serakki::uid::Uid destroyed_def = 0;
 };
 
 using Receipt = std::variant<

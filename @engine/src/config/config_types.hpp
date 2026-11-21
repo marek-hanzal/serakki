@@ -1,4 +1,4 @@
-// long-file: 440 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
+// long-file: 441 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
@@ -6,6 +6,7 @@
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
+#include "uid/schema/uid.hpp"
 
 #include <array>
 #include <cstdint>
@@ -18,7 +19,7 @@
 namespace neon {
 
 struct DefRef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
     [[nodiscard]] constexpr bool found() const noexcept { return idx != kNoDef; }
     friend constexpr bool operator==(DefRef, DefRef) noexcept = default;
@@ -42,7 +43,7 @@ enum class FaultKind : std::uint8_t {
 struct DeferredFault {
     std::string message;
     FaultKind kind = FaultKind::invalid_data;
-    DefUid ref_uid = 0;
+    serakki::uid::Uid ref_uid = 0;
 };
 
 template <typename T>
@@ -150,7 +151,7 @@ struct CondInstr {
     std::uint32_t operand = kNoDef;
     std::uint32_t end = 0;
     std::uint32_t last_hint = kNoDef;
-    DefUid group_uid = 0;
+    serakki::uid::Uid group_uid = 0;
     std::uint32_t rule_index = kNoDef;
 };
 
@@ -160,7 +161,7 @@ struct CondProbe {
     ProbeKind kind = ProbeKind::origin;
     std::uint32_t instr = kNoDef;
     std::uint32_t operand = kNoDef;
-    DefUid group_uid = 0;
+    serakki::uid::Uid group_uid = 0;
     std::uint32_t rule_index = kNoDef;
 };
 
@@ -170,7 +171,7 @@ struct CounterPrereq {
 };
 
 struct CondProgram {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx owner_item = kNoDef;
     Slice code{};
     Slice probes{};
@@ -263,7 +264,7 @@ struct MoveEff {
 
 struct OrderEff {
     Compiled<OrderTargetSpec> target = OrderTargetSpec{};
-    Compiled<DefUid> recipe_uid = 0;
+    Compiled<serakki::uid::Uid> recipe_uid = 0;
 };
 
 struct InvalidEff {
@@ -317,7 +318,7 @@ struct MaterialReq {
 };
 
 struct RecipeDef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx owner_item = kNoDef;
     std::uint64_t runtime_ms = 0;
     DefRef available{};
@@ -329,7 +330,7 @@ struct RecipeDef {
 };
 
 struct IntervalDef {
-    Compiled<DefUid> uid = 0;
+    Compiled<serakki::uid::Uid> uid = 0;
     Compiled<std::uint64_t> period_ms = 0;
     std::uint32_t outcome = kNoDef;
     std::uint32_t receipt_slot = kNoDef;
@@ -338,7 +339,7 @@ struct IntervalDef {
 enum class ContactOn : std::uint8_t { apply, receive };
 
 struct InteractionHeader {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     ContactOn on = ContactOn::apply;
     Selector selector{};
 };
@@ -354,11 +355,11 @@ enum class ItemTrigger : std::uint8_t { open, action };
 
 struct ArtworkAlt {
     DefRef condition{};
-    DefUid material_uid = 0;
+    serakki::uid::Uid material_uid = 0;
 };
 
 struct ArtworkDef {
-    DefUid material_uid = 0;
+    serakki::uid::Uid material_uid = 0;
     std::vector<ArtworkAlt> alternatives;
 };
 
@@ -368,7 +369,7 @@ struct InitialCounterDef {
 };
 
 struct ItemDef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
     Compiled<ItemUi> ui = ItemUi::detail;
     Compiled<ItemTrigger> trigger = ItemTrigger::open;
@@ -394,7 +395,7 @@ struct InitialBoardItem {
 };
 
 struct SpaceDef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
     std::uint8_t width = 0;
     std::uint8_t height = 0;
@@ -411,12 +412,12 @@ struct SpaceDef {
 };
 
 struct AtmoPhaseDef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     Clock time{};
 };
 
 struct AtmosphereDef {
-    DefUid uid = 0;
+    serakki::uid::Uid uid = 0;
     DefIdx idx = kNoDef;
     std::vector<AtmoPhaseDef> phases;
 };

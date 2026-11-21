@@ -7,6 +7,8 @@
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
+#include "uid/schema/uid.hpp"
+#include "slot/schema/slot.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -14,6 +16,7 @@
 namespace neon {
 
 using serakki::identity::Identity;
+using serakki::slot::Slot;
 
 void World::link_job_list(Slot j, Slot prev, Slot next) {
     jobs_[j].prev = prev;
@@ -72,7 +75,7 @@ Slot World::import_job(
     Identity id,
     Identity owner_id,
     Slot owner_slot,
-    DefUid recipe_uid,
+    serakki::uid::Uid recipe_uid,
     DefIdx recipe_idx,
     std::uint64_t duration_ms,
     std::uint64_t remaining_ms
