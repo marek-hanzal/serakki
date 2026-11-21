@@ -38,7 +38,7 @@ export const transition = (
 		publicationId: sequence,
 		throughSequence: sequence,
 		simulationStep: 0,
-		worldTime: 720,
+		timeOfDayMs: 43_200_000,
 		presentation: "continue",
 		hints: [],
 		board: {

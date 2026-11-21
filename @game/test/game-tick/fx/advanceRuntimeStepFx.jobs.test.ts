@@ -16,7 +16,7 @@ const U = {
 const configFn = (count: number, runtimeMs: number) =>
 	createTestConfigFn({
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
 			initialSpaceUids: [
 				U.home,
@@ -137,7 +137,7 @@ it.effect.each([
 					.readCheckpointFn()
 					.state.jobs.every(({ remainingMs }) => remainingMs === durationMs - 600_100),
 			).toBe(true);
-			expect(engine.readCheckpointFn().state.time).toBe(advanced.state.time + 225);
+			expect(engine.readCheckpointFn().state.timeOfDayMs).toBe(advanced.state.timeOfDayMs + 13_500_000);
 		}
 	}),
 );

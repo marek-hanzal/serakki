@@ -4,10 +4,10 @@
 
 Hint: time day night dawn dusk noon midnight start clock Time Outcome set time HH:mm
 
-- One world clock in game minutes `[0, 1440)` is shared by every Space and Inventory: 0 = midnight, 360 = 06:00, 720 = noon.
-- `start.time` sets the clock for a new game. Saves keep the current time.
+- Every Space and Inventory shares one world clock in whole game milliseconds. Midnight is `0`, 06:00 is `21600000`, and noon is `43200000`.
+- `start.timeOfDayMs` sets the clock for a new game. Saves keep the current time.
 - At normal speed a full day lasts 64 real minutes; pausing stops it and Speed up accelerates it.
-- Time Outcome `{ type: "time", time: 360 }` jumps the clock to 06:00. It is an absolute time, not a duration, and works in any Outcome plan.
+- Time Outcome `{ type: "time", timeOfDayMs: 21600000 }` jumps the clock to 06:00. This assignment works in any Outcome plan.
 - A jump does not advance Jobs, Interval timers or Atmosphere transitions. If several Time Outcomes run in one Tick, the last wins.
 - Conditions read the time pinned at the start of their operation; later operations see the new time.
 - Time-of-day Rules: `gameplay-rules`.

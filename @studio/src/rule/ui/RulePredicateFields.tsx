@@ -151,9 +151,9 @@ export const RulePredicateFields = ({
 							/>
 						</StudioValueField>
 						<StudioValueField
-							label="To"
+							label="Until"
 							error={toError === undefined ? undefined : "Enter a valid time of day."}
-							description="The last included time of day. From 22:00 to 06:00 continues through midnight."
+							description="The first excluded time of day. From 22:00 until 06:00 continues through midnight."
 							required
 						>
 							<StudioTimeInput
@@ -161,7 +161,7 @@ export const RulePredicateFields = ({
 								invalid={toError !== undefined}
 								time={rule.max}
 								name="rule-time-to"
-								title="To"
+								title="Until"
 								onChangeFn={(max) =>
 									onChangeFn({
 										...rule,

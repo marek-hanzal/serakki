@@ -1,4 +1,5 @@
-// long-file: 379 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+// long-file: 382 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -128,7 +129,9 @@ export const readOutcomePresentationFn = ({
 					atmospheres?.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
 				const timing = match(duration)
 					.with(0, () => "Instant")
-					.otherwise((value) => (Number.isFinite(value) ? formatGameTimeFn(value) : "—"));
+					.otherwise((value) =>
+						Number.isFinite(value) ? formatGameTimeFn(value * GameClock.MinuteMs) : "—",
+					);
 				return {
 					label: `Atmosphere → ${title || "Choose an Atmosphere"} · ${timing}`,
 					searchTerms: [
@@ -144,12 +147,12 @@ export const readOutcomePresentationFn = ({
 			{
 				type: "time",
 			},
-			({ time }) => ({
-				label: `Time → ${Number.isFinite(time) ? formatGameTimeFn(time) : "—"}`,
+			({ timeOfDayMs }) => ({
+				label: `Time → ${Number.isFinite(timeOfDayMs) ? formatGameTimeFn(timeOfDayMs) : "—"}`,
 				searchTerms: [
 					"time",
 					"clock",
-					Number.isFinite(time) ? formatGameTimeFn(time) : "",
+					Number.isFinite(timeOfDayMs) ? formatGameTimeFn(timeOfDayMs) : "",
 				],
 				summary: "Set the world clock in every Space and Inventory",
 			}),

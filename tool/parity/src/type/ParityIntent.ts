@@ -52,7 +52,7 @@ export type ParityIntent =
 	  }
 	| {
 			readonly op: "cheat.setWorldTime";
-			readonly time: number;
+			readonly timeOfDayMs: number;
 	  }
 	| {
 			readonly op: "cheat.spawnItem";

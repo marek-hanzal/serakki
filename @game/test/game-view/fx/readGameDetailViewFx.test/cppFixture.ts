@@ -61,8 +61,8 @@ export const createDetailConfigFn = () => {
 				children: [
 					{
 						type: "time",
-						min: 300,
-						max: 1100,
+						min: 18_000_000,
+						max: 66_000_000,
 					},
 				],
 			},
@@ -79,8 +79,8 @@ export const createDetailConfigFn = () => {
 				children: [
 					{
 						type: "time",
-						min: 1100,
-						max: 300,
+						min: 66_000_000,
+						max: 18_000_000,
 					},
 				],
 			},
@@ -141,7 +141,7 @@ export const createDetailCheckpointFn = () =>
 			4,
 		],
 		state: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpace: 1,
 			cheats: {
 				everEnabled: true,

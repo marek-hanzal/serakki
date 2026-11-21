@@ -49,7 +49,7 @@ describe("engine worker automatic cadence", () => {
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
 			const after = yield* inspectFx;
 			expect(after.state.jobs[0]?.remainingMs).toBe(100);
-			expect(after.state.time).toBeCloseTo(paused.state.time + 0.0375, 4);
+			expect(after.state.timeOfDayMs).toBe(paused.state.timeOfDayMs + 2_250);
 		}),
 	);
 	it.live("cancels a pending automatic wake during close without reporting a fatal failure", () =>
@@ -78,10 +78,10 @@ describe("engine worker automatic cadence", () => {
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(9));
 			const before = yield* inspectFx;
 			expect(before.state.jobs[0]?.remainingMs).toBe(100);
-			expect(before.state.time).toBeCloseTo(720.0375, 8);
+			expect(before.state.timeOfDayMs).toBe(43_202_250);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(1));
 			const after = yield* inspectFx;
-			expect(after.state.time).toBeCloseTo(720.075, 8);
+			expect(after.state.timeOfDayMs).toBe(43_204_500);
 			expect(after.state.jobs).toEqual([]);
 			expect(after.state.items.filter((item) => item.itemUid === 2)).toHaveLength(1);
 		}),

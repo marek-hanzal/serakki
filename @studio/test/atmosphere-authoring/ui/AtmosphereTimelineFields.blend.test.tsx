@@ -43,11 +43,11 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 		shadowCapacity: 1,
 		phases: [
 			0,
-			360,
-		].map((time, index) => ({
+			21_600_000,
+		].map((timeOfDayMs, index) => ({
 			uid: 1001 + index,
 			title: `Phase ${index}`,
-			time,
+			timeOfDayMs,
 			blend: {
 				duration: 0,
 			},

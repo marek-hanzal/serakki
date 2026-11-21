@@ -113,10 +113,10 @@ bool eval_atmo_phase(
     if (op.phase.uid == 0) return true;
     const auto &phases = cfg.atmosphere(op.atmosphere.idx).phases;
     if (phases.empty()) return false;
-    const std::uint32_t now = pop_clock.units;
+    const std::uint32_t now = pop_clock.milliseconds;
     DefIdx matched = static_cast<DefIdx>(phases.size() - 1);
     for (std::size_t i = phases.size(); i-- > 0;) {
-        if (phases[i].time.units <= now) {
+        if (phases[i].time.milliseconds <= now) {
             matched = static_cast<DefIdx>(i);
             break;
         }
@@ -334,10 +334,10 @@ ConditionResult ConditionEvaluator::execute(
         }
         case CondOp::clock_range: {
             const auto &cl = std::get<ClockRangeOp>(op);
-            const std::uint32_t t = pop_clock.units;
-            return cl.min_t.units <= cl.max_t.units
-                       ? (t >= cl.min_t.units && t <= cl.max_t.units)
-                       : (t >= cl.min_t.units || t <= cl.max_t.units);
+            const std::uint32_t now = pop_clock.milliseconds;
+            return cl.from.milliseconds <= cl.until.milliseconds
+                       ? (now >= cl.from.milliseconds && now < cl.until.milliseconds)
+                       : (now >= cl.from.milliseconds || now < cl.until.milliseconds);
         }
         case CondOp::pop_range: {
             const auto &pr = std::get<PopRangeOp>(op);

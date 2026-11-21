@@ -1,14 +1,15 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { useState, type FocusEvent } from "react";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
 import { readGameTimeInputFn } from "~studio/game-time/fn/readGameTimeInputFn";
-import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { StudioInputClassName } from "~studio/studio-control/constant/StudioInputClassName";
 import { StudioClearButton } from "~studio/studio-control/ui/StudioClearButton";
 import { useStudioTimeWheel } from "~studio/studio-control/ui/useStudioTimeWheel";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 
 type StudioTimeInputProps = {
-	readonly time: GameTimeSchema.Type;
+	/** Game milliseconds for a clock, game minutes for a duration. */
+	readonly time: number;
 	readonly onBlurFn?: () => void;
 	readonly disabled?: boolean;
 	readonly invalid?: boolean;
@@ -25,10 +26,7 @@ type StudioTimeInputProps = {
 	  }
 	| {
 			readonly clearLabel?: never;
-			readonly onCommitFn: (
-				time: GameTimeSchema.Type,
-				event: FocusEvent<HTMLInputElement>,
-			) => void;
+			readonly onCommitFn: (time: number, event: FocusEvent<HTMLInputElement>) => void;
 			readonly onChangeFn?: never;
 	  }
 );
@@ -55,16 +53,18 @@ export const StudioTimeInput = ({
 	}>();
 	// A persisted owner's reset retires local text; the live clock never overwrites an active edit.
 	const retained = onChangeFn === undefined || Object.is(draft?.time, time) ? draft : undefined;
-	const text = retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time));
+	const displayScale = kind === "duration" ? GameClock.MinuteMs : 1;
+	const text =
+		retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time * displayScale));
 	const stepFn = (text: string, minutes: number) => {
 		const current = readGameTimeInputFn(text, kind);
 		if (current === undefined) return false;
 		const next =
 			kind === "duration"
-				? Math.max(0, Math.min(1440, current + minutes))
-				: (current + minutes + 1440) % 1440;
+				? Math.max(0, Math.min(GameClock.DayMs / GameClock.MinuteMs, current + minutes))
+				: (current + minutes * GameClock.MinuteMs + GameClock.DayMs) % GameClock.DayMs;
 		setDraftFn({
-			text: formatGameTimeFn(next),
+			text: formatGameTimeFn(next * displayScale),
 			edited: true,
 			time: next,
 		});

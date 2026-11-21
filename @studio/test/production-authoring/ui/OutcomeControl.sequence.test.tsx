@@ -76,12 +76,12 @@ it.each([
 			outcome: [
 				{
 					type: "time",
-					time: 60,
+					timeOfDayMs: 3_600_000,
 					available: 1006,
 				},
 				{
 					type: "time",
-					time: 120,
+					timeOfDayMs: 7_200_000,
 					available: 1007,
 				},
 			],

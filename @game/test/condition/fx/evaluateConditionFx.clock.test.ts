@@ -10,7 +10,7 @@ const readEnabledFn = (conditions: z.input<typeof ConditionSchema>[], time: numb
 	Effect.gen(function* () {
 		const world = yield* createConditionWorldFx({
 			conditions,
-			time,
+			timeOfDayMs: time,
 			spaces: [
 				{
 					id: 1,
@@ -32,72 +32,108 @@ const readEnabledFn = (conditions: z.input<typeof ConditionSchema>[], time: numb
 
 it.effect.each([
 	[
-		1320,
+		64_799_999,
+		false,
+		false,
+	],
+	[
+		64_800_000,
+		true,
+		false,
+	],
+	[
+		86_399_999,
 		true,
 		false,
 	],
 	[
 		0,
-		true,
 		false,
-	],
-	[
-		360.25,
-		true,
 		true,
 	],
 	[
-		360.2501,
+		21_614_999,
 		false,
-		false,
+		true,
 	],
 	[
-		1319.9999,
+		21_615_000,
 		false,
 		false,
 	],
 ] as const)(
-	"keeps overnight endpoints and exact fractional equality inclusive at %s",
-	([time, overnight, exact]) =>
+	"uses exact half-open daily ranges at %s game milliseconds",
+	([time, evening, morning]) =>
 		Effect.gen(function* () {
 			expect(
 				yield* readEnabledFn(
 					[
 						{
 							uid: 310,
-							title: "Overnight",
+							title: "Evening before midnight",
 							root: {
 								type: "time",
-								min: 1320,
-								max: 360.25,
+								min: 64_800_000,
+								max: 0,
 							},
 						},
 						{
 							uid: 311,
-							title: "Exact",
+							title: "Morning",
 							root: {
 								type: "time",
-								min: 360.25,
-								max: 360.25,
+								min: 0,
+								max: 21_615_000,
+							},
+						},
+						{
+							uid: 312,
+							title: "Empty",
+							root: {
+								type: "time",
+								min: 21_615_000,
+								max: 21_615_000,
+							},
+						},
+						{
+							uid: 313,
+							title: "Outside the evening range",
+							root: {
+								type: "time",
+								min: 64_800_000,
+								max: 0,
+								not: true,
+							},
+						},
+						{
+							uid: 314,
+							title: "Overnight",
+							root: {
+								type: "time",
+								min: 64_800_000,
+								max: 21_615_000,
 							},
 						},
 					],
 					time,
 				),
 			).toEqual({
-				310: overnight,
-				311: exact,
+				310: evening,
+				311: morning,
+				312: false,
+				313: !evening,
+				314: evening || morning,
 			});
 		}),
 );
 
 it.effect.each([
 	[
-		1409.8999,
+		84_593_994,
 		U.dusk,
 	],
 	[
-		1409.9,
+		84_594_000,
 		U.dusk,
 	],
 	[
@@ -105,27 +141,27 @@ it.effect.each([
 		U.dusk,
 	],
 	[
-		0.1,
+		6_000,
 		U.dawn,
 	],
 	[
-		689.9999,
+		41_399_994,
 		U.dawn,
 	],
 	[
-		690,
+		41_400_000,
 		U.dawn,
 	],
 	[
-		719.9999,
+		43_199_994,
 		U.dawn,
 	],
 	[
-		720,
+		43_200_000,
 		U.noon,
 	],
 	[
-		1080,
+		64_800_000,
 		U.dusk,
 	],
 ] as const)(

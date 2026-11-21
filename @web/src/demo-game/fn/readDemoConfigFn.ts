@@ -8,7 +8,7 @@ export const readDemoConfigFn = (
 	return {
 		...config,
 		start: {
-			time: config.start.time,
+			timeOfDayMs: config.start.timeOfDayMs,
 			currentSpaceUid: spaceUid,
 			initialSpaceUids: [
 				spaceUid,

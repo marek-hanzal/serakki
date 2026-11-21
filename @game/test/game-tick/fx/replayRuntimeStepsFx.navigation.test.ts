@@ -44,7 +44,7 @@ const ownerFn = (uid: number, lineUid: number, runtimeMs: number, space: Destina
 const createConfigFn = (destination: Destination) =>
 	createTestConfigFn({
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.start,
 			initialSpaceUids: [
 				U.start,
@@ -127,7 +127,7 @@ const runFx = (steps: number[], destination: Destination = "previous") =>
 					.parse(events)
 					.filter(({ type }) => type === "current-space:changed"),
 				spaces: state.spaces,
-				time: state.time,
+				timeOfDayMs: state.timeOfDayMs,
 				currentSpace: state.currentSpace,
 				previousSpace: state.previousSpace,
 				jobs: state.jobs.length,
@@ -145,7 +145,7 @@ it.effect("settles Previous Space between navigation steps sharing one publicati
 			100 + SimulationStepMs * 2,
 		]);
 		expect(grouped).toMatchObject({
-			time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
+			timeOfDayMs: 43_200_000 + 3 * 2_250,
 			currentSpace: readSpaceInstanceIdFn({
 				spaces: grouped.spaces,
 				spaceUid: U.start,
@@ -185,7 +185,7 @@ it.effect(
 				room2,
 			);
 			expect(grouped).toMatchObject({
-				time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
+				timeOfDayMs: 43_200_000 + 3 * 2_250,
 				currentSpace: readSpaceInstanceIdFn({
 					spaces: grouped.spaces,
 					spaceUid: U.room2,

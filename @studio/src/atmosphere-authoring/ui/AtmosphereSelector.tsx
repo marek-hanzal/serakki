@@ -48,7 +48,7 @@ export const AtmosphereSelector = ({
 					(phases) =>
 						`${phases.length} phases · ${phases
 							.slice(0, 3)
-							.map(({ time }) => formatGameTimeFn(time))
+							.map(({ timeOfDayMs }) => formatGameTimeFn(timeOfDayMs))
 							.join(" · ")}${phases.length > 3 ? " · …" : ""}`,
 				),
 			terms: [

@@ -177,7 +177,7 @@ it("restores a clock-only update from the acknowledged session and carries coale
 	const previous = baseFn(0);
 	const tick = {
 		...previous.session,
-		worldTime: 42,
+		timeOfDayMs: 42,
 	};
 	const frame = frameFn(previous, previous.view, false, tick);
 	expect(frame.session).toBe(42);

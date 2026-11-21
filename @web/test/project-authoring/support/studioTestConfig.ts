@@ -56,7 +56,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 		},
 	],
 	start: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: StudioTestUids.initial,
 		initialSpaceUids: [
 			StudioTestUids.initial,

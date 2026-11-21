@@ -108,7 +108,7 @@ it.effect("repeats an available direct interval across Job restart and restore",
 				checkpoint.state.items.filter(({ itemUid }) => itemUid === U.expired),
 			).toHaveLength(pulses);
 		}
-		expect(resumed.state.time).toBe(720.3);
+		expect(resumed.state.timeOfDayMs).toBe(43_218_000);
 		expect(resumed.state.jobs).toEqual([]);
 	}),
 );

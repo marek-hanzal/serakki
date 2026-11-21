@@ -234,10 +234,10 @@ describe("game route lifecycle", () => {
 						},
 					});
 					if (snapshot.value.kind !== "world") throw new Error("Missing world snapshot.");
-					return snapshot.value.value.time;
+					return snapshot.value.value.timeOfDayMs;
 				};
 				const advancedTime = yield* Effect.promise(readTimeFn);
-				expect(advancedTime).toBeGreaterThan(config.start.time);
+				expect(advancedTime).toBeGreaterThan(config.start.timeOfDayMs);
 				yield* Effect.promise(() =>
 					router.navigate({
 						to: "/settings",

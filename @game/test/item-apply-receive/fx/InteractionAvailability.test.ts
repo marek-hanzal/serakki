@@ -80,7 +80,7 @@ it.effect.each([
 											: [
 													{
 														type: "time" as const,
-														time: 180,
+														timeOfDayMs: 10_800_000,
 													},
 												]),
 									],
@@ -189,8 +189,8 @@ it.effect.each([
 									(gate === "owner" ? observed.author.id : observed.other.id),
 							)?.counters?.[L.charge].value,
 						).toBe(0);
-						expect(observed.after.time).toBe(
-							gate === "counterparty" ? 180 : observed.before.time,
+						expect(observed.after.timeOfDayMs).toBe(
+							gate === "counterparty" ? 10_800_000 : observed.before.timeOfDayMs,
 						);
 						expect(
 							observed.after.items.find(({ id }) => id === observed.author.id)

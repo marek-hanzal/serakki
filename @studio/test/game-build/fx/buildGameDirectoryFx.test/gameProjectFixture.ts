@@ -117,7 +117,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: BuildTestUids.initial,
 			initialSpaceUids: [
 				BuildTestUids.initial,

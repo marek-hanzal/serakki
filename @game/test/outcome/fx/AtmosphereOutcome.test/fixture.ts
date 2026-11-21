@@ -61,7 +61,7 @@ const atmosphereFn = (uid: number, phaseUid: number, color: string) => ({
 			{
 				uid: phaseUid,
 				title: "All day",
-				time: 0,
+				timeOfDayMs: 0,
 				blend: {
 					duration: 0,
 				},
@@ -224,7 +224,7 @@ const configFn = () =>
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: A.home,
 			initialSpaceUids: [
 				A.home,

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 
@@ -96,7 +97,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 1,
 			title: "Midnight",
-			time: 0,
+			timeOfDayMs: 0,
 			blend: {
 				...blend,
 			},
@@ -110,7 +111,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 2,
 			title: "Late night",
-			time: 90,
+			timeOfDayMs: 90 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -124,7 +125,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 3,
 			title: "Dawn",
-			time: 360,
+			timeOfDayMs: 360 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -138,7 +139,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 4,
 			title: "Morning",
-			time: 450,
+			timeOfDayMs: 450 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -152,7 +153,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 5,
 			title: "Noon",
-			time: 720,
+			timeOfDayMs: 720 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -166,7 +167,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 6,
 			title: "Afternoon",
-			time: 810,
+			timeOfDayMs: 810 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -180,7 +181,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 7,
 			title: "Dusk",
-			time: 1080,
+			timeOfDayMs: 1080 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},
@@ -194,7 +195,7 @@ export const DefaultAtmosphereLighting = {
 		{
 			uid: 8,
 			title: "Night",
-			time: 1170,
+			timeOfDayMs: 1170 * GameClock.MinuteMs,
 			blend: {
 				...blend,
 			},

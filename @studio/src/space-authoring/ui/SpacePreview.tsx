@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { useMemo } from "react";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -114,7 +115,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 		>
 			<figcaption className="flex items-center justify-between text-sm font-semibold">
 				<span>Space preview</span>
-				<span className="font-normal tabular-nums text-muted">{formatGameTimeFn(720)}</span>
+				<span className="font-normal tabular-nums text-muted">{formatGameTimeFn(12 * GameClock.HourMs)}</span>
 			</figcaption>
 			{match({
 				lighting,
@@ -130,7 +131,7 @@ export const SpacePreview = ({ space }: { readonly space: SpacePreviewValue }) =
 					({ lighting }) => (
 						<ReadySpacePreview
 							lighting={lighting}
-							time={720}
+							time={12 * GameClock.HourMs}
 							space={geometry}
 							config={project.config}
 							resources={resources.urls}

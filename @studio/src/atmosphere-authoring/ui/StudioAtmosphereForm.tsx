@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { useNavigate } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -61,7 +62,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 		phaseUid: selectedUid,
 	});
 	const { lighting } = controller;
-	const [previewTime, setPreviewTimeFn] = useState(720);
+	const [previewTime, setPreviewTimeFn] = useState(12 * GameClock.HourMs);
 	// Removing every saved phase in one walker pass leaves each referenced phase as a blocker key.
 	const referencedPhaseUids = useMemo(
 		() =>

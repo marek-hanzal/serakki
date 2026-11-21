@@ -64,7 +64,7 @@ it.effect("runs a manually chosen line ahead of the next pulse without shifting 
 				remainingMs: 300,
 			},
 		]);
-		expect(pulse.state.time).toBe(720.1875);
+		expect(pulse.state.timeOfDayMs).toBe(43_211_250);
 		expect(pulse.state.items[0]?.schedule).toEqual(scheduleFn(500, 1500));
 		expect(engine.advanceFn(4).outcome.kind).toBe("ok");
 		expect(engine.readCheckpointFn().state.jobs).toEqual([]);

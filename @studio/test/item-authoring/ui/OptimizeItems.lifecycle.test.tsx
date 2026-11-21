@@ -77,7 +77,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 								outcome: [
 									{
 										type: "time",
-										time: 720,
+										timeOfDayMs: 43_200_000,
 									},
 								],
 							},

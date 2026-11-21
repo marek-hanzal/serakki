@@ -83,7 +83,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					writeSaveFx,
 				});
 				const initial = execution.readSnapshotFn();
-				expect(initial.session.worldTime).toBe(720);
+				expect(initial.session.timeOfDayMs).toBe(43_200_000);
 				active = true;
 				yield* execution.setPlaybackFx(true);
 				const admission = {

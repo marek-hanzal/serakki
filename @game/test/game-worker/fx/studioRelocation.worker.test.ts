@@ -99,7 +99,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 		expect(moved.revision).not.toBe(source.revision);
 		expect(after.jobs).toEqual(before.jobs);
 		expect(after.items).toHaveLength(before.items.length);
-		expect(after.time).toBe(before.time);
+		expect(after.timeOfDayMs).toBe(before.timeOfDayMs);
 		expect(after.currentSpace).toBe(before.currentSpace);
 		expect(after.previousSpace).toBe(before.previousSpace);
 		const status = await fixture.requestFn({

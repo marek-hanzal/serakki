@@ -79,14 +79,14 @@ export const RuleSchema = z
 			.object({
 				type: z.literal("time"),
 				min: GameTimeSchema.describe("Inclusive start of the world's time-of-day range."),
-				max: GameTimeSchema.describe("Inclusive end of the world's time-of-day range."),
+				max: GameTimeSchema.describe("Exclusive end of the world's time-of-day range."),
 				...fields,
 			})
 			.strict()
 			.meta({
 				id: "rule.TimeSchema",
 				description:
-					"An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time.",
+					"A daily range in game milliseconds. It includes the start and excludes the end. A start later than the end crosses midnight. Equal bounds form an empty range.",
 			}),
 	])
 	.meta({

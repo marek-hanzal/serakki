@@ -296,7 +296,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 						{
 							type: "time",
 							min: 0,
-							max: 360,
+							max: 21_600_000,
 							not: true,
 							hint: "Wait until dawn",
 						},

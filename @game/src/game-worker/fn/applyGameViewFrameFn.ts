@@ -160,7 +160,7 @@ export const applyGameViewFrameFn = ({
 							typeof update.session === "number"
 								? {
 										...previous.session,
-										worldTime: update.session,
+										timeOfDayMs: update.session,
 									}
 								: update.session,
 						view: {

@@ -159,7 +159,7 @@ export const configFn = (
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: L.cleared,
 			initialSpaceUids: [
 				L.cleared,

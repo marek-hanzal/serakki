@@ -107,8 +107,8 @@ struct CounterRangeOp {
 };
 
 struct ClockRangeOp {
-    Clock min_t{};
-    Clock max_t{};
+    Clock from{};
+    Clock until{};
 };
 
 struct PopRangeOp {

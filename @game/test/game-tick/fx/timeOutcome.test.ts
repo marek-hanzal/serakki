@@ -93,19 +93,19 @@ it.effect.each<TimeOutcomePath>([
 				return engine.readCheckpointFn();
 			});
 			const first = yield* replayFx(seed, 1);
-			expect(first.state.time).toBe(720.0375);
+			expect(first.state.timeOfDayMs).toBe(43_202_250);
 			if (path === "job") {
 				const sameStart = {
 					...first,
 					state: {
 						...first.state,
-						time: seed.state.time,
+						timeOfDayMs: seed.state.timeOfDayMs,
 					},
 				};
-				expect((yield* replayFx(sameStart, 1)).state.time).toBe(sameStart.state.time);
+				expect((yield* replayFx(sameStart, 1)).state.timeOfDayMs).toBe(sameStart.state.timeOfDayMs);
 			}
 			const assigned = yield* replayFx(first, 1);
-			expect(assigned.state.time).toBe(720);
+			expect(assigned.state.timeOfDayMs).toBe(43_200_000);
 			expect(assigned.state.cheats).toEqual({
 				everEnabled: false,
 				speedUpGameplay: false,
@@ -134,7 +134,7 @@ it.effect.each<TimeOutcomePath>([
 			expect(grouped.random).toEqual(next.random);
 			expect(grouped.identityCursor).toBe(next.identityCursor);
 			expect(next.sequence).toBe(grouped.sequence + 2);
-			expect(next.state.time).toBe(720.0375);
+			expect(next.state.timeOfDayMs).toBe(43_202_250);
 			expect(next.state.items.find(({ id }) => id === water.id)?.counters?.[T.seen]).toEqual({
 				min: 0,
 				max: 10,

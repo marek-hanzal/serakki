@@ -27,7 +27,7 @@ Hint: Outcome types item counter counter-transfer space space-reset time playlis
 | Order | Starts a recipe (`gameplay-lines`). |
 | Space | `{ type: "space", space }` navigates the player to `{ type: "space", spaceUid }`, `{ type: "inventory", spaceUid }` (Self's room) or `"previous"`. |
 | Reset Space | `{ type: "space-reset", spaceUid, targetSpaceUid? }` rebuilds a Space instance from definition `spaceUid`; omitted target is the origin Space. It does not move the player. |
-| Time | `{ type: "time", time }` (`gameplay-model`). |
+| Time | `{ type: "time", timeOfDayMs }` (`gameplay-model`). |
 | Playlist | `{ type: "playlist", playlistUid }` (below). |
 | Atmosphere | `{ type: "atmosphere", atmosphereUid, duration }` (below). |
 

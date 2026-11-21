@@ -58,8 +58,8 @@ it("keeps translations isolated by identity through Line reorder and rejects cha
 									"Find a tool",
 								].map((hint) => ({
 									type: "time",
-									min: 600,
-									max: 900,
+									min: 36_000_000,
+									max: 54_000_000,
 									not: false,
 									hint,
 								})),
@@ -162,8 +162,8 @@ it("keeps translations isolated by identity through Line reorder and rejects cha
 			children: [
 				{
 					type: "time",
-					min: 600,
-					max: 900,
+					min: 36_000_000,
+					max: 54_000_000,
 					not: false,
 					hint: "Find water",
 				},

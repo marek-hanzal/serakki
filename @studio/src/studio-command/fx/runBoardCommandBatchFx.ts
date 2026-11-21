@@ -466,7 +466,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					return {
 						type: "set_time" as const,
 						result,
-						text: `World time set to ${formatGameTimeFn(result.time)}.`,
+						text: `World time set to ${formatGameTimeFn(result.timeOfDayMs)}.`,
 					};
 				}
 				case "tick":

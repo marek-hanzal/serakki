@@ -265,10 +265,10 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         return CheatsResult{world_.cheats_ever_enabled(), world_.speed_up()};
     }
     case skb3::CommandOp::cheat_set_world_time: {
-        const double mins = r.f64();
+        const auto time_of_day_ms = r.safe_int(false);
         require_wire_complete(r);
         if (!cheats_) throw Failure(WireErrorCode::cheat_mode_disabled, "World time requires Cheat mode.");
-        const auto t = Clock::admit(mins);
+        const auto t = Clock::admit_integer(time_of_day_ms);
         if (!t) throw Failure(WireErrorCode::invalid_runtime, "World time out of range.");
         world_.set_time(*t);
         return std::monostate{};

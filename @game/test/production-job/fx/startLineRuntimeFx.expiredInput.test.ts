@@ -76,7 +76,7 @@ it.effect(
 					everEnabled: false,
 					speedUpGameplay: false,
 				},
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpace: space,
 				spaces: [
 					{

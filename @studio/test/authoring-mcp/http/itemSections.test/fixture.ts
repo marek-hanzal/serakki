@@ -38,8 +38,8 @@ const ruleSet = ConditionSchema.shape.root.parse({
 	children: [
 		{
 			type: "time",
-			min: 600,
-			max: 900,
+			min: 36_000_000,
+			max: 54_000_000,
 			not: false,
 		},
 	],
@@ -55,8 +55,8 @@ export const condition = ConditionSchema.parse({
 		children: [
 			{
 				type: "time",
-				min: 600,
-				max: 900,
+				min: 36_000_000,
+				max: 54_000_000,
 				not: false,
 			},
 		],

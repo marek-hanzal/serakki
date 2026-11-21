@@ -181,7 +181,7 @@ export const BoardCommandSchema = z
 							type: z.literal("set_time"),
 							data: z
 								.object({
-									time: GameTimeSchema,
+									timeOfDayMs: GameTimeSchema,
 								})
 								.strict(),
 						})

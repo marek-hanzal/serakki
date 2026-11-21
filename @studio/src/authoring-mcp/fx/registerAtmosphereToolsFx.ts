@@ -1,4 +1,5 @@
-// long-file: 412 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
+// long-file: 413 lines; one Atmosphere tool family: discovery, the read with its timeline and blocker projection, and token-guarded create, edit and delete share the input schemas, lookup and write helper.
+import { GameClock } from "~/game-time/constant/GameClock";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
@@ -265,8 +266,8 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 						`Token: ${project.token}`,
 						`Timeline phases: ${atmosphere.lighting.phases.length}`,
 						...atmosphere.lighting.phases.map(
-							({ uid, title, time, blend, frame }) =>
-								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(time)} · blend ${formatGameTimeFn(blend.duration)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
+							({ uid, title, timeOfDayMs, blend, frame }) =>
+								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(timeOfDayMs)} · blend ${formatGameTimeFn(blend.duration * GameClock.MinuteMs)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
 						),
 						`Referenced phases: ${referencedPhaseUids.length === 0 ? "none" : referencedPhaseUids.join(", ")}`,
 						`Background period: ${atmosphere.lighting.backgroundPeriod ?? 0} game hours per repeat (0 stops drift; 24 is one tile per day)`,

@@ -9,7 +9,7 @@ import { JobSchema } from "~/production-job/schema/JobSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 export const StateSchema = z
 	.object({
-		time: GameTimeSchema,
+		timeOfDayMs: GameTimeSchema,
 		atmosphereBySpace: AtmosphereStateBySpaceSchema.optional(),
 		entrySeen: z
 			.boolean()

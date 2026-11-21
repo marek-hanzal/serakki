@@ -33,7 +33,7 @@ const statusSchema = z.object({
 
 export namespace createConditionWorldFx {
 	export interface Props extends createConditionTestConfig.Props {
-		readonly time?: number;
+		readonly timeOfDayMs?: number;
 		/**
 		 * Every instance keeps its creating definition active; zero owner denotes a global Space.
 		 * Restore requires the global home Space.
@@ -63,7 +63,7 @@ export namespace createConditionWorldFx {
 export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(function* ({
 	conditions,
 	ownerCounters,
-	time = 720,
+	timeOfDayMs = 43_200_000,
 	spaces,
 	currentSpace = spaces[0]?.id ?? 0,
 	items,
@@ -89,7 +89,7 @@ export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(functi
 					4,
 				],
 				state: {
-					time,
+					timeOfDayMs,
 					...(atmosphereBySpace === undefined
 						? {}
 						: {

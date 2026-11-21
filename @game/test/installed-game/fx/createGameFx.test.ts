@@ -159,9 +159,9 @@ describe("createGameFx", () => {
 							running: false,
 						},
 					});
-					const time = game.getStatusFn().worldTime;
+					const time = game.getStatusFn().timeOfDayMs;
 					yield* TestClock.adjust("1 hour");
-					expect(game.getStatusFn().worldTime).toBe(time);
+					expect(game.getStatusFn().timeOfDayMs).toBe(time);
 					if (!restoring) expect(storages.readSaved()).toBeNull();
 					yield* requestGameWorkerFx({
 						game,
@@ -238,7 +238,7 @@ describe("createGameFx", () => {
 					4,
 				],
 				state: {
-					time: testGameDirectoryConfig.start.time,
+					timeOfDayMs: testGameDirectoryConfig.start.timeOfDayMs,
 					cheats: {
 						everEnabled: false,
 						speedUpGameplay: false,

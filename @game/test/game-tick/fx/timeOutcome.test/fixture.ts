@@ -49,7 +49,7 @@ const tableFn = (outcome: readonly z.infer<typeof OutcomeSchema>[]) =>
 
 const timeFn = (time: number): z.infer<typeof OutcomeSchema> => ({
 	type: "time",
-	time,
+	timeOfDayMs: time,
 });
 
 /** One assignment competes with the fixed quantum and pinned gates; unrelated work stays live. */
@@ -62,26 +62,26 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				{
 					uid: water ? T.waterWindow : T.window,
 					title: "window",
-					min: 720,
-					max: 721,
+					min: 43_200_000,
+					max: 43_260_000,
 				},
 				{
 					uid: water ? T.waterDue : T.due,
 					title: "due",
-					min: 720.075,
-					max: 721,
+					min: 43_204_500,
+					max: 43_260_000,
 				},
 				{
 					uid: water ? T.waterNoon : T.noon,
 					title: "noon",
-					min: 720,
-					max: 720,
+					min: 43_200_000,
+					max: 43_200_001,
 				},
 				{
 					uid: water ? T.waterMidnight : T.midnight,
 					title: "midnight",
 					min: 0,
-					max: 0,
+					max: 1,
 				},
 			].map(({ uid, title, min, max }) => ({
 				uid,
@@ -111,11 +111,11 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 		outcome: tableFn([
 			timeFn(0),
 			{
-				...timeFn(720),
+				...timeFn(43_200_000),
 				available: T.window,
 			},
 			{
-				...timeFn(360),
+				...timeFn(21_600_000),
 				available: T.midnight,
 			},
 		]),
@@ -150,7 +150,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						{
 							uid: T.stormPhase,
 							title: "All day",
-							time: 0,
+							timeOfDayMs: 0,
 							blend: {
 								duration: 0,
 							},
@@ -201,11 +201,11 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 									...tableFn([
 										timeFn(0),
 										{
-											...timeFn(720),
+											...timeFn(43_200_000),
 											available: T.window,
 										},
 										{
-											...timeFn(360),
+											...timeFn(21_600_000),
 											available: T.midnight,
 										},
 									]),

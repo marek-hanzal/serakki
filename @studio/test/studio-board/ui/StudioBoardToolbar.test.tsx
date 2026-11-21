@@ -98,7 +98,7 @@ it("edits the live template and time without changing the saved project or gamep
 				},
 			],
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: U.initial,
 				initialSpaceUids: [
 					U.initial,
@@ -222,9 +222,11 @@ it("edits the live template and time without changing the saved project or gamep
 		await act(async () => input.dispatchEvent(wheel));
 		expect(wheel.defaultPrevented).toBe(true);
 		expect(input.value).toBe("14:30");
-		expect(first.getStatusFn().worldTime).not.toBe(870);
+		expect(first.getStatusFn().timeOfDayMs).not.toBe(52_200_000);
 		await act(async () => input.blur());
-		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(870)));
+		await act(async () =>
+			vi.waitFor(() => expect(first.getStatusFn().timeOfDayMs).toBe(52_200_000)),
+		);
 		const afterTime = await first.requestFn({
 			op: "board.read",
 			payload: {},
@@ -236,7 +238,7 @@ it("edits the live template and time without changing the saved project or gamep
 		await act(async () =>
 			container.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!.click(),
 		);
-		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(0)));
+		await act(async () => vi.waitFor(() => expect(first.getStatusFn().timeOfDayMs).toBe(0)));
 		expect(input.value).toBe("00:00");
 		await act(async () =>
 			first.requestFn({
@@ -265,10 +267,12 @@ it("edits the live template and time without changing the saved project or gamep
 				}),
 			),
 		);
-		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(720)));
+		await act(async () =>
+			vi.waitFor(() => expect(first.getStatusFn().timeOfDayMs).toBe(43_200_000)),
+		);
 		expect(input.value).toBe("12:00");
 		expect(Effect.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
-		expect(project.config.start.time).toBe(720);
+		expect(project.config.start.timeOfDayMs).toBe(43_200_000);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

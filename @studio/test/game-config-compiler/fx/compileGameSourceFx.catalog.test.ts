@@ -46,8 +46,8 @@ describe("compiled Item catalog admission", () => {
 							},
 							{
 								type: "time",
-								min: 1320,
-								max: 300,
+								min: 79_200_000,
+								max: 18_000_000,
 								not: true,
 								hint: "Daylight has returned.",
 							},

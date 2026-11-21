@@ -39,7 +39,7 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 							outcome: [
 								{
 									type: "time",
-									time: 720,
+									timeOfDayMs: 43_200_000,
 								},
 							],
 						},

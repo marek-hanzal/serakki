@@ -35,7 +35,9 @@ describe("project section form session", () => {
 			root.render(createElement(StudioProjectForm));
 		});
 
-		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
+		const timeInput = container.querySelector<HTMLInputElement>(
+			'input[name="start.timeOfDayMs"]',
+		);
 		if (timeInput === null) throw new Error("Missing initial time field.");
 		const saveFocusedFormFn = async () => {
 			await act(async () => {
@@ -102,7 +104,7 @@ describe("project section form session", () => {
 		await saveFocusedFormFn();
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
-		expect(saved.start.time).toBe(360);
+		expect(saved.start.timeOfDayMs).toBe(21_600_000);
 		expect(
 			saved.spaces?.find((entry: { uid: number }) => entry.uid === U.second)?.board,
 		).toEqual([

@@ -8,7 +8,7 @@ export const readGameSceneFrameFn = (frame: GameWorkerClient.View): GameSceneFra
 				publicationId: frame.publicationId,
 				throughSequence: frame.throughSequence,
 				simulationStep: frame.simulationStep,
-				worldTime: frame.session.worldTime,
+				timeOfDayMs: frame.session.timeOfDayMs,
 				presentation: frame.presentation,
 				board: frame.view.board,
 				hints: frame.view.hints,

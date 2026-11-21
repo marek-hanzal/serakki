@@ -12,7 +12,7 @@ const U = MultiSpaceTestUids;
 /** A temporary Item whose Interval replaces itself with a log in whichever Space it lives. */
 export const multiSpaceTestConfig = createTestConfigFn({
 	start: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: U.home,
 		initialSpaceUids: [
 			U.home,

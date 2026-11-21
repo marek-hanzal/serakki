@@ -13,9 +13,9 @@ Hint: AtmosphereLightingSchema AtmospherePhaseSchema phase blend frame shadowCap
 
 - `lighting` is `{ shadowCapacity, backgroundPeriod?, phases: [...] }`. Read `AtmosphereLightingSchema` and the frame schemas for fields and ranges before writing.
 - `phases: []` means no ambient light. One phase applies all day.
-- Each phase is `{ uid, title, time, frame, blend: { duration } }`. `time` is the daily start in game minutes `[0, 1440)`; times must be unique and ascending. A new phase needs a fresh numeric `uid` (`overview` → UIDs).
+- Each phase is `{ uid, title, timeOfDayMs, frame, blend: { duration } }`. Phase starts use game milliseconds since midnight and must be unique and ascending. A new phase needs a fresh numeric `uid` (`overview` → UIDs).
 - Keep a phase's `uid` when renaming or retiming it; Rules reference phases by UID and block removing a referenced phase.
-- `blend.duration` (game minutes) fades into the phase, ending at its `time`; it must fit after the previous phase's start. 0 cuts instantly.
+- `blend.duration` (game minutes) fades into the phase, ending at its `timeOfDayMs`. It must fit after the previous phase’s start. 0 cuts instantly.
 - A `frame` sets surface ceiling, Board and Item ambient, bloom and saturation, and optionally fog, Board AO (`boardOcclusionColor`; white or omitted disables it), a sun/moon body and a decorative Background.
 - `backgroundPeriod` is game hours per Background tile repeat: 0 stops drift, 24 is one tile per day.
 - Background Materials count as references even when hidden.

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { useNavigate } from "@tanstack/react-router";
 import { Pencil } from "lucide-react";
@@ -49,7 +50,7 @@ export const StudioAtmosphereDetail = ({
 		]),
 	});
 	const editActionRef = useStudioEditShortcut();
-	const [previewTime, setPreviewTimeFn] = useState(720);
+	const [previewTime, setPreviewTimeFn] = useState(12 * GameClock.HourMs);
 	const [selected, setSelectedFn] = useState<{
 		readonly seed?: number;
 		readonly uid?: number;

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { readCelestialBodiesFn } from "~/lighting/fn/readCelestialBodiesFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
@@ -28,7 +29,7 @@ const readFrameFn = (
 		color: frame === undefined ? 0xffffff : Number.parseInt(frame.items.color.slice(1), 16),
 		intensity: frame?.items.intensity ?? 0,
 	},
-	bodies: readCelestialBodiesFn(time, frame?.body?.strength ?? 0),
+	bodies: readCelestialBodiesFn(time / GameClock.MinuteMs, frame?.body?.strength ?? 0),
 	maxBrightness: frame?.maxBrightness ?? 0.9,
 	saturation: frame?.saturation ?? 1,
 	shadowCapacity,

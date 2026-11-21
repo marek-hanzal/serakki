@@ -20,7 +20,7 @@ const U = {
 const prepared = prepareGameConfigFn(
 	createTestConfigFn({
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
 			initialSpaceUids: [
 				U.home,
@@ -129,7 +129,7 @@ it.effect("credits every initialized room exactly once per fixed step", () =>
 				value: 10,
 			});
 		}
-		expect(state.time).toBe(720.1875);
+		expect(state.timeOfDayMs).toBe(43_211_250);
 	}),
 );
 

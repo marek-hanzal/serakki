@@ -26,7 +26,7 @@ export const cellFn = (space: number, x: number) => ({
 	},
 });
 const startFn = (uid: number) => ({
-	time: 720,
+	timeOfDayMs: 43_200_000,
 	currentSpaceUid: uid,
 	initialSpaceUids: [
 		uid,
@@ -109,7 +109,7 @@ export const createCheckpointFn = (identityCursor: number): CheckpointSchema.Typ
 		4,
 	],
 	state: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,

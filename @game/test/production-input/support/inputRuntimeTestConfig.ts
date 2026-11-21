@@ -13,7 +13,7 @@ const U = InputTestUids;
 /** One workshop whose Build line consumes three far water; stone is an unrelated material. */
 export const inputRuntimeTestConfig = createTestConfigFn({
 	start: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: U.home,
 		initialSpaceUids: [
 			U.home,

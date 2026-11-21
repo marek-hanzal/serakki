@@ -474,7 +474,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					id: "assign-clock",
 					type: "set_time",
 					data: {
-						time: 360.125,
+						timeOfDayMs: 21_607_500,
 					},
 				},
 				{
@@ -494,15 +494,15 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			expect(assignment).toMatchObject({
 				type: "set_time",
 				result: {
-					time: 360.125,
+					timeOfDayMs: 21_607_500,
 				},
 			});
 			expect(beforeAssignment.result).toMatchObject({
-				time: 720.0375,
+				timeOfDayMs: 43_202_250,
 			});
 			expect(afterAssignment.result).toEqual({
 				...beforeAssignment.result,
-				time: 360.125,
+				timeOfDayMs: 21_607_500,
 			});
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");

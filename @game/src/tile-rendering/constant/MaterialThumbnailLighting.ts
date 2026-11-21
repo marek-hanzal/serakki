@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { createAtmospherePreviewFx } from "~/tile-rendering/fx/createAtmospherePreviewFx";
 
 /** Fixed noon environment and upper-left test light for static Material and Detail captures. */
@@ -8,7 +9,7 @@ export const MaterialThumbnailLighting = {
 			{
 				uid: 1,
 				title: "All day",
-				time: 0,
+				timeOfDayMs: 0,
 				blend: {
 					duration: 0,
 				},
@@ -28,7 +29,7 @@ export const MaterialThumbnailLighting = {
 			},
 		],
 	},
-	time: 720,
+	time: 12 * GameClock.HourMs,
 	lights: [
 		{
 			ownerId: "material-preview-light",

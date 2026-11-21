@@ -32,7 +32,7 @@ it.effect("initializes separate named Spaces with independent item identities an
 				],
 			})),
 			start: {
-				time: 360,
+				timeOfDayMs: 21_600_000,
 				currentSpaceUid: U.start,
 				initialSpaceUids: [
 					U.start,
@@ -45,7 +45,7 @@ it.effect("initializes separate named Spaces with independent item identities an
 		});
 		const state = fixture.readCheckpointFn().state;
 		expect(state.items).toHaveLength(2);
-		expect(state.time).toBe(360);
+		expect(state.timeOfDayMs).toBe(21_600_000);
 		expect(new Set(state.items.map(({ id }) => id)).size).toBe(2);
 		expect(state.spaces).toEqual(
 			[
@@ -146,7 +146,7 @@ it.effect("rolls back the complete start when an initial Space item cannot resol
 				},
 			],
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: U.missingSpace,
 				initialSpaceUids: [
 					U.missingSpace,

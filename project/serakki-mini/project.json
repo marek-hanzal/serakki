@@ -46,7 +46,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.65
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 4083423563
 						},
@@ -84,7 +84,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.7
 							},
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"title": "Late night",
 							"uid": 1177316562
 						},
@@ -127,7 +127,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"title": "Early morning",
 							"uid": 3363267329
 						},
@@ -171,7 +171,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"title": "Morning",
 							"uid": 107238927
 						},
@@ -209,7 +209,7 @@
 								"maxBrightness": 1,
 								"saturation": 1
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 3643690769
 						},
@@ -253,7 +253,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"title": "Afternoon",
 							"uid": 2057676865
 						},
@@ -296,7 +296,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.8
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Dusk",
 							"uid": 3893330532
 						},
@@ -339,7 +339,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.72
 							},
-							"time": 1125,
+							"timeOfDayMs": 67500000,
 							"title": "Evening",
 							"uid": 1804948828
 						},
@@ -377,7 +377,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.7
 							},
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"title": "Night",
 							"uid": 3738078031
 						}
@@ -425,7 +425,7 @@
 								"maxBrightness": 1,
 								"saturation": 1
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "All day",
 							"uid": 3266919409
 						}
@@ -455,7 +455,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "All day",
 							"uid": 1767980204
 						}
@@ -485,7 +485,7 @@
 								"maxBrightness": 0.85,
 								"saturation": 0.85
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "All day",
 							"uid": 534550342
 						}
@@ -532,7 +532,7 @@
 								"maxBrightness": 0.74,
 								"saturation": 0.8
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Moonlit Slate",
 							"uid": 559205313
 						},
@@ -570,7 +570,7 @@
 								"maxBrightness": 0.85,
 								"saturation": 0.87
 							},
-							"time": 300,
+							"timeOfDayMs": 18000000,
 							"title": "First Light",
 							"uid": 2089191326
 						},
@@ -608,7 +608,7 @@
 								"maxBrightness": 0.95,
 								"saturation": 0.94
 							},
-							"time": 480,
+							"timeOfDayMs": 28800000,
 							"title": "Morning",
 							"uid": 3477345874
 						},
@@ -646,7 +646,7 @@
 								"maxBrightness": 0.96,
 								"saturation": 0.94
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Daylight",
 							"uid": 1250517595
 						},
@@ -684,7 +684,7 @@
 								"maxBrightness": 0.84,
 								"saturation": 0.86
 							},
-							"time": 1020,
+							"timeOfDayMs": 61200000,
 							"title": "Violet Dusk",
 							"uid": 3351359239
 						},
@@ -722,7 +722,7 @@
 								"maxBrightness": 0.77,
 								"saturation": 0.8
 							},
-							"time": 1200,
+							"timeOfDayMs": 72000000,
 							"title": "Evening",
 							"uid": 2054987999
 						}
@@ -768,7 +768,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.85
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 960858602
 						},
@@ -805,7 +805,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.9
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 1145593923
 						}
@@ -838,7 +838,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.83
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Library Interior",
 							"uid": 722338128
 						}
@@ -868,7 +868,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.91
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "All day",
 							"uid": 2863688903
 						}
@@ -913,7 +913,7 @@
 								"maxBrightness": 0.69,
 								"saturation": 0.77
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Moonlit Glass",
 							"uid": 2531519222
 						},
@@ -948,7 +948,7 @@
 								"maxBrightness": 0.83,
 								"saturation": 0.86
 							},
-							"time": 300,
+							"timeOfDayMs": 18000000,
 							"title": "First Light",
 							"uid": 1266750168
 						},
@@ -983,7 +983,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.95
 							},
-							"time": 480,
+							"timeOfDayMs": 28800000,
 							"title": "Morning Glass",
 							"uid": 3369157873
 						},
@@ -1018,7 +1018,7 @@
 								"maxBrightness": 0.96,
 								"saturation": 0.94
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Golden Daylight",
 							"uid": 4257499131
 						},
@@ -1053,7 +1053,7 @@
 								"maxBrightness": 0.82,
 								"saturation": 0.84
 							},
-							"time": 1020,
+							"timeOfDayMs": 61200000,
 							"title": "Violet Dusk",
 							"uid": 3223199007
 						},
@@ -1088,7 +1088,7 @@
 								"maxBrightness": 0.72,
 								"saturation": 0.78
 							},
-							"time": 1200,
+							"timeOfDayMs": 72000000,
 							"title": "Evening Glass",
 							"uid": 2331010180
 						}
@@ -1118,7 +1118,7 @@
 								"maxBrightness": 0.88,
 								"saturation": 0.91
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Perpetual lamplight",
 							"uid": 3034104912
 						}
@@ -1164,7 +1164,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Deep Mine Night",
 							"uid": 2072680228
 						},
@@ -1200,7 +1200,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 420,
+							"timeOfDayMs": 25200000,
 							"title": "Faint Dawn At The Pithead",
 							"uid": 650325368
 						},
@@ -1236,7 +1236,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 600,
+							"timeOfDayMs": 36000000,
 							"title": "Muted Underground Day",
 							"uid": 3301595842
 						},
@@ -1272,7 +1272,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Fading Violet Evening",
 							"uid": 988713339
 						},
@@ -1308,7 +1308,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 1320,
+							"timeOfDayMs": 79200000,
 							"title": "Deep Late Night",
 							"uid": 2178788571
 						}
@@ -1353,7 +1353,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.24
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 3378810565
 						},
@@ -1388,7 +1388,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.27
 							},
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"title": "Late night",
 							"uid": 1823401584
 						},
@@ -1426,7 +1426,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.95
 							},
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"title": "Dawn",
 							"uid": 877103165
 						},
@@ -1464,7 +1464,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 1.02
 							},
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"title": "Morning",
 							"uid": 2307775778
 						},
@@ -1502,7 +1502,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.86
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 3874273526
 						},
@@ -1540,7 +1540,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.9
 							},
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"title": "Afternoon",
 							"uid": 567677367
 						},
@@ -1578,7 +1578,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.96
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Dusk",
 							"uid": 2234236629
 						},
@@ -1613,7 +1613,7 @@
 								"maxBrightness": 0.94,
 								"saturation": 0.25
 							},
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"title": "Night",
 							"uid": 4055752801
 						}
@@ -1667,7 +1667,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.3
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 2911976504
 						},
@@ -1711,7 +1711,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.3
 							},
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"title": "Late night",
 							"uid": 1502745480
 						},
@@ -1755,7 +1755,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.48
 							},
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"title": "Early morning",
 							"uid": 860896094
 						},
@@ -1799,7 +1799,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.48
 							},
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"title": "Morning",
 							"uid": 3500737320
 						},
@@ -1843,7 +1843,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.48
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 1308511770
 						},
@@ -1887,7 +1887,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.48
 							},
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"title": "Afternoon",
 							"uid": 4171358094
 						},
@@ -1931,7 +1931,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.38
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Dusk",
 							"uid": 3481829360
 						},
@@ -1975,7 +1975,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.38
 							},
-							"time": 1125,
+							"timeOfDayMs": 67500000,
 							"title": "Evening",
 							"uid": 1080880883
 						},
@@ -2019,7 +2019,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.3
 							},
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"title": "Night",
 							"uid": 1381180330
 						}
@@ -2073,7 +2073,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.65
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 487611840
 						},
@@ -2116,7 +2116,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.7
 							},
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"title": "Late night",
 							"uid": 1118077638
 						},
@@ -2159,7 +2159,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"title": "Early morning",
 							"uid": 229961002
 						},
@@ -2203,7 +2203,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"title": "Morning",
 							"uid": 987026652
 						},
@@ -2246,7 +2246,7 @@
 								"maxBrightness": 1,
 								"saturation": 1
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 626148316
 						},
@@ -2290,7 +2290,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"title": "Afternoon",
 							"uid": 2032754879
 						},
@@ -2333,7 +2333,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.8
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Dusk",
 							"uid": 2558328756
 						},
@@ -2376,7 +2376,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.72
 							},
-							"time": 1125,
+							"timeOfDayMs": 67500000,
 							"title": "Evening",
 							"uid": 704424070
 						},
@@ -2419,7 +2419,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.7
 							},
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"title": "Night",
 							"uid": 278651380
 						}
@@ -2465,7 +2465,7 @@
 								"maxBrightness": 1,
 								"saturation": 1.03
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Moonlit Lavender",
 							"uid": 2204414867
 						},
@@ -2501,7 +2501,7 @@
 								"maxBrightness": 1,
 								"saturation": 1.03
 							},
-							"time": 420,
+							"timeOfDayMs": 25200000,
 							"title": "Warm Dawn",
 							"uid": 2273550261
 						},
@@ -2537,7 +2537,7 @@
 								"maxBrightness": 1,
 								"saturation": 1.03
 							},
-							"time": 600,
+							"timeOfDayMs": 36000000,
 							"title": "Golden Daylight",
 							"uid": 3688687549
 						},
@@ -2573,7 +2573,7 @@
 								"maxBrightness": 1,
 								"saturation": 1.03
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Violet Evening",
 							"uid": 1374284713
 						},
@@ -2609,7 +2609,7 @@
 								"maxBrightness": 1,
 								"saturation": 1.03
 							},
-							"time": 1320,
+							"timeOfDayMs": 79200000,
 							"title": "Moonlit Late Night",
 							"uid": 3127724637
 						}
@@ -5103,8 +5103,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -5113,8 +5113,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -12274,8 +12274,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -13703,8 +13703,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1439.9999,
-							"min": 1080,
+							"max": 0,
+							"min": 64800000,
 							"not": false,
 							"type": "time"
 						},
@@ -13890,8 +13890,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -14020,8 +14020,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -14154,8 +14154,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -14278,8 +14278,8 @@
 											"uid": 3878937488
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": true,
 											"type": "time"
 										},
@@ -14312,8 +14312,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -14503,8 +14503,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -14655,8 +14655,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -14761,8 +14761,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -14885,8 +14885,8 @@
 											"uid": 1547684619
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": true,
 											"type": "time"
 										},
@@ -14931,8 +14931,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -15122,8 +15122,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -15274,8 +15274,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -15380,8 +15380,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -15504,8 +15504,8 @@
 											"uid": 4260930963
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -15562,8 +15562,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -15753,8 +15753,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -15905,8 +15905,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -16011,8 +16011,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -16135,8 +16135,8 @@
 											"uid": 2065534067
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": true,
 											"type": "time"
 										},
@@ -16205,8 +16205,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -16396,8 +16396,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -16548,8 +16548,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -16657,8 +16657,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -16759,8 +16759,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -16858,8 +16858,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -16982,8 +16982,8 @@
 											"uid": 3327228930
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -17052,8 +17052,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -17243,8 +17243,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -17395,8 +17395,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -17501,8 +17501,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -17625,8 +17625,8 @@
 											"uid": 4220729850
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -17659,8 +17659,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -17850,8 +17850,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -18002,8 +18002,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -18110,8 +18110,8 @@
 												{
 													"children": [
 														{
-															"max": 359,
-															"min": 1080,
+															"max": 21540000,
+															"min": 64800000,
 															"not": false,
 															"type": "time"
 														},
@@ -18234,8 +18234,8 @@
 													"uid": 2292156376
 												},
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -18287,8 +18287,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -18478,8 +18478,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -18630,8 +18630,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -18734,8 +18734,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -18878,8 +18878,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -19069,8 +19069,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -19221,8 +19221,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -19357,8 +19357,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -19548,8 +19548,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -19700,8 +19700,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -19830,8 +19830,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -20021,8 +20021,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -20173,8 +20173,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -20340,8 +20340,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -20531,8 +20531,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -20683,8 +20683,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -20813,8 +20813,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -21004,8 +21004,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -21156,8 +21156,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -21323,8 +21323,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -21514,8 +21514,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -21666,8 +21666,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -21796,8 +21796,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -21987,8 +21987,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -22139,8 +22139,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -22286,8 +22286,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -22299,8 +22299,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -22463,8 +22463,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -22621,8 +22621,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1021,
-									"min": 1020,
+									"max": 61260000,
+									"min": 61200000,
 									"not": false,
 									"type": "time"
 								},
@@ -22657,8 +22657,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -22810,8 +22810,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -22924,8 +22924,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -23050,8 +23050,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -24242,8 +24242,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -24372,8 +24372,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -26363,8 +26363,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": false,
 							"type": "time"
 						},
@@ -28655,8 +28655,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": false,
 							"type": "time"
 						},
@@ -31046,8 +31046,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -31076,8 +31076,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -31127,8 +31127,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -31199,8 +31199,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -31260,8 +31260,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -31272,8 +31272,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359.9999,
-									"min": 1080,
+									"max": 21600000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -31302,8 +31302,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359.9999,
-									"min": 1080,
+									"max": 21600000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -31332,8 +31332,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -33115,8 +33115,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": false,
 							"type": "time"
 						},
@@ -44276,8 +44276,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -44327,8 +44327,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -44399,8 +44399,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -44460,8 +44460,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -44472,8 +44472,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359.9999,
-									"min": 1080,
+									"max": 21600000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -44502,8 +44502,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359.9999,
-									"min": 1080,
+									"max": 21600000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -44532,8 +44532,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -44562,8 +44562,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079.9999,
-									"min": 360,
+									"max": 64800000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -74041,8 +74041,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -74140,8 +74140,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -74264,8 +74264,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -74393,8 +74393,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -74406,8 +74406,8 @@
 													"type": "in-space"
 												},
 												{
-													"max": 1079,
-													"min": 360,
+													"max": 64740000,
+													"min": 21600000,
 													"not": false,
 													"type": "time"
 												},
@@ -75035,8 +75035,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079,
-							"min": 360,
+							"max": 64740000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -75339,8 +75339,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079,
-							"min": 360,
+							"max": 64740000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -75577,8 +75577,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -75789,8 +75789,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -75919,8 +75919,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -76200,8 +76200,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079,
-							"min": 360,
+							"max": 64740000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -76481,8 +76481,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079,
-							"min": 360,
+							"max": 64740000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -76611,8 +76611,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -76741,8 +76741,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -76873,8 +76873,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -77031,8 +77031,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -77186,8 +77186,8 @@
 											"type": "in-space"
 										},
 										{
-											"max": 1079,
-											"min": 360,
+											"max": 64740000,
+											"min": 21600000,
 											"not": false,
 											"type": "time"
 										},
@@ -77265,8 +77265,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -77339,8 +77339,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -77477,8 +77477,8 @@
 											"type": "range"
 										},
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -77520,8 +77520,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -77568,8 +77568,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -77967,8 +77967,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -78097,8 +78097,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -78229,8 +78229,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -78373,8 +78373,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -78714,8 +78714,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -78844,8 +78844,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -78976,8 +78976,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -79100,8 +79100,8 @@
 									"uid": 3360229337
 								},
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": true,
 									"type": "time"
 								},
@@ -79138,8 +79138,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -79262,8 +79262,8 @@
 									"uid": 2492763357
 								},
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": true,
 									"type": "time"
 								},
@@ -79312,8 +79312,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -79436,8 +79436,8 @@
 									"uid": 3779424128
 								},
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -79474,8 +79474,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -79598,8 +79598,8 @@
 									"uid": 1422633564
 								},
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -79944,8 +79944,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -80074,8 +80074,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -80206,8 +80206,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -80357,8 +80357,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -80840,8 +80840,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -80970,8 +80970,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -81105,8 +81105,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								}
@@ -81129,8 +81129,8 @@
 									"type": "in-space"
 								},
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								}
@@ -81148,16 +81148,16 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -81701,8 +81701,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -81831,8 +81831,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -82076,8 +82076,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -82213,8 +82213,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -82461,8 +82461,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -82598,8 +82598,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -82846,8 +82846,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -82983,8 +82983,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -83231,8 +83231,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -83363,8 +83363,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -83636,8 +83636,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -83768,8 +83768,8 @@
 								{
 									"children": [
 										{
-											"max": 359,
-											"min": 1080,
+											"max": 21540000,
+											"min": 64800000,
 											"not": false,
 											"type": "time"
 										},
@@ -84071,8 +84071,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -84233,8 +84233,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 359,
-									"min": 1080,
+									"max": 21540000,
+									"min": 64800000,
 									"not": false,
 									"type": "time"
 								},
@@ -84243,8 +84243,8 @@
 										{
 											"children": [
 												{
-													"max": 359,
-													"min": 1080,
+													"max": 21540000,
+													"min": 64800000,
 													"not": false,
 													"type": "time"
 												},
@@ -84489,8 +84489,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 359,
-							"min": 1080,
+							"max": 21540000,
+							"min": 64800000,
 							"not": false,
 							"type": "time"
 						},
@@ -84501,8 +84501,8 @@
 						"root": {
 							"children": [
 								{
-									"max": 1079,
-									"min": 360,
+									"max": 64740000,
+									"min": 21600000,
 									"not": false,
 									"type": "time"
 								},
@@ -84720,8 +84720,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 359,
-							"min": 1080,
+							"max": 21540000,
+							"min": 64800000,
 							"not": false,
 							"type": "time"
 						},
@@ -84730,8 +84730,8 @@
 					},
 					{
 						"root": {
-							"max": 1079,
-							"min": 360,
+							"max": 64740000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -84907,7 +84907,7 @@
 							"outcome": {
 								"outcome": [
 									{
-										"time": 360,
+										"timeOfDayMs": 21600000,
 										"type": "time"
 									}
 								],
@@ -84925,7 +84925,7 @@
 							"outcome": {
 								"outcome": [
 									{
-										"time": 720,
+										"timeOfDayMs": 43200000,
 										"type": "time"
 									}
 								],
@@ -84943,7 +84943,7 @@
 							"outcome": {
 								"outcome": [
 									{
-										"time": 1080,
+										"timeOfDayMs": 64800000,
 										"type": "time"
 									}
 								],
@@ -84961,7 +84961,7 @@
 							"outcome": {
 								"outcome": [
 									{
-										"time": 0,
+										"timeOfDayMs": 0,
 										"type": "time"
 									}
 								],
@@ -85404,8 +85404,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": false,
 							"type": "time"
 						},
@@ -85463,8 +85463,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": true,
 							"type": "time"
 						},
@@ -85620,8 +85620,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": true,
 							"type": "time"
 						},
@@ -85689,8 +85689,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": true,
 							"type": "time"
 						},
@@ -85758,8 +85758,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1019.9999,
-							"min": 480,
+							"max": 61200000,
+							"min": 28800000,
 							"not": true,
 							"type": "time"
 						},
@@ -86089,8 +86089,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -86260,8 +86260,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -86270,8 +86270,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -86368,8 +86368,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -86378,8 +86378,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -86462,8 +86462,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -86472,8 +86472,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -86570,8 +86570,8 @@
 				"conditions": [
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": false,
 							"type": "time"
 						},
@@ -86580,8 +86580,8 @@
 					},
 					{
 						"root": {
-							"max": 1079.9999,
-							"min": 360,
+							"max": 64800000,
+							"min": 21600000,
 							"not": true,
 							"type": "time"
 						},
@@ -127895,7 +127895,7 @@
 				74101769,
 				538907575
 			],
-			"time": 630
+			"timeOfDayMs": 37800000
 		},
 		"translations": {
 			"cs": [

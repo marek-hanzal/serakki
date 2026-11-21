@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { z } from "zod";
 import { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 
@@ -42,20 +43,21 @@ export const AtmosphereLightingSchema = z
 			phaseUids.add(phase.uid);
 			const preceding = phases.at(index - 1);
 			if (preceding === undefined || phases.length === 1) continue;
-			if (index > 0 && phase.time <= preceding.time) {
+			if (index > 0 && phase.timeOfDayMs <= preceding.timeOfDayMs) {
 				context.addIssue({
 					code: "custom",
 					path: [
 						"phases",
 						index,
-						"time",
+						"timeOfDayMs",
 					],
 					message: "Timeline times must be unique and ascending.",
 				});
 				continue;
 			}
-			const gap = phase.time - preceding.time + (index === 0 ? 1440 : 0);
-			if (Math.round(phase.blend.duration * 10000) > Math.round(gap * 10000))
+			const gapMs =
+				phase.timeOfDayMs - preceding.timeOfDayMs + (index === 0 ? GameClock.DayMs : 0);
+			if (Math.round(phase.blend.duration * GameClock.MinuteMs) > gapMs)
 				context.addIssue({
 					code: "custom",
 					path: [

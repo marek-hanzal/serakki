@@ -61,6 +61,6 @@ it.effect("keeps an oversized completion ready without RNG, IDs or a partial ear
 			expect(blocked.identityCursor).toBe(before.identityCursor);
 			expect(blocked.random).toEqual(before.random);
 		}
-		expect(engine.readCheckpointFn().state.time).toBe(before.state.time + 0.1125);
+		expect(engine.readCheckpointFn().state.timeOfDayMs).toBe(before.state.timeOfDayMs + 6_750);
 	}),
 );

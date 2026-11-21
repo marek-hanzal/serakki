@@ -107,7 +107,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 201,
 			initialSpaceUids: [
 				201,

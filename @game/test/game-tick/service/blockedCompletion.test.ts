@@ -149,7 +149,7 @@ it.effect("keeps paid work until both placement and availability permit completi
 				engine.commandFn({
 					op: "cheat.setWorldTime",
 					payload: {
-						time,
+						timeOfDayMs: time,
 					},
 				}),
 			);
@@ -164,7 +164,7 @@ it.effect("keeps paid work until both placement and availability permit completi
 		expect(engine.readCheckpointFn().state.jobs).toEqual(blocked.state.jobs);
 		expect(engine.readCheckpointFn().state.items).toEqual(cleared.state.items);
 		expect(paused.events).toEqual([]);
-		setTimeFn(720);
+		setTimeFn(43_200_000);
 		const recovered = engine.advanceFn(2);
 		expect(recovered.outcome.kind).toBe("ok");
 		const final = engine.readCheckpointFn();

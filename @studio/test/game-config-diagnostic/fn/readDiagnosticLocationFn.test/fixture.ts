@@ -25,7 +25,7 @@ export const config = prepareGameConfigFn({
 									outcome: [
 										{
 											type: "time",
-											time: 0,
+											timeOfDayMs: 0,
 										},
 									],
 								},

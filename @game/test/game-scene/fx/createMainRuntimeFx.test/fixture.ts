@@ -332,7 +332,7 @@ export const transition: GameSceneFrame = {
 	publicationId: 0,
 	throughSequence: 0,
 	simulationStep: 0,
-	worldTime: 720,
+	timeOfDayMs: 43_200_000,
 	presentation: "continue",
 	hints: [],
 	board: {
@@ -381,7 +381,7 @@ export const sceneSource = GameConfigSchema.parse({
 		hero: 501,
 	},
 	start: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: Uids.home,
 		initialSpaceUids: [
 			Uids.home,
@@ -424,7 +424,7 @@ const game = {
 		simulationStep: snapshotControl.current.simulationStep,
 		session: {
 			...fixture.client.getStatusFn(),
-			worldTime: snapshotControl.current.worldTime,
+			timeOfDayMs: snapshotControl.current.timeOfDayMs,
 		},
 		presentation: snapshotControl.current.presentation,
 		view: {

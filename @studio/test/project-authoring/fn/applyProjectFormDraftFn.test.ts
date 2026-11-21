@@ -16,7 +16,7 @@ describe("applyProjectFormDraftFn", () => {
 		draft.defaultSpaceSize.width = 7;
 		draft.hero = 7001;
 		draft.start.currentSpaceUid = U.second;
-		draft.start.time = 360;
+		draft.start.timeOfDayMs = 21_600_000;
 		draft.spaces = draft.spaces.map((template) =>
 			template.uid === U.initial
 				? {
@@ -111,7 +111,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		];
 		canonical.start = {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.third,
 			initialSpaceUids: [
 				U.third,
@@ -195,7 +195,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		]);
 		expect(result.config.start).toEqual({
-			time: 360,
+			timeOfDayMs: 21_600_000,
 			currentSpaceUid: U.second,
 			initialSpaceUids: [
 				U.third,

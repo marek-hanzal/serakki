@@ -137,7 +137,7 @@ export const configFn = (outcomes: z.infer<typeof OutcomeSchema>[], remote: bool
 			height: 1,
 		})),
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
 			initialSpaceUids: remote
 				? [

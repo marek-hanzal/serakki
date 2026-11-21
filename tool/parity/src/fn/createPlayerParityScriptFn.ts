@@ -1,4 +1,5 @@
-// long-file: 355 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
+// long-file: 357 lines; one seeded decision table: every gameplay intent and its deliberate invalid variants are drawn from one stream in one order.
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { ParityCatalogSchema } from "~parity/schema/ParityCatalogSchema";
 import type { ParityScript } from "~parity/type/ParityScript";
 import { ParityStateSchema } from "~parity/schema/ParityStateSchema";
@@ -246,7 +247,8 @@ export const createPlayerParityScriptFn = ({
 			return chanceFn(0.5)
 				? {
 						op: "cheat.setWorldTime",
-						time: Math.floor(randomFn() * 1440),
+						timeOfDayMs:
+							Math.floor(randomFn() * (GameClock.DayMs / GameClock.MinuteMs)) * GameClock.MinuteMs,
 					}
 				: {
 						op: "cheat.setSpeedUp",

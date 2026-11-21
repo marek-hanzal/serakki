@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { Effect } from "effect";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -54,7 +55,7 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 			yield* preview.updateFx({
 				lighting: atmosphere ?? DefaultAtmosphereLighting,
 				lights,
-				time: 720,
+				time: 12 * GameClock.HourMs,
 				items:
 					material === undefined
 						? []

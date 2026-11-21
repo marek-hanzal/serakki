@@ -1,4 +1,4 @@
-// long-file: 295 lines; C++ State admission owns numeric normalization, exact restore round trips and its deciding rejections.
+// long-file: 295 lines; C++ State admission owns exact restore round trips and its deciding rejections.
 import {
 	createEngineFixtureFx,
 	createStartedEngineFixtureFx,
@@ -12,7 +12,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { admitFx, checkpointFn, config, state, U } from "./fromStateFx.test/fixture";
 describe("C++ State admission", () => {
-	it.effect("wraps admitted world time and restores signed Counters exactly", () =>
+	it.effect("restores the last millisecond before midnight and signed Counters exactly", () =>
 		Effect.gen(function* () {
 			const loaded = GameConfigSchema.parse({
 				...config,
@@ -32,7 +32,7 @@ describe("C++ State admission", () => {
 			});
 			const input = {
 				...state,
-				time: 1439.9999999999998,
+				timeOfDayMs: 86_399_999,
 				items: state.items.map((item, index) => ({
 					...item,
 					counters: {
@@ -50,7 +50,7 @@ describe("C++ State admission", () => {
 			// Inspect the native Checkpoint before the public State schema runs.
 			expect(result.success).toMatchObject({
 				state: {
-					time: 0,
+					timeOfDayMs: 86_399_999,
 					items: [
 						{
 							counters: {
@@ -127,7 +127,7 @@ describe("C++ State admission", () => {
 					entrySeen: false,
 				});
 				second.resultFn(second.advanceFn());
-				expect(second.readCheckpointFn().state.time).toBe(1080);
+				expect(second.readCheckpointFn().state.timeOfDayMs).toBe(64_800_000);
 				expect(second.readCheckpointFn().state.items.map((item) => item.revision)).toEqual(
 					state.items.map((item) => item.revision),
 				);

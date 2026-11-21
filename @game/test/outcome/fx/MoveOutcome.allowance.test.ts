@@ -30,7 +30,7 @@ const tail: z.input<typeof OutcomeSchema>[] = [
 	},
 	{
 		type: "time",
-		time: 720,
+		timeOfDayMs: 43_200_000,
 	},
 ];
 const lineFn = (uid: number, outcome: z.input<typeof OutcomeSchema>[]) => ({
@@ -105,7 +105,7 @@ const config = createTestConfigFn({
 		},
 	],
 	start: {
-		time: 0,
+		timeOfDayMs: 0,
 		currentSpaceUid: L.home,
 		initialSpaceUids: [
 			L.home,
@@ -151,7 +151,7 @@ it.effect(
 				first = capped.runFn(L.capped);
 			expect(movedFn(first.reply.events)).toBe(128);
 			expect(first.after.state.jobs).toEqual([]);
-			expect(first.after.state.time).toBe(720);
+			expect(first.after.state.timeOfDayMs).toBe(43_200_000);
 			expect(first.owner?.counters?.[L.counter]?.value).toBe(6);
 			expect(first.owner?.location.position).toEqual(cellFn(1, 2));
 			expect(first.after.random).toEqual([
@@ -176,7 +176,7 @@ it.effect(
 			expect(blocked.after.state.items).toEqual(blocked.before.state.items);
 			expect(blocked.after.state.jobs).toEqual(blocked.before.state.jobs);
 			expect(blocked.after.state.jobs).toHaveLength(1);
-			expect(blocked.after.state.time).toBeLessThan(720);
+			expect(blocked.after.state.timeOfDayMs).toBeLessThan(43_200_000);
 			expect(blocked.after.random).toEqual(first.after.random);
 			expect(blocked.after.identityCursor).toBe(first.after.identityCursor);
 		}),

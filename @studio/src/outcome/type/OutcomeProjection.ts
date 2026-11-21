@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { AtmosphereTransitionCommandSchema } from "~/atmosphere/schema/AtmosphereTransitionCommandSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
@@ -24,7 +25,7 @@ export namespace OutcomeProjection {
 
 	export interface Time extends Availability {
 		readonly type: "time";
-		readonly time: GameTimeSchema.Type;
+		readonly timeOfDayMs: GameTimeSchema.Type;
 	}
 	export interface Replace extends Availability {
 		readonly type: "replace";
@@ -83,7 +84,7 @@ export namespace OutcomeProjection {
 	export interface Atmosphere extends Availability {
 		readonly type: "atmosphere";
 		readonly atmosphereUid: IdSchema.Type;
-		readonly duration: GameTimeSchema.Type;
+		readonly duration: z.infer<typeof AtmosphereTransitionCommandSchema>["duration"];
 		readonly title?: string;
 	}
 	export interface Playlist extends Availability {

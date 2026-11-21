@@ -111,7 +111,7 @@ void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
         (world.playlist_uid() ? 16U : 0U) | (world.has_atmosphere_map() ? 32U : 0U)
     );
     w.u8(flags);
-    w.f64(world.time().minutes());
+    w.varint(world.time().milliseconds);
     w.varint(world.current_space());
     if (world.previous_space()) w.varint(world.previous_space());
     if (world.playlist_uid()) w.varint(world.playlist_uid());

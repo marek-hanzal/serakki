@@ -98,7 +98,7 @@ export const checkpoint = CheckpointSchema.parse({
 		4,
 	],
 	state: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		cheats: {
 			everEnabled: false,
 			speedUpGameplay: false,

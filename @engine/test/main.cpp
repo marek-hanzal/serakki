@@ -55,7 +55,7 @@ static Skb3Writer make_test_config(bool duplicate_reset_cell = false) {
 
     w.val_key("start");
     w.val_object(3);
-    w.val_field("time", 720.0);
+    w.val_field("timeOfDayMs", std::uint64_t{43'200'000});
     w.val_field("currentSpaceUid", std::uint64_t{10});
     w.val_key("initialSpaceUids");
     w.val_array(1);
@@ -200,7 +200,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     SelectedPlan plan;
     plan.origin = world.item_loc(trigger);
     plan.effects.emplace_back(SelectedSpaceReset{home_def, 0, home_def});
-    plan.effects.emplace_back(SelectedClock{*Clock::admit(360.0)});
+    plan.effects.emplace_back(SelectedClock{*Clock::admit_integer(21'600'000)});
 
     ReceiptArena receipts;
     serakki::random::RandomService random({1, 2, 3, 4});

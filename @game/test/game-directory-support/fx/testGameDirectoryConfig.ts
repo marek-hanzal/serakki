@@ -75,7 +75,7 @@ export const testGameDirectoryConfig = GameConfigSchema.parse({
 		},
 	],
 	start: {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: U.initial,
 		initialSpaceUids: [
 			U.initial,

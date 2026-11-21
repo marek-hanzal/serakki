@@ -39,7 +39,7 @@ describe("persisted cheat state", () => {
 				fixture.commandFn({
 					op: "cheat.setWorldTime",
 					payload: {
-						time: 1079.9625,
+						timeOfDayMs: 64_797_750,
 					},
 				}),
 			);
@@ -48,7 +48,7 @@ describe("persisted cheat state", () => {
 				everEnabled: true,
 				speedUpGameplay: true,
 			});
-			expect(saved.state.time).toBe(1079.9625);
+			expect(saved.state.timeOfDayMs).toBe(64_797_750);
 			const restored = yield* createDropFixtureFx(config, saved);
 			restored.resultFn(
 				restored.commandFn({
@@ -65,7 +65,7 @@ describe("persisted cheat state", () => {
 				restored.commandFn({
 					op: "cheat.setWorldTime",
 					payload: {
-						time: 0,
+						timeOfDayMs: 0,
 					},
 				}).outcome,
 			).toMatchObject({
@@ -75,7 +75,7 @@ describe("persisted cheat state", () => {
 				},
 			});
 			expect(restored.readCheckpointFn()).toEqual(before);
-			expect(before.state.time).toBe(saved.state.time);
+			expect(before.state.timeOfDayMs).toBe(saved.state.timeOfDayMs);
 		}),
 	);
 });

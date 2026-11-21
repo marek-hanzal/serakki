@@ -25,7 +25,7 @@ namespace serakki::world::state {
  */
 struct WorldState {
     /**
-     * Shared time of day, expressed in game minutes since midnight. Restoring
+     * Shared time of day, expressed in game milliseconds since midnight. Restoring
      * the clock preserves the time used by Rules and Atmosphere phase sampling.
      */
     neon::Clock time{};

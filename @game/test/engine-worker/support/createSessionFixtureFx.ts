@@ -52,7 +52,7 @@ export const createSessionConfigFn = (runtimeMs = 200) =>
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 10,
 			initialSpaceUids: [
 				10,

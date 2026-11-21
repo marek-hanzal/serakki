@@ -35,7 +35,7 @@ const rules = {
 		dragged: {
 			...sequenceFn({
 				type: "time",
-				time: 720,
+				timeOfDayMs: 43_200_000,
 			}),
 			available,
 		},

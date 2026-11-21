@@ -34,7 +34,7 @@ export const createValidationConfigFn = (homeUid: number = U.start) =>
 				},
 			],
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: homeUid,
 				initialSpaceUids: [
 					homeUid,
@@ -79,7 +79,7 @@ export const createStateFn = (): z.infer<typeof StateSchema> => ({
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	time: 720,
+	timeOfDayMs: 43_200_000,
 	currentSpace: space,
 	spaces: [
 		{

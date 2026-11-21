@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { AtmospherePreview } from "~studio/atmosphere-authoring/ui/AtmospherePreview";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
@@ -16,7 +17,7 @@ export const AtmospherePhaseDetail = ({
 	readonly lighting: AtmosphereLightingSchema.Type;
 }) => {
 	const { config } = useStudioProject();
-	const { frame, time, blend } = phase;
+	const { frame, timeOfDayMs, blend } = phase;
 	const { background, board, items, body, fog } = frame;
 	const material = config.materials.find(({ uid }) => uid === background?.materialUid);
 	const allDay = lighting.phases.length === 1;
@@ -29,12 +30,12 @@ export const AtmospherePhaseDetail = ({
 				<FactList columns={2}>
 					<Fact
 						label="Phase start"
-						value={allDay ? "All day" : formatGameTimeFn(time)}
+						value={allDay ? "All day" : formatGameTimeFn(timeOfDayMs)}
 					/>
 					{allDay ? null : (
 						<Fact
 							label="Transition duration"
-							value={formatGameTimeFn(blend.duration)}
+							value={formatGameTimeFn(blend.duration * GameClock.MinuteMs)}
 						/>
 					)}
 					<Fact
@@ -84,7 +85,7 @@ export const AtmospherePhaseDetail = ({
 				</FactList>
 			</StudioRootCard>
 			<AtmospherePreview
-				time={time}
+				time={timeOfDayMs}
 				lighting={{
 					...lighting,
 					phases: [

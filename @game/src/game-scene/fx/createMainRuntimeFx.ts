@@ -279,7 +279,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					sources: artworkLights,
 					readSettingsFn: () => defaultSurfaceSettings,
 				},
-				time: latestTransition.worldTime,
+				time: latestTransition.timeOfDayMs,
 				readEnvironmentFn: () => atmosphereEnvironment,
 				application,
 				surface,

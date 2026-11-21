@@ -36,16 +36,16 @@ const conditionFn = (uid: number, root: Node): Condition => ({
 	root,
 });
 
-/** Evaluated at 360.25 with Counter 10 at 7; each Condition isolates one witness choice. */
+/** Evaluated at 21_615_000 game milliseconds with Counter 10 at 7; each Condition isolates one witness choice. */
 export const witnessConditions = [
 	conditionFn(
 		300,
 		groupFn(301, "and", [
-			timeFn(600, 900, {
+			timeFn(36_000_000, 54_000_000, {
 				not: true,
 				hint,
 			}),
-			timeFn(0, 360.25, {
+			timeFn(0, 21_615_001, {
 				hint,
 			}),
 		]),
@@ -53,10 +53,10 @@ export const witnessConditions = [
 	conditionFn(
 		302,
 		groupFn(303, "and", [
-			timeFn(0, 360.25, {
+			timeFn(0, 21_615_001, {
 				hint,
 			}),
-			timeFn(0, 360.25, {
+			timeFn(0, 21_615_001, {
 				not: true,
 				hint,
 			}),
@@ -68,8 +68,8 @@ export const witnessConditions = [
 			305,
 			"or",
 			[
-				timeFn(0, 360.25),
-				timeFn(600, 900, {
+				timeFn(0, 21_615_001),
+				timeFn(36_000_000, 54_000_000, {
 					hint,
 				}),
 			],
@@ -79,19 +79,19 @@ export const witnessConditions = [
 	conditionFn(
 		306,
 		groupFn(307, "and", [
-			timeFn(360.25, 360.25, {
+			timeFn(21_615_000, 21_615_001, {
 				not: true,
 			}),
 			groupFn(
 				308,
 				"or",
 				[
-					timeFn(360.25, 360.25),
+					timeFn(21_615_000, 21_615_001),
 					groupFn(309, "and", [
-						timeFn(360.25, 360.25, {
+						timeFn(21_615_000, 21_615_001, {
 							hint,
 						}),
-						timeFn(360.25, 360.25, {
+						timeFn(21_615_000, 21_615_001, {
 							hint,
 						}),
 					]),
@@ -116,7 +116,7 @@ export const missingCounterConditions = [
 	conditionFn(
 		312,
 		groupFn(313, "or", [
-			timeFn(0, 1439),
+			timeFn(0, 86_340_000),
 			counterFn(U.counter, 0),
 		]),
 	),
@@ -162,7 +162,7 @@ export const missingCounterConditions = [
 	conditionFn(
 		40,
 		groupFn(41, "or", [
-			timeFn(0, 1439),
+			timeFn(0, 86_340_000),
 			counterFn(U.counter, 0, {
 				not: true,
 			}),

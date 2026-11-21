@@ -491,7 +491,7 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 	if (
 		state === undefined ||
 		!checkKeysFn(writer, state, [
-			"time",
+			"timeOfDayMs",
 			"cheats",
 			"currentSpace",
 			"spaces",
@@ -530,7 +530,7 @@ const encodeCheckpointStateFn = (writer: Writer, stateRaw: unknown): void => {
 		(playlistUid !== undefined ? 16 : 0) |
 		(atmoRaw !== undefined ? 32 : 0);
 	byteFn(writer, flags);
-	f64Fn(writer, propFn(writer, state, "time"));
+	safeIntFn(writer, propFn(writer, state, "timeOfDayMs"), false);
 	safeIntFn(writer, propFn(writer, state, "currentSpace"), false);
 	if (prevSpace !== undefined) safeIntFn(writer, prevSpace, true);
 	if (playlistUid !== undefined) uidFn(writer, playlistUid);
@@ -729,8 +729,8 @@ const encodeCommandPayloadFn = (writer: Writer, op: number, rawPayload: unknown)
 			boolFn(writer, propFn(writer, payload, "enabled"));
 			return;
 		case Skb3.Command["cheat.setWorldTime"]:
-			if (!checkKeysFn(writer, payload, ["time"])) return;
-			f64Fn(writer, propFn(writer, payload, "time"));
+			if (!checkKeysFn(writer, payload, ["timeOfDayMs"])) return;
+			safeIntFn(writer, propFn(writer, payload, "timeOfDayMs"), false);
 			return;
 		case Skb3.Command["cheat.spawnItem"]: {
 			if (!checkKeysFn(writer, payload, ["itemUid", "origin"])) return;

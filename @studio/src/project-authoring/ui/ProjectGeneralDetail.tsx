@@ -84,7 +84,7 @@ export const ProjectGeneralDetail = ({
 						<DetailFact
 							label="Initial time"
 							description="New games start at this game time. Loading a save keeps its saved time."
-							value={formatGameTimeFn(project.config.start.time)}
+							value={formatGameTimeFn(project.config.start.timeOfDayMs)}
 						/>
 						<DetailFact
 							label="Preview icon"

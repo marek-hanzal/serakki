@@ -104,7 +104,7 @@ describe("Speed up", () => {
 			const delayed = yield* inspectFx;
 			expect(delayed.state.jobs[0]?.remainingMs).toBe(800);
 			expect(delayed.sequence).toBe(before.sequence + 2);
-			expect(delayed.state.time).toBeCloseTo(before.state.time + 0.075, 8);
+			expect(delayed.state.timeOfDayMs).toBe(before.state.timeOfDayMs + 4_500);
 			yield* Effect.promise(() => vi.advanceTimersByTimeAsync(0));
 			expect(yield* inspectFx).toEqual(delayed);
 			delayedClock.mockRestore();

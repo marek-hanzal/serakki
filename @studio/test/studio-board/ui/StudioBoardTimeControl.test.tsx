@@ -18,7 +18,7 @@ it("commits an entered time on blur or when focus leaves the presets, and sends 
 		await act(async () =>
 			root.render(
 				<StudioBoardTimeControl
-					time={720}
+					time={43_200_000}
 					disabled={false}
 					onChangeFn={changeTimeFn}
 				/>,
@@ -48,7 +48,7 @@ it("commits an entered time on blur or when focus leaves the presets, and sends 
 		await act(async () =>
 			root.render(
 				<StudioBoardTimeControl
-					time={721}
+					time={43_260_000}
 					disabled={false}
 					onChangeFn={changeTimeFn}
 				/>,
@@ -63,7 +63,7 @@ it("commits an entered time on blur or when focus leaves the presets, and sends 
 		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
-				865,
+				51_900_000,
 			],
 		]);
 
@@ -73,16 +73,16 @@ it("commits an entered time on blur or when focus leaves the presets, and sends 
 		expect(input.value).toBe("14:26");
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
-				865,
+				51_900_000,
 			],
 		]);
 		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
-				865,
+				51_900_000,
 			],
 			[
-				866,
+				51_960_000,
 			],
 		]);
 
@@ -92,13 +92,13 @@ it("commits an entered time on blur or when focus leaves the presets, and sends 
 		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
-				865,
+				51_900_000,
 			],
 			[
-				866,
+				51_960_000,
 			],
 			[
-				1080,
+				64_800_000,
 			],
 		]);
 	} finally {

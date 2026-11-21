@@ -313,7 +313,7 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 				});
 			case "cheat.setWorldTime":
 				return commandFn(intent.op, {
-					time: intent.time,
+					timeOfDayMs: intent.timeOfDayMs,
 				});
 			case "cheat.spawnItem":
 				return commandFn(

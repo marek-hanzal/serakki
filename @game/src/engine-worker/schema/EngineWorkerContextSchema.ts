@@ -11,7 +11,7 @@ export const EngineWorkerContextSchema = z.strictObject({
 	identityCursor: NonNegativeIntegerSchema,
 	hasBoardFacts: z.boolean(),
 	session: z.strictObject({
-		worldTime: GameTimeSchema,
+		timeOfDayMs: GameTimeSchema,
 		currentSpace: RuntimeIdSchema,
 		currentSpaceUid: IdSchema,
 		currentPlaylistUid: IdSchema.nullable(),

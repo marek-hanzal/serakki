@@ -80,7 +80,7 @@ describe("forceDeleteFx", () => {
 						outcome: [
 							{
 								type: "time",
-								time: 720,
+								timeOfDayMs: 43_200_000,
 							},
 						],
 					},
@@ -148,7 +148,7 @@ describe("forceDeleteFx", () => {
 						outcome: [
 							{
 								type: "time",
-								time: 720,
+								timeOfDayMs: 43_200_000,
 							},
 						],
 					},
@@ -259,7 +259,7 @@ describe("forceDeleteFx", () => {
 								outcome: [
 									{
 										type: "time",
-										time: 720,
+										timeOfDayMs: 43_200_000,
 									},
 								],
 							},
@@ -287,7 +287,7 @@ describe("forceDeleteFx", () => {
 				outcome: [
 					{
 						type: "time",
-						time: 720,
+						timeOfDayMs: 43_200_000,
 					},
 				],
 			},

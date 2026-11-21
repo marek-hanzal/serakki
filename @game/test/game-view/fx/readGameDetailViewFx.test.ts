@@ -75,7 +75,7 @@ it("projects fixed duration and accepted Stop independently of new input readine
 					)?.work.status,
 				).toBe("awaiting-outcome");
 				const paused = structuredClone(ready);
-				paused.state.time = 0;
+				paused.state.timeOfDayMs = 0;
 				const blocked = yield* createDetailExecutionFx(config, paused);
 				expect(
 					(yield* readDetailFx(blocked.execution)).lines.find(
@@ -143,8 +143,8 @@ it("publishes the deciding rule's authored hint in both views of a blocked Actio
 				line.runWhile = condition.uid;
 				condition.root.children.push({
 					type: "time",
-					min: 1100,
-					max: 300,
+					min: 66_000_000,
+					max: 18_000_000,
 					not: false,
 					hint: "Wait for nightfall.",
 				});

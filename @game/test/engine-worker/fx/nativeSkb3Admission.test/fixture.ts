@@ -3,11 +3,6 @@ import { Skb3 } from "~/engine-worker/constant/Skb3";
 const magic = [0x53, 0x4b, 0x42, 0x33] as const;
 const commandFn = (...body: readonly number[]) =>
 	Uint8Array.from([...magic, Skb3.MessageKind.Command, ...body]);
-const numberFn = (value: number) => {
-	const bytes = new Uint8Array(8);
-	new DataView(bytes.buffer).setFloat64(0, value, true);
-	return [...bytes];
-};
 const withByteFn = (bytes: Uint8Array, at: number, value: number) => {
 	const changed = bytes.slice();
 	changed[at] = value;
@@ -42,10 +37,6 @@ export const createMalformedCommandInputsFn = (
 		["invalid command flag", withByteFn(acknowledge, 5, 2)],
 		["non-minimal varint op", commandFn(0, 0x82, 0x00)],
 		["non-minimal varint steps", commandFn(0, Skb3.Command["simulation.advance"], 0x81, 0x00)],
-		["non-canonical long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(1.5))],
-		["negative zero long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(-0))],
-		["NaN long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(Number.NaN))],
-		["+Infinity long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(Number.POSITIVE_INFINITY))],
-		["-Infinity long f64", commandFn(0, Skb3.Command["cheat.setWorldTime"], 1, ...numberFn(Number.NEGATIVE_INFINITY))],
+		["non-minimal clock varint", commandFn(0, Skb3.Command["cheat.setWorldTime"], 0x80, 0x00)],
 	];
 };

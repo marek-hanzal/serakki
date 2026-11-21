@@ -30,7 +30,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.65
 							},
-							"time": 0,
+							"timeOfDayMs": 0,
 							"title": "Midnight",
 							"uid": 2794310485
 						},
@@ -54,7 +54,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.8
 							},
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"title": "Late night",
 							"uid": 1940931499
 						},
@@ -78,7 +78,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"title": "Dawn",
 							"uid": 1111992679
 						},
@@ -102,7 +102,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"title": "Morning",
 							"uid": 1353130122
 						},
@@ -126,7 +126,7 @@
 								"maxBrightness": 1,
 								"saturation": 1
 							},
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"title": "Noon",
 							"uid": 2313059865
 						},
@@ -150,7 +150,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 1
 							},
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"title": "Afternoon",
 							"uid": 1652006070
 						},
@@ -174,7 +174,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.9
 							},
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"title": "Dusk",
 							"uid": 20406798
 						},
@@ -198,7 +198,7 @@
 								"maxBrightness": 0.9,
 								"saturation": 0.8
 							},
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"title": "Night",
 							"uid": 2953588759
 						}
@@ -90794,7 +90794,7 @@
 				4077403184,
 				3542097942
 			],
-			"time": 720
+			"timeOfDayMs": 43200000
 		}
 	},
 	"resources": [

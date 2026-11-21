@@ -71,7 +71,7 @@ export const config = prepareGameConfigFn(
 			},
 		},
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.room,
 			initialSpaceUids: [
 				U.room,
@@ -140,7 +140,7 @@ export const createCheckpointFn = (): CheckpointSchema.Type => ({
 		4,
 	],
 	state: {
-		time: 0,
+		timeOfDayMs: 0,
 		entrySeen: true,
 		cheats: {
 			everEnabled: true,

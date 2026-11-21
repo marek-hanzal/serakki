@@ -96,7 +96,7 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 
 ### `WorldState`
 1. `flags: u8` — bit `0`: `entrySeen`, bit `1`: `cheats.everEnabled`, bit `2`: `cheats.speedUpGameplay`, bit `3`: has `previousSpace`, bit `4`: has `currentPlaylistUid`, bit `5`: has `atmosphereBySpace` (bits `6..7` must be `0`)
-2. `time: f64`
+2. `timeOfDayMs: varint`
 3. `currentSpace: varint`
 4. `[previousSpace: varint]` if bit `3`
 5. `[currentPlaylistUid: varint]` if bit `4`
@@ -201,7 +201,7 @@ Each event starts with `tag: u8`:
 | `1` | `session.preferences` | `simpleMode: bool`, `cheats: bool` | *(empty → `null`)* |
 | `2` | `game.acknowledgeEntry` | *(empty)* | `bool` |
 | `3` | `cheat.setSpeedUp` | `enabled: bool` | `everEnabled: bool`, `speedUpGameplay: bool` |
-| `4` | `cheat.setWorldTime` | `time: f64` | *(empty → `null`)* |
+| `4` | `cheat.setWorldTime` | `timeOfDayMs: varint` | *(empty → `null`)* |
 | `5` | `game.start` | *(empty)* | *(empty → `null`)* |
 | `6` | `cheat.spawnItem` | `itemUid: varint`, `origin: opt<Location>` | `StateItem` |
 | `7` | `interaction.hold` | `itemId: varint`, `itemUid: varint`, `location: Location` | `opt<(itemId: varint, holdId: varint)>` (absent → `null`) |
@@ -267,7 +267,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 
 - **`Context`** (op `65`):
   - `readSequence: varint`, `identityCursor: varint`, `flags: u8` (bit `0`: `hasBoardFacts`, bit `1`: `entrySeen`, bit `2`: `cheats.enabled`, bit `3`: `cheats.everEnabled`, bit `4`: `cheats.speedUpGameplay`)
-  - `worldTime: f64`, `currentSpace: varint`, `currentSpaceUid: varint`, `currentPlaylistUid: null<varint>`
+  - `timeOfDayMs: varint`, `currentSpace: varint`, `currentSpaceUid: varint`, `currentPlaylistUid: null<varint>`
   - `boardEpoch: varint`, `watchId: null<varint>`, `ownerItemId: null<varint>`
   - `items: varint`, `jobs: varint`, `initializedSpaces: varint`
 

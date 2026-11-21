@@ -119,7 +119,7 @@ it("retires a portalled time editor's wheel admission before its input unmounts"
 	roots.push(root);
 	const changeFn = vi.fn();
 	const TimePanel = () => {
-		const [time, setTimeFn] = useState(720);
+		const [time, setTimeFn] = useState(43_200_000);
 		const { context } = useStudioFormPanelsController({
 			title: "Form",
 		});
@@ -177,10 +177,10 @@ it("retires a portalled time editor's wheel admission before its input unmounts"
 	});
 	expect(changeFn.mock.calls).toEqual([
 		[
-			725,
+			43_500_000,
 		],
 		[
-			720,
+			43_200_000,
 		],
 	]);
 	expect(up.defaultPrevented && down.defaultPrevented).toBe(true);

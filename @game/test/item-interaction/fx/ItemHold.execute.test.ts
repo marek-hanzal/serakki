@@ -24,7 +24,7 @@ const config = createInteractionTestConfig({
 					outcome: [
 						{
 							type: "time",
-							time: 900,
+							timeOfDayMs: 54_000_000,
 						},
 					],
 				},

@@ -35,10 +35,10 @@ const frame = {
 		intensity: 1,
 	},
 };
-const phaseFn = (uid: number, time: number, duration: number) => ({
+const phaseFn = (uid: number, timeOfDayMs: number, duration: number) => ({
 	uid,
 	title: `Phase ${uid}`,
-	time,
+	timeOfDayMs,
 	blend: {
 		duration,
 	},
@@ -83,9 +83,9 @@ export const createConditionTestConfig = ({
 				lighting: {
 					shadowCapacity: 1,
 					phases: [
-						phaseFn(U.dawn, 0.1, 30.2),
-						phaseFn(U.noon, 720, 30),
-						phaseFn(U.dusk, 1080, 0),
+						phaseFn(U.dawn, 6_000, 30.2),
+						phaseFn(U.noon, 43_200_000, 30),
+						phaseFn(U.dusk, 64_800_000, 0),
 					],
 				},
 			},
@@ -116,7 +116,7 @@ export const createConditionTestConfig = ({
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
 			initialSpaceUids: [
 				U.home,

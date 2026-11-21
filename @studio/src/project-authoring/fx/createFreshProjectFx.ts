@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import { Effect } from "effect";
 
@@ -71,7 +72,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			events: {},
 		},
 		start: {
-			time: 720,
+			timeOfDayMs: 12 * GameClock.HourMs,
 			currentSpaceUid: spaceUid,
 			initialSpaceUids: [
 				spaceUid,

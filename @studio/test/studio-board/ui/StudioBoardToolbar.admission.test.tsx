@@ -116,9 +116,9 @@ it("rejects a captured Board mode through Exit and admits a fresh callback after
 	const state = RendererRuntime.runSync(SubscriptionRef.get(owner.state));
 	if (state.type !== "ready") throw Error("Missing live Board.");
 	await act(async () => retainedTimeFn(0));
-	expect(state.resource.game.getStatusFn().worldTime).toBeGreaterThan(0);
+	expect(state.resource.game.getStatusFn().timeOfDayMs).toBeGreaterThan(0);
 	await act(async () => callbacks.timeFn(0));
 	await act(async () =>
-		vi.waitFor(() => expect(state.resource.game.getStatusFn().worldTime).toBe(0)),
+		vi.waitFor(() => expect(state.resource.game.getStatusFn().timeOfDayMs).toBe(0)),
 	);
 });

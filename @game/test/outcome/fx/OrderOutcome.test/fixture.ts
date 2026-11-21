@@ -160,8 +160,8 @@ export const configFn = ({ material = false, height = 2, board = {} }: configFn.
 						title: "Daytime",
 						root: {
 							type: "time",
-							min: 600,
-							max: 900,
+							min: 36_000_000,
+							max: 54_000_000,
 						},
 					},
 				],
@@ -197,7 +197,7 @@ export const configFn = ({ material = false, height = 2, board = {} }: configFn.
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: O.home,
 			initialSpaceUids: [
 				O.home,

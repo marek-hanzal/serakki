@@ -1,5 +1,5 @@
-import { advanceGameTimeFn } from "~/game-time/fn/advanceGameTimeFn";
+import { GameClock } from "~/game-time/constant/GameClock";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export const AtmosphereBackgroundSecondsPerGameHour =
-	(60 * SimulationStepMs) / (1000 * advanceGameTimeFn(0));
+	(GameClock.HourMs * SimulationStepMs) / (1000 * GameClock.MsPerStep);

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -41,7 +42,8 @@ export namespace useStudioBoardGameplayControlsController {
 }
 
 const readCurrentSpaceUidFn = (status: GameWorkerProtocolSchema.Session) => status.currentSpaceUid;
-const readTimeFn = (status: GameWorkerProtocolSchema.Session) => Math.floor(status.worldTime);
+const readTimeFn = (status: GameWorkerProtocolSchema.Session) =>
+	Math.floor(status.timeOfDayMs / GameClock.MinuteMs) * GameClock.MinuteMs;
 
 /** Admits toolbar commands only to this mounted Board visit; existing owners retain settlement. */
 export const useStudioBoardGameplayControlsController = ({
@@ -94,7 +96,7 @@ export const useStudioBoardGameplayControlsController = ({
 						request: {
 							op: "cheat.setWorldTime",
 							payload: {
-								time: next,
+								timeOfDayMs: next,
 							},
 						},
 					}).pipe(Effect.asVoid, Effect.uninterruptible),

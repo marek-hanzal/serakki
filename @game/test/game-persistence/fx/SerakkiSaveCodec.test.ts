@@ -19,7 +19,7 @@ const checkpoint: CheckpointSchema.Type = {
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
-		time: 1079.9625,
+		timeOfDayMs: 64_797_750,
 		currentSpace: 1,
 		spaces: [
 			{

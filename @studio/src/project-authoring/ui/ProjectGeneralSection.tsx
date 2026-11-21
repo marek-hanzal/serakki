@@ -34,7 +34,7 @@ export const ProjectGeneralSection = () => {
 					</form.AppField>
 				</div>
 				<div className="grid grid-cols-2 gap-4">
-					<form.AppField name="start.time">
+					<form.AppField name="start.timeOfDayMs">
 						{(field) => (
 							<StudioValueField
 								label="Initial time"

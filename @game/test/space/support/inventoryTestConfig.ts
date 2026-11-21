@@ -77,7 +77,7 @@ export const inventoryTestConfigFn = () =>
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.home,
 			initialSpaceUids: [
 				U.home,
@@ -224,7 +224,7 @@ export const inventoryStateFn = (
 			everEnabled: true,
 			speedUpGameplay: false,
 		},
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpace: 1,
 		spaces: [
 			{

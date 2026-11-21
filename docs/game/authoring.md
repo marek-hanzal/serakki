@@ -93,7 +93,7 @@ read one project.json + declared typed media
 
 ## Metadata, start and Markdown
 
-- [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) owns `config.start.time` admission and normalization, shared by Config, Time Rules, Time Outcomes, commands and saves. [game.md](game.md#world-time) owns the clock.
+- [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) owns `config.start.timeOfDayMs` admission, shared by Config, Time Rules, Time Outcomes, commands and saves. [game.md](game.md#world-time) owns the clock.
 - `start.currentSpaceUid` must occur in `start.initialSpaceUids` before Build; see [Spaces](#spaces).
 - Optional `meta.introduction` is the author's Markdown letter; [presentation.md](presentation.md#game-entry-and-tutorial) owns when it appears.
 - Introduction and Item-description Markdown embed project visuals with `![Caption](artwork:UID)` and `![Caption](image:UID)`, including reference-style definitions. These references are decorative: missing or wrongly typed ones never block Save or Build.

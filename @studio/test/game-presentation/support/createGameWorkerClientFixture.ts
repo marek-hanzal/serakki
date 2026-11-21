@@ -58,7 +58,7 @@ export const createGameWorkerClientFixture = ({
 			writePending: false,
 			durableThroughSequence: null,
 		},
-		worldTime: 0,
+		timeOfDayMs: 0,
 		currentSpace: 1,
 		currentSpaceUid: 3,
 		currentPlaylistUid: null,

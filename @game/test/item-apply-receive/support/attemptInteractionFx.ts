@@ -50,7 +50,7 @@ export const interactionStateFn = (
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
-	time: 720,
+	timeOfDayMs: 43_200_000,
 	currentSpace: 1,
 	spaces: [
 		{

@@ -91,7 +91,7 @@ it("rejects out-of-Space Line, Interval and Apply/Receive origins at the fields 
 				},
 			],
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: Uids.targetSpace,
 				initialSpaceUids: [
 					Uids.targetSpace,

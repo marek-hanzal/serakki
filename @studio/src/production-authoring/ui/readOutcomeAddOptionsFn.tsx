@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import {
 	Clock,
@@ -199,7 +200,7 @@ export const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "time",
-					time: 720,
+					timeOfDayMs: 12 * GameClock.HourMs,
 				}),
 		},
 		{

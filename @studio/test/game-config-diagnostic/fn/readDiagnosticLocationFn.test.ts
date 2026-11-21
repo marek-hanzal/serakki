@@ -162,7 +162,7 @@ it("resolves a retained diagnostic against the current starting assignment and c
 		...config,
 		itemById: new Map(),
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 203,
 			initialSpaceUids: [
 				203,

@@ -72,8 +72,8 @@ it("selects each live face in priority order from committed facts without changi
 							children: [
 								{
 									type: "time",
-									min: 1100,
-									max: 300,
+									min: 66_000_000,
+									max: 18_000_000,
 								},
 							],
 						},
@@ -117,7 +117,7 @@ it("selects each live face in priority order from committed facts without changi
 						4,
 					],
 					state: {
-						time: 1200,
+						timeOfDayMs: 72_000_000,
 						currentSpace: 1,
 						cheats: {
 							everEnabled: true,
@@ -252,7 +252,7 @@ it("selects each live face in priority order from committed facts without changi
 				yield* fixture.commandFx({
 					op: "cheat.setWorldTime",
 					payload: {
-						time: 720,
+						timeOfDayMs: 43_200_000,
 					},
 				});
 				expect(
@@ -273,7 +273,7 @@ it("selects each live face in priority order from committed facts without changi
 				yield* fixture.commandFx({
 					op: "cheat.setWorldTime",
 					payload: {
-						time: 1200,
+						timeOfDayMs: 72_000_000,
 					},
 				});
 				const current = yield* fixture.inspectFx;

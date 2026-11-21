@@ -88,15 +88,15 @@ export const OutcomeFields = ({
 								description="Set the clock in every Space and Inventory without advancing work or timers. Enter 6 for 06:00, or 06:30."
 							>
 								<StudioTimeInput
-									time={outcome.time}
+									time={outcome.timeOfDayMs}
 									name="outcome-time"
 									title="World time"
 									clearLabel="Clear"
 									invalid={error !== undefined}
-									onChangeFn={(time) =>
+									onChangeFn={(timeOfDayMs) =>
 										changeOperationFn({
 											...outcome,
-											time,
+											timeOfDayMs,
 										})
 									}
 								/>

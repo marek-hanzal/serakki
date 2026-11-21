@@ -141,8 +141,8 @@ export const AtmospherePhaseRuleFields = ({
 					optionContentLayout="inline"
 					value={rule.phaseUid ?? 0}
 					error={readStudioFormValidationErrorFn(validationIssues, "phaseUid")}
-					options={phases.map(({ uid, title, time }) => {
-						const timeLabel = formatGameTimeFn(time);
+					options={phases.map(({ uid, title, timeOfDayMs }) => {
+						const timeLabel = formatGameTimeFn(timeOfDayMs);
 						return {
 							id: uid,
 							label: phases.length === 1 ? "All day" : timeLabel,

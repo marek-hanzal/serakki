@@ -145,7 +145,7 @@ describe("C++ Worker finite operation admission", () => {
 							yield* f.commandFx({
 								op: "cheat.setWorldTime",
 								payload: {
-									time: 0,
+									timeOfDayMs: 0,
 								},
 							});
 						if (change === "navigation")
@@ -198,7 +198,7 @@ describe("C++ Worker finite operation admission", () => {
 					yield* f.commandFx({
 						op: "cheat.setWorldTime",
 						payload: {
-							time: 0,
+							timeOfDayMs: 0,
 						},
 					});
 					const before = yield* f.inspectFx;

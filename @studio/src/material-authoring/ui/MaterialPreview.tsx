@@ -97,7 +97,7 @@ export const MaterialPreview = ({
 					{
 						uid: 1,
 						title: "All day",
-						time: 0,
+						timeOfDayMs: 0,
 						blend: {
 							duration: 0,
 						},

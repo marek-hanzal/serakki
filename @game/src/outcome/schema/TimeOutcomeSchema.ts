@@ -9,8 +9,8 @@ export const TimeOutcomeSchema = z
 		type: OutcomeEnumSchema.extract([
 			"Time",
 		]),
-		time: GameTimeSchema.describe(
-			"Absolute world time of day; assigns game minutes without advancing simulation.",
+		timeOfDayMs: GameTimeSchema.describe(
+			"Absolute time of day in game milliseconds. Assigning the clock advances no simulation.",
 		),
 	})
 	.strict()

@@ -83,8 +83,8 @@ const ownerConditions = [
 			children: [
 				{
 					type: "time" as const,
-					min: 600,
-					max: 900,
+					min: 36_000_000,
+					max: 54_000_000,
 					not: true,
 				},
 			],
@@ -171,7 +171,7 @@ export const configFn = (
 				height: 1,
 			})),
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: uids.home,
 				initialSpaceUids: [
 					uids.home,

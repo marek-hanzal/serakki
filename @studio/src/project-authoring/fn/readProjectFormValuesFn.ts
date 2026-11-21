@@ -22,7 +22,7 @@ export const readProjectFormValuesFn = (
 		})),
 	})),
 	start: {
-		time: project.config.start.time,
+		timeOfDayMs: project.config.start.timeOfDayMs,
 		currentSpaceUid: project.config.start.currentSpaceUid,
 		initialSpaceUids: [
 			...project.config.start.initialSpaceUids,

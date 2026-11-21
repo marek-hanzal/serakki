@@ -60,7 +60,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 					everEnabled: false,
 					speedUpGameplay: false,
 				},
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpace: homeId,
 				spaces: [
 					{

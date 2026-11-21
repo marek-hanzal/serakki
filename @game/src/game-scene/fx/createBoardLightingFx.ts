@@ -1,4 +1,5 @@
-// long-file: 722 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects.
+// long-file: 726 lines; one Board lighting clock: committed-time acceptance, retarget coalescing and the bounded handoff share one generation and the mutable handoff whose sampler, light-field LUTs and background every refresh projects.
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { CelestialLight } from "~/lighting/type/CelestialLight";
 import type { createLightSourceIndexFx } from "~/tile-rendering/fx/createLightSourceIndexFx";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
@@ -150,7 +151,8 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					const period = sample.period ?? 0;
 					if (period === 0) return sample;
 					activePeriods.add(period);
-					if (!offsets.has(period)) offsets.set(period, (target / (period * 60)) % 1);
+					if (!offsets.has(period))
+						offsets.set(period, (target / (period * GameClock.HourMs)) % 1);
 					return {
 						...sample,
 						offset: visibleOffsets.get(period) ?? offsets.get(period) ?? 0,
@@ -474,14 +476,15 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				for (const sample of sampleAtmosphereBackgroundFn(settings, next)) {
 					const period = sample.period ?? 0;
 					if (period > 0 && !offsets.has(period))
-						offsets.set(period, (target / (period * 60)) % 1);
+						offsets.set(period, (target / (period * GameClock.HourMs)) % 1);
 				}
 				const driftFrom = new Map(visibleOffsets);
 				const driftDistance = new Map<number, number>();
 				for (const [period, offset] of offsets) {
 					const nextOffset = clockJump
-						? (next / (period * 60)) % 1
-						: (offset + (steps * advanceGameTimeFn(0)) / (period * 60)) % 1;
+						? (next / (period * GameClock.HourMs)) % 1
+						: (offset + (steps * GameClock.MsPerStep) / (period * GameClock.HourMs)) %
+							1;
 					const from = driftFrom.get(period) ?? offset;
 					driftFrom.set(period, from);
 					driftDistance.set(period, (nextOffset - from + 1) % 1);
@@ -567,7 +570,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				visible = next;
 				return;
 			}
-			const clockDistance = (next - visible + 1440) % 1440;
+			const clockDistance = (next - visible + GameClock.DayMs) % GameClock.DayMs;
 			const distance = clockJump ? 0 : clockDistance;
 			const clockAtRest =
 				clockDistance === 0 &&
@@ -620,8 +623,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						value === tweenEnd
 							? 1
 							: Math.max(0, Math.min(1, (value - fromTime) / span));
-					// The committed minute owns exact authored cuts at the end of the handoff.
-					visible = progress === 1 ? next : (fromTime + distance * progress) % 1440;
+					// The committed clock owns exact authored cuts at the end of the handoff.
+					visible =
+						progress === 1 ? next : (fromTime + distance * progress) % GameClock.DayMs;
 					visibleOffsets = crossfade
 						? driftTo
 						: new Map(
@@ -694,12 +698,12 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					},
 					(clock) =>
 						updateTimeFx(
-							frame.worldTime,
+							frame.timeOfDayMs,
 							Math.max(0, frame.simulationStep - clock.simulationStep) *
 								SimulationStepMs,
 						),
 				)
-				.otherwise(() => setStaticTimeFx(frame.worldTime));
+				.otherwise(() => setStaticTimeFx(frame.timeOfDayMs));
 			appliedClock = {
 				boardEpoch: frame.board.boardEpoch,
 				simulationStep: frame.simulationStep,

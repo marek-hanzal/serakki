@@ -103,7 +103,7 @@ static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
     (void)r.safe_int(false); // cursor
     for (int i = 0; i < 4; ++i) (void)r.safe_int(false); // random
     const std::uint8_t flags = r.flags(0x3FU);
-    (void)r.f64(); // time
+    (void)r.safe_int(false); // timeOfDayMs
     (void)r.safe_int(false); // currentSpace
     if (flags & 8U) (void)r.safe_int(true);
     if (flags & 16U) (void)r.uid();

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { match } from "ts-pattern";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
@@ -72,8 +73,8 @@ const createRuleFn = (type: (typeof RuleTypeOptions)[number]["value"]): RuleSche
 		.with("time", () => ({
 			...common,
 			type: "time",
-			min: 360,
-			max: 1080,
+			min: 6 * GameClock.HourMs,
+			max: 18 * GameClock.HourMs,
 		}))
 		.exhaustive();
 };

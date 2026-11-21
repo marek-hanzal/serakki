@@ -36,7 +36,7 @@
 					{
 						"uid": 30,
 						"title": "All day",
-						"time": 0,
+						"timeOfDayMs": 0,
 						"blend": {
 							"duration": 0
 						},
@@ -70,7 +70,7 @@
 		}
 	],
 	"start": {
-		"time": 720,
+		"timeOfDayMs": 43200000,
 		"currentSpaceUid": 4,
 		"initialSpaceUids": [
 			4

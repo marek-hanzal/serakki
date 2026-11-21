@@ -15,6 +15,7 @@
 #include <bit>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -148,7 +149,6 @@ static void test_skb3_roundtrip() {
     (void)nmv.varint();
     NEON_CHECK(nmv.failed());
 
-    // Non-canonical long f64 for 1.5 (fits in short hundredths) must fail
     auto write_long_f64 = [](double d) {
         Skb3Writer b;
         b.u8(1);
@@ -156,23 +156,27 @@ static void test_skb3_roundtrip() {
         for (int i = 0; i < 8; ++i) b.u8(static_cast<std::uint8_t>((bits >> (i * 8)) & 0xFFU));
         return b;
     };
-    const auto bad_f64 = write_long_f64(1.5);
-    Skb3Reader bfr(bad_f64.bytes());
-    (void)bfr.f64();
-    NEON_CHECK(bfr.failed());
-
-    // Negative zero in long f64 must fail
-    const auto neg_zero = write_long_f64(-0.0);
-    Skb3Reader nzr(neg_zero.bytes());
-    (void)nzr.f64();
-    NEON_CHECK(nzr.failed());
+    /*
+     * Long f64 permits finite nonzero values that need more than hundredths.
+     * Canonical hundredths, signed zero and nonfinite values fail admission.
+     */
+    for (const double invalid : std::array{
+             1.5, -0.0, std::numeric_limits<double>::quiet_NaN(),
+             std::numeric_limits<double>::infinity(), -std::numeric_limits<double>::infinity()}) {
+        const auto bytes = write_long_f64(invalid);
+        Skb3Reader reader(bytes.bytes());
+        (void)reader.f64();
+        NEON_CHECK(reader.failed());
+    }
 }
 
 static void test_clock_and_counter() {
-    auto c = Clock::admit(0.0);
-    NEON_CHECK(c && c->units == 0);
+    auto c = Clock::admit_integer(0);
+    NEON_CHECK(c && c->milliseconds == 0);
+    NEON_CHECK(c->next_step().milliseconds == 2'250);
+    NEON_CHECK(!Clock::admit_integer(Clock::kDayMs));
     for (int i = 0; i < 38400; ++i) c = c->next_step();
-    NEON_CHECK(c->units == 0);
+    NEON_CHECK(c->milliseconds == 0);
 
     CounterBounds b{-2, 10, CounterBounds::kHasMin | CounterBounds::kHasMax};
     auto v = CounterVal::admit(5.0);

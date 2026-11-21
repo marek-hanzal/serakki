@@ -1,5 +1,7 @@
-import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
+import { GameClock } from "~/game-time/constant/GameClock";
 
-/** Clock presentation stops at minute resolution while preserving the stored fraction. */
-export const formatGameTimeFn = (time: GameTimeSchema.Type) =>
-	`${String(Math.floor(time / 60)).padStart(2, "0")}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
+/** Presents game milliseconds at minute resolution while preserving the stored clock value. */
+export const formatGameTimeFn = (gameMilliseconds: number) => {
+	const minutes = Math.floor(gameMilliseconds / GameClock.MinuteMs);
+	return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+};

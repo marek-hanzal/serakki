@@ -1,4 +1,5 @@
-// long-file: 527 lines; one authored practice pack: its Items, Spaces and start stay one GameConfig literal checked against the canonical schema.
+// long-file: 528 lines; one authored practice pack: its Items, Spaces and start stay one GameConfig literal checked against the canonical schema.
+import { GameClock } from "~/game-time/constant/GameClock";
 import { TutorialUid } from "~/game-onboarding/constant/TutorialUid";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
@@ -494,7 +495,7 @@ const config = {
 		}),
 	],
 	start: {
-		time: 720,
+		timeOfDayMs: 12 * GameClock.HourMs,
 		currentSpaceUid: TutorialUid.space.axe,
 		initialSpaceUids: [
 			TutorialUid.space.axe,

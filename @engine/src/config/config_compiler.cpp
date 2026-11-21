@@ -200,12 +200,12 @@ Config Config::compile(Skb3Val cfg) {
                     for (const auto ph : *phases) {
                         const Uid puid = b.read_uid(ph.at("uid"));
                         b.own_uid(puid);
-                        const auto t = Clock::admit(ph.at("time").as_number());
+                        const auto t = Clock::admit(ph.at("timeOfDayMs").as_number());
                         if (!t) bad_cfg("Atmosphere phase time invalid.");
                         def.phases.push_back({puid, *t});
                     }
                     std::ranges::stable_sort(def.phases, {}, [](const AtmoPhaseDef &p) {
-                        return p.time.units;
+                        return p.time.milliseconds;
                     });
                 }
             }
@@ -271,8 +271,8 @@ Config Config::compile(Skb3Val cfg) {
     {
         const auto st = cfg.at("start");
         if (!st.is_object()) bad_cfg("start must be object.");
-        const auto t = Clock::admit(st.at("time").as_number());
-        if (!t) bad_cfg("start.time invalid.");
+        const auto t = Clock::admit(st.at("timeOfDayMs").as_number());
+        if (!t) bad_cfg("start.timeOfDayMs invalid.");
         out.start_.time = *t;
         out.start_.current_space = b.ref_space(b.read_uid(st.at("currentSpaceUid")));
         const auto init_arr = st.at("initialSpaceUids");

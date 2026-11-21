@@ -38,7 +38,7 @@ it("writes the exact native build and selected media in one pass", async () => {
 									outcome: [
 										{
 											type: "time",
-											time: 60,
+											timeOfDayMs: 3_600_000,
 										},
 									],
 								},

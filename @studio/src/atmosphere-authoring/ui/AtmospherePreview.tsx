@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
@@ -165,9 +166,9 @@ export const AtmospherePreview = ({
 							title="Preview time"
 							className="w-full cursor-grab accent-accent active:cursor-grabbing disabled:cursor-not-allowed"
 							min={0}
-							max={1439}
-							step={1}
-							value={Math.floor(time)}
+							max={GameClock.DayMs - GameClock.MinuteMs}
+							step={GameClock.MinuteMs}
+							value={Math.floor(time / GameClock.MinuteMs) * GameClock.MinuteMs}
 							onChange={(event) => onTimeChangeFn(event.currentTarget.valueAsNumber)}
 						/>
 					</div>

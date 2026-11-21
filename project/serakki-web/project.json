@@ -2269,7 +2269,7 @@
 						{
 							"uid": 49611463,
 							"title": "Midnight",
-							"time": 0,
+							"timeOfDayMs": 0,
 							"blend": {
 								"duration": 45
 							},
@@ -2293,7 +2293,7 @@
 						{
 							"uid": 1592599038,
 							"title": "Late night",
-							"time": 90,
+							"timeOfDayMs": 5400000,
 							"blend": {
 								"duration": 45
 							},
@@ -2317,7 +2317,7 @@
 						{
 							"uid": 277858147,
 							"title": "Dawn",
-							"time": 360,
+							"timeOfDayMs": 21600000,
 							"blend": {
 								"duration": 45
 							},
@@ -2341,7 +2341,7 @@
 						{
 							"uid": 827608977,
 							"title": "Morning",
-							"time": 450,
+							"timeOfDayMs": 27000000,
 							"blend": {
 								"duration": 45
 							},
@@ -2365,7 +2365,7 @@
 						{
 							"uid": 1772542871,
 							"title": "Noon",
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"blend": {
 								"duration": 45
 							},
@@ -2389,7 +2389,7 @@
 						{
 							"uid": 2035132783,
 							"title": "Afternoon",
-							"time": 810,
+							"timeOfDayMs": 48600000,
 							"blend": {
 								"duration": 45
 							},
@@ -2413,7 +2413,7 @@
 						{
 							"uid": 1254744385,
 							"title": "Dusk",
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"blend": {
 								"duration": 45
 							},
@@ -2437,7 +2437,7 @@
 						{
 							"uid": 3304343590,
 							"title": "Night",
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"blend": {
 								"duration": 45
 							},
@@ -2470,7 +2470,7 @@
 						{
 							"uid": 954206805,
 							"title": "Daylight",
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"blend": {
 								"duration": 0
 							},
@@ -2516,7 +2516,7 @@
 						{
 							"uid": 659824823,
 							"title": "Daylight",
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"blend": {
 								"duration": 0
 							},
@@ -2563,7 +2563,7 @@
 						{
 							"uid": 802178859,
 							"title": "Morning",
-							"time": 420,
+							"timeOfDayMs": 25200000,
 							"blend": {
 								"duration": 50
 							},
@@ -2601,7 +2601,7 @@
 						{
 							"uid": 2494392051,
 							"title": "Daylight",
-							"time": 720,
+							"timeOfDayMs": 43200000,
 							"blend": {
 								"duration": 50
 							},
@@ -2639,7 +2639,7 @@
 						{
 							"uid": 2400915833,
 							"title": "Dusk",
-							"time": 1080,
+							"timeOfDayMs": 64800000,
 							"blend": {
 								"duration": 50
 							},
@@ -2677,7 +2677,7 @@
 						{
 							"uid": 1647557320,
 							"title": "Blue Night",
-							"time": 1170,
+							"timeOfDayMs": 70200000,
 							"blend": {
 								"duration": 50
 							},
@@ -3097,7 +3097,7 @@
 			}
 		],
 		"start": {
-			"time": 720,
+			"timeOfDayMs": 43200000,
 			"currentSpaceUid": 3894663295,
 			"initialSpaceUids": [
 				3894663295
@@ -7098,7 +7098,7 @@
 								},
 								{
 									"type": "time",
-									"time": 1080
+									"timeOfDayMs": 64800000
 								}
 							]
 						}
@@ -7238,7 +7238,7 @@
 								},
 								{
 									"type": "time",
-									"time": 1170
+									"timeOfDayMs": 70200000
 								}
 							]
 						}
@@ -7683,7 +7683,7 @@
 								},
 								{
 									"type": "time",
-									"time": 480
+									"timeOfDayMs": 28800000
 								}
 							]
 						}

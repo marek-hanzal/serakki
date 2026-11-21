@@ -340,7 +340,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
             res.body = TransferEff{outcome_operand([&] { return ref_counter(read_uid(ev.at("counterUid"))); })};
         } else if (t == "time") {
             res.body = ClockEff{outcome_operand([&] {
-                const auto c = Clock::admit(ev.at("time").as_number());
+                const auto c = Clock::admit(ev.at("timeOfDayMs").as_number());
                 if (!c) syntax_err();
                 return *c;
             })};

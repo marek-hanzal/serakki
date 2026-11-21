@@ -53,7 +53,7 @@ await board_command({ commands: [
 Hint: screenshot set_time light compare capture PNG
 
 - `screenshot` captures the visible Board canvas (no Studio controls) after artwork, drops, transitions and lighting settle. Up to four per batch. The Board page must stay visible.
-- `set_time` `data: { time: 720 }` sets the clock (game minutes) without a Tick. Alternate `set_time` and `screenshot` to compare lighting.
+- `set_time` `data: { timeOfDayMs: 43200000 }` sets the clock to noon without a Tick. Alternate `set_time` and `screenshot` to compare lighting.
 - Screenshots show appearance; typed runtime results prove identity and state.
 
 ## Remove or relocate a live instance

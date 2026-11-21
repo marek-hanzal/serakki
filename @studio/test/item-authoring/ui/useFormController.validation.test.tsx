@@ -115,8 +115,8 @@ it("clears nested errors on unregistered collection edits and validates again on
 		title: "Appearance only",
 		root: RuleSchema.parse({
 			type: "time",
-			min: 600,
-			max: 900,
+			min: 36_000_000,
+			max: 54_000_000,
 		}),
 	};
 	await act(async () =>

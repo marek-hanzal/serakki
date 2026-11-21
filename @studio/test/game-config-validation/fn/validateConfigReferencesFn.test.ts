@@ -83,7 +83,7 @@ const source = "/game/project.json";
 const validateItems = (
 	items: Record<number, unknown>,
 	start: StartSchema.Type = {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: ValidationTestUids.initialSpace,
 		initialSpaceUids: [
 			ValidationTestUids.initialSpace,
@@ -104,7 +104,7 @@ const zeroChanceTime = {
 	outcome: [
 		{
 			type: "time",
-			time: 0,
+			timeOfDayMs: 0,
 		},
 	],
 } as const;
@@ -325,7 +325,7 @@ describe("validateConfigReferencesFn", () => {
 			},
 			{
 				type: "time",
-				time: 720,
+				timeOfDayMs: 43_200_000,
 			},
 			{
 				type: "replace",
@@ -421,7 +421,7 @@ describe("validateConfigReferencesFn", () => {
 				},
 			},
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: Uids.missingSpace,
 				initialSpaceUids: [
 					ValidationTestUids.initialSpace,

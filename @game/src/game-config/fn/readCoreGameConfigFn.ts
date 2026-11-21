@@ -101,9 +101,9 @@ export const readCoreGameConfigFn = (config: GameConfig): CoreGameConfig => ({
 	atmospheres: config.atmospheres.map(({ uid, lighting }) => ({
 		uid,
 		lighting: {
-			phases: lighting.phases.map(({ uid, time }) => ({
+			phases: lighting.phases.map(({ uid, timeOfDayMs }) => ({
 				uid,
-				time,
+				timeOfDayMs,
 			})),
 		},
 	})),

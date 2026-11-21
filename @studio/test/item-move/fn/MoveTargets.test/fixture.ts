@@ -58,7 +58,7 @@ export const configFn = (items: Record<number, unknown>, extra: Record<string, u
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 201,
 			initialSpaceUids: [
 				201,

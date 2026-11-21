@@ -335,7 +335,7 @@ const jobStateFn = (reader: Reader) => ({
 const worldStateFn = (reader: Reader) => {
 	const flags = flagsFn(reader, 0x3f);
 	const state: Record<string, unknown> = {
-		time: f64Fn(reader),
+		timeOfDayMs: safeIntFn(reader, false),
 		entrySeen: (flags & 1) !== 0,
 		cheats: {
 			everEnabled: (flags & 2) !== 0,
@@ -1264,7 +1264,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 			const readSequence = safeIntFn(reader, false);
 			const identityCursor = safeIntFn(reader, false);
 			const fl = flagsFn(reader, 0x1f);
-			const worldTime = f64Fn(reader);
+			const timeOfDayMs = safeIntFn(reader, false);
 			const currentSpace = safeIntFn(reader, false);
 			const currentSpaceUid = safeIntFn(reader, false);
 			const currentPlaylistUid = boolFn(reader) ? uidFn(reader) : null;
@@ -1276,7 +1276,7 @@ const queryReplyFn = (reader: Reader): unknown => {
 				identityCursor,
 				hasBoardFacts: (fl & 1) !== 0,
 				session: {
-					worldTime,
+					timeOfDayMs,
 					currentSpace,
 					currentSpaceUid,
 					currentPlaylistUid,

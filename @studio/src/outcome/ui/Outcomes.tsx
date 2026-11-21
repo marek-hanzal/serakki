@@ -1,4 +1,5 @@
-// long-file: 385 lines; one Outcome tree renderer: sets, rolls, groups and item/non-item rows share the caller's generic Item render callbacks.
+// long-file: 388 lines; one Outcome tree renderer: sets, rolls, groups and item/non-item rows share the caller's generic Item render callbacks.
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { ReactNode } from "react";
 import { isMatching, match, P } from "ts-pattern";
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
@@ -129,7 +130,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "time",
 				},
-				({ time }) => <>Time · {formatGameTimeFn(time)}</>,
+				({ timeOfDayMs }) => <>Time · {formatGameTimeFn(timeOfDayMs)}</>,
 			)
 			.with(
 				{
@@ -194,7 +195,9 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				({ atmosphereUid, title, duration }) => (
 					<span>
 						Atmosphere · {title ?? atmosphereUid} ·{" "}
-						{duration === 0 ? "Instant" : formatGameTimeFn(duration)}
+						{duration === 0
+							? "Instant"
+							: formatGameTimeFn(duration * GameClock.MinuteMs)}
 					</span>
 				),
 			)

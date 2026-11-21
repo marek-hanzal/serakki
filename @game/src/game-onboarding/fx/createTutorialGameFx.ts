@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { Effect } from "effect";
 import { TutorialConfig } from "~/game-onboarding/constant/TutorialConfig";
 import { TutorialMedia } from "~/game-onboarding/constant/TutorialMedia";
@@ -13,7 +14,7 @@ export const createTutorialGameFx = Effect.fn("createTutorialGameFx")(function* 
 	spaceUid: TutorialSpaceUid,
 ) {
 	const start = {
-		time: 720,
+		timeOfDayMs: 12 * GameClock.HourMs,
 		currentSpaceUid: spaceUid,
 		initialSpaceUids:
 			spaceUid === TutorialUid.space.portalCamp

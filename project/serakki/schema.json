@@ -856,8 +856,8 @@
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
-				"time": {
-					"description": "Inclusive start of this phase in daily game minutes.",
+				"timeOfDayMs": {
+					"description": "Inclusive start of this phase in game milliseconds.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"frame": {
@@ -882,7 +882,7 @@
 			"required": [
 				"uid",
 				"title",
-				"time",
+				"timeOfDayMs",
 				"frame",
 				"blend"
 			],
@@ -890,10 +890,10 @@
 			"description": "A named Atmosphere phase, its start time, visual appearance and incoming blend that finishes at that start."
 		},
 		"GameTimeSchema": {
-			"type": "number",
+			"type": "integer",
 			"minimum": 0,
-			"exclusiveMaximum": 1440,
-			"description": "Game minutes in [0,1440), rounded to four decimal places on admission. Rounding to midnight wraps to zero."
+			"exclusiveMaximum": 86400000,
+			"description": "Whole game milliseconds since midnight, from 0 inclusive to 86,400,000 exclusive."
 		},
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
@@ -1452,7 +1452,7 @@
 		"StartSchema": {
 			"type": "object",
 			"properties": {
-				"time": {
+				"timeOfDayMs": {
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"currentSpaceUid": {
@@ -1467,7 +1467,7 @@
 				}
 			},
 			"required": [
-				"time",
+				"timeOfDayMs",
 				"currentSpaceUid",
 				"initialSpaceUids"
 			],
@@ -2253,7 +2253,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"max": {
-					"description": "Inclusive end of the world's time-of-day range.",
+					"description": "Exclusive end of the world's time-of-day range.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"not": {
@@ -2272,7 +2272,7 @@
 				"max"
 			],
 			"additionalProperties": false,
-			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
+			"description": "A daily range in game milliseconds. It includes the start and excludes the end. A start later than the end crosses midnight. Equal bounds form an empty range."
 		},
 		"ConditionGroupSchema": {
 			"type": "object",
@@ -3008,14 +3008,14 @@
 						"time"
 					]
 				},
-				"time": {
-					"description": "Absolute world time of day; assigns game minutes without advancing simulation.",
+				"timeOfDayMs": {
+					"description": "Absolute time of day in game milliseconds. Assigning the clock advances no simulation.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				}
 			},
 			"required": [
 				"type",
-				"time"
+				"timeOfDayMs"
 			],
 			"additionalProperties": false,
 			"description": "Sets the single save-backed world clock shared by every Space and Inventory."

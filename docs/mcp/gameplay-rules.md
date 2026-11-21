@@ -52,7 +52,7 @@ Hint: Pattern PatternRuleSchema cells dx dy neighbors offsets arrangement
 Hint: in-space time atmosphere-phase phase night day origin
 
 - `{ type: "in-space", spaceUid }` — the operation happens in an instance of that Space definition (global or Inventory).
-- `{ type: "time", min: 1320, max: 360 }` — inclusive game minutes; `min > max` crosses midnight (here 22:00–06:00).
+- `{ type: "time", min: 79200000, max: 21600000 }` matches from 22:00 until 06:00, exclusive. Endpoints use game milliseconds. The range crosses midnight when `min > max` and is empty when they are equal.
 - `{ type: "atmosphere-phase", space: { type: "origin" }, atmosphereUid, phaseUid? }` — the operation's Space currently uses that Atmosphere; with `phaseUid`, also that daily phase (from its start until the next phase's start). `space: { type: "space", spaceUid }` checks an already initialized global Space instead and is false otherwise.
 - An Atmosphere change counts immediately, even mid-transition.
 - Rules never read light levels. To need a lamp, query a lit lamp Item state; for outdoor light use time or Atmosphere phase.

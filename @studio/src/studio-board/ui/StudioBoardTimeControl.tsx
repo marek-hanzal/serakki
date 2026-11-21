@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useRef, useState } from "react";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
@@ -16,19 +17,19 @@ const presets = [
 	{
 		id: "dawn",
 		label: "Dawn",
-		time: 360,
+		time: 6 * GameClock.HourMs,
 		Icon: Sunrise,
 	},
 	{
 		id: "noon",
 		label: "Noon",
-		time: 720,
+		time: 12 * GameClock.HourMs,
 		Icon: Sun,
 	},
 	{
 		id: "dusk",
 		label: "Dusk",
-		time: 1080,
+		time: 18 * GameClock.HourMs,
 		Icon: Sunset,
 	},
 	{

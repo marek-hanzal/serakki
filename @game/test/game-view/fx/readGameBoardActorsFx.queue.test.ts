@@ -29,7 +29,7 @@ it("keeps interleaved work attached to its exact owner across Spaces", async () 
 						4,
 					],
 					state: {
-						time: 720,
+						timeOfDayMs: 43_200_000,
 						currentSpace: 1,
 						cheats: {
 							everEnabled: true,

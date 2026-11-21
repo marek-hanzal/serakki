@@ -1,3 +1,5 @@
+// long-file: 672 lines; one Ultra benchmark workload. Coupled Item recipes, deterministic UID allocation and fixed Board population define the same stress scenario.
+import { GameClock } from "~/game-time/constant/GameClock";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -478,7 +480,7 @@ export const createUltraEngineBenchmarkConfigFn = (
 							outcome: [
 								{
 									type: "time",
-									time: 720,
+									timeOfDayMs: 12 * GameClock.HourMs,
 								},
 								{
 									type: "atmosphere",
@@ -492,7 +494,7 @@ export const createUltraEngineBenchmarkConfigFn = (
 							outcome: [
 								{
 									type: "time",
-									time: 900,
+									timeOfDayMs: 15 * GameClock.HourMs,
 								},
 								{
 									type: "atmosphere",

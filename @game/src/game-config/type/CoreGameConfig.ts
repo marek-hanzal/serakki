@@ -26,7 +26,7 @@ export interface CoreGameConfig {
 		readonly lighting: {
 			readonly phases: readonly {
 				readonly uid: number;
-				readonly time: number;
+				readonly timeOfDayMs: number;
 			}[];
 		};
 	}[];

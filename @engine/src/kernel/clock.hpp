@@ -6,25 +6,32 @@
 
 namespace neon {
 
-// Canonical 24-hour world clock in 1/10,000th game-minute fixed-point units [0, 14,400,000).
-// One 100ms simulation step advances exactly 0.0375 game minutes = 375 units.
+/**
+ * One world's time of day in whole game milliseconds since midnight.
+ * Each accepted 100 ms simulation step advances the clock by 2,250 game
+ * milliseconds. Explicit clock assignments only change the time of day.
+ */
 struct Clock {
-    static constexpr std::uint32_t kDayUnits = 14'400'000;
-    static constexpr std::uint32_t kStepUnits = 375;
+    static constexpr std::uint32_t kDayMs = 86'400'000;
+    static constexpr std::uint32_t kGameMsPerStep = 2'250;
 
-    std::uint32_t units = 0;
+    std::uint32_t milliseconds = 0;
 
-    [[nodiscard]] static std::optional<Clock> admit(double minutes) noexcept {
-        if (!std::isfinite(minutes) || minutes < 0.0 || minutes >= 1440.0) return {};
-        const double scaled = minutes * 10'000.0;
-        const double fl = std::floor(scaled);
-        const auto rounded = static_cast<std::uint32_t>(fl + (scaled - fl >= 0.5 ? 1.0 : 0.0));
-        return Clock{rounded % kDayUnits};
+    [[nodiscard]] static std::optional<Clock> admit(double milliseconds) noexcept {
+        if (!(milliseconds >= 0 && milliseconds < kDayMs) || std::trunc(milliseconds) != milliseconds)
+            return {};
+        return Clock{static_cast<std::uint32_t>(milliseconds)};
     }
 
-    [[nodiscard]] double minutes() const noexcept { return static_cast<double>(units) / 10'000.0; }
+    [[nodiscard]] static constexpr std::optional<Clock> admit_integer(std::uint64_t milliseconds) noexcept {
+        if (milliseconds >= kDayMs) return {};
+        return Clock{static_cast<std::uint32_t>(milliseconds)};
+    }
 
-    [[nodiscard]] Clock next_step() const noexcept { return Clock{(units + kStepUnits) % kDayUnits}; }
+    [[nodiscard]] Clock next_step() const noexcept {
+        const auto next = milliseconds + kGameMsPerStep;
+        return Clock{next < kDayMs ? next : next - kDayMs};
+    }
 
     friend constexpr bool operator==(Clock, Clock) noexcept = default;
 };

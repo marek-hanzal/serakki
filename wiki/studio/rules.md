@@ -54,6 +54,6 @@ To require a working lamp, use **[Item](../glossary.md#item) exists** with its l
 
 ## Time
 
-**[Time of day range](../glossary.md#game-time)** checks the shared world clock. Set **22:00–06:00** for an overnight window. Both ends are included. Use an Atmosphere and optional daily phase for an outdoor environment requirement.
+**[Time of day range](../glossary.md#game-time)** checks the shared world clock. Set **22:00–06:00** for an overnight window. The window opens at 22:00 and closes at 06:00. Use **00:00** as the end to close it at midnight. Equal endpoints give an empty window. Use an Atmosphere and optional daily phase for an outdoor environment requirement.
 
 **[Atmosphere](../glossary.md#atmosphere)** checks the selected Atmosphere. Leave or clear **Phase** for **Atmosphere only**, including an Atmosphere with no [phases](../glossary.md#atmosphere-phase). Select a phase to check its daily phase: from its time until the next phase, including visual daily blends and wrapping midnight. A single phase is active all day. Choose **Physical origin** for the room where the action runs, including an [Inventory](../glossary.md#inventory), or **Named [Space](../glossary.md#space)** for its global instance. An Atmosphere change makes its target active immediately for either form, even during a visual [transition](../glossary.md#transition). The Rule is false before the selected global Space is initialized.

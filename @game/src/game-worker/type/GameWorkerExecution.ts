@@ -79,7 +79,7 @@ export namespace GameWorkerExecution {
 	}
 	export type SessionFacts = Pick<
 		GameWorkerProtocolSchema.Session,
-		| "worldTime"
+		| "timeOfDayMs"
 		| "currentSpace"
 		| "currentSpaceUid"
 		| "currentPlaylistUid"

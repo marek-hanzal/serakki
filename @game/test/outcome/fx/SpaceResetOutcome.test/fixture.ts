@@ -129,7 +129,7 @@ const configFn = (outcomes: z.infer<typeof OutcomeSchema>[]) =>
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.start,
 			initialSpaceUids: [
 				U.start,

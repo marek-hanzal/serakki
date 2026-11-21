@@ -59,7 +59,7 @@ it.effect(
 							max: 10,
 						},
 					],
-					time: 360.25,
+					timeOfDayMs: 21_615_000,
 				},
 				{
 					[U.counter]: {

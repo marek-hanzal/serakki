@@ -172,7 +172,7 @@ const controlSchema = z
 	})
 	.strict();
 const sessionSchema = controlSchema.extend({
-	worldTime: GameTimeSchema,
+	timeOfDayMs: GameTimeSchema,
 	currentSpace: RuntimeIdSchema,
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
@@ -438,7 +438,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			op: z.literal("cheat.setWorldTime"),
 			payload: z
 				.object({
-					time: GameTimeSchema,
+					timeOfDayMs: GameTimeSchema,
 				})
 				.strict(),
 		})
@@ -776,7 +776,7 @@ const resultSchema = z.discriminatedUnion("op", [
 			op: z.literal("cheat.setWorldTime"),
 			value: z
 				.object({
-					time: GameTimeSchema,
+					timeOfDayMs: GameTimeSchema,
 				})
 				.strict(),
 		})

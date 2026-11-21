@@ -6,7 +6,7 @@ export interface GameSceneFrame {
 	readonly publicationId: number;
 	readonly throughSequence: number;
 	readonly simulationStep: number;
-	readonly worldTime: GameTimeSchema.Type;
+	readonly timeOfDayMs: GameTimeSchema.Type;
 	readonly presentation: "continue" | "reset";
 	readonly board: GameViewSchema.Board;
 	readonly hints: readonly GameViewSchema.Hint[];

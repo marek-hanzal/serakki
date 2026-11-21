@@ -86,7 +86,7 @@ Checkpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     img.entry_seen = (flags & 1U) != 0;
     img.cheats_ever_enabled = (flags & 2U) != 0;
     img.speed_up = (flags & 4U) != 0;
-    const double raw_time = r.f64();
+    const auto time_of_day_ms = r.safe_int(false);
     img.current_space = r.safe_int(false);
     if (flags & 8U) img.previous_space = r.safe_int(true);
     if (flags & 16U) img.playlist_uid = r.uid();
@@ -105,7 +105,7 @@ Checkpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     }
 
     bool semantic_bad = words_oob || ((words[0] | words[1] | words[2] | words[3]) == 0);
-    const auto admitted_time = Clock::admit(raw_time);
+    const auto admitted_time = Clock::admit_integer(time_of_day_ms);
     if (!admitted_time)
         semantic_bad = true;
     else

@@ -8,7 +8,7 @@ export const AtmospherePhaseSchema = z
 	.object({
 		uid: IdSchema.describe("The immutable phase identity within this Atmosphere."),
 		title: TitleSchema,
-		time: GameTimeSchema.describe("Inclusive start of this phase in daily game minutes."),
+		timeOfDayMs: GameTimeSchema.describe("Inclusive start of this phase in game milliseconds."),
 		frame: AtmosphereLightingFrameSchema,
 		blend: z
 			.object({

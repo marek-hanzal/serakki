@@ -103,7 +103,7 @@ it("keeps a real session running when Tick destroys a remote Inventory while ind
 					yield* Effect.promise(() => vi.advanceTimersByTimeAsync(100));
 					const after = yield* fixture.stateFx;
 					expect(fixture.execution.readSnapshotFn().fatal).toBeNull();
-					expect(after.time).toBeGreaterThan(before.time);
+					expect(after.timeOfDayMs).toBeGreaterThan(before.timeOfDayMs);
 					expect(after.items.find(({ id }) => id === material.id)?.location).toEqual(
 						material.location,
 					);

@@ -1,3 +1,4 @@
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
@@ -13,12 +14,11 @@ export const readAtmosphereTimelineSegmentFn = (
 			blend: undefined,
 		};
 
-	const next = phases.findIndex((phase) => phase.time > time);
+	const next = phases.findIndex((phase) => phase.timeOfDayMs > time);
 	const target = phases[next < 0 ? 0 : next]!;
 	const phase = phases.at(next <= 0 ? -1 : next - 1)!;
-	const duration = target.blend.duration;
-	// Align a fractional duration's opening to the canonical clock before testing its inclusive boundary.
-	const start = Math.round((target.time + (next < 0 ? 1440 : 0) - duration) * 10000) / 10000;
+	const durationMs = Math.round(target.blend.duration * GameClock.MinuteMs);
+	const start = target.timeOfDayMs + (next < 0 ? GameClock.DayMs : 0) - durationMs;
 	return {
 		phase,
 		blend:
@@ -26,7 +26,7 @@ export const readAtmosphereTimelineSegmentFn = (
 				? undefined
 				: {
 						target,
-						elapsed: (time - start) / duration,
+						elapsed: (time - start) / durationMs,
 					},
 	};
 };

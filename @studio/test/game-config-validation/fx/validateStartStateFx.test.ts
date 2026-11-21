@@ -73,7 +73,7 @@ describe("validateStartStateFx", () => {
 				},
 			],
 			start: {
-				time: 720,
+				timeOfDayMs: 43_200_000,
 				currentSpaceUid: 999999,
 				initialSpaceUids: [
 					999999,

@@ -23,7 +23,7 @@ export const config = GameConfigSchema.parse({
 			},
 		],
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: U.start,
 			initialSpaceUids: [
 				U.start,
@@ -55,7 +55,7 @@ export const config = GameConfigSchema.parse({
 });
 
 export const state = StateSchema.parse({
-	time: 1079.9625,
+	timeOfDayMs: 64_797_750,
 	cheats: {
 		everEnabled: false,
 		speedUpGameplay: false,

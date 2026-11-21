@@ -20,8 +20,8 @@ export const timeConditions = (uids: {
 					children: [
 						{
 							type: "time",
-							min: 600,
-							max: 900,
+							min: 36_000_000,
+							max: 54_000_000,
 							not: false,
 						},
 					],
@@ -39,8 +39,8 @@ export const timeConditions = (uids: {
 					children: [
 						{
 							type: "time",
-							min: 600,
-							max: 900,
+							min: 36_000_000,
+							max: 54_000_000,
 							not: true,
 						},
 					],

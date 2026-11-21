@@ -143,16 +143,16 @@ export const createGameViewFrameFn = ({
 		// An ordinary Tick changes only the pinned world clock. All other fields
 		// use their complete session value whenever they differ from this exact base.
 		session:
-			previous.session.worldTime !== session.worldTime &&
+			previous.session.timeOfDayMs !== session.timeOfDayMs &&
 			previous.session.statusRevision === session.statusRevision &&
 			sameValueFn(
 				{
 					...previous.session,
-					worldTime: session.worldTime,
+					timeOfDayMs: session.timeOfDayMs,
 				},
 				session,
 			)
-				? session.worldTime
+				? session.timeOfDayMs
 				: session,
 		...(board === undefined
 			? {}

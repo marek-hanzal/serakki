@@ -128,7 +128,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		cursors: {},
 		items: {},
 		start: {
-			time: 720,
+			timeOfDayMs: 43_200_000,
 			currentSpaceUid: 11,
 			initialSpaceUids: [
 				11,

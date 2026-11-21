@@ -131,7 +131,7 @@ export const createRootSource = ({
 		},
 	],
 	start = {
-		time: 720,
+		timeOfDayMs: 43_200_000,
 		currentSpaceUid: SourceTestUids.initialSpace,
 		initialSpaceUids: [
 			SourceTestUids.initialSpace,

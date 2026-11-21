@@ -70,7 +70,7 @@ void Session::write_context(Skb3Writer &w) const {
                                (cheats_ ? 4U : 0U) | (world_.cheats_ever_enabled() ? 8U : 0U) |
                                (world_.speed_up() ? 16U : 0U);
     w.u8(flags);
-    w.f64(world_.time().minutes());
+    w.varint(world_.time().milliseconds);
     w.varint(world_.current_space());
     w.varint(def_uid);
     w.opt_varint(world_.playlist_uid() ? std::optional<std::uint64_t>{world_.playlist_uid()} : std::nullopt);

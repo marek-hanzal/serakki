@@ -152,9 +152,11 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 ### World time
 
-- Every Game owns one canonical `time` in Runtime and State, in game minutes since midnight, shared across all Spaces. A complete 24-hour cycle takes 64 minutes of simulation; every successful step first advances time by its quantum, even in an empty world, so later explicit assignments in that step win.
-- A failed or abandoned transaction advances no time; finalization never rewrites it. New worlds start from `start.time`; save/load restores the saved value. Values are canonicalized by [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) and runtime validation rejects noncanonical candidates without repairing them.
+- Runtime and saves share one `timeOfDayMs` across all Spaces. Each successful 100 ms simulation step first adds 2,250 game milliseconds, wrapping after 86,400,000. One game day takes 64 minutes of simulation. A later Time Outcome in the step can assign a different value.
+- A failed or abandoned transaction advances no time. Finalization preserves the committed clock. New worlds read `start.timeOfDayMs` and restored worlds use the saved value. [`GameTimeSchema`](../../@game/src/game-time/schema/GameTimeSchema.ts) owns the admitted range.
 - Invariant: no wall-clock or offline progression, separate Space clock or persisted time-of-day phase.
+
+- Time Rules include `min` and exclude `max`. A later start crosses midnight, so `[18:00, 00:00)` matches the evening up to midnight. Equal endpoints form an empty range.
 
 ### Atmosphere state and phase Rule
 
@@ -168,7 +170,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - A `time` Outcome assigns an absolute daily value in Production, Intervals and direct interaction plans. Multiple assignments run in order; the last wins; later rejection rolls it back.
 - It changes only the shared clock: no Job work, Interval phase, playback, Speed up or Atmosphere-transition state. Each operation resolves gates and rolls from its pinned snapshot, so an assignment never rerolls earlier results or changes later gates in the same operation; later lifecycle operations see it.
 - Assigning the current value keeps the exact Runtime and restarts no presentation. An assignment outside Tick commits immediately; the next step first earns its ordinary quantum. The Outcome has no cheat or developer gate.
-- Cheat-only retiming atomically replaces a validated `time` without advancing Jobs, schedules or playback mode; Studio Board's saved startup settings stay as they were.
+- Cheat-only retiming atomically replaces a validated `timeOfDayMs` without advancing Jobs, schedules or playback mode. Studio Board reads the startup value from the project.
 
 ### Jobs
 

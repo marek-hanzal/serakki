@@ -81,7 +81,7 @@ it.effect("keeps a general pulse's snapshot intact across ordered Self Counter w
 								outcome: [
 									{
 										type: "time",
-										time: 900,
+										timeOfDayMs: 54_000_000,
 										available: U.ready,
 									},
 								],
@@ -108,7 +108,7 @@ it.effect("keeps a general pulse's snapshot intact across ordered Self Counter w
 		const reply = engine.advanceFn();
 		expect(reply.outcome.kind).toBe("ok");
 		const final = engine.readCheckpointFn();
-		expect(final.state.time).toBe(900);
+		expect(final.state.timeOfDayMs).toBe(54_000_000);
 		expect(final.state.items[0]?.counters?.[U.hits]?.value).toBe(2);
 		expect(initial.state.items[0]?.counters?.[U.hits]?.value).toBe(0);
 		expect(reply.events).toEqual([

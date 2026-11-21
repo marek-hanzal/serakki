@@ -121,7 +121,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 		type: z.literal("set_time"),
 		result: z
 			.object({
-				time: GameTimeSchema,
+				timeOfDayMs: GameTimeSchema,
 			})
 			.strict(),
 	}).strict(),

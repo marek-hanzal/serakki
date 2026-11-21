@@ -1,4 +1,5 @@
 // long-file: 346 lines; one Rule sentence: per-primitive wording and its emphasis rendering share the SentenceFragment contract.
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -19,10 +20,10 @@ const numberTextFn = (value: number): string => (Number.isFinite(value) ? String
 
 const timeTextFn = (value: number): string => {
 	if (!GameTimeSchema.safeParse(value).success) return "—";
-	const fraction = Math.round((value - Math.floor(value)) * 10_000) / 10_000;
-	return fraction === 0
+	const remainderMs = value % GameClock.MinuteMs;
+	return remainderMs === 0
 		? formatGameTimeFn(value)
-		: `${formatGameTimeFn(value)} + ${fraction} min`;
+		: `${formatGameTimeFn(value)} + ${remainderMs} ms`;
 };
 
 const rangeTextFn = (min?: number, max?: number): string => {
@@ -276,17 +277,16 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				min === max && GameTimeSchema.safeParse(min).success
 					? [
 							{
-								text: "game time is exactly ",
+								text: "the time range is empty",
 							},
-							measureFn(timeTextFn(min)),
 						]
 					: [
 							{
-								text: "game time is between ",
+								text: "game time is from ",
 							},
 							measureFn(timeTextFn(min)),
 							{
-								text: " and ",
+								text: " until ",
 							},
 							measureFn(timeTextFn(max)),
 							{
