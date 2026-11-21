@@ -1,4 +1,5 @@
-import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { createFileRoute, createLazyRoute, Outlet, useParams } from "@tanstack/react-router";
+import { readSectionIdFn } from "~studio/item-authoring/fn/readSectionIdFn";
 import { match, P } from "ts-pattern";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
@@ -53,10 +54,55 @@ export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/for
 		resourceUid: IdSchema.safeParse(search.resourceUid).data,
 	}),
 }).lazy(async () => {
-	const { StudioProjectIdItemsItemUidFormView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdItemsItemUidFormView"
-	);
+	const { Form } = await import("~studio/item-authoring/ui/Form");
 	return createLazyRoute("/_app/studio/$projectId/items/$itemUid/form")({
-		component: StudioProjectIdItemsItemUidFormView,
+		component: () => {
+			const { itemUid } = Route.useParams();
+			const {
+				defaultTitle,
+				enable,
+				create,
+				ruleSetUid,
+				conditionUid,
+				counterUid,
+				intervalUid,
+				productionUid,
+				input,
+				rule,
+				interaction,
+				interactionBranch,
+				outcomeSet,
+				outcomeRoll,
+				outcomeIndex,
+				resourceUid,
+			} = Route.useSearch();
+			const params = useParams({
+				strict: false,
+			});
+			return (
+				<Form
+					defaultTitle={defaultTitle}
+					enableCapability={enable}
+					create={create}
+					inputIndex={input}
+					ruleIndex={rule}
+					interactionIndex={interaction}
+					interactionBranch={interactionBranch}
+					outcomeSetIndex={outcomeSet}
+					outcomeRollIndex={outcomeRoll}
+					outcomeIndex={outcomeIndex}
+					ruleSetUid={ruleSetUid}
+					conditionUid={conditionUid}
+					counterUid={counterUid}
+					intervalUid={intervalUid}
+					productionUid={productionUid}
+					resourceUid={resourceUid}
+					sectionId={readSectionIdFn(params.sectionId, "form")}
+					uid={itemUid}
+				>
+					<Outlet />
+				</Form>
+			);
+		},
 	});
 });

@@ -11,10 +11,8 @@ export const Route = createFileRoute("/_app/studio/$projectId/spaces/$spaceUid/f
 		}),
 	},
 }).lazy(async () => {
-	const { StudioProjectIdSpacesSpaceUidFormView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdSpacesSpaceUidFormView"
-	);
+	const { SpaceFormRoute } = await import("~studio/space-authoring/ui/SpaceFormRoute");
 	return createLazyRoute("/_app/studio/$projectId/spaces/$spaceUid/form")({
-		component: StudioProjectIdSpacesSpaceUidFormView,
+		component: SpaceFormRoute,
 	});
 });

@@ -1,4 +1,4 @@
-// long-file: 327 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
+// long-file: 332 lines; one mocked Project form session harness: Shell, router, Atom, unsaved-changes and control stand-ins share one session state.
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -10,7 +10,9 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, vi } from "vitest";
-import { StudioProjectIdProjectFormView } from "~studio/studio-entry/ui/StudioProjectIdProjectFormView";
+import { Outlet } from "@tanstack/react-router";
+import { ProjectFormSession } from "~studio/project-authoring/ui/ProjectFormSession";
+import { readProjectSectionIdFn } from "~studio/project-authoring/fn/readProjectSectionIdFn";
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
@@ -291,9 +293,12 @@ vi.mock("~studio/board-authoring/ui/BoardGrid", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 export const roots: Array<ReturnType<typeof createRoot>> = [];
-export const StudioProjectForm = StudioProjectIdProjectFormView.component;
-if (StudioProjectForm === undefined)
-	throw new Error("Studio project form route component is missing.");
+// The mocked router supplies the section segment the project form route binds.
+export const StudioProjectForm = () => (
+	<ProjectFormSession sectionId={readProjectSectionIdFn(state.sectionId)}>
+		<Outlet />
+	</ProjectFormSession>
+);
 
 afterEach(async () => {
 	await act(async () => {

@@ -4,7 +4,7 @@ import { Context, Effect } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { StudioProjectIdBuildView as Build } from "~studio/studio-entry/ui/StudioProjectIdBuildView";
+import { StudioBuildRoute as Build } from "~studio/studio-build/ui/StudioBuildRoute";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const admission = vi.hoisted(() => ({

@@ -4,10 +4,10 @@ import { AtmosphereSectionSearchSchema } from "~studio/atmosphere-authoring/sche
 export const Route = createFileRoute("/_app/studio/$projectId/atmospheres/$atmosphereUid/detail")({
 	validateSearch: AtmosphereSectionSearchSchema,
 }).lazy(async () => {
-	const { StudioProjectIdAtmosphereView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdAtmosphereView"
+	const { StudioAtmosphereRoute } = await import(
+		"~studio/atmosphere-authoring/ui/StudioAtmosphereRoute"
 	);
 	return createLazyRoute("/_app/studio/$projectId/atmospheres/$atmosphereUid/detail")({
-		component: () => <StudioProjectIdAtmosphereView mode="detail" />,
+		component: () => <StudioAtmosphereRoute mode="detail" />,
 	});
 });

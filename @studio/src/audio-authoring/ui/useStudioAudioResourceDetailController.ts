@@ -6,6 +6,7 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
+import type { StudioAudioResourceSection } from "~studio/audio-authoring/type/StudioAudioResourceSection";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 const AudioDetailSections = [
@@ -25,7 +26,7 @@ export namespace useStudioAudioResourceDetailController {
 	export interface Props {
 		readonly resourceUid: number;
 		readonly type: "music" | "sfx";
-		readonly section: "view" | "edit" | "delete";
+		readonly section: StudioAudioResourceSection;
 	}
 	export interface Output {
 		readonly projectId: string;

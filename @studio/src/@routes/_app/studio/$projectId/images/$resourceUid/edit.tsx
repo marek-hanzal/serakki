@@ -1,11 +1,21 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/studio/$projectId/images/$resourceUid/edit")({}).lazy(
 	async () => {
-		const { StudioProjectIdImagesResourceUidEditView } = await import(
-			"~studio/studio-entry/ui/StudioProjectIdImagesResourceUidEditView"
-		);
+		const { StudioVisualEdit } = await import("~studio/resource-authoring/ui/StudioVisualEdit");
 		return createLazyRoute("/_app/studio/$projectId/images/$resourceUid/edit")({
-			component: StudioProjectIdImagesResourceUidEditView,
+			component: () => {
+				const { resourceUid } = Route.useParams();
+				const search = Route.useSearch();
+				return (
+					<StudioVisualEdit
+						key={resourceUid}
+						filter={search.filter ?? "all"}
+						query={search.query ?? ""}
+						resourceUid={resourceUid}
+						type="image"
+					/>
+				);
+			},
 		});
 	},
 );

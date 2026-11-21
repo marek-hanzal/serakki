@@ -20,7 +20,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 import type { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import { YourProjects } from "~studio/project-authoring/ui/YourProjects";
-import { Route as StudioProjectRoute } from "~studio/@routes/_app/studio/$projectId";
+import { Route as ProjectIdRoute } from "~studio/@routes/_app/studio/$projectId";
 import { delegateSelectorServiceFn } from "./delegateSelectorServiceFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -142,7 +142,7 @@ export const renderProjectCatalog = async ({
 	const studioProjectRoute = createRoute({
 		getParentRoute: () => studioParentRoute,
 		path: "/$projectId",
-		params: StudioProjectRoute.options.params,
+		params: ProjectIdRoute.options.params,
 	});
 	const studioRoute = createRoute({
 		getParentRoute: () => studioProjectRoute,

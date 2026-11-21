@@ -40,10 +40,8 @@ export const Route = createFileRoute("/_app/studio/$projectId/items/$itemUid/det
 		});
 	},
 }).lazy(async () => {
-	const { StudioProjectIdItemsItemUidDetailSectionIdView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdItemsItemUidDetailSectionIdView"
-	);
+	const { DetailSectionRoute } = await import("~studio/item-authoring/ui/DetailSectionRoute");
 	return createLazyRoute("/_app/studio/$projectId/items/$itemUid/detail/$sectionId")({
-		component: StudioProjectIdItemsItemUidDetailSectionIdView,
+		component: DetailSectionRoute,
 	});
 });

@@ -1,4 +1,5 @@
-import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { createFileRoute, createLazyRoute, Outlet, useParams } from "@tanstack/react-router";
+import { readProjectSectionIdFn } from "~studio/project-authoring/fn/readProjectSectionIdFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 interface StudioProjectFormSearch {
@@ -17,8 +18,17 @@ export const Route = createFileRoute("/_app/studio/$projectId/project/form")({
 		};
 	},
 }).lazy(async () => {
-	const { StudioProjectIdProjectFormView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdProjectFormView"
-	);
-	return createLazyRoute("/_app/studio/$projectId/project/form")(StudioProjectIdProjectFormView);
+	const { ProjectFormSession } = await import("~studio/project-authoring/ui/ProjectFormSession");
+	return createLazyRoute("/_app/studio/$projectId/project/form")({
+		component: () => {
+			const params = useParams({
+				strict: false,
+			});
+			return (
+				<ProjectFormSession sectionId={readProjectSectionIdFn(params.sectionId)}>
+					<Outlet />
+				</ProjectFormSession>
+			);
+		},
+	});
 });

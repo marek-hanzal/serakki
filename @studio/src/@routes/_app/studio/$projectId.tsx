@@ -85,6 +85,6 @@ export const Route = createFileRoute("/_app/studio/$projectId")({
 		})();
 	},
 }).lazy(async () => {
-	const { StudioProjectIdView } = await import("~studio/studio-entry/ui/StudioProjectIdView");
-	return createLazyRoute("/_app/studio/$projectId")(StudioProjectIdView);
+	const { StudioProjectRoute } = await import("~studio/authoring-shell/ui/StudioProjectRoute");
+	return createLazyRoute("/_app/studio/$projectId")(StudioProjectRoute);
 });

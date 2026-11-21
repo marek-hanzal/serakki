@@ -11,7 +11,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useStudioPlaylistFormController";
 import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";
-import { StudioProjectIdPlaylistsPlaylistUidDetailView } from "~studio/studio-entry/ui/StudioProjectIdPlaylistsPlaylistUidDetailView";
+import { StudioPlaylistRoute } from "~studio/music-authoring/ui/StudioPlaylistRoute";
 const Uids = {
 	second: 8003,
 	start: 6031,
@@ -64,7 +64,7 @@ const mountFn = async (playlistListLoaderFn?: () => Promise<void>) => {
 		family: "music",
 		playlistListLoaderFn,
 		initialPath: `/studio/visual-a/playlists/${Uids.first}/detail`,
-		playlistViewFn: StudioProjectIdPlaylistsPlaylistUidDetailView,
+		playlistViewFn: StudioPlaylistRoute,
 	});
 	await act(async () =>
 		publishMusicFn(

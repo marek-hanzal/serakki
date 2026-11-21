@@ -1,4 +1,4 @@
-// long-file: 337 lines; one Space publication fixture: the synthetic Space, project and mounted routed form its suite shares.
+// long-file: 352 lines; one Space publication fixture: the synthetic Space, project and mounted routed form its suite shares.
 import type { z } from "zod";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -13,13 +13,16 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
+	useParams,
 } from "@tanstack/react-router";
+import { readSpaceSectionFn } from "~studio/space-authoring/fn/readSpaceSectionFn";
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import { StudioProjectIdSpacesSpaceUidFormView } from "~studio/studio-entry/ui/StudioProjectIdSpacesSpaceUidFormView";
-import { StudioProjectIdSpacesNewView } from "~studio/studio-entry/ui/StudioProjectIdSpacesNewView";
+import { SpaceFormRoute } from "~studio/space-authoring/ui/SpaceFormRoute";
+import { SpaceForm } from "~studio/space-authoring/ui/SpaceForm";
+import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
@@ -217,7 +220,7 @@ export const mountFormFn = async ({
 				spaceUid: String(params.spaceUid),
 			}),
 		},
-		component: StudioProjectIdSpacesSpaceUidFormView,
+		component: SpaceFormRoute,
 	});
 	const section = createRoute({
 		getParentRoute: () => form,
@@ -226,7 +229,19 @@ export const mountFormFn = async ({
 	const newSpace = createRoute({
 		getParentRoute: () => studio,
 		path: "spaces/new",
-		component: () => <StudioProjectIdSpacesNewView.component newUid={12009} />,
+		component: () => {
+			const project = useStudioProject();
+			const { sectionId } = useParams({
+				strict: false,
+			});
+			return (
+				<SpaceForm
+					newUid={12009}
+					key={project.projectId}
+					section={readSpaceSectionFn(sectionId)}
+				/>
+			);
+		},
 	});
 	const newSection = createRoute({
 		getParentRoute: () => newSpace,

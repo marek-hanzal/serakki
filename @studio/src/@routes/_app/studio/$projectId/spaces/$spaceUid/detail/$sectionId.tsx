@@ -1,4 +1,5 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { readSpaceSectionFn } from "~studio/space-authoring/fn/readSpaceSectionFn";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
 
@@ -28,10 +29,17 @@ export const Route = createFileRoute("/_app/studio/$projectId/spaces/$spaceUid/d
 		});
 	},
 }).lazy(async () => {
-	const { StudioProjectIdSpacesSpaceUidDetailSectionIdView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdSpacesSpaceUidDetailSectionIdView"
-	);
+	const { SpaceDetail } = await import("~studio/space-authoring/ui/SpaceDetail");
 	return createLazyRoute("/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId")({
-		component: StudioProjectIdSpacesSpaceUidDetailSectionIdView,
+		component: () => {
+			const { spaceUid, sectionId } = Route.useParams();
+			return (
+				<SpaceDetail
+					key={spaceUid}
+					spaceUid={spaceUid}
+					section={sectionId === "delete" ? "delete" : readSpaceSectionFn(sectionId)}
+				/>
+			);
+		},
 	});
 });

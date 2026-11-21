@@ -23,7 +23,7 @@ import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { Route as ItemDetailSectionRoute } from "~studio/@routes/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
 import { Route as ItemListRoute } from "~studio/@routes/_app/studio/$projectId/items/list";
-import { StudioProjectIdItemsListView } from "~studio/studio-entry/ui/StudioProjectIdItemsListView";
+import { ListRoute } from "~studio/item-authoring/ui/ListRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
@@ -158,7 +158,7 @@ export const createFixtureFn = async ({
 		getParentRoute: () => studio,
 		path: "items/list",
 		validateSearch: ItemListRoute.options.validateSearch,
-		component: StudioProjectIdItemsListView,
+		component: ListRoute,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([

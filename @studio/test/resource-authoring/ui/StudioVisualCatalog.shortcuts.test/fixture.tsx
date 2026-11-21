@@ -28,8 +28,8 @@ import { StudioSfxManager } from "~studio/sfx-authoring/ui/StudioSfxManager";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
 import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
-import { StudioProjectIdArtworkIndexView } from "~studio/studio-entry/ui/StudioProjectIdArtworkIndexView";
-import { StudioProjectIdImagesIndexView } from "~studio/studio-entry/ui/StudioProjectIdImagesIndexView";
+import { StudioArtworkManagerRoute } from "~studio/artwork-authoring/ui/StudioArtworkManagerRoute";
+import { StudioImageManagerRoute } from "~studio/image-authoring/ui/StudioImageManagerRoute";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -264,7 +264,7 @@ export const createFixtureFn = async ({
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		component: StudioProjectIdArtworkIndexView,
+		component: StudioArtworkManagerRoute,
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -273,7 +273,7 @@ export const createFixtureFn = async ({
 	const imagesIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		component: StudioProjectIdImagesIndexView,
+		component: StudioImageManagerRoute,
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),

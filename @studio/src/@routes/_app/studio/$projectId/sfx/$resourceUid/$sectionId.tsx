@@ -1,16 +1,11 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { readStudioAudioResourceSectionFn } from "~studio/audio-authoring/fn/readStudioAudioResourceSectionFn";
 import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
 
 export const Route = createFileRoute("/_app/studio/$projectId/sfx/$resourceUid/$sectionId")({
 	params: StudioAudioResourceRouteParams,
 	beforeLoad: ({ params }) => {
-		if (
-			![
-				"view",
-				"edit",
-				"delete",
-			].includes(params.sectionId)
-		)
+		if (readStudioAudioResourceSectionFn(params.sectionId) !== params.sectionId)
 			throw Route.redirect({
 				params: {
 					sectionId: "view",
@@ -19,10 +14,20 @@ export const Route = createFileRoute("/_app/studio/$projectId/sfx/$resourceUid/$
 			});
 	},
 }).lazy(async () => {
-	const { StudioProjectIdSfxResourceUidSectionIdView } = await import(
-		"~studio/studio-entry/ui/StudioProjectIdSfxResourceUidSectionIdView"
+	const { StudioAudioResourceDetail } = await import(
+		"~studio/audio-authoring/ui/StudioAudioResourceDetail"
 	);
 	return createLazyRoute("/_app/studio/$projectId/sfx/$resourceUid/$sectionId")({
-		component: StudioProjectIdSfxResourceUidSectionIdView,
+		component: () => {
+			const { resourceUid, sectionId } = Route.useParams();
+			return (
+				<StudioAudioResourceDetail
+					key={`${resourceUid}:${sectionId}`}
+					type="sfx"
+					resourceUid={resourceUid}
+					section={readStudioAudioResourceSectionFn(sectionId)}
+				/>
+			);
+		},
 	});
 });
