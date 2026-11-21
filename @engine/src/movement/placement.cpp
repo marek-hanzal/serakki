@@ -13,11 +13,8 @@
 
 #include <algorithm>
 #include <bit>
-#include <cmath>
-#include <tuple>
 #include <array>
-#include <compare>
-#include <cstddef>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <expected>
@@ -32,15 +29,11 @@ using serakki::slot::Slot;
 
 namespace {
 
-auto exact_rank(Position p, Position anchor) noexcept {
-    const double dx = std::abs(static_cast<double>(p.x) - static_cast<double>(anchor.x));
-    const double dy = std::abs(static_cast<double>(p.y) - static_cast<double>(anchor.y));
-    return std::tuple{dx + dy, p.y, p.x};
-}
-
-// Finds nearest free enabled cell to an in-bounds (or near-bounds) anchor using Manhattan rings
-// in exact (distance, y, x) order. Marks chosen cell occupied in `avail_rows`.
-bool find_nearest_in_rings(
+/*
+ * Visits free enabled cells in (distance, y, x) order around an in-bounds
+ * anchor. Clearing a chosen bit reserves its cell for the placement plan.
+ */
+void find_nearest_in_rings(
     std::array<std::uint64_t, 64> &avail_rows,
     std::uint8_t width,
     std::uint8_t height,
@@ -49,14 +42,11 @@ bool find_nearest_in_rings(
     std::uint64_t need,
     std::vector<Position> &out
 ) {
-    // Fast d = 0 check
-    if (ax >= 0 && ay >= 0 && ax < width && ay < height) {
-        const std::uint64_t bit = std::uint64_t{1} << ax;
-        if (avail_rows[ay] & bit) {
-            avail_rows[ay] &= ~bit;
-            out.push_back({static_cast<std::uint64_t>(ax), static_cast<std::uint64_t>(ay)});
-            if (out.size() == need) return true;
-        }
+    const std::uint64_t anchor_bit = std::uint64_t{1} << ax;
+    if (avail_rows[ay] & anchor_bit) {
+        avail_rows[ay] &= ~anchor_bit;
+        out.push_back({static_cast<std::uint64_t>(ax), static_cast<std::uint64_t>(ay)});
+        if (out.size() == need) return;
     }
 
     const int max_dx = std::max(ax, static_cast<int>(width) - 1 - ax);
@@ -71,13 +61,10 @@ bool find_nearest_in_rings(
             if (!row) continue;
             const int rem = d - std::abs(y - ay);
             if (rem == 0) {
-                if (ax >= 0 && ax < width) {
-                    const std::uint64_t bit = std::uint64_t{1} << ax;
-                    if (row & bit) {
-                        avail_rows[y] &= ~bit;
-                        out.push_back({static_cast<std::uint64_t>(ax), static_cast<std::uint64_t>(y)});
-                        if (out.size() == need) return true;
-                    }
+                if (row & anchor_bit) {
+                    avail_rows[y] &= ~anchor_bit;
+                    out.push_back({static_cast<std::uint64_t>(ax), static_cast<std::uint64_t>(y)});
+                    if (out.size() == need) return;
                 }
             } else {
                 // Check smaller x first (`ax - rem`), then larger x (`ax + rem`) for exact (y, x) order!
@@ -87,7 +74,7 @@ bool find_nearest_in_rings(
                     if (avail_rows[y] & bit) {
                         avail_rows[y] &= ~bit;
                         out.push_back({static_cast<std::uint64_t>(xl), static_cast<std::uint64_t>(y)});
-                        if (out.size() == need) return true;
+                        if (out.size() == need) return;
                     }
                 }
                 const int xr = ax + rem;
@@ -96,13 +83,12 @@ bool find_nearest_in_rings(
                     if (avail_rows[y] & bit) {
                         avail_rows[y] &= ~bit;
                         out.push_back({static_cast<std::uint64_t>(xr), static_cast<std::uint64_t>(y)});
-                        if (out.size() == need) return true;
+                        if (out.size() == need) return;
                     }
                 }
             }
         }
     }
-    return out.size() == need;
 }
 
 } // namespace
@@ -128,7 +114,6 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
     };
 
     // Build available bitboard (enabled & ~occupied).
-    std::uint64_t free_total = 0;
     if (sp.board_indexed) {
         const bool ignore_here =
             ignored_self_slot != kNoSlot && world.item_space_slot(ignored_self_slot) == space_slot;
@@ -144,7 +129,6 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
             if (ignore_here && ig_loc.y == y) o &= ~(std::uint64_t{1} << ig_loc.x);
             occ_[y] = sdef.enabled_rows[y] & ~o;
         }
-        free_total = est_free;
     } else {
         occ_.fill(0);
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
@@ -153,6 +137,7 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
             if (loc.x < sdef.width && loc.y < sdef.height)
                 occ_[loc.y] |= (std::uint64_t{1} << loc.x);
         }
+        std::uint64_t free_total = 0;
         for (std::uint8_t y = 0; y < sdef.height; ++y) {
             occ_[y] = sdef.enabled_rows[y] & ~occ_[y];
             free_total += static_cast<std::uint64_t>(std::popcount(occ_[y]));
@@ -163,32 +148,13 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
     out_.reserve(static_cast<std::size_t>(quantity));
 
     if (kind == PlacementKind::drop) {
-        // Fast path: anchor within reasonable integer range (no safe53 float rounding possible).
-        if (anchor.x <= 1024 && anchor.y <= 1024) {
-            find_nearest_in_rings(
-                occ_, sdef.width, sdef.height, static_cast<int>(anchor.x), static_cast<int>(anchor.y), quantity, out_
-            );
-            return std::span<const Position>{out_};
-        }
-        // Safe53 edge fallback: collect all free cells and rank with exact double Manhattan.
-        std::vector<Position> free_cells;
-        free_cells.reserve(static_cast<std::size_t>(free_total));
-        for (std::uint8_t y = 0; y < sdef.height; ++y) {
-            std::uint64_t bits = occ_[y];
-            while (bits) {
-                const auto x = static_cast<std::uint64_t>(std::countr_zero(bits));
-                bits &= bits - 1;
-                free_cells.push_back({x, y});
-            }
-        }
-        auto cmp = [&](Position a, Position b) { return exact_rank(a, anchor) < exact_rank(b, anchor); };
-        const auto cnt = static_cast<std::size_t>(quantity);
-        if (cnt == 1) {
-            out_.push_back(*std::ranges::min_element(free_cells, cmp));
-        } else {
-            std::partial_sort(free_cells.begin(), free_cells.begin() + static_cast<std::ptrdiff_t>(cnt), free_cells.end(), cmp);
-            out_.assign(free_cells.begin(), free_cells.begin() + static_cast<std::ptrdiff_t>(cnt));
-        }
+        /*
+         * Clamping to the active Board subtracts the same distance from
+         * every candidate on an axis, preserving order and ties.
+         */
+        const auto x = static_cast<int>(std::min(anchor.x, std::uint64_t{sdef.width} - 1));
+        const auto y = static_cast<int>(std::min(anchor.y, std::uint64_t{sdef.height} - 1));
+        find_nearest_in_rings(occ_, sdef.width, sdef.height, x, y, quantity, out_);
         return std::span<const Position>{out_};
     }
 

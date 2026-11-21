@@ -35,8 +35,9 @@ describe("Cheat item spawning", () => {
 							y: 1,
 						},
 						{
-							x: 5,
-							y: 1,
+							/* Rounding the Manhattan sum would put (4, 0) before the nearer (4, 1). */
+							x: Number.MAX_SAFE_INTEGER,
+							y: Number.MAX_SAFE_INTEGER - 1,
 						},
 					].map(
 						(position) =>
