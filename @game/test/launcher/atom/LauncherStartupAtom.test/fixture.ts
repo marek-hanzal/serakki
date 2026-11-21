@@ -5,17 +5,17 @@ import { afterEach, vi } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import type { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
+import type { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 import { prepareGameLauncherStartupFx } from "~/launcher/fx/prepareGameLauncherStartupFx";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
-import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
+import { TestPreferences } from "~test/support/TestPreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
@@ -46,14 +46,7 @@ export const LauncherStartupHostLayer = Layer.mergeAll(
 		ApplicationDiagnostics,
 		createTestApplicationDiagnosticsFx(() => readTestRendererApiFn()?.diagnostics),
 	),
-	Layer.effect(
-		SoundPreferences,
-		createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-	),
-	Layer.effect(
-		CheatAvailabilityPreferences,
-		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
-	),
+	Layer.effect(Preferences, createTestPreferencesFx()),
 );
 
 afterEach(() => {
@@ -77,12 +70,15 @@ export const prepareDefaultStartupFn = (nativeWindow = true) => {
 		}),
 		startupFx: prepareGameLauncherStartupFx(),
 	});
-	const writeSoundFn = vi.fn();
+	const updatePreferencesFn = vi.fn<(patch: PreferencesPatchSchema.Type) => Promise<void>>();
 	const writeLogFn = vi.fn(() => Promise.resolve());
-	const readSoundFn = vi.fn(() => Promise.resolve(defaultSoundSettings));
+	const readPreferencesFn = vi.fn<() => Promise<PreferencesSchema.Type>>(() =>
+		Promise.resolve(TestPreferences),
+	);
 	vi.stubGlobal("serakki", {
-		cheats: {
-			readAvailableFn: async () => false,
+		preferences: {
+			readFn: readPreferencesFn,
+			updateFn: updatePreferencesFn,
 		},
 		...(nativeWindow
 			? {
@@ -91,18 +87,14 @@ export const prepareDefaultStartupFn = (nativeWindow = true) => {
 					},
 				}
 			: {}),
-		sound: {
-			readFn: readSoundFn,
-			writeFn: writeSoundFn,
-		},
 		diagnostics: {
 			writeApplicationFn: writeLogFn,
 		},
 	});
 	return {
 		registry,
-		writeSoundFn,
+		updatePreferencesFn,
 		writeLogFn,
-		readSoundFn,
+		readPreferencesFn,
 	};
 };

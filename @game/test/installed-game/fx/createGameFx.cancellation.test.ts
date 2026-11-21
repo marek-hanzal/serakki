@@ -1,13 +1,11 @@
 // long-file: 252 lines; createGameFx interruption scenarios: session acquisition on a Job config, and bootstrap before a session or during engine image acquisition on the createGameFx.test fixture.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { Cause, Deferred, Effect, Exit, Fiber, Tracer } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
@@ -42,7 +40,7 @@ it.effect(
 				title: config.meta.title,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
-				config: compileGameConfigFn(config),
+				config,
 				resources: [],
 				source: "user",
 				overridesBundled: false,
@@ -99,22 +97,9 @@ it.effect(
 				Effect.provideService(Tracer.Tracer, tracer),
 				Effect.provideService(GameDirectoryStorage, storage),
 				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
-				Effect.provideService(CheatAvailabilityPreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-				}),
-				Effect.provideService(SimpleModePreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-				}),
+				Effect.provideService(Preferences, FixedPreferences),
 				Effect.provideService(GameSaveStorage, save),
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(GameOnboardingPreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-					readWriteRevisionFn: () => 0,
-					acknowledgeIfUnchangedFx: () => Effect.void,
-				}),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					yield* createTestApplicationDiagnosticsFx(() => undefined),

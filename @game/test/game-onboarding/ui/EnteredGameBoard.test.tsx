@@ -6,18 +6,18 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { Context, Effect, Layer } from "effect";
+import { Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { SettingsGame } from "~/application-settings/ui/SettingsGame";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { EnteredGameBoard } from "~/game-onboarding/ui/EnteredGameBoard";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
@@ -52,29 +52,30 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 	const writeSeenFn = vi.fn<(seen: boolean) => void>();
 	Effect.runSync(
 		RendererRuntime.installFx(
-			Layer.effectContext(
+			Layer.effect(
+				Preferences,
 				Effect.gen(function* () {
-					const preferences = yield* createPreferencesFx({
+					const host = yield* createPreferencesFx({
 						readFx: Effect.succeed(null),
 						writeFx: () => Effect.void,
 					});
-					return Context.make(GameOnboardingPreferences, {
-						...preferences.gameOnboardingPreferences,
-						acknowledgeIfUnchangedFx: (revision) =>
-							preferences.gameOnboardingPreferences
-								.acknowledgeIfUnchangedFx(revision)
-								.pipe(Effect.tap(() => Effect.sync(() => writeSeenFn(true)))),
-						readFx: preferences.gameOnboardingPreferences.readFx,
-						writeFx: (seen) =>
-							preferences.gameOnboardingPreferences
-								.writeFx(seen)
-								.pipe(Effect.tap(() => Effect.sync(() => writeSeenFn(seen)))),
-					}).pipe(Context.add(SimpleModePreferences, preferences.simpleModePreferences));
+					return yield* createTestPreferencesFx({
+						readFx: host.readFx,
+						updateFx: (patch) =>
+							host.updateFx(patch).pipe(
+								Effect.tap(() =>
+									Effect.sync(() => {
+										if (patch.tutorialSeen !== undefined)
+											writeSeenFn(patch.tutorialSeen);
+									}),
+								),
+							),
+					});
 				}),
 			),
 		),
 	);
-	const preferences = await RendererRuntime.runPromise(GameOnboardingPreferences);
+	const preferences = await RendererRuntime.runPromise(Preferences);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -161,7 +162,7 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 			"game.acknowledgeEntry",
 			"save.flush",
 		]);
-		expect(await Effect.runPromise(preferences.readFx)).toBe(true);
+		expect((await Effect.runPromise(preferences.readFx)).tutorialSeen).toBe(true);
 		expect(writeSeenFn).toHaveBeenCalledExactlyOnceWith(true);
 
 		await act(async () => {
@@ -177,14 +178,14 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 		await vi.waitFor(() => expect(checkbox.disabled).toBe(false));
 		await act(async () => checkbox.click());
 		await vi.waitFor(() => expect(checkbox.checked).toBe(false));
-		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		expect((await Effect.runPromise(preferences.readFx)).tutorialSeen).toBe(false);
 		await act(async () => renderBoardFn(true));
 		await act(async () => readyFn());
 		expect(writeSeenFn.mock.calls.map(([next]) => next)).toEqual([
 			true,
 			false,
 		]);
-		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		expect((await Effect.runPromise(preferences.readFx)).tutorialSeen).toBe(false);
 		expect(checkbox.checked).toBe(false);
 		await act(async () => {
 			cleanupFn?.();
@@ -212,7 +213,7 @@ it("refreshes Settings after accepted entry survives Board retirement and preser
 			false,
 		]);
 
-		expect(await Effect.runPromise(preferences.readFx)).toBe(false);
+		expect((await Effect.runPromise(preferences.readFx)).tutorialSeen).toBe(false);
 		expect(checkbox.checked).toBe(false);
 		expect(container.querySelector('[data-ui="SettingsTutorialSeen"] input')).toBe(checkbox);
 	} finally {

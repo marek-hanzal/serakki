@@ -5,7 +5,6 @@ import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { GameDirectoryTestUids as U } from "~test/game-directory-support/fx/testGameDirectoryConfig";
@@ -76,7 +75,7 @@ describe("compiled game admission", () => {
 				input: root,
 			});
 			expect(loaded.config.meta.defaultSpaceSize).toEqual(config.meta.defaultSpaceSize);
-			expect(loaded.config.spaces).toEqual(compileGameConfigFn(config).spaces);
+			expect(loaded.config.spaces).toEqual(config.spaces);
 			const packPath = path.join(root, "pack.json");
 			const source = yield* fs.readFileString(packPath);
 			for (const target of [

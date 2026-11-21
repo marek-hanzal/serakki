@@ -3,7 +3,6 @@ import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
 import { createEngineWorkerExecutionFx } from "~/engine-worker/fx/createEngineWorkerExecutionFx";
 import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -42,7 +41,7 @@ it("preserves native paid work and checkpoint authority across holds, restore an
 					},
 				];
 				const open: GameWorkerProtocolSchema.Open = {
-					config: compileGameConfigFn(authored),
+					config: authored,
 					initial: {
 						kind: "new",
 					},

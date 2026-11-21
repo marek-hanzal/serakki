@@ -1,6 +1,6 @@
 import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 

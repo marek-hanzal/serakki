@@ -9,7 +9,7 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
 
 /** Publishes persisted mode once without overwriting later native window events. */
 const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHydrationFx")(
@@ -43,9 +43,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 					: Effect.succeed(undefined),
 			),
 		);
-		const soundFx = SoundPreferences.pipe(
+		const soundFx = Preferences.pipe(
 			Effect.flatMap((preferences) => preferences.readFx),
-			Effect.tap((sound) => Atom.set(SoundSettingsAtom, sound)),
+			Effect.tap((preferences) => Atom.set(SoundSettingsAtom, preferences.sound)),
 		);
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
 		const { result } = yield* Effect.all(

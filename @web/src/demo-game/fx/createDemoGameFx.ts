@@ -40,10 +40,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const resource = yield* createExampleGameFx({
-					config: prepareGameConfigFn(
-						readDemoConfigFn(pack.config, spaceUid),
-						"compiled",
-					),
+					config: prepareGameConfigFn(readDemoConfigFn(pack.config, spaceUid)),
 					simpleMode,
 					resources: pack.resources,
 					getResourceUrlFn,

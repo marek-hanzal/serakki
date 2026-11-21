@@ -1,4 +1,3 @@
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -105,7 +104,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		});
 	try {
 		await fixture.openFn({
-			config: compileGameConfigFn(inventoryTestConfigFn()),
+			config: inventoryTestConfigFn(),
 			initial: {
 				kind: "restore",
 				checkpoint,

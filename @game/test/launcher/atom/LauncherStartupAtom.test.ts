@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
+import { TestPreferences } from "~test/support/TestPreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
@@ -62,13 +62,11 @@ describe("LauncherStartupAtom", () => {
 					writeFx: () => Effect.sync(writeSnapshotFn),
 				}).pipe(Effect.provideService(Scope.Scope, scope)),
 			);
-			const { registry, writeSoundFn, readSoundFn } = prepareDefaultStartupFn();
-			const unavailable = new Error("Sound preference request failed");
-			readSoundFn
-				.mockRejectedValueOnce(unavailable)
-				.mockImplementation(() => Effect.runPromise(preferences.soundPreferences.readFx));
-			vi.spyOn(readTestRendererApiFn().cheats, "readAvailableFn").mockImplementation(() =>
-				Effect.runPromise(preferences.cheatPreferences.readFx),
+			const { registry, updatePreferencesFn, readPreferencesFn } = prepareDefaultStartupFn();
+			const unavailable = new Error("Preferences request failed");
+			let available = false;
+			readPreferencesFn.mockImplementation(() =>
+				available ? Effect.runPromise(preferences.readFx) : Promise.reject(unavailable),
 			);
 			const previousSound = {
 				master: 60,
@@ -84,10 +82,9 @@ describe("LauncherStartupAtom", () => {
 					expect(Cause.squash(startup.cause)).toBe(unavailable);
 			});
 			expect(registry.get(SoundSettingsAtom)).toEqual(previousSound);
-			expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(
-				stored.sound,
-			);
+			expect((await Effect.runPromise(preferences.readFx)).sound).toEqual(stored.sound);
 
+			available = true;
 			registry.set(retryLauncherStartupAtom, undefined);
 			await vi.waitFor(() => {
 				const startup = registry.get(LauncherStartupAtom);
@@ -99,8 +96,9 @@ describe("LauncherStartupAtom", () => {
 			});
 			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
 			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
-			expect(readSoundFn).toHaveBeenCalledTimes(2);
-			expect(writeSoundFn).not.toHaveBeenCalled();
+			// The rejected read failed its attempt before the queued read; Retry reads sound and cheats.
+			expect(readPreferencesFn).toHaveBeenCalledTimes(3);
+			expect(updatePreferencesFn).not.toHaveBeenCalled();
 			expect(writeSnapshotFn).not.toHaveBeenCalled();
 		} finally {
 			await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -108,9 +106,9 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("joins duplicate retry requests without restarting the active attempt", async () => {
-		const { registry, readSoundFn } = prepareDefaultStartupFn();
-		const retryGate = Promise.withResolvers<typeof defaultSoundSettings>();
-		readSoundFn
+		const { registry, readPreferencesFn } = prepareDefaultStartupFn();
+		const retryGate = Promise.withResolvers<typeof TestPreferences>();
+		readPreferencesFn
 			.mockRejectedValueOnce(new Error("first failed"))
 			.mockReturnValue(retryGate.promise);
 
@@ -122,22 +120,24 @@ describe("LauncherStartupAtom", () => {
 		registry.set(retryLauncherStartupAtom, undefined);
 		await vi.waitFor(() => {
 			expect(registry.get(LauncherStartupAtom).waiting).toBe(true);
-			expect(readSoundFn).toHaveBeenCalledTimes(2);
+			// One client serializes reads: the retry's first read holds the second.
+			expect(readPreferencesFn).toHaveBeenCalledTimes(2);
 		});
 
-		retryGate.resolve(defaultSoundSettings);
+		retryGate.resolve(TestPreferences);
 		await vi.waitFor(() => {
 			const startup = registry.get(LauncherStartupAtom);
 			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
 		});
-		expect(readSoundFn).toHaveBeenCalledTimes(2);
+		expect(readPreferencesFn).toHaveBeenCalledTimes(3);
 	});
 
 	it("never reapplies consumed persisted preferences on retry", async () => {
-		const { registry } = prepareDefaultStartupFn();
-		const readCheatsFn = vi
-			.spyOn(readTestRendererApiFn().cheats, "readAvailableFn")
-			.mockResolvedValue(true);
+		const { registry, readPreferencesFn } = prepareDefaultStartupFn();
+		readPreferencesFn.mockResolvedValue({
+			...TestPreferences,
+			cheats: true,
+		});
 		const readModeFn = vi.spyOn(readTestRendererApiFn().window, "readModeFn");
 
 		registry.mount(LauncherStartupAtom);
@@ -155,7 +155,7 @@ describe("LauncherStartupAtom", () => {
 		});
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(registry.get(WindowModeAtom)).toBe("fullscreen");
-		expect(readCheatsFn).toHaveBeenCalledTimes(2);
+		expect(readPreferencesFn).toHaveBeenCalledTimes(4);
 		expect(readModeFn).toHaveBeenCalledTimes(2);
 	});
 });

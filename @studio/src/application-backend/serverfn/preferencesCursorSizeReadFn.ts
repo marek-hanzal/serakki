@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
 
 export const preferencesCursorSizeReadFn = createServerFn({
 	method: "POST",

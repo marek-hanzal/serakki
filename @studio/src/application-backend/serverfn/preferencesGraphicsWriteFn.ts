@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~studio/application-backend/runtime/runLocalBackendFn";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
 import { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 
 export const preferencesGraphicsWriteFn = createServerFn({

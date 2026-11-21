@@ -7,11 +7,10 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
 import { setCursorSizeAtom } from "~/application-settings/atom/setCursorSizeAtom";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -33,10 +32,11 @@ it.effect(
 				writeFx: persistFx,
 			});
 			yield* RendererRuntime.installFx(
-				Layer.merge(
-					Layer.succeed(SoundPreferences, preferences.soundPreferences),
-					Layer.succeed(CursorSizePreferences, preferences.cursorSizePreferences),
-				),
+				Layer.succeed(Preferences, {
+					...preferences,
+					readTutorialWriteRevisionFn: () => 0,
+					acknowledgeTutorialIfUnchangedFx: () => Effect.void,
+				}),
 			);
 			RendererRuntime.runSync(Effect.void);
 			const registry = RendererAtomRegistry;
@@ -89,13 +89,13 @@ it.effect(
 				);
 				yield* TestClock.adjust(1000);
 				expect(persistFx).toHaveBeenCalledOnce();
-				expect(yield* preferences.soundPreferences.readFx).toEqual({
+				expect((yield* preferences.readFx).sound).toEqual({
 					...defaultSoundSettings,
 					music: 50,
 					sfx: 40,
 				});
 				expect(registry.get(SoundSettingsAtom).music).toBe(50);
-				expect(yield* preferences.cursorSizePreferences.readFx).toBe(96);
+				expect((yield* preferences.readFx).cursorSize).toBe(96);
 				expect(registry.get(CursorSizeAtom)).toBe(96);
 				expect(registry.get(SettingsCommandAtom)).toEqual({
 					kind: "idle",

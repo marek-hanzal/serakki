@@ -35,9 +35,17 @@ it.effect(
 						return attempts.length === 1 ? Effect.failCause(cause) : Effect.void;
 					}),
 			}).pipe(Scope.provide(scope));
-			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+			yield* preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			});
 			yield* TestClock.adjust(1000);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+			yield* preferences.updateFx({
+				sound: {
+					music: 50,
+				},
+			});
 			const exit = yield* Effect.exit(Scope.close(scope, Exit.void));
 			expect(attempts).toEqual([
 				25,
@@ -56,8 +64,13 @@ it.effect(
 			yield* TestClock.adjust(10000);
 			expect(attempts).toHaveLength(2);
 			expect(
-				(yield* Effect.result(preferences.soundPreferences.writeVolumeFx("music", 60)))
-					._tag,
+				(yield* Effect.result(
+					preferences.updateFx({
+						sound: {
+							music: 60,
+						},
+					}),
+				))._tag,
 			).toBe("Failure");
 		}),
 );
@@ -102,16 +115,29 @@ it.effect(
 					}),
 			}).pipe(Scope.provide(scope));
 			return yield* Effect.gen(function* () {
-				yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+				yield* preferences.updateFx({
+					sound: {
+						music: 25,
+					},
+				});
 				const advancing = yield* Effect.forkChild(TestClock.adjust(1000));
 				yield* Deferred.await(entered);
-				yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+				yield* preferences.updateFx({
+					sound: {
+						music: 50,
+					},
+				});
 				const closing = yield* Effect.forkChild(Effect.exit(Scope.close(scope, Exit.void)));
 				yield* Effect.yieldNow;
 				expect(closing.pollUnsafe()).toBeUndefined();
 				expect(
-					(yield* Effect.result(preferences.soundPreferences.writeVolumeFx("music", 60)))
-						._tag,
+					(yield* Effect.result(
+						preferences.updateFx({
+							sound: {
+								music: 60,
+							},
+						}),
+					))._tag,
 				).toBe("Failure");
 				yield* Deferred.succeed(release, undefined);
 				yield* Fiber.join(advancing);

@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import type { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useStudioPlaylistFormController";
 import { createFixtureFn } from "~test/resource-authoring/ui/StudioVisualCatalog.shortcuts.test/fixture";

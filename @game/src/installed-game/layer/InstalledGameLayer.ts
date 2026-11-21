@@ -1,39 +1,38 @@
 import { Effect, Layer } from "effect";
-import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
-import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
-import type { createGameFx } from "~/installed-game/fx/createGameFx";
+import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
+import { Preferences } from "~/application-settings/service/Preferences";
 
-/** One renderer-scoped installed authority pins the host stores for creation and finalization. */
+/** One renderer-scoped installed authority pins the host services for creation and finalization; every request owns a fresh Game session. */
 export const InstalledGameLayer = (
 	runRendererEffectFn: createGameFx.Props["runRendererEffectFn"],
-) => {
-	const factoryLayer = Layer.effect(
-		InstalledGameFactory,
-		createInstalledGameFactoryFx(runRendererEffectFn),
-	);
-	return Layer.unwrap(
+) =>
+	Layer.effect(
+		GameEngineResourceFx,
 		Effect.gen(function* () {
-			const factory = yield* InstalledGameFactory;
+			const context =
+				yield* Effect.context<Effect.Services<ReturnType<typeof createGameFx>>>();
 			const saves = yield* GameSaveStorage;
-			const lastPlayed = yield* LastPlayedPackage;
-			return Layer.effect(
-				GameEngineResourceFx,
-				createGameEngineResourceServiceFx({
-					clearSaveFx: saves.clearFx,
-					createResourceFx: (packageId, recordCleanupExitFx) =>
-						acquireGameEngineResourceFx({
-							packageId,
-							recordCleanupExitFx,
-							createGameFx: factory.createFx,
-							rememberPackageFx: lastPlayed.writeFx,
-						}),
-				}),
-			);
+			const preferences = yield* Preferences;
+			return yield* createGameEngineResourceServiceFx({
+				clearSaveFx: saves.clearFx,
+				createResourceFx: (packageId, recordCleanupExitFx) =>
+					acquireGameEngineResourceFx({
+						packageId,
+						recordCleanupExitFx,
+						createGameFx: (requestedPackageId) =>
+							createGameFx({
+								packageId: requestedPackageId,
+								runRendererEffectFn,
+							}).pipe(Effect.provideContext(context)),
+						rememberPackageFx: (lastPackageId) =>
+							preferences.updateFx({
+								lastPackageId,
+							}),
+					}),
+			});
 		}),
-	).pipe(Layer.provideMerge(factoryLayer));
-};
+	);

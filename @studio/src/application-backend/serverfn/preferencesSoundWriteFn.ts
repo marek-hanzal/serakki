@@ -1,5 +1,5 @@
 import { localApplicationMiddleware } from "~studio/application-backend/middleware/localApplicationMiddleware";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
 import { Effect } from "effect";
 import { z } from "zod";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";

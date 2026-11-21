@@ -1,14 +1,12 @@
 // long-file: 256 lines; one createGameFx ownership scenario; the bulk is the composed renderer service graph and a literal cyclic-Inventory save.
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -103,7 +101,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		config: compileGameConfigFn(config),
+		config,
 		resources: [],
 		source: "user",
 		overridesBundled: false,
@@ -155,22 +153,9 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 			.pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
-				Effect.provideService(CheatAvailabilityPreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-				}),
-				Effect.provideService(SimpleModePreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-				}),
+				Effect.provideService(Preferences, FixedPreferences),
 				Effect.provideService(GameSaveStorage, saveStorage),
 				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(GameOnboardingPreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
-					readWriteRevisionFn: () => 0,
-					acknowledgeIfUnchangedFx: () => Effect.void,
-				}),
 				Effect.tap((game) =>
 					requestGameWorkerFx({
 						game,

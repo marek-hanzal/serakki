@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
@@ -12,7 +12,7 @@ export const GamePackSchema = z
 		version: VersionSchema,
 		serakki: SerakkiVersionSchema,
 		projectRevision: z.number().int().nonnegative(),
-		config: CompiledGameConfigSchema,
+		config: GameConfigSchema,
 		resources: z
 			.array(
 				ResourceProjectionSchema.extend({

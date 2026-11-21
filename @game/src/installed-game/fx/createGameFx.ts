@@ -1,10 +1,8 @@
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { bindInstalledGamePreferencesFx } from "~/installed-game/fx/bindInstalledGamePreferencesFx";
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Clock, Effect, Exit, Scope } from "effect";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -41,7 +39,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			packageId,
 		});
 		const saveStorage = yield* GameSaveStorage;
-		const preferences = yield* GameOnboardingPreferences;
+		const preferences = yield* Preferences;
 		const clock = yield* Clock.Clock;
 		const saveKey = {
 			packageId: loaded.descriptor.packageId,
@@ -50,11 +48,12 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			saveKey,
 			version: loaded.payload.version,
 		});
-		const config = prepareGameConfigFn(loaded.payload.config, "compiled");
-		// These provisional reads seed this Worker; renderer bootstrap and accepted Settings writes own the global projections.
+		const config = prepareGameConfigFn(loaded.payload.config);
+		// This provisional read seeds this Worker; renderer bootstrap and accepted Settings writes own the global projections.
+		const { simpleMode, cheats } = yield* preferences.readFx;
 		const playerPreferences = {
-			simpleMode: yield* (yield* SimpleModePreferences).readFx,
-			cheats: yield* (yield* CheatAvailabilityPreferences).readFx,
+			simpleMode,
+			cheats,
 		};
 		const resourceUrls = yield* createGameMediaUrlsFx(loaded.payload.resources);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);

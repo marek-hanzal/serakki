@@ -1,35 +1,46 @@
-import type { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
-import type { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import type { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
-import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
-import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { Cause, Effect, Exit, Fiber, Option, Semaphore } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
+import type { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
+import type { PreferenceError } from "~/application-settings/error/PreferenceError";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
-import { type CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { type SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { type LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 export namespace createPreferencesFx {
 	export interface Props extends persistSnapshotFx.Target {
 		readonly readFx: Effect.Effect<Uint8Array | null, unknown>;
 	}
 	export interface Output {
-		readonly cheatPreferences: CheatAvailabilityPreferences;
-		readonly simpleModePreferences: SimpleModePreferences;
-		readonly graphicsPreferences: GraphicsPreferences;
-		readonly soundPreferences: SoundPreferences;
-		readonly lastPlayedPackage: LastPlayedPackage;
-		readonly gameLanguagePreferences: GameLanguagePreferences;
-		readonly cursorSizePreferences: CursorSizePreferences;
-		readonly gameOnboardingPreferences: GameOnboardingPreferences;
+		readonly readFx: Effect.Effect<PreferencesSchema.Type, PreferenceError>;
+		readonly updateFx: (
+			patch: PreferencesPatchSchema.Type,
+		) => Effect.Effect<void, PreferenceError>;
 	}
 }
 
 const maxPreferenceBytes = 16 * 1_024;
+
+/** Absent patch fields keep their stored value; sound channels and graphics settings merge per entry. */
+const applyPatchFn = (
+	snapshot: PreferencesSchema.Type,
+	patch: PreferencesPatchSchema.Type,
+): PreferencesSchema.Type => ({
+	sound: {
+		...snapshot.sound,
+		...patch.sound,
+	},
+	cheats: patch.cheats ?? snapshot.cheats,
+	lastPackageId: patch.lastPackageId === undefined ? snapshot.lastPackageId : patch.lastPackageId,
+	language: patch.language ?? snapshot.language,
+	cursorSize: patch.cursorSize ?? snapshot.cursorSize,
+	tutorialSeen: patch.tutorialSeen ?? snapshot.tutorialSeen,
+	simpleMode: patch.simpleMode ?? snapshot.simpleMode,
+	graphics: {
+		...snapshot.graphics,
+		...patch.graphics,
+	},
+});
 
 /**
  * One host owns accepted memory; a change is acknowledged once accepted there. One scoped writer
@@ -54,7 +65,6 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	let current: PreferencesSchema.Type | undefined;
 	let pending: PreferencesSchema.Type | undefined;
 	let closed = false;
-	let tutorialWriteRevision = 0;
 	const assertOpenFx = Effect.suspend(() =>
 		closed ? Effect.fail(new Error("The preferences owner is closed.")) : Effect.void,
 	);
@@ -119,11 +129,16 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 					).pipe(Effect.catch(() => Effect.succeed(defaults)));
 		return current;
 	});
-	const readValueFx = <Value>(selectFn: (snapshot: PreferencesSchema.Type) => Value) =>
-		gate
-			.withPermits(1)(assertOpenFx.pipe(Effect.andThen(loadFx), Effect.map(selectFn)))
-			.pipe(Effect.catchCause((cause) => failPreferenceFx("read preferences", cause)));
-	const updateFx = (patchFn: (snapshot: PreferencesSchema.Type) => PreferencesSchema.Type) =>
+	// Readers receive a copy; accepted memory changes only through updateFx.
+	const readSnapshotFx = gate
+		.withPermits(1)(
+			assertOpenFx.pipe(
+				Effect.andThen(loadFx),
+				Effect.map((snapshot) => structuredClone(snapshot)),
+			),
+		)
+		.pipe(Effect.catchCause((cause) => failPreferenceFx("read preferences", cause)));
+	const updateFx = (patch: PreferencesPatchSchema.Type) =>
 		gate
 			.withPermits(1)(
 				Effect.uninterruptible(
@@ -131,7 +146,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 						yield* assertOpenFx;
 						const previous = yield* loadFx;
 						const next = yield* Effect.try(() => {
-							const snapshot = PreferencesSchema.parse(patchFn(previous));
+							const snapshot = PreferencesSchema.parse(applyPatchFn(previous, patch));
 							const bytes = new TextEncoder().encode(
 								`${JSON.stringify(snapshot, undefined, "\t")}\n`,
 							);
@@ -147,92 +162,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			)
 			.pipe(Effect.catchCause((cause) => failPreferenceFx("write preferences", cause)));
 	return {
-		graphicsPreferences: {
-			readFx: readValueFx((snapshot) => ({
-				...snapshot.graphics,
-			})),
-			writeFx: (setting, enabled) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					graphics: {
-						...snapshot.graphics,
-						[setting]: enabled,
-					},
-				})),
-		},
-		simpleModePreferences: {
-			readFx: readValueFx((snapshot) => snapshot.simpleMode),
-			writeFx: (simpleMode) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					simpleMode,
-				})),
-		},
-		gameOnboardingPreferences: {
-			readFx: readValueFx((snapshot) => snapshot.tutorialSeen),
-			writeFx: (tutorialSeen) =>
-				Effect.suspend(() => {
-					tutorialWriteRevision += 1;
-					return updateFx((snapshot) => ({
-						...snapshot,
-						tutorialSeen,
-					}));
-				}),
-			readWriteRevisionFn: () => tutorialWriteRevision,
-			acknowledgeIfUnchangedFx: (writeRevision) =>
-				updateFx((snapshot) =>
-					writeRevision === tutorialWriteRevision
-						? {
-								...snapshot,
-								tutorialSeen: true,
-							}
-						: snapshot,
-				),
-		},
-		cursorSizePreferences: {
-			readFx: readValueFx((snapshot) => snapshot.cursorSize),
-			writeFx: (cursorSize) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					cursorSize,
-				})),
-		},
-		gameLanguagePreferences: {
-			readFx: readValueFx((snapshot) => snapshot.language),
-			writeFx: (language) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					language,
-				})),
-		},
-		cheatPreferences: {
-			readFx: readValueFx((snapshot) => snapshot.cheats),
-			writeFx: (cheats) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					cheats,
-				})),
-		},
-		soundPreferences: {
-			readFx: readValueFx((snapshot) => ({
-				...snapshot.sound,
-			})),
-			writeVolumeFx: (channel, volume) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					sound: {
-						...snapshot.sound,
-						[channel]: volume,
-					},
-				})),
-		},
-		lastPlayedPackage: {
-			readFx: readValueFx((snapshot) => snapshot.lastPackageId),
-			writeFx: (lastPackageId) =>
-				updateFx((snapshot) => ({
-					...snapshot,
-					lastPackageId,
-				})),
-		},
+		readFx: readSnapshotFx,
+		updateFx,
 	} satisfies createPreferencesFx.Output;
 });

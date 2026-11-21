@@ -121,7 +121,7 @@ export const createParityScenariosFx = ({
 				continue;
 			}
 			const config = {
-				kind: "compiled",
+				kind: "authored",
 				value: GamePackSchema.parse(JSON.parse(await readFile(packPath, "utf8"))).config,
 			} as const;
 			ticksFn(`project/${project}/ticks`, config, false);

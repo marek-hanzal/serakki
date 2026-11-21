@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readSingleLineValueFn } from "~/single-line-text/fn/readSingleLineValueFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioToolAnnotations } from "~studio/authoring-mcp/constant/StudioToolAnnotations";

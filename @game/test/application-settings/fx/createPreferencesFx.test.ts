@@ -1,4 +1,4 @@
-// long-file: 304 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
+// long-file: 395 lines; the core createPreferencesFx persistence scenarios; admission and cause cases live in sibling files.
 import { expect, it } from "@effect/vitest";
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -33,33 +33,57 @@ it.effect(
 			expect(readFn).not.toHaveBeenCalled();
 			yield* Effect.all(
 				[
-					preferences.soundPreferences.writeVolumeFx("music", 37),
-					preferences.cheatPreferences.writeFx(true),
-					preferences.simpleModePreferences.writeFx(true),
-					preferences.graphicsPreferences.writeFx("shadows", false),
-					preferences.graphicsPreferences.writeFx("advancedMaterials", false),
-					preferences.gameLanguagePreferences.writeFx("cs"),
-					preferences.cursorSizePreferences.writeFx(64),
-					preferences.gameOnboardingPreferences.writeFx(true),
-					preferences.lastPlayedPackage.writeFx(" exact/\u0000\ud800 "),
+					preferences.updateFx({
+						sound: {
+							music: 37,
+						},
+					}),
+					preferences.updateFx({
+						cheats: true,
+					}),
+					preferences.updateFx({
+						simpleMode: true,
+					}),
+					preferences.updateFx({
+						graphics: {
+							shadows: false,
+						},
+					}),
+					preferences.updateFx({
+						graphics: {
+							advancedMaterials: false,
+						},
+					}),
+					preferences.updateFx({
+						language: "cs",
+					}),
+					preferences.updateFx({
+						cursorSize: 64,
+					}),
+					preferences.updateFx({
+						tutorialSeen: true,
+					}),
+					preferences.updateFx({
+						lastPackageId: " exact/\u0000\ud800 ",
+					}),
 				],
 				{
 					concurrency: "unbounded",
 				},
 			);
 			expect(saved).toHaveLength(0);
-			expect(yield* preferences.gameLanguagePreferences.readFx).toBe("cs");
-			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(true);
-			expect(yield* preferences.simpleModePreferences.readFx).toBe(true);
-			const graphics = yield* preferences.graphicsPreferences.readFx;
+			expect((yield* preferences.readFx).language).toBe("cs");
+			expect((yield* preferences.readFx).tutorialSeen).toBe(true);
+			expect((yield* preferences.readFx).simpleMode).toBe(true);
+			const graphics = (yield* preferences.readFx).graphics;
 			Reflect.set(graphics, "shadows", true);
-			expect(yield* preferences.graphicsPreferences.readFx).toEqual({
+			expect((yield* preferences.readFx).graphics).toEqual({
 				shadows: false,
 				advancedMaterials: false,
 			});
-			const sound = yield* preferences.soundPreferences.readFx;
+			const sound = (yield* preferences.readFx).sound;
 			Reflect.set(sound, "music", 99);
-			expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
+			expect((yield* preferences.readFx).sound.music).toBe(37);
 			yield* TestClock.adjust(1000);
 			expect(saved).toEqual([
 				{
@@ -79,19 +103,43 @@ it.effect(
 					lastPackageId: " exact/\u0000\ud800 ",
 				},
 			]);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 37);
-			yield* preferences.cheatPreferences.writeFx(true);
-			yield* preferences.gameLanguagePreferences.writeFx("cs");
-			yield* preferences.cursorSizePreferences.writeFx(64);
-			yield* preferences.gameOnboardingPreferences.writeFx(true);
-			yield* preferences.simpleModePreferences.writeFx(true);
-			yield* preferences.graphicsPreferences.writeFx("shadows", false);
-			yield* preferences.graphicsPreferences.writeFx("advancedMaterials", false);
+			yield* preferences.updateFx({
+				sound: {
+					music: 37,
+				},
+			});
+			yield* preferences.updateFx({
+				cheats: true,
+			});
+			yield* preferences.updateFx({
+				language: "cs",
+			});
+			yield* preferences.updateFx({
+				cursorSize: 64,
+			});
+			yield* preferences.updateFx({
+				tutorialSeen: true,
+			});
+			yield* preferences.updateFx({
+				simpleMode: true,
+			});
+			yield* preferences.updateFx({
+				graphics: {
+					shadows: false,
+				},
+			});
+			yield* preferences.updateFx({
+				graphics: {
+					advancedMaterials: false,
+				},
+			});
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(1);
 			expect(readFn).toHaveBeenCalledTimes(1);
-			yield* preferences.gameOnboardingPreferences.writeFx(false);
-			expect(yield* preferences.gameOnboardingPreferences.readFx).toBe(false);
+			yield* preferences.updateFx({
+				tutorialSeen: false,
+			});
+			expect((yield* preferences.readFx).tutorialSeen).toBe(false);
 			yield* TestClock.adjust(1000);
 			expect(saved).toHaveLength(2);
 			expect(saved[1]?.tutorialSeen).toBe(false);
@@ -116,14 +164,28 @@ it.effect(
 						}
 					}),
 			});
-			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+			yield* preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			});
 			const advancing = yield* Effect.forkChild(TestClock.adjust(1000));
 			yield* Deferred.await(entered);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 37);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
-			yield* preferences.cheatPreferences.writeFx(true);
-			expect((yield* preferences.soundPreferences.readFx).music).toBe(50);
-			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
+			yield* preferences.updateFx({
+				sound: {
+					music: 37,
+				},
+			});
+			yield* preferences.updateFx({
+				sound: {
+					music: 50,
+				},
+			});
+			yield* preferences.updateFx({
+				cheats: true,
+			});
+			expect((yield* preferences.readFx).sound.music).toBe(50);
+			expect((yield* preferences.readFx).cheats).toBe(true);
 			expect(saved).toHaveLength(1);
 			yield* Deferred.succeed(release, undefined);
 			yield* Fiber.join(advancing);
@@ -148,11 +210,21 @@ it.effect("quietly retries only the latest accepted snapshot after failed persis
 					return rejected ? Effect.fail(new Error("Storage offline")) : Effect.void;
 				}),
 		});
-		yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+		yield* preferences.updateFx({
+			sound: {
+				music: 25,
+			},
+		});
 		yield* TestClock.adjust(1000);
-		expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
-		yield* preferences.cheatPreferences.writeFx(true);
-		yield* preferences.soundPreferences.writeVolumeFx("music", 37);
+		expect((yield* preferences.readFx).sound.music).toBe(25);
+		yield* preferences.updateFx({
+			cheats: true,
+		});
+		yield* preferences.updateFx({
+			sound: {
+				music: 37,
+			},
+		});
 		rejected = false;
 		yield* TestClock.adjust(4999);
 		expect(saved).toHaveLength(1);
@@ -186,10 +258,18 @@ it.effect(
 						}
 					}),
 			}).pipe(Scope.provide(scope));
-			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+			yield* preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			});
 			const advancing = yield* Effect.forkChild(TestClock.adjust(1000));
 			yield* Deferred.await(entered);
-			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+			yield* preferences.updateFx({
+				sound: {
+					music: 50,
+				},
+			});
 			const closing = yield* Effect.forkChild(Scope.close(scope, Exit.void));
 			yield* Effect.yieldNow;
 			expect(closing.pollUnsafe()).toBeUndefined();
@@ -201,9 +281,13 @@ it.effect(
 				25,
 				50,
 			]);
-			expect((yield* Effect.result(preferences.cheatPreferences.writeFx(true)))._tag).toBe(
-				"Failure",
-			);
+			expect(
+				(yield* Effect.result(
+					preferences.updateFx({
+						cheats: true,
+					}),
+				))._tag,
+			).toBe("Failure");
 		}),
 );
 
@@ -215,11 +299,14 @@ it.effect("rejects an oversized update before accepting memory or scheduling per
 			writeFx: writeFn,
 		});
 		expect(
-			(yield* Effect.result(preferences.lastPlayedPackage.writeFx("x".repeat(16 * 1024))))
-				._tag,
+			(yield* Effect.result(
+				preferences.updateFx({
+					lastPackageId: "x".repeat(16 * 1024),
+				}),
+			))._tag,
 		).toBe("Failure");
-		expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
-		expect(yield* preferences.lastPlayedPackage.readFx).toBeNull();
+		expect((yield* preferences.readFx).sound).toEqual(defaultSoundSettings);
+		expect((yield* preferences.readFx).lastPackageId).toBeNull();
 		yield* TestClock.adjust(1000);
 		expect(writeFn).not.toHaveBeenCalled();
 	}),
@@ -242,13 +329,9 @@ it.effect(
 				}),
 				writeFx: writeFn,
 			});
-			expect((yield* Effect.result(preferences.cheatPreferences.readFx))._tag).toBe(
-				"Failure",
-			);
-			expect((yield* Effect.result(preferences.cheatPreferences.readFx))._tag).toBe(
-				"Failure",
-			);
-			expect(yield* preferences.cheatPreferences.readFx).toBe(false);
+			expect((yield* Effect.result(preferences.readFx))._tag).toBe("Failure");
+			expect((yield* Effect.result(preferences.readFx))._tag).toBe("Failure");
+			expect((yield* preferences.readFx).cheats).toBe(false);
 			yield* TestClock.adjust(1000);
 			expect(readFn).toHaveBeenCalledTimes(3);
 			expect(writeFn).not.toHaveBeenCalled();
@@ -275,10 +358,18 @@ it.effect(
 			}).pipe(Scope.provide(scope));
 			return yield* Effect.gen(function* () {
 				const accepted = yield* Effect.forkChild(
-					preferences.soundPreferences.writeVolumeFx("music", 25),
+					preferences.updateFx({
+						sound: {
+							music: 25,
+						},
+					}),
 				);
 				yield* Deferred.await(entered);
-				const queued = yield* Effect.forkChild(preferences.cheatPreferences.writeFx(true));
+				const queued = yield* Effect.forkChild(
+					preferences.updateFx({
+						cheats: true,
+					}),
+				);
 				yield* Fiber.interrupt(queued);
 				const closing = yield* Effect.forkChild(Scope.close(scope, Exit.void));
 				yield* Effect.yieldNow;

@@ -1,11 +1,12 @@
-// long-file: 297 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
+// long-file: 312 lines; two createGameFx global-preference adoption scenarios, during drag/restore and during bootstrap; the bulk is the scripted preference, Worker and save steps each one walks.
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 
 import { Effect, Exit, Layer, Scope } from "effect";
@@ -34,9 +35,17 @@ describe("createGameFx preferences", () => {
 			}).pipe(Scope.provide(scope)),
 		);
 		const selectFn = async (simpleMode: boolean, cheats: boolean) => {
-			await Effect.runPromise(preferences.simpleModePreferences.writeFx(simpleMode));
+			await Effect.runPromise(
+				preferences.updateFx({
+					simpleMode,
+				}),
+			);
 			registry.set(SimpleModePreferenceAtom, simpleMode);
-			await Effect.runPromise(preferences.cheatPreferences.writeFx(cheats));
+			await Effect.runPromise(
+				preferences.updateFx({
+					cheats,
+				}),
+			);
 			registry.set(CheatAvailabilityAtom, cheats);
 		};
 		const loadFn = () =>
@@ -45,8 +54,10 @@ describe("createGameFx preferences", () => {
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
-					simpleModePreferences: preferences.simpleModePreferences,
-					cheatPreferences: preferences.cheatPreferences,
+					preferences: {
+						...FixedPreferences,
+						...preferences,
+					},
 					registry,
 				}),
 			);
@@ -191,16 +202,17 @@ describe("createGameFx preferences", () => {
 			}).pipe(Scope.provide(scope)),
 		);
 		const registry = RendererAtomRegistry;
-		const cheatRead = Promise.withResolvers<void>();
-		const releaseCheatRead = Promise.withResolvers<void>();
+		const bootstrapRead = Promise.withResolvers<void>();
+		const releaseBootstrapRead = Promise.withResolvers<void>();
 		const writeAcknowledged = Promise.withResolvers<void>();
 		await Effect.runPromise(
 			RendererRuntime.installFx(
-				Layer.succeed(SimpleModePreferences, {
-					readFx: preferences.simpleModePreferences.readFx,
-					writeFx: (selected) =>
-						preferences.simpleModePreferences
-							.writeFx(selected)
+				Layer.succeed(Preferences, {
+					...FixedPreferences,
+					readFx: preferences.readFx,
+					updateFx: (patch) =>
+						preferences
+							.updateFx(patch)
 							.pipe(Effect.andThen(Effect.promise(() => writeAcknowledged.promise))),
 				}),
 			),
@@ -212,35 +224,38 @@ describe("createGameFx preferences", () => {
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 				registry,
-				simpleModePreferences: preferences.simpleModePreferences,
-				cheatPreferences: {
-					readFx: Effect.promise(() => {
-						cheatRead.resolve();
-						return releaseCheatRead.promise;
-					}).pipe(Effect.andThen(preferences.cheatPreferences.readFx)),
-					writeFx: preferences.cheatPreferences.writeFx,
+				preferences: {
+					...FixedPreferences,
+					// The provisional bootstrap read predates the accepted write and settles after it.
+					readFx: preferences.readFx.pipe(
+						Effect.tap(() =>
+							Effect.promise(() => {
+								bootstrapRead.resolve();
+								return releaseBootstrapRead.promise;
+							}),
+						),
+					),
+					updateFx: preferences.updateFx,
 				},
 			}),
 		);
 		let game: Awaited<typeof opening> | undefined;
 		try {
-			await cheatRead.promise;
+			await bootstrapRead.promise;
 			registry.set(SettingsCommandAtom, {
 				action: "simple-mode",
 				enabled: true,
 			});
 			await vi.waitFor(async () =>
-				expect(await Effect.runPromise(preferences.simpleModePreferences.readFx)).toBe(
-					true,
-				),
+				expect((await Effect.runPromise(preferences.readFx)).simpleMode).toBe(true),
 			);
 			expect(registry.get(SimpleModePreferenceAtom)).toBe(false);
 			unmountFn();
 			writeAcknowledged.resolve();
 			await vi.waitFor(() => expect(registry.get(SimpleModePreferenceAtom)).toBe(true));
-			releaseCheatRead.resolve();
+			releaseBootstrapRead.resolve();
 			game = await opening;
-			expect(await Effect.runPromise(preferences.simpleModePreferences.readFx)).toBe(true);
+			expect((await Effect.runPromise(preferences.readFx)).simpleMode).toBe(true);
 			expect(registry.get(SimpleModePreferenceAtom)).toBe(true);
 			const stopBoardFn = game.observeBoardFn();
 			const board = await game.requestFn({
@@ -286,7 +301,7 @@ describe("createGameFx preferences", () => {
 			stopBoardFn();
 		} finally {
 			writeAcknowledged.resolve();
-			releaseCheatRead.resolve();
+			releaseBootstrapRead.resolve();
 			const opened = game ?? (await opening);
 			await Effect.runPromise(opened.disposeWithoutSaveFx);
 			unmountFn();

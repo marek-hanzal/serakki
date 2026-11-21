@@ -11,7 +11,6 @@ export const ParityScenarioSchema = z.strictObject({
 	config: z.strictObject({
 		kind: z.enum([
 			"authored",
-			"compiled",
 			"core",
 		]),
 		value: z.unknown(),

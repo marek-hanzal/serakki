@@ -1,5 +1,4 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { expect, it } from "vitest";
@@ -41,7 +40,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 	const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 	try {
 		await fixture.openFn({
-			config: compileGameConfigFn(config),
+			config,
 		});
 		await fixture.requestFn({
 			op: "session.activate",

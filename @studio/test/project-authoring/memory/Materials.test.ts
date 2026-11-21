@@ -5,7 +5,7 @@ import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/cr
 import { prepareProjectMaterialsFx } from "~studio/project-authoring/fx/prepareProjectMaterialsFx";
 import { withNodeImageProcessingFx } from "~studio/image-processing/fx/withNodeImageProcessingFx";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~studio/project-authoring/schema/ProjectCommitPayloadSchema";
 import {

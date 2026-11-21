@@ -1,5 +1,4 @@
 // long-file: 318 lines; studio.relocateItem scenarios on one Worker server fixture; the main proof walks paid work, clocks, Counters and nested Inventory through one relocation.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -27,7 +26,7 @@ it("relocates exact live owners without losing paid work, clocks, Counters or In
 	const authored = structuredClone(config);
 	try {
 		await fixture.openFn({
-			config: compileGameConfigFn(config),
+			config,
 			initial: {
 				kind: "restore",
 				checkpoint,
@@ -271,7 +270,7 @@ it("rejects fixture relocation outside a Manual ephemeral session before mutatio
 		const fixture = await Effect.runPromise(createGameWorkerServerFixtureFx());
 		try {
 			await fixture.openFn({
-				config: compileGameConfigFn(config),
+				config,
 				initial: {
 					kind: "restore",
 					checkpoint,

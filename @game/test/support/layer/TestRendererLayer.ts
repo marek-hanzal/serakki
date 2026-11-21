@@ -1,8 +1,4 @@
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { PlatformOverlay } from "~/platform-overlay/service/PlatformOverlay";
 import { PlatformOverlayError } from "~/platform-overlay/error/PlatformOverlayError";
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
@@ -24,11 +20,9 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
-import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -38,8 +32,6 @@ import { createRendererLifecycleFx } from "~/application-runtime/fx/createRender
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
-import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -114,27 +106,8 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 		),
 	),
 	Layer.effect(
-		LastPlayedPackage,
-		createTestLastPlayedPackageFx(() => readTestRendererApiFn().launcher),
-	),
-	Layer.effect(
 		ApplicationUserData,
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
-	),
-);
-
-const GamePreferencesLayer = Layer.unwrap(
-	createPreferencesFx({
-		readFx: Effect.succeed(null),
-		writeFx: () => Effect.void,
-	}).pipe(
-		Effect.map((preferences) =>
-			Layer.mergeAll(
-				Layer.succeed(SimpleModePreferences, preferences.simpleModePreferences),
-				Layer.succeed(GameOnboardingPreferences, preferences.gameOnboardingPreferences),
-				Layer.succeed(GraphicsPreferences, preferences.graphicsPreferences),
-			),
-		),
 	),
 );
 
@@ -147,14 +120,7 @@ const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 ).pipe(Layer.provideMerge(InstalledStorageLayer));
 
 const PreferencesLayer = Layer.mergeAll(
-	Layer.effect(
-		SoundPreferences,
-		createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-	),
-	Layer.effect(
-		CheatAvailabilityPreferences,
-		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
-	),
+	Layer.effect(Preferences, createTestPreferencesFx()),
 	Layer.effect(
 		WindowModePreferences,
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
@@ -170,7 +136,6 @@ const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
 			RendererAtomRegistryLayer,
 			InstalledStorageLayer,
 			RendererPlatformCapabilitiesLayer,
-			GamePreferencesLayer,
 			RendererProcessCapabilitiesLayer,
 		),
 	),

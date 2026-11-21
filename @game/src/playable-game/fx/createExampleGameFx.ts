@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
@@ -25,7 +25,7 @@ export const createExampleGameFx = Effect.fn("createExampleGameFx")(function* ({
 	const session = yield* createGameWorkerClientFx({
 		sessionId: yield* yield* RuntimeIdentityFx,
 		open: {
-			config: serializeCompiledGameConfigFn(config),
+			config: serializeGameConfigFn(config),
 			initial: {
 				kind: "new",
 			},

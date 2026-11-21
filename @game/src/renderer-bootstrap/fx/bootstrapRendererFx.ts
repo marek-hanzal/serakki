@@ -1,8 +1,5 @@
 import type { RegisteredRouter } from "@tanstack/react-router";
-import { bootstrapSimpleModeFx } from "~/application-settings/fx/bootstrapSimpleModeFx";
-import { bootstrapGameLanguageFx } from "~/game-language/fx/bootstrapGameLanguageFx";
-import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
-import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
+import { bootstrapPreferencesFx } from "~/application-settings/fx/bootstrapPreferencesFx";
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
 import { Deferred, Effect, Exit, Option, Scope } from "effect";
@@ -81,10 +78,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 				);
 				yield* bootstrapRendererLifecycleFx();
 				yield* bootstrapWindowModeSyncFx();
-				yield* bootstrapGameLanguageFx();
-				yield* bootstrapCursorSizeFx();
-				yield* bootstrapGraphicsSettingsFx();
-				yield* bootstrapSimpleModeFx();
+				yield* bootstrapPreferencesFx();
 				yield* bootstrapLauncherFx();
 
 				yield* bootstrapRendererControlledCloseFx({

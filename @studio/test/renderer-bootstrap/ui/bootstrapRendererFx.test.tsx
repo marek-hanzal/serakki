@@ -19,9 +19,9 @@ import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/crea
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { bootstrapRendererFx } from "~studio/renderer-bootstrap/fx/bootstrapRendererFx";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
 import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";

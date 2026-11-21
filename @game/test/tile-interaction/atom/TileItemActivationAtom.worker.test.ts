@@ -5,7 +5,6 @@ import { isMatching } from "ts-pattern";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -54,7 +53,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: compileGameConfigFn(config),
+					config,
 					initial: {
 						kind: "new",
 					},

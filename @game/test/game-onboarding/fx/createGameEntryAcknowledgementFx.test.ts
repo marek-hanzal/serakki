@@ -1,6 +1,8 @@
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createGameEntryAcknowledgementFx } from "~/game-onboarding/fx/createGameEntryAcknowledgementFx";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -15,12 +17,13 @@ const saveReceipt: GameWorkerProtocolSchema.SaveReceipt = {
 
 it("keeps a newer explicit tutorial reset when an earlier Board acknowledgement crosses the Worker boundary", async () => {
 	const scope = Effect.runSync(Scope.make());
-	const preferences = await Effect.runPromise(
+	const host = await Effect.runPromise(
 		createPreferencesFx({
 			readFx: Effect.succeed(null),
 			writeFx: () => Effect.void,
 		}).pipe(Scope.provide(scope)),
 	);
+	const preferences = await Effect.runPromise(createTestPreferencesFx(host));
 	const fixture = createGameWorkerClientFixture();
 	const ack = Promise.withResolvers<{
 		changed: boolean;
@@ -36,18 +39,22 @@ it("keeps a newer explicit tutorial reset when an earlier Board acknowledgement 
 	const owner = await Effect.runPromise(
 		createGameEntryAcknowledgementFx({
 			game: fixture.client,
-			preferences: preferences.gameOnboardingPreferences,
+			preferences,
 		}),
 	);
 	try {
 		const first = Effect.runPromise(owner.acknowledgeFx);
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(1));
-		await Effect.runPromise(preferences.gameOnboardingPreferences.writeFx(false));
+		await Effect.runPromise(
+			preferences.updateFx({
+				tutorialSeen: false,
+			}),
+		);
 		ack.resolve({
 			changed: true,
 		});
 		expect(await first).toBe(true);
-		expect(await Effect.runPromise(preferences.gameOnboardingPreferences.readFx)).toBe(false);
+		expect((await Effect.runPromise(host.readFx)).tutorialSeen).toBe(false);
 		expect(fixture.requestFn.mock.calls.map(([request]) => request.op)).toEqual([
 			"game.acknowledgeEntry",
 			"save.flush",
@@ -65,12 +72,13 @@ it("keeps a newer explicit tutorial reset when an earlier Board acknowledgement 
 
 it("retires admission and joins the accepted durable save after its Board waiter is interrupted", async () => {
 	const scope = Effect.runSync(Scope.make());
-	const preferences = await Effect.runPromise(
+	const host = await Effect.runPromise(
 		createPreferencesFx({
 			readFx: Effect.succeed(null),
 			writeFx: () => Effect.void,
 		}).pipe(Scope.provide(scope)),
 	);
+	const preferences = await Effect.runPromise(createTestPreferencesFx(host));
 	const fixture = createGameWorkerClientFixture();
 	const flush = Promise.withResolvers<GameWorkerProtocolSchema.SaveReceipt>();
 	fixture.requestFn
@@ -88,7 +96,7 @@ it("retires admission and joins the accepted durable save after its Board waiter
 	const owner = await Effect.runPromise(
 		createGameEntryAcknowledgementFx({
 			game: fixture.client,
-			preferences: preferences.gameOnboardingPreferences,
+			preferences,
 		}),
 	);
 	const controller = new AbortController();
@@ -97,7 +105,7 @@ it("retires admission and joins the accepted durable save after its Board waiter
 	});
 	try {
 		await vi.waitFor(() => expect(fixture.requestFn).toHaveBeenCalledTimes(2));
-		expect(await Effect.runPromise(preferences.gameOnboardingPreferences.readFx)).toBe(true);
+		expect((await Effect.runPromise(host.readFx)).tutorialSeen).toBe(true);
 		controller.abort();
 		await caller;
 		let retired = false;
@@ -123,20 +131,18 @@ it("does not write a preference or flush when the exact save was already acknowl
 	fixture.requestFn.mockResolvedValueOnce({
 		changed: false,
 	});
-	const acknowledgeIfUnchangedFx = vi.fn(() => Effect.void);
+	const acknowledgeTutorialIfUnchangedFx = vi.fn(() => Effect.void);
 	const owner = await Effect.runPromise(
 		createGameEntryAcknowledgementFx({
 			game: fixture.client,
 			preferences: {
-				readFx: Effect.succeed(false),
-				writeFx: () => Effect.void,
-				readWriteRevisionFn: () => 0,
-				acknowledgeIfUnchangedFx,
+				...FixedPreferences,
+				acknowledgeTutorialIfUnchangedFx,
 			},
 		}),
 	);
 	expect(await Effect.runPromise(owner.acknowledgeFx)).toBe(false);
-	expect(acknowledgeIfUnchangedFx).not.toHaveBeenCalled();
+	expect(acknowledgeTutorialIfUnchangedFx).not.toHaveBeenCalled();
 	expect(fixture.requestFn).toHaveBeenCalledTimes(1);
 	await Effect.runPromise(owner.retireFx);
 });

@@ -2,9 +2,8 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { Effect } from "effect";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { encodeGameProjectFileStemFn } from "~/game-directory/fn/encodeGameProjectFileStemFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
@@ -51,7 +50,7 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 			serializeGameConfigFn(current.config),
 		);
 		if (
-			JSON.stringify(normalizeGameConfigFn(compileGameConfigFn(config))) !==
+			JSON.stringify(normalizeGameConfigFn(config)) !==
 			JSON.stringify(normalizeGameConfigFn(artifact.pack.config))
 		)
 			return yield* Effect.fail(new Error("The project changed. Build again before saving."));

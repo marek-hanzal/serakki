@@ -60,7 +60,7 @@ export const createEngineWorkerExecutionFx = (
 		isSavingEnabledFn,
 		writeSaveFx,
 	}) {
-		const config = prepareGameConfigFn(open.config, "compiled");
+		const config = prepareGameConfigFn(open.config);
 		const binding = yield* bindingFx;
 		const initial =
 			open.initial.kind === "restore"

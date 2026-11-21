@@ -15,7 +15,7 @@ import { PatchTranslationsInputSchema } from "~studio/authoring-mcp/schema/Patch
 import { JsonToolInputSchema } from "~studio/authoring-mcp/schema/JsonToolInputSchema";
 import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
 import { PackTranslationLanguageSchema } from "~/pack-translation/schema/PackTranslationLanguageSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { StudioMcpConfigTools } from "~studio/authoring-mcp/type/StudioMcpConfigTools";
 

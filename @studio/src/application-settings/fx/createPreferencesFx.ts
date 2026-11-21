@@ -3,9 +3,9 @@ import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailure
 import { CursorSize } from "~/application-settings/constant/CursorSize";
 import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
-import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
-import type { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import { type SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import type { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
+import type { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
+import { type SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 import { PreferencesSchema } from "~studio/application-settings/schema/PreferencesSchema";
 export namespace createPreferencesFx {

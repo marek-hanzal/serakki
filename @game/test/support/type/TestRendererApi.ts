@@ -1,12 +1,9 @@
-import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
-import type { SoundSettings } from "~/application-settings/type/SoundSettings";
-import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
+import type { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
+import type { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
 
 /** Synthetic callbacks for isolated product scenarios; production transport has owning HTTP suites. */
 export namespace TestRendererApi {
@@ -52,20 +49,9 @@ export namespace TestRendererApi {
 			readonly importFn: (sourcePath: string) => Promise<GameDirectoryFile>;
 			readonly removeFn: (packageId: string) => Promise<void>;
 		};
-		readonly cheats: {
-			readonly readAvailableFn: () => Promise<CheatAvailabilitySchema.Type>;
-			readonly writeAvailableFn: (available: CheatAvailabilitySchema.Type) => Promise<void>;
-		};
-		readonly sound: {
-			readonly readFn: () => Promise<SoundSettings>;
-			readonly writeFn: (
-				channel: SoundChannelSchema.Type,
-				volume: SoundVolumeSchema.Type,
-			) => Promise<void>;
-		};
-		readonly launcher: {
-			readonly readLastPackageIdFn: () => Promise<OpaqueIdSchema.Type | null>;
-			readonly writeLastPackageIdFn: (packageId: OpaqueIdSchema.Type) => Promise<void>;
+		readonly preferences: {
+			readonly readFn: () => Promise<PreferencesSchema.Type>;
+			readonly updateFn: (patch: PreferencesPatchSchema.Type) => Promise<void>;
 		};
 		readonly save: {
 			readonly readFn: (key: SaveKey, slot?: SaveSlot) => Promise<Uint8Array | null>;

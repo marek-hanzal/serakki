@@ -1,4 +1,4 @@
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom

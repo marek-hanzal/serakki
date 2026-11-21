@@ -9,7 +9,6 @@ import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVers
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createPackageAudioFx } from "~/game-audio/fx/createPackageAudioFx";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixture";
 
@@ -31,7 +30,7 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 	resourceSessionId: `${packageId}:resources`,
 	source: "bundled",
 	overridesBundled: false,
-	config: compileGameConfigFn({
+	config: {
 		...testGameDirectoryConfig,
 		meta: {
 			...testGameDirectoryConfig.meta,
@@ -65,7 +64,7 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 				"job:started": U.cue,
 			},
 		},
-	}),
+	},
 	resources: [
 		{
 			uid: U.theme,

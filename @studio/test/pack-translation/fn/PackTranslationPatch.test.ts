@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { match } from "ts-pattern";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createPackTranslationIndexFn } from "~/pack-translation/fn/createPackTranslationIndexFn";
 import { exportPackTranslationsFn } from "~studio/pack-translation/fn/exportPackTranslationsFn";
 import { importPackTranslationsFn } from "~studio/pack-translation/fn/importPackTranslationsFn";

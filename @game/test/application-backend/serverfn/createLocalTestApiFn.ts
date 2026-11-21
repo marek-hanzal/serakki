@@ -14,12 +14,6 @@ import { savesWriteFn } from "~/game-persistence/serverfn/savesWriteFn";
 import { savesRestoreFn } from "~/game-persistence/serverfn/savesRestoreFn";
 import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
 import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
-import { preferencesCheatsReadFn } from "~/application-backend/serverfn/preferencesCheatsReadFn";
-import { preferencesCheatsWriteFn } from "~/application-backend/serverfn/preferencesCheatsWriteFn";
-import { preferencesSoundReadFn } from "~/application-backend/serverfn/preferencesSoundReadFn";
-import { preferencesSoundWriteFn } from "~/application-backend/serverfn/preferencesSoundWriteFn";
-import { preferencesLastPlayedReadFn } from "~/application-backend/serverfn/preferencesLastPlayedReadFn";
-import { preferencesLastPlayedWriteFn } from "~/application-backend/serverfn/preferencesLastPlayedWriteFn";
 import { diagnosticsBatchFn } from "~/application-backend/serverfn/diagnosticsBatchFn";
 import { Effect } from "effect";
 import { type LocalBackend } from "~/application-backend/service/LocalBackend";
@@ -36,12 +30,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/games/register": gamesRegisterFn,
 	"/api/games/remove": gamesRemoveFn,
 	"/api/games/release": gamesReleaseFn,
-	"/api/preferences/cheats/read": preferencesCheatsReadFn,
-	"/api/preferences/cheats/write": preferencesCheatsWriteFn,
-	"/api/preferences/sound/read": preferencesSoundReadFn,
-	"/api/preferences/sound/write": preferencesSoundWriteFn,
-	"/api/preferences/last-played/read": preferencesLastPlayedReadFn,
-	"/api/preferences/last-played/write": preferencesLastPlayedWriteFn,
 	"/api/diagnostics/batch": diagnosticsBatchFn,
 };
 

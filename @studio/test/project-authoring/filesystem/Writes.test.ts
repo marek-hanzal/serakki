@@ -1,7 +1,7 @@
 // long-file: 406 lines; filesystem project write scenarios: root rekey, external Item edits, Image byte replacement and Music staging drain share one native project harness.
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { copySpaceFx } from "~studio/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~studio/space-authoring/fx/deleteSpaceFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

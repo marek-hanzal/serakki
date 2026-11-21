@@ -14,18 +14,14 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
-import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { TestPreferences } from "~test/support/TestPreferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 
@@ -33,51 +29,27 @@ export const gameIdentity = {
 	...createInstalledGameFixture().game,
 	requestFn: vi.fn(() => Promise.reject(new Error("Navigation must not change Simple mode."))),
 };
-export const soundWriteFn = vi.fn<SoundPreferences["writeVolumeFx"]>(() => Effect.void);
-export const languageWriteFn = vi.fn<GameLanguagePreferences["writeFx"]>(() => Effect.void);
-export const cheatWriteFn = vi.fn<CheatAvailabilityPreferences["writeFx"]>(() => Effect.void);
+export const updatePreferencesFn = vi.fn<Preferences["updateFx"]>(() => Effect.void);
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() =>
 	Effect.runPromise(
 		RendererRuntime.installFx(
-			Layer.mergeAll(
-				Layer.succeed(SimpleModePreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: () => Effect.void,
+			Layer.succeed(Preferences, {
+				...FixedPreferences,
+				readFx: Effect.succeed({
+					...TestPreferences,
+					cursorSize: 48,
+					tutorialSeen: true,
 				}),
-				Layer.succeed(GameOnboardingPreferences, {
-					readWriteRevisionFn: () => 0,
-					acknowledgeIfUnchangedFx: () => Effect.void,
-					readFx: Effect.succeed(true),
-					writeFx: () => Effect.void,
-				}),
-				Layer.succeed(CursorSizePreferences, {
-					readFx: Effect.succeed(48),
-					writeFx: () => Effect.void,
-				}),
-				Layer.succeed(GameLanguagePreferences, {
-					readFx: Effect.succeed("en" as const),
-					writeFx: (language) => Effect.suspend(() => languageWriteFn(language)),
-				}),
-				Layer.succeed(SoundPreferences, {
-					readFx: Effect.succeed(defaultSoundSettings),
-					writeVolumeFx: (channel, volume) =>
-						Effect.suspend(() => soundWriteFn(channel, volume)),
-				}),
-				Layer.succeed(CheatAvailabilityPreferences, {
-					readFx: Effect.succeed(false),
-					writeFx: (available) => Effect.suspend(() => cheatWriteFn(available)),
-				}),
-			),
+				updateFx: (patch) => Effect.suspend(() => updatePreferencesFn(patch)),
+			}),
 		),
 	),
 );
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
-	soundWriteFn.mockReset().mockReturnValue(Effect.void);
-	cheatWriteFn.mockReset().mockReturnValue(Effect.void);
-	languageWriteFn.mockReset().mockReturnValue(Effect.void);
+	updatePreferencesFn.mockReset().mockReturnValue(Effect.void);
 });
 afterAll(async () => {
 	await RendererRuntime.dispose();

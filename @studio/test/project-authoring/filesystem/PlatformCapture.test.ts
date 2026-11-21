@@ -3,7 +3,7 @@ import { Effect, FileSystem, Path } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { createFilesystemStudioProjectRepositoryFx } from "~studio/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 

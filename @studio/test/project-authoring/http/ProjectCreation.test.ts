@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";
 import { createHttpProjectRepositoryFx } from "~studio/project-authoring/fx/createHttpProjectRepositoryFx";

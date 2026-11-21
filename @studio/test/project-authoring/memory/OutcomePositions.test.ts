@@ -2,7 +2,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import {

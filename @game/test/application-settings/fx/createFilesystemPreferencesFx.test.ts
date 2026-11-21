@@ -49,7 +49,7 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 						}),
 					),
 				);
-				const exit = yield* Effect.exit(preferences.soundPreferences.readFx);
+				const exit = yield* Effect.exit(preferences.readFx);
 				expect(Exit.isFailure(exit)).toBe(true);
 				if (!Exit.isFailure(exit)) throw new Error("Mixed NotFound seeded preferences");
 				expect(exit.cause.reasons).toHaveLength(1);
@@ -59,7 +59,7 @@ it("does not seed defaults from NotFound combined with a defect or interruption"
 				expect(fatal.defect.reasons).toMatchObject(
 					cause.reasons.map(({ annotations: _, ...reason }) => reason),
 				);
-				expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
+				expect((yield* preferences.readFx).sound.music).toBe(37);
 				expect(reads).toBe(2);
 			}),
 		).pipe(Effect.provide(NodeServices.layer)),
@@ -124,7 +124,11 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					}),
 				);
 				return yield* Effect.gen(function* () {
-					yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+					yield* preferences.updateFx({
+						sound: {
+							music: 25,
+						},
+					});
 					const exit = yield* Effect.exit(Scope.close(owner, Exit.void));
 					expect(lowerClosed).toBe(true);
 					expect(new TextDecoder().decode(yield* fileSystem.readFile(target))).toBe(
@@ -162,7 +166,11 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 					expect(
 						Exit.isFailure(
 							yield* Effect.exit(
-								preferences.soundPreferences.writeVolumeFx("music", 99),
+								preferences.updateFx({
+									sound: {
+										music: 99,
+									},
+								}),
 							),
 						),
 					).toBe(true);
@@ -171,7 +179,11 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 							root,
 						}).pipe(
 							Effect.flatMap((fresh) =>
-								fresh.soundPreferences.writeVolumeFx("music", 50),
+								fresh.updateFx({
+									sound: {
+										music: 50,
+									},
+								}),
 							),
 						),
 					);

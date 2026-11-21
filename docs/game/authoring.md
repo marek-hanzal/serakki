@@ -10,7 +10,7 @@ The map of the authored game contract: the completed Config aggregate, cross-sch
 | Domain | Owns | Public entrypoints |
 | --- | --- | --- |
 | `game-value` | Foundational immutable identity, required text, quantity and whole-millisecond time schemas | [`IdSchema`](../../@game/src/game-value/schema/IdSchema.ts), [`TimeSchema`](../../@game/src/game-value/schema/TimeSchema.ts) |
-| `game-config` | Completed authored aggregate and its loaded form | [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts), [`CompiledGameConfigSchema`](../../@game/src/game-config/schema/CompiledGameConfigSchema.ts) |
+| `game-config` | Completed authored aggregate and its prepared form | [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts), [`prepareGameConfigFn`](../../@game/src/game-config/fn/prepareGameConfigFn.ts) |
 | `item-definition` | Item vocabulary, quantities, selectors and Artwork/lighting capabilities | [`ItemSchema`](../../@game/src/item-definition/schema/ItemSchema.ts), [`SelectorSchema`](../../@game/src/item-definition/schema/SelectorSchema.ts) |
 | `outcome` | Outcome operations and the shared sequence/roll/weighted-set plan forms | [`OutcomeSchema`](../../@game/src/outcome/schema/OutcomeSchema.ts), [`OutcomePlanSchema`](../../@game/src/outcome/schema/OutcomePlanSchema.ts) |
 | `group` | Project Group identities and names; membership stays on Item definitions | [`GroupSchema`](../../@game/src/group/schema/GroupSchema.ts) |
@@ -37,9 +37,9 @@ read one project.json + declared typed media
 → completed GameConfig parse
 → semantic and typed-resource-reference validation
 → assert no errors
-→ Build: simplify authored programs and compile immutable Board topology
+→ Build: simplify authored programs
 → Build: write compiled pack.json and flat resource bodies
-→ Game: parse pack.json, gate the writer major and resolve declared media lazily
+→ Game: parse pack.json, gate the writer major, prepare the Config once and resolve declared media lazily
 ```
 
 ### Source admission
@@ -57,9 +57,9 @@ read one project.json + declared typed media
 
 ### Compiled pack
 
-- [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts) owns the compiled `pack.json`; its `config` adds required immutable `spaces[].topology` ([`CompiledGameConfigSchema`](../../@game/src/game-config/schema/CompiledGameConfigSchema.ts)).
-- [`compileSpaceTopologyFn`](../../@game/src/space/fn/compileSpaceTopologyFn.ts) owns topology tables. Cell indices are storage addresses, not identities. Topology holds no occupancy, target, path, predicate result or invalidation policy.
-- Authored serialization omits topology; [`prepareGameConfigFn`](../../@game/src/game-config/fn/prepareGameConfigFn.ts) prepares it once for authored Config and preserves already compiled tables.
+- [`GamePackSchema`](../../@game/src/game-pack/schema/GamePackSchema.ts) owns the compiled `pack.json`; its `config` is a completed [`GameConfigSchema`](../../@game/src/game-config/schema/GameConfigSchema.ts) value, the same shape every authored serialization uses.
+- [`compileSpaceTopologyFn`](../../@game/src/space/fn/compileSpaceTopologyFn.ts) lists a Space's playable cells in row-major order. Topology holds no occupancy, target, path, predicate result or invalidation policy; pathing belongs to the C++ engine.
+- No serialized format carries topology: [`prepareGameConfigFn`](../../@game/src/game-config/fn/prepareGameConfigFn.ts) derives it once per prepared `GameConfig`, and [`serializeGameConfigFn`](../../@game/src/game-config/fn/serializeGameConfigFn.ts) drops it again.
 - Numeric UIDs name flat portable files directly. No filesystem path, URL, source-schema reference, source fragment or sidecar enters the pack.
 - Completed config carries no application target; Game and Mini consume the same config.
 

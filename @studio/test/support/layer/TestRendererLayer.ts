@@ -13,9 +13,9 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
+import { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
+import { SoundPreferences } from "~studio/application-settings/service/SoundPreferences";
 import type { createGameWorkerClientFx as GameWorkerClientFactory } from "~/game-worker/fx/createGameWorkerClientFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";

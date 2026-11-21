@@ -3,7 +3,7 @@ import { StudioTestUids as U } from "~test/project-authoring/support/studioTestP
 import { describe, expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { applyProjectFormDraftFn } from "~studio/project-authoring/fn/applyProjectFormDraftFn";
 import { readProjectFormValuesFn } from "~studio/project-authoring/fn/readProjectFormValuesFn";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";

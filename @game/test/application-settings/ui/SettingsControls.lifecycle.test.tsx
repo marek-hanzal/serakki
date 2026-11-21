@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-import { Effect, Layer } from "effect";
-import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
+import { Effect } from "effect";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
-import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { act, type ComponentProps } from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -11,10 +9,6 @@ import type { useSettingsModel } from "~/application-settings/ui/useSettingsMode
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { buttonByText, renderSettings } from "./Settings.test/fixture";
-
-const writeLanguageFn = vi.fn<(language: GameLanguageSchema.Type) => Promise<void>>(() =>
-	Promise.resolve(),
-);
 
 let latest: useSettingsModel.Output | undefined;
 vi.mock("~/application-settings/ui/ModelProvider", async (importOriginalFn) => {
@@ -56,22 +50,11 @@ const changes = [
 ] as const;
 
 beforeAll(() => {
-	Effect.runSync(
-		RendererRuntime.installFx(
-			Layer.mergeAll(
-				TestRendererLayer,
-				Layer.succeed(GameLanguagePreferences, {
-					readFx: Effect.succeed("en" as const),
-					writeFx: (language) => Effect.tryPromise(() => writeLanguageFn(language)),
-				}),
-			),
-		),
-	);
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 beforeEach(() => {
 	latest = undefined;
-	writeLanguageFn.mockReset().mockResolvedValue(undefined);
 });
 afterAll(() => RendererRuntime.dispose());
 
@@ -95,18 +78,25 @@ it.each(changes.slice(1))(
 			invokeFn(old);
 		});
 		expect(f.writeWindowMode).not.toHaveBeenCalled();
-		expect(f.writeCheatAvailability).not.toHaveBeenCalled();
-		expect(f.writeSound).not.toHaveBeenCalled();
-		expect(writeLanguageFn).not.toHaveBeenCalled();
+		expect(f.updatePreferences).not.toHaveBeenCalled();
 		await act(async () => invokeFn(readModelFn()));
 		await vi.waitFor(() => {
 			if (name === "window mode")
 				expect(f.writeWindowMode).toHaveBeenCalledExactlyOnceWith("bordered");
 			if (name === "cheat availability")
-				expect(f.writeCheatAvailability).toHaveBeenCalledExactlyOnceWith(true);
-			if (name === "language") expect(writeLanguageFn).toHaveBeenCalledExactlyOnceWith("cs");
+				expect(f.updatePreferences).toHaveBeenCalledExactlyOnceWith({
+					cheats: true,
+				});
+			if (name === "language")
+				expect(f.updatePreferences).toHaveBeenCalledExactlyOnceWith({
+					language: "cs",
+				});
 			if (name === "sound volume")
-				expect(f.writeSound).toHaveBeenCalledExactlyOnceWith("master", 35);
+				expect(f.updatePreferences).toHaveBeenCalledExactlyOnceWith({
+					sound: {
+						master: 35,
+					},
+				});
 		});
 	},
 );
@@ -136,9 +126,7 @@ it("rejects all preference callbacks in the same stack as Back and throughout it
 			for (const change of changes) change.invokeFn(readModelFn());
 		});
 		expect(f.writeWindowMode).not.toHaveBeenCalled();
-		expect(f.writeCheatAvailability).not.toHaveBeenCalled();
-		expect(f.writeSound).not.toHaveBeenCalled();
-		expect(writeLanguageFn).not.toHaveBeenCalled();
+		expect(f.updatePreferences).not.toHaveBeenCalled();
 	} finally {
 		await act(async () => leaving.resolve());
 	}
@@ -157,7 +145,7 @@ it.each([
 			"/settings/sound",
 		]);
 		const saving = Promise.withResolvers<void>();
-		const writeFn = kind === "sound" ? f.writeSound : writeLanguageFn;
+		const writeFn = f.updatePreferences;
 		writeFn.mockReturnValueOnce(saving.promise);
 		const old = readModelFn();
 		try {
@@ -188,10 +176,16 @@ it.each([
 			});
 			await vi.waitFor(() => {
 				if (kind === "sound") {
-					expect(writeFn).toHaveBeenLastCalledWith("music", 45);
+					expect(writeFn).toHaveBeenLastCalledWith({
+						sound: {
+							music: 45,
+						},
+					});
 					expect(f.registry.get(SoundSettingsAtom).music).toBe(45);
 				} else {
-					expect(writeFn).toHaveBeenLastCalledWith("zh-Hans");
+					expect(writeFn).toHaveBeenLastCalledWith({
+						language: "zh-Hans",
+					});
 					expect(f.registry.get(GameLanguageAtom)).toBe("zh-Hans");
 				}
 			});

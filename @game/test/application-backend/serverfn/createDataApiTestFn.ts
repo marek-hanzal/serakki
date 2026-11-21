@@ -8,52 +8,20 @@ import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Partial<LocalBackend["preferences"]> &
-		Partial<LocalBackend["diagnosticDelivery"]> & {
-			readonly games?: GameBackend;
-			readonly saves?: LocalBackend["saves"];
-			readonly clients?: BackendClients;
-			readonly clientId?: string;
-			readonly releaseClientFn?: (id: string) => Promise<void>;
-			readonly isClientActiveFn?: (id: string) => boolean;
-		} = {},
+	input: Partial<LocalBackend["diagnosticDelivery"]> & {
+		readonly preferences?: LocalBackend["preferences"];
+		readonly games?: GameBackend;
+		readonly saves?: LocalBackend["saves"];
+		readonly clients?: BackendClients;
+		readonly clientId?: string;
+		readonly releaseClientFn?: (id: string) => Promise<void>;
+		readonly isClientActiveFn?: (id: string) => boolean;
+	} = {},
 ) => {
 	const unusedFx = Effect.die("Unexpected test host capability.");
-	const preferences = {
-		graphicsPreferences: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		simpleModePreferences: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		gameOnboardingPreferences: {
-			readWriteRevisionFn: () => 0,
-			acknowledgeIfUnchangedFx: () => Effect.void,
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		cursorSizePreferences: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		gameLanguagePreferences: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		cheatPreferences: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
-		soundPreferences: {
-			readFx: unusedFx,
-			writeVolumeFx: () => unusedFx,
-		},
-		lastPlayedPackage: {
-			readFx: unusedFx,
-			writeFx: () => unusedFx,
-		},
+	const preferences: LocalBackend["preferences"] = {
+		readFx: unusedFx,
+		updateFx: () => unusedFx,
 	};
 	const base: LocalBackend = {
 		clients: input.clients ?? Effect.runSync(createBackendClientsFx()),
@@ -94,10 +62,7 @@ export const createDataApiTestFn = (
 			...base.games,
 			...input.games,
 		},
-		preferences: {
-			...base.preferences,
-			...input,
-		},
+		preferences: input.preferences ?? base.preferences,
 		diagnosticDelivery: {
 			diagnostics: input.diagnostics ?? base.diagnosticDelivery.diagnostics,
 		},

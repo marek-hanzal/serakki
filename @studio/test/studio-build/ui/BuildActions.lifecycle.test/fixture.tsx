@@ -1,4 +1,3 @@
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { RegistryContext } from "@effect/atom-react";
 import { Effect, Layer } from "effect";
 import { act } from "react";
@@ -32,13 +31,13 @@ export const artifact = {
 		version: "2.0",
 		projectRevision: 7,
 		serakki: SerakkiAppVersion,
-		config: compileGameConfigFn({
+		config: {
 			...studioTestConfig,
 			meta: {
 				...studioTestConfig.meta,
 				id: "build-actions",
 			},
-		}),
+		},
 	},
 	resources: studioTestResources.map(({ pack, ...resource }) => ({
 		...resource,
@@ -109,7 +108,7 @@ export const mountActionsFn = async (initial = artifact) => {
 						},
 						createdAtMs: 1,
 						updatedAtMs: 1,
-						config: prepareGameConfigFn(value.pack.config, "compiled"),
+						config: prepareGameConfigFn(value.pack.config),
 						resources: studioTestResources,
 					},
 				});

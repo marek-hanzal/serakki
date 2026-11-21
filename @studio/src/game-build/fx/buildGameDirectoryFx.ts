@@ -11,7 +11,6 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { optimizeGameConfigFn } from "~studio/game-config/fn/optimizeGameConfigFn";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { readGameResourceUsagesFn } from "~studio/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~studio/game-config-resource/constant/ResourceProcessingConcurrency";
@@ -172,7 +171,7 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 			version: identity.version,
 			serakki: project.serakki,
 			projectRevision: project.revision,
-			config: compileGameConfigFn(compiledConfig),
+			config: compiledConfig,
 			resources: inventory,
 		}),
 	);

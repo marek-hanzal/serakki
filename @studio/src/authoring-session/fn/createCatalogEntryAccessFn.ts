@@ -1,5 +1,5 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 
 export namespace createCatalogEntryAccessFn {

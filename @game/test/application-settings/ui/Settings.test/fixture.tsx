@@ -16,6 +16,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
+import type { PreferencesPatchSchema } from "~/application-settings/schema/PreferencesPatchSchema";
+import { TestPreferences } from "~test/support/TestPreferences";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { Route as SettingsRouteDefinition } from "~/@routes/_app/_launcher/settings";
@@ -121,8 +123,9 @@ export const renderSettings = async (
 	} = {},
 ) => {
 	const deferred = createDeferred();
-	const writeCheatAvailability = vi.fn(() => Promise.resolve());
-	const writeSound = vi.fn(() => Promise.resolve());
+	const updatePreferences = vi.fn<(patch: PreferencesPatchSchema.Type) => Promise<void>>(() =>
+		Promise.resolve(),
+	);
 	const openDiagnostics = vi.fn(() => Promise.resolve());
 	const hardReset = vi.fn(() => Promise.resolve());
 	const openUserData = vi.fn(() => Promise.resolve());
@@ -147,11 +150,9 @@ export const renderSettings = async (
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			cheats: {
-				writeAvailableFn: writeCheatAvailability,
-			},
-			sound: {
-				writeFn: writeSound,
+			preferences: {
+				readFn: async () => TestPreferences,
+				updateFn: updatePreferences,
 			},
 			diagnostics: {
 				openDirectoryFn: openDiagnostics,
@@ -289,8 +290,7 @@ export const renderSettings = async (
 		game,
 		root,
 		router,
-		writeCheatAvailability,
-		writeSound,
+		updatePreferences,
 		writeWindowMode,
 		openDiagnostics,
 		openUserData,

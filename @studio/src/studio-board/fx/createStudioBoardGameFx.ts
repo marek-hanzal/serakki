@@ -6,7 +6,7 @@ import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUp
 import type { StudioBoardGame } from "~studio/studio-board/type/StudioBoardGame";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { installGameSessionDiagnosticsFx } from "~/playable-game/fx/installGameSessionDiagnosticsFx";
 
 export namespace createStudioBoardGameFx {
@@ -59,7 +59,7 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 		const client = yield* createGameWorkerClientFx({
 			sessionId,
 			open: {
-				config: serializeCompiledGameConfigFn(config),
+				config: serializeGameConfigFn(config),
 				initial: {
 					kind: "new",
 				},

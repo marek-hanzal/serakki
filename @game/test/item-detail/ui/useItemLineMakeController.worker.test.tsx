@@ -1,5 +1,4 @@
 // long-file: 254 lines; one Make settlement scenario on useItemLineMakeController over a real Worker client and transport fixture; the bulk is Worker setup and retirement steps.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { JobTestUids } from "~test/production-job/support/jobTestConfig";
 // @vitest-environment jsdom
 
@@ -51,7 +50,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: compileGameConfigFn(createTickFailureTestConfig()),
+					config: createTickFailureTestConfig(),
 					initial: {
 						kind: "new",
 					},

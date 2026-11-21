@@ -8,7 +8,7 @@ import { act } from "react";
 import type { Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
+import { TestPreferences } from "~test/support/TestPreferences";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
 
 vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
@@ -36,17 +36,11 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	vi.stubGlobal("serakki", {
-		cheats: {
-			readAvailableFn: async () => false,
-		},
-		sound: {
-			readFn: async () => defaultSoundSettings,
+		preferences: {
+			readFn: async () => TestPreferences,
 		},
 		window: {
 			readModeFn: async () => "bordered",
-		},
-		launcher: {
-			readLastPackageIdFn: async () => null,
 		},
 	});
 });

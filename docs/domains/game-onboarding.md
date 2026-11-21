@@ -10,7 +10,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 | Save-state decision shared with installed bootstrap | [`readGameEntryStateFx`](../../@game/src/game-onboarding/fx/readGameEntryStateFx.ts) → [`readGameSaveStateFx`](../../@game/src/installed-game/fx/readGameSaveStateFx.ts) |
 | Welcome media lease and `serakki-entry` transition | [`createRouteLeaseFx`](../../@game/src/application-shell/fx/createRouteLeaseFx.ts), [`resolveRouteViewTransitionTypesFx`](../../@game/src/application-shell/fx/resolveRouteViewTransitionTypesFx.ts) |
 | Installed entry receipt after first real Board readiness | [`EnteredGameBoard`](../../@game/src/game-onboarding/ui/EnteredGameBoard.tsx), [`createGameEntryAcknowledgementFx`](../../@game/src/game-onboarding/fx/createGameEntryAcknowledgementFx.ts) |
-| Stored `tutorialSeen` | `application-settings/createPreferencesFx`; Electron via [`createHttpGameOnboardingPreferencesFx`](../../@game/src/game-onboarding/fx/createHttpGameOnboardingPreferencesFx.ts) |
+| Stored `tutorialSeen` | `application-settings/createPreferencesFx`; Electron via [`createHttpPreferencesFx`](../../@game/src/application-settings/fx/createHttpPreferencesFx.ts) |
 | Practice sessions | [`createTutorialGameFx`](../../@game/src/game-onboarding/fx/createTutorialGameFx.ts) over the save-less [`createExampleGameFx`](../../@game/src/playable-game/fx/createExampleGameFx.ts) shared with the website demos, borrowing `game-worker`, `game-shell` and [`game-scene`](game-scene.md) |
 
 ## Flow
@@ -28,7 +28,7 @@ This domain owns the shared Serakki/Mini tutorial and the selected Serapack's le
 - Failed preview admission leaves normal load and recovery in charge and never authorizes deletion.
 - Practice never touches the selected Game's Runtime, diagnostics or saves, and never acquires the installed singleton. Each practice example has its own Worker Runtime; portal destinations within one example share it.
 - Page change, practice reset and welcome departure retire practice scopes. Accepted entry may keep them inert until the destination commits.
-- Automatic acknowledgement never overwrites a newer explicit Settings write (`GameOnboardingPreferences` write revision).
+- Automatic acknowledgement never overwrites a newer explicit Settings write (the client tutorial write revision on [`Preferences`](../../@game/src/application-settings/service/Preferences.ts)).
 - A failed preference receipt is diagnosed; a failed save uses the Game's fatal save boundary.
 - Missing decorative letter resources never reject entry or acquire a Game.
 - Practice literals are typed against canonical `GameConfigSchema`, `ItemSchema` and `StartSchema` output types, and use ordinary prepared resources. Artwork changes require rebaking with Studio `bakeArtworkMaterialFx`; entry and packaging generate no pixels.

@@ -5,11 +5,9 @@ import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommand
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import {
-	cheatWriteFn,
 	gameIdentity,
-	languageWriteFn,
 	renderSettingsFn,
-	soundWriteFn,
+	updatePreferencesFn,
 } from "./GameMenuSettings.navigation.test/fixture";
 
 vi.mock("motion/react", async () => import("~test/primitive/support/motionReactMock"));
@@ -74,8 +72,14 @@ it("writes browser preferences without native services and rejects retained inpu
 		retained.setGameLanguageFn("cs");
 	});
 	await vi.waitFor(() => {
-		expect(soundWriteFn).toHaveBeenCalledWith("master", 35);
-		expect(languageWriteFn).toHaveBeenCalledWith("cs");
+		expect(updatePreferencesFn).toHaveBeenCalledWith({
+			sound: {
+				master: 35,
+			},
+		});
+		expect(updatePreferencesFn).toHaveBeenCalledWith({
+			language: "cs",
+		});
 	});
 	expect(f.registry.get(GameLanguageAtom)).toBe("cs");
 	expect(f.router.state.location.href).toBe(location);
@@ -83,8 +87,7 @@ it("writes browser preferences without native services and rejects retained inpu
 	await act(async () => readModelFn().goBackFn());
 	await vi.waitFor(() => expect(f.closeFn).toHaveBeenCalledOnce());
 	expect(f.router.state.location.href).toBe(location);
-	soundWriteFn.mockClear();
-	languageWriteFn.mockClear();
+	updatePreferencesFn.mockClear();
 	const before = f.registry.get(SoundSettingsAtom);
 	const languageBefore = f.registry.get(GameLanguageAtom);
 	const departure = await f.departFn();
@@ -112,10 +115,8 @@ it("writes browser preferences without native services and rejects retained inpu
 			retained.setSoundVolumeFn("master", 35);
 			retained.setGameLanguageFn("cs");
 		});
-		expect(cheatWriteFn).not.toHaveBeenCalled();
+		expect(updatePreferencesFn).not.toHaveBeenCalled();
 		expect(gameIdentity.requestFn).not.toHaveBeenCalled();
-		expect(soundWriteFn).not.toHaveBeenCalled();
-		expect(languageWriteFn).not.toHaveBeenCalled();
 		expect(f.registry.get(GameLanguageAtom)).toBe(languageBefore);
 		expect(f.registry.get(SoundSettingsAtom)).toBe(before);
 	} finally {
@@ -138,7 +139,13 @@ it("keeps a refused close usable and retires an acknowledged close before retain
 	expect(f.closeFn).toHaveBeenCalledOnce();
 	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
 	await act(async () => readModelFn().setSoundVolumeFn("master", 20));
-	await vi.waitFor(() => expect(soundWriteFn).toHaveBeenCalledExactlyOnceWith("master", 20));
+	await vi.waitFor(() =>
+		expect(updatePreferencesFn).toHaveBeenCalledExactlyOnceWith({
+			sound: {
+				master: 20,
+			},
+		}),
+	);
 	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
 	const accepted = readModelFn();
 	await act(async () => {
@@ -147,5 +154,9 @@ it("keeps a refused close usable and retires an acknowledged close before retain
 	});
 	expect(f.closeFn).toHaveBeenCalledTimes(2);
 	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).toBeNull();
-	expect(soundWriteFn).toHaveBeenCalledExactlyOnceWith("master", 20);
+	expect(updatePreferencesFn).toHaveBeenCalledExactlyOnceWith({
+		sound: {
+			master: 20,
+		},
+	});
 });

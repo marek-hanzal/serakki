@@ -11,7 +11,7 @@ import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDra
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";

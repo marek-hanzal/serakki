@@ -48,7 +48,7 @@ describe("Settings mutation authority", () => {
 	});
 
 	it("releases the command authority after a failed write", async () => {
-		const { container, deferred, writeCheatAvailability } = await renderSettings(
+		const { container, deferred, updatePreferences } = await renderSettings(
 			[
 				"/settings",
 			],
@@ -73,7 +73,11 @@ describe("Settings mutation authority", () => {
 		if (toggle === null) throw new Error("Expected Cheat tools control.");
 		expect(toggle.matches(":disabled")).toBe(false);
 		await act(async () => toggle.click());
-		await vi.waitFor(() => expect(writeCheatAvailability).toHaveBeenCalledOnce());
+		await vi.waitFor(() =>
+			expect(updatePreferences).toHaveBeenCalledExactlyOnceWith({
+				cheats: true,
+			}),
+		);
 	});
 
 	it("allows registry disposal before React cleans up a pending settings command", async () => {

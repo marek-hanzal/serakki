@@ -1,6 +1,5 @@
 import { Clock, Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
@@ -112,7 +111,7 @@ export const createSessionConfigFn = (runtimeMs = 200) =>
 export const createSessionOpenFn = (
 	config = createSessionConfigFn(),
 ): GameWorkerProtocolSchema.Open => ({
-	config: compileGameConfigFn(config),
+	config,
 	initial: {
 		kind: "new",
 	},

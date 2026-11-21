@@ -3,7 +3,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
-import { setGraphicsSettingAtom } from "~/application-settings/atom/setGraphicsSettingAtom";
+import { setGraphicsSettingAtom } from "~studio/application-settings/atom/setGraphicsSettingAtom";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
 import type { WindowModeSchema } from "~studio-electron/contract/window/WindowModeSchema";

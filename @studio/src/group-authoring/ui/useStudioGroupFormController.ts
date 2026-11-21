@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";

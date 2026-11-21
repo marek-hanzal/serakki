@@ -1,6 +1,6 @@
 import { Effect, Semaphore } from "effect";
 import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
-import type { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
+import type { GraphicsPreferences } from "~studio/application-settings/service/GraphicsPreferences";
 import { preferencesGraphicsReadFn } from "~studio/application-backend/serverfn/preferencesGraphicsReadFn";
 import { preferencesGraphicsWriteFn } from "~studio/application-backend/serverfn/preferencesGraphicsWriteFn";
 

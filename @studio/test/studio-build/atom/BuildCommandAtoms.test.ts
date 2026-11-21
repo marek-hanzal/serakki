@@ -1,5 +1,4 @@
 // long-file: 270 lines; one BuildCommandAtoms lifetime contract: in-flight Build pinning and output-version memory across remount share one hoisted module-mock state and registry.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { StudioBoardGameResource as Board } from "~studio/studio-board/service/StudioBoardGameResource";
@@ -174,7 +173,7 @@ describe("BuildCommandAtoms", () => {
 					version: "1.0",
 					projectRevision: 3,
 					serakki: SerakkiAppVersion,
-					config: compileGameConfigFn(studioTestPayload.config),
+					config: studioTestPayload.config,
 				},
 				resources: studioTestResources.map(({ pack, ...resource }) => ({
 					...resource,

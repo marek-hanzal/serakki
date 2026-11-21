@@ -1,12 +1,11 @@
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -17,7 +16,6 @@ import { installTestImageBitmap } from "~test/game-directory-support/fn/installT
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
@@ -30,28 +28,13 @@ export const createTestGameFx = ({
 	directoryStorage,
 	saveStorage,
 	registry = AtomRegistry.make(),
-	cheatPreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
-	simpleModePreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
-	onboardingPreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-		readWriteRevisionFn: () => 0,
-		acknowledgeIfUnchangedFx: () => Effect.void,
-	},
+	preferences = FixedPreferences,
 	...props
 }: Omit<createGameFx.Props, "runRendererEffectFn"> & {
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
 	readonly registry?: AtomRegistry.AtomRegistry;
-	readonly cheatPreferences?: CheatAvailabilityPreferences;
-	readonly simpleModePreferences?: SimpleModePreferences;
-	readonly onboardingPreferences?: GameOnboardingPreferences;
+	readonly preferences?: Preferences;
 }) =>
 	createGameFx({
 		...props,
@@ -72,11 +55,9 @@ export const createTestGameFx = ({
 		.pipe(
 			Effect.provideService(GameDirectoryStorage, directoryStorage),
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			Effect.provideService(CheatAvailabilityPreferences, cheatPreferences),
-			Effect.provideService(SimpleModePreferences, simpleModePreferences),
+			Effect.provideService(Preferences, preferences),
 			Effect.provideService(GameSaveStorage, saveStorage),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-			Effect.provideService(GameOnboardingPreferences, onboardingPreferences),
 			Effect.provide(TestEngineImageLayer),
 		);
 
@@ -118,13 +99,13 @@ export const createStorages = async (version = "1.0", introduction?: string) => 
 		title: testGameDirectoryConfig.meta.title,
 		version,
 		serakki: SerakkiAppVersion,
-		config: compileGameConfigFn({
+		config: {
 			...testGameDirectoryConfig,
 			meta: {
 				...testGameDirectoryConfig.meta,
 				introduction,
 			},
-		}),
+		},
 		resources: [
 			{
 				uid: U.hero,

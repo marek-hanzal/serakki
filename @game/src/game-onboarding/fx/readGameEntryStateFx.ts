@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 import { readExactCauseFailureFn } from "~/effect-cause/fn/readExactCauseFailureFn";
 import type { LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
 import { readGameSaveStateFx } from "~/installed-game/fx/readGameSaveStateFx";
 
 /** Entry preflight returns no media capability; its caller may immediately release the package. */
@@ -28,8 +28,7 @@ export const readGameEntryStateFx = Effect.fn("readGameEntryStateFx")(function* 
 				kind: "skip" as const,
 			};
 	}
-	const preferences = yield* GameOnboardingPreferences;
-	const tutorialSeen = yield* preferences.readFx;
+	const { tutorialSeen } = yield* (yield* Preferences).readFx;
 	if (tutorialSeen && (loaded.payload.config.meta.introduction?.trim().length ?? 0) === 0)
 		return {
 			kind: "skip" as const,

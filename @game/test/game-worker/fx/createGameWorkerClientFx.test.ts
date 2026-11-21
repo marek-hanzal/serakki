@@ -1,5 +1,4 @@
 // long-file: 635 lines; createGameWorkerClientFx scenarios share one intercepting-Worker fixture that holds, corrupts or rejects replies, plus gate and scope cleanup; each case pins one ordering or settlement rule.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -95,7 +94,7 @@ const fixtureFn = async (
 		createGameWorkerClientFx({
 			sessionId: crypto.randomUUID(),
 			open: {
-				config: compileGameConfigFn(createJobTestConfig()),
+				config: createJobTestConfig(),
 				initial: {
 					kind: "new",
 				},

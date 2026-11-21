@@ -19,7 +19,7 @@ export const prepareGameEntryFx = Effect.fn("prepareGameEntryFx")(function* (
 		createGameMediaUrlsFx(loaded.payload.resources),
 		(lease) => lease.releaseFx,
 	);
-	const config = prepareGameConfigFn(loaded.payload.config, "compiled");
+	const config = prepareGameConfigFn(loaded.payload.config);
 	const resourceTypes = new Map(
 		loaded.payload.resources.map(({ uid, type }) => [
 			uid,

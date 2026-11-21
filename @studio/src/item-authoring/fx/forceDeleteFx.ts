@@ -1,7 +1,7 @@
 // long-file: 296 lines; one force-delete operation: blocker paths become per-owner cleanups, interaction pruning keeps surviving rule priority, and the impact report reads the same cleanup map.
 import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { InteractionParticipant } from "~studio/item-apply-receive/type/InteractionParticipant";

@@ -7,7 +7,6 @@ import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 
 const createFileFn = (
 	packageId: string,
@@ -19,13 +18,13 @@ const createFileFn = (
 	title: "Package",
 	version: "1.0",
 	serakki: SerakkiAppVersion,
-	config: compileGameConfigFn({
+	config: {
 		...testGameDirectoryConfig,
 		meta: {
 			...testGameDirectoryConfig.meta,
 			id: packageId,
 		},
-	}),
+	},
 	resources: [],
 	source: "user",
 	overridesBundled: true,
@@ -47,13 +46,13 @@ describe("loadGameDirectoryFx", () => {
 		const releaseResourcesFx = vi.fn(() => Effect.void);
 		const file = createFileFn(packageId, {
 			resourceSessionId: "rejected-config-session",
-			config: compileGameConfigFn({
+			config: {
 				...testGameDirectoryConfig,
 				meta: {
 					...testGameDirectoryConfig.meta,
 					id: "another-package",
 				},
-			}),
+			},
 		});
 		await expect(
 			Effect.runPromise(
@@ -91,14 +90,14 @@ describe("loadGameDirectoryFx", () => {
 								overridesBundled: false,
 							}),
 							createFileFn(packageId, {
-								config: compileGameConfigFn({
+								config: {
 									...testGameDirectoryConfig,
 									meta: {
 										...testGameDirectoryConfig.meta,
 										id: packageId,
 										title: "User override",
 									},
-								}),
+								},
 							}),
 						]),
 					),
@@ -124,13 +123,13 @@ describe("loadGameDirectoryFx", () => {
 								overridesBundled: false,
 							}),
 							createFileFn(packageId, {
-								config: compileGameConfigFn({
+								config: {
 									...testGameDirectoryConfig,
 									meta: {
 										...testGameDirectoryConfig.meta,
 										id: "other",
 									},
-								}),
+								},
 							}),
 						]),
 					),

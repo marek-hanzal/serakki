@@ -4,7 +4,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { RuntimeInstancesInputSchema } from "~/engine-worker/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 import { isMatching, P } from "ts-pattern";
-import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
 import { RuntimeSnapshotSchema } from "~/engine-worker/schema/RuntimeSnapshotSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -189,7 +189,7 @@ const limitsSchema = z
 	.strict();
 const openSchema = z
 	.object({
-		config: CompiledGameConfigSchema,
+		config: GameConfigSchema,
 		initial: z.discriminatedUnion("kind", [
 			z
 				.object({

@@ -1,5 +1,6 @@
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+import { TestPreferences } from "~test/support/TestPreferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Scope, SubscriptionRef } from "effect";
 import { routeTree } from "~/routeTree.gen";
@@ -45,11 +46,12 @@ export const createCloseRouterFn = async (
 			importFileFx: () => Effect.die("Unexpected import"),
 			removeFx: () => Effect.die("Unexpected removal"),
 		},
-		gameOnboardingPreferences: {
-			readWriteRevisionFn: () => 0,
-			acknowledgeIfUnchangedFx: () => Effect.void,
-			readFx: Effect.succeed(true),
-			writeFx: () => Effect.void,
+		preferences: {
+			...FixedPreferences,
+			readFx: Effect.succeed({
+				...TestPreferences,
+				tutorialSeen: true,
+			}),
 		},
 		directoryStorage: {
 			...UnusedGameDirectoryStorage,
@@ -64,14 +66,14 @@ export const createCloseRouterFn = async (
 						title: "Package",
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						config: compileGameConfigFn({
+						config: {
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: packageId,
 								introduction: "",
 							},
-						}),
+						},
 						resources: [],
 						source: "user",
 						overridesBundled: false,

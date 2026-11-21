@@ -4,7 +4,6 @@ import { expect, it, vi } from "vitest";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createStudioDemoSeedFx } from "~web/studio-demo/fx/createStudioDemoSeedFx";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { StudioTestUids, studioTestConfig } from "~test/project-authoring/support/studioTestConfig";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 
@@ -26,7 +25,7 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
-		config: compileGameConfigFn(studioTestConfig),
+		config: studioTestConfig,
 		resources: [
 			{
 				uid: StudioTestUids.hero,

@@ -1,6 +1,6 @@
 import { Effect, Semaphore } from "effect";
 import type { BackendConnection } from "~studio/backend-connection/service/BackendConnection";
-import type { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
+import type { CursorSizePreferences } from "~studio/application-settings/service/CursorSizePreferences";
 import { preferencesCursorSizeReadFn } from "~studio/application-backend/serverfn/preferencesCursorSizeReadFn";
 import { preferencesCursorSizeWriteFn } from "~studio/application-backend/serverfn/preferencesCursorSizeWriteFn";
 

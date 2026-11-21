@@ -3,7 +3,9 @@ import { Cause, Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { FixedPreferences } from "~test/support/FixedPreferences";
+import { TestPreferences } from "~test/support/TestPreferences";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -32,9 +34,12 @@ it("uses the Hero fallback only for a sole typed failure and preserves a mixed s
 			prepareLauncherHeroFx({
 				fallbackUrl: "fallback.png",
 			}).pipe(
-				Effect.provideService(LastPlayedPackage, {
-					readFx: Effect.succeed("game:hero"),
-					writeFx: () => Effect.void,
+				Effect.provideService(Preferences, {
+					...FixedPreferences,
+					readFx: Effect.succeed({
+						...TestPreferences,
+						lastPackageId: "game:hero",
+					}),
 				}),
 				Effect.provideService(GameDirectoryStorage, storageFn(cause)),
 			),

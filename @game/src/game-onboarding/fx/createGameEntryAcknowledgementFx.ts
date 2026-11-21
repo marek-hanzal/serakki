@@ -1,7 +1,7 @@
 import { Effect, Fiber } from "effect";
 
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
-import type { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import type { Preferences } from "~/application-settings/service/Preferences";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 
 /** Installed lifecycle joins this exact accepted workflow before closing its Worker or save host. */
@@ -11,7 +11,7 @@ export const createGameEntryAcknowledgementFx = Effect.fn("createGameEntryAcknow
 		preferences,
 	}: {
 		readonly game: Pick<GameWorkerClient, "requestFn" | "getStatusFn">;
-		readonly preferences: GameOnboardingPreferences;
+		readonly preferences: Preferences;
 	}) {
 		const runForkFn = Effect.runForkWith(yield* Effect.context<never>());
 		let retired = false;
@@ -20,7 +20,7 @@ export const createGameEntryAcknowledgementFx = Effect.fn("createGameEntryAcknow
 			acknowledgeFx: Effect.suspend(() => {
 				if (retired) return Effect.succeed(false);
 				if (accepted === undefined) {
-					const writeRevision = preferences.readWriteRevisionFn();
+					const writeRevision = preferences.readTutorialWriteRevisionFn();
 					accepted = runForkFn(
 						Effect.gen(function* () {
 							const result = yield* requestGameWorkerFx({
@@ -32,7 +32,7 @@ export const createGameEntryAcknowledgementFx = Effect.fn("createGameEntryAcknow
 							});
 							if (!result.changed) return false;
 							yield* preferences
-								.acknowledgeIfUnchangedFx(writeRevision)
+								.acknowledgeTutorialIfUnchangedFx(writeRevision)
 								.pipe(
 									Effect.catchCause((cause) =>
 										Effect.logWarning(

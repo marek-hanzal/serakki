@@ -1,4 +1,3 @@
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createJobTestConfig, JobTestUids } from "~test/production-job/support/jobTestConfig";
@@ -36,7 +35,7 @@ it.each([
 				createGameWorkerClientFx({
 					sessionId: crypto.randomUUID(),
 					open: {
-						config: compileGameConfigFn(createJobTestConfig()),
+						config: createJobTestConfig(),
 						initial: {
 							kind: "new",
 						},

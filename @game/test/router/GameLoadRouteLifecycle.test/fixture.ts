@@ -1,5 +1,5 @@
-// long-file: 266 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
+// long-file: 270 lines; one load-route harness for GameLoadRouteLifecycle.test: game configs, live Worker game, router render and control helpers share the root, runtime and mock registries torn down together.
+import { TestPreferences } from "~test/support/TestPreferences";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -22,7 +22,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
-import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
 export const packageId = "package-route-load";
 
@@ -73,7 +73,7 @@ export const createLiveGameFn = async (): Promise<Game> => {
 			const client = yield* createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: serializeCompiledGameConfigFn(game.config),
+					config: serializeGameConfigFn(game.config),
 					initial: {
 						kind: "new",
 					},
@@ -127,13 +127,13 @@ export const createHarness = (initialPath: string) => {
 						title: testGameDirectoryConfig.meta.title,
 						version: "1.0",
 						serakki: SerakkiAppVersion,
-						config: compileGameConfigFn({
+						config: {
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: selectedPackageId,
 							},
-						}),
+						},
 						resources: [],
 						source: "user",
 						overridesBundled: false,
@@ -240,6 +240,10 @@ export const setUpGameLoadRouteTest = () => {
 		value: {
 			lifecycle: {
 				forceCloseFn: vi.fn(),
+			},
+			preferences: {
+				readFn: async () => TestPreferences,
+				updateFn: async () => undefined,
 			},
 			save: {
 				clearFn: clearSaveMock,

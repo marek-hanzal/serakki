@@ -39,7 +39,7 @@ it.effect(
 						writes += 1;
 					}),
 			});
-			const exit = yield* Effect.exit(preferences.soundPreferences.readFx);
+			const exit = yield* Effect.exit(preferences.readFx);
 			expect(Exit.isFailure(exit)).toBe(true);
 			if (!Exit.isFailure(exit)) throw new Error("Read failure was hidden");
 			expect(exit.cause.reasons).toHaveLength(1);
@@ -49,7 +49,7 @@ it.effect(
 			expect(fatal.defect.reasons).toMatchObject(
 				cause.reasons.map(({ annotations: _, ...reason }) => reason),
 			);
-			expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
+			expect((yield* preferences.readFx).sound.music).toBe(37);
 			expect(reads).toBe(2);
 			yield* TestClock.adjust(1000);
 			expect(writes).toBe(0);
@@ -82,7 +82,13 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 					);
 				}),
 		});
-		const exit = yield* Effect.exit(preferences.soundPreferences.writeVolumeFx("music", 25));
+		const exit = yield* Effect.exit(
+			preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			}),
+		);
 		expect(Exit.isFailure(exit)).toBe(true);
 		if (!Exit.isFailure(exit)) throw new Error("Rejected patch was accepted");
 		expect(exit.cause.reasons).toHaveLength(1);
@@ -93,7 +99,13 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 			mixed.reasons.map(({ annotations: _, ...reason }) => reason),
 		);
 		readFailure = Cause.fail(rejected);
-		const typed = yield* Effect.exit(preferences.soundPreferences.writeVolumeFx("music", 25));
+		const typed = yield* Effect.exit(
+			preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			}),
+		);
 		expect(Exit.isFailure(typed) && typed.cause.reasons).toMatchObject([
 			{
 				_tag: "Fail",
@@ -105,7 +117,11 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 		]);
 		readFailure = interrupted;
 		const cancelled = yield* Effect.exit(
-			preferences.soundPreferences.writeVolumeFx("music", 25),
+			preferences.updateFx({
+				sound: {
+					music: 25,
+				},
+			}),
 		);
 		expect(Exit.isFailure(cancelled) && cancelled.cause.reasons).toMatchObject(
 			interrupted.reasons.map(({ annotations: _, ...reason }) => reason),
@@ -113,13 +129,17 @@ it.effect("preserves lazy storage read Causes when a patch cannot load its base 
 		yield* TestClock.adjust(1000);
 		expect(saved).toEqual([]);
 		readFailure = undefined;
-		expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
+		expect((yield* preferences.readFx).sound).toEqual(defaultSoundSettings);
 		expect(reads).toBe(4);
-		yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+		yield* preferences.updateFx({
+			sound: {
+				music: 50,
+			},
+		});
 		yield* TestClock.adjust(1000);
 		expect(saved).toEqual([
 			50,
 		]);
-		expect((yield* preferences.soundPreferences.readFx).music).toBe(50);
+		expect((yield* preferences.readFx).sound.music).toBe(50);
 	}),
 );

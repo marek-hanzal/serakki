@@ -9,7 +9,7 @@ import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDra
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { CursorSchema } from "~/game-config/schema/CursorSchema";
 import type { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";

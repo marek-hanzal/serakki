@@ -6,7 +6,7 @@ import { formatDiagnosticPathFn } from "~studio/game-config-diagnostic/fn/format
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~studio/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { isMatching, match, P } from "ts-pattern";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";

@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectSchema } from "~studio/game-config-source/schema/ProjectSchema";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 

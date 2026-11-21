@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
@@ -35,7 +34,7 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 	const client = yield* createGameWorkerClientFx({
 		sessionId: crypto.randomUUID(),
 		open: {
-			config: compileGameConfigFn(sceneSource),
+			config: sceneSource,
 			initial: {
 				kind: "new",
 			},

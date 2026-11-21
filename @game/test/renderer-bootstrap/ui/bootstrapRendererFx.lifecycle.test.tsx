@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { routeTree } from "~/routeTree.gen";
 import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
@@ -38,18 +36,8 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
 	bootstrapLauncherFx: probes.launcherFx,
 }));
-vi.mock("~/game-language/fx/bootstrapGameLanguageFx", () => ({
-	bootstrapGameLanguageFx: () => Effect.void,
-}));
-vi.mock("~/application-settings/fx/bootstrapCursorSizeFx", () => ({
-	bootstrapCursorSizeFx: () => Effect.void,
-}));
-vi.mock("~/application-settings/fx/bootstrapGraphicsSettingsFx", () => ({
-	bootstrapGraphicsSettingsFx: () => Effect.void,
-}));
-
-vi.mock("~/application-settings/fx/bootstrapSimpleModeFx", () => ({
-	bootstrapSimpleModeFx: () => Effect.void,
+vi.mock("~/application-settings/fx/bootstrapPreferencesFx", () => ({
+	bootstrapPreferencesFx: () => Effect.void,
 }));
 
 beforeEach(() => {
@@ -217,14 +205,6 @@ it("rejects unsupported graphics before the Game catalog producer starts", async
 				}).pipe(
 					Effect.scoped,
 					Effect.provide(TestRendererLayer),
-					Effect.provideService(GameLanguagePreferences, {
-						readFx: Effect.succeed("en" as const),
-						writeFx: () => Effect.void,
-					}),
-					Effect.provideService(CursorSizePreferences, {
-						readFx: Effect.succeed(48),
-						writeFx: () => Effect.void,
-					}),
 					Effect.provideService(BackendConnection, {
 						baseUrl: "/api",
 						fetchFn: fetch,

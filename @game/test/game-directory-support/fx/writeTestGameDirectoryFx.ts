@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { ResourceDescriptor } from "~/game-config-resource/type/ResourceDescriptor";
 
@@ -21,7 +20,6 @@ export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(fu
 		recursive: true,
 	});
 	const body = "opaque media";
-	const compiled = compileGameConfigFn(config);
 	const packed = resources.map(({ uid, type }) => ({
 		uid,
 		type,
@@ -39,9 +37,9 @@ export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(fu
 			serakki,
 			projectRevision: 0,
 			config: {
-				...compiled,
+				...config,
 				meta: {
-					...compiled.meta,
+					...config.meta,
 					id: packageId,
 				},
 			},

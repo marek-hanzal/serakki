@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { commitProjectConfigFx } from "~studio/authoring-mcp/fx/commitProjectConfigFx";
 import type { ImportTranslationsInputSchema } from "~studio/authoring-mcp/schema/ImportTranslationsInputSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { importPackTranslationsFn } from "~studio/pack-translation/fn/importPackTranslationsFn";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";

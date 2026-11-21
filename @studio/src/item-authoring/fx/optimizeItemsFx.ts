@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { publishStudioProjectFx } from "~studio/authoring-session/fx/publishStudioProjectFx";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { optimizeItemFn } from "~studio/item-authoring/fn/optimizeItemFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";

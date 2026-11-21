@@ -96,11 +96,11 @@ Example to trace: Simple mode (`simpleMode`). Preferences are host state, never 
 
 1. `docs/game/presentation.md` — Player settings section.
 2. `@game/src/application-settings/schema/PreferencesSchema.ts` — stored field with default.
-3. `@game/src/application-settings/fx/createPreferencesFx.ts` — read/write accessor; `@game/src/application-settings/service/SimpleModePreferences.ts` — sibling service tag.
-4. Backend transport: `@game/src/application-backend/serverfn/preferencesSimpleModeReadFn.ts` / `preferencesSimpleModeWriteFn.ts`, `@game/src/application-backend/type/LocalServices.ts`, `@game/src/application-backend/layer/LocalLayer.ts`, `@game/src/application-settings/fx/createHttpSimpleModePreferencesFx.ts`, `@game/src/application-runtime/layer/HttpBackendLayer.ts`.
-5. Renderer state: `@game/src/application-settings/atom/SimpleModePreferenceAtom.ts`, `setSimpleModePreferenceAtom.ts`, `@game/src/application-settings/fx/bootstrapSimpleModeFx.ts` (called from `@game/src/renderer-bootstrap/fx/bootstrapRendererFx.ts`), `@game/src/application-settings/atom/SettingsCommandAtom.ts`.
+3. `@game/src/application-settings/schema/PreferencesPatchSchema.ts` — the optional patch field (no default); `@game/src/application-settings/fx/createPreferencesFx.ts` — its merge in `applyPatchFn`.
+4. Backend transport needs no change: `@game/src/application-backend/serverfn/preferencesReadFn.ts` / `preferencesWriteFn.ts` carry the whole snapshot and patch through `@game/src/application-settings/fx/createHttpPreferencesFx.ts`.
+5. Renderer state: `@game/src/application-settings/atom/SimpleModePreferenceAtom.ts`, `setSimpleModePreferenceAtom.ts`, `@game/src/application-settings/fx/bootstrapPreferencesFx.ts` (called from `@game/src/renderer-bootstrap/fx/bootstrapRendererFx.ts`), `@game/src/application-settings/atom/SettingsCommandAtom.ts`.
 6. Settings UI: `@game/src/application-settings/ui/SettingsSimpleMode.tsx`, `SettingsGame.tsx`, `useSettingsModel.ts`.
-7. Session open: `@game/src/installed-game/fx/createInstalledGameFactoryFx.ts` (provide service), `@game/src/installed-game/fx/createGameFx.ts` (initial `preferences`).
+7. Session open: `@game/src/installed-game/fx/createGameFx.ts` (initial `preferences`; `InstalledGameLayer` provides its captured services).
 8. Live change: `@game/src/installed-game/fx/bindInstalledGamePreferencesFx.ts` — subscribe and compare the new field.
 9. Protocol: `@game/src/game-worker/schema/GameWorkerProtocolSchema.ts` — `openSchema.shape.preferences` (reused by `session.preferences`); `@game/src/game-worker/fx/createGameWorkerServerFx.ts` if the server reads it.
 10. `@game/src/engine-worker/fx/createEngineWorkerExecutionFx.ts` — forwards `open.preferences` to engine create and the `session.preferences` command; usually unchanged.

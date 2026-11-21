@@ -31,7 +31,7 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import type { GameDiagnosticSchema } from "~studio/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 /** Real native metadata/persistence; synthetic Build transport isolates renderer settlement from compilation. */
@@ -75,7 +75,7 @@ export const createFixtureFn = async (projectId: string) => {
 						version: formatVersionFn(source.version),
 						projectRevision: source.revision,
 						serakki: SerakkiAppVersion,
-						config: serializeCompiledGameConfigFn(source.config),
+						config: serializeGameConfigFn(source.config),
 					},
 					resources: source.resources.map(({ pack, ...resource }) => ({
 						...resource,

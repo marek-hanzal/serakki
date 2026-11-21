@@ -4,11 +4,11 @@ import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { prepareGameEntryFx } from "~/game-onboarding/fx/prepareGameEntryFx";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { TestPreferences } from "~test/support/TestPreferences";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { TestEngineImageLayer } from "~test/support/layer/TestEngineImageLayer";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import {
@@ -32,7 +32,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		title: config.meta.title,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
-		config: compileGameConfigFn(config),
+		config,
 		resources: [
 			{
 				uid: GameDirectoryTestUids.hero,
@@ -103,18 +103,23 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 		restoreFx: mutateFx,
 		listFx: () => Effect.die("Entry reads Current directly."),
 	};
-	const preferences: GameOnboardingPreferences = {
-		readWriteRevisionFn: () => 0,
-		acknowledgeIfUnchangedFx: () => Effect.void,
-		readFx: Effect.suspend(readPreferenceFx),
-		writeFx: mutateFx,
+	const preferences: Preferences = {
+		readTutorialWriteRevisionFn: () => 0,
+		acknowledgeTutorialIfUnchangedFx: mutateFx,
+		readFx: Effect.suspend(readPreferenceFx).pipe(
+			Effect.map((tutorialSeen) => ({
+				...TestPreferences,
+				tutorialSeen,
+			})),
+		),
+		updateFx: mutateFx,
 	};
 	const prepareFx = (newGame = false) =>
 		Effect.scoped(
 			prepareGameEntryFx(packageId, newGame).pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
-				Effect.provideService(GameOnboardingPreferences, preferences),
+				Effect.provideService(Preferences, preferences),
 				Effect.provide(TestEngineImageLayer),
 			),
 		);

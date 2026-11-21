@@ -1,26 +1,6 @@
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
-import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { LocalBackend } from "~/application-backend/service/LocalBackend";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 
-export type LocalServices =
-	| LocalBackend
-	| GameBackend
-	| GameSaveStorage
-	| CheatAvailabilityPreferences
-	| SimpleModePreferences
-	| GraphicsPreferences
-	| SoundPreferences
-	| GameLanguagePreferences
-	| GameOnboardingPreferences
-	| CursorSizePreferences
-	| LastPlayedPackage
-	| DiagnosticDelivery;
+export type LocalServices = LocalBackend | GameBackend | GameSaveStorage | DiagnosticDelivery;

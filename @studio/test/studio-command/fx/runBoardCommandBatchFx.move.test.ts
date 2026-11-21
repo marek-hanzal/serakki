@@ -1,4 +1,3 @@
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
@@ -69,7 +68,7 @@ it("pins both move participants from one current exact read after Counter commit
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),
 				open: {
-					config: compileGameConfigFn(config),
+					config,
 					initial: {
 						kind: "new",
 					},

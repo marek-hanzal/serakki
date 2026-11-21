@@ -1,7 +1,8 @@
-// long-file: 312 lines; createGameFx session settlement: Entry and save joins, presentation activation, Worker transport failure recovery, Current diagnosis and package-failure classification on the createGameFx.test fixture.
+// long-file: 317 lines; createGameFx session settlement: Entry and save joins, presentation activation, Worker transport failure recovery, Current diagnosis and package-failure classification on the createGameFx.test fixture.
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
 import { TestClock } from "effect/testing";
@@ -13,7 +14,6 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import {
 	GameDirectoryTestUids as U,
 	testGameDirectoryConfig,
@@ -50,12 +50,13 @@ describe("createGameFx", () => {
 			}),
 		);
 		const storages = await createStorages();
-		const preferences = Effect.runSync(
+		const host = Effect.runSync(
 			createPreferencesFx({
 				readFx: Effect.succeed(null),
 				writeFx: () => Effect.void,
 			}).pipe(Scope.provide(readTransportScopeFn())),
-		).gameOnboardingPreferences;
+		);
+		const preferences = Effect.runSync(createTestPreferencesFx(host));
 		const entered = Deferred.makeUnsafe<void>();
 		const release = Deferred.makeUnsafe<void>();
 		const game = await Effect.runPromise(
@@ -63,12 +64,12 @@ describe("createGameFx", () => {
 				packageId: storages.packageId,
 				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
-				onboardingPreferences: {
+				preferences: {
 					...preferences,
-					acknowledgeIfUnchangedFx: (revision) =>
+					acknowledgeTutorialIfUnchangedFx: (revision) =>
 						Deferred.succeed(entered, undefined).pipe(
 							Effect.andThen(Deferred.await(release)),
-							Effect.andThen(preferences.acknowledgeIfUnchangedFx(revision)),
+							Effect.andThen(preferences.acknowledgeTutorialIfUnchangedFx(revision)),
 						),
 				},
 			}),
@@ -103,11 +104,15 @@ describe("createGameFx", () => {
 					return parsed.kind === "request" && parsed.operation.op === "session.close";
 				}),
 			).toBe(false);
-			await Effect.runPromise(preferences.writeFx(false));
+			await Effect.runPromise(
+				preferences.updateFx({
+					tutorialSeen: false,
+				}),
+			);
 			Effect.runSync(Deferred.succeed(release, undefined));
 			expect(await Effect.runPromise(Fiber.join(acknowledgement))).toBe(true);
 			await Effect.runPromise(Fiber.join(closing));
-			expect(Effect.runSync(preferences.readFx)).toBe(false);
+			expect(Effect.runSync(host.readFx).tutorialSeen).toBe(false);
 			const saved = storages.readSaved();
 			if (saved === null) throw new Error("Expected durable Entry acknowledgement.");
 			expect(Effect.runSync(decodeSerakkiSaveFx(saved)).checkpoint.state.entrySeen).toBe(
@@ -281,13 +286,13 @@ describe("createGameFx", () => {
 				Effect.succeed([
 					{
 						...storages.descriptor,
-						config: compileGameConfigFn({
+						config: {
 							...testGameDirectoryConfig,
 							meta: {
 								...testGameDirectoryConfig.meta,
 								id: "wrong-package",
 							},
-						}),
+						},
 						resources: [],
 					},
 				]),

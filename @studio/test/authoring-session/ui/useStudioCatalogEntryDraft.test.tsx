@@ -8,7 +8,7 @@ import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";

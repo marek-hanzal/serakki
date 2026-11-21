@@ -1,4 +1,4 @@
-// long-file: 342 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
+// long-file: 346 lines; useGameEntryController scenarios sharing one mocked runtime and preferences, a held view transition, the entry config and one lease-rendering harness tied to the per-test root.
 // @vitest-environment jsdom
 import { Effect, Exit, Scope } from "effect";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
@@ -7,7 +7,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { TestPreferences } from "~test/support/TestPreferences";
 import type { GameEntry } from "~/game-onboarding/type/GameEntry";
 import { useGameEntryController } from "~/game-onboarding/ui/useGameEntryController";
 
@@ -23,16 +24,19 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: Effect.runSync,
 		runPromiseExit: (
-			effect: Effect.Effect<unknown, unknown, GameOnboardingPreferences>,
+			effect: Effect.Effect<unknown, unknown, Preferences>,
 			options?: Effect.RunOptions,
 		) =>
 			Effect.runPromiseExit(
 				effect.pipe(
-					Effect.provideService(GameOnboardingPreferences, {
-						readWriteRevisionFn: () => 0,
-						acknowledgeIfUnchangedFx: () => Effect.void,
-						readFx: Effect.sync(() => probes.seen),
-						writeFx: () =>
+					Effect.provideService(Preferences, {
+						readTutorialWriteRevisionFn: () => 0,
+						acknowledgeTutorialIfUnchangedFx: () => Effect.void,
+						readFx: Effect.sync(() => ({
+							...TestPreferences,
+							tutorialSeen: probes.seen,
+						})),
+						updateFx: () =>
 							Effect.sync(() => {
 								probes.markSeenFn();
 								probes.seen = true;

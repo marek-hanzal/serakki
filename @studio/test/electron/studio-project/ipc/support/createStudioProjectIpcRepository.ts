@@ -1,11 +1,10 @@
-import { compileGameConfigFn } from "~/game-config/fn/compileGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { vi } from "vitest";
 
 import { formatVersionFn } from "~studio/game-version/fn/formatVersionFn";
 import type { OwnedStudioProjectRepository } from "~studio/project-authoring/type/OwnedStudioProjectRepository";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import {
 	studioTestResources,
 	studioTestPayload,
@@ -37,9 +36,7 @@ export const studioProjectIpcProject = {
 	resources: studioTestResources,
 };
 
-const compiledBuildConfig = compileGameConfigFn(
-	serializeGameConfigFn(studioProjectIpcProject.config),
-);
+const buildConfig = serializeGameConfigFn(studioProjectIpcProject.config);
 const studioProjectIpcBuild = {
 	version: formatVersionFn(studioProjectIpcProject.version),
 	projectId: studioProjectIpcProject.projectId,
@@ -53,7 +50,7 @@ const studioProjectIpcBuild = {
 		serakki: studioTestPayload.serakki,
 		projectRevision: studioProjectIpcProject.revision,
 		config: {
-			...compiledBuildConfig,
+			...buildConfig,
 			meta: {
 				...studioProjectIpcProject.config.meta,
 				id: studioProjectIpcProject.projectId,

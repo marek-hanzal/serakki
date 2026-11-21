@@ -1,7 +1,3 @@
-import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
-import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
-import { GraphicsPreferences } from "~/application-settings/service/GraphicsPreferences";
-import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
@@ -22,10 +18,8 @@ import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectory
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
+import { Preferences } from "~/application-settings/service/Preferences";
+import { createTestPreferencesFx } from "~test/support/fx/createTestPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
@@ -33,12 +27,9 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
-import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
-import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
 
@@ -46,7 +37,6 @@ export interface TestRendererRuntimeProps {
 	readonly applicationDiagnostics?: ApplicationDiagnostics;
 	readonly diagnosticsFiles?: DiagnosticsFiles;
 	readonly gameDirectorySelection?: GameDirectorySelection;
-	readonly lastPlayedPackage?: LastPlayedPackage;
 
 	readonly applicationUserData?: ApplicationUserData;
 
@@ -54,11 +44,7 @@ export interface TestRendererRuntimeProps {
 	readonly gameSaveStorage?: GameSaveStorage;
 	readonly directoryCatalog?: GameDirectoryCatalog;
 	readonly rendererLifecycle?: RendererLifecycle;
-	readonly soundPreferences?: SoundPreferences;
-	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
-	readonly simpleModePreferences?: SimpleModePreferences;
-	readonly graphicsPreferences?: GraphicsPreferences;
-	readonly gameOnboardingPreferences?: GameOnboardingPreferences;
+	readonly preferences?: Preferences;
 	readonly windowModePreferences?: WindowModePreferences;
 
 	/** Null deliberately omits a capability; undefined retains the native test default. */
@@ -84,9 +70,6 @@ export const createTestRendererRuntime = ({
 			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,
 		),
 	),
-	lastPlayedPackage = Effect.runSync(
-		createTestLastPlayedPackageFx(() => readTestRendererApiFn().launcher),
-	),
 	applicationUserData = Effect.runSync(
 		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 	),
@@ -101,26 +84,7 @@ export const createTestRendererRuntime = ({
 	createResourceFx,
 	directoryCatalog,
 	rendererLifecycle,
-	soundPreferences = Effect.runSync(
-		createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-	),
-	cheatAvailabilityPreferences = Effect.runSync(
-		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
-	),
-	simpleModePreferences = {
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
-	graphicsPreferences = {
-		readFx: Effect.succeed(defaultGraphicsSettings),
-		writeFx: () => Effect.void,
-	},
-	gameOnboardingPreferences = {
-		readWriteRevisionFn: () => 0,
-		acknowledgeIfUnchangedFx: () => Effect.void,
-		readFx: Effect.succeed(false),
-		writeFx: () => Effect.void,
-	},
+	preferences = Effect.runSync(createTestPreferencesFx()),
 	windowModePreferences = Effect.runSync(
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
 	),
@@ -141,15 +105,10 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(GameDirectorySelection, gameDirectorySelection),
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
-			Layer.succeed(LastPlayedPackage, lastPlayedPackage),
 			Layer.succeed(ApplicationUserData, applicationUserData),
 
 			Layer.succeed(GameDirectoryStorage, directoryStorage),
 			Layer.succeed(GameSaveStorage, gameSaveStorage),
-			Layer.succeed(InstalledGameFactory, {
-				createFx: () =>
-					Effect.die("This fixture supplies exact installed resources directly."),
-			}),
 			Layer.effect(
 				GameDirectoryCatalog,
 				(directoryCatalog === undefined
@@ -160,11 +119,7 @@ export const createTestRendererRuntime = ({
 				).pipe(Effect.tap((owner) => Atom.set(GameDirectoryCatalogOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
 			lifecycleLayer,
-			Layer.succeed(SoundPreferences, soundPreferences),
-			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
-			Layer.succeed(SimpleModePreferences, simpleModePreferences),
-			Layer.succeed(GraphicsPreferences, graphicsPreferences),
-			Layer.succeed(GameOnboardingPreferences, gameOnboardingPreferences),
+			Layer.succeed(Preferences, preferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
 			Layer.effect(
 				GameEngineResourceFx,

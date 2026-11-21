@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { loadNativeGameEngineFx } from "~/engine-worker/fx/loadNativeGameEngineFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
-import { CompiledGameConfigSchema } from "~/game-config/schema/CompiledGameConfigSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createBenchmarkParityScriptFn } from "~parity/fn/createBenchmarkParityScriptFn";
 import { createPlayerParityScriptFn } from "~parity/fn/createPlayerParityScriptFn";
@@ -21,11 +20,7 @@ const { kind, value } = scenario.config;
 const config =
 	kind === "core"
 		? value
-		: readCoreGameConfigFn(
-				kind === "compiled"
-					? prepareGameConfigFn(CompiledGameConfigSchema.parse(value), "compiled")
-					: prepareGameConfigFn(GameConfigSchema.parse(value)),
-			);
+		: readCoreGameConfigFn(prepareGameConfigFn(GameConfigSchema.parse(value)));
 const catalog = ParityCatalogSchema.parse(config);
 const startedAt = performance.now();
 const result = await Effect.runPromise(
