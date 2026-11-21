@@ -30,7 +30,7 @@ export const getRouter = (rendererRuntime: RootContext["rendererRuntime"] = Rend
 		typeof window !== "undefined" &&
 		router
 			.getMatchedRoutes(router.parseLocation(router.history.location).pathname)[0]
-			.some((route) => route.id === "/studio-demo")
+			.some((route) => route.id === "/_app")
 	) {
 		router.update({
 			context: router.options.context,

@@ -98,12 +98,14 @@ module.exports = {
 		},
 		{
 			name: "not-to-dev-dep-from-production",
-			comment: "Production code does not execute packages installed only for development.",
+			comment:
+				"Production code does not execute packages installed only for development. A route `__virtual.ts` is route-generator input that no bundle imports.",
 			severity: "error",
 			from: {
 				path: "^src(?:/|$)",
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
+					"^src/@routes/[^\\n]*/__virtual[.]ts$",
 				],
 			},
 			to: {

@@ -43,9 +43,13 @@ afterEach(async () => {
 export const createFixtureFn = async () => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	const rootRoute = createRootRoute();
-	const projectRoute = createRoute({
+	const appRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/studio-demo/studio/$projectId",
+		id: "_app",
+	});
+	const projectRoute = createRoute({
+		getParentRoute: () => appRoute,
+		path: "/studio/$projectId",
 	});
 	const items = createRoute({
 		getParentRoute: () => projectRoute,
@@ -57,17 +61,19 @@ export const createFixtureFn = async () => {
 		} => ({
 			query: typeof search.query === "string" ? search.query : "",
 		}),
-		...createStudioProjectIdItemsListViewFn("/studio-demo/studio/$projectId/items/list"),
+		...createStudioProjectIdItemsListViewFn("/_app/studio/$projectId/items/list"),
 	});
 	const history = createMemoryHistory({
 		initialEntries: [
-			"/studio-demo/studio/one/items/list?query=initial",
+			"/studio/one/items/list?query=initial",
 		],
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			projectRoute.addChildren([
-				items,
+			appRoute.addChildren([
+				projectRoute.addChildren([
+					items,
+				]),
 			]),
 		]),
 		history,

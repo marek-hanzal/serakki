@@ -6,6 +6,9 @@
 		"*.{js,cjs,mjs,ts,mts,cts}",
 		"build/**/*.ts"
 	],
+	"entry": [
+		"src/@routes/_app/__virtual.ts"
+	],
 	"includeEntryExports": true,
 	"dependency-cruiser": true,
 	"treatConfigHintsAsErrors": true,

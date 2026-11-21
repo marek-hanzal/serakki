@@ -4,7 +4,12 @@ import { Effect } from "effect";
 import { Canvas } from "~/primitive/ui/Canvas";
 import type { RootContext } from "~web/application-shell/context/RootContext";
 import stylesheetUrl from "~web/studio-demo/style/studio-demo.css?url";
-export const Route = createFileRoute("/studio-demo")({
+
+/**
+ * Browser Studio host. Its pathless ID matches Studio's own `_app` layout so Studio's route files mount
+ * here unchanged; one document activation admits the memory project before they run.
+ */
+export const Route = createFileRoute("/_app")({
 	ssr: false,
 	preload: false,
 	head: () => ({

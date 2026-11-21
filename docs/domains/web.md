@@ -15,7 +15,7 @@
 
 ## Sources and publication
 
-- Canonical inputs stay with their owners: modules, `wiki/`, [`project/serakki-web`](../../project/serakki-web/README.md) and the root legal/changelog documents. TypeScript registers only Web's generated route tree; shared Studio routes narrow IDs to the host's registered paths.
+- Canonical inputs stay with their owners: modules, `wiki/`, [`project/serakki-web`](../../project/serakki-web/README.md) and the root legal/changelog documents. TypeScript registers only Web's generated route tree.
 - The demo pack is compiled by the native CLI and mounted unchanged under `/__packs/site/<pack SHA-256>/`, so a changed pack gets a new URL namespace.
 - `site.json` selects visuals, captions and demo definitions by UID (update it when UIDs change, not titles); a missing reference rejects the metadata snapshot. Production code never imports `build/`.
 - Every website visual comes from the Serakki Web project through the shared Build: square illustrations are Artwork (512px pack limit), others are Images. Social preview, Mini share image and favicon are exported from the CLI pack; builds never capture the product runtime.
@@ -28,6 +28,7 @@
 - Landing, timeline, changelog and legal documents admit no product runtime, graphics service, account, fetch or clock.
 - Board, production and Studio demos are separate iframe documents (`/board-demo`, `/production-demo`, `/studio-demo`), each owning its runtime and cleanup; public composition never mounts a demo runtime. Only desktop mounts them; mobile shows ordinary Images labelled as computer previews.
 - Production frame messages are admitted only after checking exact source, origin and message identity.
+- The Studio demo mounts Studio's own `$projectId` route files through [`__virtual.ts`](../../@web/src/@routes/_app/__virtual.ts) at Studio's IDs (`/_app/studio/...`), so neither route generator rewrites them. Web owns only the pathless [`_app`](../../@web/src/@routes/_app.tsx) host that activates the memory project, the `/studio` host and the entry redirects. [`getRouter`](../../@web/src/router.tsx) gives that document a memory history entered at `/studio-demo`, so the browser URL stays on the public entry.
 - Browser Studio provides temporary authoring without native filesystem, Build or MCP, exposing only supported workspaces. Unpatched TanStack Router can leave rejected navigation promises pending there, an accepted limitation.
 - Engine-backed demos and tests use Web's WASM build ([engine](engine.md#wasm-reactor)).
 - Product surfaces consume [product tokens](../../@game/src/primitive/ui/tokens.css); the public palette derives from the [brand default](../../@game/src/serakki-brand/style/palette.css) in [Web tokens](../../@web/src/site-style/style/tokens.css) and never redefines product roles.
@@ -37,4 +38,4 @@
 
 ## Impact
 
-Likely affected: public routes, prerender and hydration, demo frame lifecycle, website media exports, social metadata, wiki publication. Not affected: engine decisions, save formats, Studio writes, product admission and the Game/Studio layouts.
+Likely affected: public routes, prerender and hydration, demo frame lifecycle, website media exports, social metadata, wiki publication; a change to Studio's `$projectId` route files also changes Web's generated route tree. Not affected: engine decisions, save formats, Studio writes, product admission and the Game/Studio layouts.
