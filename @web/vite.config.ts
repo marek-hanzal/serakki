@@ -14,6 +14,7 @@ import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 import site from "./site.json" with { type: "json" };
 import type { GamePackSchema } from "../@game/src/game-pack/schema/GamePackSchema.ts";
+import { serakkiIdentity } from "../@game/src/serakki-brand/constant/serakkiIdentity.ts";
 import { readSiteContentFn } from "./build/site.ts";
 import { SiteContentSchema } from "./src/site-home/schema/SiteContentSchema.ts";
 
@@ -126,8 +127,10 @@ export default defineConfig(({ command }) => {
 					tmpDir: ".out/cache/tanstack-start",
 					quoteStyle: "double",
 				},
+				// The sitemap lists exactly the prerendered pages that opt into indexing.
 				sitemap: {
-					enabled: false,
+					enabled: true,
+					host: serakkiIdentity.origin,
 				},
 				prerender: {
 					enabled: true,
@@ -135,20 +138,38 @@ export default defineConfig(({ command }) => {
 					crawlLinks: false,
 				},
 				pages: [
-					"/wiki",
-					...wikiPaths,
-					"/",
-					"/legal/license",
-					"/legal/privacy",
-					"/credits",
-					"/timeline",
-					"/changelog",
-					"/board-demo",
-					"/studio-demo",
-					"/production-demo",
-				].map((path) => ({
-					path,
-				})),
+					{
+						path: "/",
+						sitemap: {
+							images: [
+								{
+									loc: `${serakkiIdentity.origin}/media/serakki-social.png`,
+								},
+							],
+						},
+					},
+					...[
+						"/wiki",
+						...wikiPaths,
+						"/timeline",
+						"/changelog",
+					].map((path) => ({
+						path,
+					})),
+					...[
+						"/legal/license",
+						"/legal/privacy",
+						"/credits",
+						"/board-demo",
+						"/studio-demo",
+						"/production-demo",
+					].map((path) => ({
+						path,
+						sitemap: {
+							exclude: true,
+						},
+					})),
+				],
 			}),
 			nitro({
 				preset: "standard",

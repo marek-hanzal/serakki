@@ -19,7 +19,7 @@
 - `site.json` selects visuals, captions and demo definitions by UID (update it when UIDs change, not titles); a missing reference rejects the metadata snapshot. Production code never imports `build/`.
 - Every website visual comes from the Serakki Web project through the shared Build: square illustrations are Artwork (512px pack limit), others are Images. Social preview, Mini share image and favicon are exported from the CLI pack; builds never capture the product runtime.
 - Root Markdown and the wiki compile through `@mdx-js/rollup` with no runtime parser or embedded HTML. Legal downloads and published `wiki/**/*.md` are byte-for-byte copies; relative wiki links map to routes only when rendered, and Pagefind indexes only rendered `.wiki-document` content.
-- `public/llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml` and `wiki/llms.txt` are authored by hand; update their facts and links with homepage or wiki path changes.
+- `public/llms.txt`, `llms-full.txt`, `robots.txt` and `wiki/llms.txt` are authored by hand; update their facts and links with homepage or wiki path changes. The build generates `sitemap.xml` from the prerendered pages in `vite.config.ts`; a page that keeps the root's `noindex` is excluded there, and an indexed page sets its own `robots` meta (the wiki layout does so for every wiki page).
 - `SERAKKI_APP_ORIGIN` selects the public origin; [infra](../../infra/README.md) sets it and publishes the static build. Prerendered timestamps may change between builds.
 
 ## Runtime invariants
