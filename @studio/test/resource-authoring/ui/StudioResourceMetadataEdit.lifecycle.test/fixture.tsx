@@ -1,5 +1,5 @@
 // long-file: 255 lines; one routed Music section harness: its Studio bridge, unsaved-changes owner, audio route tree and peer publication helper serve one lifecycle suite.
-import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
+import { Route as AudioSectionRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType/$resourceUid/$sectionId";
 import { Route as AudioTypeRoute } from "~studio/@routes/_app/studio/$projectId/audio/$audioType";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -146,8 +146,8 @@ export const mountResourceFn = async ({
 	});
 	const detail = createRoute({
 		getParentRoute: () => audio,
-		path: "$resourceUid/$sectionId",
-		params: StudioAudioResourceRouteParams,
+		path: "/$resourceUid/$sectionId",
+		params: AudioSectionRoute.options.params,
 		loader: ({ params }) => (params.sectionId === "edit" ? editLoaderFn?.() : undefined),
 		component: () => {
 			const { sectionId } = detail.useParams();

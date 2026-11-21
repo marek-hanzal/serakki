@@ -1,4 +1,4 @@
-import { createDocumentRootRouteFn } from "~/application-shell/route/createDocumentRootRouteFn";
+import { createDocumentRootRouteFn } from "~/application-shell/ui/createDocumentRootRouteFn";
 import { NavigationProgress } from "~studio/application-shell/ui/NavigationProgress";
 import stylesheetUrl from "~studio/main.css?url";
 
