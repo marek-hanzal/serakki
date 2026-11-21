@@ -1,4 +1,4 @@
-// long-file: 390 lines; positional checkpoint reading, World hydration, and live integrity checks.
+// long-file: 396 lines; positional checkpoint reading, World hydration, and live integrity checks.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -199,9 +199,15 @@ Checkpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
             std::optional<AtmosphereTransitionState> transition;
             if (has_transition) {
                 const Uid from_uid = r.uid();
-                const double duration = r.f64();
-                const double elapsed = r.f64();
-                transition = AtmosphereTransitionState{from_uid, duration, elapsed};
+                const auto duration_ms = r.safe_int(false);
+                const auto elapsed_ms = r.safe_int(false);
+                if (std::max(duration_ms, elapsed_ms) > std::numeric_limits<std::uint32_t>::max()) {
+                    semantic_bad = true;
+                } else {
+                    transition = AtmosphereTransitionState{
+                        from_uid, static_cast<std::uint32_t>(duration_ms), static_cast<std::uint32_t>(elapsed_ms),
+                    };
+                }
             }
             check_wire();
             img.atmospheres->push_back({space_id, target_uid, transition});
@@ -336,7 +342,7 @@ void validate_live_world(const World &world) {
             const auto &sp = world.space(s);
             std::optional<AtmosphereTransitionState> transition;
             if (sp.atmo.from_uid != 0) {
-                transition = AtmosphereTransitionState{sp.atmo.from_uid, sp.atmo.duration, sp.atmo.elapsed};
+                transition = AtmosphereTransitionState{sp.atmo.from_uid, sp.atmo.duration_ms, sp.atmo.elapsed_ms};
             }
             img.atmospheres->push_back({sp.id, cfg.atmosphere(sp.atmo.target_idx).uid, transition});
         }

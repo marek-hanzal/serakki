@@ -1,6 +1,7 @@
-// long-file: 263 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
+// long-file: 270 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
 #include "protocol/world_writer.hpp"
 
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "counter-state/schema/counter_state.hpp"
@@ -104,6 +105,14 @@ void write_job(Skb3Writer &w, const World &world, Slot job_slot) {
     write_job(w, j.id, j.owner_id, j.recipe_uid, j.duration_ms, world.job_remaining_ms(job_slot));
 }
 
+void write_atmosphere_transition(
+    Skb3Writer &w, const serakki::atmosphere::state::AtmosphereTransitionState &transition
+) {
+    w.varint(transition.from_uid);
+    w.varint(transition.duration_ms);
+    w.varint(transition.elapsed_ms);
+}
+
 void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
     const std::uint8_t flags = static_cast<std::uint8_t>(
         (world.entry_seen() ? 1U : 0U) | (world.cheats_ever_enabled() ? 2U : 0U) |
@@ -146,9 +155,7 @@ void write_world_state(Skb3Writer &w, const World &world, bool include_hold) {
             const bool has_tr = sp.atmo.from_uid != 0;
             w.bool_val(has_tr);
             if (has_tr) {
-                w.varint(sp.atmo.from_uid);
-                w.f64(sp.atmo.duration);
-                w.f64(sp.atmo.elapsed);
+                write_atmosphere_transition(w, {sp.atmo.from_uid, sp.atmo.duration_ms, sp.atmo.elapsed_ms});
             }
         }
     }

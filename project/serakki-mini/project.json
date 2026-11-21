@@ -3392,7 +3392,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3240204030,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -3425,7 +3425,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3240204030,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -3462,7 +3462,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3240204030,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -6130,7 +6130,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3343179826,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -6348,7 +6348,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3629583172,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -6381,7 +6381,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3629583172,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -6418,7 +6418,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3629583172,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -6961,7 +6961,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1207725511,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -6994,7 +6994,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1207725511,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -7031,7 +7031,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 1207725511,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -7518,7 +7518,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4194499957,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -7551,7 +7551,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4194499957,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -7609,7 +7609,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 4194499957,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -11050,7 +11050,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 1829077987,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -13227,7 +13227,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2813459663,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -13260,7 +13260,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2813459663,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -13297,7 +13297,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2813459663,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -25352,7 +25352,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 204402257,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -25385,7 +25385,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 204402257,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -25443,7 +25443,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 204402257,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -25757,7 +25757,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3322393124,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -25790,7 +25790,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3322393124,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -25827,7 +25827,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3322393124,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -27961,7 +27961,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3979610661,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -27994,7 +27994,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3979610661,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -28031,7 +28031,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3979610661,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -28225,7 +28225,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 902584108,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -28258,7 +28258,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 902584108,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -28295,7 +28295,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 902584108,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -29792,7 +29792,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 484205672,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -29825,7 +29825,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 484205672,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -29862,7 +29862,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 484205672,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -30712,7 +30712,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3687206760,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -30745,7 +30745,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3687206760,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -30806,7 +30806,7 @@
 									{
 										"atmosphereUid": 2982071987,
 										"available": 1803125388,
-										"duration": 3,
+										"durationMs": 180000,
 										"type": "atmosphere"
 									}
 								],
@@ -31004,7 +31004,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 1435507529,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -32206,7 +32206,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2876097402,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -32239,7 +32239,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2876097402,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -32276,7 +32276,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2876097402,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -32738,7 +32738,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2647298115,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -32771,7 +32771,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2647298115,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -32808,7 +32808,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2647298115,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -33534,7 +33534,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2601274630,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -33567,7 +33567,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2601274630,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -33625,7 +33625,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2601274630,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -37097,7 +37097,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 187685166,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -37130,7 +37130,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 187685166,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -37167,7 +37167,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 187685166,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -38445,7 +38445,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3849505512,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -38478,7 +38478,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3849505512,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -38669,7 +38669,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 269097597,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -38702,7 +38702,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 269097597,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -38739,7 +38739,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 269097597,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -41490,7 +41490,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1267594612,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -41523,7 +41523,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1267594612,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -41560,7 +41560,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 1267594612,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -41828,7 +41828,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3657073381,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -41861,7 +41861,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3657073381,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -41898,7 +41898,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3657073381,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -42188,7 +42188,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4096766566,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -42221,7 +42221,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4096766566,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -42258,7 +42258,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 4096766566,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -43115,7 +43115,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3868370648,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -43148,7 +43148,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3868370648,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -43185,7 +43185,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3868370648,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -43518,7 +43518,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2371442361,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -43561,7 +43561,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2371442361,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -43608,7 +43608,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2371442361,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -46139,7 +46139,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 248016130,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -46895,7 +46895,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2188997930,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -46928,7 +46928,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2188997930,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -46965,7 +46965,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2188997930,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -47139,7 +47139,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2366882915,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -47917,7 +47917,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2662294575,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -49845,7 +49845,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2677823006,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -49888,7 +49888,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2677823006,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -49935,7 +49935,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2677823006,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -53715,7 +53715,7 @@
 									{
 										"atmosphereUid": 2982071987,
 										"available": 3997293748,
-										"duration": 3,
+										"durationMs": 180000,
 										"type": "atmosphere"
 									},
 									{
@@ -55079,7 +55079,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3068927295,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -55112,7 +55112,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3068927295,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -55149,7 +55149,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3068927295,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -56723,7 +56723,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 290091455,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -56756,7 +56756,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 290091455,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -56793,7 +56793,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 290091455,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -60040,7 +60040,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2503010063,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -60073,7 +60073,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2503010063,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -60110,7 +60110,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2503010063,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -62102,7 +62102,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 365880067,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -62135,7 +62135,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 365880067,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -62172,7 +62172,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 365880067,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -63536,7 +63536,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3897874433,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -63580,7 +63580,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3897874433,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -63613,7 +63613,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3897874433,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -64282,7 +64282,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4175217940,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -64315,7 +64315,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4175217940,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -64373,7 +64373,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 4175217940,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -64880,7 +64880,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 850769460,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -64913,7 +64913,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 850769460,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -64971,7 +64971,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 850769460,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -66134,7 +66134,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 517000857,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -66167,7 +66167,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 517000857,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -66225,7 +66225,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 517000857,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -66942,7 +66942,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3239573601,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -66975,7 +66975,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3239573601,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -67012,7 +67012,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3239573601,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -68459,7 +68459,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2415113690,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -68492,7 +68492,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 2415113690,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -68529,7 +68529,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 2415113690,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -68793,7 +68793,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3750647524,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -68826,7 +68826,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3750647524,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -68863,7 +68863,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3750647524,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -69184,7 +69184,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3549969419,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -69227,7 +69227,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3549969419,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -69274,7 +69274,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3549969419,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -69733,7 +69733,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4220347673,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -69766,7 +69766,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 4220347673,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -69803,7 +69803,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 4220347673,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -70103,7 +70103,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 887321736,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -70136,7 +70136,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 887321736,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -70173,7 +70173,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 887321736,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -72537,7 +72537,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3784502491,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -72570,7 +72570,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 3784502491,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -72607,7 +72607,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 3784502491,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{
@@ -73479,7 +73479,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1320765711,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -73512,7 +73512,7 @@
 								{
 									"atmosphereUid": 2982071987,
 									"available": 1320765711,
-									"duration": 3,
+									"durationMs": 180000,
 									"type": "atmosphere"
 								},
 								{
@@ -73549,7 +73549,7 @@
 							{
 								"atmosphereUid": 2982071987,
 								"available": 1320765711,
-								"duration": 3,
+								"durationMs": 180000,
 								"type": "atmosphere"
 							},
 							{

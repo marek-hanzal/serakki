@@ -1,5 +1,6 @@
 #pragma once
 
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
 #include "identity/schema/identity.hpp"
@@ -43,15 +44,10 @@ struct BoardNotice {
 };
 
 struct BoardView {
-    struct Transition {
-        double progress = 0.0;
-        serakki::uid::Uid from_atmo_uid = 0;
-    };
-
     serakki::identity::Identity space = 0;
     serakki::uid::Uid space_uid = 0;
     serakki::uid::Uid atmo_uid = 0;
-    std::optional<Transition> transition;
+    std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
     std::vector<BoardActorView> actors;
 };
 

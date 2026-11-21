@@ -1,17 +1,18 @@
 import { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
 import { z } from "zod";
+import { GameClock } from "~/game-time/constant/GameClock";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const AtmosphereTransitionCommandSchema = z
 	.object({
 		space: RuntimeIdSchema,
 		atmosphereUid: IdSchema,
-		duration: z
-			.number()
-			.min(0)
-			.max(1440)
+		durationMs: z
+			.int()
+			.nonnegative()
+			.max(GameClock.DayMs)
 			.describe(
-				"Game minutes; zero changes immediately and may cancel a running transition.",
+				"Whole game milliseconds for the transition. Zero changes immediately and may replace a running transition.",
 			),
 	})
 	.strict()

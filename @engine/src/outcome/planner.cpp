@@ -285,8 +285,8 @@ void OutcomePlanner::prepare_admitted(
                 } else if constexpr (std::is_same_v<T, AtmoEff>) {
                     const BoardLocation orig = require_origin();
                     const DefRef aref = admit(b.atmosphere);
-                    const double dur = admit(b.duration);
-                    out.effects.emplace_back(SelectedAtmo{orig.space, aref.uid, dur});
+                    const auto duration_ms = admit(b.duration_ms);
+                    out.effects.emplace_back(SelectedAtmo{orig.space, aref.uid, duration_ms});
                 } else if constexpr (std::is_same_v<T, PlaylistEff>) {
                     out.effects.emplace_back(SelectedPlaylist{admit(b.playlist)});
                 } else if constexpr (std::is_same_v<T, RemoveEff>) {

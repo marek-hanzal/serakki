@@ -1,4 +1,5 @@
 #include "projection/projection.hpp"
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -6,6 +7,7 @@
 #include "kernel/types.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "protocol/world_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
@@ -146,7 +148,9 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
     if (sp.atmo.present) {
         out.atmo_uid = cfg_.atmosphere(sp.atmo.target_idx).uid;
         if (sp.atmo.from_uid != 0) {
-            out.transition = BoardView::Transition{sp.atmo.elapsed / sp.atmo.duration, sp.atmo.from_uid};
+            out.transition = serakki::atmosphere::state::AtmosphereTransitionState{
+                sp.atmo.from_uid, sp.atmo.duration_ms, sp.atmo.elapsed_ms,
+            };
         }
     }
     return out;
@@ -186,10 +190,7 @@ void ProjectionService::write_board(
     w.bool_val(board.atmo_uid != 0);
     if (board.atmo_uid != 0) w.varint(board.atmo_uid);
     w.bool_val(board.transition.has_value());
-    if (board.transition) {
-        w.f64(board.transition->progress);
-        w.varint(board.transition->from_atmo_uid);
-    }
+    if (board.transition) write_atmosphere_transition(w, *board.transition);
 }
 
 } // namespace neon

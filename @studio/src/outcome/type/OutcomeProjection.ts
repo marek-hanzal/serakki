@@ -84,7 +84,7 @@ export namespace OutcomeProjection {
 	export interface Atmosphere extends Availability {
 		readonly type: "atmosphere";
 		readonly atmosphereUid: IdSchema.Type;
-		readonly duration: z.infer<typeof AtmosphereTransitionCommandSchema>["duration"];
+		readonly durationMs: z.infer<typeof AtmosphereTransitionCommandSchema>["durationMs"];
 		readonly title?: string;
 	}
 	export interface Playlist extends Availability {

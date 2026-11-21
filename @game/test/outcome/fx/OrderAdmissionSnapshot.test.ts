@@ -345,7 +345,7 @@ it.effect.each([
 				{
 					type: "atmosphere",
 					atmosphereUid: L.warm,
-					duration: 0,
+					durationMs: 0,
 				},
 				order,
 			]);

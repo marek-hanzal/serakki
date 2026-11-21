@@ -347,7 +347,7 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
         } else if (t == "atmosphere") {
             res.body = AtmoEff{
                 outcome_operand([&] { return ref_atmo(read_uid(ev.at("atmosphereUid"))); }),
-                outcome_operand([&] { return ev.at("duration").as_number(); }),
+                outcome_operand([&] { return read_u64(ev.at("durationMs")); }),
             };
         } else if (t == "playlist") {
             res.body = PlaylistEff{outcome_operand([&] { return ref_playlist(read_uid(ev.at("playlistUid"))); })};

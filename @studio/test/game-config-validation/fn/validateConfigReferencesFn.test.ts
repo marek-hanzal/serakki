@@ -944,7 +944,7 @@ describe("validateConfigReferencesFn", () => {
 							outcome: [
 								{
 									type: "atmosphere",
-									duration: 1,
+									durationMs: 60_000,
 									atmosphereUid: Uids.missingAtmosphere,
 								},
 							],

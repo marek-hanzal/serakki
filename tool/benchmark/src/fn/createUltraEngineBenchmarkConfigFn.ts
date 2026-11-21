@@ -485,7 +485,7 @@ export const createUltraEngineBenchmarkConfigFn = (
 								{
 									type: "atmosphere",
 									atmosphereUid: U.atmospheres.a,
-									duration: 0,
+									durationMs: 0,
 								},
 							],
 						},
@@ -499,7 +499,7 @@ export const createUltraEngineBenchmarkConfigFn = (
 								{
 									type: "atmosphere",
 									atmosphereUid: U.atmospheres.b,
-									duration: 0,
+									durationMs: 0,
 								},
 							],
 						},

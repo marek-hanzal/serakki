@@ -332,6 +332,12 @@ const jobStateFn = (reader: Reader) => ({
 	remainingMs: safeIntFn(reader, false),
 });
 
+const atmosphereTransitionFn = (reader: Reader) => ({
+	fromAtmosphereUid: uidFn(reader),
+	durationMs: safeIntFn(reader, false),
+	elapsedMs: safeIntFn(reader, false),
+});
+
 const worldStateFn = (reader: Reader) => {
 	const flags = flagsFn(reader, 0x3f);
 	const state: Record<string, unknown> = {
@@ -382,13 +388,7 @@ const worldStateFn = (reader: Reader) => {
 			const entry: Record<string, unknown> = {
 				atmosphereUid,
 			};
-			if (hasTransition) {
-				entry.transition = {
-					fromAtmosphereUid: uidFn(reader),
-					duration: f64Fn(reader),
-					elapsed: f64Fn(reader),
-				};
-			}
+			if (hasTransition) entry.transition = atmosphereTransitionFn(reader);
 			atmo[`${spaceId}`] = entry;
 		}
 		state.atmosphereBySpace = atmo;
@@ -949,12 +949,7 @@ const boardViewFn = (reader: Reader) => {
 	const environment: Record<string, unknown> = {
 		atmosphereUid,
 	};
-	if (boolFn(reader)) {
-		environment.transition = {
-			progress: f64Fn(reader),
-			fromAtmosphereUid: uidFn(reader),
-		};
-	}
+	if (boolFn(reader)) environment.transition = atmosphereTransitionFn(reader);
 	return {
 		boardEpoch,
 		space,

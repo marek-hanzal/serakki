@@ -44,7 +44,7 @@ const config = createTestConfigFn({
 							{
 								type: "atmosphere",
 								atmosphereUid: U.warm,
-								duration: 0,
+								durationMs: 0,
 							},
 							{
 								type: "move",

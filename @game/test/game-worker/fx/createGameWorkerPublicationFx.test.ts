@@ -1,4 +1,4 @@
-// long-file: 411 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
+// long-file: 415 lines; two publication-credit scenarios, each needing its complete frame and ACK sequence.
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
@@ -58,14 +58,14 @@ describe("Worker publication credit", () => {
 					{
 						type: "atmosphere",
 						atmosphereUid,
-						duration: 1,
+						durationMs: 60_000,
 					},
 					...(uid === 31
 						? [
 								{
 									type: "atmosphere" as const,
 									atmosphereUid: 32,
-									duration: 1,
+									durationMs: 60_000,
 								},
 							]
 						: []),
@@ -158,9 +158,10 @@ describe("Worker publication credit", () => {
 				atmosphereUid: 32,
 				transition: {
 					fromAtmosphereUid: 20,
+					durationMs: 60_000,
+					elapsedMs: 11_250,
 				},
 			});
-			expect(first.transition?.progress).toBeGreaterThan(0);
 			await Effect.runPromise(frontFx(31));
 			await Effect.runPromise(
 				commandFx({
@@ -175,8 +176,10 @@ describe("Worker publication credit", () => {
 			await vi.waitFor(() => expect(frames).toHaveLength(2));
 			const restarted = environmentFn(frames[1]);
 			expect(restarted.atmosphereUid).toBe(first.atmosphereUid);
-			expect(restarted.transition).toMatchObject({
+			expect(restarted.transition).toEqual({
 				fromAtmosphereUid: 33,
+				durationMs: 60_000,
+				elapsedMs: 2_250,
 			});
 			publication.acknowledgeFn(frames[1].publicationId);
 			await Effect.runPromise(
@@ -189,10 +192,11 @@ describe("Worker publication credit", () => {
 			);
 			await vi.waitFor(() => expect(frames).toHaveLength(3));
 			const advanced = environmentFn(frames[2]);
-			expect(advanced.transition?.fromAtmosphereUid).toBe(33);
-			expect(advanced.transition?.progress).toBeGreaterThan(
-				restarted.transition?.progress ?? 0,
-			);
+			expect(advanced.transition).toEqual({
+				fromAtmosphereUid: 33,
+				durationMs: 60_000,
+				elapsedMs: 4_500,
+			});
 			publication.acknowledgeFn(frames[2].publicationId);
 			const unchanged = execution.readSnapshotFn().sequence;
 			const previousEpoch = execution.readSnapshotFn().boardEpoch;

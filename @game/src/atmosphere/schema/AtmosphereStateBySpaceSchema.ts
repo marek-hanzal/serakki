@@ -1,17 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RuntimeIdKeySchema } from "~/runtime-identity/schema/RuntimeIdKeySchema";
-
-const transitionSchema = z
-	.object({
-		fromAtmosphereUid: IdSchema,
-		duration: z.number().positive().max(1440),
-		elapsed: z.number().nonnegative().max(1440),
-	})
-	.strict()
-	.refine((value) => value.elapsed < value.duration, {
-		message: "A completed atmosphere transition must be settled.",
-	});
+import { AtmosphereTransitionStateSchema } from "~/atmosphere/schema/AtmosphereTransitionStateSchema";
 
 /** Sparse per-instance selection. Every active front retains exactly one valid source, with save-backed simulation progress. */
 export const AtmosphereStateBySpaceSchema = z.record(
@@ -19,7 +9,7 @@ export const AtmosphereStateBySpaceSchema = z.record(
 	z
 		.object({
 			atmosphereUid: IdSchema,
-			transition: transitionSchema.optional(),
+			transition: AtmosphereTransitionStateSchema.optional(),
 		})
 		.strict(),
 );

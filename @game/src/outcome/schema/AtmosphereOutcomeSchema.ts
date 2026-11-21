@@ -12,11 +12,11 @@ export const AtmosphereOutcomeSchema = z
 		atmosphereUid: IdSchema.describe(
 			"Existing Atmosphere selected for the captured physical-origin Space instance.",
 		),
-		duration: AtmosphereTransitionCommandSchema.shape.duration,
+		durationMs: AtmosphereTransitionCommandSchema.shape.durationMs,
 	})
 	.strict()
 	.meta({
 		id: "AtmosphereOutcomeSchema",
 		description:
-			"Persistently selects an Atmosphere for one exact origin instance with a fixed left-to-right front over the authored game minutes; zero switches immediately. A different target starts from the previous target, completing any interrupted change. Reapplying the selected target is a no-op.",
+			"Persistently selects an Atmosphere for one exact origin instance. A positive durationMs runs a fixed left-to-right front in whole game milliseconds. Zero switches immediately. A different selection starts from the previous target. Reapplying the selected target preserves the active transition.",
 	});

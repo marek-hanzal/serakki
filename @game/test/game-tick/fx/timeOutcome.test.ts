@@ -70,8 +70,8 @@ it.effect.each<TimeOutcomePath>([
 							atmosphereUid: T.storm,
 							transition: {
 								fromAtmosphereUid: U.atmosphere,
-								duration: 1,
-								elapsed: 0,
+								durationMs: 60_000,
+								elapsedMs: 0,
 							},
 						},
 					},
@@ -128,7 +128,7 @@ it.effect.each<TimeOutcomePath>([
 					remainingMs: 9800,
 				},
 			});
-			expect(assigned.state.atmosphereBySpace?.[remote.id]?.transition?.elapsed).toBe(0.075);
+			expect(assigned.state.atmosphereBySpace?.[remote.id]?.transition?.elapsedMs).toBe(4_500);
 			const next = yield* replayFx(assigned, 1);
 			const grouped = yield* replayFx(seed, 3);
 			expect(grouped.random).toEqual(next.random);

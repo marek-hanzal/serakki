@@ -1,4 +1,4 @@
-// long-file: 1220 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
+// long-file: 1224 lines; SKB3 encoder shares one invocation-local byte cursor across construct, command, query, control, checkpoint and tagged value envelopes per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 
 const MAX_SHORT_HUNDREDTHS = 0x4000000000000; // 2^50
@@ -473,15 +473,19 @@ const encodeCheckpointAtmospheresFn = (writer: Writer, atmoRaw: unknown): void =
 			const trObj = requirePlainFn(writer, tr);
 			if (
 				trObj === undefined ||
-				!checkKeysFn(writer, trObj, ["fromAtmosphereUid", "duration", "elapsed"])
+				!checkKeysFn(writer, trObj, [
+					"fromAtmosphereUid",
+					"durationMs",
+					"elapsedMs",
+				])
 			) {
 				writer.invalid = true;
 				return;
 			}
 			byteFn(writer, 1);
 			uidFn(writer, propFn(writer, trObj, "fromAtmosphereUid"));
-			f64Fn(writer, propFn(writer, trObj, "duration"));
-			f64Fn(writer, propFn(writer, trObj, "elapsed"));
+			safeIntFn(writer, propFn(writer, trObj, "durationMs"), false);
+			safeIntFn(writer, propFn(writer, trObj, "elapsedMs"), false);
 		}
 	}
 };

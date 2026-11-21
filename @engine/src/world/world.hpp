@@ -223,7 +223,7 @@ class World {
         DefIdx target_idx,
         std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
     );
-    void select_atmosphere(serakki::identity::Identity space_id, serakki::uid::Uid target_uid, double duration);
+    void select_atmosphere(serakki::identity::Identity space_id, serakki::uid::Uid target_uid, std::uint64_t duration_ms);
     void clear_atmosphere(serakki::slot::Slot space_slot);
     void advance_atmospheres(serakki::identity::Identity step_cutoff);
     void settle_history(serakki::identity::Identity original_current);

@@ -669,7 +669,7 @@
 						{
 							"type": "atmosphere",
 							"atmosphereUid": 3,
-							"duration": 0
+							"durationMs": 0
 						}
 					]
 				}
@@ -698,7 +698,7 @@
 						{
 							"type": "atmosphere",
 							"atmosphereUid": 2,
-							"duration": 0
+							"durationMs": 0
 						}
 					]
 				}

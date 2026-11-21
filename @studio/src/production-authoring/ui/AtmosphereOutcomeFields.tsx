@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { GameClock } from "~/game-time/constant/GameClock";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~studio/atmosphere-authoring/ui/AtmosphereSelector";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -17,7 +18,7 @@ export const AtmosphereOutcomeFields = ({
 }) => {
 	const project = useStudioProject();
 	const issues = useFormValidationIssues(value);
-	const durationError = readStudioFormValidationErrorFn(issues, "duration");
+	const durationError = readStudioFormValidationErrorFn(issues, "durationMs");
 	return (
 		<div
 			className="grid gap-4"
@@ -51,12 +52,12 @@ export const AtmosphereOutcomeFields = ({
 					dataUi="AtmosphereOutcomeDuration"
 					kind="duration"
 					title="Transition duration"
-					time={value.duration}
+					time={value.durationMs / GameClock.MinuteMs}
 					invalid={durationError !== undefined}
-					onChangeFn={(duration) =>
+					onChangeFn={(minutes) =>
 						onChangeFn({
 							...value,
-							duration,
+							durationMs: minutes * GameClock.MinuteMs,
 						})
 					}
 				/>

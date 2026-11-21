@@ -99,7 +99,7 @@ struct SelectedClock {
 struct SelectedAtmo {
     serakki::identity::Identity space = 0;
     serakki::uid::Uid atmo_uid = 0;
-    double duration = 0.0;
+    std::uint64_t duration_ms = 0;
 };
 
 struct SelectedPlaylist {

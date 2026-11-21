@@ -165,8 +165,8 @@ const invalidCases: readonly {
 					atmosphereUid: loaded.atmospheres[0]!.uid,
 					transition: {
 						fromAtmosphereUid: loaded.atmospheres[0]!.uid,
-						duration: 1,
-						elapsed: 1,
+						durationMs: 60_000,
+						elapsedMs: 60_000,
 					},
 				},
 			};

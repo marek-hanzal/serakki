@@ -78,7 +78,7 @@ it.each([
 					intervalMs: 100,
 					...sequenceFn({
 						type: "atmosphere",
-						duration: 1,
+						durationMs: 60_000,
 						atmosphereUid: Uids.missing,
 					}),
 				},

@@ -34,7 +34,7 @@ it.effect(
 			expect(assigned.state.atmosphereBySpace?.[f.lab]).toMatchObject({
 				atmosphereUid: A.warm,
 				transition: {
-					duration: 2,
+					durationMs: 120_000,
 				},
 			});
 			expect(assigned.state.atmosphereBySpace?.[firstRoom]?.atmosphereUid).toBe(A.warm);
@@ -87,8 +87,8 @@ it.effect(
 				atmosphereUid: A.cold,
 				transition: {
 					fromAtmosphereUid: A.warm,
-					duration: 2,
-					elapsed: 0.0375,
+					durationMs: 120_000,
+					elapsedMs: 2_250,
 				},
 			});
 			f.engine.resultFn(f.engine.advanceFn(9));
@@ -99,8 +99,8 @@ it.effect(
 				atmosphereUid: A.cold,
 				transition: {
 					fromAtmosphereUid: A.warm,
-					duration: 2,
-					elapsed: 0.4125,
+					durationMs: 120_000,
+					elapsedMs: 24_750,
 				},
 			});
 			f.runFn(actor.id, P.retarget);
@@ -109,16 +109,16 @@ it.effect(
 				atmosphereUid: A.warm,
 				transition: {
 					fromAtmosphereUid: A.cold,
-					duration: 4,
-					elapsed: 0.0375,
+					durationMs: 27_000,
+					elapsedMs: 2_250,
 				},
 			});
 			f.engine.resultFn(f.engine.advanceFn(9));
 			const persisted = f.engine.readCheckpointFn();
 			expect(persisted.state.atmosphereBySpace?.[f.lab]?.transition).toEqual({
 				fromAtmosphereUid: A.cold,
-				duration: 4,
-				elapsed: 0.375,
+				durationMs: 27_000,
+				elapsedMs: 22_500,
 			});
 			const loaded = yield* createEngineFixtureFx({
 				config: f.prepared,
@@ -128,6 +128,17 @@ it.effect(
 				},
 			});
 			expect(loaded.readCheckpointFn()).toEqual(persisted);
+			loaded.resultFn(loaded.advanceFn());
+			expect(
+				loaded.readCheckpointFn().state.atmosphereBySpace?.[f.lab]?.transition,
+			).toMatchObject({
+				elapsedMs: 24_750,
+				durationMs: 27_000,
+			});
+			loaded.resultFn(loaded.advanceFn());
+			expect(loaded.readCheckpointFn().state.atmosphereBySpace?.[f.lab]).toEqual({
+				atmosphereUid: A.warm,
+			});
 			const corrupt = structuredClone(persisted),
 				front = corrupt.state.atmosphereBySpace?.[f.lab]?.transition;
 			if (front === undefined) throw new Error("Atmosphere fixture lost its saved front.");
@@ -149,8 +160,8 @@ it.effect(
 				atmosphereUid: A.warm,
 				transition: {
 					fromAtmosphereUid: A.cold,
-					duration: 4,
-					elapsed: 0.4125,
+					durationMs: 27_000,
+					elapsedMs: 24_750,
 				},
 			});
 			const job = rolled.state.jobs[0];
@@ -169,9 +180,14 @@ it.effect(
 			);
 			f.engine.resultFn(f.engine.startLineFn(actor.id, P.invalid));
 			const invalidBefore = f.engine.readCheckpointFn();
-			expect(f.engine.advanceFn().outcome.kind).toBe("error");
+			// The first step finishes the front and the second rejects the invalid Outcome.
+			expect(f.engine.advanceFn(2).outcome.kind).toBe("error");
 			expect(f.engine.readCheckpointFn().state).toEqual(invalidBefore.state);
-			expect(midway.state.atmosphereBySpace?.[f.lab]?.transition?.elapsed).toBe(0.375);
+			f.engine.resultFn(f.engine.advanceFn());
+			expect(f.engine.readCheckpointFn().state.atmosphereBySpace?.[f.lab]).toEqual({
+				atmosphereUid: A.warm,
+			});
+			expect(midway.state.atmosphereBySpace?.[f.lab]?.transition?.elapsedMs).toBe(22_500);
 		}),
 );
 it.effect(

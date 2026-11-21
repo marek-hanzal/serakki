@@ -86,8 +86,8 @@ Values and effective bounds are signed whole amounts in `[-1,000,000, 1,000,000]
 
 ### `AtmosphereTransition`
 1. `fromAtmosphereUid: varint`
-2. `duration: f64`
-3. `elapsed: f64`
+2. `durationMs: varint`
+3. `elapsedMs: varint`
 
 ### `SpaceAtmosphere`
 1. `space: varint`
@@ -278,7 +278,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
   - `actors: array<BoardActor>`:
     - `id: varint`, `itemUid: varint`, `x: varint`, `y: varint`, `materialUid: varint`, `flags: u8` (bit `0`: `running`, bit `1`: `shortcut`, bit `2`: has `progress`), `[progress: f64 if bit 2]`
   - `atmosphereUid: null<varint>`
-  - `transition: opt<(progress: f64, fromAtmosphereUid: varint)>`
+  - `transition: opt<AtmosphereTransition>`
 
 - **`ConditionWitness`**:
   - `conditionUid: varint`, `ruleIndex: varint`, `flags: u8` (bit `0`: `hasHint`, bit `1`: has `ruleSetUid`), `[ruleSetUid: varint if bit 1]`

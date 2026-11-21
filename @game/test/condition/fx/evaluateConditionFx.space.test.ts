@@ -159,8 +159,8 @@ it.effect(
 					atmosphereUid: U.bare,
 					transition: {
 						fromAtmosphereUid: U.atmosphere,
-						duration: 2,
-						elapsed: 0,
+						durationMs: 120_000,
+						elapsedMs: 0,
 					},
 				},
 			};

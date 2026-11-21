@@ -83,7 +83,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 - An `atmosphere` Outcome selects one existing Atmosphere for the operation's captured physical-origin instance, independently of the viewed Space, navigation, replacement and placement anchor. It never initializes a room or changes Config; global and Item-owned instances keep independent selections.
 - A nonzero duration uses one fixed left-to-right front; zero switches immediately. Repeating the selected target is a no-op that keeps progress. A different selection completes the previous change and starts from its target; a visible jump is allowed. A later failure rolls back every selection.
-- Only accepted simulation steps advance the transition; assignment advances no time, Jobs or schedules. `atmosphereBySpace` keeps only the override, source, elapsed and duration, shared by engine and renderer, and survives exit/re-entry and save/load.
+- Only accepted simulation steps advance an active transition, by 2,250 game milliseconds each. It settles when it reaches `durationMs`. Saves and Board views carry the source, duration and `elapsedMs` so the front resumes at the same position after navigation or save/load.
 - Reset clears the override; Inventory destruction removes it, and a new owner never inherits it.
 - Invariant: there are no queued fronts or captured source mixtures.
 

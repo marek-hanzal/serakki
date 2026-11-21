@@ -129,7 +129,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 			{
 				type: "atmosphere",
 				atmosphereUid: U.atmosphere,
-				duration: 1440,
+				durationMs: 86_400_000,
 			},
 		],
 	});
@@ -153,7 +153,7 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 			{
 				type: "atmosphere",
 				atmosphereUid: U.atmosphere,
-				duration: 0,
+				durationMs: 0,
 			},
 		],
 	});

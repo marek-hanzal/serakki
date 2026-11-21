@@ -188,7 +188,7 @@ export const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "atmosphere",
 					atmosphereUid: catalog.atmospheres[0]?.uid ?? 0,
-					duration: 1,
+					durationMs: GameClock.MinuteMs,
 				}),
 		},
 		{

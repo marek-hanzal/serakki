@@ -5,6 +5,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "item-state/schema/item_state.hpp"
+#include "kernel/clock.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
@@ -17,7 +18,6 @@
 #include "slot/schema/slot.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -526,8 +526,8 @@ void World::install_atmosphere(
     next.target_idx = target_idx;
     if (transition) {
         next.from_uid = transition->from_uid;
-        next.duration = transition->duration;
-        next.elapsed = transition->elapsed;
+        next.duration_ms = transition->duration_ms;
+        next.elapsed_ms = transition->elapsed_ms;
     }
 
     if (tx_depth_ > 0 && !rewinding_) {
@@ -549,7 +549,7 @@ void World::install_atmosphere(
     set_has_atmosphere_map(true);
 }
 
-void World::select_atmosphere(Identity space_id, Uid target_uid, double duration) {
+void World::select_atmosphere(Identity space_id, Uid target_uid, std::uint64_t duration_ms) {
     auto fail = [&](const char *reason) {
         return Failure(
             WireErrorCode::atmosphere_transition,
@@ -566,11 +566,13 @@ void World::select_atmosphere(Identity space_id, Uid target_uid, double duration
     const DefRef prev = effective_atmosphere(sp_slot);
     if (prev.uid == 0) throw fail("missing-atmosphere");
     if (prev.uid == target_uid) return;
-    if (!std::isfinite(duration) || duration < 0.0 || duration > 1440.0)
+    if (duration_ms > Clock::kDayMs)
         throw Failure(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
     std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
-    if (duration != 0.0) {
-        transition = serakki::atmosphere::state::AtmosphereTransitionState{prev.uid, duration, 0.0};
+    if (duration_ms != 0) {
+        transition = serakki::atmosphere::state::AtmosphereTransitionState{
+            prev.uid, static_cast<std::uint32_t>(duration_ms), 0,
+        };
     }
     install_atmosphere(sp_slot, target_idx, transition);
     if (transition && !prev.found()) mark_needs_admission();
@@ -600,9 +602,7 @@ void World::advance_atmospheres(Identity step_cutoff) {
         const Slot next = spaces_[s].trans_next;
         if (spaces_[s].id <= step_cutoff) {
             const SpaceAtmoState old = spaces_[s].atmo;
-            const double scaled = (old.elapsed + 0.0375) * 10'000.0;
-            const double fl = std::floor(scaled);
-            const double elapsed = (scaled - fl < 0.5 ? fl : fl + 1.0) / 10'000.0;
+            const auto elapsed_ms = old.elapsed_ms + Clock::kGameMsPerStep;
             if (tx_depth_ > 0 && !rewinding_) {
                 const auto idx = static_cast<std::uint32_t>(undo_atmos_.size());
                 undo_atmos_.push_back(old);
@@ -612,13 +612,13 @@ void World::advance_atmospheres(Identity step_cutoff) {
                 e.p.snap.idx = idx;
                 undo_log_.push_back(e);
             }
-            if (elapsed >= old.duration) {
+            if (elapsed_ms >= old.duration_ms) {
                 spaces_[s].atmo.from_uid = 0;
-                spaces_[s].atmo.duration = 0.0;
-                spaces_[s].atmo.elapsed = 0.0;
+                spaces_[s].atmo.duration_ms = 0;
+                spaces_[s].atmo.elapsed_ms = 0;
                 unlink_trans_list(s);
             } else {
-                spaces_[s].atmo.elapsed = elapsed;
+                spaces_[s].atmo.elapsed_ms = elapsed_ms;
             }
             dirty_ = true;
         }

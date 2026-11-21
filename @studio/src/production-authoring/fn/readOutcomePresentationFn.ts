@@ -1,5 +1,4 @@
 // long-file: 382 lines; one exhaustive Outcome match: each branch maps one Outcome type to its Studio presentation over the same lookup props.
-import { GameClock } from "~/game-time/constant/GameClock";
 import type { z } from "zod";
 import { readSelectorLabelFn } from "~studio/item-definition/fn/readSelectorLabelFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -124,14 +123,12 @@ export const readOutcomePresentationFn = ({
 			{
 				type: "atmosphere",
 			},
-			({ atmosphereUid, duration }) => {
+			({ atmosphereUid, durationMs }) => {
 				const title =
 					atmospheres?.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
-				const timing = match(duration)
+				const timing = match(durationMs)
 					.with(0, () => "Instant")
-					.otherwise((value) =>
-						Number.isFinite(value) ? formatGameTimeFn(value * GameClock.MinuteMs) : "—",
-					);
+					.otherwise((value) => (Number.isFinite(value) ? formatGameTimeFn(value) : "—"));
 				return {
 					label: `Atmosphere → ${title || "Choose an Atmosphere"} · ${timing}`,
 					searchTerms: [
@@ -139,7 +136,7 @@ export const readOutcomePresentationFn = ({
 						atmosphereUid,
 						title,
 					],
-					summary: `Captured origin room · ${duration === 0 ? "Instant change" : "Left-to-right front"} · Saved selection`,
+					summary: `Captured origin room · ${durationMs === 0 ? "Instant change" : "Left-to-right front"} · Saved selection`,
 				};
 			},
 		)

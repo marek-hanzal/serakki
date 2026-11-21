@@ -231,7 +231,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedAtmo>) {
                     if (world.find_space(e.space) == kNoSlot) return {};
-                    world.select_atmosphere(e.space, e.atmo_uid, e.duration);
+                    world.select_atmosphere(e.space, e.atmo_uid, e.duration_ms);
                     return {};
                 } else if constexpr (std::is_same_v<T, SelectedPlaylist>) {
                     if (!e.playlist.found()) {

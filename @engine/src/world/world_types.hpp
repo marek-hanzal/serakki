@@ -25,8 +25,8 @@ struct SpaceAtmoState {
     bool present = false;
     DefIdx target_idx = kNoDef;
     serakki::uid::Uid from_uid = 0;
-    double duration = 0.0;
-    double elapsed = 0.0;
+    std::uint32_t duration_ms = 0;
+    std::uint32_t elapsed_ms = 0;
 };
 
 struct SpaceRow {

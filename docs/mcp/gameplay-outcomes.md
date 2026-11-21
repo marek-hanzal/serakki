@@ -29,7 +29,7 @@ Hint: Outcome types item counter counter-transfer space space-reset time playlis
 | Reset Space | `{ type: "space-reset", spaceUid, targetSpaceUid? }` rebuilds a Space instance from definition `spaceUid`; omitted target is the origin Space. It does not move the player. |
 | Time | `{ type: "time", timeOfDayMs }` (`gameplay-model`). |
 | Playlist | `{ type: "playlist", playlistUid }` (below). |
-| Atmosphere | `{ type: "atmosphere", atmosphereUid, duration }` (below). |
+| Atmosphere | `{ type: "atmosphere", atmosphereUid, durationMs }` (below). |
 
 ## Drop placement and destinations
 
@@ -75,8 +75,8 @@ Hint: Playlist Outcome, Music
 
 Hint: Atmosphere Outcome transition duration origin instance
 
-- `{ type: "atmosphere", atmosphereUid, duration }` changes the Atmosphere of the operation's own Space instance only, even while the player views another room.
-- `duration` is 0–1440 game minutes; 0 switches instantly. Re-selecting the current target does nothing.
+- `{ type: "atmosphere", atmosphereUid, durationMs }` changes the Atmosphere of the operation's own Space instance only, even while the player views another room.
+- `durationMs` is whole game milliseconds, up to 86,400,000 for one game day. Zero switches instantly. Re-selecting the current target does nothing.
 - The selection survives save/load and the initiating Item's removal. Reset Space clears it.
 
 ## Weighted movement targets or one/two sequential hops

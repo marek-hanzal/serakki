@@ -64,7 +64,7 @@ const config = prepareGameConfigFn(
 						outcome: [
 							{
 								type: "atmosphere",
-								duration: 1,
+								durationMs: 60_000,
 								atmosphereUid: U.atmosphere,
 							},
 						],

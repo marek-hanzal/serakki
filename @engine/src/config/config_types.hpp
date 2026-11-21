@@ -227,7 +227,7 @@ struct ClockEff {
 
 struct AtmoEff {
     Compiled<DefRef> atmosphere = DefRef{};
-    Compiled<double> duration = 0.0;
+    Compiled<std::uint64_t> duration_ms = 0;
 };
 
 struct PlaylistEff {

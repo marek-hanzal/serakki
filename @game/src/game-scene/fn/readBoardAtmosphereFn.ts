@@ -21,7 +21,7 @@ export const readBoardAtmosphereFn = ({
 			: {
 					transition: {
 						from: readLightingFn(transition.fromAtmosphereUid),
-						progress: transition.progress,
+						progress: transition.elapsedMs / transition.durationMs,
 					},
 				}),
 	};

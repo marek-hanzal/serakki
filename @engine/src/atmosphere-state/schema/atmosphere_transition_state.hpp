@@ -2,6 +2,8 @@
 
 #include "uid/schema/uid.hpp"
 
+#include <cstdint>
+
 namespace serakki::atmosphere::state {
 
 /**
@@ -18,17 +20,17 @@ struct AtmosphereTransitionState {
     serakki::uid::Uid from_uid = 0;
 
     /**
-     * Total duration of the blend in game minutes. An active blend has a
-     * positive duration, up to one game day.
+     * Total duration in whole game milliseconds. An active blend lasts at
+     * least one millisecond and at most one game day.
      */
-    double duration = 0.0;
+    std::uint32_t duration_ms = 0;
 
     /**
-     * Game minutes advanced by accepted simulation steps since the blend
-     * started. The renderer uses elapsed divided by duration for the front's
-     * position. Reaching duration settles the blend.
+     * Whole game milliseconds accumulated by accepted simulation steps. The
+     * renderer divides elapsed time by duration to place the front. World
+     * removes the transition upon reaching its duration.
      */
-    double elapsed = 0.0;
+    std::uint32_t elapsed_ms = 0;
 };
 
 }

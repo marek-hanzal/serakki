@@ -10,6 +10,7 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
+import { AtmosphereTransitionStateSchema } from "~/atmosphere/schema/AtmosphereTransitionStateSchema";
 
 const actorSchema = z
 	.object({
@@ -26,13 +27,7 @@ const actorSchema = z
 const environmentSchema = z
 	.object({
 		atmosphereUid: IdSchema.nullable(),
-		transition: z
-			.object({
-				progress: z.number().min(0).max(1),
-				fromAtmosphereUid: IdSchema,
-			})
-			.strict()
-			.optional(),
+		transition: AtmosphereTransitionStateSchema.optional(),
 	})
 	.strict();
 

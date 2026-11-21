@@ -14,6 +14,7 @@
 #include "item-state/schema/item_interval_state.hpp"
 #include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
+#include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
@@ -22,7 +23,6 @@
 #include "world-state/schema/world_state.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -204,9 +204,8 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
             bool ok = find_role(at.space_id, Role::space).has_value() && cfg.find_atmosphere(at.target_uid) != kNoDef;
             if (at.transition) {
                 const auto &tr = *at.transition;
-                ok = ok && cfg.find_atmosphere(tr.from_uid) != kNoDef && std::isfinite(tr.duration) &&
-                     tr.duration > 0.0 && tr.duration <= 1440.0 && std::isfinite(tr.elapsed) &&
-                     tr.elapsed >= 0.0 && tr.elapsed < tr.duration;
+                ok = ok && cfg.find_atmosphere(tr.from_uid) != kNoDef && tr.duration_ms <= neon::Clock::kDayMs &&
+                     tr.elapsed_ms < tr.duration_ms;
             }
             if (!ok) issues.emplace_back(AtmosphereIssue{at.space_id});
             if (!seen_at.insert(at.space_id).second) malformed("Atmosphere Space is duplicated.");

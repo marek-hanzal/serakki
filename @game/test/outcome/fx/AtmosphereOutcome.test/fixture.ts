@@ -1,4 +1,4 @@
-// long-file: 307 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
+// long-file: 313 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -39,10 +39,13 @@ export const AtmosphereLineUids = {
 const A = AtmosphereTestUids;
 const P = AtmosphereLineUids;
 
-const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): z.infer<typeof OutcomeSchema> => ({
+const selectionFn = (
+	atmosphereUid: IdSchema.Type,
+	durationMs = 60_000,
+): z.infer<typeof OutcomeSchema> => ({
 	type: "atmosphere",
 	atmosphereUid,
-	duration,
+	durationMs,
 });
 const lineFn = (uid: number, outcome: z.infer<typeof OutcomeSchema>[]) => ({
 	uid,
@@ -137,7 +140,7 @@ const configFn = () =>
 				production: {
 					lines: [
 						lineFn(A.line, [
-							selectionFn(A.warm, 2),
+							selectionFn(A.warm, 120_000),
 						]),
 						lineFn(P.remove, [
 							{
@@ -146,13 +149,13 @@ const configFn = () =>
 						]),
 						lineFn(P.ordered, [
 							selectionFn(A.warm),
-							selectionFn(A.cold, 2),
+							selectionFn(A.cold, 120_000),
 						]),
 						lineFn(P.same, [
 							selectionFn(A.cold, 0),
 						]),
 						lineFn(P.retarget, [
-							selectionFn(A.warm, 4),
+							selectionFn(A.warm, 27_000),
 						]),
 						lineFn(P.blocked, [
 							selectionFn(A.cold),
@@ -167,9 +170,12 @@ const configFn = () =>
 								placement: "drop",
 							},
 						]),
-						lineFn(P.invalid, [
-							selectionFn(999002),
-						]),
+						{
+							...lineFn(P.invalid, [
+								selectionFn(999002),
+							]),
+							runtimeMs: 200,
+						},
 						lineFn(P.reset, [
 							selectionFn(A.cold),
 							{
