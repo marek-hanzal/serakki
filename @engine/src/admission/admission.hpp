@@ -1,29 +1,20 @@
 #pragma once
 
-#include "identity/schema/identity.hpp"
-#include "random/service/random_service.hpp"
-#include "world-state/schema/world_state.hpp"
+namespace serakki::checkpoint {
+struct Checkpoint;
+}
 
-#include <cstdint>
+namespace serakki::world::state {
+struct WorldState;
+}
 
 namespace neon {
 class Config;
 class Skb3Reader;
-class Skb3Val;
 class World;
 
-struct AdmittedCheckpoint {
-    serakki::world::state::WorldState state;
-    serakki::identity::Identity identity_cursor = 0;
-    std::uint64_t sequence = 0;
-    serakki::random::RandomService::Words random_words{};
-};
-
-// Decodes and strictly validates an SKB3 tagged-value Checkpoint against `config`.
-AdmittedCheckpoint admit_checkpoint(Skb3Val checkpoint_val, const Config &config);
-
 // Decodes and strictly validates a positional SKB3 Checkpoint directly from a streaming reader.
-AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &reader, const Config &config);
+serakki::checkpoint::Checkpoint admit_checkpoint_skb3(Skb3Reader &reader, const Config &config);
 
 /**
  * Builds a fresh World from validated state using the World's Config.

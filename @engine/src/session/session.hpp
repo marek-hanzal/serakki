@@ -29,10 +29,13 @@
 #include <variant>
 #include <vector>
 
+namespace serakki::checkpoint {
+struct Checkpoint;
+}
+
 namespace neon {
 class Skb3Reader;
 class Skb3Writer;
-struct AdmittedCheckpoint;
 
 struct AdvanceResult {
     std::uint64_t steps = 0;
@@ -107,7 +110,7 @@ class Session {
     );
     Session(
         std::unique_ptr<Config> cfg,
-        const AdmittedCheckpoint &cp,
+        const serakki::checkpoint::Checkpoint &checkpoint,
         bool cheats,
         bool simple_mode
     );

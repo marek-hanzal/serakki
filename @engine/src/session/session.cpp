@@ -1,7 +1,9 @@
-// long-file: 476 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 480 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
+#include "checkpoint/fn/read_tagged_checkpoint.hpp"
+#include "checkpoint/schema/checkpoint.hpp"
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
@@ -141,12 +143,14 @@ Session::Session(
 
 Session::Session(
     std::unique_ptr<Config> cfg,
-    const AdmittedCheckpoint &cp,
+    const serakki::checkpoint::Checkpoint &checkpoint,
     bool cheats,
     bool simple_mode
 )
-    : Session(std::move(cfg), cp.random_words, cp.identity_cursor, cp.sequence, cheats, simple_mode) {
-    hydrate_world(world_, cp.state);
+    : Session(
+          std::move(cfg), checkpoint.random_words, checkpoint.identity_cursor, checkpoint.sequence, cheats, simple_mode
+      ) {
+    hydrate_world(world_, checkpoint.state);
 }
 
 bool Session::command_wants_measure(std::string_view bytes) noexcept {
@@ -185,16 +189,16 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     }
     if (init_kind == 1U) {
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
-        const auto cp = admit_checkpoint_skb3(r, *cfg);
-        return std::unique_ptr<Session>(new Session(std::move(cfg), cp, cheats, simple));
+        const auto checkpoint = admit_checkpoint_skb3(r, *cfg);
+        return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
     }
     if (init_kind == 2U) {
         Skb3Doc cp_doc;
         cp_doc.parse_value(r);
         r.require_complete();
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
-        const auto cp = admit_checkpoint(cp_doc.root(), *cfg);
-        return std::unique_ptr<Session>(new Session(std::move(cfg), cp, cheats, simple));
+        const auto checkpoint = serakki::checkpoint::read_tagged_checkpoint(cp_doc.root(), *cfg);
+        return std::unique_ptr<Session>(new Session(std::move(cfg), checkpoint, cheats, simple));
     }
     bad_msg("Unknown initial world kind.");
 } catch (const Failure &) {
