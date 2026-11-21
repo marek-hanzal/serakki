@@ -1,8 +1,7 @@
 import type { z } from "zod";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const ConditionTestUids = {
 	owner: 1,
@@ -18,8 +17,6 @@ export const ConditionTestUids = {
 	noon: 202,
 	dusk: 203,
 	bare: 210,
-	material: 900,
-	artwork: 901,
 } as const;
 /** Line and Condition UIDs share the definition namespace, so each gated line is offset. */
 export const conditionLineOffset = 1000;
@@ -47,25 +44,6 @@ const phaseFn = (uid: number, time: number, duration: number) => ({
 	},
 	frame,
 });
-const itemFn = (uid: number) => ({
-	uid,
-	title: `Item ${uid}`,
-	ui: "detail",
-	trigger: "open",
-	artwork: {
-		scale: 1,
-		materialUid: U.material,
-	},
-});
-const spaceFn = (uid: number, size: number) => ({
-	uid,
-	title: `Space ${uid}`,
-	width: size,
-	height: size,
-	atmosphereUid: U.atmosphere,
-	board: [],
-});
-
 export namespace createConditionTestConfig {
 	export interface Props {
 		readonly conditions: readonly z.input<typeof ConditionSchema>[];
@@ -81,7 +59,7 @@ export const createConditionTestConfig = ({
 	conditions,
 	ownerCounters,
 }: createConditionTestConfig.Props) =>
-	GameConfigSchema.parse({
+	createTestConfigFn({
 		groups: [
 			{
 				uid: U.group,
@@ -97,9 +75,6 @@ export const createConditionTestConfig = ({
 				uid: U.otherCounter,
 				title: "Other counter",
 			},
-		],
-		materials: [
-			createTestMaterial(U.material, U.artwork),
 		],
 		atmospheres: [
 			{
@@ -123,22 +98,22 @@ export const createConditionTestConfig = ({
 				},
 			},
 		],
-		cursors: {},
-		resources: {
-			hero: U.artwork,
-		},
-		meta: {
-			id: "game:condition",
-			title: "Condition",
-			defaultSpaceSize: {
+		spaces: [
+			{
+				uid: U.home,
 				width: 10,
 				height: 10,
 			},
-		},
-		spaces: [
-			spaceFn(U.home, 10),
-			spaceFn(U.room, 10),
-			spaceFn(U.wide, 64),
+			{
+				uid: U.room,
+				width: 10,
+				height: 10,
+			},
+			{
+				uid: U.wide,
+				width: 64,
+				height: 64,
+			},
 		],
 		start: {
 			time: 720,
@@ -147,26 +122,26 @@ export const createConditionTestConfig = ({
 				U.home,
 			],
 		},
-		items: {
-			[U.owner]: {
-				...itemFn(U.owner),
+		items: [
+			{
+				uid: U.owner,
 				ui: "production",
 				groups: [
 					U.group,
 				],
-				...(ownerCounters === undefined
-					? {}
-					: {
-							counters: ownerCounters,
-						}),
-				conditions,
+				counters: ownerCounters && [
+					...ownerCounters,
+				],
+				conditions: [
+					...conditions,
+				],
 				production: {
 					lines: conditions.map(({ uid }) => ({
 						uid: conditionLineOffset + uid,
 						title: `Line ${uid}`,
 						input: [],
 						outcome: {
-							type: "sequence",
+							type: "sequence" as const,
 							outcome: [],
 						},
 						runtimeMs: 0,
@@ -174,6 +149,8 @@ export const createConditionTestConfig = ({
 					})),
 				},
 			},
-			[U.stock]: itemFn(U.stock),
-		},
+			{
+				uid: U.stock,
+			},
+		],
 	});

@@ -9,7 +9,7 @@ import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/creat
 import {
 	createLineRuntimeAdmissionConfigFx,
 	LineRuntimeAdmissionTestUids as U,
-} from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
+} from "./ProductionRuntimeAdmission.test/fixture";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,

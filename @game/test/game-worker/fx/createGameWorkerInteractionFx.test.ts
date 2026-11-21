@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestEngineExecutionFx } from "~test/engine-worker/support/createTestEngineExecutionFx";
-import { createSessionOpenFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionOpenFn } from "~test/engine-worker/support/createSessionFixtureFx";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 const fixtureFx = Effect.fn(function* (

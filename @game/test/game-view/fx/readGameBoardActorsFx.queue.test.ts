@@ -5,7 +5,7 @@ import {
 	createSessionConfigFn,
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("keeps interleaved work attached to its exact owner across Spaces", async () => {
 	await Effect.runPromise(

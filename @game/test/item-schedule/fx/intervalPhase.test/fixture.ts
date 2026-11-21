@@ -1,7 +1,7 @@
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const IntervalPhaseUids = {
 	owner: 1,
@@ -13,33 +13,17 @@ export const IntervalPhaseUids = {
 	newbornInterval: 32,
 	pay: 40,
 	home: 100,
-	atmosphere: 200,
-	material: 300,
-	artwork: 301,
 } as const;
 const U = IntervalPhaseUids;
 
-const itemFn = (uid: number, title: string, counted: boolean): ItemSchema.Type => ({
-	uid,
-	title,
-	ui: "detail",
-	trigger: "open",
-	conditions: [],
-	artwork: {
-		scale: 1,
-		materialUid: U.material,
+const counted = [
+	{
+		uid: U.count,
+		initial: 0,
+		min: 0,
+		max: 1000,
 	},
-	counters: counted
-		? [
-				{
-					uid: U.count,
-					initial: 0,
-					min: 0,
-					max: 1000,
-				},
-			]
-		: undefined,
-});
+];
 
 /** Three plain Items in one Board; each scenario authors only the Intervals it orders. */
 export const createIntervalPhaseConfigFn = (
@@ -49,41 +33,16 @@ export const createIntervalPhaseConfigFn = (
 		readonly height: number;
 	},
 ) =>
-	GameConfigSchema.parse({
-		meta: {
-			id: "game:interval-phase",
-			title: "Interval phase",
-			defaultSpaceSize: size,
-		},
-		groups: [],
+	createTestConfigFn({
 		counters: [
 			{
 				uid: U.count,
 				title: "Count",
 			},
 		],
-		cursors: {},
-		resources: {
-			hero: U.artwork,
-		},
-		materials: [
-			createTestMaterial(U.material, U.artwork),
-		],
-		atmospheres: [
-			{
-				uid: U.atmosphere,
-				title: "Day",
-				lighting: {
-					shadowCapacity: 1,
-					phases: [],
-				},
-			},
-		],
 		spaces: [
 			{
 				uid: U.home,
-				title: "Home",
-				atmosphereUid: U.atmosphere,
 				...size,
 				board,
 			},
@@ -95,11 +54,19 @@ export const createIntervalPhaseConfigFn = (
 				U.home,
 			],
 		},
-		items: {
-			[U.owner]: itemFn(U.owner, "Owner", true),
-			[U.peer]: itemFn(U.peer, "Peer", false),
-			[U.newborn]: itemFn(U.newborn, "Newborn", true),
-		},
+		items: [
+			{
+				uid: U.owner,
+				counters: counted,
+			},
+			{
+				uid: U.peer,
+			},
+			{
+				uid: U.newborn,
+				counters: counted,
+			},
+		],
 	});
 
 export const intervalFn = (

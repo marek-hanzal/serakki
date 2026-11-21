@@ -1,14 +1,16 @@
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
 import { match } from "ts-pattern";
 import { z } from "zod";
 import {
 	InputTestUids as U,
 	inputRuntimeTestConfig,
 } from "~test/production-input/support/inputRuntimeTestConfig";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import {
+	createEngineFixtureFx,
+	createStartedEngineFixtureFx,
+} from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 const G = {
 	a: 701,
@@ -53,12 +55,7 @@ const config = GameConfigSchema.parse({
 		},
 		[G.a]: {
 			...water,
-			...timeConditions({
-				daytime: 2101,
-				daytimeRuleSet: 2102,
-				nighttime: 2103,
-				nighttimeRuleSet: 2104,
-			}),
+			conditions: [],
 			uid: G.a,
 			groups: [
 				G.groupA,
@@ -68,12 +65,7 @@ const config = GameConfigSchema.parse({
 		},
 		[G.b]: {
 			...stone,
-			...timeConditions({
-				daytime: 2201,
-				daytimeRuleSet: 2202,
-				nighttime: 2203,
-				nighttimeRuleSet: 2204,
-			}),
+			conditions: [],
 			uid: G.b,
 			groups: [
 				G.groupA,
@@ -81,12 +73,7 @@ const config = GameConfigSchema.parse({
 		},
 		[G.c]: {
 			...stone,
-			...timeConditions({
-				daytime: 2301,
-				daytimeRuleSet: 2302,
-				nighttime: 2303,
-				nighttimeRuleSet: 2304,
-			}),
+			conditions: [],
 			uid: G.c,
 			groups: [
 				G.groupB,
@@ -129,125 +116,112 @@ const anyInputs = inputs.map((input, index) => ({
 	},
 }));
 
-it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption", async () => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				for (const selected of [
-					inputs,
-					anyInputs,
-				]) {
-					const current = structuredClone(config);
-					const line = current.items[U.workshop].production!.lines[0];
-					if (line === undefined) throw new Error("Group fixture lost its recipe.");
-					line.input = selected;
-					const home = current.spaces.find(({ uid }) => uid === U.home);
-					if (home === undefined) throw new Error("Group fixture lost its Board.");
-					home.board = [
-						{
-							itemUid: U.workshop,
-							x: 0,
-							y: 0,
-						},
-						...(
-							[
-								G.a,
-								G.b,
-								G.c,
-							] as const
-						).map((itemUid, index) => ({
-							itemUid,
-							x: index + 1,
-							y: 0,
-						})),
-					];
-					const prepared = prepareGameConfigFn(current);
-					const engine = yield* createEngineFixtureFx({
-						config: prepared,
-					});
-					expect(
-						engine.commandFn({
-							op: "game.start",
-							payload: {},
-						}).outcome.kind,
-					).toBe("ok");
-					const initial = engine.readCheckpointFn();
-					const owner = initial.state.items.find(({ itemUid }) => itemUid === U.workshop);
-					const a = initial.state.items.find(({ itemUid }) => itemUid === G.a);
-					const b = initial.state.items.find(({ itemUid }) => itemUid === G.b);
-					const c = initial.state.items.find(({ itemUid }) => itemUid === G.c);
-					if (
-						owner === undefined ||
-						a === undefined ||
-						b === undefined ||
-						c === undefined
+it.effect(
+	"starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption",
+	() =>
+		Effect.gen(function* () {
+			for (const selected of [
+				inputs,
+				anyInputs,
+			]) {
+				const current = structuredClone(config);
+				const line = current.items[U.workshop].production!.lines[0];
+				if (line === undefined) throw new Error("Group fixture lost its recipe.");
+				line.input = selected;
+				const home = current.spaces.find(({ uid }) => uid === U.home);
+				if (home === undefined) throw new Error("Group fixture lost its Board.");
+				home.board = [
+					{
+						itemUid: U.workshop,
+						x: 0,
+						y: 0,
+					},
+					...(
+						[
+							G.a,
+							G.b,
+							G.c,
+						] as const
+					).map((itemUid, index) => ({
+						itemUid,
+						x: index + 1,
+						y: 0,
+					})),
+				];
+				const prepared = prepareGameConfigFn(current);
+				const engine = yield* createStartedEngineFixtureFx({
+					config: prepared,
+				});
+				const initial = engine.readCheckpointFn();
+				const owner = initial.state.items.find(({ itemUid }) => itemUid === U.workshop);
+				const a = initial.state.items.find(({ itemUid }) => itemUid === G.a);
+				const b = initial.state.items.find(({ itemUid }) => itemUid === G.b);
+				const c = initial.state.items.find(({ itemUid }) => itemUid === G.c);
+				if (owner === undefined || a === undefined || b === undefined || c === undefined)
+					throw new Error("Group sources are absent.");
+				const target = {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId: owner.id,
+					productionUid: U.build,
+				};
+				const short = {
+					...initial,
+					state: {
+						...initial.state,
+						items: initial.state.items.filter(({ id }) => id !== b.id),
+					},
+				};
+				const shortage = yield* createEngineFixtureFx({
+					config: prepared,
+					initial: {
+						kind: "restore",
+						checkpoint: short,
+					},
+				});
+				const refused = shortage.commandFn({
+					op: "production.start",
+					payload: target,
+				});
+				expect(refused.outcome.kind).toBe("error");
+				expect(refused.events).toEqual([]);
+				expect(shortage.readCheckpointFn()).toEqual(short);
+				const started = engine.commandFn({
+					op: "production.start",
+					payload: target,
+				});
+				expect(started.outcome.kind).toBe("ok");
+				expect(engine.readCheckpointFn().state.items.map(({ id }) => id)).toEqual([
+					owner.id,
+				]);
+				expect(engine.readCheckpointFn().state.jobs).toHaveLength(1);
+				const consumption = z
+					.array(
+						z
+							.object({
+								type: z.string(),
+							})
+							.catchall(z.unknown()),
 					)
-						throw new Error("Group sources are absent.");
-					const target = {
-						origin: {
-							kind: "tool",
-						},
-						ownerItemId: owner.id,
-						productionUid: U.build,
-					};
-					const short = {
-						...initial,
-						state: {
-							...initial.state,
-							items: initial.state.items.filter(({ id }) => id !== b.id),
-						},
-					};
-					const shortage = yield* createEngineFixtureFx({
-						config: prepared,
-						initial: {
-							kind: "restore",
-							checkpoint: short,
-						},
-					});
-					const refused = shortage.commandFn({
-						op: "production.start",
-						payload: target,
-					});
-					expect(refused.outcome.kind).toBe("error");
-					expect(refused.events).toEqual([]);
-					expect(shortage.readCheckpointFn()).toEqual(short);
-					const started = engine.commandFn({
-						op: "production.start",
-						payload: target,
-					});
-					expect(started.outcome.kind).toBe("ok");
-					expect(engine.readCheckpointFn().state.items.map(({ id }) => id)).toEqual([
-						owner.id,
+					.parse(started.events)
+					.filter(({ type }) => type === "item:consumed")
+					.map(({ sourceItemId }) => sourceItemId);
+				expect(consumption).toHaveLength(3);
+				expect(new Set(consumption)).toEqual(
+					new Set([
+						a.id,
+						b.id,
+						c.id,
+					]),
+				);
+				if (selected === inputs)
+					expect(consumption).toEqual([
+						b.id,
+						c.id,
+						a.id,
 					]);
-					expect(engine.readCheckpointFn().state.jobs).toHaveLength(1);
-					const consumption = z
-						.array(
-							z
-								.object({
-									type: z.string(),
-								})
-								.catchall(z.unknown()),
-						)
-						.parse(started.events)
-						.filter(({ type }) => type === "item:consumed")
-						.map(({ sourceItemId }) => sourceItemId);
-					expect(consumption).toHaveLength(3);
-					expect(new Set(consumption)).toEqual(
-						new Set([
-							a.id,
-							b.id,
-							c.id,
-						]),
-					);
-					if (selected === inputs)
-						expect(consumption).toEqual([
-							b.id,
-							c.id,
-							a.id,
-						]);
-					expect(initial.state.items).toHaveLength(4);
-				}
-			}),
-		),
-	);
-});
+				expect(initial.state.items).toHaveLength(4);
+			}
+		}),
+);

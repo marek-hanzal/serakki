@@ -4,7 +4,7 @@ import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchem
 import {
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 import {
 	inventoryTestConfigFn,
 	inventoryCheckpointFn,

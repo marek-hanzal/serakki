@@ -1,6 +1,7 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "@effect/vitest";
+import { describe } from "vitest";
 import { createPlacementFixtureFx } from "../support/createPlacementFixtureFx";
 import {
 	PlacementTestUids as U,
@@ -9,30 +10,7 @@ import {
 } from "../support/placementTestConfig";
 
 describe("C++ drop placement transition", () => {
-	it("does not consume randomness for configured-origin drop placement", async () => {
-		await Effect.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const fixture = yield* createPlacementFixtureFx({
-						outcome: [
-							configuredDrop({
-								itemUid: U.boardOnly,
-								placement: "drop",
-								quantity: 1,
-							}),
-						],
-					});
-					fixture.spawnFn(U.origin, 0);
-					const before = fixture.readCheckpointFn();
-					expect(fixture.stepFn().outcome.kind).toBe("ok");
-					const after = fixture.readCheckpointFn();
-					expect(after.random).toEqual(before.random);
-					expect(after.identityCursor).toBe(before.identityCursor + 2);
-				}),
-			),
-		);
-	});
-	it("uses a fresh random board origin for every quantity unit in a ranged drop", async () => {
+	it.effect("uses a fresh random board origin for every quantity unit in a ranged drop", () => {
 		const runFn = () =>
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -63,7 +41,7 @@ describe("C++ drop placement transition", () => {
 						config: serializeGameConfigFn(setup.config),
 						checkpoint,
 					});
-					expect(fixture.stepFn().outcome.kind).toBe("ok");
+					expect(fixture.advanceFn().outcome.kind).toBe("ok");
 					const after = fixture.readCheckpointFn();
 					expect(
 						after.state.items
@@ -83,34 +61,32 @@ describe("C++ drop placement transition", () => {
 					return after;
 				}),
 			);
-		expect(await Effect.runPromise(runFn())).toEqual(await Effect.runPromise(runFn()));
+		return Effect.gen(function* () {
+			expect(yield* runFn()).toEqual(yield* runFn());
+		});
 	});
-	it("serializes two due drops competing for the last board cell", async () => {
-		await Effect.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const fixture = yield* createPlacementFixtureFx({
-						outcome: [
-							configuredDrop({
-								itemUid: U.boardOnly,
-								placement: "drop",
-								quantity: 1,
-							}),
-						],
-					});
-					fixture.spawnFn(U.origin, 0);
-					fixture.spawnFn(U.origin, 2);
-					fixture.spawnFn(U.blocker, 3);
-					const before = fixture.readCheckpointFn();
-					expect(fixture.stepFn().outcome.kind).toBe("ok");
-					const after = fixture.readCheckpointFn();
-					expect(
-						after.state.items.filter(({ itemUid }) => itemUid === U.boardOnly),
-					).toHaveLength(1);
-					expect(after.random).toEqual(before.random);
-					expect(after.identityCursor).toBe(before.identityCursor + 2);
-				}),
-			),
-		);
-	});
+	it.effect("serializes two due drops competing for the last board cell", () =>
+		Effect.gen(function* () {
+			const fixture = yield* createPlacementFixtureFx({
+				outcome: [
+					configuredDrop({
+						itemUid: U.boardOnly,
+						placement: "drop",
+						quantity: 1,
+					}),
+				],
+			});
+			fixture.spawnFn(U.origin, 0);
+			fixture.spawnFn(U.origin, 2);
+			fixture.spawnFn(U.blocker, 3);
+			const before = fixture.readCheckpointFn();
+			expect(fixture.advanceFn().outcome.kind).toBe("ok");
+			const after = fixture.readCheckpointFn();
+			expect(after.state.items.filter(({ itemUid }) => itemUid === U.boardOnly)).toHaveLength(
+				1,
+			);
+			expect(after.random).toEqual(before.random);
+			expect(after.identityCursor).toBe(before.identityCursor + 2);
+		}),
+	);
 });

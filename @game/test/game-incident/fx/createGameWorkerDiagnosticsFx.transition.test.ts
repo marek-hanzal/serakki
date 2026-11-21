@@ -1,7 +1,7 @@
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 import { createDiagnosticExecutionFx } from "./createGameWorkerDiagnosticsFx.test/fixture";
 
 it("captures a real 100-item reset within wire budgets using the exact construction Clock", async () => {

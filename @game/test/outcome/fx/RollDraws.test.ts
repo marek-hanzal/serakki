@@ -1,7 +1,7 @@
+// long-file: 261 lines; one draw-order table: each row pins the stream words a roll rule spends, read side by side; the formatter expands the seeds.
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
 import type { z } from "zod";
-import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { RollTestUids as L, completeRollFx, counterFn } from "./RollDraws.test/fixture";
@@ -18,6 +18,12 @@ const grouped: z.input<typeof OutcomePlanSchema> = {
 		},
 	],
 };
+const seed: GameRandomStateSchema.Type = [
+	1,
+	2,
+	3,
+	4,
+];
 const failing = [
 	3527160853,
 	3286000133,
@@ -26,7 +32,7 @@ const failing = [
 ] as const;
 
 // Draw order is part of the save contract: the next stream words pin how many draws each rule spent.
-it.each<{
+it.effect.each<{
 	readonly name: string;
 	readonly outcome: z.input<typeof OutcomePlanSchema>;
 	readonly seed: GameRandomStateSchema.Type;
@@ -89,7 +95,7 @@ it.each<{
 						{
 							type: "item",
 							subject: "item",
-							itemUid: U.target,
+							itemUid: L.target,
 							quantity: {
 								min: 1,
 								max: 3,
@@ -198,12 +204,58 @@ it.each<{
 			3837013768,
 		],
 	},
-])("$name", async ({ outcome, seed, counter, changes, spawned, random }) => {
-	const result = await Effect.runPromise(Effect.scoped(completeRollFx(outcome, seed)));
-	expect(result.counter).toBe(counter);
-	expect(
-		result.events.filter((event) => Reflect.get(Object(event), "type") === "counter:changed"),
-	).toHaveLength(changes);
-	expect(result.spawned).toBe(spawned);
-	expect(result.random).toEqual(random);
-});
+])("$name", ({ outcome, seed, counter, changes, spawned, random }) =>
+	Effect.gen(function* () {
+		const result = yield* completeRollFx(outcome, seed);
+		expect(result.counter).toBe(counter);
+		expect(
+			result.events.filter(
+				(event) => Reflect.get(Object(event), "type") === "counter:changed",
+			),
+		).toHaveLength(changes);
+		expect(result.spawned).toBe(spawned);
+		expect(result.random).toEqual(random);
+	}),
+);
+
+it.effect("evaluates availability before quantity and spends no draw on a rejected drop", () =>
+	Effect.gen(function* () {
+		const accepted = {
+			type: "item",
+			subject: "item",
+			itemUid: L.target,
+			quantity: {
+				min: 2,
+				max: 4,
+			},
+			placement: "random",
+		} as const;
+		const rejected = {
+			...accepted,
+			itemUid: L.source,
+			available: L.closed,
+		};
+		const gated = yield* completeRollFx(
+			{
+				type: "sequence",
+				outcome: [
+					rejected,
+					accepted,
+				],
+			},
+			seed,
+		);
+		expect(gated.spawned).toBeGreaterThanOrEqual(2);
+		expect(gated).toEqual(
+			yield* completeRollFx(
+				{
+					type: "sequence",
+					outcome: [
+						accepted,
+					],
+				},
+				seed,
+			),
+		);
+	}),
+);

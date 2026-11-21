@@ -1,6 +1,9 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import type { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 /** Numeric identities belong to this one synthetic project, never to runtime instances. */
 export const JobTestUids = {
@@ -175,3 +178,62 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 			board: [],
 		})),
 	});
+
+export namespace outputJobConfigFn {
+	export interface Props {
+		/** Replaces fields of the forge line; by default the line has no input and no runWhile. */
+		readonly line?: Partial<z.input<typeof ProductionLineSchema>>;
+		/** Plain tool-like output Items, or extra owners when they author `production`. */
+		readonly items?: readonly (Partial<z.input<typeof ItemSchema>> & {
+			readonly uid: number;
+		})[];
+		readonly size?: {
+			readonly width: number;
+			readonly height: number;
+		};
+	}
+}
+
+/** The Job fixture whose forge line produces an authored outcome without inputs. */
+export const outputJobConfigFn = ({ line, items = [], size }: outputJobConfigFn.Props = {}) => {
+	const base = createJobTestConfig();
+	const forge = base.items[U.forge];
+	const tool = base.items[U.tool];
+	const [baseLine] = forge.production?.lines ?? [];
+	if (baseLine === undefined) throw new Error("Expected producer line fixture.");
+	return GameConfigSchema.parse({
+		...base,
+		spaces: base.spaces.map((space) => ({
+			...space,
+			...size,
+		})),
+		items: {
+			...base.items,
+			...Object.fromEntries(
+				items.map((item) => [
+					item.uid,
+					{
+						...tool,
+						conditions: [],
+						title: `item-${item.uid}`,
+						description: `item-${item.uid}`,
+						...item,
+					},
+				]),
+			),
+			[U.forge]: {
+				...forge,
+				production: {
+					lines: [
+						{
+							...baseLine,
+							input: [],
+							runWhile: undefined,
+							...line,
+						},
+					],
+				},
+			},
+		},
+	});
+};

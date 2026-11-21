@@ -1,13 +1,12 @@
 import { Effect } from "effect";
 import { expect } from "vitest";
 import type { z } from "zod";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import {
 	InteractionTestUids as U,
 	createInteractionTestConfig,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
@@ -63,11 +62,17 @@ const configFn = ({ map, items, outcome }: createRoutingFixtureFx.Props) => {
 			y,
 		})),
 	);
-	const base = createInteractionTestConfig({
+	const config = createInteractionTestConfig({
 		board: {
 			width: map[0]?.length ?? 0,
 			height: map.length,
 		},
+		counters: [
+			{
+				uid: L.counter,
+				title: "Contacts",
+			},
+		],
 		rule: {
 			uid: L.contact,
 			on: "apply",
@@ -78,19 +83,9 @@ const configFn = ({ map, items, outcome }: createRoutingFixtureFx.Props) => {
 			dragged: once,
 			receiver: once,
 		},
-	});
-	return GameConfigSchema.parse({
-		...base,
-		counters: [
+		items: [
 			{
-				uid: L.counter,
-				title: "Contacts",
-			},
-		],
-		items: {
-			...base.items,
-			[U.source]: {
-				...base.items[U.source],
+				uid: U.source,
 				counters,
 				conditions: [
 					{
@@ -108,38 +103,36 @@ const configFn = ({ map, items, outcome }: createRoutingFixtureFx.Props) => {
 						uid: L.pulse,
 						intervalMs: 100,
 						type: "sequence",
-						outcome,
+						outcome: [
+							...outcome,
+						],
 					},
 				],
 			},
-			[U.target]: {
-				...base.items[U.target],
+			{
+				uid: U.target,
 				counters,
 			},
-		},
-		spaces: base.spaces.map((space) =>
-			space.uid === U.home
-				? {
-						...space,
-						mask: cells
-							.filter(({ mark }) => mark === "#")
-							.map(({ x, y }) => ({
-								x,
-								y,
-							})),
-						board: items.map((itemUid, index) => {
-							const cell = cells.find(({ mark }) => mark === String(index));
-							if (cell === undefined) throw new Error(`Map lost item ${index}.`);
-							return {
-								itemUid,
-								x: cell.x,
-								y: cell.y,
-							};
-						}),
-					}
-				: space,
-		),
+		],
 	});
+	// The home Space carries the map's mask and authored Board.
+	const home = config.spaces[0]!;
+	home.mask = cells
+		.filter(({ mark }) => mark === "#")
+		.map(({ x, y }) => ({
+			x,
+			y,
+		}));
+	home.board = items.map((itemUid, index) => {
+		const cell = cells.find(({ mark }) => mark === String(index));
+		if (cell === undefined) throw new Error(`Map lost item ${index}.`);
+		return {
+			itemUid,
+			x: cell.x,
+			y: cell.y,
+		};
+	});
+	return config;
 };
 
 /** The source's Interval runs exactly one Move attempt per simulation step. */
@@ -152,19 +145,13 @@ export const createRoutingFixtureFx = Effect.fn("createRoutingFixtureFx")(functi
 		4,
 	],
 ) {
-	const engine = yield* createEngineFixtureFx({
+	const engine = yield* createStartedEngineFixtureFx({
 		config: prepareGameConfigFn(configFn(props)),
 		initial: {
 			kind: "new",
 			random,
 		},
 	});
-	expect(
-		engine.commandFn({
-			op: "game.start",
-			payload: {},
-		}).outcome.kind,
-	).toBe("ok");
 	const initial = engine.readCheckpointFn();
 	const itemsFn = () => engine.readCheckpointFn().state.items;
 	return {
@@ -186,12 +173,7 @@ export const createRoutingFixtureFx = Effect.fn("createRoutingFixtureFx")(functi
 		locationFn: (id: number) => itemsFn().find((item) => item.id === id)?.location,
 		countersFn: () => itemsFn().map((item) => item.counters?.[L.counter]?.value),
 		stepFn: () => {
-			const reply = engine.commandFn({
-				op: "simulation.advance",
-				payload: {
-					steps: 1,
-				},
-			});
+			const reply = engine.advanceFn();
 			expect(reply.outcome.kind).toBe("ok");
 			return reply;
 		},

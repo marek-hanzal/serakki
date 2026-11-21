@@ -1,9 +1,6 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+import type { z } from "zod";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const ReplacementTestUids = {
 	mover: 11,
@@ -11,12 +8,7 @@ export const ReplacementTestUids = {
 	new: 13,
 	initial: 21,
 	room7: 22,
-	atmosphere: 31,
-	hero: 41,
 	move: 101,
-	remove: 102,
-	pulse: 103,
-	interval: 111,
 	phase: 112,
 	oldInterval: 211,
 	oldPhase: 212,
@@ -27,145 +19,84 @@ export const ReplacementTestUids = {
 	pulses: 501,
 } as const;
 const U = ReplacementTestUids;
-const itemFn = (uid: number, title: string, fields: Partial<ItemSchema.Type>) =>
-	ItemSchema.parse({
-		ui: "detail",
-		trigger: "open",
-		...timeConditions({
-			daytime: 1000 + uid * 10,
-			daytimeRuleSet: 1001 + uid * 10,
-			nighttime: 1002 + uid * 10,
-			nighttimeRuleSet: 1003 + uid * 10,
-		}),
-		uid,
-		title,
-		artwork: {
-			scale: 0.8,
-			materialUid: uid + 40,
+
+/** A one-set roll-set that always draws its outcomes; `T` stays narrow for Interaction branches. */
+export const certainFn = <const T>(
+	outcome: [
+		T,
+		...T[],
+	],
+): {
+	type: "roll-set";
+	sets: [
+		{
+			type: "roll";
+			weight: number;
+			roll: [
+				{
+					chance: number;
+					outcome: [
+						T,
+						...T[],
+					];
+				},
+			];
 		},
-		...fields,
-	});
-
-export const removeLine = ProductionLineSchema.parse({
-	runtimeMs: 0,
-	uid: U.remove,
-	title: "Remove",
-	input: [],
-	outcome: {
-		type: "roll-set",
-		sets: [
-			{
-				type: "roll",
-				roll: [
-					{
-						chance: 1,
-						outcome: [
-							{
-								type: "remove",
-							},
-						],
-					},
-				],
-			},
-		],
-	},
+	];
+} => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome,
+				},
+			],
+		},
+	],
 });
-export const pulseLine = ProductionLineSchema.parse({
-	outcome: {
-		type: "sequence",
-		outcome: [
-			{
-				type: "counter",
-				counterUid: U.pulses,
-				delta: 1,
-			},
-		],
+export const removeOutcome = certainFn([
+	{
+		type: "remove",
 	},
-	runtimeMs: 0,
-	uid: U.pulse,
-	title: "Pulse",
-	input: [],
-});
+]);
+export const pulseOutcome = {
+	type: "sequence" as const,
+	outcome: [
+		{
+			type: "counter" as const,
+			counterUid: U.pulses,
+			delta: 1,
+		},
+	],
+};
+const pulses = [
+	{
+		uid: U.pulses,
+		min: 0,
+		max: 100,
+		initial: 0,
+	},
+];
 
+/** Mover applies onto Old, which a Receive replaces with the Item carrying `timer`. */
 export const createConfigFn = (
-	timer: Pick<ItemSchema.Type, "interval">,
+	timer: Pick<z.input<typeof ItemSchema>, "interval">,
 	sameDefinition = false,
 ) => {
-	const replacement = itemFn(sameDefinition ? U.old : U.new, sameDefinition ? "old" : "new", {
-		counters: [
-			{
-				uid: U.pulses,
-				min: 0,
-				max: 100,
-				initial: 0,
-			},
-		],
+	const replacement = {
+		uid: sameDefinition ? U.old : U.new,
+		counters: pulses,
 		...timer,
-	});
-	return GameConfigSchema.parse({
-		groups: [],
+	};
+	return createTestConfigFn({
 		counters: [
 			{
 				uid: U.pulses,
 				title: "Completed pulses",
-			},
-		],
-		materials: [
-			{
-				uid: U.mover,
-				title: "mover",
-			},
-			{
-				uid: U.old,
-				title: "old",
-			},
-			...(sameDefinition
-				? []
-				: [
-						{
-							uid: U.new,
-							title: "new",
-						},
-					]),
-		].map(({ uid, title }) => createTestMaterial(uid + 40, uid + 50, `art:${title}`)),
-		atmospheres: [
-			{
-				lighting: {
-					shadowCapacity: 1,
-					phases: [],
-				},
-				uid: U.atmosphere,
-				title: "Default",
-			},
-		],
-		cursors: {},
-		resources: {
-			hero: U.hero,
-		},
-		meta: {
-			id: "replacement-schedule",
-			title: "Replacement schedule",
-			defaultSpaceSize: {
-				width: 2,
-				height: 1,
-			},
-		},
-		spaces: [
-			{
-				atmosphereUid: U.atmosphere,
-				uid: U.initial,
-				title: "Initial",
-				width: 2,
-				height: 1,
-				board: [],
-			},
-			{
-				uid: U.room7,
-				title: "room-7",
-				width: 2,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
 			},
 		],
 		start: {
@@ -175,124 +106,83 @@ export const createConfigFn = (
 				U.initial,
 			],
 		},
-		items: {
-			[U.mover]: itemFn(U.mover, "mover", {
-				counters: [
-					{
-						uid: U.pulses,
-						min: 0,
-						max: 100,
-						initial: 0,
-					},
-				],
+		items: [
+			{
+				uid: U.mover,
+				counters: pulses,
 				interactions: [
 					{
 						uid: U.apply,
-						on: "apply" as const,
+						on: "apply",
 						selector: {
 							type: "item",
 							itemUid: U.old,
 						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						receiver: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: replacement.uid,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						dragged: removeOutcome,
+						receiver: certainFn([
+							{
+								type: "replace",
+								itemUid: replacement.uid,
+							},
+						]),
 					},
 				],
-
 				production: {
 					lines: [
 						{
-							...ProductionLineSchema.parse({
-								runtimeMs: 0,
-								uid: U.move,
-								title: "Move",
-								input: [],
-								outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "move",
-														},
-													],
-												},
-											],
-										},
-									],
-								}),
-							}),
 							uid: U.move,
+							title: "Move",
+							input: [],
+							outcome: certainFn([
+								{
+									type: "move",
+								},
+							]),
 							runtimeMs: 100,
 							ui: "default",
 						},
 					],
 				},
-			}),
-			[U.old]: sameDefinition
+			},
+			sameDefinition
 				? replacement
-				: itemFn(U.old, "old", {
-						interval: [
-							{
-								uid: U.oldInterval,
-								intervalMs: 10000,
-								type: "sequence",
-								outcome: [],
-							},
-							{
-								uid: U.oldPhase,
-								intervalMs: 10000,
-								type: "sequence",
-								outcome: [],
-							},
-						],
-					}),
-			...(sameDefinition
-				? {}
 				: {
-						[U.new]: replacement,
-					}),
-		},
+						uid: U.old,
+						interval: [
+							U.oldInterval,
+							U.oldPhase,
+						].map((uid) => ({
+							uid,
+							intervalMs: 10000,
+							type: "sequence" as const,
+							outcome: [],
+						})),
+					},
+			...(sameDefinition
+				? []
+				: [
+						replacement,
+					]),
+		],
+		spaces: [
+			{
+				uid: U.initial,
+				width: 2,
+				height: 1,
+				board: [
+					U.mover,
+					U.old,
+				].map((itemUid, x) => ({
+					itemUid,
+					x,
+					y: 0,
+				})),
+			},
+			{
+				uid: U.room7,
+				width: 2,
+				height: 1,
+			},
+		],
 	});
 };

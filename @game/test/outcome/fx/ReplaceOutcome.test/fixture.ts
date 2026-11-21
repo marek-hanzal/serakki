@@ -1,5 +1,4 @@
-import { configFn, order, OrderTestUids as O } from "../OrderOutcome.test/fixture";
-import { JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import { configFn, order, OrderTestUids as U } from "../OrderOutcome.test/fixture";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 export const replacement = {
@@ -12,14 +11,22 @@ export const selfOrder = {
 		type: "self",
 	},
 } as const;
-export const config = configFn(true);
+export const ReplaceTestUids = {
+	replace: 9101,
+	accepted: 9102,
+	isolated: 9103,
+	fresh: 207,
+} as const;
+export const config = configFn({
+	material: true,
+});
 export const laterSelfOutcomes = [
 	{
 		type: "move",
 	},
 	{
 		type: "counter",
-		counterUid: O.coins,
+		counterUid: U.coins,
 		delta: 3,
 	},
 	selfOrder,

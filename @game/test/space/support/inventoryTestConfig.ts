@@ -1,9 +1,8 @@
+// long-file: 265 lines; one synthetic Inventory world owns its config and its exact restore checkpoint shape.
 import type { z } from "zod";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const InventoryTestUids = {
 	token: 11,
@@ -17,70 +16,66 @@ export const InventoryTestUids = {
 	empty: 26,
 	room9: 27,
 	atmosphere: 31,
-	hero: 41,
-	tokenArtwork: 51,
-	warehouseArtwork: 52,
-	upgradeArtwork: 53,
-	tokenMaterial: 61,
-	warehouseMaterial: 62,
-	upgradeMaterial: 63,
 	enter: 101,
 	receive: 201,
 	upgradeApply: 202,
-	tokenDaytime: 1001,
-	warehouseDaytime: 1011,
-	upgradeDaytime: 1021,
 } as const;
 const U = InventoryTestUids;
-const itemFn = (uid: number, title: string, materialUid: number, daytime: number) => ({
-	ui: "detail",
-	trigger: "open",
-	...timeConditions({
-		daytime,
-		daytimeRuleSet: daytime + 1,
-		nighttime: daytime + 2,
-		nighttimeRuleSet: daytime + 3,
-	}),
-	uid,
-	title,
-	description: title,
-	artwork: {
-		scale: 0.8,
-		materialUid,
-	},
+/** A one-set roll-set that always draws its outcomes; `T` stays narrow for Interaction branches. */
+const certainFn = <const T>(
+	outcome: [
+		T,
+		...T[],
+	],
+): {
+	type: "roll-set";
+	sets: [
+		{
+			type: "roll";
+			weight: number;
+			roll: [
+				{
+					chance: number;
+					outcome: [
+						T,
+						...T[],
+					];
+				},
+			];
+		},
+	];
+} => ({
+	type: "roll-set",
+	sets: [
+		{
+			type: "roll",
+			weight: 1,
+			roll: [
+				{
+					chance: 1,
+					outcome,
+				},
+			],
+		},
+	],
 });
 
+/**
+ * A Warehouse whose Enter Line opens its own Room Inventory and whose Receive stores the dragged
+ * Item there; an Upgrade applied to a Warehouse replaces it. The Room template holds one Token.
+ */
 export const inventoryTestConfigFn = () =>
-	GameConfigSchema.parse({
-		groups: [],
-		counters: [],
-		materials: [
-			createTestMaterial(U.tokenMaterial, U.tokenArtwork, "artwork:token"),
-			createTestMaterial(U.warehouseMaterial, U.warehouseArtwork, "artwork:warehouse"),
-			createTestMaterial(U.upgradeMaterial, U.upgradeArtwork, "artwork:upgrade"),
-		],
+	createTestConfigFn({
 		atmospheres: [
 			{
+				uid: U.atmosphere,
+				title: "Default",
 				lighting: {
 					shadowCapacity: 1,
 					phases: [],
 				},
-				uid: U.atmosphere,
-				title: "Default",
 			},
 		],
-		cursors: {},
-		resources: {
-			hero: U.hero,
-		},
-		meta: {
-			id: "inventory-test",
-			title: "Inventory",
-			defaultSpaceSize: {
-				width: 6,
-				height: 1,
-			},
-		},
 		start: {
 			time: 720,
 			currentSpaceUid: U.home,
@@ -90,9 +85,7 @@ export const inventoryTestConfigFn = () =>
 		},
 		spaces: [
 			{
-				atmosphereUid: U.atmosphere,
 				uid: U.room,
-				title: "Room",
 				width: 2,
 				height: 1,
 				board: [
@@ -103,185 +96,92 @@ export const inventoryTestConfigFn = () =>
 					},
 				],
 			},
-			{
-				uid: U.home,
-				title: "home",
+			...[
+				U.home,
+				U.room7,
+				U.initial,
+				U.uninitialized,
+				U.empty,
+				U.room9,
+			].map((uid) => ({
+				uid,
 				width: 6,
 				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.room7,
-				title: "room-7",
-				width: 6,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.initial,
-				title: "initial",
-				width: 6,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.uninitialized,
-				title: "uninitialized",
-				width: 6,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.empty,
-				title: "empty",
-				width: 6,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.room9,
-				title: "room-9",
-				width: 6,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
+			})),
 		],
-		items: {
-			[U.token]: itemFn(U.token, "token", U.tokenMaterial, U.tokenDaytime),
-			[U.warehouse]: {
-				...itemFn(U.warehouse, "warehouse", U.warehouseMaterial, U.warehouseDaytime),
+		items: [
+			{
+				uid: U.token,
+			},
+			{
+				uid: U.warehouse,
 				interactions: [
 					{
 						uid: U.receive,
-						on: "receive" as const,
+						on: "receive",
 						selector: {
 							type: "any",
 						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														...{
-															type: "inventory",
-															spaceUid: U.room,
-														},
-														owner: "interaction-target",
-													},
-												},
-											],
-										},
-									],
+						dragged: certainFn([
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination: {
+									type: "inventory",
+									spaceUid: U.room,
+									owner: "interaction-target",
 								},
-							],
-						},
+							},
+						]),
 					},
 				],
-
 				production: {
 					lines: [
 						{
 							uid: U.enter,
 							title: "Enter",
-							description: "Enter",
 							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "space",
-														space: {
-															type: "inventory",
-															spaceUid: U.room,
-														},
-													},
-												],
-											},
-										],
+							outcome: certainFn([
+								{
+									type: "space",
+									space: {
+										type: "inventory",
+										spaceUid: U.room,
 									},
-								],
-							},
+								},
+							]),
 							runtimeMs: 0,
 							ui: "default",
 						},
 					],
 				},
 			},
-			[U.upgrade]: {
-				...itemFn(U.upgrade, "upgrade", U.upgradeMaterial, U.upgradeDaytime),
+			{
+				uid: U.upgrade,
 				interactions: [
 					{
 						uid: U.upgradeApply,
-						on: "apply" as const,
+						on: "apply",
 						selector: {
 							type: "item",
 							itemUid: U.warehouse,
 						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						receiver: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: U.warehouse,
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						dragged: certainFn([
+							{
+								type: "remove",
+							},
+						]),
+						receiver: certainFn([
+							{
+								type: "replace",
+								itemUid: U.warehouse,
+							},
+						]),
 					},
 				],
 			},
-		},
+		],
 	});
 
 export const inventoryStateFn = (

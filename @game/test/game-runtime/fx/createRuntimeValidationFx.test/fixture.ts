@@ -1,9 +1,14 @@
 import type { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { startTestConfig, StartTestUids } from "~test/game-start/support/startTestConfig";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const ValidationUids = {
+	tree: 11,
+	start: 21,
+	remote: 22,
+	empty: 23,
+	missingSpace: 25,
 	energy: 201,
 	interval: 202,
 } as const;
@@ -15,49 +20,59 @@ export const ValidationIds = {
 	third: 1003,
 	missing: 9999,
 } as const;
+const U = ValidationUids;
 const space = ValidationIds.space;
-const interval = {
-	intervalMs: 100,
-	type: "sequence" as const,
-	outcome: [],
-};
-export const loaded = prepareGameConfigFn({
-	...startTestConfig,
-	counters: [
-		{
-			uid: ValidationUids.energy,
-			title: "Energy",
-		},
-	],
-	items: {
-		...startTestConfig.items,
-		[StartTestUids.tree]: {
-			...startTestConfig.items[StartTestUids.tree],
-			interval: [
-				{
-					uid: ValidationUids.interval,
-					...interval,
-				},
-			],
 
+/** One Interval and Counter owner; `homeUid` is the configured global start Space. */
+export const createValidationConfigFn = (homeUid: number = U.start) =>
+	prepareGameConfigFn(
+		createTestConfigFn({
 			counters: [
 				{
-					uid: ValidationUids.energy,
-					initial: 2,
-					min: 0,
-					max: 10,
+					uid: U.energy,
+					title: "Energy",
 				},
 			],
-		},
-	},
-	spaces: startTestConfig.spaces.map((definition) =>
-		definition.uid === StartTestUids.start
-			? {
-					...definition,
-				}
-			: definition,
-	),
-});
+			start: {
+				time: 720,
+				currentSpaceUid: homeUid,
+				initialSpaceUids: [
+					homeUid,
+				],
+			},
+			items: [
+				{
+					uid: U.tree,
+					interval: [
+						{
+							uid: U.interval,
+							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
+						},
+					],
+					counters: [
+						{
+							uid: U.energy,
+							initial: 2,
+							min: 0,
+							max: 10,
+						},
+					],
+				},
+			],
+			spaces: [
+				U.start,
+				U.remote,
+				U.empty,
+			].map((uid) => ({
+				uid,
+				width: 3,
+				height: 1,
+			})),
+		}),
+	);
+export const loaded = createValidationConfigFn();
 
 export const createStateFn = (): z.infer<typeof StateSchema> => ({
 	cheats: {
@@ -70,8 +85,8 @@ export const createStateFn = (): z.infer<typeof StateSchema> => ({
 		{
 			id: space,
 			ownerId: 0,
-			creatingDef: StartTestUids.start,
-			activeDef: StartTestUids.start,
+			creatingDef: U.start,
+			activeDef: U.start,
 		},
 	],
 	items: [
@@ -80,7 +95,7 @@ export const createStateFn = (): z.infer<typeof StateSchema> => ({
 		ValidationIds.third,
 	].map((id, x) => ({
 		id,
-		itemUid: StartTestUids.tree,
+		itemUid: U.tree,
 		revision: id + 1000,
 		location: {
 			space,
@@ -90,12 +105,12 @@ export const createStateFn = (): z.infer<typeof StateSchema> => ({
 			},
 		},
 		schedule: {
-			[ValidationUids.interval]: {
+			[U.interval]: {
 				remainingMs: 100,
 			},
 		},
 		counters: {
-			[ValidationUids.energy]: {
+			[U.energy]: {
 				min: 0,
 				max: 10,
 				value: 2,

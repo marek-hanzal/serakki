@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 import { createDiagnosticExecutionFx } from "./createGameWorkerDiagnosticsFx.test/fixture";
 
 it("logs every committed Job abort beyond the history cap with owner and reason", async () => {

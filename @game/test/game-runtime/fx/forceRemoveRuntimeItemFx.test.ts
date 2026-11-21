@@ -1,84 +1,149 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
-import { fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
-import { JobTestUids } from "~test/production-job/support/jobTestConfig";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
+import { restoreEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 
-it("removes the exact owner and its paid work without disturbing surviving stateful Board identities", async () => {
-	const { config, state, owner, survivor, peer } = fixtureFn();
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const fixture = yield* createEngineFixtureFx({
-					config: prepareGameConfigFn(config),
-					initial: {
-						kind: "restore",
-						checkpoint: {
-							sequence: 0,
-							identityCursor: 2000,
-							random: [
-								1,
-								2,
-								3,
-								4,
-							],
-							state,
-						},
-					},
-				});
-				const before = fixture.readCheckpointFn();
-				const terminal = before.state.items.find((item) => item.id === owner.id);
-				expect(terminal).toBeDefined();
-				const reply = fixture.commandFn({
-					op: "cheat.removeItem",
-					payload: {
-						origin: {
-							kind: "tool",
-						},
-						item: {
-							itemId: owner.id,
-							revision: owner.revision,
-						},
-					},
-				});
-				expect(reply.outcome).toEqual({
-					kind: "ok",
-					result: terminal,
-				});
-				const after = fixture.readCheckpointFn();
-				expect(after.state.items).toEqual([
-					survivor,
-					peer,
-				]);
-				expect(after.state.jobs).toEqual([]);
-				expect(reply.events).toEqual([
+const U = {
+	forge: 11,
+	home: 21,
+	line: 101,
+} as const;
+const config = createTestConfigFn({
+	start: {
+		time: 720,
+		currentSpaceUid: U.home,
+		initialSpaceUids: [
+			U.home,
+		],
+	},
+	items: [
+		{
+			uid: U.forge,
+			ui: "production",
+			production: {
+				lines: [
 					{
-						type: "item:disappeared",
-						space: owner.location.space,
-						itemId: owner.id,
-						itemUid: owner.itemUid,
-						location: owner.location,
+						uid: U.line,
+						title: "Run",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
+						runtimeMs: 1_000,
+						ui: "default",
 					},
-					{
-						type: "job:aborted",
-						space: owner.location.space,
-						jobId: state.jobs[0]?.id,
-						ownerItemId: owner.id,
-						itemUid: owner.itemUid,
-						productionUid: JobTestUids.line,
-						reason: "owner-removed",
-					},
-					{
-						type: "item:removed",
-						snapshot: terminal,
-					},
-				]);
-				expect(before.state.items).toHaveLength(3);
-				expect(before.state.jobs).toHaveLength(1);
-				expect(after.random).toEqual(before.random);
-				expect(after.sequence).toBe(before.sequence + 1);
-			}),
-		),
-	);
+				],
+			},
+		},
+	],
+	spaces: [
+		{
+			uid: U.home,
+			width: 3,
+			height: 1,
+		},
+	],
 });
+const itemFn = (id: number, x: number) => ({
+	id,
+	itemUid: U.forge,
+	location: {
+		space: 100,
+		position: {
+			x,
+			y: 0,
+		},
+	},
+	revision: id + 1000,
+});
+const owner = itemFn(201, 0);
+const survivor = itemFn(202, 1);
+const peer = itemFn(203, 2);
+
+it.effect(
+	"removes the exact owner and its paid work without disturbing surviving stateful Board identities",
+	() =>
+		Effect.gen(function* () {
+			const fixture = yield* restoreEngineFixtureFx(prepareGameConfigFn(config), {
+				sequence: 0,
+				identityCursor: 2000,
+				random: [
+					1,
+					2,
+					3,
+					4,
+				],
+				state: {
+					cheats: {
+						everEnabled: false,
+						speedUpGameplay: false,
+					},
+					time: 720,
+					currentSpace: 100,
+					spaces: [
+						{
+							id: 100,
+							ownerId: 0,
+							creatingDef: U.home,
+							activeDef: U.home,
+						},
+					],
+					items: [
+						owner,
+						survivor,
+						peer,
+					],
+					jobs: [
+						{
+							id: 301,
+							ownerItemId: owner.id,
+							productionUid: U.line,
+							durationMs: 1000,
+							remainingMs: 500,
+						},
+					],
+				},
+			});
+			const before = fixture.readCheckpointFn();
+			const terminal = before.state.items.find((item) => item.id === owner.id);
+			expect(terminal).toBeDefined();
+			const reply = fixture.removeFn(owner.id);
+			expect(reply.outcome).toEqual({
+				kind: "ok",
+				result: terminal,
+			});
+			const after = fixture.readCheckpointFn();
+			expect(after.state.items).toEqual([
+				survivor,
+				peer,
+			]);
+			expect(after.state.jobs).toEqual([]);
+			expect(reply.events).toEqual([
+				{
+					type: "item:disappeared",
+					space: owner.location.space,
+					itemId: owner.id,
+					itemUid: owner.itemUid,
+					location: owner.location,
+				},
+				{
+					type: "job:aborted",
+					space: owner.location.space,
+					jobId: 301,
+					ownerItemId: owner.id,
+					itemUid: owner.itemUid,
+					productionUid: U.line,
+					reason: "owner-removed",
+				},
+				{
+					type: "item:removed",
+					snapshot: terminal,
+				},
+			]);
+			expect(before.state.jobs).toHaveLength(1);
+			expect(after.random).toEqual(before.random);
+			expect(after.sequence).toBe(before.sequence + 1);
+		}),
+);

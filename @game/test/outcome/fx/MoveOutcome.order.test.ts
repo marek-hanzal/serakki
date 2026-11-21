@@ -1,186 +1,163 @@
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { JobTestUids as U, createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-const L = {
-	orderedLine: 201,
-	warm: 202,
-	orderTool: 203,
-	defaultAtmosphere: 204,
-} as const;
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 
-it("orders an independent Query producer against the outer Atmosphere during Move contact", async () => {
-	const source = createJobTestConfig(0);
-	const [forgeLine] = source.items[U.forge].production!.lines;
-	const orderedRecipe = L.orderedLine;
-	const config = GameConfigSchema.parse({
-		...source,
-		atmospheres: [
-			...source.atmospheres,
-			{
-				...source.atmospheres[0],
-				uid: L.warm,
-				title: "Warm",
-			},
-		],
-		spaces: source.spaces.map((space) =>
-			space.uid === U.home
-				? {
-						...space,
-						board: [
-							{
-								itemUid: U.forge,
-								x: 0,
-								y: 0,
-							},
-							{
-								itemUid: U.water,
-								x: 1,
-								y: 0,
-							},
-							{
-								itemUid: U.tool,
-								x: 2,
-								y: 0,
-							},
-						],
-					}
-				: space,
-		),
-		items: {
-			...source.items,
-			[U.forge]: {
-				...source.items[U.forge],
-				production: {
-					lines: [
-						{
-							...forgeLine,
-							input: [],
-							outcome: {
-								type: "sequence",
-								outcome: [
-									{
-										type: "atmosphere",
-										atmosphereUid: L.warm,
-										duration: 0,
-									},
-									{
-										type: "move",
-										target: {
-											type: "item",
-											itemUid: U.water,
-										},
-									},
-								],
-							},
-						},
-					],
-				},
-			},
-			[U.water]: {
-				...source.items[U.water],
-				interactions: [
+const U = {
+	mover: 11,
+	receiver: 12,
+	producer: 13,
+	home: 21,
+	line: 201,
+	orderedLine: 202,
+	receive: 203,
+	defaultPhase: 204,
+	defaultAtmosphere: 301,
+	warm: 302,
+} as const;
+const atmosphereFn = (uid: number) => ({
+	uid,
+	title: `Atmosphere ${uid}`,
+	lighting: {
+		shadowCapacity: 1,
+		phases: [],
+	},
+});
+const config = createTestConfigFn({
+	atmospheres: [
+		atmosphereFn(U.defaultAtmosphere),
+		atmosphereFn(U.warm),
+	],
+	items: [
+		{
+			uid: U.mover,
+			production: {
+				lines: [
 					{
-						uid: L.orderTool,
-						on: "receive",
-						selector: {
-							type: "item",
-							itemUid: U.forge,
-						},
-						receiver: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "order",
-									target: {
-										type: "query",
-										itemUid: U.tool,
-										distance: "close",
-									},
-									productionUid: orderedRecipe,
+						uid: U.line,
+						title: "Warm and move",
+						runtimeMs: 0,
+						input: [],
+						outcome: tableFn([
+							{
+								type: "atmosphere",
+								atmosphereUid: U.warm,
+								duration: 0,
+							},
+							{
+								type: "move",
+								target: {
+									type: "item",
+									itemUid: U.receiver,
 								},
-							],
-						},
-					},
-				],
-			},
-			[U.tool]: {
-				...source.items[U.tool],
-				conditions: [
-					{
-						uid: L.defaultAtmosphere,
-						title: "Default Atmosphere",
-						root: {
-							type: "atmosphere-phase",
-							space: {
-								type: "origin",
 							},
-							atmosphereUid: U.atmosphere,
-						},
+						]),
 					},
 				],
-				production: {
-					lines: [
-						{
-							...forgeLine,
-							uid: orderedRecipe,
-							input: [],
-							available: L.defaultAtmosphere,
-							runWhile: undefined,
-						},
-					],
-				},
 			},
 		},
-	});
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const engine = yield* createEngineFixtureFx({
-					config: prepareGameConfigFn(config),
-				});
-				expect(
-					engine.commandFn({
-						op: "game.start",
-						payload: {},
-					}).outcome.kind,
-				).toBe("ok");
-				const owner = engine
-					.readCheckpointFn()
-					.state.items.find(({ itemUid }) => itemUid === U.forge);
-				if (owner === undefined) throw new Error("Nested Order fixture lost its owner.");
-				expect(
-					engine.commandFn({
-						op: "production.start",
-						payload: {
-							origin: {
-								kind: "tool",
+		{
+			uid: U.receiver,
+			interactions: [
+				{
+					uid: U.receive,
+					on: "receive",
+					selector: {
+						type: "item",
+						itemUid: U.mover,
+					},
+					receiver: tableFn([
+						{
+							type: "order",
+							target: {
+								type: "query",
+								itemUid: U.producer,
+								distance: "close",
 							},
-							ownerItemId: owner.id,
-							productionUid: forgeLine.uid,
+							productionUid: U.orderedLine,
 						},
-					}).outcome.kind,
-				).toBe("ok");
-				expect(
-					engine.commandFn({
-						op: "simulation.advance",
-						payload: {
-							steps: 1,
+					]),
+				},
+			],
+		},
+		{
+			uid: U.producer,
+			conditions: [
+				{
+					uid: U.defaultPhase,
+					title: "Default Atmosphere",
+					root: {
+						type: "atmosphere-phase",
+						space: {
+							type: "origin",
 						},
-					}).outcome.kind,
-				).toBe("ok");
-				const state = engine.readCheckpointFn().state;
-				const tool = state.items.find(({ itemUid }) => itemUid === U.tool);
-				expect(state.jobs).toEqual([
-					expect.objectContaining({
-						ownerItemId: tool?.id,
-						productionUid: orderedRecipe,
-					}),
-				]);
-				expect(state.atmosphereBySpace?.[state.currentSpace]?.atmosphereUid).toBe(L.warm);
-			}),
-		),
-	);
+						atmosphereUid: U.defaultAtmosphere,
+					},
+				},
+			],
+			production: {
+				lines: [
+					{
+						uid: U.orderedLine,
+						title: "Ordered",
+						runtimeMs: 1_000,
+						input: [],
+						available: U.defaultPhase,
+						outcome: tableFn([]),
+					},
+				],
+			},
+		},
+	],
+	spaces: [
+		{
+			uid: U.home,
+			width: 3,
+			height: 1,
+			board: [
+				U.mover,
+				U.receiver,
+				U.producer,
+			].map((itemUid, x) => ({
+				itemUid,
+				x,
+				y: 0,
+			})),
+		},
+	],
+	start: {
+		time: 720,
+		currentSpaceUid: U.home,
+		initialSpaceUids: [
+			U.home,
+		],
+	},
 });
+
+// The Order runs inside Move contact after a sibling Atmosphere change; it reads the outer pinned snapshot.
+it.effect(
+	"orders an independent Query producer against the outer Atmosphere during Move contact",
+	() =>
+		Effect.gen(function* () {
+			const engine = yield* createStartedEngineFixtureFx({
+				config: prepareGameConfigFn(config),
+			});
+			const items = engine.readCheckpointFn().state.items;
+			const mover = items.find(({ itemUid }) => itemUid === U.mover);
+			const producer = items.find(({ itemUid }) => itemUid === U.producer);
+			if (mover === undefined || producer === undefined)
+				throw new Error("Nested Order fixture lost its actors.");
+			engine.resultFn(engine.startLineFn(mover.id, U.line));
+			engine.resultFn(engine.advanceFn());
+			const state = engine.readCheckpointFn().state;
+			expect(state.jobs).toEqual([
+				expect.objectContaining({
+					ownerItemId: producer.id,
+					productionUid: U.orderedLine,
+				}),
+			]);
+			expect(state.atmosphereBySpace?.[state.currentSpace]?.atmosphereUid).toBe(U.warm);
+		}),
+);

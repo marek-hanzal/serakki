@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@effect/vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	InputTestUids as U,
@@ -8,13 +8,9 @@ import {
 	workshopLocation,
 } from "~test/production-input/support/inputRuntimeTestConfig";
 import { createDropFixtureFx, exactReferenceFn } from "../support/dropItemFixture";
+import { sequenceFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 const interactionBeforeInputConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
-	counters: [],
-	meta: {
-		...inputRuntimeTestConfig.meta,
-		id: "game:drop-input-interaction-precedence",
-	},
 	items: {
 		...inputRuntimeTestConfig.items,
 		[U.water]: {
@@ -27,61 +23,20 @@ const interactionBeforeInputConfig = GameConfigSchema.parse({
 						type: "item",
 						itemUid: U.workshop,
 					},
-					dragged: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					dragged: sequenceFn({
+						type: "remove",
+					}),
 				},
 			],
 		},
 	},
-	groups: [],
-});
-
-const workshopDefinition = inputRuntimeTestConfig.items[U.workshop];
-if (workshopDefinition === undefined) {
-	throw new Error("Expected workshop producer definition.");
-}
-
-const authoredDefaultConfig = GameConfigSchema.parse({
-	...inputRuntimeTestConfig,
-	counters: [],
-	meta: {
-		...inputRuntimeTestConfig.meta,
-		id: "game:drop-input-authored-default",
-	},
-	items: {
-		...inputRuntimeTestConfig.items,
-		[U.workshop]: {
-			...workshopDefinition,
-			production: {
-				...workshopDefinition.production,
-			},
-		},
-	},
-	groups: [],
 });
 
 describe("C++ drop production targets", () => {
-	it.each([
+	it.effect.each([
 		{
 			title: "swaps compatible material with a producer without buffering it",
-			config: authoredDefaultConfig,
+			config: inputRuntimeTestConfig,
 			kind: "swap",
 		},
 		{
@@ -89,52 +44,48 @@ describe("C++ drop production targets", () => {
 			config: interactionBeforeInputConfig,
 			kind: "interaction",
 		},
-	])("$title", async ({ config, kind }) => {
-		await Effect.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const fixture = yield* createDropFixtureFx(config),
-						owner = fixture.spawnFn(U.workshop, 0),
-						source = fixture.spawnFn(U.water, 1);
-					expect(
-						fixture.previewWithLeaseFn(source, {
-							kind: "slot",
-							location: owner.location,
-							occupant: {
-								itemId: owner.id,
-								itemUid: owner.itemUid,
-							},
-						}).kind,
-					).toBe(kind);
-					const { result } = fixture.dropFn({
-						kind: "exact",
-						source: exactReferenceFn(source),
-						target: {
-							kind: "slot",
-							location: owner.location,
-							occupant: {
-								itemId: owner.id,
-								revision: owner.revision,
-							},
-						},
-					});
-					expect(result.kind).toBe(kind);
-					const { state } = fixture.readCheckpointFn();
-					if (kind === "swap") {
-						expect(state.items.find(({ id }) => id === source.id)?.location).toEqual(
-							workshopLocation(owner.location.space),
-						);
-						expect(state.items.find(({ id }) => id === owner.id)?.location).toEqual(
-							sourceLocation(1, owner.location.space),
-						);
-						expect(state.items).toHaveLength(2);
-					} else
-						expect(state.items.map(({ id }) => id)).toEqual([
-							owner.id,
-						]);
-					expect(state.jobs).toEqual([]);
-				}),
-			),
-		);
-	});
+	])("$title", ({ config, kind }) =>
+		Effect.gen(function* () {
+			const fixture = yield* createDropFixtureFx(config),
+				owner = fixture.spawnFn(U.workshop, 0),
+				source = fixture.spawnFn(U.water, 1);
+			expect(
+				fixture.previewWithLeaseFn(source, {
+					kind: "slot",
+					location: owner.location,
+					occupant: {
+						itemId: owner.id,
+						itemUid: owner.itemUid,
+					},
+				}).kind,
+			).toBe(kind);
+			const { result } = fixture.dropFn({
+				kind: "exact",
+				source: exactReferenceFn(source),
+				target: {
+					kind: "slot",
+					location: owner.location,
+					occupant: {
+						itemId: owner.id,
+						revision: owner.revision,
+					},
+				},
+			});
+			expect(result.kind).toBe(kind);
+			const { state } = fixture.readCheckpointFn();
+			if (kind === "swap") {
+				expect(state.items.find(({ id }) => id === source.id)?.location).toEqual(
+					workshopLocation(owner.location.space),
+				);
+				expect(state.items.find(({ id }) => id === owner.id)?.location).toEqual(
+					sourceLocation(1, owner.location.space),
+				);
+				expect(state.items).toHaveLength(2);
+			} else
+				expect(state.items.map(({ id }) => id)).toEqual([
+					owner.id,
+				]);
+			expect(state.jobs).toEqual([]);
+		}),
+	);
 });

@@ -5,7 +5,7 @@ import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { readEngineRequestErrorFn } from "~/engine-worker/fn/readEngineRequestErrorFn";
 import { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
-import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 import { createDiagnosticExecutionFx } from "./createGameWorkerDiagnosticsFx.test/fixture";
 
 describe("Game fatal-state diagnostics", () => {

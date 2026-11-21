@@ -1,18 +1,21 @@
-// long-file: 252 lines; one native drop fixture owns session setup, finite commands, and observation of the same World.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { z } from "zod";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import type { DropItemCommand } from "~test/item-interaction/type/DropItemCommand";
 import { NativeDropItemResultSchema } from "~/engine-worker/schema/NativeDropItemResultSchema";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
-import type { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
-import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import {
+	createEngineFixtureFx,
+	createStartedEngineFixtureFx,
+} from "~test/engine-worker/support/createEngineFixtureFx";
+import type { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { EnginePublicationSchema } from "~/engine-worker/schema/EnginePublicationSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { config } from "./dropItemTestConfig";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
+import type { RuntimeIdSchema } from "~/runtime-identity/schema/RuntimeIdSchema";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const exactReferenceFn = (item: z.infer<typeof StateItemSchema>) => ({
 	itemId: item.id,
@@ -24,31 +27,44 @@ export const semanticReferenceFn = (item: z.infer<typeof StateItemSchema>) => ({
 	itemUid: item.itemUid,
 	location: item.location,
 });
-
+/** Plain Source/Target roles on a 3x2 Board; `emptyLocation` stays free and `occupiedLocation` holds the second spawn. */
+const dropConfig = createInteractionTestConfig({
+	board: {
+		width: 3,
+		height: 2,
+	},
+});
+export const emptyLocation = (space: RuntimeIdSchema.Type) => ({
+	space,
+	position: {
+		x: 2,
+		y: 1,
+	},
+});
+export const occupiedLocation = (space: RuntimeIdSchema.Type) => ({
+	space,
+	position: {
+		x: 1,
+		y: 0,
+	},
+});
 /** One real C++ owner; helpers issue only finite commands and explicit cold reads. */
 export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
-	gameConfig: GameConfigSchema.Type = config,
+	gameConfig: GameConfigSchema.Type = dropConfig,
 	checkpoint?: CheckpointSchema.Type,
 ) {
-	const fixture = yield* createEngineFixtureFx({
-		config: prepareGameConfigFn(gameConfig),
-		...(checkpoint === undefined
-			? {}
-			: {
-					initial: {
-						kind: "restore" as const,
-						checkpoint,
-					},
-				}),
-	});
-	if (checkpoint === undefined)
-		assert.equal(
-			fixture.commandFn({
-				op: "game.start",
-				payload: {},
-			}).outcome.kind,
-			"ok",
-		);
+	const config = prepareGameConfigFn(gameConfig);
+	const fixture = yield* checkpoint === undefined
+		? createStartedEngineFixtureFx({
+				config,
+			})
+		: createEngineFixtureFx({
+				config,
+				initial: {
+					kind: "restore",
+					checkpoint,
+				},
+			});
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
 			assert.partialDeepStrictEqual(fixture.binding.decodeFn(fixture.engine.inspectWorld()), {
@@ -56,69 +72,46 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 			});
 		}),
 	);
-	const resultFn = (reply: NativeCommandReplySchema.Type) => {
-		assert.equal(reply.outcome.kind, "ok");
-		if (reply.outcome.kind !== "ok") throw new Error("Synthetic finite command was refused.");
-		return reply.outcome.result;
-	};
-	const viewFn = (previousBoard: EngineWorkerViewSchema.Type["board"] = null) =>
-		z
-			.object({
-				view: EngineWorkerViewSchema,
-			})
-			.parse(
-				fixture.binding.decodeFn(
-					fixture.engine.query(
-						fixture.binding.encodeFn({
-							op: Skb3.Query["publication.read"],
-							payload: {
-								previousBoard: previousBoard && {
-									boardEpoch: previousBoard.boardEpoch,
-									space: previousBoard.space,
-									actors: previousBoard.actors.map(
-										({ id, itemUid, materialUid }) => [
-											id,
-											itemUid,
-											materialUid,
-										],
-									),
-								},
-							},
-						}),
-					),
-				),
-			).view;
-	let nextInteractionId = 1;
-	return {
-		...fixture,
-		resultFn,
-		spawnFn: (
-			itemUid: number,
-			x: number,
-			y = 0,
-			space = fixture.readCheckpointFn().state.currentSpace,
-		) =>
-			StateItemSchema.parse(
-				resultFn(
-					fixture.commandFn({
-						op: "cheat.spawnItem",
+	/** One `publication.read`; audio hints exist only relative to a previously observed Board. */
+	const readFn = (previousBoard: EngineWorkerViewSchema.Type["board"] = null) =>
+		EnginePublicationSchema.parse(
+			fixture.binding.decodeFn(
+				fixture.engine.query(
+					fixture.binding.encodeFn({
+						op: Skb3.Query["publication.read"],
 						payload: {
-							itemUid,
-							origin: {
-								space,
-								position: {
-									x,
-									y,
-								},
+							previousBoard: previousBoard && {
+								boardEpoch: previousBoard.boardEpoch,
+								space: previousBoard.space,
+								actors: previousBoard.actors.map(({ id, itemUid, materialUid }) => [
+									id,
+									itemUid,
+									materialUid,
+								]),
 							},
 						},
 					}),
 				),
 			),
-		dropFn: (command: DropItemCommand) => {
+		);
+	const controlFn = (op: keyof typeof Skb3.Control, payload: unknown = {}) =>
+		fixture.binding.decodeFn(
+			fixture.engine.control(
+				fixture.binding.encodeFn({
+					op: Skb3.Control[op],
+					payload,
+				}),
+			),
+		);
+	const { resultFn } = fixture;
+	let nextInteractionId = 1;
+	return {
+		...fixture,
+		/** One native `interaction.drop`; the C++ encoder alone admits the raw wire payload. */
+		dropFn: (payload: unknown) => {
 			const reply = fixture.commandFn({
 				op: "interaction.drop",
-				payload: command,
+				payload,
 			});
 			return {
 				reply,
@@ -148,63 +141,29 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 					}),
 				),
 			),
-		controlFn: (op: keyof typeof Skb3.Control, payload: unknown = {}) =>
-			fixture.binding.decodeFn(
-				fixture.engine.control(
-					fixture.binding.encodeFn({
-						op: Skb3.Control[op],
-						payload,
-					}),
-				),
-			),
-		viewFn,
+		controlFn,
+		viewFn: (previousBoard: EngineWorkerViewSchema.Type["board"] = null) =>
+			readFn(previousBoard).view,
+		/** Opens a Board observation and consumes it; the returned Board anchors the next read's hints. */
 		observeBoardFn: () => {
-			fixture.engine.control(
-				fixture.binding.encodeFn({
-					op: Skb3.Control["view.set"],
-					payload: {
-						viewRevision: 1,
-						boardObservationRevision: 1,
-						detail: null,
-					},
-				}),
-			);
-			const receipt = z
-				.object({
-					readSequence: z.number(),
-					viewRevision: z.number(),
-					resetRevision: z.number(),
-					view: EngineWorkerViewSchema,
-				})
-				.parse(
-					fixture.binding.decodeFn(
-						fixture.engine.query(
-							fixture.binding.encodeFn({
-								op: Skb3.Query["publication.read"],
-								payload: {
-									previousBoard: null,
-								},
-							}),
-						),
-					),
-				);
-			fixture.engine.control(
-				fixture.binding.encodeFn({
-					op: Skb3.Control["publication.consume"],
-					payload: {
-						throughSequence: receipt.readSequence,
-						viewRevision: receipt.viewRevision,
-						resetRevision: receipt.resetRevision,
-						navigationSequence: null,
-					},
-				}),
-			);
+			controlFn("view.set", {
+				viewRevision: 1,
+				boardObservationRevision: 1,
+				detail: null,
+			});
+			const receipt = readFn();
+			controlFn("publication.consume", {
+				throughSequence: receipt.readSequence,
+				viewRevision: receipt.viewRevision,
+				resetRevision: receipt.resetRevision,
+				navigationSequence: null,
+			});
 			return receipt.view.board;
 		},
 		/** Acquiring/releasing the lease are real commands; only the target query is read-only. */
 		previewWithLeaseFn: (
 			source: z.infer<typeof StateItemSchema>,
-			target: DropItemCommand.SemanticTarget,
+			target: GameWorkerProtocolSchema.InteractionDestination,
 		) => {
 			const interactionId = nextInteractionId++;
 			assert.equal(
@@ -223,17 +182,12 @@ export const createDropFixtureFx = Effect.fn("createDropFixtureFx")(function* (
 				true,
 			);
 			const held = fixture.readCheckpointFn();
-			fixture.engine.control(
-				fixture.binding.encodeFn({
-					op: Skb3.Control["interaction.target"],
-					payload: {
-						interactionId,
-						targetRevision: 1,
-						target,
-					},
-				}),
-			);
-			const interaction = viewFn().interaction;
+			controlFn("interaction.target", {
+				interactionId,
+				targetRevision: 1,
+				target,
+			});
+			const interaction = readFn().view.interaction;
 			assert.ok(interaction);
 			assert.ok(interaction.state === "active");
 			assert.ok(interaction.preview);

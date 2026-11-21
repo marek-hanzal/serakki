@@ -1,17 +1,16 @@
 import { Effect } from "effect";
 import { expect } from "vitest";
 import type { z } from "zod";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
-import {
-	InteractionTestUids as U,
-	createInteractionTestConfig,
-} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const RollTestUids = {
+	source: 11,
+	target: 12,
+	home: 101,
 	counter: 701,
 	closed: 702,
 	open: 703,
@@ -23,34 +22,17 @@ export const counterFn = (delta: number) => ({
 	counterUid: L.counter,
 	delta,
 });
-const configFn = (outcome: z.input<typeof OutcomePlanSchema>) => {
-	const base = createInteractionTestConfig({
-		board: {
-			width: 5,
-			height: 5,
-		},
-		rule: {
-			uid: 705,
-			on: "apply",
-			selector: {
-				type: "item",
-				itemUid: U.target,
-			},
-		},
-	});
-	return GameConfigSchema.parse({
-		...base,
+const configFn = (outcome: z.input<typeof OutcomePlanSchema>) =>
+	createTestConfigFn({
 		counters: [
 			{
 				uid: L.counter,
 				title: "Counter",
 			},
 		],
-		items: {
-			...base.items,
-			[U.source]: {
-				...base.items[U.source],
-				interactions: undefined,
+		items: [
+			{
+				uid: L.source,
 				counters: [
 					{
 						uid: L.counter,
@@ -91,23 +73,32 @@ const configFn = (outcome: z.input<typeof OutcomePlanSchema>) => {
 					],
 				},
 			},
+			{
+				uid: L.target,
+			},
+		],
+		spaces: [
+			{
+				uid: L.home,
+				width: 5,
+				height: 5,
+				board: [
+					{
+						itemUid: L.source,
+						x: 2,
+						y: 2,
+					},
+				],
+			},
+		],
+		start: {
+			time: 720,
+			currentSpaceUid: L.home,
+			initialSpaceUids: [
+				L.home,
+			],
 		},
-		spaces: base.spaces.map((space) =>
-			space.uid === U.home
-				? {
-						...space,
-						board: [
-							{
-								itemUid: U.source,
-								x: 2,
-								y: 2,
-							},
-						],
-					}
-				: space,
-		),
 	});
-};
 
 /** Starts the zero-time Line from a fresh seeded session and completes it in the next Tick. */
 export const completeRollFx = Effect.fn("completeRollFx")(function* (
@@ -121,39 +112,23 @@ export const completeRollFx = Effect.fn("completeRollFx")(function* (
 			random,
 		},
 	});
-	expect(
+	engine.resultFn(
 		engine.commandFn({
 			op: "game.start",
 			payload: {},
-		}).outcome.kind,
-	).toBe("ok");
+		}),
+	);
 	const owner = engine.readCheckpointFn().state.items[0];
 	if (owner === undefined) throw new Error("Roll fixture lost its owner.");
-	expect(
-		engine.commandFn({
-			op: "production.start",
-			payload: {
-				origin: {
-					kind: "tool",
-				},
-				ownerItemId: owner.id,
-				productionUid: L.line,
-			},
-		}).outcome.kind,
-	).toBe("ok");
-	const reply = engine.commandFn({
-		op: "simulation.advance",
-		payload: {
-			steps: 1,
-		},
-	});
-	expect(reply.outcome.kind).toBe("ok");
+	engine.resultFn(engine.startLineFn(owner.id, L.line));
+	const reply = engine.advanceFn();
+	engine.resultFn(reply);
 	const after = engine.readCheckpointFn();
 	expect(after.state.jobs).toEqual([]);
 	return {
 		events: reply.events,
 		random: after.random,
 		counter: after.state.items.find(({ id }) => id === owner.id)?.counters?.[L.counter]?.value,
-		spawned: after.state.items.filter(({ itemUid }) => itemUid === U.target).length,
+		spawned: after.state.items.filter(({ itemUid }) => itemUid === L.target).length,
 	};
 });

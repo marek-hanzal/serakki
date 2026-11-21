@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { expect, it } from "vitest";
+import { expect, it } from "@effect/vitest";
 import type { z } from "zod";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ConditionTestUids as U } from "~test/condition/support/conditionTestConfig";
@@ -7,34 +7,30 @@ import { createConditionWorldFx } from "~test/condition/support/createConditionW
 
 const ownerId = 2;
 const readEnabledFn = (conditions: z.input<typeof ConditionSchema>[], time: number) =>
-	Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const world = yield* createConditionWorldFx({
-					conditions,
-					time,
-					spaces: [
-						{
-							id: 1,
-							def: U.home,
-						},
-					],
-					items: [
-						{
-							id: ownerId,
-							itemUid: U.owner,
-							space: 1,
-							x: 0,
-							y: 0,
-						},
-					],
-				});
-				return world.enabledFn(ownerId);
-			}),
-		),
-	);
+	Effect.gen(function* () {
+		const world = yield* createConditionWorldFx({
+			conditions,
+			time,
+			spaces: [
+				{
+					id: 1,
+					def: U.home,
+				},
+			],
+			items: [
+				{
+					id: ownerId,
+					itemUid: U.owner,
+					space: 1,
+					x: 0,
+					y: 0,
+				},
+			],
+		});
+		return world.enabledFn(ownerId);
+	});
 
-it.each([
+it.effect.each([
 	[
 		1320,
 		true,
@@ -62,39 +58,40 @@ it.each([
 	],
 ] as const)(
 	"keeps overnight endpoints and exact fractional equality inclusive at %s",
-	async (time, overnight, exact) => {
-		expect(
-			await readEnabledFn(
-				[
-					{
-						uid: 310,
-						title: "Overnight",
-						root: {
-							type: "time",
-							min: 1320,
-							max: 360.25,
+	([time, overnight, exact]) =>
+		Effect.gen(function* () {
+			expect(
+				yield* readEnabledFn(
+					[
+						{
+							uid: 310,
+							title: "Overnight",
+							root: {
+								type: "time",
+								min: 1320,
+								max: 360.25,
+							},
 						},
-					},
-					{
-						uid: 311,
-						title: "Exact",
-						root: {
-							type: "time",
-							min: 360.25,
-							max: 360.25,
+						{
+							uid: 311,
+							title: "Exact",
+							root: {
+								type: "time",
+								min: 360.25,
+								max: 360.25,
+							},
 						},
-					},
-				],
-				time,
-			),
-		).toEqual({
-			310: overnight,
-			311: exact,
-		});
-	},
+					],
+					time,
+				),
+			).toEqual({
+				310: overnight,
+				311: exact,
+			});
+		}),
 );
 
-it.each([
+it.effect.each([
 	[
 		1409.8999,
 		U.dusk,
@@ -133,35 +130,36 @@ it.each([
 	],
 ] as const)(
 	"keeps the logical Atmosphere phase through blends and before the first phase at %s",
-	async (time, phaseUid) => {
-		const phases = [
-			U.dawn,
-			U.noon,
-			U.dusk,
-		];
-		expect(
-			await readEnabledFn(
-				phases.map((uid) => ({
-					uid: 500 + uid,
-					title: `Phase ${uid}`,
-					root: {
-						type: "atmosphere-phase",
-						space: {
-							type: "origin",
+	([time, phaseUid]) =>
+		Effect.gen(function* () {
+			const phases = [
+				U.dawn,
+				U.noon,
+				U.dusk,
+			];
+			expect(
+				yield* readEnabledFn(
+					phases.map((uid) => ({
+						uid: 500 + uid,
+						title: `Phase ${uid}`,
+						root: {
+							type: "atmosphere-phase",
+							space: {
+								type: "origin",
+							},
+							atmosphereUid: U.atmosphere,
+							phaseUid: uid,
 						},
-						atmosphereUid: U.atmosphere,
-						phaseUid: uid,
-					},
-				})),
-				time,
-			),
-		).toEqual(
-			Object.fromEntries(
-				phases.map((uid) => [
-					500 + uid,
-					uid === phaseUid,
-				]),
-			),
-		);
-	},
+					})),
+					time,
+				),
+			).toEqual(
+				Object.fromEntries(
+					phases.map((uid) => [
+						500 + uid,
+						uid === phaseUid,
+					]),
+				),
+			);
+		}),
 );

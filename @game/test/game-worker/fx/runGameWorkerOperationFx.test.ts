@@ -4,7 +4,7 @@ import { createJobTestConfig, JobTestUids as U } from "~test/production-job/supp
 import {
 	createSessionFixtureFx,
 	createSessionOpenFn,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 import type { GameWorkerExecution } from "~/game-worker/type/GameWorkerExecution";
 import { readGameWorkerOriginErrorFn } from "~/game-worker/fn/readGameWorkerOriginErrorFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";

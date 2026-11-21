@@ -1,8 +1,9 @@
 import {
 	InteractionTestUids as U,
 	createInteractionTestConfig,
+	sequenceFn,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 
 export const BranchOrderUids = {
 	counter: 701,
@@ -25,53 +26,35 @@ const increment = {
 	counterUid: L.counter,
 	delta: 1,
 } as const;
-const base = createInteractionTestConfig({
-	board: {
-		width: 5,
-		height: 5,
-	},
-	rule: {
-		uid: L.apply,
-		on: "apply",
-		selector: {
-			type: "item",
-			itemUid: U.target,
-		},
-	},
-});
 /** Validated by the canonical schema; callers author only the two participant definitions. */
-const configFn = (items: Readonly<Record<number, unknown>>) =>
-	GameConfigSchema.parse({
-		...base,
+const configFn = (items: createTestConfigFn.Item[]) =>
+	createInteractionTestConfig({
+		board: {
+			width: 5,
+			height: 5,
+		},
 		counters: [
 			{
 				uid: L.counter,
 				title: "Counter",
 			},
 		],
-		items: {
-			...base.items,
-			...items,
-		},
+		items,
 	});
 
 // Each gate reads its own Self in the pinned pre-interaction World, never the other branch's write.
 const once = {
-	type: "sequence",
+	...sequenceFn(increment),
 	available: L.untouched,
-	outcome: [
-		increment,
-	],
-} as const;
+};
 /** The Target definition owns a Receive rule for an incoming Source. */
-export const receiveConfig = configFn({
-	[U.source]: {
-		...base.items[U.source],
-		interactions: undefined,
+export const receiveConfig = configFn([
+	{
+		uid: U.source,
 		counters,
 	},
-	[U.target]: {
-		...base.items[U.target],
+	{
+		uid: U.target,
 		counters,
 		conditions: [
 			{
@@ -97,11 +80,11 @@ export const receiveConfig = configFn({
 			},
 		],
 	},
-});
+]);
 /** The Source stocks a Target in its own Inventory and applies to it by removing itself. */
-export const subjectConfig = configFn({
-	[U.source]: {
-		...base.items[U.source],
+export const subjectConfig = configFn([
+	{
+		uid: U.source,
 		interactions: [
 			{
 				uid: L.apply,
@@ -162,8 +145,8 @@ export const subjectConfig = configFn({
 			],
 		},
 	},
-	[U.target]: {
-		...base.items[U.target],
+	{
+		uid: U.target,
 		counters,
 	},
-});
+]);

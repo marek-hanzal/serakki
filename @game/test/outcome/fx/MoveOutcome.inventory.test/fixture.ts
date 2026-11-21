@@ -1,195 +1,202 @@
+import { Effect } from "effect";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import {
+	createEngineFixtureFx,
+	createStartedEngineFixtureFx,
+} from "~test/engine-worker/support/createEngineFixtureFx";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
+import { tableFn, eventsFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+
 export const InventoryMoveUids = {
+	source: 11,
+	target: 12,
+	output: 14,
+	portal: 17,
+	cleared: 104,
 	room: 107,
 	walk: 801,
 	targetInteraction: 601,
 	portalInteraction: 602,
 } as const;
 const L = InventoryMoveUids;
-import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
-import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-
-const move = {
-	type: "move",
-} satisfies OutcomeSchema.Type;
 export const output = {
 	subject: "item" as const,
 	type: "item",
-	itemUid: U.output,
+	itemUid: L.output,
 	quantity: {
 		min: 1,
 		max: 1,
 	},
 	placement: "drop",
 } satisfies OutcomeSchema.Type;
-const base = createInteractionTestConfig({
-	board: {
-		width: 2,
-		height: 1,
-	},
-	rule: {
-		uid: L.targetInteraction,
-		on: "receive" as const,
-		selector: {
-			type: "item",
-			itemUid: U.source,
-		},
-		dragged: InteractionBranchSchema.parse({
-			type: "roll-set",
-			sets: readOutcomeSetsFn(
-				tableFn([
-					{
-						type: "space-reset",
-						spaceUid: U.cleared,
-						targetSpaceUid: U.cleared,
-					},
+/** The target resets the walker's home, emits output, then drops the walker. */
+export const reset = {
+	type: "space-reset",
+	spaceUid: L.cleared,
+	targetSpaceUid: L.cleared,
+} satisfies OutcomeSchema.Type;
+export const selfDrop = {
+	type: "item",
+	subject: "self",
+	placement: "drop",
+} satisfies OutcomeSchema.Type;
+
+/**
+ * The walker Moves twice from the cleared home: into the portal, which drops it into its fresh
+ * Inventory, then into the target authored in that Inventory, which reacts with `dragged`.
+ */
+export const configFn = (
+	dragged: InteractionBranchSchema.Type = {
+		type: "roll",
+		roll: [
+			{
+				chance: 1,
+				outcome: [
+					reset,
 					output,
-				]),
-			).map((set) => ({
-				type: "roll",
-				weight: 1,
-				roll: [
-					...readOutcomeRollsFn(set),
-					{
-						chance: 1,
-						outcome: [
-							{
-								type: "item",
-								subject: "self",
-								placement: "drop",
-							},
-						],
-					},
 				],
-			})),
-		}),
-		receiver: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
+			},
+			{
+				chance: 1,
+				outcome: [
+					selfDrop,
+				],
+			},
+		],
+	},
+	targetConditions: createTestConfigFn.Item["conditions"] = [],
+) =>
+	createTestConfigFn({
+		items: [
+			{
+				uid: L.source,
+				production: {
+					lines: [
 						{
-							chance: 1,
-							outcome: [
+							uid: L.walk,
+							title: "Walk",
+							runtimeMs: 0,
+							input: [],
+							ui: "default",
+							outcome: tableFn([
 								{
-									type: "remove",
+									type: "move",
 								},
-							],
+								{
+									type: "move",
+								},
+							]),
 						},
 					],
 				},
-			],
-		},
-	},
-});
-base.items[U.target].interactions = base.items[U.source].interactions;
-delete base.items[U.source].interactions;
-
-export const config = GameConfigSchema.parse({
-	...base,
-	start: {
-		time: 720,
-		currentSpaceUid: U.cleared,
-		initialSpaceUids: [
-			U.cleared,
-		],
-	},
-	spaces: [
-		...base.spaces.filter((space) => space.uid !== L.room && space.uid !== U.cleared),
-		{
-			atmosphereUid: U.atmosphere,
-			uid: L.room,
-			title: "Room",
-			width: 2,
-			height: 1,
-			board: [
-				{
-					itemUid: U.target,
-					x: 0,
-					y: 0,
-				},
-			],
-		},
-		{
-			atmosphereUid: U.atmosphere,
-			uid: U.cleared,
-			title: "Cleared",
-			width: 2,
-			height: 1,
-			board: [],
-		},
-	],
-	items: {
-		...base.items,
-		[U.source]: {
-			...base.items[U.source],
-			production: {
-				lines: [
+			},
+			{
+				uid: L.target,
+				conditions: targetConditions,
+				interactions: [
 					{
-						...ProductionLineSchema.parse({
-							runtimeMs: 0,
-							uid: L.walk,
-							title: "Walk",
-							input: [],
-							outcome: tableFn([
-								move,
-								move,
-							]),
-						}),
-						uid: L.walk,
-						runtimeMs: 0,
-						ui: "default",
+						uid: L.targetInteraction,
+						on: "receive",
+						selector: {
+							type: "item",
+							itemUid: L.source,
+						},
+						dragged,
+						receiver: tableFn([
+							{
+								type: "remove",
+							},
+						]),
 					},
 				],
 			},
-		},
-		[U.blocker]: {
-			...base.items[U.blocker],
-			interactions: [
-				{
-					uid: L.portalInteraction,
-					on: "receive" as const,
-					selector: {
-						type: "any",
-					},
-					dragged: {
-						type: "roll-set",
-						sets: [
+			{
+				uid: L.output,
+			},
+			{
+				uid: L.portal,
+				interactions: [
+					{
+						uid: L.portalInteraction,
+						on: "receive",
+						selector: {
+							type: "any",
+						},
+						dragged: tableFn([
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													...{
-														type: "inventory",
-														spaceUid: L.room,
-													},
-													owner: "interaction-target",
-												},
-											},
-										],
-									},
-								],
+								...selfDrop,
+								destination: {
+									type: "inventory",
+									spaceUid: L.room,
+									owner: "interaction-target",
+								},
 							},
-						],
+						]),
 					},
-				},
+				],
+			},
+		],
+		spaces: [
+			{
+				uid: L.room,
+				width: 2,
+				height: 1,
+				board: [
+					{
+						itemUid: L.target,
+						x: 0,
+						y: 0,
+					},
+				],
+			},
+			{
+				uid: L.cleared,
+				width: 2,
+				height: 1,
+			},
+		],
+		start: {
+			time: 720,
+			currentSpaceUid: L.cleared,
+			initialSpaceUids: [
+				L.cleared,
 			],
 		},
-	},
+	});
+
+/** Spawns the walker beside the portal, completes the walk, and restores the result once. */
+export const walkFx = Effect.fn(function* (config: ReturnType<typeof configFn>) {
+	const prepared = prepareGameConfigFn(config);
+	const engine = yield* createStartedEngineFixtureFx({
+		config: prepared,
+	});
+	const home = engine
+		.readCheckpointFn()
+		.state.spaces.find(
+			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === L.cleared,
+		);
+	if (home === undefined) throw new Error("Move Inventory fixture lost its initialized home.");
+	const source = engine.spawnFn(L.source, 0, 0, home.id);
+	const portal = engine.spawnFn(L.portal, 1, 0, home.id);
+	engine.resultFn(engine.startLineFn(source.id, L.walk));
+	const reply = engine.advanceFn();
+	engine.resultFn(reply);
+	const checkpoint = engine.readCheckpointFn();
+	const restored = yield* createEngineFixtureFx({
+		config: prepared,
+		initial: {
+			kind: "restore",
+			checkpoint,
+		},
+	});
+	return {
+		source,
+		portal,
+		state: checkpoint.state,
+		hydrated: restored.readCheckpointFn(),
+		checkpoint,
+		events: eventsFn(reply.events),
+	};
 });

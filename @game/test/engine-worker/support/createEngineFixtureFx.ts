@@ -7,6 +7,8 @@ import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
+import { expect } from "vitest";
 
 export namespace createEngineFixtureFx {
 	export interface Command {
@@ -65,21 +67,114 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 		),
 		(owned) => Effect.sync(() => owned.free()),
 	);
+	const commandFn = (request: createEngineFixtureFx.Command) =>
+		NativeCommandReplySchema.parse(
+			binding.decodeFn(
+				engine.command(
+					binding.encodeFn({
+						op: Skb3.Command[request.op],
+						payload: request.payload,
+					}),
+				),
+			),
+		);
+	const readCheckpointFn = () => CheckpointSchema.parse(binding.decodeFn(engine.snapshot()));
+	/** Asserts an admitted finite command and returns its result. */
+	const resultFn = (reply: NativeCommandReplySchema.Type) => {
+		if (reply.outcome.kind !== "ok")
+			throw new Error(`Synthetic finite command was refused: ${JSON.stringify(reply)}`);
+		return reply.outcome.result;
+	};
 	return {
 		config,
 		binding,
 		engine,
-		commandFn: (request: createEngineFixtureFx.Command) =>
-			NativeCommandReplySchema.parse(
-				binding.decodeFn(
-					engine.command(
-						binding.encodeFn({
-							op: Skb3.Command[request.op],
-							payload: request.payload,
-						}),
-					),
+		commandFn,
+		readCheckpointFn,
+		resultFn,
+		advanceFn: (steps = 1) =>
+			commandFn({
+				op: "simulation.advance",
+				payload: {
+					steps,
+				},
+			}),
+		startLineFn: (ownerItemId: number, productionUid: number) =>
+			commandFn({
+				op: "production.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId,
+					productionUid,
+				},
+			}),
+		/** Spawns one admitted Item; the Space defaults to the current runtime Space. */
+		spawnFn: (
+			itemUid: number,
+			x: number,
+			y = 0,
+			space = readCheckpointFn().state.currentSpace,
+		) =>
+			StateItemSchema.parse(
+				resultFn(
+					commandFn({
+						op: "cheat.spawnItem",
+						payload: {
+							itemUid,
+							origin: {
+								space,
+								position: {
+									x,
+									y,
+								},
+							},
+						},
+					}),
 				),
 			),
-		readCheckpointFn: () => CheckpointSchema.parse(binding.decodeFn(engine.snapshot())),
+		/** Removes the exact current revision of one live Item. */
+		removeFn: (itemId: number) => {
+			const item = readCheckpointFn().state.items.find(({ id }) => id === itemId);
+			if (item === undefined) throw new Error(`Missing exact removal subject ${itemId}.`);
+			return commandFn({
+				op: "cheat.removeItem",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					item: {
+						itemId,
+						revision: item.revision,
+					},
+				},
+			});
+		},
 	};
 });
+
+/** The same real C++ world after an admitted `game.start`. */
+export const createStartedEngineFixtureFx = Effect.fn("createStartedEngineFixtureFx")(function* (
+	props: createEngineFixtureFx.Props,
+	loadFx?: Effect.Effect<EngineBinding, unknown>,
+) {
+	const fixture = yield* createEngineFixtureFx(props, loadFx);
+	expect(
+		fixture.commandFn({
+			op: "game.start",
+			payload: {},
+		}).outcome.kind,
+	).toBe("ok");
+	return fixture;
+});
+
+/** A second real C++ world admitted from an exact cold checkpoint of the same prepared config. */
+export const restoreEngineFixtureFx = (config: GameConfig, checkpoint: CheckpointSchema.Type) =>
+	createEngineFixtureFx({
+		config,
+		initial: {
+			kind: "restore",
+			checkpoint,
+		},
+	});

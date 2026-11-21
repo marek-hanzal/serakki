@@ -8,7 +8,7 @@ import {
 	createSessionConfigFn,
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,

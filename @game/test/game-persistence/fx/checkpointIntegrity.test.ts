@@ -57,6 +57,14 @@ const cases: readonly {
 		}),
 	},
 	{
+		name: "Job times beyond the exact integer range",
+		changeFn: ({ state }) => {
+			state.jobs[0]!.durationMs = Number.MAX_SAFE_INTEGER + 1;
+			state.jobs[0]!.remainingMs = Number.MAX_SAFE_INTEGER + 1;
+		},
+		expected: invalid,
+	},
+	{
 		name: "two distinct paid Jobs on one owner",
 		changeFn: (checkpoint) => {
 			checkpoint.identityCursor = 8;

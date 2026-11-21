@@ -7,7 +7,7 @@ import {
 	createSessionConfigFn,
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 export const D = {
 	hidden: 201,

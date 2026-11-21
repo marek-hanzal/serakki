@@ -1,11 +1,11 @@
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
 import { z } from "zod";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import {
 	InputTestUids as U,
 	inputRuntimeTestConfig,
@@ -64,89 +64,72 @@ const config = GameConfigSchema.parse({
 	),
 });
 
-it("refuses a maximal material quantity from finite stock without allocating by quantity or changing the World", async () => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const engine = yield* createEngineFixtureFx({
-					config: prepareGameConfigFn(config),
-				});
-				expect(
-					engine.commandFn({
-						op: "game.start",
-						payload: {},
-					}).outcome.kind,
-				).toBe("ok");
-				const before = engine.readCheckpointFn(),
-					owner = before.state.items.find(({ itemUid }) => itemUid === U.workshop);
-				if (owner === undefined) throw new Error("Quantity fixture lost its owner.");
-				const reply = engine.commandFn({
-					op: "production.start",
-					payload: {
-						origin: {
-							kind: "tool",
-						},
-						ownerItemId: owner.id,
-						productionUid: U.build,
-					},
-				});
-				expect(reply.outcome).toEqual({
-					kind: "error",
-					error: [
-						EngineErrorCode.LineRunUnavailableError,
-						[
-							Skb3.FailureField.ownerItemId,
-							owner.id,
-						],
-						[
-							Skb3.FailureField.productionUid,
-							U.build,
-						],
-						[
-							Skb3.FailureField.reason,
-							"input-unavailable",
-						],
-						[
-							Skb3.FailureField.inputIndex,
-							0,
-						],
+it.effect(
+	"refuses a maximal material quantity from finite stock without allocating by quantity or changing the World",
+	() =>
+		Effect.gen(function* () {
+			const engine = yield* createStartedEngineFixtureFx({
+				config: prepareGameConfigFn(config),
+			});
+			const before = engine.readCheckpointFn(),
+				owner = before.state.items.find(({ itemUid }) => itemUid === U.workshop);
+			if (owner === undefined) throw new Error("Quantity fixture lost its owner.");
+			const reply = engine.startLineFn(owner.id, U.build);
+			expect(reply.outcome).toEqual({
+				kind: "error",
+				error: [
+					EngineErrorCode.LineRunUnavailableError,
+					[
+						Skb3.FailureField.ownerItemId,
+						owner.id,
 					],
-				});
-				expect(reply.identityCursor).toBe(before.identityCursor);
-				expect(engine.readCheckpointFn()).toEqual(before);
-				expect(
-					z
-						.object({
-							value: z.object({
-								lines: z.tuple([
-									z.object({
-										inputs: z.tuple([
-											z.object({
-												availableQuantity: z.number(),
-												ready: z.boolean(),
-											}),
-										]),
-									}),
-								]),
-							}),
-						})
-						.parse(
-							engine.binding.decodeFn(
-								engine.engine.query(
-									engine.binding.encodeFn({
-										op: Skb3.Query["studio.productionStatus"],
-										payload: {
-											ownerItemId: owner.id,
-										},
-									}),
-								),
+					[
+						Skb3.FailureField.productionUid,
+						U.build,
+					],
+					[
+						Skb3.FailureField.reason,
+						"input-unavailable",
+					],
+					[
+						Skb3.FailureField.inputIndex,
+						0,
+					],
+				],
+			});
+			expect(reply.identityCursor).toBe(before.identityCursor);
+			expect(engine.readCheckpointFn()).toEqual(before);
+			expect(
+				z
+					.object({
+						value: z.object({
+							lines: z.tuple([
+								z.object({
+									inputs: z.tuple([
+										z.object({
+											availableQuantity: z.number(),
+											ready: z.boolean(),
+										}),
+									]),
+								}),
+							]),
+						}),
+					})
+					.parse(
+						engine.binding.decodeFn(
+							engine.engine.query(
+								engine.binding.encodeFn({
+									op: Skb3.Query["studio.productionStatus"],
+									payload: {
+										ownerItemId: owner.id,
+									},
+								}),
 							),
-						).value.lines[0].inputs[0],
-				).toEqual({
-					availableQuantity: 6,
-					ready: false,
-				});
-			}),
-		),
-	);
-});
+						),
+					).value.lines[0].inputs[0],
+			).toEqual({
+				availableQuantity: 6,
+				ready: false,
+			});
+		}),
+);

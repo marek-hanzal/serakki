@@ -1,8 +1,7 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
+import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { expect, it } from "vitest";
 import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
@@ -36,12 +35,6 @@ const config = GameConfigSchema.parse({
 				],
 			},
 			conditions: [
-				...timeConditions({
-					daytime: 1001,
-					daytimeRuleSet: 1002,
-					nighttime: 1003,
-					nighttimeRuleSet: 1004,
-				}).conditions,
 				{
 					uid: visibleUid,
 					title: "Visibility gate",
@@ -72,98 +65,54 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-it("blocks a hidden Action without losing accepted work", async () => {
-	const authored = structuredClone(config);
-	const home = authored.spaces.find(({ uid }) => uid === U.home);
-	if (home === undefined) throw new Error("Action fixture lost its home.");
-	home.board = [
-		{
-			itemUid: U.forge,
-			x: 0,
-			y: 0,
-		},
-	];
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const engine = yield* createEngineFixtureFx({
-					config: prepareGameConfigFn(authored),
-				});
-				expect(
-					engine.commandFn({
-						op: "game.start",
-						payload: {},
-					}).outcome.kind,
-				).toBe("ok");
-				const owner = engine.readCheckpointFn().state.items[0];
-				if (owner === undefined) throw new Error("Action fixture lost its owner.");
-				const activate = {
-					op: "item.activate" as const,
-					payload: {
-						origin: {
-							kind: "tool",
-						},
-						item: {
-							itemId: owner.id,
-							itemUid: owner.itemUid,
-							location: owner.location,
-						},
-					},
-				};
-				expect(engine.commandFn(activate).outcome.kind).toBe("ok");
-				expect(
-					engine.commandFn({
-						op: "cheat.spawnItem",
-						payload: {
-							itemUid: U.water,
-							origin: {
-								space: owner.location.space,
-								position: {
-									x: 1,
-									y: 0,
-								},
-							},
-						},
-					}).outcome.kind,
-				).toBe("ok");
-				const before = engine.readCheckpointFn();
-				expect(engine.commandFn(activate).outcome).toMatchObject({
-					kind: "error",
-					error: {
-						code: EngineErrorCode.ActionLineUnavailableError,
-					},
-				});
-				expect(engine.readCheckpointFn()).toEqual(before);
-				expect(
-					engine.commandFn({
-						op: "simulation.advance",
-						payload: {
-							steps: 10,
-						},
-					}).outcome.kind,
-				).toBe("ok");
-				expect(engine.readCheckpointFn().state.jobs).toEqual([]);
-				const blocker = engine
-					.readCheckpointFn()
-					.state.items.find(({ itemUid }) => itemUid === U.water);
-				if (blocker === undefined) throw new Error("Action fixture lost its blocker.");
-				expect(
-					engine.commandFn({
-						op: "cheat.removeItem",
-						payload: {
-							origin: {
-								kind: "tool",
-							},
-							item: {
-								itemId: blocker.id,
-								revision: blocker.revision,
-							},
-						},
-					}).outcome.kind,
-				).toBe("ok");
-				expect(engine.commandFn(activate).outcome.kind).toBe("ok");
-				expect(engine.readCheckpointFn().state.jobs[0]?.productionUid).toBe(lineUid);
-			}),
-		),
-	);
-});
+it.effect("blocks a hidden Action without losing accepted work", () =>
+	Effect.gen(function* () {
+		const authored = structuredClone(config);
+		const home = authored.spaces.find(({ uid }) => uid === U.home);
+		if (home === undefined) throw new Error("Action fixture lost its home.");
+		home.board = [
+			{
+				itemUid: U.forge,
+				x: 0,
+				y: 0,
+			},
+		];
+		const engine = yield* createStartedEngineFixtureFx({
+			config: prepareGameConfigFn(authored),
+		});
+		const owner = engine.readCheckpointFn().state.items[0];
+		if (owner === undefined) throw new Error("Action fixture lost its owner.");
+		const activate = {
+			op: "item.activate" as const,
+			payload: {
+				origin: {
+					kind: "tool",
+				},
+				item: {
+					itemId: owner.id,
+					itemUid: owner.itemUid,
+					location: owner.location,
+				},
+			},
+		};
+		expect(engine.commandFn(activate).outcome.kind).toBe("ok");
+		engine.spawnFn(U.water, 1, 0, owner.location.space);
+		const before = engine.readCheckpointFn();
+		expect(engine.commandFn(activate).outcome).toMatchObject({
+			kind: "error",
+			error: {
+				code: EngineErrorCode.ActionLineUnavailableError,
+			},
+		});
+		expect(engine.readCheckpointFn()).toEqual(before);
+		engine.resultFn(engine.advanceFn(10));
+		expect(engine.readCheckpointFn().state.jobs).toEqual([]);
+		const blocker = engine
+			.readCheckpointFn()
+			.state.items.find(({ itemUid }) => itemUid === U.water);
+		if (blocker === undefined) throw new Error("Action fixture lost its blocker.");
+		engine.resultFn(engine.removeFn(blocker.id));
+		expect(engine.commandFn(activate).outcome.kind).toBe("ok");
+		expect(engine.readCheckpointFn().state.jobs[0]?.productionUid).toBe(lineUid);
+	}),
+);

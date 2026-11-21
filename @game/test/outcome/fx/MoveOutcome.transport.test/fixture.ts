@@ -1,124 +1,102 @@
 import type { z } from "zod";
+import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+
 export const TransportTestUids = {
+	owner: 1,
+	reward: 2,
 	portal: 3,
 	blocker: 4,
+	remote: 33,
+	initial: 35,
+	room9: 38,
 	room: 41,
+	run: 81,
 	transport: 601,
 } as const;
-import { SettlementTestUids as S } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { match } from "ts-pattern";
-import { configFn, tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+const T = TransportTestUids;
 
+/** The owner's 100 ms Line Moves it into the portal, which transports it to `space`. */
 export const createConfigFn = (
 	space: z.infer<typeof SpaceDestinationSchema> = {
 		type: "space",
-		spaceUid: S.remote,
+		spaceUid: T.remote,
 	},
 	width = 3,
-) => {
-	const base = configFn(
-		tableFn([
+) =>
+	createTestConfigFn({
+		items: [
 			{
-				type: "move",
-			},
-		]),
-		width,
-	);
-	return GameConfigSchema.parse({
-		...base,
-		start: {
-			time: 720,
-			currentSpaceUid: S.initial,
-			initialSpaceUids: [
-				S.initial,
-			],
-		},
-		items: {
-			...base.items,
-			[S.owner]: {
-				...base.items[S.owner],
-
+				uid: T.owner,
 				production: {
 					lines: [
 						{
-							...base.items[S.owner].production!.lines[0]!,
-							uid: base.items[S.owner].production!.lines[0]!.uid,
+							uid: T.run,
+							title: "Run",
+							input: [],
+							outcome: tableFn([
+								{
+									type: "move",
+								},
+							]),
 							runtimeMs: 100,
 							ui: "default",
 						},
 					],
 				},
 			},
-			[TransportTestUids.portal]: {
-				...base.items[S.reward],
-				uid: TransportTestUids.portal,
-				conditions: [],
-				title: "Portal",
+			{
+				uid: T.reward,
+			},
+			{
+				uid: T.portal,
 				interactions: [
 					{
-						uid: TransportTestUids.transport,
-						on: "receive" as const,
+						uid: T.transport,
+						on: "receive",
 						selector: {
 							type: "any",
 						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: match(space)
-														.with(
-															{
-																type: "inventory",
-															},
-															(inventory) => ({
-																...inventory,
-																owner: "interaction-target" as const,
-															}),
-														)
-														.otherwise(() => space),
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						dragged: tableFn([
+							{
+								type: "item",
+								subject: "self",
+								placement: "drop",
+								destination:
+									typeof space === "object" && space.type === "inventory"
+										? {
+												...space,
+												owner: "interaction-target" as const,
+											}
+										: space,
+							},
+						]),
 					},
 				],
 			},
-		},
+		],
 		spaces: [
-			...base.spaces.filter(
-				(space) => space.uid !== TransportTestUids.room && space.uid !== S.initial,
-			),
-			{
-				atmosphereUid: S.atmosphere,
-				uid: TransportTestUids.room,
-				title: "Room",
-				width: 2,
-				height: 1,
-				board: [],
-			},
-			{
-				atmosphereUid: S.atmosphere,
-				uid: S.initial,
-				title: "Initial",
+			...[
+				T.initial,
+				T.remote,
+				T.room9,
+			].map((uid) => ({
+				uid,
 				width,
 				height: 1,
-				board: [],
+			})),
+			{
+				uid: T.room,
+				width: 2,
+				height: 1,
 			},
 		],
+		start: {
+			time: 720,
+			currentSpaceUid: T.initial,
+			initialSpaceUids: [
+				T.initial,
+			],
+		},
 	});
-};

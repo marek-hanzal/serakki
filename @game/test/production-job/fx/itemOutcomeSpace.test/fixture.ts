@@ -4,7 +4,12 @@ import {
 	inventoryCheckpointFn,
 	InventoryTestUids as U,
 } from "~test/space/support/inventoryTestConfig";
+import { Effect } from "effect";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
+import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 
 export const ItemOutcomeSpaceUids = {
 	produce: 301,
@@ -138,3 +143,32 @@ export const fixtureFn = () => {
 		checkpoint: inventoryCheckpointFn(state),
 	};
 };
+
+/** Restores the fixture World and starts the output Job without advancing it. */
+export const startOutputFx = (
+	config: GameConfigSchema.Type,
+	checkpoint: CheckpointSchema.Type,
+	ownerItemId: number,
+) =>
+	Effect.gen(function* () {
+		const engine = yield* createEngineFixtureFx({
+			config: prepareGameConfigFn(config),
+			initial: {
+				kind: "restore",
+				checkpoint,
+			},
+		});
+		engine.resultFn(engine.startLineFn(ownerItemId, S.produce));
+		return engine;
+	});
+/** Completes one output Job in one step and returns the cold State. */
+export const runOutputFx = (
+	config: GameConfigSchema.Type,
+	checkpoint: CheckpointSchema.Type,
+	ownerItemId: number,
+) =>
+	Effect.gen(function* () {
+		const engine = yield* startOutputFx(config, checkpoint, ownerItemId);
+		engine.resultFn(engine.advanceFn());
+		return engine.readCheckpointFn().state;
+	});

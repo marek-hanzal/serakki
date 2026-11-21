@@ -8,7 +8,7 @@ import { createTestEngineExecutionFx } from "~test/engine-worker/support/createT
 import {
 	createSessionConfigFn,
 	createSessionOpenFn,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 /** The product execution owns all state; diagnostics are explicit cold captures. */
 export const createDiagnosticExecutionFx = ({

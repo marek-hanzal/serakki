@@ -4,7 +4,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Option, Result, Scope } from "eff
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import { createSessionFixtureFx } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 

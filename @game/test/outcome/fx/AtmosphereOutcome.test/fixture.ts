@@ -1,124 +1,210 @@
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+// long-file: 307 lines; one Atmosphere scenario world: its authored Lines and the setup that drives them are read together; the formatter expands the literals.
+import { Effect } from "effect";
+import { z } from "zod";
+import { Skb3 } from "~/engine-worker/constant/Skb3";
+import { EngineWorkerViewSchema } from "~/engine-worker/schema/EngineWorkerViewSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { createJobTestConfig, JobTestUids as U } from "~test/production-job/support/jobTestConfig";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createTestConfigFn, TestConfigUids } from "~test/game-config/support/createTestConfigFn";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 
 export const AtmosphereTestUids = {
+	forge: 11,
+	tool: 13,
+	home: 21,
 	room: 501,
 	warm: 502,
 	cold: 503,
 	line: 504,
 	warmPhase: 505,
 	coldPhase: 506,
-	proof: 507,
+} as const;
+/** Forge Lines navigate or remove; tool Lines select room Atmospheres. */
+export const AtmosphereLineUids = {
+	visit: 901,
+	home: 902,
+	remove: 903,
+	ordered: 904,
+	same: 905,
+	retarget: 906,
+	blocked: 907,
+	invalid: 908,
+	reset: 909,
+	resetAgain: 910,
+	cold: 911,
+	removeOwner: 912,
 } as const;
 const A = AtmosphereTestUids;
+const P = AtmosphereLineUids;
 
-export const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): OutcomeSchema.Type => ({
+const selectionFn = (atmosphereUid: IdSchema.Type, duration = 1): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,
 	duration,
 });
-export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomePlanSchema.parse({
-		type: "roll-set",
-		sets: [
+const lineFn = (uid: number, outcome: OutcomeSchema.Type[]) => ({
+	uid,
+	title: `Line ${uid}`,
+	runtimeMs: 0,
+	input: [],
+	ui: "default" as const,
+	outcome: tableFn(outcome),
+});
+const atmosphereFn = (uid: number, phaseUid: number, color: string) => ({
+	uid,
+	title: `Atmosphere ${uid}`,
+	lighting: {
+		shadowCapacity: 1,
+		phases: [
 			{
-				type: "roll",
-				weight: 1,
-				roll: [
-					{
-						chance: 1,
-						outcome,
+				uid: phaseUid,
+				title: "All day",
+				time: 0,
+				blend: {
+					duration: 0,
+				},
+				frame: {
+					maxBrightness: 0.9,
+					bloom: 0.015,
+					saturation: 1,
+					body: {
+						strength: 0.28,
 					},
-				],
+					board: {
+						color,
+						intensity: 0.5,
+					},
+					items: {
+						color,
+						intensity: 0.5,
+					},
+				},
 			},
 		],
-	});
-export const configFn = () => {
-	const base = createJobTestConfig();
-	const line = {
-		uid: A.line,
-		title: "Change Atmosphere",
-		input: [],
-		outcome: tableFn([
-			selectionFn(A.warm, 2),
-		]),
-	};
-	return GameConfigSchema.parse({
-		...base,
-		start: {
-			...base.start,
-			initialSpaceUids: [
-				U.home,
-				A.room,
-			],
-		},
+	},
+});
+
+/** Two Inventory-owning forges in the lobby and one Atmosphere-selecting tool in the global Lab. */
+const configFn = () =>
+	createTestConfigFn({
 		atmospheres: [
-			...base.atmospheres,
-			...[
-				{
-					uid: A.warm,
-					title: "warm",
-					phaseUid: A.warmPhase,
-					color: "#ff0000",
-				},
-				{
-					uid: A.cold,
-					title: "cold",
-					phaseUid: A.coldPhase,
-					color: "#0000ff",
-				},
-			].map(({ uid, title, phaseUid, color }) => ({
-				uid,
-				title,
+			{
+				uid: TestConfigUids.atmosphere,
+				title: "Default",
 				lighting: {
 					shadowCapacity: 1,
-					phases: [
-						{
-							uid: phaseUid,
-							title: "All day",
-							time: 0,
-							blend: {
-								duration: 0,
-							},
-							frame: {
-								maxBrightness: 0.9,
-								bloom: 0.015,
-								saturation: 1,
-								body: {
-									strength: 0.28,
-								},
-								board: {
-									color,
-									intensity: 0.5,
-								},
-								items: {
-									color,
-									intensity: 0.5,
+					phases: [],
+				},
+			},
+			atmosphereFn(A.warm, A.warmPhase, "#ff0000"),
+			atmosphereFn(A.cold, A.coldPhase, "#0000ff"),
+		],
+		items: [
+			{
+				uid: A.forge,
+				production: {
+					lines: [
+						lineFn(P.visit, [
+							{
+								type: "space",
+								space: {
+									type: "inventory",
+									spaceUid: A.room,
 								},
 							},
-						},
+						]),
+						lineFn(P.home, [
+							{
+								type: "space",
+								space: {
+									type: "space",
+									spaceUid: A.home,
+								},
+							},
+						]),
+						lineFn(P.removeOwner, [
+							{
+								type: "remove",
+							},
+						]),
 					],
 				},
-			})),
+			},
+			{
+				uid: A.tool,
+				production: {
+					lines: [
+						lineFn(A.line, [
+							selectionFn(A.warm, 2),
+						]),
+						lineFn(P.remove, [
+							{
+								type: "remove",
+							},
+						]),
+						lineFn(P.ordered, [
+							selectionFn(A.warm),
+							selectionFn(A.cold, 2),
+						]),
+						lineFn(P.same, [
+							selectionFn(A.cold, 0),
+						]),
+						lineFn(P.retarget, [
+							selectionFn(A.warm, 4),
+						]),
+						lineFn(P.blocked, [
+							selectionFn(A.cold),
+							{
+								type: "item",
+								subject: "item",
+								itemUid: A.tool,
+								quantity: {
+									min: 99,
+									max: 99,
+								},
+								placement: "drop",
+							},
+						]),
+						lineFn(P.invalid, [
+							selectionFn(999002),
+						]),
+						lineFn(P.reset, [
+							selectionFn(A.cold),
+							{
+								type: "space-reset",
+								spaceUid: A.room,
+							},
+							selectionFn(A.warm),
+						]),
+						lineFn(P.resetAgain, [
+							{
+								type: "space-reset",
+								spaceUid: A.room,
+							},
+							selectionFn(A.warm),
+						]),
+						lineFn(P.cold, [
+							selectionFn(A.cold),
+						]),
+					],
+				},
+			},
 		],
 		spaces: [
 			{
-				uid: U.home,
-				title: "Lobby",
+				uid: A.home,
 				width: 5,
 				height: 2,
-				atmosphereUid: U.atmosphere,
 				board: [
 					{
-						itemUid: U.forge,
+						itemUid: A.forge,
 						x: 0,
 						y: 0,
 					},
 					{
-						itemUid: U.forge,
+						itemUid: A.forge,
 						x: 1,
 						y: 0,
 					},
@@ -126,40 +212,96 @@ export const configFn = () => {
 			},
 			{
 				uid: A.room,
-				title: "Lab",
 				width: 5,
 				height: 2,
-				atmosphereUid: U.atmosphere,
 				board: [
 					{
-						itemUid: U.tool,
+						itemUid: A.tool,
 						x: 0,
 						y: 0,
 					},
 				],
 			},
 		],
-		items: {
-			...base.items,
-			[U.forge]: {
-				...base.items[U.forge],
-
-				production: undefined,
-			},
-			[U.tool]: {
-				...base.items[U.tool],
-
-				production: {
-					lines: [
-						{
-							...line,
-							uid: A.line,
-							runtimeMs: 0,
-							ui: "default",
-						},
-					],
-				},
-			},
+		start: {
+			time: 720,
+			currentSpaceUid: A.home,
+			initialSpaceUids: [
+				A.home,
+				A.room,
+			],
 		},
 	});
-};
+
+/** The Board Atmosphere projection an engine publishes for one runtime Space. */
+export const environmentFn = (
+	engine: Effect.Success<ReturnType<typeof createStartedEngineFixtureFx>>,
+	space: number,
+) =>
+	z
+		.object({
+			value: z.object({
+				kind: z.literal("ready"),
+				board: EngineWorkerViewSchema.shape.board.unwrap(),
+			}),
+		})
+		.parse(
+			engine.binding.decodeFn(
+				engine.engine.query(
+					engine.binding.encodeFn({
+						op: Skb3.Query["board.read"],
+						payload: {
+							space,
+						},
+					}),
+				),
+			),
+		).value.board.environment;
+
+export const setupFx = Effect.fn(function* () {
+	const prepared = prepareGameConfigFn(configFn());
+	const engine = yield* createStartedEngineFixtureFx({
+		config: prepared,
+	});
+	const initial = engine.readCheckpointFn();
+	const home = initial.state.spaces.find(
+			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === A.home,
+		),
+		lab = initial.state.spaces.find(
+			({ ownerId, creatingDef }) => ownerId === 0 && creatingDef === A.room,
+		);
+	if (home === undefined || lab === undefined)
+		throw new Error("Atmosphere fixture lost its Boards.");
+	return {
+		prepared,
+		engine,
+		initial,
+		home: home.id,
+		lab: lab.id,
+		/** Starts one zero-time Line and completes it in the next step. */
+		runFn: (ownerItemId: number, productionUid: number) => {
+			engine.resultFn(engine.startLineFn(ownerItemId, productionUid));
+			const reply = engine.advanceFn();
+			engine.resultFn(reply);
+			return reply;
+		},
+		toolFn: (space: number) => {
+			const actor = engine
+				.readCheckpointFn()
+				.state.items.find(
+					({ itemUid, location }) => itemUid === A.tool && location.space === space,
+				);
+			if (actor === undefined) throw new Error("Atmosphere fixture lost its actor.");
+			return actor;
+		},
+		inventoryFn: (owner: number) => {
+			const room = engine
+				.readCheckpointFn()
+				.state.spaces.find(
+					({ ownerId, creatingDef }) => ownerId === owner && creatingDef === A.room,
+				);
+			if (room === undefined) throw new Error("Atmosphere fixture lost its Inventory.");
+			return room.id;
+		},
+	};
+});

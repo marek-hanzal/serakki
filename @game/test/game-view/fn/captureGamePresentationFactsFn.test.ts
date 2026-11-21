@@ -5,7 +5,7 @@ import {
 	createSessionConfigFn,
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("retains the exact movement contact when Apply/Receive retires the target before publication", async () => {
 	await Effect.runPromise(

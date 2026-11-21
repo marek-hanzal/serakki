@@ -1,6 +1,6 @@
 import { Effect, Exit } from "effect";
 import { expect, it } from "vitest";
-import { createSessionFixtureFx } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionFixtureFx } from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("finishes the admitted synchronous command when its caller aborts at the commit gate", async () => {
 	await Effect.runPromise(

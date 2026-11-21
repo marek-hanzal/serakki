@@ -7,7 +7,7 @@ import {
 	createSessionConfigFn,
 	createSessionOpenFn,
 	createSessionFixtureFx,
-} from "~test/game-session/fx/createGameSession.test/fixture";
+} from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("selects each live face in priority order from committed facts without changing Item state", async () => {
 	await Effect.runPromise(

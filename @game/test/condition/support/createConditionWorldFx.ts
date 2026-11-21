@@ -150,12 +150,6 @@ export const createConditionWorldFx = Effect.fn("createConditionWorldFx")(functi
 		);
 	return {
 		...fixture,
-		/** Commands arrange the world; a refused arrangement is a broken fixture, not an observation. */
-		arrangeFn: (command: createEngineFixtureFx.Command) => {
-			const { outcome } = fixture.commandFn(command);
-			if (outcome.kind !== "ok")
-				throw new Error(`Condition fixture command ${command.op} was refused.`);
-		},
 		statusFn,
 		enabledFn: (ownerItemId: number) =>
 			Object.fromEntries(

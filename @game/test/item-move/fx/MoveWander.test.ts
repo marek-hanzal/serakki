@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { expect, it } from "vitest";
+import { expect, it } from "@effect/vitest";
 import { InteractionTestUids as U } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { createRoutingFixtureFx } from "./MoveRouting.test/fixture";
 
@@ -16,7 +16,7 @@ const wander = [
 	12605441,
 ] as const;
 // `x` marks the expected step; the pinned stream words count the draws.
-it.each([
+it.effect.each([
 	{
 		name: "draws once among eight neighbors",
 		map: [
@@ -59,31 +59,27 @@ it.each([
 		random: wander,
 		after: wander,
 	},
-] as const)("untargeted Move $name", async ({ map, random, after }) => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const f = yield* createRoutingFixtureFx(
+] as const)("untargeted Move $name", ({ map, random, after }) =>
+	Effect.gen(function* () {
+		const f = yield* createRoutingFixtureFx(
+				{
+					map,
+					items: [
+						U.source,
+					],
+					outcome: [
 						{
-							map,
-							items: [
-								U.source,
-							],
-							outcome: [
-								{
-									type: "move",
-								},
-							],
+							type: "move",
 						},
-						[
-							...random,
-						],
-					),
-					[wanderer] = f.ids;
-				f.stepFn();
-				expect(f.locationFn(wanderer)).toEqual(f.markFn("x"));
-				expect(f.readCheckpointFn().random).toEqual(after);
-			}),
-		),
-	);
-});
+					],
+				},
+				[
+					...random,
+				],
+			),
+			[wanderer] = f.ids;
+		f.stepFn();
+		expect(f.locationFn(wanderer)).toEqual(f.markFn("x"));
+		expect(f.readCheckpointFn().random).toEqual(after);
+	}),
+);

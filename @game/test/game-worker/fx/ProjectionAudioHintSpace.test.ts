@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createDiagnosticExecutionFx } from "~test/game-incident/fx/createGameWorkerDiagnosticsFx.test/fixture";
-import { createSessionConfigFn } from "~test/game-session/fx/createGameSession.test/fixture";
+import { createSessionConfigFn } from "~test/engine-worker/support/createSessionFixtureFx";
 
 it("keeps each completion at its event-time Space after portal transport and owner removal", async () => {
 	const config = createSessionConfigFn(0);

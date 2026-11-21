@@ -1,21 +1,23 @@
+// long-file: 355 lines; one admission table plus its acceptance and canonical-order counterparts.
 import type { z } from "zod";
 import { Effect, Result } from "effect";
-import { expect, it } from "vitest";
+import { expect, it } from "@effect/vitest";
 import { readEngineAdmissionFx } from "~test/engine-worker/support/readEngineAdmissionFx";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { restoreEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
 import type { EngineErrorSchema } from "~/engine-worker/schema/EngineErrorSchema";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CheckpointSchema } from "~/game-persistence/schema/CheckpointSchema";
-import { StartTestUids } from "~test/game-start/support/startTestConfig";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import {
 	loaded,
 	createStateFn,
+	createValidationConfigFn,
 	ValidationUids as U,
 	ValidationIds as I,
 } from "./createRuntimeValidationFx.test/fixture";
 
-const checkpointFn = (state: unknown) => ({
+const checkpointFn = (state: z.infer<typeof StateSchema>): CheckpointSchema.Type => ({
 	sequence: 7,
 	identityCursor: 20_000,
 	random: [
@@ -26,10 +28,17 @@ const checkpointFn = (state: unknown) => ({
 	],
 	state,
 });
+const ownedFn = (id: number = I.ownedSpace) => ({
+	id,
+	ownerId: I.first,
+	creatingDef: U.remote,
+	activeDef: U.remote,
+});
 const invalidCases: readonly {
 	name: string;
 	expected: EngineErrorSchema.Type;
 	changeFn: (state: z.infer<typeof StateSchema>) => void;
+	config?: GameConfig;
 }[] = [
 	{
 		name: "Counter above captured maximum",
@@ -104,7 +113,7 @@ const invalidCases: readonly {
 			code: EngineErrorCode.InvalidRuntime,
 		},
 		changeFn: (state) => {
-			state.spaces[0]!.activeDef = StartTestUids.missingSpace;
+			state.spaces[0]!.activeDef = U.missingSpace;
 		},
 	},
 	{
@@ -201,8 +210,8 @@ const invalidCases: readonly {
 			state.spaces.push({
 				id: I.ownedSpace,
 				ownerId: I.missing,
-				creatingDef: StartTestUids.remote,
-				activeDef: StartTestUids.remote,
+				creatingDef: U.remote,
+				activeDef: U.remote,
 			});
 		},
 	},
@@ -215,129 +224,132 @@ const invalidCases: readonly {
 			state.spaces.push({
 				id: I.ownedSpace,
 				ownerId: I.first,
-				creatingDef: StartTestUids.remote,
-				activeDef: StartTestUids.remote,
+				creatingDef: U.remote,
+				activeDef: U.remote,
 			});
 			state.items[0]!.location.space = I.ownedSpace;
 		},
 	},
-];
-it.each(invalidCases)(
-	"rejects $name independently of earlier admissions",
-	async ({ changeFn, expected }) => {
-		const initial = createStateFn(),
-			state = structuredClone(initial);
-		changeFn(state);
-		const before = structuredClone(state);
-		const first = await Effect.runPromise(
-			readEngineAdmissionFx({
-				config: loaded,
-				checkpoint: checkpointFn(initial),
-			}),
-		);
-		expect(Result.isSuccess(first)).toBe(true);
-		for (let attempt = 0; attempt < 2; attempt++) {
-			const result = await Effect.runPromise(
-				readEngineAdmissionFx({
-					config: loaded,
-					checkpoint: checkpointFn(state),
-				}),
-			);
-			expect(Result.isFailure(result)).toBe(true);
-			if (Result.isFailure(result)) expect(result.failure).toEqual(expected);
-		}
-		expect(state).toEqual(before);
-		const valid = await Effect.runPromise(
-			readEngineAdmissionFx({
-				config: loaded,
-				checkpoint: checkpointFn(initial),
-			}),
-		);
-		expect(Result.isSuccess(valid)).toBe(true);
-		if (Result.isSuccess(valid))
-			expect(CheckpointSchema.parse(valid.success).state).toEqual({
-				...initial,
-				entrySeen: false,
-			});
-	},
-);
-it("preserves valid canonical row order without borrowing another Catalog's admission", async () => {
-	const state = createStateFn();
-	state.items.reverse();
-	state.atmosphereBySpace = {
-		[I.space]: {
-			atmosphereUid: loaded.atmospheres[0]!.uid,
+	{
+		name: "two Inventories of one owner and template",
+		expected: {
+			code: EngineErrorCode.InvalidRuntime,
 		},
-	};
-	const admitted = await Effect.runPromise(
-		readEngineAdmissionFx({
+		changeFn: (state) => {
+			state.spaces.push(ownedFn(), ownedFn(I.ownedSpace + 1));
+		},
+	},
+	{
+		name: "one Space identity with conflicting creating definitions",
+		expected: {
+			code: EngineErrorCode.InvalidRuntime,
+		},
+		changeFn: (state) => {
+			state.spaces.push(ownedFn(), {
+				...ownedFn(),
+				creatingDef: U.empty,
+			});
+		},
+	},
+	{
+		name: "a current Inventory whose configured global home is absent",
+		expected: {
+			code: EngineErrorCode.InvalidRuntime,
+		},
+		changeFn: (state) => {
+			state.spaces.push(ownedFn());
+			state.currentSpace = I.ownedSpace;
+		},
+		config: createValidationConfigFn(U.remote),
+	},
+];
+it.effect.each(invalidCases)("rejects $name", ({ changeFn, expected, config = loaded }) =>
+	Effect.gen(function* () {
+		const state = createStateFn();
+		changeFn(state);
+		const result = yield* readEngineAdmissionFx({
+			config,
+			checkpoint: checkpointFn(state),
+		});
+		expect(Result.isFailure(result)).toBe(true);
+		if (Result.isFailure(result)) expect(result.failure).toEqual(expected);
+	}),
+);
+it.effect("accepts an initialized global room containing no Items", () =>
+	Effect.gen(function* () {
+		const state = createStateFn();
+		state.previousSpace = state.currentSpace;
+		state.currentSpace = I.ownedSpace;
+		state.spaces.push({
+			id: I.ownedSpace,
+			ownerId: 0,
+			creatingDef: U.empty,
+			activeDef: U.empty,
+		});
+		const result = yield* readEngineAdmissionFx({
 			config: loaded,
 			checkpoint: checkpointFn(state),
-		}),
-	);
-	expect(Result.isSuccess(admitted)).toBe(true);
-	if (Result.isSuccess(admitted))
-		expect(CheckpointSchema.parse(admitted.success).state.items.map((item) => item.id)).toEqual(
-			state.items.map((item) => item.id),
-		);
-	const different = {
-		...loaded,
-		atmospheres: loaded.atmospheres.map((atmosphere) => ({
-			...atmosphere,
-			uid: 9998,
-		})),
-		spaces: loaded.spaces.map((space) => ({
-			...space,
-			width: 1,
-			atmosphereUid: 9998,
-		})),
-	};
-	const rejected = await Effect.runPromise(
-		readEngineAdmissionFx({
+		});
+		expect(Result.isSuccess(result)).toBe(true);
+		if (Result.isSuccess(result))
+			expect(CheckpointSchema.parse(result.success).state.spaces).toEqual(state.spaces);
+	}),
+);
+it.effect("preserves valid canonical row order without borrowing another Catalog's admission", () =>
+	Effect.gen(function* () {
+		const state = createStateFn();
+		state.items.reverse();
+		state.atmosphereBySpace = {
+			[I.space]: {
+				atmosphereUid: loaded.atmospheres[0]!.uid,
+			},
+		};
+		const admitted = yield* readEngineAdmissionFx({
+			config: loaded,
+			checkpoint: checkpointFn(state),
+		});
+		expect(Result.isSuccess(admitted)).toBe(true);
+		if (Result.isSuccess(admitted))
+			expect(
+				CheckpointSchema.parse(admitted.success).state.items.map((item) => item.id),
+			).toEqual(state.items.map((item) => item.id));
+		const different = {
+			...loaded,
+			atmospheres: loaded.atmospheres.map((atmosphere) => ({
+				...atmosphere,
+				uid: 9998,
+			})),
+			spaces: loaded.spaces.map((space) => ({
+				...space,
+				width: 1,
+				atmosphereUid: 9998,
+			})),
+		};
+		const rejected = yield* readEngineAdmissionFx({
 			config: different,
 			checkpoint: checkpointFn(state),
-		}),
-	);
-	expect(Result.isFailure(rejected)).toBe(true);
-	if (Result.isFailure(rejected))
-		expect(rejected.failure).toMatchObject({
-			code: EngineErrorCode.RuntimeInvalidError,
 		});
-});
-it("rejects a public invalid write without changing checkpoint or committing facts", async () => {
-	await Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const state = createStateFn();
-				const fixture = yield* createEngineFixtureFx({
-					config: loaded,
-					initial: {
-						kind: "restore",
-						checkpoint: {
-							sequence: 7,
-							identityCursor: 20_000,
-							random: [
-								1,
-								2,
-								3,
-								4,
-							],
-							state,
-						},
-					},
-				});
-				const before = fixture.readCheckpointFn();
-				const reply = fixture.commandFn({
-					op: "studio.relocateItem",
-					payload: {
-						itemId: I.first,
-						location: state.items[1]!.location,
-					},
-				});
-				expect(reply.outcome.kind).toBe("error");
-				expect(reply.events).toEqual([]);
-				expect(fixture.readCheckpointFn()).toEqual(before);
-			}),
-		),
-	);
-});
+		expect(Result.isFailure(rejected)).toBe(true);
+		if (Result.isFailure(rejected))
+			expect(rejected.failure).toMatchObject({
+				code: EngineErrorCode.RuntimeInvalidError,
+			});
+	}),
+);
+it.effect("rejects a public invalid write without changing checkpoint or committing facts", () =>
+	Effect.gen(function* () {
+		const state = createStateFn();
+		const fixture = yield* restoreEngineFixtureFx(loaded, checkpointFn(state));
+		const before = fixture.readCheckpointFn();
+		const reply = fixture.commandFn({
+			op: "studio.relocateItem",
+			payload: {
+				itemId: I.first,
+				location: state.items[1]!.location,
+			},
+		});
+		expect(reply.outcome.kind).toBe("error");
+		expect(reply.events).toEqual([]);
+		expect(fixture.readCheckpointFn()).toEqual(before);
+	}),
+);

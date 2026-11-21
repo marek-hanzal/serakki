@@ -1,116 +1,48 @@
+import { expect, it } from "@effect/vitest";
 import { z } from "zod";
+import { Effect } from "effect";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~test/space/fn/readSpaceInstanceIdFn";
-import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect } from "effect";
-import { expect, it } from "vitest";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createStartedEngineFixtureFx } from "~test/engine-worker/support/createEngineFixtureFx";
+import { createTestConfigFn } from "~test/game-config/support/createTestConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+
 const U = {
 	outward: 11,
 	inward: 12,
 	start: 21,
 	remote: 22,
 	room2: 23,
-	atmosphere: 31,
-	hero: 41,
 	outwardLine: 101,
 	inwardLine: 102,
 } as const;
-const base = (uid: number, title: string) => ({
-	ui: "detail",
-	trigger: "open",
+type Destination = z.infer<typeof SpaceDestinationSchema>;
+const ownerFn = (uid: number, lineUid: number, runtimeMs: number, space: Destination) => ({
 	uid,
-	title,
-	description: title,
-	artwork: {
-		scale: 1,
-		materialUid: uid + 40,
-	},
-});
-const line = (uid: number, space: z.infer<typeof SpaceDestinationSchema>) => ({
-	uid,
-	title: String(uid),
-	input: [],
-	outcome: {
-		type: "roll-set",
-		sets: [
+	production: {
+		lines: [
 			{
-				type: "roll",
-				roll: [
-					{
-						chance: 1,
-						outcome: [
-							{
-								type: "space",
-								space,
-							},
-						],
-					},
-				],
-			},
-		],
-	},
-});
-const createConfigFn = (destination: z.infer<typeof SpaceDestinationSchema>) =>
-	GameConfigSchema.parse({
-		groups: [],
-		counters: [],
-		materials: [
-			U.outward,
-			U.inward,
-		].map((uid) => createTestMaterial(uid + 40, uid + 50)),
-		atmospheres: [
-			{
-				lighting: {
-					shadowCapacity: 1,
-					phases: [],
+				uid: lineUid,
+				title: String(lineUid),
+				input: [],
+				runtimeMs,
+				outcome: {
+					type: "sequence" as const,
+					outcome: [
+						{
+							type: "space" as const,
+							space,
+						},
+					],
 				},
-				uid: U.atmosphere,
-				title: "Default",
 			},
 		],
-		cursors: {},
-		resources: {
-			hero: U.hero,
-		},
-		meta: {
-			id: "navigation-replay",
-			title: "Navigation replay",
-			defaultSpaceSize: {
-				width: 3,
-				height: 1,
-			},
-		},
-		spaces: [
-			{
-				atmosphereUid: U.atmosphere,
-				uid: U.start,
-				title: "Start",
-				width: 3,
-				height: 1,
-				board: [],
-			},
-			{
-				uid: U.remote,
-				title: "remote",
-				width: 3,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-			{
-				uid: U.room2,
-				title: "room-2",
-				width: 3,
-				height: 1,
-				atmosphereUid: U.atmosphere,
-				board: [],
-			},
-		],
+	},
+});
+/** The outward Job navigates to remote first; the inward Job then navigates to `destination`. */
+const createConfigFn = (destination: Destination) =>
+	createTestConfigFn({
 		start: {
 			time: 720,
 			currentSpaceUid: U.start,
@@ -118,58 +50,19 @@ const createConfigFn = (destination: z.infer<typeof SpaceDestinationSchema>) =>
 				U.start,
 			],
 		},
-		items: {
-			[U.outward]: {
-				...timeConditions({
-					daytime: 1001,
-					daytimeRuleSet: 1002,
-					nighttime: 1003,
-					nighttimeRuleSet: 1004,
-				}),
-				...base(U.outward, "outward"),
-
-				production: {
-					lines: [
-						{
-							...line(U.outwardLine, {
-								type: "space",
-								spaceUid: U.remote,
-							}),
-							uid: U.outwardLine,
-							runtimeMs: 100,
-							ui: "default",
-						},
-					],
-				},
-			},
-			[U.inward]: {
-				...timeConditions({
-					daytime: 1101,
-					daytimeRuleSet: 1102,
-					nighttime: 1103,
-					nighttimeRuleSet: 1104,
-				}),
-				...base(U.inward, "inward"),
-
-				production: {
-					lines: [
-						{
-							...line(U.inwardLine, destination),
-							uid: U.inwardLine,
-							runtimeMs: 200,
-							ui: "default",
-						},
-					],
-				},
-			},
-		},
-	});
-const runFn = (steps: number[], destination: z.infer<typeof SpaceDestinationSchema> = "previous") =>
-	Effect.runPromise(
-		Effect.scoped(
-			Effect.gen(function* () {
-				const config = createConfigFn(destination);
-				config.spaces[0].board = [
+		items: [
+			ownerFn(U.outward, U.outwardLine, 100, {
+				type: "space",
+				spaceUid: U.remote,
+			}),
+			ownerFn(U.inward, U.inwardLine, 200, destination),
+		],
+		spaces: [
+			{
+				uid: U.start,
+				width: 3,
+				height: 1,
+				board: [
 					{
 						itemUid: U.outward,
 						x: 0,
@@ -180,149 +73,142 @@ const runFn = (steps: number[], destination: z.infer<typeof SpaceDestinationSche
 						x: 1,
 						y: 0,
 					},
-				];
-				const engine = yield* createEngineFixtureFx({
-					config: prepareGameConfigFn(config),
-				});
-				expect(
-					engine.commandFn({
-						op: "game.start",
-						payload: {},
-					}).outcome.kind,
-				).toBe("ok");
-				const initial = engine.readCheckpointFn();
-				for (const [itemUid, productionUid] of [
-					[
-						U.outward,
-						U.outwardLine,
-					],
-					[
-						U.inward,
-						U.inwardLine,
-					],
-				]) {
-					const owner = initial.state.items.find((item) => item.itemUid === itemUid);
-					if (owner === undefined) throw new Error("Navigation fixture lost its owner.");
-					expect(
-						engine.commandFn({
-							op: "production.start",
-							payload: {
-								origin: {
-									kind: "tool",
-								},
-								ownerItemId: owner.id,
-								productionUid,
-							},
-						}).outcome.kind,
-					).toBe("ok");
-				}
-				let events: ReturnType<typeof engine.commandFn>["events"] = [];
-				for (const elapsedMs of steps) {
-					const reply = engine.commandFn({
-						op: "simulation.advance",
-						payload: {
-							steps: elapsedMs / SimulationStepMs,
-						},
-					});
-					expect(reply.outcome.kind).toBe("ok");
-					events = reply.events;
-				}
-				const { state } = engine.readCheckpointFn();
-				return {
-					events: eventTagsFn(events).filter(
-						({ type }) => type === "current-space:changed",
-					),
-					spaces: state.spaces,
-					time: state.time,
-					currentSpace: state.currentSpace,
-					previousSpace: state.previousSpace,
-					jobs: state.jobs.length,
-				};
-			}),
-		),
-	);
-it("settles Previous Space between navigation steps sharing one publication", async () => {
-	const split = await runFn([
-		100,
-		SimulationStepMs * 2,
-	]);
-	const grouped = await runFn([
-		100 + SimulationStepMs * 2,
-	]);
-	expect(grouped).toMatchObject({
-		time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
-		currentSpace: readSpaceInstanceIdFn({
-			spaces: grouped.spaces,
-			spaceUid: U.start,
-		}),
-		previousSpace: readSpaceInstanceIdFn({
-			spaces: grouped.spaces,
-			spaceUid: U.remote,
-		}),
-		jobs: 0,
+				],
+			},
+			{
+				uid: U.remote,
+				width: 3,
+				height: 1,
+			},
+			{
+				uid: U.room2,
+				width: 3,
+				height: 1,
+			},
+		],
 	});
-	expect(grouped.currentSpace).toBe(split.currentSpace);
-	expect(grouped.previousSpace).toBe(split.previousSpace);
-	// The outer transition is net-zero, despite navigation in both complete steps.
-	expect(grouped.events).toEqual([]);
-});
+const eventTypes = z.array(
+	z
+		.object({
+			type: z.string(),
+		})
+		.catchall(z.unknown()),
+);
+const runFx = (steps: number[], destination: Destination = "previous") =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const engine = yield* createStartedEngineFixtureFx({
+				config: prepareGameConfigFn(createConfigFn(destination)),
+			});
+			const initial = engine.readCheckpointFn();
+			for (const [itemUid, productionUid] of [
+				[
+					U.outward,
+					U.outwardLine,
+				],
+				[
+					U.inward,
+					U.inwardLine,
+				],
+			]) {
+				const owner = initial.state.items.find((item) => item.itemUid === itemUid);
+				if (owner === undefined) throw new Error("Navigation fixture lost its owner.");
+				engine.resultFn(engine.startLineFn(owner.id, productionUid ?? 0));
+			}
+			let events: readonly unknown[] = [];
+			for (const elapsedMs of steps) {
+				const reply = engine.advanceFn(elapsedMs / SimulationStepMs);
+				expect(reply.outcome.kind).toBe("ok");
+				events = reply.events;
+			}
+			const { state } = engine.readCheckpointFn();
+			return {
+				events: eventTypes
+					.parse(events)
+					.filter(({ type }) => type === "current-space:changed"),
+				spaces: state.spaces,
+				time: state.time,
+				currentSpace: state.currentSpace,
+				previousSpace: state.previousSpace,
+				jobs: state.jobs.length,
+			};
+		}),
+	);
 
-it("does not overwrite the last fixed step's history with the outer transaction origin", async () => {
-	const split = await runFn(
-		[
+it.effect("settles Previous Space between navigation steps sharing one publication", () =>
+	Effect.gen(function* () {
+		const split = yield* runFx([
 			100,
 			SimulationStepMs * 2,
-		],
-		{
-			type: "space",
-			spaceUid: U.room2,
-		},
-	);
-	const grouped = await runFn(
-		[
+		]);
+		const grouped = yield* runFx([
 			100 + SimulationStepMs * 2,
-		],
-		{
-			type: "space",
-			spaceUid: U.room2,
-		},
-	);
-	expect(grouped).toMatchObject({
-		time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
-		currentSpace: readSpaceInstanceIdFn({
-			spaces: grouped.spaces,
-			spaceUid: U.room2,
-		}),
-		previousSpace: readSpaceInstanceIdFn({
-			spaces: grouped.spaces,
-			spaceUid: U.remote,
-		}),
-		jobs: 0,
-	});
-	expect(grouped.previousSpace).toBe(split.previousSpace);
-	expect(grouped.events).toEqual([
-		{
-			type: "current-space:changed",
-			previousSpace: readSpaceInstanceIdFn({
+		]);
+		expect(grouped).toMatchObject({
+			time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
+			currentSpace: readSpaceInstanceIdFn({
 				spaces: grouped.spaces,
 				spaceUid: U.start,
 			}),
-			currentSpace: readSpaceInstanceIdFn({
+			previousSpace: readSpaceInstanceIdFn({
 				spaces: grouped.spaces,
-				spaceUid: U.room2,
+				spaceUid: U.remote,
 			}),
-		},
-	]);
-});
+			jobs: 0,
+		});
+		expect(grouped.currentSpace).toBe(split.currentSpace);
+		expect(grouped.previousSpace).toBe(split.previousSpace);
+		// The outer transition is net-zero, despite navigation in both complete steps.
+		expect(grouped.events).toEqual([]);
+	}),
+);
 
-function eventTagsFn(events: readonly unknown[]) {
-	return z
-		.array(
-			z
-				.object({
-					type: z.string(),
-				})
-				.catchall(z.unknown()),
-		)
-		.parse(events);
-}
+it.effect(
+	"does not overwrite the last fixed step's history with the outer transaction origin",
+	() =>
+		Effect.gen(function* () {
+			const room2 = {
+				type: "space",
+				spaceUid: U.room2,
+			} as const;
+			const split = yield* runFx(
+				[
+					100,
+					SimulationStepMs * 2,
+				],
+				room2,
+			);
+			const grouped = yield* runFx(
+				[
+					100 + SimulationStepMs * 2,
+				],
+				room2,
+			);
+			expect(grouped).toMatchObject({
+				time: 720 + (1 + (SimulationStepMs * 2) / 100) * 0.0375,
+				currentSpace: readSpaceInstanceIdFn({
+					spaces: grouped.spaces,
+					spaceUid: U.room2,
+				}),
+				previousSpace: readSpaceInstanceIdFn({
+					spaces: grouped.spaces,
+					spaceUid: U.remote,
+				}),
+				jobs: 0,
+			});
+			expect(grouped.previousSpace).toBe(split.previousSpace);
+			expect(grouped.events).toEqual([
+				{
+					type: "current-space:changed",
+					previousSpace: readSpaceInstanceIdFn({
+						spaces: grouped.spaces,
+						spaceUid: U.start,
+					}),
+					currentSpace: readSpaceInstanceIdFn({
+						spaces: grouped.spaces,
+						spaceUid: U.room2,
+					}),
+				},
+			]);
+		}),
+);
