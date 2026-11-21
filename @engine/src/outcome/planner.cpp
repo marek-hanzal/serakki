@@ -1,4 +1,4 @@
-// long-file: 435 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 431 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
@@ -39,10 +39,8 @@ const T &admit(const Compiled<T> &v) {
 bool within_reach(Reach r, BoardLocation origin, BoardLocation cand) noexcept {
     if (r == Reach::world) return true;
     if (origin.space != cand.space) return false;
-    const auto dx = origin.position.x > cand.position.x ? origin.position.x - cand.position.x
-                                                       : cand.position.x - origin.position.x;
-    const auto dy = origin.position.y > cand.position.y ? origin.position.y - cand.position.y
-                                                       : cand.position.y - origin.position.y;
+    const auto dx = origin.x > cand.x ? origin.x - cand.x : cand.x - origin.x;
+    const auto dy = origin.y > cand.y ? origin.y - cand.y : cand.y - origin.y;
     const auto d = std::max(dx, dy);
     switch (r) {
     case Reach::board: return true;
@@ -360,14 +358,12 @@ void OutcomePlanner::prepare_admitted(
                                 if (w.item_def(s) != spec.item.idx) continue;
                                 const BoardLocation loc = w.item_loc(s);
                                 if (!within_reach(spec.reach, orig, loc)) continue;
-                                const auto dx = orig.position.x > loc.position.x ? orig.position.x - loc.position.x
-                                                                              : loc.position.x - orig.position.x;
-                                const auto dy = orig.position.y > loc.position.y ? orig.position.y - loc.position.y
-                                                                              : loc.position.y - orig.position.y;
+                                const auto dx = orig.x > loc.x ? orig.x - loc.x : loc.x - orig.x;
+                                const auto dy = orig.y > loc.y ? orig.y - loc.y : loc.y - orig.y;
                                 ranked.push_back(
                                     {std::max(dx, dy),
-                                     loc.position.y,
-                                     loc.position.x,
+                                     loc.y,
+                                     loc.x,
                                      w.item_id(s),
                                      {w.item_id(s), spec.item.idx, loc}}
                                 );

@@ -4,7 +4,6 @@
 #include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
 #include "protocol/skb3.hpp"
-#include "location/schema/location.hpp"
 
 #include <concepts>
 #include <cstddef>
@@ -83,8 +82,8 @@ class Skb3Writer {
 
     void write_loc(serakki::board::location::Location location) {
         varint(location.space);
-        varint(location.position.x);
-        varint(location.position.y);
+        varint(location.x);
+        varint(location.y);
     }
 
     void write_counter(serakki::counter::state::CounterState c) {

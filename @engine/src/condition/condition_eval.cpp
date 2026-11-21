@@ -73,18 +73,18 @@ bool eval_pattern(
         if (sp_slot != kNoSlot) {
             const auto &sp = w.space(sp_slot);
             for (int dy = -1; dy <= 1; ++dy) {
-                const int y = static_cast<int>(origin.position.y) + dy;
+                const int y = static_cast<int>(origin.y) + dy;
                 if (y < 0 || y >= static_cast<int>(sp.height)) continue;
                 const std::uint64_t row = sp.occupied_rows[y];
-                const std::uint64_t nearby = origin.position.x == 0 ? (row << 1U) : (row >> (origin.position.x - 1U));
+                const std::uint64_t nearby = origin.x == 0 ? (row << 1U) : (row >> (origin.x - 1U));
                 win |= static_cast<std::uint16_t>((nearby & 7ULL) << static_cast<unsigned>((dy + 1) * 3));
             }
         }
         return (win & pat.occ_req_mask) == pat.occ_req_mask && (win & pat.occ_empty_mask) == 0;
     }
     for (const auto &cell : cfg.pattern_cells(pat.cells)) {
-        const std::int64_t x = static_cast<std::int64_t>(origin.position.x) + cell.dx;
-        const std::int64_t y = static_cast<std::int64_t>(origin.position.y) + cell.dy;
+        const std::int64_t x = static_cast<std::int64_t>(origin.x) + cell.dx;
+        const std::int64_t y = static_cast<std::int64_t>(origin.y) + cell.dy;
         const bool hit = (sp_slot != kNoSlot && x >= 0 && y >= 0) &&
                          w.cell_matches(
                              sp_slot,
@@ -249,7 +249,7 @@ ConditionResult ConditionEvaluator::execute(
                     throw Failure(WireErrorCode::space_not_found, std::move(refs), "Condition origin Space is missing.");
                 }
                 const auto &sdef = cfg_.space(w.space(sp).active_def);
-                if (!sdef.contains(frame.origin->position.x, frame.origin->position.y))
+                if (!sdef.contains(frame.origin->x, frame.origin->y))
                     reject_cond(uid, frame.author.uid, "invalid-origin", witness);
             };
             if (same_snap)

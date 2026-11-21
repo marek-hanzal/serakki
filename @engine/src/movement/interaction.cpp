@@ -172,10 +172,10 @@ OutcomeStatus MovementService::execute_move(
     const auto step = route_step(world, src, mv.target, random);
     if (!step) return std::unexpected(OutcomeRefusal{MoveRefusal{MoveBlockReason::no_route}, "no-route"});
 
-    const BoardLocation dst{prev.space, step->cell};
+    const BoardLocation dst{step->cell, prev.space};
     if (step->contact_slot == kNoSlot) {
         const Slot sp_slot = world.item_space_slot(src);
-        world.relocate_item(src, sp_slot, dst.position.x, dst.position.y, true);
+        world.relocate_item(src, sp_slot, dst.x, dst.y, true);
         receipts.append(MoveReceipt{mv.owner_id, mv.owner_def.uid, prev, dst});
         receipts.append(PlaceReceipt{mv.owner_id, mv.owner_def.uid, prev, dst, mv.owner_id});
         return {};
@@ -329,10 +329,10 @@ MovementService::DropPlan MovementService::classify_drop(const World &world, con
                 "Space instance is missing."
             );
         }
-        const Slot occ = world.occupant_at(sp_slot, cmd.target.position.x, cmd.target.position.y);
+        const Slot occ = world.occupant_at(sp_slot, cmd.target.x, cmd.target.y);
         if (occ != kNoSlot && world.item_id(occ) != cmd.source.id)
             return rej(skb3::DropRejectedReason::occupied);
-        if (!cfg_.space(world.space(sp_slot).active_def).contains(cmd.target.position.x, cmd.target.position.y))
+        if (!cfg_.space(world.space(sp_slot).active_def).contains(cmd.target.x, cmd.target.y))
             return rej(skb3::DropRejectedReason::invalid_target);
         return {skb3::DropKind::move, {}, src, kNoSlot, {}};
     }
@@ -399,7 +399,7 @@ DropResult MovementService::run_drop(
         const BoardLocation prev = world.item_loc(src);
         const DefUid uid = world.item_uid(src);
         const Slot dst_sp = world.find_space(cmd.target.space);
-        world.relocate_item(src, dst_sp, cmd.target.position.x, cmd.target.position.y, true);
+        world.relocate_item(src, dst_sp, cmd.target.x, cmd.target.y, true);
         receipts.append(PlaceReceipt{cmd.source.id, uid, prev, cmd.target, cmd.source.id});
         return DropMoved{{cmd.source.id, world.item_rev(src), prev, cmd.target}};
     }

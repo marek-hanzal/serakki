@@ -1,4 +1,4 @@
-// long-file: 411 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
+// long-file: 408 lines; O(1) interaction dispatch, adjacent-target fast path, and L1-resident bitboard 8-way non-corner-cutting BFS routing.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
@@ -9,7 +9,6 @@
 #include "world/world_types.hpp"
 #include "board-location/schema/location.hpp"
 #include "grid-position/schema/position.hpp"
-#include "location/schema/location.hpp"
 
 #include <array>
 #include <cstdint>
@@ -79,11 +78,11 @@ std::optional<MovementService::Step> MovementService::route_step(
     const auto &sp = world.space(sp_slot);
     const auto &sdef = cfg_.space(sp.active_def);
     const serakki::board::location::Location origin = world.item_loc(source_slot);
-    if (!sdef.contains(origin.position.x, origin.position.y)) return {};
+    if (!sdef.contains(origin.x, origin.y)) return {};
 
     const DefIdx src_def = world.item_def(source_slot);
-    const int ox = static_cast<int>(origin.position.x);
-    const int oy = static_cast<int>(origin.position.y);
+    const int ox = static_cast<int>(origin.x);
+    const int oy = static_cast<int>(origin.y);
     const int w = static_cast<int>(sdef.width);
     const int h = static_cast<int>(sdef.height);
 
@@ -199,9 +198,9 @@ std::optional<MovementService::Step> MovementService::route_step(
             for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
                 if (s == source_slot || world.item_def(s) != want || world.item_hold(s) != 0) continue;
                 const auto loc = world.item_loc(s);
-                const std::uint64_t bit = std::uint64_t{1} << loc.position.x;
-                if (sdef.enabled_rows[loc.position.y] & bit) {
-                    target_rows[loc.position.y] |= bit;
+                const std::uint64_t bit = std::uint64_t{1} << loc.x;
+                if (sdef.enabled_rows[loc.y] & bit) {
+                    target_rows[loc.y] |= bit;
                     has_target = true;
                 }
             }
@@ -210,9 +209,9 @@ std::optional<MovementService::Step> MovementService::route_step(
                 if (s == source_slot || world.item_hold(s) != 0) continue;
                 if (!cfg_.matches(world.item_def(s), sel)) continue;
                 const auto loc = world.item_loc(s);
-                const std::uint64_t bit = std::uint64_t{1} << loc.position.x;
-                if (sdef.enabled_rows[loc.position.y] & bit) {
-                    target_rows[loc.position.y] |= bit;
+                const std::uint64_t bit = std::uint64_t{1} << loc.x;
+                if (sdef.enabled_rows[loc.y] & bit) {
+                    target_rows[loc.y] |= bit;
                     has_target = true;
                 }
             }
@@ -307,17 +306,15 @@ std::optional<MovementService::Step> MovementService::route_step(
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
         if (s == source_slot) continue;
         const auto loc = world.item_loc(s);
-        if (loc.position.x < 64 && loc.position.y < 64) occ_[loc.position.y] |= (std::uint64_t{1} << loc.position.x);
-        const auto dx = origin.position.x > loc.position.x ? origin.position.x - loc.position.x
-                                                          : loc.position.x - origin.position.x;
-        const auto dy = origin.position.y > loc.position.y ? origin.position.y - loc.position.y
-                                                          : loc.position.y - origin.position.y;
+        if (loc.x < 64 && loc.y < 64) occ_[loc.y] |= (std::uint64_t{1} << loc.x);
+        const auto dx = origin.x > loc.x ? origin.x - loc.x : loc.x - origin.x;
+        const auto dy = origin.y > loc.y ? origin.y - loc.y : loc.y - origin.y;
         if ((target_sel || (dx <= 1 && dy <= 1)) && world.item_hold(s) == 0) {
             const DefIdx d = world.item_def(s);
             const bool ok = target_sel ? cfg_.matches(d, *target_sel) : select_contact(src_def, d).has_value();
-            if (ok && sdef.contains(loc.position.x, loc.position.y) &&
-                !(loc.position.x == origin.position.x && loc.position.y == origin.position.y)) {
-                auto &cell = cells_[pack_cell(loc.position.x, loc.position.y)];
+            if (ok && sdef.contains(loc.x, loc.y) &&
+                !(loc.x == origin.x && loc.y == origin.y)) {
+                auto &cell = cells_[pack_cell(loc.x, loc.y)];
                 cell.endpoint_epoch = epoch_;
                 cell.endpoint_slot = s;
                 has_endpoint = true;
@@ -349,7 +346,7 @@ std::optional<MovementService::Step> MovementService::route_step(
         return cnt;
     };
 
-    const std::uint16_t start = pack_cell(origin.position.x, origin.position.y);
+    const std::uint16_t start = pack_cell(origin.x, origin.y);
     std::array<std::uint16_t, 8> nb{};
 
     if (!target_sel) {

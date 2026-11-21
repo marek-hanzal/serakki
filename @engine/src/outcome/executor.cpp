@@ -255,7 +255,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         world.item_counters(s).begin(), world.item_counters(s).end()
                     );
                     auto rep = world.retire_item_tree(s, home_uid);
-                    const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.position.x, loc.position.y);
+                    const Slot succ = world.spawn_item(e.next_item.idx, sp_slot, loc.x, loc.y);
                     const Identity succ_id = world.item_id(succ);
                     emit_retire(receipts, std::move(rep), e.owner_id);
                     receipts.append(DisappearReceipt{e.owner_id, old_uid, loc, succ_id, true});
@@ -363,7 +363,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
 
                     // Resolve destination space & anchor.
                     Slot dst_slot = kNoSlot;
-                    Position anchor = e.anchor.position;
+                    Position anchor = e.anchor;
                     const bool is_dest_err = e.dest.has_value();
 
                     if (e.target) {
@@ -388,7 +388,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                             }
                             const BoardLocation oloc = world.item_loc(owner_slot);
                             dst_slot = world.item_space_slot(owner_slot);
-                            anchor = oloc.position;
+                            anchor = oloc;
                             break;
                         }
                         case DestKind::previous: {
@@ -450,7 +450,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                     if (e.is_self) {
                         const Position pt = (*cells)[0];
                         const BoardLocation prev_loc = world.item_loc(self_slot);
-                        const BoardLocation next_loc{dst_sp_id, pt};
+                        const BoardLocation next_loc{pt, dst_sp_id};
                         const DefUid uid = world.item_uid(self_slot);
                         if (prev_loc == next_loc) {
                             (void)world.revise_item(self_slot);
@@ -462,7 +462,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
                         for (const Position pt : *cells) {
                             const Slot spawned = world.spawn_item(e.item.idx, dst_slot, pt.x, pt.y);
                             receipts.append(
-                                SpawnReceipt{world.item_id(spawned), e.item.uid, e.origin_item, {dst_sp_id, pt}}
+                                SpawnReceipt{world.item_id(spawned), e.item.uid, e.origin_item, {pt, dst_sp_id}}
                             );
                         }
                     }

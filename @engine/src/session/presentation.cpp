@@ -97,9 +97,9 @@ Presentation::Delta Presentation::prepare_delta(
             }
         }
         if (removed) {
-            const Slot sp = world.find_space(removed->location.space);
-            const auto &position = removed->location.position;
-            const Slot succ = sp != kNoSlot ? world.occupant_at(sp, position.x, position.y) : kNoSlot;
+            const auto &location = removed->location;
+            const Slot sp = world.find_space(location.space);
+            const Slot succ = sp != kNoSlot ? world.occupant_at(sp, location.x, location.y) : kNoSlot;
             delta.subject = succ != kNoSlot
                                 ? DetailSubject{world.item_id(succ), {}, 0}
                                 : DetailSubject{removed->id, *removed, next_seq};
@@ -479,7 +479,7 @@ void Presentation::write_projection(
                         emitted.push_back({&fact, *sm, *tm, false});
                     } else if constexpr (std::is_same_v<T, PlaceOriginFact>) {
                         const auto *vis = find_actor(board->actors, v.item.id, v.item.def_uid);
-                        if (!vis || vis->pos != v.item.location.position) return;
+                        if (!vis || vis->pos != v.item.location) return;
                         const bool show_orig =
                             v.origin && v.origin->location.space == space &&
                             (std::ranges::any_of(prev->actors, [&](const ObservedActor &a) {

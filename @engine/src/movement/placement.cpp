@@ -134,12 +134,12 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
             ignore_here ? world.item_loc(ignored_self_slot) : serakki::board::location::Location{};
         // Fast O(1) capacity check before touching rows!
         const std::uint64_t est_free =
-            sp.empty_count + (ignore_here && sdef.contains(ig_loc.position.x, ig_loc.position.y) ? 1ULL : 0ULL);
+            sp.empty_count + (ignore_here && sdef.contains(ig_loc.x, ig_loc.y) ? 1ULL : 0ULL);
         if (quantity > est_free) return std::unexpected(full_err());
 
         for (std::uint8_t y = 0; y < sdef.height; ++y) {
             std::uint64_t o = sp.occupied_rows[y];
-            if (ignore_here && ig_loc.position.y == y) o &= ~(std::uint64_t{1} << ig_loc.position.x);
+            if (ignore_here && ig_loc.y == y) o &= ~(std::uint64_t{1} << ig_loc.x);
             occ_[y] = sdef.enabled_rows[y] & ~o;
         }
         free_total = est_free;
@@ -148,8 +148,8 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
         for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
             if (s == ignored_self_slot) continue;
             const auto loc = world.item_loc(s);
-            if (loc.position.x < sdef.width && loc.position.y < sdef.height)
-                occ_[loc.position.y] |= (std::uint64_t{1} << loc.position.x);
+            if (loc.x < sdef.width && loc.y < sdef.height)
+                occ_[loc.y] |= (std::uint64_t{1} << loc.x);
         }
         for (std::uint8_t y = 0; y < sdef.height; ++y) {
             occ_[y] = sdef.enabled_rows[y] & ~occ_[y];

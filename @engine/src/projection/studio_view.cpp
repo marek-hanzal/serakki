@@ -216,8 +216,8 @@ void ProjectionService::write_board_text(Skb3Writer &w, const World &world, Iden
         const auto loc = world.item_loc(s);
         w.varint(world.item_id(s));
         w.varint(world.item_uid(s));
-        w.varint(loc.position.x);
-        w.varint(loc.position.y);
+        w.varint(loc.x);
+        w.varint(loc.y);
     }
 }
 

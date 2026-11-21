@@ -315,7 +315,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::space_not_found, std::move(refs), "Space has no active Board.");
         }
         const auto &sdef = cfg_->space(world_.space(sp_slot).active_def);
-        const Position anchor = supplied ? supplied->position : Position{sdef.width / 2U, sdef.height / 2U};
+        const Position anchor = supplied ? *supplied : Position{sdef.width / 2U, sdef.height / 2U};
         auto cells = place_.plan_cells(
             world_, sp_slot, anchor, PlacementKind::drop, 1, kNoSlot, candidate_rng, false
         );
@@ -397,8 +397,8 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
             throw Failure(WireErrorCode::space_not_found, {{FailureField::space, dst.space}}, "Space missing.");
         }
         const auto &sdef = cfg_->space(world_.space(dst_sp).active_def);
-        const Slot occ = world_.occupant_at(dst_sp, dst.position.x, dst.position.y);
-        if (!sdef.contains(dst.position.x, dst.position.y) || (occ != kNoSlot && occ != s)) {
+        const Slot occ = world_.occupant_at(dst_sp, dst.x, dst.y);
+        if (!sdef.contains(dst.x, dst.y) || (occ != kNoSlot && occ != s)) {
             throw Failure(WireErrorCode::placement_unavailable, {{FailureField::reason, "board:full"}}, "board:full");
         }
         const BoardLocation prev = world_.item_loc(s);
@@ -406,7 +406,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
         if (prev == dst)
             (void)world_.revise_item(s);
         else
-            world_.relocate_item(s, dst_sp, dst.position.x, dst.position.y, true);
+            world_.relocate_item(s, dst_sp, dst.x, dst.y, true);
         receipts_.append(PlaceReceipt{id, uid, prev, dst, id});
         return RelocationResult{id, uid, prev, dst};
     }

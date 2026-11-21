@@ -99,14 +99,14 @@ void World::place_item_in_grid(Slot s) {
     auto &sp = spaces_[sp_slot];
     if (!sp.board_indexed) return;
     const auto &loc = item_loc_[s];
-    if (loc.position.x < sp.width && loc.position.y < sp.height) {
-        const std::size_t idx = static_cast<std::size_t>(loc.position.y) * sp.width + loc.position.x;
+    if (loc.x < sp.width && loc.y < sp.height) {
+        const std::size_t idx = static_cast<std::size_t>(loc.y) * sp.width + loc.x;
         sp.cells[idx] = s;
         sp.cell_defs[idx] = item_def_[s];
-        const std::uint64_t bit = std::uint64_t{1} << loc.position.x;
-        if ((sp.occupied_rows[loc.position.y] & bit) == 0) {
-            sp.occupied_rows[loc.position.y] |= bit;
-            if (cfg_.space(sp.active_def).enabled_rows[loc.position.y] & bit) --sp.empty_count;
+        const std::uint64_t bit = std::uint64_t{1} << loc.x;
+        if ((sp.occupied_rows[loc.y] & bit) == 0) {
+            sp.occupied_rows[loc.y] |= bit;
+            if (cfg_.space(sp.active_def).enabled_rows[loc.y] & bit) --sp.empty_count;
         }
     }
 }
@@ -117,14 +117,14 @@ void World::remove_item_from_grid(Slot s) {
     auto &sp = spaces_[sp_slot];
     if (!sp.board_indexed) return;
     const auto &loc = item_loc_[s];
-    if (loc.position.x < sp.width && loc.position.y < sp.height) {
-        const std::size_t idx = static_cast<std::size_t>(loc.position.y) * sp.width + loc.position.x;
+    if (loc.x < sp.width && loc.y < sp.height) {
+        const std::size_t idx = static_cast<std::size_t>(loc.y) * sp.width + loc.x;
         if (sp.cells[idx] == s) {
             sp.cells[idx] = kNoSlot;
             sp.cell_defs[idx] = kNoDef;
-            const std::uint64_t bit = std::uint64_t{1} << loc.position.x;
-            sp.occupied_rows[loc.position.y] &= ~bit;
-            if (cfg_.space(sp.active_def).enabled_rows[loc.position.y] & bit) ++sp.empty_count;
+            const std::uint64_t bit = std::uint64_t{1} << loc.x;
+            sp.occupied_rows[loc.y] &= ~bit;
+            if (cfg_.space(sp.active_def).enabled_rows[loc.y] & bit) ++sp.empty_count;
         }
     }
 }
@@ -308,7 +308,7 @@ Slot World::spawn_item(DefIdx def_idx, Slot space_slot, std::uint64_t x, std::ui
         if (def.intervals_faulty) mark_needs_admission();
     }
 
-    const BoardLocation loc{spaces_[space_slot].id, {x, y}};
+    const BoardLocation loc{{x, y}, spaces_[space_slot].id};
     const Slot s = import_item(
         id, rev, 0, def_idx, loc, space_slot, has_counters, std::move(counters), has_sched, std::move(deadlines)
     );
@@ -472,7 +472,7 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
     const Slot old_sp = item_space_slot_[s];
     const auto old_loc = item_loc_[s];
 
-    if (old_sp == new_space_slot && old_loc.position.x <= UINT32_MAX && old_loc.position.y <= UINT32_MAX &&
+    if (old_sp == new_space_slot && old_loc.x <= UINT32_MAX && old_loc.y <= UINT32_MAX &&
         nx <= UINT32_MAX && ny <= UINT32_MAX) {
         const Identity next_rev = bump_rev ? next_identity() : 0;
         if (tx_depth_ > 0 && !rewinding_) {
@@ -481,13 +481,13 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
             e.flags = bump_rev ? 1U : 0U;
             e.slot = s;
             e.p.move_same.rev = item_rev_[s];
-            e.p.move_same.x = static_cast<std::uint32_t>(old_loc.position.x);
-            e.p.move_same.y = static_cast<std::uint32_t>(old_loc.position.y);
+            e.p.move_same.x = static_cast<std::uint32_t>(old_loc.x);
+            e.p.move_same.y = static_cast<std::uint32_t>(old_loc.y);
             undo_log_.push_back(e);
         }
         remove_item_from_grid(s);
-        item_loc_[s].position.x = nx;
-        item_loc_[s].position.y = ny;
+        item_loc_[s].x = nx;
+        item_loc_[s].y = ny;
         place_item_in_grid(s);
         if (bump_rev) item_rev_[s] = next_rev;
         dirty_ = true;
@@ -498,7 +498,7 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
     const Slot old_next = item_space_next_[s];
     if (tx_depth_ > 0 && !rewinding_) {
         const auto snap_idx = static_cast<std::uint32_t>(undo_move_snaps_.size());
-        undo_move_snaps_.push_back({old_sp, old_prev, old_next, old_loc.position.x, old_loc.position.y});
+        undo_move_snaps_.push_back({old_sp, old_prev, old_next, old_loc.x, old_loc.y});
         UndoEntry e{};
         e.op = UndoOp::move_cross_space;
         e.slot = s;
@@ -525,8 +525,8 @@ void World::relocate_item(Slot s, Slot new_space_slot, std::uint64_t nx, std::ui
         attach_item_to_space_lists(s, new_space_slot, prev, next);
         inc_pop_counts(new_space_slot, item_def_[s]);
     }
-    item_loc_[s].position.x = nx;
-    item_loc_[s].position.y = ny;
+    item_loc_[s].x = nx;
+    item_loc_[s].y = ny;
     place_item_in_grid(s);
     if (bump_rev) (void)revise_item(s);
     dirty_ = true;

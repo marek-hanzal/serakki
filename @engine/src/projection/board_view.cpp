@@ -113,7 +113,7 @@ BoardView ProjectionService::build_board(World &world, serakki::identity::Identi
 
     for (Slot s = sp.item_head; s != kNoSlot; s = world.next_space_item(s)) {
         const auto loc = world.item_loc(s);
-        BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc.position, {}, false, false};
+        BoardActorView actor{world.item_id(s), world.item_uid(s), 0, loc, {}, false, false};
         if (const Slot jslot = world.item_job_slot(s); jslot != kNoSlot) {
             const auto &jb = world.job(jslot);
             const DefIdx ridx = cfg_.find_recipe(world.item_def(s), jb.recipe_uid);

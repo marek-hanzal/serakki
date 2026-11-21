@@ -95,7 +95,7 @@ class Skb3Reader {
         const serakki::identity::Identity space = safe_int(true);
         const serakki::location::Coordinate x = safe_int(false);
         const serakki::location::Coordinate y = safe_int(false);
-        return {space, {x, y}};
+        return {{x, y}, space};
     }
 
     void read_header(skb3::MessageKind expected_kind);

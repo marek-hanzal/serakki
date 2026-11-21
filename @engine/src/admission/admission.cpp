@@ -1,4 +1,4 @@
-// long-file: 806 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 805 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -24,7 +24,6 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "board-location/schema/location.hpp"
-#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -173,8 +172,8 @@ WorldState decode_state(Skb3Val src) {
         ci.location.space = read_int(loc.at("space"), false);
         const auto pos = loc.at("position");
         check_fields(pos, {"x", "y"});
-        ci.location.position.x = read_int(pos.at("x"));
-        ci.location.position.y = read_int(pos.at("y"));
+        ci.location.x = read_int(pos.at("x"));
+        ci.location.y = read_int(pos.at("y"));
         if (const auto cs = iv.find("counters")) {
             if (!cs->is_object()) malformed();
             ci.counters.emplace();
@@ -257,7 +256,7 @@ struct RoleEntry {
 struct LocHash {
     std::size_t operator()(serakki::board::location::Location l) const noexcept {
         return std::hash<std::uint64_t>{}(
-            l.space ^ (l.position.x * 0x9e3779b97f4a7c15ULL) ^ (l.position.y * 0xbf58476d1ce4e5b9ULL)
+            l.space ^ (l.x * 0x9e3779b97f4a7c15ULL) ^ (l.y * 0xbf58476d1ce4e5b9ULL)
         );
     }
 };
@@ -436,7 +435,7 @@ void validate_world_state(const WorldState &img, const Config &cfg) {
         const auto sp_idx = find_role(it.location.space, Role::space);
         if (!sp_idx) malformed("Item Space is not initialized.");
         const DefIdx sdef = cfg.find_space(img.spaces[*sp_idx].active_def);
-        if (sdef == kNoDef || !cfg.space(sdef).contains(it.location.position.x, it.location.position.y))
+        if (sdef == kNoDef || !cfg.space(sdef).contains(it.location.x, it.location.y))
             issues.emplace_back(LocationIssue{it.id, it.location});
     }
     std::ranges::sort(conflicts, {}, &Conflict::first);
@@ -771,7 +770,7 @@ void inspect_world_invariants(const World &world) {
         const Slot sp_slot = world.find_space(loc.space);
         if (sp_slot == kNoSlot || world.item_space_slot(s) != sp_slot)
             throw std::logic_error("Item space slot mismatch.");
-        if (world.occupant_at(sp_slot, loc.position.x, loc.position.y) != s)
+        if (world.occupant_at(sp_slot, loc.x, loc.y) != s)
             throw std::logic_error("Grid occupant index mismatch.");
     }
     if (counted_items != world.item_count())

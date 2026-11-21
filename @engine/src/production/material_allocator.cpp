@@ -1,4 +1,4 @@
-// long-file: 312 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
+// long-file: 311 lines; radius-bounded material collection, deterministic ranking, and BFS augmenting-path disjoint matching.
 #include "production/material_allocator.hpp"
 
 #include "error/failure.hpp"
@@ -7,7 +7,6 @@
 #include "world/world.hpp"
 #include "world/world_types.hpp"
 #include "board-location/schema/location.hpp"
-#include "location/schema/location.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -28,8 +27,8 @@ using BoardLocation = serakki::board::location::Location;
 namespace {
 
 std::uint8_t chebyshev(BoardLocation a, BoardLocation b) noexcept {
-    const auto dx = a.position.x > b.position.x ? a.position.x - b.position.x : b.position.x - a.position.x;
-    const auto dy = a.position.y > b.position.y ? a.position.y - b.position.y : b.position.y - a.position.y;
+    const auto dx = a.x > b.x ? a.x - b.x : b.x - a.x;
+    const auto dy = a.y > b.y ? a.y - b.y : b.y - a.y;
     return static_cast<std::uint8_t>(std::max(dx, dy));
 }
 
@@ -89,8 +88,8 @@ MaterialAllocator::count_single(const World &world, Slot owner_slot, const Mater
 
     if (r == Reach::self) return 0;
     const int radius = (r == Reach::adjacent) ? 1 : 2;
-    const int cx = static_cast<int>(origin.position.x);
-    const int cy = static_cast<int>(origin.position.y);
+    const int cx = static_cast<int>(origin.x);
+    const int cy = static_cast<int>(origin.y);
     const int y0 = std::max(0, cy - radius);
     const int y1 = std::min(static_cast<int>(sp.height) - 1, cy + radius);
     const int x0 = std::max(0, cx - radius);
@@ -193,8 +192,8 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
     }
 
     if (sp.board_indexed && max_radius <= 2 && max_radius > 0) {
-        const int cx = static_cast<int>(origin.position.x);
-        const int cy = static_cast<int>(origin.position.y);
+        const int cx = static_cast<int>(origin.x);
+        const int cy = static_cast<int>(origin.y);
         const int y0 = std::max(0, cy - max_radius);
         const int y1 = std::min(static_cast<int>(sp.height) - 1, cy + max_radius);
         const int x0 = std::max(0, cx - max_radius);
@@ -222,8 +221,8 @@ MaterialAllocator::match(const World &world, Slot owner_slot, const RecipeDef &r
                 {s,
                  world.item_id(s),
                  world.item_def(s),
-                 static_cast<std::uint8_t>(loc.position.x),
-                 static_cast<std::uint8_t>(loc.position.y),
+                 static_cast<std::uint8_t>(loc.x),
+                 static_cast<std::uint8_t>(loc.y),
                  chebyshev(origin, loc)}
             );
         }
