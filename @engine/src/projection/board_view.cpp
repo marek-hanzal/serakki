@@ -8,6 +8,7 @@
 #include "protocol/skb3_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -71,7 +72,7 @@ bool ProjectionService::control_enabled(
     World &world,
     Slot owner_slot,
     DefIdx recipe_idx,
-    std::optional<Identity> job_id
+    std::optional<serakki::identity::Identity> job_id
 ) {
     const auto &item = cfg_.item(world.item_def(owner_slot));
     const ItemUi ui = admit(item.ui);
@@ -95,7 +96,7 @@ bool ProjectionService::control_enabled(
            eval_item_gate(world, owner_slot, line.run_while, false).active;
 }
 
-BoardView ProjectionService::build_board(World &world, Identity space_id) {
+BoardView ProjectionService::build_board(World &world, serakki::identity::Identity space_id) {
     const Slot sp_slot = world.find_space(space_id);
     if (sp_slot == kNoSlot) {
         throw Failure(

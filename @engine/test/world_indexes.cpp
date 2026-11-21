@@ -16,6 +16,7 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <array>
 #include <cstddef>
@@ -25,6 +26,7 @@
 #include <vector>
 
 using namespace neon;
+using serakki::identity::Identity;
 
 static void check_board_indexes(const World &world) {
     const auto &cfg = world.config();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 
@@ -19,9 +20,9 @@ enum class StartBlock : std::uint8_t { held, busy, available, run_while, shortag
 
 struct StartRefusal {
     StartBlock block = StartBlock::held;
-    Identity owner = 0;
+    serakki::identity::Identity owner = 0;
     DefUid recipe = 0;
-    Identity blocking_job = 0;
+    serakki::identity::Identity blocking_job = 0;
     std::size_t input_index = 0;
 };
 
@@ -40,11 +41,11 @@ class ProductionService {
         const EvalFrame &gate_frame
     );
 
-    [[nodiscard]] std::expected<void, Identity>
+    [[nodiscard]] std::expected<void, serakki::identity::Identity>
     cancel(World &world, ReceiptArena &receipts, Slot job_slot);
 
   private:
-    void pay(World &world, ReceiptArena &receipts, Identity consumer);
+    void pay(World &world, ReceiptArena &receipts, serakki::identity::Identity consumer);
 
     const Config &cfg_;
     ConditionEvaluator &cond_;

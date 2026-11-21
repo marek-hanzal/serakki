@@ -1,6 +1,7 @@
-// long-file: 267 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 268 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "outcome/outcome_types.hpp"
 #include "protocol/skb3.hpp"
 #include "world/receipts.hpp"
@@ -26,10 +27,10 @@ class Random;
 class World;
 
 struct ReceiveCommand {
-    Identity source = 0;
-    Identity source_rev = 0;
-    Identity target = 0;
-    Identity target_rev = 0;
+    serakki::identity::Identity source = 0;
+    serakki::identity::Identity source_rev = 0;
+    serakki::identity::Identity target = 0;
+    serakki::identity::Identity target_rev = 0;
 };
 
 struct ReceiveResult {
@@ -41,36 +42,36 @@ struct ReceiveResult {
 };
 
 struct SemanticDropSource {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     DefUid def_uid = 0;
     BoardLoc location{};
 };
 
 struct ExactDropSource {
-    Identity id = 0;
-    Identity rev = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity rev = 0;
     BoardLoc location{};
 };
 
 struct SemanticDropOccupant {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     DefUid def_uid = 0;
 };
 
 struct ExactDropOccupant {
-    Identity id = 0;
-    Identity rev = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity rev = 0;
 };
 
 struct SemanticDropCommand {
-    Identity hold = 0;
+    serakki::identity::Identity hold = 0;
     SemanticDropSource source{};
     BoardLoc target{};
     std::optional<SemanticDropOccupant> occupant;
 };
 
 struct ExactDropCommand {
-    Identity hold = 0;
+    serakki::identity::Identity hold = 0;
     ExactDropSource source{};
     BoardLoc target{};
     std::optional<ExactDropOccupant> occupant;
@@ -79,22 +80,22 @@ struct ExactDropCommand {
 using DropCommand = std::variant<SemanticDropCommand, ExactDropCommand>;
 
 struct MovedActor {
-    Identity id = 0;
-    Identity rev = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity rev = 0;
     BoardLoc previous{};
     BoardLoc location{};
 };
 
 struct CurrentActor {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     DefUid def_uid = 0;
-    Identity rev = 0;
+    serakki::identity::Identity rev = 0;
     BoardLoc location{};
 };
 
 struct InteractedActor {
-    Identity id = 0;
-    Identity prev_rev = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity prev_rev = 0;
     BoardLoc previous{};
     std::optional<CurrentActor> current;
 };
@@ -121,14 +122,14 @@ struct DropInteracted {
 };
 
 struct DropIgnored {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     BoardLoc location{};
 };
 
 struct DropRejected {
     skb3::DropRejectedReason reason = skb3::DropRejectedReason::blocked;
-    Identity id = 0;
-    Identity target = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity target = 0;
 };
 
 using DropResult = std::variant<DropMoved, DropSwapped, DropInteracted, DropIgnored, DropRejected>;

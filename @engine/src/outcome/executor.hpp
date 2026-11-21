@@ -1,7 +1,7 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "outcome/outcome_types.hpp"
-#include "kernel/types.hpp"
 #include "world/world_types.hpp"
 
 #include <cstdint>
@@ -53,8 +53,8 @@ class OutcomeExecutor {
 
   private:
     struct ReplaceReceipt {
-        Identity source_id = 0;
-        Identity successor_id = 0;
+        serakki::identity::Identity source_id = 0;
+        serakki::identity::Identity successor_id = 0;
         std::vector<ItemCounterEntry> source_counters;
     };
 

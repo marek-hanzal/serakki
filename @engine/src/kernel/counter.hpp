@@ -57,10 +57,4 @@ struct CounterBounds {
     friend constexpr bool operator==(CounterBounds, CounterBounds) noexcept = default;
 };
 
-struct CounterState {
-    CounterVal value{};
-    CounterBounds bounds{};
-    friend constexpr bool operator==(CounterState, CounterState) noexcept = default;
-};
-
 } // namespace neon

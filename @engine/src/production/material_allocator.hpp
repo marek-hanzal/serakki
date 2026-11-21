@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 
 #include <cstdint>
@@ -19,7 +20,7 @@ class MaterialAllocator {
     struct Claim {
         std::size_t input_index = 0;
         Slot item_slot = kNoSlot;
-        Identity item_id = 0;
+        serakki::identity::Identity item_id = 0;
     };
 
     struct Availability {
@@ -41,7 +42,7 @@ class MaterialAllocator {
   private:
     struct Source {
         Slot slot = kNoSlot;
-        Identity id = 0;
+        serakki::identity::Identity id = 0;
         DefIdx def_idx = kNoDef;
         std::uint8_t x = 0;
         std::uint8_t y = 0;

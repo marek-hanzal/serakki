@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 
 #include <cstdint>
@@ -21,13 +22,13 @@ struct JobState {
      * Runtime identity of this run. It distinguishes successive runs of the
      * same line on the same Item.
      */
-    neon::Identity id = 0;
+    identity::Identity id = 0;
 
     /**
      * Runtime identity of the Item doing the work. Restore binds the Job to
      * this exact Item instance.
      */
-    neon::Identity owner = 0;
+    identity::Identity owner = 0;
 
     /**
      * UID of the Production line in the owning Item's definition. The line

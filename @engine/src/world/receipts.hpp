@@ -1,10 +1,11 @@
 #pragma once
 
-#include "kernel/counter.hpp"
+#include "identity/schema/identity.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
 
 #include <cstdint>
-#include <optional>
 #include <variant>
 #include <vector>
 #include <cstddef>
@@ -12,26 +13,6 @@
 #include <utility>
 
 namespace neon {
-
-struct NamedCounter {
-    DefUid uid = 0;
-    CounterState state{};
-};
-
-struct NamedSchedule {
-    DefUid uid = 0;
-    std::uint64_t remaining_ms = 0;
-};
-
-struct CapturedItem {
-    Identity id = 0;
-    Identity revision = 0;
-    Identity hold = 0;
-    DefUid def_uid = 0;
-    BoardLoc location{};
-    std::optional<std::vector<NamedCounter>> counters;
-    std::optional<std::vector<NamedSchedule>> schedule;
-};
 
 enum class WorkEventKind : std::uint8_t {
     started,
@@ -42,48 +23,48 @@ enum class WorkEventKind : std::uint8_t {
 
 struct WorkReceipt {
     WorkEventKind kind = WorkEventKind::started;
-    Identity space = 0;
-    Identity job = 0;
-    Identity owner = 0;
+    serakki::identity::Identity space = 0;
+    serakki::identity::Identity job = 0;
+    serakki::identity::Identity owner = 0;
     DefUid item_uid = 0;
     DefUid recipe_uid = 0;
 };
 
 struct ResetReceipt {
-    Identity space = 0;
+    serakki::identity::Identity space = 0;
     DefUid space_uid = 0;
     bool initialization = false;
 };
 
 struct MoveReceipt {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
     BoardLoc previous{};
     BoardLoc location{};
 };
 
 struct PlaceReceipt {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
     BoardLoc previous{};
     BoardLoc location{};
-    Identity origin = 0;
+    serakki::identity::Identity origin = 0;
 };
 
 struct SwapReceipt {
-    Identity source = 0;
+    serakki::identity::Identity source = 0;
     DefUid source_uid = 0;
-    Identity target = 0;
+    serakki::identity::Identity target = 0;
     DefUid target_uid = 0;
     BoardLoc source_loc{};
     BoardLoc target_loc{};
 };
 
 struct InteractionReceipt {
-    Identity space = 0;
-    Identity source = 0;
+    serakki::identity::Identity space = 0;
+    serakki::identity::Identity source = 0;
     DefUid source_uid = 0;
-    Identity target = 0;
+    serakki::identity::Identity target = 0;
     DefUid target_uid = 0;
     DefUid rule_uid = 0;
     bool receive = false;
@@ -92,19 +73,19 @@ struct InteractionReceipt {
 };
 
 struct DisappearReceipt {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
     BoardLoc location{};
-    Identity successor = 0;
+    serakki::identity::Identity successor = 0;
     bool visible = true;
 };
 
 struct CounterReceiptEv {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
     DefUid counter_uid = 0;
-    CounterState previous{};
-    CounterState state{};
+    serakki::counter::state::CounterState previous{};
+    serakki::counter::state::CounterState state{};
 };
 
 struct RemoveReceipt {
@@ -112,23 +93,23 @@ struct RemoveReceipt {
 };
 
 struct SpawnReceipt {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid item_uid = 0;
-    Identity origin = 0;
+    serakki::identity::Identity origin = 0;
     BoardLoc location{};
 };
 
 struct ConsumeReceipt {
-    Identity space = 0;
-    Identity source = 0;
-    Identity consumer = 0;
+    serakki::identity::Identity space = 0;
+    serakki::identity::Identity source = 0;
+    serakki::identity::Identity consumer = 0;
     DefUid item_uid = 0;
     BoardLoc location{};
 };
 
 struct NavReceipt {
-    Identity previous = 0;
-    Identity current = 0;
+    serakki::identity::Identity previous = 0;
+    serakki::identity::Identity current = 0;
     DefUid destroyed_def = 0;
 };
 
@@ -195,7 +176,7 @@ class ReceiptArena {
         return idx;
     }
 
-    [[nodiscard]] std::uint32_t store_capture(CapturedItem item) {
+    [[nodiscard]] std::uint32_t store_capture(serakki::item::state::ItemState item) {
         const auto idx = static_cast<std::uint32_t>(captures_.size());
         captures_.push_back(std::move(item));
         return idx;
@@ -203,12 +184,14 @@ class ReceiptArena {
 
     [[nodiscard]] std::size_t size() const noexcept { return receipts_.size(); }
     [[nodiscard]] const Receipt &at(std::size_t i) const noexcept { return receipts_[i]; }
-    [[nodiscard]] const CapturedItem &capture(std::uint32_t i) const noexcept { return captures_[i]; }
+    [[nodiscard]] const serakki::item::state::ItemState &capture(std::uint32_t i) const noexcept {
+        return captures_[i];
+    }
     [[nodiscard]] bool has_work_starts() const noexcept { return has_work_starts_; }
 
   private:
     std::vector<Receipt> receipts_;
-    std::vector<CapturedItem> captures_;
+    std::vector<serakki::item::state::ItemState> captures_;
     bool has_work_starts_ = false;
 };
 

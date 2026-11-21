@@ -3,6 +3,7 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "kernel/counter.hpp"
 #include "outcome/executor.hpp"
@@ -10,6 +11,7 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -21,6 +23,8 @@
 #include <variant>
 
 namespace neon {
+
+using serakki::identity::Identity;
 class Random;
 
 void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, ReadyJob rj) {

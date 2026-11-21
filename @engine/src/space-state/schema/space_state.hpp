@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 
 namespace serakki::space::state {
@@ -19,13 +20,13 @@ struct SpaceState {
      * Runtime identity of this place. World uses it in its current and previous
      * Space references and in each resident Item's location.
      */
-    neon::Identity id = 0;
+    identity::Identity id = 0;
 
     /**
      * Runtime identity of the Item whose Inventory this is. Zero denotes the
      * shared global instance of the creating definition.
      */
-    neon::Identity owner = 0;
+    identity::Identity owner = 0;
 
     /**
      * UID of the definition named when the Space was created. Together with

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 
@@ -29,12 +30,12 @@ class Simulation {
 
   private:
     struct ReadyJob {
-        Identity id = 0;
+        serakki::identity::Identity id = 0;
         Slot slot = kNoSlot;
     };
 
     struct TimerTurn {
-        Identity id = 0;
+        serakki::identity::Identity id = 0;
         ItemHandle handle{};
     };
 

@@ -4,6 +4,7 @@
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "session/session.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -17,6 +18,7 @@
 #include <utility>
 
 using namespace neon;
+using serakki::identity::Identity;
 
 static std::string_view as_wire_string(const Skb3Writer &w) {
     return {reinterpret_cast<const char *>(w.bytes().data()), w.bytes().size()};

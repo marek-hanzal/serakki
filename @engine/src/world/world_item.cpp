@@ -1,14 +1,18 @@
-// long-file: 656 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
+// long-file: 663 lines; the Item writers maintain row identity, occupancy, population counts, and owned Inventories together.
 #include "world/world.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_counter_state.hpp"
+#include "item-state/schema/item_interval_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
-#include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <array>
@@ -20,6 +24,9 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::counter::state::CounterState;
+using serakki::identity::Identity;
 
 void World::attach_item_to_world_list(Slot s, Slot prev, Slot next) {
     item_world_prev_[s] = prev;
@@ -170,28 +177,28 @@ std::optional<CounterState> World::counter_state(Slot s, DefIdx counter_idx) con
     return {};
 }
 
-CapturedItem World::capture_item(Slot s, bool include_hold) const {
-    CapturedItem out{};
-    out.id = item_id_[s];
-    out.revision = item_rev_[s];
-    out.hold = include_hold ? item_hold_[s] : 0;
-    out.def_uid = cfg_.item(item_def_[s]).uid;
-    out.location = item_loc_[s];
-    if (item_has_counters_[s]) {
-        out.counters.emplace();
-        out.counters->reserve(item_counters_[s].size());
-        for (const auto &c : item_counters_[s]) out.counters->push_back({c.uid, c.state});
+serakki::item::state::ItemState World::read_item_state(Slot item_slot, bool include_hold) const {
+    serakki::item::state::ItemState state{};
+    state.id = item_id_[item_slot];
+    state.revision = item_rev_[item_slot];
+    state.hold = include_hold ? item_hold_[item_slot] : 0;
+    state.def_uid = cfg_.item(item_def_[item_slot]).uid;
+    state.location = item_loc_[item_slot];
+    if (item_has_counters_[item_slot]) {
+        state.counters.emplace();
+        state.counters->reserve(item_counters_[item_slot].size());
+        for (const auto &counter : item_counters_[item_slot]) state.counters->push_back({counter.uid, counter.state});
     }
-    if (item_has_schedule_[s]) {
-        const auto &def = cfg_.item(item_def_[s]);
-        out.schedule.emplace();
-        out.schedule->reserve(def.interval_receipts.size());
-        for (std::uint32_t rslot = 0; rslot < def.interval_receipts.size(); ++rslot) {
-            const auto &iv = (*def.intervals)[def.interval_receipts[rslot]];
-            out.schedule->push_back({*iv.uid, item_timer_remaining(s, rslot)});
+    if (item_has_schedule_[item_slot]) {
+        const auto &definition = cfg_.item(item_def_[item_slot]);
+        state.schedule.emplace();
+        state.schedule->reserve(definition.interval_receipts.size());
+        for (std::uint32_t interval_slot = 0; interval_slot < definition.interval_receipts.size(); ++interval_slot) {
+            const auto &interval = (*definition.intervals)[definition.interval_receipts[interval_slot]];
+            state.schedule->push_back({*interval.uid, item_timer_remaining(item_slot, interval_slot)});
         }
     }
-    return out;
+    return state;
 }
 
 Slot World::import_item(
@@ -400,7 +407,7 @@ void World::retire_item_into(Slot root_slot, RetireReport &report, DefUid home_u
     const Identity id = item_id_[root_slot];
     const DefUid def_uid = cfg_.item(item_def_[root_slot]).uid;
     const BoardLoc loc = item_loc_[root_slot];
-    report.items.push_back(capture_item(root_slot, true));
+    report.items.push_back(read_item_state(root_slot, true));
     report.item_orders.push_back(item_order_key_[root_slot]);
     const Slot jslot = item_job_slot_[root_slot];
     if (jslot != kNoSlot) {
@@ -442,7 +449,7 @@ RetireReport World::retire_item_tree(Slot root_slot, DefUid home_uid) {
         std::ranges::sort(idx, [&](std::size_t a, std::size_t b) {
             return report.item_orders[a] < report.item_orders[b];
         });
-        std::vector<CapturedItem> sorted_items;
+        std::vector<serakki::item::state::ItemState> sorted_items;
         std::vector<std::uint64_t> sorted_orders;
         sorted_items.reserve(report.items.size());
         sorted_orders.reserve(report.item_orders.size());

@@ -1,4 +1,4 @@
-// long-file: 660 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 664 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -17,6 +17,8 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +33,8 @@
 #include <variant>
 
 namespace neon {
+
+using serakki::identity::Identity;
 class Random;
 
 namespace {

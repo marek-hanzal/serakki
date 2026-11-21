@@ -1,4 +1,4 @@
-// long-file: 266 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
+// long-file: 269 lines; cohesive Studio instances, production status, board text, and item inspection SKB3 projections.
 #include "projection/projection.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -9,6 +9,7 @@
 #include "protocol/world_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -22,6 +23,8 @@
 #include <utility>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 namespace {
 

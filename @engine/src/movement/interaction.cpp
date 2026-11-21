@@ -1,4 +1,4 @@
-// long-file: 488 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+// long-file: 491 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
@@ -12,6 +12,7 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <array>
 #include <type_traits>
@@ -24,6 +25,8 @@
 #include <variant>
 
 namespace neon {
+
+using serakki::identity::Identity;
 class Random;
 
 namespace {
@@ -256,8 +259,8 @@ ReceiveResult MovementService::execute_receive(
         throw Failure(WireErrorCode::interaction_rule_not_found, "No interaction rule matches.");
 
     ReceiveResult res{};
-    res.source_before = receipts.store_capture(world.capture_item(src, true));
-    res.target_before = receipts.store_capture(world.capture_item(tgt, true));
+    res.source_before = receipts.store_capture(world.read_item_state(src, true));
+    res.target_before = receipts.store_capture(world.read_item_state(tgt, true));
     const BoardLoc src_loc = world.item_loc(src);
     const DefUid src_uid = world.item_uid(src);
     const DefUid tgt_uid = world.item_uid(tgt);
@@ -280,9 +283,9 @@ ReceiveResult MovementService::execute_receive(
     };
     receipts.fill(prefix, res.event);
     if (const Slot live = world.find_item(cmd.source); live != kNoSlot)
-        res.source_after = receipts.store_capture(world.capture_item(live, true));
+        res.source_after = receipts.store_capture(world.read_item_state(live, true));
     if (const Slot live = world.find_item(cmd.target); live != kNoSlot)
-        res.target_after = receipts.store_capture(world.capture_item(live, true));
+        res.target_after = receipts.store_capture(world.read_item_state(live, true));
     return res;
 }
 

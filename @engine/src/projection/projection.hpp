@@ -1,8 +1,9 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "movement/movement.hpp"
 #include "production/material_allocator.hpp"
-#include "world/receipts.hpp"
 #include "error/failure.hpp"
 #include "kernel/types.hpp"
 
@@ -21,7 +22,7 @@ struct ItemDef;
 struct RecipeDef;
 
 struct BoardActorView {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     DefUid item_uid = 0;
     DefUid material_uid = 0;
     GridPos pos{};
@@ -43,7 +44,7 @@ struct BoardView {
         DefUid from_atmo_uid = 0;
     };
 
-    Identity space = 0;
+    serakki::identity::Identity space = 0;
     DefUid space_uid = 0;
     DefUid atmo_uid = 0;
     std::optional<Transition> transition;
@@ -51,8 +52,8 @@ struct BoardView {
 };
 
 struct DetailSubject {
-    Identity item_id = 0;
-    std::optional<CapturedItem> removed;
+    serakki::identity::Identity item_id = 0;
+    std::optional<serakki::item::state::ItemState> removed;
     std::uint64_t removed_at = 0;
 };
 
@@ -65,7 +66,7 @@ struct InteractionTargetView {
 
 struct ActiveInteractionView {
     std::uint64_t id = 0;
-    Identity hold = 0;
+    serakki::identity::Identity hold = 0;
     SemanticDropSource source{};
     std::uint64_t target_rev = 0;
     std::optional<InteractionTargetView> target;
@@ -73,10 +74,10 @@ struct ActiveInteractionView {
 };
 
 struct InstanceFilter {
-    std::optional<Identity> space;
+    std::optional<serakki::identity::Identity> space;
     std::optional<DefUid> definition;
     std::vector<DefUid> definitions;
-    std::vector<Identity> items;
+    std::vector<serakki::identity::Identity> items;
 };
 
 class ProjectionService {
@@ -98,10 +99,10 @@ class ProjectionService {
         World &world,
         Slot owner_slot,
         DefIdx recipe_idx,
-        std::optional<Identity> job_id = {}
+        std::optional<serakki::identity::Identity> job_id = {}
     );
 
-    [[nodiscard]] BoardView build_board(World &world, Identity space_id);
+    [[nodiscard]] BoardView build_board(World &world, serakki::identity::Identity space_id);
     static void write_board(
         Skb3Writer &w,
         const BoardView &board,
@@ -124,9 +125,9 @@ class ProjectionService {
     );
 
     void write_instances(Skb3Writer &w, const World &world, const InstanceFilter &filter) const;
-    void write_production_status(Skb3Writer &w, World &world, Identity owner_id);
-    void write_board_text(Skb3Writer &w, const World &world, Identity space_id) const;
-    void write_inspect_item(Skb3Writer &w, const World &world, Identity selected_item) const;
+    void write_production_status(Skb3Writer &w, World &world, serakki::identity::Identity owner_id);
+    void write_board_text(Skb3Writer &w, const World &world, serakki::identity::Identity space_id) const;
+    void write_inspect_item(Skb3Writer &w, const World &world, serakki::identity::Identity selected_item) const;
 
   private:
     struct LineViewState {
@@ -141,7 +142,7 @@ class ProjectionService {
         bool play_ready = false;
         bool can_cancel = false;
         struct WorkInfo {
-            Identity id = 0;
+            serakki::identity::Identity id = 0;
             std::uint64_t remaining_ms = 0;
             std::uint64_t duration_ms = 0;
         };

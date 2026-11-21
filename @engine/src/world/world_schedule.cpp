@@ -7,6 +7,7 @@
 #include "kernel/types.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -72,7 +73,7 @@ void World::finalize_import() {
     }
 }
 
-void World::collect_due_timer_owners(Identity cutoff, std::vector<Slot> &out) {
+void World::collect_due_timer_owners(serakki::identity::Identity cutoff, std::vector<Slot> &out) {
     out.clear();
     timer_wheel_.collect_due(hdr_.timer_timeline_ms, scratch_wheel_);
     for (Slot s : scratch_wheel_) {

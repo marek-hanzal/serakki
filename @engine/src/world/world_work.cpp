@@ -6,11 +6,14 @@
 #include "kernel/types.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <cstdint>
 #include <vector>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 void World::link_job_list(Slot j, Slot prev, Slot next) {
     jobs_[j].prev = prev;

@@ -1,4 +1,4 @@
-// long-file: 422 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 423 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
@@ -9,6 +9,7 @@
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "world/world.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -131,7 +132,7 @@ void OutcomePlanner::prepare_admitted(
     World &w = frame.eval.world;
 
     // Observe Self from self_mark snapshot (zero-cost when already at self_mark).
-    Identity self_id = 0;
+    serakki::identity::Identity self_id = 0;
     DefRef self_def{};
     if (frame.eval.self_slot != kNoSlot) {
         World::RewindGuard g(w, frame.eval.self_mark);
@@ -345,7 +346,7 @@ void OutcomePlanner::prepare_admitted(
                                 std::uint64_t dist;
                                 std::uint64_t y;
                                 std::uint64_t x;
-                                Identity id;
+                                serakki::identity::Identity id;
                                 OrderCandidate cand;
                             };
                             std::vector<Ranked> ranked;

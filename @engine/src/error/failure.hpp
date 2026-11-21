@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "error/world_issue.hpp"
 #include "kernel/types.hpp"
 
@@ -103,7 +104,7 @@ enum class FailureField : std::uint8_t {
 };
 
 struct SingleJobRef {
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
 };
 
 struct FailureRef {
@@ -119,7 +120,7 @@ struct FailureRef {
 struct InteractionFailureDetail {
     DefUid rule_uid = 0;
     bool receiver = false;
-    Identity changed_item = 0;
+    serakki::identity::Identity changed_item = 0;
     ConditionResult condition{};
 };
 
@@ -151,7 +152,7 @@ class Failure final : public std::exception {
     [[nodiscard]] WireErrorCode wire_code() const noexcept { return code_; }
     [[nodiscard]] const Payload &payload() const noexcept { return payload_; }
 
-    [[nodiscard]] std::optional<Identity> item_id() const noexcept {
+    [[nodiscard]] std::optional<serakki::identity::Identity> item_id() const noexcept {
         if (const auto *refs = std::get_if<std::vector<FailureRef>>(&payload_)) {
             for (const auto &r : *refs) {
                 if (r.field == FailureField::item_id) {

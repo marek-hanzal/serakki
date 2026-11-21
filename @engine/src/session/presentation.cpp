@@ -1,13 +1,16 @@
-// long-file: 536 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
+// long-file: 541 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "protocol/skb3_writer.hpp"
+#include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <array>
@@ -17,6 +20,8 @@
 #include <string>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 namespace {
 
@@ -81,7 +86,7 @@ Presentation::Delta Presentation::prepare_delta(
     if (inv != InteractionInvalidation::none) delta.invalidation = inv;
 
     if (watch_ && !subject_.removed && world.find_item(subject_.item_id) == kNoSlot) {
-        const CapturedItem *removed = nullptr;
+        const serakki::item::state::ItemState *removed = nullptr;
         for (std::uint32_t idx : published) {
             if (const auto *rm = std::get_if<RemoveReceipt>(&arena.at(idx))) {
                 const auto &cap = arena.capture(rm->capture);

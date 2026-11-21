@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
 
@@ -88,7 +89,7 @@ class Skb3Reader {
     }
 
     [[nodiscard]] BoardLoc read_loc() noexcept {
-        const Identity sp = safe_int(true);
+        const serakki::identity::Identity sp = safe_int(true);
         const std::uint64_t x = safe_int(false);
         const std::uint64_t y = safe_int(false);
         return {sp, x, y};

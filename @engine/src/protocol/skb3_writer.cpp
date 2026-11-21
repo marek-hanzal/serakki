@@ -2,6 +2,7 @@
 
 #include "error/failure.hpp"
 #include "error/world_issue.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <bit>
 #include <cmath>
@@ -102,7 +103,7 @@ void write_issue(Skb3Writer &w, const WorldIssue &issue) {
             } else if constexpr (std::is_same_v<T, OccupiedLocationIssue>) {
                 w.u8(8);
                 w.varint(e.items.size());
-                for (Identity id : e.items) w.varint(id);
+                for (serakki::identity::Identity id : e.items) w.varint(id);
                 w.write_loc(e.location);
             }
         },

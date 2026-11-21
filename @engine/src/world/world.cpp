@@ -1,8 +1,9 @@
-// long-file: 741 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
+// long-file: 744 lines; the World journal restores canonical values, defers wheel horizon rebucketing, and maintains spatial queries.
 #include "world/world.hpp"
 
 #include "error/failure.hpp"
 #include "world/undo_journal.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -12,6 +13,8 @@
 #include <string>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 World::World(const Config &config)
     : cfg_(config),

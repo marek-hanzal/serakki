@@ -1,14 +1,16 @@
-// long-file: 450 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 472 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
-#include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
 #include "config/config_types.hpp"
@@ -23,6 +25,7 @@
 #include <utility>
 
 namespace neon {
+class ReceiptArena;
 
 class World {
   public:
@@ -102,9 +105,9 @@ class World {
 
     // --- Identity Cursor (outside rollback, monotonically increasing) ---
 
-    [[nodiscard]] Identity identity_cursor() const noexcept { return id_cursor_; }
-    void set_identity_cursor(Identity c) noexcept { id_cursor_ = c; }
-    [[nodiscard]] Identity next_identity();
+    [[nodiscard]] serakki::identity::Identity identity_cursor() const noexcept { return id_cursor_; }
+    void set_identity_cursor(serakki::identity::Identity c) noexcept { id_cursor_ = c; }
+    [[nodiscard]] serakki::identity::Identity next_identity();
 
     // --- Config & Header Reads ---
 
@@ -114,8 +117,8 @@ class World {
     [[nodiscard]] bool entry_seen() const noexcept { return hdr_.entry_seen; }
     [[nodiscard]] bool cheats_ever_enabled() const noexcept { return hdr_.cheats_ever_enabled; }
     [[nodiscard]] bool speed_up() const noexcept { return hdr_.speed_up; }
-    [[nodiscard]] Identity current_space() const noexcept { return hdr_.current_space; }
-    [[nodiscard]] Identity previous_space() const noexcept { return hdr_.previous_space; }
+    [[nodiscard]] serakki::identity::Identity current_space() const noexcept { return hdr_.current_space; }
+    [[nodiscard]] serakki::identity::Identity previous_space() const noexcept { return hdr_.previous_space; }
     [[nodiscard]] DefUid playlist_uid() const noexcept { return hdr_.playlist_uid; }
     [[nodiscard]] bool has_atmosphere_map() const noexcept { return hdr_.has_atmosphere_map; }
     [[nodiscard]] bool needs_admission() const noexcept { return hdr_.needs_admission; }
@@ -125,14 +128,14 @@ class World {
     void set_time(Clock t);
     void set_entry_seen(bool v);
     void set_cheats(bool ever_enabled, bool speed_up);
-    void set_current_space(Identity space);
-    void set_previous_space(Identity space);
+    void set_current_space(serakki::identity::Identity space);
+    void set_previous_space(serakki::identity::Identity space);
     void set_playlist(DefUid uid);
     void set_has_atmosphere_map(bool v);
     void mark_needs_admission();
     void clear_needs_admission();
 
-    Identity begin_step();
+    serakki::identity::Identity begin_step();
     void advance_job_timeline();
     void begin_intervals();
     void begin_atmospheres();
@@ -144,15 +147,15 @@ class World {
     [[nodiscard]] Slot first_space() const noexcept { return space_head_; }
     [[nodiscard]] Slot next_space(Slot s) const noexcept { return spaces_[s].next_space; }
     [[nodiscard]] const SpaceRow &space(Slot s) const noexcept { return spaces_[s]; }
-    [[nodiscard]] Slot find_space(Identity id) const noexcept {
+    [[nodiscard]] Slot find_space(serakki::identity::Identity id) const noexcept {
         const auto *p = space_by_id_.find(id);
         return p ? *p : kNoSlot;
     }
-    [[nodiscard]] Slot find_space_addr(Identity owner_id, DefUid creating_def) const noexcept {
+    [[nodiscard]] Slot find_space_addr(serakki::identity::Identity owner_id, DefUid creating_def) const noexcept {
         const auto *p = space_by_addr_.find({owner_id, creating_def});
         return p ? *p : kNoSlot;
     }
-    [[nodiscard]] Slot first_owned_space(Identity owner_id) const noexcept {
+    [[nodiscard]] Slot first_owned_space(serakki::identity::Identity owner_id) const noexcept {
         if (owned_spaces_by_owner_.empty()) return kNoSlot;
         const auto *list = owned_spaces_by_owner_.find(owner_id);
         return list ? list->head : kNoSlot;
@@ -180,10 +183,16 @@ class World {
 
     // --- Space Writers ---
 
-    Slot import_space(Identity id, Identity owner_id, DefUid creating_def, DefIdx active_def, bool indexed);
-    Slot create_space(Identity owner_id, DefUid creating_def, DefIdx active_def);
+    Slot import_space(
+        serakki::identity::Identity id,
+        serakki::identity::Identity owner_id,
+        DefUid creating_def,
+        DefIdx active_def,
+        bool indexed
+    );
+    Slot create_space(serakki::identity::Identity owner_id, DefUid creating_def, DefIdx active_def);
     Slot ensure_global_space(DefIdx def_idx, ReceiptArena *receipts);
-    Slot ensure_inventory_space(Identity owner_id, DefIdx def_idx, ReceiptArena *receipts);
+    Slot ensure_inventory_space(serakki::identity::Identity owner_id, DefIdx def_idx, ReceiptArena *receipts);
     void populate_space_initial(Slot space_slot, ReceiptArena *receipts, bool is_reset);
     void reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, DefUid home_uid);
     void destroy_space_into(Slot space_slot, RetireReport &report, DefUid home_uid);
@@ -192,10 +201,10 @@ class World {
         DefIdx target_idx,
         std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
     );
-    void select_atmosphere(Identity space_id, DefUid target_uid, double duration);
+    void select_atmosphere(serakki::identity::Identity space_id, DefUid target_uid, double duration);
     void clear_atmosphere(Slot space_slot);
-    void advance_atmospheres(Identity step_cutoff);
-    void settle_history(Identity original_current);
+    void advance_atmospheres(serakki::identity::Identity step_cutoff);
+    void settle_history(serakki::identity::Identity original_current);
 
     // --- Item Reads ---
 
@@ -205,7 +214,7 @@ class World {
     [[nodiscard]] Slot first_space_item(Slot sp) const noexcept { return spaces_[sp].item_head; }
     [[nodiscard]] Slot next_space_item(Slot s) const noexcept { return item_space_next_[s]; }
 
-    [[nodiscard]] Slot find_item(Identity id) const noexcept {
+    [[nodiscard]] Slot find_item(serakki::identity::Identity id) const noexcept {
         const auto *p = item_by_id_.find(id);
         return p ? *p : kNoSlot;
     }
@@ -213,13 +222,13 @@ class World {
         return h.slot < item_id_.size() && item_id_[h.slot] != 0 && item_gen_[h.slot] == h.gen;
     }
     [[nodiscard]] ItemHandle handle_of(Slot s) const noexcept { return {s, item_gen_[s]}; }
-    [[nodiscard]] Identity item_id(Slot s) const noexcept { return item_id_[s]; }
-    [[nodiscard]] Identity item_rev(Slot s) const noexcept { return item_rev_[s]; }
+    [[nodiscard]] serakki::identity::Identity item_id(Slot s) const noexcept { return item_id_[s]; }
+    [[nodiscard]] serakki::identity::Identity item_rev(Slot s) const noexcept { return item_rev_[s]; }
     [[nodiscard]] DefIdx item_def(Slot s) const noexcept { return item_def_[s]; }
     [[nodiscard]] DefUid item_uid(Slot s) const noexcept { return cfg_.item(item_def_[s]).uid; }
     [[nodiscard]] BoardLoc item_loc(Slot s) const noexcept { return item_loc_[s]; }
     [[nodiscard]] Slot item_space_slot(Slot s) const noexcept { return item_space_slot_[s]; }
-    [[nodiscard]] Identity item_hold(Slot s) const noexcept { return item_hold_[s]; }
+    [[nodiscard]] serakki::identity::Identity item_hold(Slot s) const noexcept { return item_hold_[s]; }
     [[nodiscard]] Slot item_job_slot(Slot s) const noexcept { return item_job_slot_[s]; }
     [[nodiscard]] std::uint64_t item_order_key(Slot s) const noexcept { return item_order_key_[s]; }
     [[nodiscard]] std::uint64_t item_counter_mask64(Slot s) const noexcept { return item_counter_mask64_[s]; }
@@ -229,17 +238,22 @@ class World {
     }
     [[nodiscard]] bool has_counter(Slot s, DefIdx counter_idx) const noexcept;
     [[nodiscard]] std::optional<CounterVal> counter_value(Slot s, DefIdx counter_idx) const noexcept;
-    [[nodiscard]] std::optional<CounterState> counter_state(Slot s, DefIdx counter_idx) const noexcept;
+    [[nodiscard]] std::optional<serakki::counter::state::CounterState>
+    counter_state(Slot s, DefIdx counter_idx) const noexcept;
     [[nodiscard]] bool item_has_schedule(Slot s) const noexcept { return item_has_schedule_[s]; }
     [[nodiscard]] std::uint64_t item_timer_remaining(Slot s, std::uint32_t receipt_slot) const noexcept;
-    [[nodiscard]] CapturedItem capture_item(Slot s, bool include_hold = true) const;
+    /**
+     * Reads a live Item's values by slot. Include the hold when the caller
+     * needs the current session's interaction state.
+     */
+    [[nodiscard]] serakki::item::state::ItemState read_item_state(Slot item_slot, bool include_hold = true) const;
 
     // --- Item Writers ---
 
     Slot import_item(
-        Identity id,
-        Identity rev,
-        Identity hold,
+        serakki::identity::Identity id,
+        serakki::identity::Identity rev,
+        serakki::identity::Identity hold,
         DefIdx def_idx,
         BoardLoc loc,
         Slot space_slot,
@@ -252,12 +266,12 @@ class World {
     RetireReport retire_item_tree(Slot item_slot, DefUid home_uid);
     void relocate_item(Slot item_slot, Slot new_space_slot, std::uint64_t nx, std::uint64_t ny, bool bump_rev);
     void swap_items(Slot a, Slot b);
-    Identity revise_item(Slot item_slot);
-    Identity hold_item(Slot item_slot);
+    serakki::identity::Identity revise_item(Slot item_slot);
+    serakki::identity::Identity hold_item(Slot item_slot);
     void release_hold(Slot item_slot);
-    std::optional<std::pair<CounterState, CounterState>>
+    std::optional<std::pair<serakki::counter::state::CounterState, serakki::counter::state::CounterState>>
     apply_counter_delta(Slot item_slot, DefIdx counter_idx, CounterVal delta);
-    void set_or_add_counter(Slot item_slot, DefUid uid, DefIdx counter_idx, CounterState st);
+    void set_or_add_counter(Slot item_slot, DefUid uid, DefIdx counter_idx, serakki::counter::state::CounterState st);
 
     // --- Job Reads & Writers ---
 
@@ -268,20 +282,28 @@ class World {
     [[nodiscard]] Slot next_cond_job(Slot s) const noexcept { return jobs_[s].cond_next; }
     [[nodiscard]] const JobRow &job(Slot s) const noexcept { return jobs_[s]; }
     [[nodiscard]] std::uint64_t job_remaining_ms(Slot s) const noexcept;
-    [[nodiscard]] Slot find_job(Identity id) const noexcept {
+    [[nodiscard]] Slot find_job(serakki::identity::Identity id) const noexcept {
         const auto *p = job_by_id_.find(id);
         return p ? *p : kNoSlot;
     }
 
-    Slot import_job(Identity id, Identity owner_id, Slot owner_slot, DefUid recipe_uid, DefIdx recipe_idx, std::uint64_t duration_ms, std::uint64_t remaining_ms);
+    Slot import_job(
+        serakki::identity::Identity id,
+        serakki::identity::Identity owner_id,
+        Slot owner_slot,
+        DefUid recipe_uid,
+        DefIdx recipe_idx,
+        std::uint64_t duration_ms,
+        std::uint64_t remaining_ms
+    );
     Slot create_job(Slot owner_slot, DefIdx recipe_idx);
     void erase_job(Slot job_slot);
     void credit_conditional_job(Slot job_slot);
-    void collect_due_unconditional_jobs(Identity cutoff, std::vector<Slot> &out);
+    void collect_due_unconditional_jobs(serakki::identity::Identity cutoff, std::vector<Slot> &out);
 
     // --- Schedule (Interval) Operations ---
 
-    void collect_due_timer_owners(Identity cutoff, std::vector<Slot> &out);
+    void collect_due_timer_owners(serakki::identity::Identity cutoff, std::vector<Slot> &out);
     void credit_timer_owner(Slot item_slot, std::vector<std::uint32_t> &due_indices);
 
     // --- Finalization on Import ---
@@ -359,7 +381,7 @@ class World {
 
     const Config &cfg_;
     WorldHeader hdr_{};
-    Identity id_cursor_ = 0;
+    serakki::identity::Identity id_cursor_ = 0;
     std::uint64_t next_order_key_ = 1;
     bool dirty_ = false;
 
@@ -375,18 +397,18 @@ class World {
     Slot atmo_num_tail_ = kNoSlot;
     Slot trans_head_ = kNoSlot;
     Slot trans_tail_ = kNoSlot;
-    FlatMap<Identity, Slot> space_by_id_;
+    FlatMap<serakki::identity::Identity, Slot> space_by_id_;
     SpaceAddrMap space_by_addr_;
-    FlatMap<Identity, OwnedSpaceList> owned_spaces_by_owner_;
+    FlatMap<serakki::identity::Identity, OwnedSpaceList> owned_spaces_by_owner_;
 
     // Items (SoA)
-    std::vector<Identity> item_id_;
+    std::vector<serakki::identity::Identity> item_id_;
     std::vector<std::uint32_t> item_gen_;
-    std::vector<Identity> item_rev_;
+    std::vector<serakki::identity::Identity> item_rev_;
     std::vector<DefIdx> item_def_;
     std::vector<BoardLoc> item_loc_;
     std::vector<Slot> item_space_slot_;
-    std::vector<Identity> item_hold_;
+    std::vector<serakki::identity::Identity> item_hold_;
     std::vector<Slot> item_job_slot_;
     std::vector<std::uint64_t> item_order_key_;
     std::vector<Slot> item_world_prev_;
@@ -405,7 +427,7 @@ class World {
     Slot item_world_head_ = kNoSlot;
     Slot item_world_tail_ = kNoSlot;
     std::uint32_t live_item_count_ = 0;
-    FlatMap<Identity, Slot> item_by_id_;
+    FlatMap<serakki::identity::Identity, Slot> item_by_id_;
 
     // Global population counts (O(1) `spaces` queries)
     std::vector<std::uint32_t> global_count_by_item_;
@@ -420,7 +442,7 @@ class World {
     Slot cond_job_head_ = kNoSlot;
     Slot cond_job_tail_ = kNoSlot;
     std::uint32_t job_count_ = 0;
-    FlatMap<Identity, Slot> job_by_id_;
+    FlatMap<serakki::identity::Identity, Slot> job_by_id_;
     TimingWheel job_wheel_;
 
     // Timers

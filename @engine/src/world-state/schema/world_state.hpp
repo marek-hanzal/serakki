@@ -1,11 +1,12 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "atmosphere-state/schema/atmosphere_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/types.hpp"
 #include "space-state/schema/space_state.hpp"
-#include "world/receipts.hpp"
 
 #include <optional>
 #include <vector>
@@ -51,14 +52,14 @@ struct WorldState {
      * Runtime ID of the Space currently selected for navigation and Board
      * presentation. Zero denotes an empty, unstarted World.
      */
-    neon::Identity current_space = 0;
+    identity::Identity current_space = 0;
 
     /**
      * Runtime ID of the last Space left by committed navigation. It preserves
      * the destination of authored Previous operations across restore. Zero
      * denotes the absence of a Previous destination.
      */
-    neon::Identity previous_space = 0;
+    identity::Identity previous_space = 0;
 
     /**
      * UID of the selected background playlist. It lets audio resume the
@@ -79,7 +80,7 @@ struct WorldState {
      * Board occupancy. Saved Interval progress rebuilds timer deadlines.
      * Live validation also captures interaction holds, which are ephemeral.
      */
-    std::vector<neon::CapturedItem> items;
+    std::vector<item::state::ItemState> items;
 
     /**
      * Already-paid Production runs in World order. Once their Item owners

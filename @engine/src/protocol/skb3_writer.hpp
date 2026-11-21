@@ -1,5 +1,6 @@
 #pragma once
 
+#include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
 #include "protocol/skb3.hpp"
@@ -85,7 +86,7 @@ class Skb3Writer {
         varint(loc.y);
     }
 
-    void write_counter(CounterState c) {
+    void write_counter(serakki::counter::state::CounterState c) {
         u8(c.bounds.mask);
         hundredths_i64(c.value.units);
         if (c.bounds.mask & CounterBounds::kHasMin) hundredths_i64(c.bounds.min_u);

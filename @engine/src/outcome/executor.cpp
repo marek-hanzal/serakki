@@ -1,16 +1,20 @@
-// long-file: 469 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 475 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "kernel/counter.hpp"
+#include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/planner.hpp"
 #include "production/production.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "world/receipts.hpp"
 #include "world/world.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <stdexcept>
 #include <type_traits>
@@ -22,6 +26,8 @@
 #include <variant>
 
 namespace neon {
+
+using serakki::identity::Identity;
 class Random;
 
 namespace {

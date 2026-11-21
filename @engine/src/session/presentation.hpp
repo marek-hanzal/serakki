@@ -1,7 +1,8 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "projection/projection.hpp"
-#include "world/receipts.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
@@ -16,18 +17,19 @@
 namespace neon {
 class Skb3Writer;
 class World;
+class ReceiptArena;
 
 class Presentation {
   public:
     struct ObservedActor {
-        Identity id = 0;
+        serakki::identity::Identity id = 0;
         DefUid item_uid = 0;
         DefUid material_uid = 0;
     };
 
     struct ObservedBoard {
         std::uint64_t epoch = 0;
-        Identity space = 0;
+        serakki::identity::Identity space = 0;
         std::vector<ObservedActor> actors;
     };
 
@@ -46,12 +48,12 @@ class Presentation {
     };
 
     struct ProdStartedFact {
-        Identity owner = 0;
+        serakki::identity::Identity owner = 0;
         DefUid recipe = 0;
     };
     struct MatConsumedFact {
-        Identity source = 0;
-        Identity owner = 0;
+        serakki::identity::Identity source = 0;
+        serakki::identity::Identity owner = 0;
         DefUid item_uid = 0;
     };
     struct MoveContactFact {
@@ -60,7 +62,7 @@ class Presentation {
     };
     struct PlaceOriginFact {
         struct Origin {
-            Identity item = 0;
+            serakki::identity::Identity item = 0;
             BoardLoc location{};
         };
         SemanticDropSource item{};
@@ -76,7 +78,7 @@ class Presentation {
 
     struct Fact {
         std::uint64_t sequence = 0;
-        Identity space = 0;
+        serakki::identity::Identity space = 0;
         FactPayload payload;
     };
 
@@ -121,9 +123,9 @@ class Presentation {
 
     [[nodiscard]] Delta prepare_delta(
         const World &world,
-        Identity before_cur,
+        serakki::identity::Identity before_cur,
         DefUid before_def,
-        Identity base_cursor,
+        serakki::identity::Identity base_cursor,
         const ReceiptArena &arena,
         std::span<const std::uint32_t> published,
         std::uint64_t next_seq,
@@ -137,7 +139,7 @@ class Presentation {
         std::uint64_t rev,
         std::optional<std::uint64_t> obs,
         std::optional<std::uint64_t> watch,
-        Identity target,
+        serakki::identity::Identity target,
         std::uint64_t cur_seq
     );
     void set_target(std::uint64_t id, std::uint64_t rev, std::optional<InteractionTargetView> tgt);
@@ -176,9 +178,9 @@ class Presentation {
     std::optional<LiveNavigation> navigation_;
     std::optional<BoardNotice> notice_;
     std::vector<Fact> facts_;
-    mutable std::vector<Identity> scratch_old_ids_;
-    mutable std::vector<Identity> scratch_moved_items_;
-    mutable FlatMap<Identity, BoardLoc> scratch_old_locs_;
+    mutable std::vector<serakki::identity::Identity> scratch_old_ids_;
+    mutable std::vector<serakki::identity::Identity> scratch_moved_items_;
+    mutable FlatMap<serakki::identity::Identity, BoardLoc> scratch_old_locs_;
 };
 
 } // namespace neon

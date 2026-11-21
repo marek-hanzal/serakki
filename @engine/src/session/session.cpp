@@ -1,4 +1,4 @@
-// long-file: 466 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 469 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
@@ -9,6 +9,7 @@
 #include "protocol/skb3_writer.hpp"
 #include "protocol/world_writer.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <array>
 #include <span>
@@ -20,6 +21,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 namespace {
 
@@ -429,7 +432,7 @@ void Session::write_command_reply(Skb3Writer &w, std::optional<double> core_ms) 
                 } else if constexpr (std::is_same_v<T, Slot>) {
                     write_live_item(w, world_, e, true);
                 } else if constexpr (std::is_same_v<T, TerminalResult>) {
-                    write_captured_item(w, receipts_.capture(e.capture));
+                    write_item_state(w, receipts_.capture(e.capture));
                 } else if constexpr (std::is_same_v<T, JobSnapshot>) {
                     write_job(w, e.id, e.owner, e.recipe, e.duration_ms, e.remaining_ms);
                 } else if constexpr (std::is_same_v<T, std::optional<HoldResult>>) {
@@ -447,12 +450,12 @@ void Session::write_command_reply(Skb3Writer &w, std::optional<double> core_ms) 
                     write_drop_result(w, e);
                 } else if constexpr (std::is_same_v<T, ReceiveResult>) {
                     write_interaction_body(w, e.event);
-                    write_captured_item(w, receipts_.capture(e.source_before));
-                    write_captured_item(w, receipts_.capture(e.target_before));
+                    write_item_state(w, receipts_.capture(e.source_before));
+                    write_item_state(w, receipts_.capture(e.target_before));
                     w.bool_val(e.source_after.has_value());
-                    if (e.source_after) write_captured_item(w, receipts_.capture(*e.source_after));
+                    if (e.source_after) write_item_state(w, receipts_.capture(*e.source_after));
                     w.bool_val(e.target_after.has_value());
-                    if (e.target_after) write_captured_item(w, receipts_.capture(*e.target_after));
+                    if (e.target_after) write_item_state(w, receipts_.capture(*e.target_after));
                 } else if constexpr (std::is_same_v<T, skb3::ActivationResult>) {
                     w.u8(static_cast<std::uint8_t>(e));
                 }

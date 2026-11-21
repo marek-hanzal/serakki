@@ -1,15 +1,17 @@
-// long-file: 626 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
+// long-file: 630 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/flat_map.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -24,6 +26,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 DefRef World::effective_atmosphere(Slot space_slot) const noexcept {
     const auto &sp = spaces_[space_slot];
@@ -265,7 +269,7 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
         to_destroy.push_back(s);
     }
     RetireReport combined{};
-    std::vector<std::pair<std::uint64_t, CapturedItem>> descendants;
+    std::vector<std::pair<std::uint64_t, serakki::item::state::ItemState>> descendants;
     RetireReport sub{};
     for (Slot item_slot : to_destroy) {
         if (item_id_[item_slot] != 0) {
@@ -290,7 +294,7 @@ void World::reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &recei
         }
     }
     if (descendants.size() > 1) {
-        std::ranges::sort(descendants, {}, &std::pair<std::uint64_t, CapturedItem>::first);
+        std::ranges::sort(descendants, {}, &std::pair<std::uint64_t, serakki::item::state::ItemState>::first);
     }
     for (auto &d : descendants) combined.items.push_back(std::move(d.second));
     if (combined.evacuated_from) {

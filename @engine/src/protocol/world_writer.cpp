@@ -1,13 +1,18 @@
+// long-file: 256 lines; World state, command results and gameplay receipts share the same SKB3 payload encoding.
 #include "protocol/world_writer.hpp"
 
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_counter_state.hpp"
+#include "item-state/schema/item_interval_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/counter.hpp"
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_writer.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <cstddef>
 #include <optional>
@@ -19,28 +24,30 @@
 
 namespace neon {
 
-void write_captured_item(Skb3Writer &w, const CapturedItem &v) {
-    w.varint(v.id);
-    w.varint(v.revision);
+using serakki::identity::Identity;
+
+void write_item_state(Skb3Writer &writer, const serakki::item::state::ItemState &item) {
+    writer.varint(item.id);
+    writer.varint(item.revision);
     const std::uint8_t flags = static_cast<std::uint8_t>(
-        (v.hold ? 1U : 0U) | (v.counters ? 2U : 0U) | (v.schedule ? 4U : 0U)
+        (item.hold ? 1U : 0U) | (item.counters ? 2U : 0U) | (item.schedule ? 4U : 0U)
     );
-    w.u8(flags);
-    if (v.hold) w.varint(v.hold);
-    w.varint(v.def_uid);
-    w.write_loc(v.location);
-    if (v.counters) {
-        w.varint(v.counters->size());
-        for (const auto &c : *v.counters) {
-            w.varint(c.uid);
-            w.write_counter(c.state);
+    writer.u8(flags);
+    if (item.hold) writer.varint(item.hold);
+    writer.varint(item.def_uid);
+    writer.write_loc(item.location);
+    if (item.counters) {
+        writer.varint(item.counters->size());
+        for (const auto &counter : *item.counters) {
+            writer.varint(counter.uid);
+            writer.write_counter(counter.state);
         }
     }
-    if (v.schedule) {
-        w.varint(v.schedule->size());
-        for (const auto &sc : *v.schedule) {
-            w.varint(sc.uid);
-            w.varint(sc.remaining_ms);
+    if (item.schedule) {
+        writer.varint(item.schedule->size());
+        for (const auto &interval : *item.schedule) {
+            writer.varint(interval.uid);
+            writer.varint(interval.remaining_ms);
         }
     }
 }
@@ -220,7 +227,7 @@ void write_receipt_event(Skb3Writer &w, const Receipt &r, const ReceiptArena &ar
                 w.write_counter(e.state);
             } else if constexpr (std::is_same_v<T, RemoveReceipt>) {
                 w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_removed));
-                write_captured_item(w, arena.capture(e.capture));
+                write_item_state(w, arena.capture(e.capture));
             } else if constexpr (std::is_same_v<T, SpawnReceipt>) {
                 w.u8(static_cast<std::uint8_t>(skb3::EventTag::item_spawned));
                 w.varint(e.item);

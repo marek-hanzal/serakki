@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "error/failure.hpp"
@@ -45,20 +46,20 @@ struct TerminalResult {
 };
 
 struct HoldResult {
-    Identity item = 0;
-    Identity hold = 0;
+    serakki::identity::Identity item = 0;
+    serakki::identity::Identity hold = 0;
 };
 
 struct RelocationResult {
-    Identity item = 0;
+    serakki::identity::Identity item = 0;
     DefUid def_uid = 0;
     BoardLoc previous{};
     BoardLoc location{};
 };
 
 struct JobSnapshot {
-    Identity id = 0;
-    Identity owner = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity owner = 0;
     DefUid recipe = 0;
     std::uint64_t duration_ms = 0;
     std::uint64_t remaining_ms = 0;
@@ -96,7 +97,7 @@ class Session {
     Session(
         std::unique_ptr<Config> cfg,
         Random::Words rnd,
-        Identity cursor,
+        serakki::identity::Identity cursor,
         std::uint64_t seq,
         bool cheats,
         bool simple_mode
@@ -117,7 +118,7 @@ class Session {
     JobSnapshot start_line(Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
     void cancel_job(Slot job_slot);
     void cleanup_interaction(std::uint64_t id);
-    void project_receipts(Identity original_current);
+    void project_receipts(serakki::identity::Identity original_current);
 
     void write_checkpoint_body(Skb3Writer &w) const;
     void write_context(Skb3Writer &w) const;
@@ -147,7 +148,7 @@ class Session {
     std::vector<std::uint32_t> published_;
     std::vector<std::uint64_t> settled_jobs_bits_;
     std::vector<std::size_t> settled_jobs_dirty_;
-    Identity cmd_base_cursor_ = 0;
+    serakki::identity::Identity cmd_base_cursor_ = 0;
     std::uint64_t last_op_ = 0;
     CommandResult result_{};
     std::optional<Failure> failure_;

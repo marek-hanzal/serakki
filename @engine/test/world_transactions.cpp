@@ -1,9 +1,10 @@
-// long-file: 387 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
+// long-file: 393 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
 #include "check.hpp"
 #include "admission/admission.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -19,6 +20,8 @@
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <array>
 #include <cstddef>
@@ -28,6 +31,7 @@
 #include <vector>
 
 using namespace neon;
+using serakki::identity::Identity;
 
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
     World w(cfg);
@@ -44,7 +48,9 @@ static void test_world_undo_and_rewind_involution(const Config &cfg) {
     const Identity orig_rev1 = w.item_rev(it1);
     const auto orig_c0 = w.counter_state(it0, 0);
     NEON_CHECK(orig_c0 && orig_c0->value.units == 500);
-    const CounterState transferred{CounterVal{900}, CounterBounds{200, 1200, orig_c0->bounds.mask}};
+    const serakki::counter::state::CounterState transferred{
+        CounterVal{900}, CounterBounds{200, 1200, orig_c0->bounds.mask}
+    };
 
     {
         World::Savepoint sp(w);

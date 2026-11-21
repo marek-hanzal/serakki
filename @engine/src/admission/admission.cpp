@@ -1,4 +1,4 @@
-// long-file: 791 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 802 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -7,17 +7,22 @@
 #include "kernel/flat_map.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "error/world_issue.hpp"
+#include "item-state/schema/item_counter_state.hpp"
+#include "item-state/schema/item_interval_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "job-state/schema/job_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
+#include "kernel/types.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "space-state/schema/space_state.hpp"
 #include "world-state/schema/world_state.hpp"
-#include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <charconv>
@@ -38,10 +43,16 @@
 
 namespace neon {
 
+using serakki::identity::Identity;
+
 namespace {
 
 using serakki::atmosphere::state::AtmosphereState;
 using serakki::atmosphere::state::AtmosphereTransitionState;
+using serakki::counter::state::CounterState;
+using serakki::item::state::ItemCounterState;
+using serakki::item::state::ItemIntervalState;
+using serakki::item::state::ItemState;
 using serakki::world::state::WorldState;
 
 [[noreturn]] void malformed(const char *msg = "Invalid numeric checkpoint.") {
@@ -150,7 +161,7 @@ WorldState decode_state(Skb3Val src) {
     img.items.reserve(it_arr.size());
     for (const auto iv : it_arr) {
         check_fields(iv, {"id", "revision", "itemHoldId", "itemUid", "location", "counters", "schedule"});
-        CapturedItem ci{};
+        ItemState ci{};
         ci.id = read_int(iv.at("id"), false);
         ci.revision = read_int(iv.at("revision"), false);
         if (const auto h = iv.find("itemHoldId")) ci.hold = read_int(*h, false);
@@ -171,7 +182,7 @@ WorldState decode_state(Skb3Val src) {
                     {static_cast<DefUid>(read_key(entry.key(), UINT32_MAX)), read_counter(entry)}
                 );
             }
-            std::ranges::sort(*ci.counters, {}, &NamedCounter::uid);
+            std::ranges::sort(*ci.counters, {}, &ItemCounterState::uid);
         }
         if (const auto sc = iv.find("schedule")) {
             if (!sc->is_object()) malformed();
@@ -184,7 +195,7 @@ WorldState decode_state(Skb3Val src) {
                      read_int(entry.at("remainingMs"))}
                 );
             }
-            std::ranges::sort(*ci.schedule, {}, &NamedSchedule::uid);
+            std::ranges::sort(*ci.schedule, {}, &ItemIntervalState::uid);
         }
         img.items.push_back(std::move(ci));
     }
@@ -516,7 +527,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     check_wire();
     img.items.reserve(it_n);
     for (std::size_t i = 0; i < it_n; ++i) {
-        CapturedItem ci{};
+        ItemState ci{};
         ci.id = r.safe_int(true);
         ci.revision = r.safe_int(true);
         const std::uint8_t ifl = r.flags(7U);
@@ -557,7 +568,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
                 if (!st.bounds.admits(st.value)) semantic_bad = true;
                 ci.counters->push_back({cuid, st});
             }
-            std::ranges::sort(*ci.counters, {}, &NamedCounter::uid);
+            std::ranges::sort(*ci.counters, {}, &ItemCounterState::uid);
         }
         if (ifl & 4U) {
             const std::size_t sn = r.count(2);
@@ -570,7 +581,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
                 check_wire();
                 ci.schedule->push_back({suid, rem});
             }
-            std::ranges::sort(*ci.schedule, {}, &NamedSchedule::uid);
+            std::ranges::sort(*ci.schedule, {}, &ItemIntervalState::uid);
         }
         img.items.push_back(std::move(ci));
     }
@@ -725,7 +736,7 @@ void validate_live_world(const World &world) {
         img.spaces.push_back({sp.id, sp.owner_id, sp.creating_def, cfg.space(sp.active_def).uid});
     }
     for (Slot s = world.first_item(); s != kNoSlot; s = world.next_item(s)) {
-        img.items.push_back(world.capture_item(s, true));
+        img.items.push_back(world.read_item_state(s, true));
     }
     for (Slot s = world.first_job(); s != kNoSlot; s = world.next_job(s)) {
         const auto &jb = world.job(s);

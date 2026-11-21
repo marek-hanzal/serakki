@@ -1,4 +1,4 @@
-// long-file: 434 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
+// long-file: 435 lines; flat bytecode Condition evaluator with O(1) counter bitmask prerequisites, cached origin space, bitboard population checks, and blocking witness selection.
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -8,6 +8,7 @@
 #include "kernel/types.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <array>
@@ -161,7 +162,7 @@ ConditionResult ConditionEvaluator::execute(
     std::size_t self_mark = frame.self_mark;
 
     if (self_slot != kNoSlot) {
-        const Identity id = same_snap ? w.item_id(self_slot)
+        const serakki::identity::Identity id = same_snap ? w.item_id(self_slot)
                                       : with_mark(self_mark, [&] { return w.item_id(self_slot); });
         if (id == 0 || id != frame.subject_id) reject_cond(uid, frame.author.uid, "invalid-subject");
     }

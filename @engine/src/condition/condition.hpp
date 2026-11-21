@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "error/failure.hpp"
 #include "config/config_types.hpp"
 #include "kernel/types.hpp"
@@ -19,7 +20,7 @@ struct EvalFrame {
     std::size_t ctx_mark = 0;     // undo_mark of pre-effect context snapshot (usually == pop_mark)
     std::size_t self_mark = 0;    // undo_mark where self_slot was captured (usually == ctx_mark)
     Slot self_slot = kNoSlot;     // captured Self slot (kNoSlot if none)
-    Identity subject_id = 0;
+    serakki::identity::Identity subject_id = 0;
     std::optional<BoardLoc> origin;
     DefRef author{};
 };

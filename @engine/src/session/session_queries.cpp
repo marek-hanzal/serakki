@@ -16,6 +16,7 @@
 #include "session/presentation.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -28,6 +29,8 @@
 #include <utility>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 namespace {
 

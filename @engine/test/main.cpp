@@ -17,6 +17,7 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -179,9 +180,9 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     const Slot home = world.ensure_global_space(home_def.idx, nullptr);
     const Slot owner = world.occupant_at(home, 0, 0);
     NEON_CHECK(owner != kNoSlot);
-    const Identity owner_id = world.item_id(owner);
+    const serakki::identity::Identity owner_id = world.item_id(owner);
     const Slot inventory = world.ensure_inventory_space(owner_id, cfg.find_space(11), nullptr);
-    const Identity inventory_id = world.space(inventory).id;
+    const serakki::identity::Identity inventory_id = world.space(inventory).id;
     world.set_current_space(world.space(home).id);
     const Slot trigger = world.spawn_item(world.item_def(owner), inventory, 0, 0);
 

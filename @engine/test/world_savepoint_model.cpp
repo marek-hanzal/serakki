@@ -1,12 +1,14 @@
 #include "check.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/random.hpp"
 #include "kernel/types.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <array>
 #include <cstdint>
@@ -16,6 +18,7 @@
 #include <utility>
 
 using namespace neon;
+using serakki::identity::Identity;
 
 void test_world_savepoint_model(const Config &cfg) {
     struct Item {

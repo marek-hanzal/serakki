@@ -1,16 +1,18 @@
-// long-file: 281 lines; cohesive Detail view and active Interaction view SKB3 projection.
+// long-file: 285 lines; cohesive Detail view and active Interaction view SKB3 projection.
 #include "projection/projection.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/counter.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_counter_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "production/material_allocator.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -23,6 +25,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 namespace {
 
@@ -148,7 +152,7 @@ void ProjectionService::write_detail(
         return;
     }
 
-    const CapturedItem *ret = subject.removed ? &*subject.removed : nullptr;
+    const serakki::item::state::ItemState *ret = subject.removed ? &*subject.removed : nullptr;
     const Identity id = live != kNoSlot ? world.item_id(live) : ret->id;
     const DefUid def_uid = live != kNoSlot ? world.item_uid(live) : ret->def_uid;
     const DefIdx def_idx = cfg_.find_item(def_uid);

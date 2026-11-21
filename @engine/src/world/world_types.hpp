@@ -1,9 +1,10 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
+#include "counter-state/schema/counter_state.hpp"
+#include "item-state/schema/item_state.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/counter.hpp"
 #include "kernel/types.hpp"
-#include "world/receipts.hpp"
 
 #include <array>
 #include <cstdint>
@@ -14,7 +15,7 @@ namespace neon {
 struct ItemCounterEntry {
     DefUid uid = 0;
     DefIdx idx = kNoDef; // kNoDef if foreign/unknown counter
-    CounterState state{};
+    serakki::counter::state::CounterState state{};
 };
 
 struct SpaceAtmoState {
@@ -26,8 +27,8 @@ struct SpaceAtmoState {
 };
 
 struct SpaceRow {
-    Identity id = 0;
-    Identity owner_id = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity owner_id = 0;
     DefUid creating_def = 0;
     DefIdx active_def = kNoDef;
     bool alive = false;
@@ -67,8 +68,8 @@ struct SpaceRow {
 };
 
 struct JobRow {
-    Identity id = 0;
-    Identity owner_id = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity owner_id = 0;
     Slot owner_slot = kNoSlot;
     DefUid recipe_uid = 0;
     DefIdx recipe_idx = kNoDef;
@@ -91,19 +92,19 @@ struct JobRow {
 enum class StepPhase : std::uint8_t { idle, jobs, intervals, atmospheres };
 
 struct AbortedJobInfo {
-    Identity space = 0;
-    Identity job_id = 0;
-    Identity owner_id = 0;
+    serakki::identity::Identity space = 0;
+    serakki::identity::Identity job_id = 0;
+    serakki::identity::Identity owner_id = 0;
     DefUid owner_uid = 0;
     DefUid recipe_uid = 0;
 };
 
 struct RetireReport {
-    std::vector<CapturedItem> items;
+    std::vector<serakki::item::state::ItemState> items;
     std::vector<std::uint64_t> item_orders;
     std::vector<AbortedJobInfo> aborted_jobs;
-    Identity evacuated_from = 0;
-    Identity evacuated_to = 0;
+    serakki::identity::Identity evacuated_from = 0;
+    serakki::identity::Identity evacuated_to = 0;
     DefUid evacuated_def = 0;
 };
 
@@ -113,15 +114,15 @@ struct WorldHeader {
     bool entry_seen = false;
     bool cheats_ever_enabled = false;
     bool speed_up = false;
-    Identity current_space = 0;
-    Identity previous_space = 0;
+    serakki::identity::Identity current_space = 0;
+    serakki::identity::Identity previous_space = 0;
     DefUid playlist_uid = 0;
     bool has_atmosphere_map = false;
     std::uint64_t job_timeline_ms = 0;
     std::uint64_t timer_timeline_ms = 0;
     StepPhase step_phase = StepPhase::idle;
-    Identity step_cutoff = 0;
-    Identity timer_frontier = 0;
+    serakki::identity::Identity step_cutoff = 0;
+    serakki::identity::Identity timer_frontier = 0;
     bool needs_admission = false;
 };
 

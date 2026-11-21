@@ -1,5 +1,6 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "kernel/types.hpp"
 
@@ -23,7 +24,7 @@ struct AtmosphereState {
      * Runtime identity of the Space receiving the override. Two Inventories
      * of the same Space definition can therefore have different selections.
      */
-    neon::Identity space_id = 0;
+    identity::Identity space_id = 0;
 
     /**
      * UID of the selected Atmosphere definition. Gameplay uses its phases

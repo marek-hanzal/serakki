@@ -1,7 +1,8 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
-#include "kernel/counter.hpp"
 #include "kernel/small_vec.hpp"
 #include "kernel/types.hpp"
 #include "world/world_types.hpp"
@@ -38,13 +39,13 @@ using ItemDeadlines = SmallVec<std::uint64_t, 2>;
 // Snapshots stored in side buffers only for rare structural mutations inside a transaction.
 struct DestroyedItemSnap {
     Slot slot = kNoSlot;
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     std::uint32_t gen = 0;
-    Identity rev = 0;
+    serakki::identity::Identity rev = 0;
     DefIdx def_idx = kNoDef;
     BoardLoc loc{};
     Slot space_slot = kNoSlot;
-    Identity hold = 0;
+    serakki::identity::Identity hold = 0;
     std::uint64_t order_key = 0;
     Slot world_prev = kNoSlot;
     Slot world_next = kNoSlot;
@@ -59,8 +60,8 @@ struct DestroyedItemSnap {
 
 struct DestroyedSpaceSnap {
     Slot slot = kNoSlot;
-    Identity id = 0;
-    Identity owner_id = 0;
+    serakki::identity::Identity id = 0;
+    serakki::identity::Identity owner_id = 0;
     DefUid creating_def = 0;
     DefIdx active_def = kNoDef;
     bool board_indexed = true;
@@ -75,7 +76,7 @@ struct DestroyedSpaceSnap {
 
 struct DestroyedJobSnap {
     Slot slot = kNoSlot;
-    Identity id = 0;
+    serakki::identity::Identity id = 0;
     Slot owner_slot = kNoSlot;
     DefIdx recipe_idx = kNoDef;
     DefUid recipe_uid = 0;
@@ -99,7 +100,7 @@ struct MoveCrossSnap {
 struct CounterAddSnap {
     DefUid uid = 0;
     DefIdx idx = kNoDef;
-    CounterState state{};
+    serakki::counter::state::CounterState state{};
     bool present = false;
     bool old_has_counters = false;
 };
@@ -141,16 +142,16 @@ struct UndoEntry {
             std::uint64_t c;
         } u64;
         struct {
-            CounterState state;
-            Identity rev;
+            serakki::counter::state::CounterState state;
+            serakki::identity::Identity rev;
         } counter_rev;
         struct {
-            Identity rev;
-            Identity other_rev;
+            serakki::identity::Identity rev;
+            serakki::identity::Identity other_rev;
             Slot other;
         } item_swap;
         struct {
-            Identity rev;
+            serakki::identity::Identity rev;
             std::uint32_t x;
             std::uint32_t y;
         } move_same;
@@ -159,8 +160,10 @@ struct UndoEntry {
         } snap;
 
         Payload() noexcept : u64{0, 0, 0} {}
-        Payload(CounterState state, Identity rev) noexcept : counter_rev{state, rev} {}
-        Payload(Slot other, Identity rev, Identity other_rev) noexcept : item_swap{rev, other_rev, other} {}
+        Payload(serakki::counter::state::CounterState state, serakki::identity::Identity rev) noexcept
+            : counter_rev{state, rev} {}
+        Payload(Slot other, serakki::identity::Identity rev, serakki::identity::Identity other_rev) noexcept
+            : item_swap{rev, other_rev, other} {}
     } p{};
 
     [[nodiscard]] static std::uint16_t checked_index(std::uint32_t index) {

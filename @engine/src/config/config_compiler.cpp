@@ -1,7 +1,8 @@
-// long-file: 545 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
+// long-file: 546 lines; cohesive one-pass Config lowering from SKB3 CoreGameConfig into immutable dense tables.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
+#include "counter-state/schema/counter_state.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"

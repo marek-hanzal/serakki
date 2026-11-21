@@ -7,6 +7,8 @@
 #include "world/receipts.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
+#include "item-state/schema/item_state.hpp"
+#include "identity/schema/identity.hpp"
 
 #include <stdexcept>
 #include <utility>
@@ -16,6 +18,8 @@
 #include <vector>
 
 namespace neon {
+
+using serakki::identity::Identity;
 
 Failure start_refusal_to_failure(StartRefusal r) {
     switch (r.block) {

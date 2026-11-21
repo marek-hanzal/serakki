@@ -1,6 +1,7 @@
-// long-file: 438 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
+// long-file: 439 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
 #pragma once
 
+#include "counter-state/schema/counter_state.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "kernel/types.hpp"
@@ -362,7 +363,7 @@ struct ArtworkDef {
 
 struct InitialCounterDef {
     DefRef counter{};
-    CounterState state{};
+    serakki::counter::state::CounterState state{};
 };
 
 struct ItemDef {

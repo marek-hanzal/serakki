@@ -1,7 +1,7 @@
 #pragma once
 
+#include "identity/schema/identity.hpp"
 #include "kernel/random.hpp"
-#include "kernel/types.hpp"
 #include "world-state/schema/world_state.hpp"
 
 #include <cstdint>
@@ -14,7 +14,7 @@ class World;
 
 struct AdmittedCheckpoint {
     serakki::world::state::WorldState state;
-    Identity identity_cursor = 0;
+    serakki::identity::Identity identity_cursor = 0;
     std::uint64_t sequence = 0;
     Random::Words random_words{};
 };
