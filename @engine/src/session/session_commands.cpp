@@ -1,4 +1,4 @@
-// long-file: 674 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
+// long-file: 678 lines; cohesive command router for all 25 SKB3 gameplay, UI, cheat, and Studio commands.
 #include "session/session.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
@@ -38,6 +38,10 @@
 #include <vector>
 #include <variant>
 
+namespace serakki::random {
+class RandomService;
+}
+
 namespace neon {
 
 using serakki::identity::Identity;
@@ -45,7 +49,7 @@ using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
-class Random;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -228,7 +232,7 @@ void Session::cancel_job(Slot job_slot) {
     }
 }
 
-CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng) {
+CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, RandomService &candidate_rng) {
     switch (op) {
     case skb3::CommandOp::ui_item_activate:
     case skb3::CommandOp::ui_production_start:
@@ -521,7 +525,7 @@ CommandResult Session::dispatch_command(skb3::CommandOp op, Skb3Reader &r, Rando
     throw Failure(WireErrorCode::unsupported_operation, "Unknown command operation.");
 }
 
-CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng) {
+CommandResult Session::dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, RandomService &candidate_rng) {
     switch (op) {
     case skb3::CommandOp::ui_item_activate: {
         const OriginKind origin = read_origin(r);

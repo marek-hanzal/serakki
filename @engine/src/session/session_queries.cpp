@@ -5,7 +5,7 @@
 #include "config/config_types.hpp"
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "projection/projection.hpp"

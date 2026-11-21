@@ -1,7 +1,7 @@
 #pragma once
 
 #include "identity/schema/identity.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "world-state/schema/world_state.hpp"
 
 #include <cstdint>
@@ -16,7 +16,7 @@ struct AdmittedCheckpoint {
     serakki::world::state::WorldState state;
     serakki::identity::Identity identity_cursor = 0;
     std::uint64_t sequence = 0;
-    Random::Words random_words{};
+    serakki::random::RandomService::Words random_words{};
 };
 
 // Decodes and strictly validates an SKB3 tagged-value Checkpoint against `config`.

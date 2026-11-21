@@ -10,6 +10,7 @@
 #include "identity/schema/identity.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
 #include <vector>
@@ -196,7 +197,7 @@ std::uint64_t World::job_remaining_ms(Slot s) const noexcept {
     return j.deadline_ms > hdr_.job_timeline_ms ? (j.deadline_ms - hdr_.job_timeline_ms) : 0;
 }
 
-void World::collect_due_unconditional_jobs(Identity cutoff, std::vector<Slot> &out) {
+void World::collect_due_unconditional_jobs(Identity cutoff, serakki::slot::SlotVector &out) {
     job_wheel_.collect_due(hdr_.job_timeline_ms, scratch_wheel_);
     for (Slot s : scratch_wheel_) {
         auto &j = jobs_[s];

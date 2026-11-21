@@ -7,6 +7,7 @@
 #include "kernel/types.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <array>
 #include <cstdint>
@@ -53,7 +54,7 @@ struct SpaceRow {
     std::uint8_t width = 0;
     std::uint8_t height = 0;
     std::array<std::uint64_t, 64> occupied_rows{};
-    std::vector<serakki::slot::Slot> cells;     // width * height, kNoSlot = empty
+    serakki::slot::SlotVector cells;     // width * height, kNoSlot = empty
     std::vector<DefIdx> cell_defs; // width * height, kNoDef = empty (hot L1 mirror for zero-chase queries)
     std::uint32_t empty_count = 0;
 

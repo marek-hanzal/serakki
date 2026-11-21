@@ -5,7 +5,7 @@
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/timing_wheel.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
@@ -191,7 +191,7 @@ static void test_far_job_and_interval_after_rollback(const Config &cfg) {
 
     const auto finish_job = [&] {
         ReceiptArena receipts;
-        Random random({1, 2, 3, 4});
+        serakki::random::RandomService random({1, 2, 3, 4});
         simulation.advance(world, receipts, random, 3);
         NEON_CHECK(world.counter_value(owner, counter) == CounterVal{600});
         simulation.advance(world, receipts, random, due_step - 4);

@@ -9,6 +9,7 @@
 #include "world/world_types.hpp"
 #include "identity/schema/identity.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -76,7 +77,7 @@ void World::finalize_import() {
     }
 }
 
-void World::collect_due_timer_owners(serakki::identity::Identity cutoff, std::vector<Slot> &out) {
+void World::collect_due_timer_owners(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out) {
     out.clear();
     timer_wheel_.collect_due(hdr_.timer_timeline_ms, scratch_wheel_);
     for (Slot s : scratch_wheel_) {

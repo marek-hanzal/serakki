@@ -1,7 +1,7 @@
 #include "movement/movement.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "world/world.hpp"
@@ -114,7 +114,7 @@ std::expected<std::span<const Position>, OutcomeRefusal> PlacementPlanner::plan_
     PlacementKind kind,
     std::uint64_t quantity,
     Slot ignored_self_slot,
-    Random &random,
+    serakki::random::RandomService &random,
     bool is_dest_error
 ) {
     out_.clear();

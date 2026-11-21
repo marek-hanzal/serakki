@@ -4,7 +4,7 @@ The [`@engine`](../../@engine/README.md) core owns one private World per session
 
 ## Ownership
 
-Source follows `src/<domain>/<snake_case>.hpp/.cpp` with concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. [World](../../@engine/src/world/world.hpp) owns canonical rows and derived indexes. Nested savepoints record mutations in the [undo journal](../../@engine/src/world/undo_journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
+Source follows the repository's [domain layout](../../AGENTS.md#architecture). C++ uses concrete structs, RAII and closed variants. Schemas use one header per type in `src/<domain>/schema/`, including `src/<domain>-state/schema/` for state types. [World](../../@engine/src/world/world.hpp) owns canonical rows and derived indexes. Nested savepoints record mutations in the [undo journal](../../@engine/src/world/undo_journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
 
 | Owner | Responsibility |
 | --- | --- |

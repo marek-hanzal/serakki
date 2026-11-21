@@ -1,11 +1,11 @@
-// long-file: 434 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 435 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "outcome/outcome_types.hpp"
 #include "world/world.hpp"
@@ -30,6 +30,7 @@ namespace neon {
 
 using BoardLocation = serakki::board::location::Location;
 using serakki::slot::Slot;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -111,7 +112,7 @@ Failure outcome_refusal_to_failure(const OutcomeRefusal &r) {
 void OutcomePlanner::prepare(
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
-    Random &random,
+    RandomService &random,
     SelectedPlan &out
 ) {
     out.clear();
@@ -124,7 +125,7 @@ void OutcomePlanner::prepare(
 void OutcomePlanner::prepare_admitted(
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
-    Random &random,
+    RandomService &random,
     SelectedPlan &out
 ) {
     out.clear();

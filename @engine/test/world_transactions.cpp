@@ -1,4 +1,4 @@
-// long-file: 395 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
+// long-file: 396 lines; cohesive World transaction, rewind snapshot-bound, schedule rollback, and owned-inventory retirement tests.
 #include "check.hpp"
 #include "admission/admission.hpp"
 #include "condition/condition.hpp"
@@ -8,7 +8,7 @@
 #include "error/failure.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
@@ -34,6 +34,7 @@
 using namespace neon;
 using serakki::identity::Identity;
 using serakki::slot::Slot;
+using serakki::random::RandomService;
 
 static void test_world_undo_and_rewind_involution(const Config &cfg) {
     World w(cfg);
@@ -316,7 +317,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     std::int32_t expected_after_15 = 0;
     {
         World::Savepoint tx(world);
-        Random rng({1, 2, 3, 4});
+        RandomService rng({1, 2, 3, 4});
         sim.advance(world, receipts, rng, 15);
         NEON_CHECK(world.time() != start_time);
         const auto c_mid = world.counter_value(it0, 0);
@@ -331,7 +332,7 @@ static void test_world_multi_step_advance_rollback_restores_schedule(const Confi
     // Re-running the same 15 steps after rollback must fire timers identically.
     {
         World::Savepoint tx(world);
-        Random rng({1, 2, 3, 4});
+        RandomService rng({1, 2, 3, 4});
         receipts.clear();
         sim.advance(world, receipts, rng, 15);
         const auto c_re = world.counter_value(it0, 0);

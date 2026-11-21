@@ -5,7 +5,7 @@
 #include "item-handle/schema/item_handle.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
@@ -36,7 +36,7 @@ void test_world_savepoint_model(const Config &cfg) {
     using Board = std::array<std::array<Item, 4>, 4>;
 
     constexpr unsigned seed = 0x5eeda11U;
-    Random random({seed, 2, 3, 4});
+    serakki::random::RandomService random({seed, 2, 3, 4});
     unsigned round = 0;
     unsigned step = 0;
     const char *phase = "fixture";

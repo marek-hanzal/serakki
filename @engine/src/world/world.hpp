@@ -1,4 +1,4 @@
-// long-file: 527 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 528 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -20,6 +20,7 @@
 #include "kernel/small_vec.hpp"
 #include "uid/schema/uid.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
 #include <limits>
@@ -347,11 +348,11 @@ class World {
     serakki::slot::Slot create_job(serakki::slot::Slot owner_slot, DefIdx recipe_idx);
     void erase_job(serakki::slot::Slot job_slot);
     void credit_conditional_job(serakki::slot::Slot job_slot);
-    void collect_due_unconditional_jobs(serakki::identity::Identity cutoff, std::vector<serakki::slot::Slot> &out);
+    void collect_due_unconditional_jobs(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out);
 
     // --- Schedule (Interval) Operations ---
 
-    void collect_due_timer_owners(serakki::identity::Identity cutoff, std::vector<serakki::slot::Slot> &out);
+    void collect_due_timer_owners(serakki::identity::Identity cutoff, serakki::slot::SlotVector &out);
     void credit_timer_owner(serakki::slot::Slot item_slot, std::vector<std::uint32_t> &due_indices);
 
     // --- Finalization on Import ---
@@ -442,8 +443,8 @@ class World {
 
     // Spaces
     std::vector<SpaceRow> spaces_;
-    std::vector<serakki::slot::Slot> free_space_slots_;
-    std::vector<serakki::slot::Slot> deferred_free_spaces_;
+    serakki::slot::SlotVector free_space_slots_;
+    serakki::slot::SlotVector deferred_free_spaces_;
     serakki::slot::Slot space_head_ = kNoSlot;
     serakki::slot::Slot space_tail_ = kNoSlot;
     std::uint32_t space_count_ = 0;
@@ -462,14 +463,14 @@ class World {
     std::vector<serakki::identity::Identity> item_rev_;
     std::vector<DefIdx> item_def_;
     std::vector<serakki::board::location::Location> item_loc_;
-    std::vector<serakki::slot::Slot> item_space_slot_;
+    serakki::slot::SlotVector item_space_slot_;
     std::vector<serakki::identity::Identity> item_hold_;
-    std::vector<serakki::slot::Slot> item_job_slot_;
+    serakki::slot::SlotVector item_job_slot_;
     std::vector<std::uint64_t> item_order_key_;
-    std::vector<serakki::slot::Slot> item_world_prev_;
-    std::vector<serakki::slot::Slot> item_world_next_;
-    std::vector<serakki::slot::Slot> item_space_prev_;
-    std::vector<serakki::slot::Slot> item_space_next_;
+    serakki::slot::SlotVector item_world_prev_;
+    serakki::slot::SlotVector item_world_next_;
+    serakki::slot::SlotVector item_space_prev_;
+    serakki::slot::SlotVector item_space_next_;
     std::vector<std::uint64_t> item_counter_mask64_;
     std::vector<std::uint8_t> item_has_counters_;
     std::vector<ItemCounters> item_counters_;
@@ -477,8 +478,8 @@ class World {
     std::vector<std::uint8_t> item_timer_fault_;
     std::vector<std::uint8_t> item_timer_dirty_;
     std::vector<ItemDeadlines> item_timer_deadlines_;
-    std::vector<serakki::slot::Slot> free_item_slots_;
-    std::vector<serakki::slot::Slot> deferred_free_items_;
+    serakki::slot::SlotVector free_item_slots_;
+    serakki::slot::SlotVector deferred_free_items_;
     serakki::slot::Slot item_world_head_ = kNoSlot;
     serakki::slot::Slot item_world_tail_ = kNoSlot;
     std::uint32_t live_item_count_ = 0;
@@ -490,8 +491,8 @@ class World {
 
     // Jobs
     std::vector<serakki::job::runtime::JobRuntime> jobs_;
-    std::vector<serakki::slot::Slot> free_job_slots_;
-    std::vector<serakki::slot::Slot> deferred_free_jobs_;
+    serakki::slot::SlotVector free_job_slots_;
+    serakki::slot::SlotVector deferred_free_jobs_;
     serakki::slot::Slot job_head_ = kNoSlot;
     serakki::slot::Slot job_tail_ = kNoSlot;
     serakki::slot::Slot cond_job_head_ = kNoSlot;
@@ -502,12 +503,12 @@ class World {
 
     // Timers
     TimingWheel timer_wheel_;
-    std::vector<serakki::slot::Slot> timer_fault_owners_;
+    serakki::slot::SlotVector timer_fault_owners_;
 
     // Scratch buffers
-    std::vector<serakki::slot::Slot> scratch_wheel_;
-    std::vector<serakki::slot::Slot> dirty_timer_slots_;
-    std::vector<serakki::slot::Slot> dirty_job_slots_;
+    serakki::slot::SlotVector scratch_wheel_;
+    serakki::slot::SlotVector dirty_timer_slots_;
+    serakki::slot::SlotVector dirty_job_slots_;
 
     // Transactional undo journal
     std::uint32_t tx_depth_ = 0;

@@ -27,15 +27,19 @@
 #include <utility>
 #include <variant>
 
+namespace serakki::random {
+class RandomService;
+}
+
 namespace neon {
 
 using serakki::identity::Identity;
 using serakki::job::handle::JobHandle;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
-class Random;
+using serakki::random::RandomService;
 
-void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &random, JobHandle handle) {
+void Simulation::complete_job(World &world, ReceiptArena &receipts, RandomService &random, JobHandle handle) {
     const Slot live = world.find_job(handle.id);
     if (live == kNoSlot || live != handle.slot) return;
     const auto jr = world.job(live);
@@ -101,7 +105,7 @@ void Simulation::complete_job(World &world, ReceiptArena &receipts, Random &rand
 void Simulation::pulse_interval(
     World &world,
     ReceiptArena &receipts,
-    Random &random,
+    RandomService &random,
     Slot owner_slot,
     std::uint32_t iv_idx
 ) {
@@ -116,7 +120,7 @@ void Simulation::pulse_interval(
     (void)executor_.attempt(world, receipts, iv.outcome, of, random);
 }
 
-void Simulation::advance(World &world, ReceiptArena &receipts, Random &random, std::uint64_t steps) {
+void Simulation::advance(World &world, ReceiptArena &receipts, RandomService &random, std::uint64_t steps) {
     for (std::uint64_t step = 0; step < steps; ++step) {
         const Identity prev_space = world.current_space();
         const Identity cutoff = world.begin_step();

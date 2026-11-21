@@ -2,19 +2,27 @@
 
 #include "identity/schema/identity.hpp"
 #include "item-handle/schema/item_handle.hpp"
-#include "job-handle/schema/job_handle.hpp"
+#include "job-handle/schema/job_handle_vector.hpp"
 #include "outcome/outcome_types.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <cstdint>
 #include <vector>
+
+namespace serakki::job::handle {
+struct JobHandle;
+}
+
+namespace serakki::random {
+class RandomService;
+}
 
 namespace neon {
 class ConditionEvaluator;
 class Config;
 class OutcomeExecutor;
 class OutcomePlanner;
-class Random;
 class ReceiptArena;
 class World;
 
@@ -28,7 +36,7 @@ class Simulation {
     )
         : cfg_(cfg), cond_(cond), planner_(planner), executor_(executor) {}
 
-    void advance(World &world, ReceiptArena &receipts, Random &random, std::uint64_t steps);
+    void advance(World &world, ReceiptArena &receipts, serakki::random::RandomService &random, std::uint64_t steps);
 
   private:
     struct TimerTurn {
@@ -36,9 +44,18 @@ class Simulation {
         serakki::item::handle::ItemHandle handle{};
     };
 
-    void complete_job(World &world, ReceiptArena &receipts, Random &random, serakki::job::handle::JobHandle handle);
+    void complete_job(
+        World &world,
+        ReceiptArena &receipts,
+        serakki::random::RandomService &random,
+        serakki::job::handle::JobHandle handle
+    );
     void pulse_interval(
-        World &world, ReceiptArena &receipts, Random &random, serakki::slot::Slot owner_slot, std::uint32_t iv_idx
+        World &world,
+        ReceiptArena &receipts,
+        serakki::random::RandomService &random,
+        serakki::slot::Slot owner_slot,
+        std::uint32_t iv_idx
     );
 
     const Config &cfg_;
@@ -46,10 +63,10 @@ class Simulation {
     OutcomePlanner &planner_;
     OutcomeExecutor &executor_;
 
-    std::vector<serakki::slot::Slot> runnable_cond_;
-    std::vector<serakki::slot::Slot> due_uncond_;
-    std::vector<serakki::job::handle::JobHandle> ready_jobs_;
-    std::vector<serakki::slot::Slot> due_owner_slots_;
+    serakki::slot::SlotVector runnable_cond_;
+    serakki::slot::SlotVector due_uncond_;
+    serakki::job::handle::JobHandleVector ready_jobs_;
+    serakki::slot::SlotVector due_owner_slots_;
     std::vector<TimerTurn> timer_turns_;
     std::vector<std::uint32_t> due_intervals_;
     SelectedPlan job_plan_;

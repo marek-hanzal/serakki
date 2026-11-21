@@ -1,4 +1,4 @@
-// long-file: 498 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
+// long-file: 502 lines; Apply/Receive interaction execution, Move contact/step, and Semantic/Exact Drop classification and settlement.
 #include "movement/movement.hpp"
 #include "error/failure.hpp"
 #include "outcome/executor.hpp"
@@ -28,13 +28,17 @@
 #include <utility>
 #include <variant>
 
+namespace serakki::random {
+class RandomService;
+}
+
 namespace neon {
 
 using serakki::identity::Identity;
 using BoardLocation = serakki::board::location::Location;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
-class Random;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -64,7 +68,7 @@ OutcomeStatus MovementService::run_interaction(
     Slot source_slot,
     Slot target_slot,
     const SelectedContact &contact,
-    Random &random,
+    RandomService &random,
     OutcomeExecutor &executor
 ) {
     const Identity src_id = world.item_id(source_slot);
@@ -162,7 +166,7 @@ OutcomeStatus MovementService::execute_move(
     ReceiptArena &receipts,
     const SelectedMove &mv,
     std::size_t pop_mark,
-    Random &random,
+    RandomService &random,
     std::uint16_t &remaining_moves,
     OutcomeExecutor &executor
 ) {
@@ -226,7 +230,7 @@ ReceiveResult MovementService::execute_receive(
     World &world,
     ReceiptArena &receipts,
     const ReceiveCommand &cmd,
-    Random &random,
+    RandomService &random,
     OutcomeExecutor &executor
 ) {
     if (cmd.source == cmd.target)
@@ -371,7 +375,7 @@ DropResult MovementService::run_drop(
     World &world,
     ReceiptArena &receipts,
     const Cmd &cmd,
-    Random &random,
+    RandomService &random,
     OutcomeExecutor &executor
 ) {
     // Release matching hold first if caller supplied one.
@@ -489,7 +493,7 @@ DropResult MovementService::execute_drop(
     World &world,
     ReceiptArena &receipts,
     const DropCommand &cmd,
-    Random &random,
+    RandomService &random,
     OutcomeExecutor &executor
 ) {
     return std::visit([&](const auto &c) { return run_drop(world, receipts, c, random, executor); }, cmd);

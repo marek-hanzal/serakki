@@ -1,4 +1,4 @@
-// long-file: 484 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
+// long-file: 488 lines; sequential Outcome executor for all 12 Outcome kinds with fast direct-counter bypass.
 #include "outcome/executor.hpp"
 
 #include "error/failure.hpp"
@@ -30,6 +30,10 @@
 #include <utility>
 #include <variant>
 
+namespace serakki::random {
+class RandomService;
+}
+
 namespace neon {
 
 using serakki::identity::Identity;
@@ -37,7 +41,7 @@ using BoardLocation = serakki::board::location::Location;
 using serakki::grid::Position;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
-class Random;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -93,7 +97,7 @@ OutcomeStatus OutcomeExecutor::attempt(
     ReceiptArena &receipts,
     std::uint32_t program_idx,
     const OutcomeFrame &frame,
-    Random &random
+    RandomService &random
 ) {
     const auto &prog = cfg_.outcome(program_idx);
     if (prog.fast_direct_counters && frame.eval.self_slot != kNoSlot &&
@@ -155,7 +159,7 @@ OutcomeStatus OutcomeExecutor::apply(
     World &world,
     ReceiptArena &receipts,
     const SelectedPlan &plan,
-    Random &random
+    RandomService &random
 ) {
     std::uint16_t moves = kMoveAllowance;
     return apply_with_allowance(world, receipts, plan, random, moves);
@@ -165,7 +169,7 @@ OutcomeStatus OutcomeExecutor::apply_with_allowance(
     World &world,
     ReceiptArena &receipts,
     const SelectedPlan &plan,
-    Random &random,
+    RandomService &random,
     std::uint16_t &remaining_moves
 ) {
     if (plan.empty()) return {};

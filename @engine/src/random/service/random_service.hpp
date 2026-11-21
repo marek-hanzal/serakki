@@ -1,0 +1,52 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace serakki::random {
+
+/**
+ * Owns a Session's xoshiro128** stream. Each command draws from a copy
+ * and Session commits that copy with the gameplay changes. Checkpoints
+ * carry the words so restore resumes the same stream.
+ */
+class RandomService {
+  public:
+    using Words = std::array<std::uint32_t, 4>;
+
+    /**
+     * Starts or resumes a stream from its four words. At least one word
+     * must be nonzero so the generator can advance.
+     */
+    explicit RandomService(Words words);
+
+    /**
+     * Current words in checkpoint order. Session uses them to detect
+     * accepted draws and save the stream position.
+     */
+    [[nodiscard]] const Words &words() const noexcept;
+
+    /**
+     * Advances the stream once and returns its next 32-bit sample.
+     */
+    [[nodiscard]] std::uint32_t word() noexcept;
+
+    /**
+     * Uses one word to sample the half-open interval [0, 1).
+     */
+    [[nodiscard]] double unit() noexcept;
+
+    /**
+     * Samples a safe-integer range from first through last. With exclusive
+     * set, last is the upper bound of a half-open range. A single possible
+     * value returns directly and preserves the stream position.
+     */
+    [[nodiscard]] std::uint64_t integer(std::uint64_t first, std::uint64_t last, bool exclusive = false);
+
+    friend bool operator==(const RandomService &, const RandomService &) noexcept = default;
+
+  private:
+    Words state_;
+};
+
+}

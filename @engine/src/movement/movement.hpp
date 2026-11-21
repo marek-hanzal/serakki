@@ -1,4 +1,4 @@
-// long-file: 273 lines; PlacementPlanner and MovementService interfaces and command/result value types.
+// long-file: 276 lines; PlacementPlanner and MovementService interfaces and command/result value types.
 #pragma once
 
 #include "board-location/schema/location.hpp"
@@ -22,13 +22,16 @@
 #include <vector>
 #include <cstddef>
 
+namespace serakki::random {
+class RandomService;
+}
+
 namespace neon {
 
 class OutcomePlanner;
 class OutcomeExecutor;
 class ConditionEvaluator;
 class Config;
-class Random;
 class World;
 
 struct ReceiveCommand {
@@ -156,7 +159,7 @@ class PlacementPlanner {
         PlacementKind kind,
         std::uint64_t quantity,
         serakki::slot::Slot ignored_self_slot,
-        Random &random,
+        serakki::random::RandomService &random,
         bool is_dest_error
     );
 
@@ -180,7 +183,7 @@ class MovementService {
         World &world,
         ReceiptArena &receipts,
         const DropCommand &cmd,
-        Random &random,
+        serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );
 
@@ -188,7 +191,7 @@ class MovementService {
         World &world,
         ReceiptArena &receipts,
         const ReceiveCommand &cmd,
-        Random &random,
+        serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );
 
@@ -197,7 +200,7 @@ class MovementService {
         ReceiptArena &receipts,
         const SelectedMove &mv,
         std::size_t pop_mark,
-        Random &random,
+        serakki::random::RandomService &random,
         std::uint16_t &remaining_moves,
         OutcomeExecutor &executor
     );
@@ -235,7 +238,7 @@ class MovementService {
         World &world,
         ReceiptArena &receipts,
         const Cmd &cmd,
-        Random &random,
+        serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );
 
@@ -243,7 +246,7 @@ class MovementService {
         const World &world,
         serakki::slot::Slot source_slot,
         const std::optional<Selector> &target_sel,
-        Random &random
+        serakki::random::RandomService &random
     );
 
     OutcomeStatus run_interaction(
@@ -253,7 +256,7 @@ class MovementService {
         serakki::slot::Slot source_slot,
         serakki::slot::Slot target_slot,
         const SelectedContact &contact,
-        Random &random,
+        serakki::random::RandomService &random,
         OutcomeExecutor &executor
     );
 

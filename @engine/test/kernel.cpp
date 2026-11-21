@@ -8,7 +8,7 @@
 #include "protocol/skb3.hpp"
 #include "protocol/skb3_reader.hpp"
 #include "protocol/skb3_writer.hpp"
-#include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <array>
 #include <bit>
@@ -19,7 +19,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 using namespace neon;
 
@@ -71,7 +70,7 @@ static void test_timing_wheel() {
     w.insert(2, 60000);
     w.insert(3, 0);
 
-    std::vector<serakki::slot::Slot> due;
+    serakki::slot::SlotVector due;
     w.collect_due(100, due);
     NEON_CHECK(due.size() == 2); // slots 0 and 3
     w.rekey(0, 300);

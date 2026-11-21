@@ -5,7 +5,7 @@
 #include "condition/condition.hpp"
 #include "config/config.hpp"
 #include "error/failure.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
@@ -99,7 +99,7 @@ class Session {
 
     Session(
         std::unique_ptr<Config> cfg,
-        Random::Words rnd,
+        serakki::random::RandomService::Words rnd,
         serakki::identity::Identity cursor,
         std::uint64_t seq,
         bool cheats,
@@ -114,8 +114,12 @@ class Session {
 
     static void require_wire_complete(const Skb3Reader &r);
 
-    CommandResult dispatch_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
-    CommandResult dispatch_ui_command(skb3::CommandOp op, Skb3Reader &r, Random &candidate_rng);
+    CommandResult dispatch_command(
+        skb3::CommandOp op, Skb3Reader &r, serakki::random::RandomService &candidate_rng
+    );
+    CommandResult dispatch_ui_command(
+        skb3::CommandOp op, Skb3Reader &r, serakki::random::RandomService &candidate_rng
+    );
 
     TerminalResult retire_item(serakki::slot::Slot item_slot);
     JobSnapshot start_line(serakki::slot::Slot owner_slot, DefIdx recipe_idx, bool require_visible = false);
@@ -140,7 +144,7 @@ class Session {
     ProjectionService proj_;
     Presentation pres_;
 
-    Random rng_;
+    serakki::random::RandomService rng_;
     std::uint64_t seq_ = 0;
     bool cheats_ = false;
     bool simple_mode_ = false;

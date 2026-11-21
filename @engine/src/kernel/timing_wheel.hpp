@@ -1,8 +1,9 @@
-// long-file: 295 lines; cohesive O(1) 100ms-step timing wheel with 512-bit non-empty ring mask and zero-alloc horizon rebucketing.
+// long-file: 296 lines; cohesive O(1) 100ms-step timing wheel with 512-bit non-empty ring mask and zero-alloc horizon rebucketing.
 #pragma once
 
 #include "kernel/types.hpp"
 #include "slot/schema/slot.hpp"
+#include "slot/schema/slot_vector.hpp"
 
 #include <array>
 #include <bit>
@@ -120,7 +121,7 @@ class TimingWheel {
 
     // Collects all slots with deadline_ms <= now_ms (i.e. step <= target_step) into `out`.
     // Does NOT remove them from the wheel; caller rekeys/erases them as appropriate.
-    void collect_due(std::uint64_t now_ms, std::vector<serakki::slot::Slot> &out) {
+    void collect_due(std::uint64_t now_ms, serakki::slot::SlotVector &out) {
         out.clear();
         const std::uint64_t target_step = now_ms / kStepMs;
         if (active_count_ == 0) {
@@ -283,10 +284,10 @@ class TimingWheel {
         min_far_step_ = next_min;
     }
 
-    std::vector<std::vector<serakki::slot::Slot>> buckets_;
+    std::vector<serakki::slot::SlotVector> buckets_;
     std::vector<Locator> loc_;
     std::array<std::uint64_t, 8> nonempty_mask_{};
-    std::vector<serakki::slot::Slot> rebucket_scratch_;
+    serakki::slot::SlotVector rebucket_scratch_;
     std::uint32_t active_count_ = 0;
     std::uint64_t horizon_ = 0;
     std::uint64_t min_far_step_ = std::numeric_limits<std::uint64_t>::max();

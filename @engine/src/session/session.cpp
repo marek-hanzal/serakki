@@ -1,4 +1,4 @@
-// long-file: 473 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 474 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
@@ -27,6 +27,7 @@ namespace neon {
 using serakki::identity::Identity;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -105,7 +106,7 @@ void write_drop_result(Skb3Writer &w, const DropResult &drop) {
 
 Session::Session(
     std::unique_ptr<Config> cfg,
-    Random::Words rnd,
+    RandomService::Words rnd,
     Identity cursor,
     std::uint64_t seq,
     bool cheats,
@@ -169,7 +170,7 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     if (r.failed()) r.require_complete();
 
     if (init_kind == 0U) {
-        Random::Words words{};
+        RandomService::Words words{};
         for (std::uint32_t i = 0; i < 4; ++i) {
             const auto w = r.safe_int(false);
             if (w > UINT32_MAX) bad_msg("Random word out of u32 range.");
@@ -177,7 +178,7 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
         }
         r.require_complete();
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
-        (void)Random(words);
+        (void)RandomService(words);
         return std::unique_ptr<Session>(new Session(std::move(cfg), words, 0, 0, cheats, simple));
     }
     if (init_kind == 1U) {
@@ -296,7 +297,7 @@ void Session::execute_command(std::string_view bytes) {
         }
         const auto op = static_cast<skb3::CommandOp>(raw_op);
 
-        Random candidate_rng = rng_;
+        RandomService candidate_rng = rng_;
         const Identity orig_current = world_.current_space();
         const Uid orig_def = [&]() -> Uid {
             const Slot s = world_.find_space(orig_current);

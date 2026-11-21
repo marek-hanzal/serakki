@@ -3,7 +3,7 @@
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "world/world.hpp"
 #include "world/world_types.hpp"
@@ -74,7 +74,7 @@ std::optional<MovementService::Step> MovementService::route_step(
     const World &world,
     Slot source_slot,
     const std::optional<Selector> &target_sel,
-    Random &random
+    serakki::random::RandomService &random
 ) {
     const Slot sp_slot = world.item_space_slot(source_slot);
     if (sp_slot == kNoSlot) return {};

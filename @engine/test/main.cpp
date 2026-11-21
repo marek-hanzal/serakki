@@ -3,7 +3,7 @@
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "kernel/clock.hpp"
-#include "kernel/random.hpp"
+#include "random/service/random_service.hpp"
 #include "kernel/types.hpp"
 #include "movement/movement.hpp"
 #include "outcome/executor.hpp"
@@ -203,7 +203,7 @@ static void test_outcome_stops_when_inventory_origin_is_destroyed(const Config &
     plan.effects.emplace_back(SelectedClock{*Clock::admit(360.0)});
 
     ReceiptArena receipts;
-    Random random({1, 2, 3, 4});
+    serakki::random::RandomService random({1, 2, 3, 4});
     World::Savepoint transaction(world);
     NEON_CHECK(executor.apply(world, receipts, plan, random));
     transaction.commit();

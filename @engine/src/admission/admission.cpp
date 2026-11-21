@@ -1,4 +1,4 @@
-// long-file: 810 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 811 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
 #include "atmosphere-state/schema/atmosphere_state.hpp"
@@ -50,6 +50,7 @@ namespace neon {
 using serakki::identity::Identity;
 using serakki::uid::Uid;
 using serakki::slot::Slot;
+using serakki::random::RandomService;
 
 namespace {
 
@@ -458,13 +459,13 @@ AdmittedCheckpoint admit_checkpoint(Skb3Val src, const Config &cfg) {
         const auto cursor = read_int(src.at("identityCursor"));
         const auto rnd = src.at("random");
         if (!rnd.is_array() || rnd.size() != 4) malformed();
-        Random::Words words{};
+        RandomService::Words words{};
         for (std::uint32_t i = 0; i < 4; ++i) {
             const auto w = read_int(rnd.elem(i));
             if (w > UINT32_MAX) malformed();
             words[i] = static_cast<std::uint32_t>(w);
         }
-        (void)Random(words);
+        (void)RandomService(words);
         WorldState img = decode_state(src.at("state"));
         validate_world_state(img, cfg);
         auto check_issued = [&](Identity id) {
@@ -492,7 +493,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     };
     const auto seq = r.safe_int(false);
     const auto cursor = r.safe_int(false);
-    Random::Words words{};
+    RandomService::Words words{};
     bool words_oob = false;
     for (std::uint32_t i = 0; i < 4; ++i) {
         const auto w = r.safe_int(false);
