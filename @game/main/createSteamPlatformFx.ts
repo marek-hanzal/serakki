@@ -1,3 +1,4 @@
+// long-file: 287 lines; one process-owned Steam SDK Scope: native load, App ID environment, init/shutdown, callback dispatch, identity, overlay and window attachment share the native handle, overlay state and open flag.
 import { Effect, Exit, Scope } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import type { BrowserWindow } from "electron";

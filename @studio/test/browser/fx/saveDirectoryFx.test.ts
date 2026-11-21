@@ -1,4 +1,4 @@
-// long-file: 253 lines; two saveDirectoryFx stream-save scenarios on one inline fixture whose fetch and manifest stubs check lease and close ordering in place.
+// long-file: 253 lines; saveDirectoryFx stream-save scenarios (hashing, content-hash check, transfer and writer failures, held-phase interruption, cleanup Cause) on one inline fixture whose fetch and manifest stubs check lease and close ordering in place.
 import { Cause, Effect, Exit } from "effect";
 import { createHash } from "node:crypto";
 import { describe, expect, it, onTestFinished, vi } from "vitest";

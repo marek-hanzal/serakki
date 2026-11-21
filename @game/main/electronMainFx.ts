@@ -1,4 +1,4 @@
-// long-file: 407 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 392 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope } from "effect";
 import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";

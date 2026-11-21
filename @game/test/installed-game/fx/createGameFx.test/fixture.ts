@@ -10,8 +10,10 @@ import { SimpleModePreferences } from "~/application-settings/service/SimpleMode
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-import { Effect } from "effect";
-import { vi } from "vitest";
+import { Effect, Exit, Scope } from "effect";
+import { afterEach, beforeEach, vi } from "vitest";
+import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
+import { installTestImageBitmap } from "~test/game-directory-support/fn/installTestImageBitmap";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -21,7 +23,6 @@ import {
 	testGameDirectoryConfig,
 } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
-
 
 export const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
@@ -189,4 +190,23 @@ export const createStorages = async (version = "1.0", introduction?: string) => 
 		},
 		saveStorage,
 	};
+};
+
+/** Registers the per-test Worker transport stub that every createGameFx session test runs on and returns the reader of its Scope. */
+export const installWorkerTransportFn = () => {
+	let transportScope: Scope.Closeable;
+	beforeEach(async () => {
+		installTestImageBitmap();
+		transportScope = Effect.runSync(Scope.make());
+		const transport = await Effect.runPromise(
+			createGameWorkerTransportFixtureFx().pipe(Scope.provide(transportScope)),
+		);
+		vi.stubGlobal("Worker", transport.Worker);
+	});
+	afterEach(async () => {
+		await Effect.runPromise(Scope.close(transportScope, Exit.void));
+		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
+	});
+	return () => transportScope;
 };

@@ -1,3 +1,4 @@
+// long-file: 283 lines; one trusted-renderer policy: origin pinning, navigation and webview blocking, permissions, file-system grants, external links and IPC sender trust share the trusted origin and registered renderer.
 import { shell } from "electron";
 import { isAbsolute, relative, sep } from "node:path";
 import type {

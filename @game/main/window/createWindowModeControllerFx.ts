@@ -1,3 +1,4 @@
+// long-file: 291 lines; one window-mode state machine: windowed and fullscreen requests, native transition timeouts, passive OS events and mode publication share one pending-request slot and published mode.
 import { screen, type BrowserWindow } from "electron";
 import { Cause, Deferred, Effect, Exit, FiberHandle, Scope, SynchronizedRef } from "effect";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
