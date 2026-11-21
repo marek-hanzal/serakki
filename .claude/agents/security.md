@@ -12,8 +12,8 @@ Start from `docs/engineering/architecture.md` ("Electron and security", "Process
 
 - **Electron:** trusted origin admission, navigation/popup/frame denial, permission grants for user-selected directories, IPC validation of WebContents, frame and URL (`@game/main/security`, `@studio/main`), preload contracts (`@game/contract`, `@studio/contract`).
 - **Loopback servers:** Game (32311) and Studio (32310) HTTP with launch-scoped cookie and origin checks; Studio MCP is unauthenticated by design on `127.0.0.1` (`docs/domains/authoring-mcp.md`). Check what a local web page or another local process can reach.
-- **Untrusted content:** community serapacks and imported media are attacker-controlled input: `pack.json` admission, Markdown rendering, media decoding, path handling, resource URLs, size bounds.
-- **Native and install surfaces:** Steam SDK addon, the C++ engine reading SKB2 bytes, hard reset deleting the data root.
+- **Serapack content:** packs, including community ones from Steam Workshop or direct import, are trusted for gameplay validity (Build output, community-reviewed); Game does not re-validate their semantics and the engine may assume a valid catalog. Host safety still treats their bytes as untrusted: `GamePackSchema` parsing, resource path derivation, Markdown rendering, media decoding, resource URLs and size bounds must never let a pack escape its directory, execute code or exhaust the host.
+- **Native and install surfaces:** Steam SDK addon, the C++ engine reading SKB3 bytes, hard reset deleting the data root.
 - **Supply chain and secrets:** npm dependencies per module, pinned native toolchains, `infra/` (encrypted secrets, Terraform state), `.steam/publisher.local`.
 
 ## How you work
