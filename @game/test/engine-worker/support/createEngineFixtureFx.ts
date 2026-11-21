@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { EngineBinding } from "~/engine-worker/type/EngineBinding";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
@@ -78,7 +79,37 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 				),
 			),
 		);
-	const readCheckpointFn = () => CheckpointSchema.parse(binding.decodeFn(engine.snapshot()));
+	const queryFn = (op: keyof typeof Skb3.Query, payload: unknown) =>
+		binding.decodeFn(
+			engine.query(
+				binding.encodeFn({
+					op: Skb3.Query[op],
+					payload,
+				}),
+			),
+		);
+	/** The live checkpoint: the durable save read with the World's transient holds from Studio inspection. */
+	const readCheckpointFn = () => {
+		const saved = CheckpointSchema.parse(queryFn("checkpoint.save", {}));
+		const inspected = z
+			.object({
+				value: z.object({
+					kind: z.literal("world"),
+					value: z.unknown(),
+				}),
+			})
+			.parse(
+				queryFn("studio.inspectState", {
+					focus: {
+						kind: "world",
+					},
+				}),
+			);
+		return CheckpointSchema.parse({
+			...saved,
+			state: inspected.value.value,
+		});
+	};
 	/** Asserts an admitted finite command and returns its result. */
 	const resultFn = (reply: NativeCommandReplySchema.Type) => {
 		if (reply.outcome.kind !== "ok")

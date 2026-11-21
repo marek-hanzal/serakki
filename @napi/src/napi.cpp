@@ -216,15 +216,6 @@ napi_value NAPI_CDECL js_command(napi_env env, napi_callback_info info) noexcept
     });
 }
 
-napi_value NAPI_CDECL js_snapshot(napi_env env, napi_callback_info info) noexcept {
-    return guard_napi(env, [&] {
-        const Args args(env, info);
-        auto &h = unwrap_holder(env, args.recv);
-        h.require().write_snapshot(h.writer, true);
-        return copy_out(env, h.writer);
-    });
-}
-
 napi_value NAPI_CDECL js_query(napi_env env, napi_callback_info info) noexcept {
     return guard_napi(env, [&] {
         const Args args(env, info);
@@ -268,11 +259,10 @@ napi_value NAPI_CDECL js_inspect_world(napi_env env, napi_callback_info info) no
 
 napi_value init_addon(napi_env env, napi_value exports) noexcept {
     return guard_napi(env, [&] {
-        constexpr std::array<napi_property_descriptor, 6> methods{{
+        constexpr std::array<napi_property_descriptor, 5> methods{{
             {"command", nullptr, js_command, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"query", nullptr, js_query, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"control", nullptr, js_control, nullptr, nullptr, nullptr, napi_default_method, nullptr},
-            {"snapshot", nullptr, js_snapshot, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"free", nullptr, js_free, nullptr, nullptr, nullptr, napi_default_method, nullptr},
             {"inspectWorld", nullptr, js_inspect_world, nullptr, nullptr, nullptr, napi_default_method, nullptr},
         }};

@@ -50,7 +50,14 @@ export const prepareEngineBenchmarkFx = (
 					assert.equal(reply.outcome.kind, "ok", "Finite C++ setup command failed");
 				});
 			const checkpointFx = Effect.sync(() => {
-				const raw = binding.decodeFn(engine.snapshot());
+				const raw = binding.decodeFn(
+					engine.query(
+						binding.encodeFn({
+							op: Skb3.Query["checkpoint.save"],
+							payload: {},
+						}),
+					),
+				);
 				const checkpoint = CheckpointSchema.parse(raw);
 				assert.deepEqual(checkpoint, raw, "Setup checkpoint reader repaired data");
 				return checkpoint;

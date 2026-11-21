@@ -68,7 +68,14 @@ export const runPreparedEngineBenchmarkFx = (
 			(engine) => Effect.sync(() => engine.free()),
 		);
 		const readCheckpointFx = Effect.sync(() => {
-			const raw = binding.decodeFn(engine.snapshot());
+			const raw = binding.decodeFn(
+				engine.query(
+					binding.encodeFn({
+						op: Skb3.Query["checkpoint.save"],
+						payload: {},
+					}),
+				),
+			);
 			const parsed = CheckpointSchema.parse(raw);
 			assert.deepEqual(parsed, raw, "Benchmark checkpoint reader repaired data");
 			return parsed;

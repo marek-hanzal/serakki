@@ -39,7 +39,6 @@ Every reader validates complete consumption (no trailing bytes), canonical primi
 | `1` | `command` | Bidirectional | Execute command request / command reply |
 | `2` | `query` | Bidirectional | Execute read-only query / query reply |
 | `3` | `control` | Bidirectional | Execute ephemeral control / control reply |
-| `4` | `snapshot` | Engine → Host | Complete detached `Checkpoint` (includes live holds) |
 | `5` | `inspection` | Engine → Host | World invariant inspection report |
 | `6` | `failure` | Engine → Host | Out-of-band failure envelope (`nativeError` / WASM status 1) |
 | `7` | `value` | Host-local | Standalone tagged `value` (rejected by engine entrypoints) |
@@ -368,9 +367,6 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 | `131` | `publication.reset` | *(empty)* | *(empty → `{}`)* |
 
 ---
-
-## `MessageKind::snapshot` (`4`, Engine → Host)
-1. `Checkpoint` (live holds preserved)
 
 ## `MessageKind::inspection` (`5`, Engine → Host)
 1. `engine: text`

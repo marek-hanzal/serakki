@@ -85,7 +85,6 @@ class Session {
 
     void execute_command(std::string_view bytes);
     void write_command_reply(Skb3Writer &w, std::optional<double> core_ms) const;
-    void write_snapshot(Skb3Writer &w, bool include_hold = true) const;
     void handle_query(std::string_view bytes, Skb3Writer &w);
     void handle_control(std::string_view bytes, Skb3Writer &w);
     void write_world_inspection(Skb3Writer &w) const;
@@ -120,7 +119,7 @@ class Session {
     void cleanup_interaction(std::uint64_t id);
     void project_receipts(Identity original_current);
 
-    void write_checkpoint_body(Skb3Writer &w, bool include_hold) const;
+    void write_checkpoint_body(Skb3Writer &w) const;
     void write_context(Skb3Writer &w) const;
     void begin_read_reply(Skb3Writer &w, skb3::QueryOp op) const;
 

@@ -1874,9 +1874,6 @@ export function decodeEngineMessageFn(
 			case Skb3.MessageKind.Control:
 				value = controlReplyFn(reader);
 				break;
-			case Skb3.MessageKind.Snapshot:
-				value = checkpointFn(reader);
-				break;
 			case Skb3.MessageKind.Inspection: {
 				const engine = textFn(reader);
 				const worldIntegrity = boolFn(reader);

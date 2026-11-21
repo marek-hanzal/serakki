@@ -5,11 +5,21 @@ import { createEngineFixtureFx } from "~test/engine-worker/support/createEngineF
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { EngineErrorCode } from "~/engine-worker/constant/EngineErrorCode";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
+import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	createMalformedCommandInputsFn,
 	createMalformedRawValueQueriesFn,
 } from "./nativeSkb3Admission.test/fixture";
+
+/** Reads the durable checkpoint bytes through the engine's save query. */
+const saveFn = (engine: GameEngine, encodeFn: (value: unknown) => Uint8Array) =>
+	engine.query(
+		encodeFn({
+			op: Skb3.Query["checkpoint.save"],
+			payload: {},
+		}),
+	);
 
 const engineFx = () =>
 	createEngineFixtureFx({
@@ -32,7 +42,7 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 		Effect.scoped(
 			Effect.gen(function* () {
 				const { binding, engine, commandFn } = yield* engineFx();
-				const before = engine.snapshot();
+				const before = saveFn(engine, binding.encodeFn);
 				const refusalFn = (fn: () => Uint8Array) => {
 					try {
 						return binding.decodeFn(fn());
@@ -89,7 +99,7 @@ it("refuses malformed SKB3 input and unknown command op codes before dispatch wi
 						},
 					})),
 				);
-				expect(engine.snapshot()).toEqual(before);
+				expect(saveFn(engine, binding.encodeFn)).toEqual(before);
 				expect(
 					commandFn({
 						op: "game.acknowledgeEntry",

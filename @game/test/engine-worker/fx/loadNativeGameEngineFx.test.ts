@@ -1,3 +1,4 @@
+import type { GameEngine } from "~/engine-worker/type/GameEngine";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
 import { expect, it } from "@effect/vitest";
@@ -8,6 +9,15 @@ import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEng
 import { NativeCommandReplySchema } from "~/engine-worker/schema/NativeCommandReplySchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readCoreGameConfigFn } from "~/game-config/fn/readCoreGameConfigFn";
+
+/** Reads the durable checkpoint bytes through the engine's save query. */
+const saveFn = (engine: GameEngine, encodeFn: (value: unknown) => Uint8Array) =>
+	engine.query(
+		encodeFn({
+			op: Skb3.Query["checkpoint.save"],
+			payload: {},
+		}),
+	);
 
 it.effect(
 	"admits sliced input and keeps returned bytes owned through rejection, later calls and free",
@@ -40,7 +50,7 @@ it.effect(
 				Effect.sync(() => binding.createFn(input)),
 				(value) => Effect.sync(() => value.free()),
 			);
-			const concurrentBefore = concurrent.snapshot().slice();
+			const concurrentBefore = saveFn(concurrent, binding.encodeFn).slice();
 			padded.fill(0);
 			const start = engine.command(
 				binding.encodeFn({
@@ -49,7 +59,7 @@ it.effect(
 				}),
 			);
 			expect(NativeCommandReplySchema.parse(binding.decodeFn(start)).outcome.kind).toBe("ok");
-			const held = engine.snapshot();
+			const held = saveFn(engine, binding.encodeFn);
 			const before = held.slice();
 
 			const detached = new Uint8Array(8);
@@ -82,7 +92,7 @@ it.effect(
 					return true;
 				},
 			);
-			expect(engine.snapshot()).toEqual(before);
+			expect(saveFn(engine, binding.encodeFn)).toEqual(before);
 
 			const reply = engine.command(
 				binding.encodeFn({
@@ -91,7 +101,7 @@ it.effect(
 				}),
 			);
 			expect(NativeCommandReplySchema.parse(binding.decodeFn(reply)).outcome.kind).toBe("ok");
-			const updated = engine.snapshot();
+			const updated = saveFn(engine, binding.encodeFn);
 			expect(binding.decodeFn(updated)).toMatchObject({
 				state: {
 					entrySeen: true,
@@ -99,15 +109,15 @@ it.effect(
 			});
 			const updatedCopy = updated.slice();
 			updated.fill(0);
-			expect(engine.snapshot()).toEqual(updatedCopy);
+			expect(saveFn(engine, binding.encodeFn)).toEqual(updatedCopy);
 			engine.free();
 			engine.free();
-			expect(() => engine.snapshot()).toThrow(
+			expect(() => saveFn(engine, binding.encodeFn)).toThrow(
 				expect.objectContaining({
 					code: EngineErrorCode.NativeEngineFailure,
 				}),
 			);
 			expect(held).toEqual(before);
-			expect(concurrent.snapshot()).toEqual(concurrentBefore);
+			expect(saveFn(concurrent, binding.encodeFn)).toEqual(concurrentBefore);
 		}),
 );

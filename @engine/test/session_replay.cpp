@@ -41,7 +41,7 @@ static std::unique_ptr<Session> make_session(
         for (std::uint32_t word = 1; word <= 4; ++word) w.varint(word);
     } else {
         w.u8(1); // restore (positional Checkpoint)
-        write_body(w, checkpoint);
+        for (const auto byte : checkpoint) w.u8(byte);
     }
     return Session::create(as_wire_string(w));
 }
@@ -58,13 +58,28 @@ static Skb3Writer command(Session &session, skb3::CommandOp op, const auto &writ
     return reply;
 }
 
-static Skb3Writer checkpoint(const Session &session) {
-    Skb3Writer w;
-    session.write_snapshot(w, false);
-    return w;
+static Skb3Writer checkpoint(Session &session) {
+    Skb3Writer q;
+    q.begin(skb3::MessageKind::query);
+    q.varint(static_cast<std::uint64_t>(skb3::QueryOp::checkpoint_save));
+    Skb3Writer reply;
+    session.handle_query(as_wire_string(q), reply);
+    return reply;
 }
 
-struct DecodedSnap {
+/** Positions a reader at the Checkpoint body of a `checkpoint.save` query reply. */
+static Skb3Reader read_checkpoint(const Skb3Writer &reply) {
+    Skb3Reader r(reply.bytes());
+    r.read_header(skb3::MessageKind::query);
+    NEON_CHECK(r.varint() == static_cast<std::uint64_t>(skb3::QueryOp::checkpoint_save));
+    return r;
+}
+
+static std::span<const std::uint8_t> checkpoint_body(const Skb3Writer &reply) {
+    return reply.bytes().last(read_checkpoint(reply).remaining());
+}
+
+struct DecodedCheckpoint {
     struct Item {
         Identity id = 0;
         std::vector<std::pair<DefUid, double>> counters;
@@ -78,9 +93,8 @@ struct DecodedSnap {
     std::vector<Job> jobs;
 };
 
-static DecodedSnap decode_snapshot(const Skb3Writer &snap) {
-    Skb3Reader r(snap.bytes());
-    r.read_header(skb3::MessageKind::snapshot);
+static DecodedCheckpoint decode_checkpoint(const Skb3Writer &reply) {
+    Skb3Reader r = read_checkpoint(reply);
     (void)r.safe_int(false); // seq
     (void)r.safe_int(false); // cursor
     for (int i = 0; i < 4; ++i) (void)r.safe_int(false); // random
@@ -96,10 +110,10 @@ static DecodedSnap decode_snapshot(const Skb3Writer &snap) {
         (void)r.uid();
         (void)r.uid();
     }
-    DecodedSnap out;
+    DecodedCheckpoint out;
     const std::size_t it_n = r.count(7);
     for (std::size_t i = 0; i < it_n; ++i) {
-        DecodedSnap::Item it{};
+        DecodedCheckpoint::Item it{};
         it.id = r.safe_int(true);
         (void)r.safe_int(true); // rev
         const std::uint8_t ifl = r.flags(7U);
@@ -169,7 +183,7 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     NEON_CHECK(std::ranges::equal(started.bytes(), other_start.bytes()));
 
     const auto initial_bytes = checkpoint(*uninterrupted);
-    const auto initial = decode_snapshot(initial_bytes);
+    const auto initial = decode_checkpoint(initial_bytes);
     NEON_CHECK(initial.items.size() == 2);
     const Identity owner = initial.items[0].id;
     const auto start_job = [owner](Skb3Writer &w) {
@@ -183,26 +197,26 @@ void test_session_checkpoint_replay(std::span<const std::uint8_t> config) {
     advance_both(*uninterrupted, *sibling, 7);
 
     const auto saved = checkpoint(*uninterrupted);
-    const auto saved_snap = decode_snapshot(saved);
-    NEON_CHECK(saved_snap.jobs.size() == 1);
-    const std::uint64_t remaining_ms = saved_snap.jobs[0].remaining_ms;
+    const auto saved_checkpoint = decode_checkpoint(saved);
+    NEON_CHECK(saved_checkpoint.jobs.size() == 1);
+    const std::uint64_t remaining_ms = saved_checkpoint.jobs[0].remaining_ms;
     NEON_CHECK(remaining_ms > 2 * kStepMs && remaining_ms % kStepMs == 0);
-    NEON_CHECK(saved_snap.items[0].schedule.size() == 1 && saved_snap.items[0].schedule[0].first == 201 &&
-               saved_snap.items[0].schedule[0].second == 200);
+    NEON_CHECK(saved_checkpoint.items[0].schedule.size() == 1 && saved_checkpoint.items[0].schedule[0].first == 201 &&
+               saved_checkpoint.items[0].schedule[0].second == 200);
 
-    auto restored = make_session(config, saved.bytes());
+    auto restored = make_session(config, checkpoint_body(saved));
     NEON_CHECK(std::ranges::equal(saved.bytes(), checkpoint(*restored).bytes()));
     advance_both(*uninterrupted, *restored, 1);
     advance_both(*uninterrupted, *restored, remaining_ms / kStepMs - 2);
-    const auto before_due = decode_snapshot(checkpoint(*restored));
+    const auto before_due = decode_checkpoint(checkpoint(*restored));
     NEON_CHECK(before_due.jobs.size() == 1 && before_due.jobs[0].remaining_ms == kStepMs);
 
     advance_both(*uninterrupted, *restored, 1);
-    const auto settled = decode_snapshot(checkpoint(*restored));
+    const auto settled = decode_checkpoint(checkpoint(*restored));
     NEON_CHECK(settled.jobs.empty());
     NEON_CHECK(settled.items[0].counters.size() == 1 && settled.items[0].counters[0].second == 17.0);
     advance_both(*uninterrupted, *restored, 3);
-    const auto continued = decode_snapshot(checkpoint(*restored));
+    const auto continued = decode_checkpoint(checkpoint(*restored));
     NEON_CHECK(continued.items[0].counters.size() == 1 && continued.items[0].counters[0].second == 18.0);
 
     Skb3Writer inspection;

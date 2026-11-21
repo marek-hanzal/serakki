@@ -45,16 +45,12 @@ InteractionTargetView read_target(Skb3Reader &r) noexcept {
 
 } // namespace
 
-void Session::write_checkpoint_body(Skb3Writer &w, bool include_hold) const {
+/** Durable checkpoint: ephemeral interaction holds never enter a save. */
+void Session::write_checkpoint_body(Skb3Writer &w) const {
     w.varint(seq_);
     w.varint(world_.identity_cursor());
     for (std::uint32_t word : rng_.words()) w.varint(word);
-    write_world_state(w, world_, include_hold);
-}
-
-void Session::write_snapshot(Skb3Writer &w, bool include_hold) const {
-    w.begin(skb3::MessageKind::snapshot);
-    write_checkpoint_body(w, include_hold);
+    write_world_state(w, world_, false);
 }
 
 void Session::write_context(Skb3Writer &w) const {
@@ -104,7 +100,7 @@ void Session::handle_query(std::string_view bytes, Skb3Writer &w) try {
         r.require_complete();
         w.begin(skb3::MessageKind::query);
         w.varint(static_cast<std::uint64_t>(op));
-        write_checkpoint_body(w, false); // Durable save omits ephemeral holds!
+        write_checkpoint_body(w);
         return;
     }
     case skb3::QueryOp::publication_context: {

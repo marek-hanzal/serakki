@@ -6,7 +6,6 @@ export const Skb3 = {
 		Command: 1,
 		Query: 2,
 		Control: 3,
-		Snapshot: 4,
 		Inspection: 5,
 		Failure: 6,
 		Value: 7,

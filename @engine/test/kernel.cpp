@@ -117,7 +117,7 @@ static void test_skb3_roundtrip() {
 
     // Compact f64 (short hundredths, -0.0 normalization, and long IEEE 754) + varint/zigzag
     Skb3Writer p;
-    p.begin(skb3::MessageKind::snapshot);
+    p.begin(skb3::MessageKind::value);
     p.varint(0);
     p.varint(kMaxSafeInt);
     p.zigzag(-1234567);
@@ -128,7 +128,7 @@ static void test_skb3_roundtrip() {
     p.hundredths_i64(4250); // 42.5 in pure integer path
 
     Skb3Reader pr(p.bytes());
-    pr.read_header(skb3::MessageKind::snapshot);
+    pr.read_header(skb3::MessageKind::value);
     NEON_CHECK(pr.varint() == 0);
     NEON_CHECK(pr.safe_int(true) == kMaxSafeInt);
     NEON_CHECK(pr.zigzag() == -1234567);

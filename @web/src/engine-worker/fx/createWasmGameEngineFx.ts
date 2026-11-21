@@ -255,7 +255,6 @@ export const createWasmGameEngineFx = Effect.fn("createWasmGameEngineFx")(functi
 				command: (...args: unknown[]) => requestBytesFn(1, args),
 				query: (...args: unknown[]) => requestBytesFn(2, args),
 				control: (...args: unknown[]) => requestBytesFn(3, args),
-				snapshot: () => executeFn(4, empty),
 				inspectWorld: () => executeFn(6, empty),
 				free: () => {
 					if (closed) return;

@@ -21,7 +21,6 @@ enum class MessageKind : std::uint8_t {
     command = 1,
     query = 2,
     control = 3,
-    snapshot = 4,
     inspection = 5,
     failure = 6,
     value = 7,

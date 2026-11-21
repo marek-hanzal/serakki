@@ -145,7 +145,7 @@ std::uint32_t serakki_create(std::uint32_t length) noexcept {
 }
 
 // Runs one finite operation on the reserved input: 1 command, 2 query, 3 control,
-// 4 snapshot, 6 inspectWorld; 4 and 6 require input length zero.
+// 6 inspectWorld; 6 requires input length zero.
 std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noexcept {
     return protect([&] {
         if (!session.engine || session.closed)
@@ -175,14 +175,10 @@ std::uint32_t serakki_request(std::uint32_t operation, std::uint32_t length) noe
         case 3:
             engine.handle_control(input, session.writer);
             break;
-        case 4:
         case 6:
             if (!input.empty())
                 throw Failure(WireErrorCode::invalid_message, "WASM read has no input.");
-            if (operation == 4)
-                engine.write_snapshot(session.writer);
-            else
-                engine.write_world_inspection(session.writer);
+            engine.write_world_inspection(session.writer);
             break;
         default:
             throw Failure(WireErrorCode::unsupported_operation, "Unknown WASM operation.");

@@ -16,7 +16,7 @@ it("keeps returned bytes owned when WASM memory grows and the instance closes", 
 						payload: {},
 					}).outcome.kind,
 				).toBe("ok");
-				const held = fixture.engine.snapshot();
+				const held = fixture.engine.inspectWorld();
 				const before = held.slice();
 
 				// Reserving a request larger than the image's initial 32 MiB grows linear memory.

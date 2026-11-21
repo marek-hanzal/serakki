@@ -1,3 +1,4 @@
+import { Skb3 } from "~/engine-worker/constant/Skb3";
 import { Effect } from "effect";
 import { z } from "zod";
 import { loadTestEngineBindingFx } from "~test/engine-worker/support/loadTestEngineBindingFx";
@@ -30,7 +31,14 @@ export const readEngineAdmissionFx = Effect.fnUntraced(function* ({
 			try: () => {
 				const engine = binding.createFn(bytes);
 				try {
-					return binding.decodeFn(engine.snapshot());
+					return binding.decodeFn(
+						engine.query(
+							binding.encodeFn({
+								op: Skb3.Query["checkpoint.save"],
+								payload: {},
+							}),
+						),
+					);
 				} finally {
 					engine.free();
 				}

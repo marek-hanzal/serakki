@@ -51,6 +51,16 @@ export const createEngineFixtureFx = Effect.fn("createEngineFixtureFx")(function
 					),
 				),
 			),
-		readCheckpointFn: () => CheckpointSchema.parse(binding.decodeFn(engine.snapshot())),
+		readCheckpointFn: () =>
+			CheckpointSchema.parse(
+				binding.decodeFn(
+					engine.query(
+						binding.encodeFn({
+							op: Skb3.Query["checkpoint.save"],
+							payload: {},
+						}),
+					),
+				),
+			),
 	};
 });

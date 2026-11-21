@@ -1,4 +1,4 @@
-// long-file: 613 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
+// long-file: 620 lines; intent dispatch and the Game Worker observation, watch, interaction and publication state it drives share one Session lifetime.
 import { Effect } from "effect";
 import { z } from "zod";
 import { Skb3 } from "~/engine-worker/constant/Skb3";
@@ -571,7 +571,14 @@ const openFn = (binding: EngineBinding, world: ParityWorld) => {
 					},
 					...(state
 						? {
-								state: binding.decodeFn(engine.snapshot()),
+								state: binding.decodeFn(
+									engine.query(
+										binding.encodeFn({
+											op: Skb3.Query["checkpoint.save"],
+											payload: {},
+										}),
+									),
+								),
 							}
 						: {}),
 					...(view
