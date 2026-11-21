@@ -140,7 +140,7 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 								weight: 1,
 								roll: [
 									{
-										chance: 1,
+										chance: 100,
 										outcome: [
 											{
 												type: "remove",

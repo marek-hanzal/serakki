@@ -1853,7 +1853,7 @@
 						"intervalMs": 90000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -1861,7 +1861,7 @@
 								]
 							},
 							{
-								"chance": 0.35,
+								"chance": 35,
 								"outcome": [
 									{
 										"itemUid": 2833260077,
@@ -5753,7 +5753,7 @@
 						"intervalMs": 30000,
 						"roll": [
 							{
-								"chance": 0.25,
+								"chance": 25,
 								"outcome": [
 									{
 										"itemUid": 2251401064,
@@ -7643,7 +7643,7 @@
 							"outcome": {
 								"roll": [
 									{
-										"chance": 1,
+										"chance": 100,
 										"outcome": [
 											{
 												"itemUid": 1309376142,
@@ -7658,7 +7658,7 @@
 										]
 									},
 									{
-										"chance": 0.2,
+										"chance": 20,
 										"outcome": [
 											{
 												"itemUid": 2845038645,
@@ -7673,7 +7673,7 @@
 										]
 									},
 									{
-										"chance": 0.35,
+										"chance": 35,
 										"outcome": [
 											{
 												"itemUid": 1127119725,
@@ -12928,7 +12928,7 @@
 							"outcome": {
 								"roll": [
 									{
-										"chance": 0.25,
+										"chance": 25,
 										"outcome": [
 											{
 												"itemUid": 3367997629,
@@ -14836,7 +14836,7 @@
 						"intervalMs": 30000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -14844,7 +14844,7 @@
 								]
 							},
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"itemUid": 253383074,
@@ -14879,7 +14879,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 1475106465,
@@ -15576,7 +15576,7 @@
 							"outcome": {
 								"roll": [
 									{
-										"chance": 1,
+										"chance": 100,
 										"outcome": [
 											{
 												"counterUid": 3492154647,
@@ -15586,7 +15586,7 @@
 										]
 									},
 									{
-										"chance": 0.15,
+										"chance": 15,
 										"outcome": [
 											{
 												"itemUid": 4077235821,
@@ -21547,7 +21547,7 @@
 							"available": 1275626896,
 							"roll": [
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"counterUid": 1267726984,
@@ -21557,7 +21557,7 @@
 									]
 								},
 								{
-									"chance": 0.5,
+									"chance": 50,
 									"outcome": [
 										{
 											"itemUid": 658421589,
@@ -28851,7 +28851,7 @@
 						"intervalMs": 720000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -28859,7 +28859,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 2833260077,
@@ -29638,7 +29638,7 @@
 						"intervalMs": 180000,
 						"roll": [
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 658421589,
@@ -34730,7 +34730,7 @@
 						"intervalMs": 240000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -34738,7 +34738,7 @@
 								]
 							},
 							{
-								"chance": 0.75,
+								"chance": 75,
 								"outcome": [
 									{
 										"itemUid": 2833260077,
@@ -41465,7 +41465,7 @@
 						"intervalMs": 1000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -41473,7 +41473,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 658421589,
@@ -42625,7 +42625,7 @@
 									{
 										"roll": [
 											{
-												"chance": 0.75,
+												"chance": 75,
 												"outcome": [
 													{
 														"itemUid": 2550253720,
@@ -42646,7 +42646,7 @@
 									{
 										"roll": [
 											{
-												"chance": 0.75,
+												"chance": 75,
 												"outcome": [
 													{
 														"itemUid": 2829808629,
@@ -42667,7 +42667,7 @@
 									{
 										"roll": [
 											{
-												"chance": 0.75,
+												"chance": 75,
 												"outcome": [
 													{
 														"itemUid": 619748000,
@@ -42688,7 +42688,7 @@
 									{
 										"roll": [
 											{
-												"chance": 0.75,
+												"chance": 75,
 												"outcome": [
 													{
 														"itemUid": 2499074090,
@@ -49703,7 +49703,7 @@
 						"intervalMs": 120000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "remove"
@@ -49711,7 +49711,7 @@
 								]
 							},
 							{
-								"chance": 0.6,
+								"chance": 60,
 								"outcome": [
 									{
 										"itemUid": 2833260077,
@@ -53253,7 +53253,7 @@
 							"outcome": {
 								"roll": [
 									{
-										"chance": 1,
+										"chance": 100,
 										"outcome": [
 											{
 												"itemUid": 2845038645,
@@ -53268,7 +53268,7 @@
 										]
 									},
 									{
-										"chance": 0.5,
+										"chance": 50,
 										"outcome": [
 											{
 												"itemUid": 1127119725,
@@ -53319,7 +53319,7 @@
 							"outcome": {
 								"roll": [
 									{
-										"chance": 1,
+										"chance": 100,
 										"outcome": [
 											{
 												"itemUid": 2845038645,
@@ -53334,7 +53334,7 @@
 										]
 									},
 									{
-										"chance": 0.5,
+										"chance": 50,
 										"outcome": [
 											{
 												"itemUid": 1127119725,
@@ -57621,7 +57621,7 @@
 						"receiver": {
 							"roll": [
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"itemUid": 1913149774,
@@ -57630,7 +57630,7 @@
 									]
 								},
 								{
-									"chance": 0.5,
+									"chance": 50,
 									"outcome": [
 										{
 											"itemUid": 1475106465,
@@ -57645,7 +57645,7 @@
 									]
 								},
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"itemUid": 1092911518,
@@ -60659,7 +60659,7 @@
 						"intervalMs": 5000,
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"itemUid": 1399812146,
@@ -60674,7 +60674,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 3069320851,
@@ -60689,7 +60689,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"itemUid": 2254321458,
@@ -61593,7 +61593,7 @@
 						"receiver": {
 							"roll": [
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"itemUid": 3069320851,
@@ -61602,7 +61602,7 @@
 									]
 								},
 								{
-									"chance": 0.5,
+									"chance": 50,
 									"outcome": [
 										{
 											"itemUid": 1475106465,
@@ -66869,7 +66869,7 @@
 						"receiver": {
 							"roll": [
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"itemUid": 1451647745,
@@ -66878,7 +66878,7 @@
 									]
 								},
 								{
-									"chance": 1,
+									"chance": 100,
 									"outcome": [
 										{
 											"itemUid": 604986417,
@@ -66893,7 +66893,7 @@
 									]
 								},
 								{
-									"chance": 0.5,
+									"chance": 50,
 									"outcome": [
 										{
 											"itemUid": 658421589,

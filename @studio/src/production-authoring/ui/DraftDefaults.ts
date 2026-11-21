@@ -19,7 +19,7 @@ const itemOutcome = {
 const drops: z.infer<typeof OutcomeSchema>[] = [];
 
 const roll = {
-	chance: 1,
+	chance: 100,
 	outcome: drops,
 } satisfies ProductionDraft.Roll;
 

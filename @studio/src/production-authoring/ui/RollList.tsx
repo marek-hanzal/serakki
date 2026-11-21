@@ -104,7 +104,7 @@ export const RollList = ({
 				itemLabelFn={(rollIndex) => {
 					const roll = value[rollIndex];
 					const { label } = rollSummaries[rollIndex];
-					return `Roll ${rollIndex + 1} · ${Number((roll.chance * 100).toFixed(6))}% — ${label || "No outcome configured."}`;
+					return `Roll ${rollIndex + 1} · ${roll.chance}% — ${label || "No outcome configured."}`;
 				}}
 				itemSearchTermsFn={(rollIndex) => rollSummaries[rollIndex].searchTerms}
 				renderItemContentFn={(rollIndex, label) => (

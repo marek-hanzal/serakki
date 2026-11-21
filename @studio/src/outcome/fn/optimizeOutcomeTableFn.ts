@@ -8,7 +8,7 @@ import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSche
 type Block = z.infer<typeof OutcomeSequenceSchema> | z.infer<typeof OutcomeRollsSchema>;
 
 const optimizeBlockFn = (block: Block): Block => {
-	if (block.type === "sequence" || block.roll.some(({ chance }) => chance !== 1)) return block;
+	if (block.type === "sequence" || block.roll.some(({ chance }) => chance !== 100)) return block;
 	const [first, ...rest] = block.roll;
 	return {
 		type: "sequence",
@@ -19,7 +19,7 @@ const optimizeBlockFn = (block: Block): Block => {
 	};
 };
 
-/** Certainty can remove rolls; chance zero retains its seeded draw.
+/** Guaranteed rolls can become a sequence because they spend no draw.
  * Only existing leaves are rearranged, preserving the participant's admitted operation subset. */
 export function optimizeOutcomeTableFn(
 	outcome: InteractionBranchSchema.Type,

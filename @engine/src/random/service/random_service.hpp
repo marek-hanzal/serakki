@@ -37,9 +37,10 @@ class RandomService {
     [[nodiscard]] Word word() noexcept;
 
     /**
-     * Uses one word to sample the half-open interval [0, 1).
+     * Maps one stream word to a ticket in [0, count) for a positive count.
+     * A single ticket leaves the stream untouched.
      */
-    [[nodiscard]] double unit() noexcept;
+    [[nodiscard]] std::uint64_t below(std::uint64_t count) noexcept;
 
     /**
      * Samples a safe-integer range from first through last. With exclusive

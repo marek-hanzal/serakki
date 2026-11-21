@@ -47,7 +47,7 @@ const setupFx = Effect.fn(function* (
 		outcome: OutcomePlanSchema.parse({
 			type: "roll",
 			roll: rolls.map((outcome) => ({
-				chance: 1,
+				chance: 100,
 				outcome,
 			})),
 		}),

@@ -1,4 +1,4 @@
-// long-file: 435 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
+// long-file: 434 lines; two-phase immutable Outcome plan resolution with exact RNG draw ordering.
 #include "outcome/planner.hpp"
 
 #include "error/failure.hpp"
@@ -16,7 +16,7 @@
 #include "slot/schema/slot.hpp"
 
 #include <algorithm>
-#include <cmath>
+#include <cstdint>
 #include <tuple>
 #include <type_traits>
 #include <compare>
@@ -194,12 +194,10 @@ void OutcomePlanner::prepare_admitted(
         if (eligible_.size() == 1) {
             chosen = eligible_.front();
         } else {
-            double total = 0.0;
+            std::uint64_t total = 0;
             for (const auto *cb : eligible_) total += admit(cb->weight);
-            if (!std::isfinite(total))
-                throw Failure(WireErrorCode::invalid_runtime, "Total weight is not finite.");
-            const double ticket = random.unit() * total;
-            double boundary = 0.0;
+            const auto ticket = random.below(total);
+            std::uint64_t boundary = 0;
             chosen = eligible_.back();
             for (const auto *cb : eligible_) {
                 boundary += admit(cb->weight);
@@ -422,8 +420,9 @@ void OutcomePlanner::prepare_admitted(
         for (const auto &ef : cfg_.effects(entries)) resolve_effect(ef);
     } else if (cform == OutcomeForm::rolls) {
         for (const auto &cg : cfg_.chances(entries)) {
-            const double thr = admit(cg.chance);
-            if (thr == 1.0 || (thr != 0.0 && random.unit() < thr)) {
+            const auto percent = admit(cg.chance);
+            if (percent == ChanceGroup::kPercentScale ||
+                (percent != 0 && random.below(ChanceGroup::kPercentScale) < percent)) {
                 for (const auto &ef : cfg_.effects(admit(cg.effects))) resolve_effect(ef);
             }
         }

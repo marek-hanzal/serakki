@@ -24089,7 +24089,7 @@
 						"type": "roll",
 						"roll": [
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"type": "item",
@@ -56364,7 +56364,7 @@
 						"type": "roll",
 						"roll": [
 							{
-								"chance": 1,
+								"chance": 100,
 								"outcome": [
 									{
 										"type": "move"
@@ -56372,7 +56372,7 @@
 								]
 							},
 							{
-								"chance": 0.5,
+								"chance": 50,
 								"outcome": [
 									{
 										"type": "move"

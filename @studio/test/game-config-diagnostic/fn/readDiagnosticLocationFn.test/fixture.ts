@@ -21,7 +21,7 @@ export const config = prepareGameConfigFn({
 							weight: 1,
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "time",
@@ -67,7 +67,7 @@ export const targetPlanItem = ItemSchema.parse({
 						weight: 1,
 						roll: [
 							{
-								chance: 0.5,
+								chance: 50,
 								outcome: [
 									{
 										type: "space" as const,

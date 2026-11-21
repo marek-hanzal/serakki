@@ -39,7 +39,7 @@ const tableFn = (outcome: readonly z.infer<typeof OutcomeSchema>[]) =>
 				weight: 1,
 				roll: [
 					{
-						chance: 1 as const,
+						chance: 100 as const,
 						outcome,
 					},
 				],

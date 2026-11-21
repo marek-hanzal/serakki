@@ -5,9 +5,6 @@ import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberContr
 import { useFormValidationIssues } from "~studio/item-authoring/ui/useFormValidationIssues";
 import { OutcomeList } from "~studio/production-authoring/ui/OutcomeList";
 
-const readChancePercentFn = (chance: number) => Number((chance * 100).toFixed(6));
-const readChanceFn = (chancePercent: number) => chancePercent / 100;
-
 /** Composes controlled Roll values and Outcomes without owning a panel host or draft. */
 export const RollControl = ({
 	initialOutcomeIndex,
@@ -30,19 +27,18 @@ export const RollControl = ({
 				description={
 					<Markdown>
 						{
-							"How likely this group of results is to happen. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
+							"How likely this group of results is to happen, in whole percentages. **0%** always skips it; **100%** always passes the chance check. The whole group shares one check, but each result can still be skipped by its own Enable or Disable Condition."
 						}
 					</Markdown>
 				}
 				label="Chance (%)"
-				value={readChancePercentFn(roll.chance)}
+				value={roll.chance}
 				min={0}
 				max={100}
-				step={0.1}
-				onChangeFn={(chancePercent) =>
+				onChangeFn={(chance) =>
 					onChangeFn({
 						...roll,
-						chance: readChanceFn(chancePercent),
+						chance,
 					})
 				}
 			/>

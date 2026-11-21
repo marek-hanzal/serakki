@@ -18,10 +18,10 @@ Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,
 });
 
-it("preserves a fractional percent when authoring a rare outcome roll", async () => {
-	const percent = 0.125;
+it("writes the entered whole percentage into the authored roll", async () => {
+	const percent = 1;
 	const initial = OutcomeRollSchema.parse({
-		chance: 0.5,
+		chance: 50,
 		outcome: [
 			{
 				type: "space",
@@ -58,7 +58,7 @@ it("preserves a fractional percent when authoring a rare outcome roll", async ()
 			);
 		});
 		const edited = OutcomeRollSchema.parse(onChangeFn.mock.lastCall?.[0]);
-		expect(edited.chance).toBe(percent / 100);
+	expect(edited.chance).toBe(percent);
 		expect(edited.outcome).toEqual(initial.outcome);
 		await act(async () =>
 			root.render(

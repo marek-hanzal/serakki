@@ -58,7 +58,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 
 			roll: [
 				{
-					chance: 1,
+					chance: 100,
 					outcome: [
 						{
 							...move,
@@ -66,7 +66,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 					],
 				},
 				{
-					chance: 1,
+					chance: 100,
 					outcome: [
 						{
 							...drop,
@@ -84,7 +84,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 
 					roll: [
 						{
-							chance: 1,
+							chance: 100,
 							outcome: [
 								{
 									...move,
@@ -110,7 +110,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 							],
 						},
 						{
-							chance: 0.5,
+							chance: 50,
 							outcome: [
 								{
 									...move,
@@ -130,7 +130,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 
 					roll: [
 						{
-							chance: 0.5,
+							chance: 1,
 							outcome: [
 								{
 									...drop,
@@ -153,7 +153,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 				type: "roll",
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							drop,
 							drop,
@@ -197,7 +197,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 							],
 						},
 						{
-							chance: 0.5,
+							chance: 50,
 							outcome: [
 								move,
 							],
@@ -211,7 +211,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 
 			roll: [
 				{
-					chance: 0.5,
+					chance: 1,
 					outcome: [
 						drop,
 					],
@@ -245,7 +245,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			type: "roll",
 			roll: [
 				{
-					chance: 1,
+					chance: 100,
 					outcome: [
 						{
 							...move,
@@ -264,7 +264,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 					available: U.mixed,
 					roll: [
 						{
-							chance: 1,
+							chance: 100,
 							outcome: [
 								{
 									...move,

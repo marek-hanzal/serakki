@@ -20,7 +20,7 @@ it("keeps Production and Interval Move targets distinct from Self through admiss
 					weight: 1,
 					roll: [
 						{
-							chance: 1,
+							chance: 100,
 							outcome: [
 								{
 									type: "move",

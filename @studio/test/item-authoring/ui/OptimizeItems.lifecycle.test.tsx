@@ -73,7 +73,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 						type: "roll",
 						roll: [
 							{
-								chance: 1,
+								chance: 100,
 								outcome: [
 									{
 										type: "time",

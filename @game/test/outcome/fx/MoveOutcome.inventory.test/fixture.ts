@@ -53,14 +53,14 @@ export const configFn = (
 		type: "roll",
 		roll: [
 			{
-				chance: 1,
+				chance: 100,
 				outcome: [
 					reset,
 					output,
 				],
 			},
 			{
-				chance: 1,
+				chance: 100,
 				outcome: [
 					selfDrop,
 				],

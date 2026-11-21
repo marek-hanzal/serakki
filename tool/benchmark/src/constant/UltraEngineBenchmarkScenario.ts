@@ -3,7 +3,7 @@ import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkSce
 /** Synchronized material Jobs and renewal concentrate work in the same tick. */
 export const UltraEngineBenchmarkScenario = {
 	name: "ultra-64",
-	version: 1,
+	version: 2,
 	current: 0,
 	ultra: true,
 	rooms: Array.from(

@@ -1,4 +1,4 @@
-// long-file: 261 lines; one draw-order table: each row pins the stream words a roll rule spends, read side by side; the formatter expands the seeds.
+// long-file: 261 lines; one draw-order table compares the stream position and effects of each roll rule.
 import { expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import type { z } from "zod";
@@ -6,18 +6,18 @@ import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomState
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { RollTestUids as L, completeRollFx, counterFn } from "./RollDraws.test/fixture";
 
-const grouped: z.input<typeof OutcomePlanSchema> = {
+const groupedFn = (chance: number): z.input<typeof OutcomePlanSchema> => ({
 	type: "roll",
 	roll: [
 		{
-			chance: 0.5,
+			chance,
 			outcome: [
 				counterFn(1),
 				counterFn(2),
 			],
 		},
 	],
-};
+});
 const seed: GameRandomStateSchema.Type = [
 	1,
 	2,
@@ -79,7 +79,7 @@ it.effect.each<{
 		],
 	},
 	{
-		name: "a quantity range draws at its leaf before the next chance while chance 0 and 1 never draw",
+		name: "a quantity range draws at its leaf before the next chance while 0% and 100% never draw",
 		outcome: {
 			type: "roll",
 			roll: [
@@ -90,7 +90,7 @@ it.effect.each<{
 					],
 				},
 				{
-					chance: 1,
+					chance: 100,
 					outcome: [
 						{
 							type: "item",
@@ -105,7 +105,7 @@ it.effect.each<{
 					],
 				},
 				{
-					chance: 0.5,
+					chance: 50,
 					outcome: [
 						counterFn(2),
 					],
@@ -129,27 +129,27 @@ it.effect.each<{
 		],
 	},
 	{
-		name: "unequal weights select the cumulative interval with one draw",
+		name: "eligible weights can sum past 128 and select the cumulative interval with one draw",
 		outcome: {
 			type: "roll-set",
 			sets: [
 				{
 					type: "sequence",
-					weight: 1,
+					weight: 64,
 					outcome: [
 						counterFn(1),
 					],
 				},
 				{
 					type: "sequence",
-					weight: 2,
+					weight: 128,
 					outcome: [
 						counterFn(2),
 					],
 				},
 				{
 					type: "sequence",
-					weight: 1,
+					weight: 64,
 					outcome: [
 						counterFn(3),
 					],
@@ -171,7 +171,7 @@ it.effect.each<{
 	},
 	{
 		name: "one passing chance draw applies every sibling leaf of its roll group",
-		outcome: grouped,
+		outcome: groupedFn(50),
 		seed: [
 			27274249,
 			25704967,
@@ -189,8 +189,8 @@ it.effect.each<{
 		],
 	},
 	{
-		name: "one failing chance draw discards every sibling leaf of its roll group",
-		outcome: grouped,
+		name: "a failing 1% roll discards every sibling leaf of its roll group",
+		outcome: groupedFn(1),
 		seed: [
 			...failing,
 		],

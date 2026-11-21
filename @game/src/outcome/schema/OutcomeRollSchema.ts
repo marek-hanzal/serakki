@@ -8,12 +8,12 @@ import { OutcomeSchema } from "./OutcomeSchema";
 export const OutcomeRollSchema = z
 	.object({
 		chance: z
-			.number()
+			.int()
 			.min(0)
-			.max(1)
-			.default(1)
+			.max(100)
+			.default(100)
 			.describe(
-				"Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+				"Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
 			),
 		outcome: z
 			.tuple(

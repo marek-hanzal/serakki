@@ -46,7 +46,7 @@ describe("item section form session", () => {
 							type: "roll",
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "time",

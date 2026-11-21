@@ -98,7 +98,7 @@ export const subjectConfig = configFn([
 					type: "roll",
 					roll: [
 						{
-							chance: 0.5,
+							chance: 50,
 							outcome: [
 								{
 									type: "remove",

@@ -24,7 +24,7 @@ it.effect(
 				type: "roll",
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							{
 								type: "counter",
@@ -34,7 +34,7 @@ it.effect(
 						],
 					},
 					{
-						chance: 0.5,
+						chance: 50,
 						outcome: [
 							{
 								type: "counter",

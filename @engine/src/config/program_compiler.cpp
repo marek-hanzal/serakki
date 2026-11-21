@@ -1,4 +1,4 @@
-// long-file: 569 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
+// long-file: 570 lines; cohesive iterative Condition and Outcome program compiler with De Morgan pushdown and 64-bit prerequisite masks.
 #include "config/config_builder.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -464,10 +464,10 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
                 ChanceGroup cg{};
                 cg.chance = outcome_operand([&] {
                     const auto c = rv.find("chance");
-                    if (!c) return 1.0;
-                    const double d = c->as_number();
-                    if (!std::isfinite(d) || d < 0.0 || d > 1.0) syntax_err();
-                    return d;
+                    if (!c) return ChanceGroup::kPercentScale;
+                    const auto percent = read_u64(*c);
+                    if (percent > ChanceGroup::kPercentScale) syntax_err();
+                    return static_cast<std::uint32_t>(percent);
                 });
                 cg.effects = outcome_operand([&] { return compile_effect_array(rv.at("outcome")).value(); });
                 tmp.push_back(std::move(cg));
@@ -480,12 +480,13 @@ std::uint32_t ConfigBuilder::compile_outcome(Skb3Val plan_val, bool with_availab
     auto compile_choice = [&](Skb3Val cv, bool weighted) -> ChoiceBranch {
         ChoiceBranch cb{};
         cb.available = read_gate(cv, weighted);
-        cb.weight = weighted ? outcome_operand([&] {
-            const double w = cv.find("weight") ? cv.at("weight").as_number() : 1.0;
-            if (!std::isfinite(w) || w <= 0.0) syntax_err();
-            return w;
-        })
-                             : Compiled<double>{1.0};
+        if (weighted) cb.weight = outcome_operand([&] {
+            const auto encoded = cv.find("weight");
+            if (!encoded) return std::uint8_t{1};
+            const auto weight = read_u64(*encoded);
+            if (weight == 0 || weight > ChoiceBranch::kMaxWeight) syntax_err();
+            return static_cast<std::uint8_t>(weight);
+        });
         cb.form = outcome_operand([&] {
             const auto s = cv.at("type").as_string();
             if (s == "sequence") return OutcomeForm::sequence;

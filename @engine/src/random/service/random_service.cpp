@@ -2,9 +2,8 @@
 
 #include "kernel/types.hpp"
 
-#include <algorithm>
 #include <bit>
-#include <cmath>
+#include <cassert>
 #include <cstdint>
 #include <stdexcept>
 
@@ -31,8 +30,17 @@ RandomService::Word RandomService::word() noexcept {
     return result;
 }
 
-double RandomService::unit() noexcept {
-    return static_cast<double>(word()) / 4'294'967'296.0;
+std::uint64_t RandomService::below(std::uint64_t count) noexcept {
+    assert(count > 0);
+    if (count == 1) return 0;
+    const std::uint64_t sample = word();
+    /*
+     * Scale one word by count / 2^32. Split the range into words so the
+     * product also fits for the safe-integer ranges used by quantities.
+     */
+    const auto whole = sample * (count >> 32U);
+    const auto fraction = sample * static_cast<Word>(count);
+    return whole + (fraction >> 32U);
 }
 
 std::uint64_t RandomService::integer(std::uint64_t first, std::uint64_t last, bool exclusive) {
@@ -41,9 +49,7 @@ std::uint64_t RandomService::integer(std::uint64_t first, std::uint64_t last, bo
     const std::uint64_t count = last - first + (exclusive ? 0ULL : 1ULL);
     if (count == 0 || count > neon::kMaxSafeInt)
         throw std::invalid_argument("Random integer span out of range.");
-    if (count == 1) return first;
-    const std::uint64_t upper = exclusive ? last - 1 : last;
-    return std::min(upper, first + static_cast<std::uint64_t>(std::floor(unit() * static_cast<double>(count))));
+    return first + below(count);
 }
 
 }

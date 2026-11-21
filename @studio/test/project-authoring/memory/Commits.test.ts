@@ -218,7 +218,7 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 									weight: 1,
 									roll: [
 										{
-											chance: 1,
+											chance: 100,
 											outcome: [
 												{
 													type: "space-reset",
@@ -372,7 +372,7 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 											weight: 1,
 											roll: [
 												{
-													chance: 1,
+													chance: 100,
 													outcome: [
 														{
 															type: "space-reset",
@@ -584,7 +584,7 @@ it("rejects dangling Game references, wrong-type resources, global line collisio
 												weight: 1,
 												roll: [
 													{
-														chance: 1,
+														chance: 100,
 														outcome: [
 															{
 																type: "playlist",

@@ -24,7 +24,7 @@ export const readOutcomeRollsFn = <Outcomes extends readonly unknown[]>(
 			},
 			({ outcome }) => [
 				{
-					chance: 1,
+					chance: 100,
 					outcome,
 				},
 			],

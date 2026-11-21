@@ -40,7 +40,7 @@ export const configFn = () =>
 						weight: 1,
 						roll: [
 							{
-								chance: 1,
+								chance: 100,
 								outcome: [
 									{
 										type: "remove",
@@ -59,7 +59,7 @@ export const configFn = () =>
 						weight: 1,
 						roll: [
 							{
-								chance: 1,
+								chance: 100,
 								outcome: [
 									{
 										type: "replace",

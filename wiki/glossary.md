@@ -292,7 +292,7 @@ In Studio, choose **Create outcome → Replace** and select the new Item. [Guide
 
 ## Roll and Chance
 
-A Roll groups Outcomes under one Chance check. Chance is the probability that the whole group runs. Several Rolls are checked in their authored order.
+A Roll groups Outcomes under one Chance check. Chance is the probability that the whole group runs, expressed as a whole percentage. Several Rolls are checked in their authored order.
 
 In Studio, choose **Rolls** in an action's Outcomes, then create a Roll and set **Chance**. [Guide](studio/outcomes.md#control-the-result).
 
@@ -388,6 +388,6 @@ In Studio, open **Visible** on the Production recipe. [Guide](studio/gameplay.md
 
 ## Weighted sets
 
-Alternative groups of Outcomes. One eligible set is selected per attempt; **Set weight** gives its likelihood relative to the other eligible sets.
+Alternative groups of Outcomes. One eligible set is selected per attempt. **Set weight** is a positive whole number that gives its likelihood relative to the other eligible sets.
 
 In Studio, choose **Weighted sets** in an action's Outcomes, then **Create outcome set**. [Guide](studio/outcomes.md#control-the-result).

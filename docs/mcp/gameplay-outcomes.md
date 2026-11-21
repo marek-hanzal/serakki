@@ -5,8 +5,8 @@
 Hint: Item Outcome, Move Outcome, Space Outcome, Reset Space Outcome, Roll Order
 
 - `{ type: "sequence", outcome: [...] }` — applies Outcomes in order.
-- `{ type: "roll", roll: [{ chance, outcome: [...] }, ...] }` — each roll is checked in order with one shared `chance` (0–1; 1 draws no randomness).
-- `{ type: "roll-set", sets: [{ type: "sequence" | "roll", weight, available?, ... }, ...] }` — picks one eligible set by weight; if none is eligible nothing happens.
+- `{ type: "roll", roll: [{ chance, outcome: [...] }, ...] }` uses one shared whole-percent `chance` per roll in authored order. Values span 0–100 and default to 100. Zero always skips and 100 always passes without a draw.
+- `{ type: "roll-set", sets: [{ type: "sequence" | "roll", weight, available?, ... }, ...] }` picks one eligible set by integer weight. Each set's weight ranges from 1 to 128 and defaults to 1. When no set is eligible, nothing happens.
 - Every Outcome accepts an optional `available` Condition UID.
 - Order matters: a Space reset erases earlier outputs in that Space; later Outcomes see the new Board.
 - Any blocked Outcome rolls back the whole attempt. A Production Job then retries; an Interval waits for its next pulse.
@@ -95,8 +95,8 @@ const weightedMove = {
 const oneOrTwoHops = {
   type: 'roll',
   roll: [
-    { chance: 1, outcome: [{ type: 'move' }] },
-    { chance: 0.5, outcome: [{ type: 'move' }] }
+    { chance: 100, outcome: [{ type: 'move' }] },
+    { chance: 50, outcome: [{ type: 'move' }] }
   ]
 };
 ```

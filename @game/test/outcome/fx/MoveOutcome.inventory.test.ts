@@ -25,19 +25,19 @@ it.effect.each([
 							type: "roll",
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										reset,
 									],
 								},
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										output,
 									],
 								},
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										selfDrop,
 									],

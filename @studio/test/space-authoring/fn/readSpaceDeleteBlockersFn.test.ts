@@ -21,7 +21,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				type: "roll",
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							{
 								type: "space",
@@ -69,7 +69,7 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 									weight: 1,
 									roll: [
 										{
-											chance: 1,
+											chance: 100,
 											outcome: [
 												{
 													type: "item",

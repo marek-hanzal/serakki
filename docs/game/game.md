@@ -220,7 +220,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 - Every Production recipe has an explicit result plan ([`OutcomePlanSchema`](../../@game/src/outcome/schema/OutcomePlanSchema.ts)); an empty Sequence completes without effects.
 - Missing availability passes without evaluation. Supplied Conditions use the caller's captured origin and pinned snapshot; the authored owner supplies definitions and interaction supplies an origin per participant.
 - Exactly one eligible weighted set is selected; with none, nothing is emitted and no randomness is consumed; one available set needs no selection draw.
-- Rolls resolve in authored order: one chance check gates its group, then that group's accepted leaves and quantity draws resolve before the next check. `chance` 1 passes without drawing; lower values share one check across the whole group; separate rolls are independent. Leaf `available` is evaluated after selection and chance; a rejected leaf is discarded without rerolling.
+- Rolls resolve in authored order. One whole-percent chance check gates its group, then that group's accepted leaves and quantity draws resolve before the next check. Zero skips and 100 passes without a draw. Separate rolls are independent. Leaf `available` is evaluated after selection and chance. A rejected leaf is discarded without rerolling.
 - A nested interaction validates its captured origin and subject against its own pre-effect input; its queries still observe the outer pinned snapshot. Validating context never publishes or merges the two Runtime values.
 - Invariant: no nested weighted selection or repeated draw.
 

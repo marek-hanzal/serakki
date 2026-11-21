@@ -106,7 +106,7 @@ export const createOutput = (
 				type: "roll",
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: drops.map(({ itemUid, placement = "drop" }) => ({
 							subject: "item" as const,
 							type: "item",

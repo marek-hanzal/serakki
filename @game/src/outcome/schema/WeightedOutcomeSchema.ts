@@ -4,8 +4,8 @@ import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema
 import { OutcomeSequenceSchema } from "./OutcomeSequenceSchema";
 import { OutcomeRollsSchema } from "./OutcomeRollsSchema";
 
-const weight = PositiveIntegerSchema.default(1).describe(
-	"The positive relative weight used to select this outcome set.",
+const weight = PositiveIntegerSchema.max(128).default(1).describe(
+	"The positive integer weight used to select this set relative to the other eligible sets.",
 );
 const available = IdSchema.optional().describe(
 	"Optional owner-local Condition required for this alternative before weighted selection.",

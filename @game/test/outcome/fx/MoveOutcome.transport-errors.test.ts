@@ -27,14 +27,14 @@ it.effect(
 				type: "roll",
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: interaction.dragged.outcome,
 					},
 				],
 			});
 			interaction.dragged = transport;
 			transport.roll.push({
-				chance: 1,
+				chance: 100,
 				outcome: [
 					{
 						type: "item",

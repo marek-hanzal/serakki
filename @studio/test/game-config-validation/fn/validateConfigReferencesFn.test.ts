@@ -363,7 +363,7 @@ describe("validateConfigReferencesFn", () => {
 							weight: 1,
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "remove",
@@ -382,7 +382,7 @@ describe("validateConfigReferencesFn", () => {
 							weight: 1,
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "replace",
@@ -575,7 +575,7 @@ describe("validateConfigReferencesFn", () => {
 								available: Uids.missingSet,
 								roll: [
 									{
-										chance: 1,
+										chance: 100,
 										outcome: [
 											{
 												subject: "item",
@@ -625,7 +625,7 @@ describe("validateConfigReferencesFn", () => {
 							weight: 1,
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "remove",
@@ -634,7 +634,7 @@ describe("validateConfigReferencesFn", () => {
 									],
 								},
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											type: "item",

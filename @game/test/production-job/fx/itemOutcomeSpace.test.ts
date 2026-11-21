@@ -37,7 +37,7 @@ it.effect(
 								weight: 1,
 								roll: [
 									{
-										chance: 1,
+										chance: 100,
 										outcome: [
 											{
 												type: "item",

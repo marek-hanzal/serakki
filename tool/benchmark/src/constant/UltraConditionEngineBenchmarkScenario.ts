@@ -5,6 +5,6 @@ import type { EngineBenchmarkScenario } from "~benchmark/type/EngineBenchmarkSce
 export const UltraConditionEngineBenchmarkScenario = {
 	...UltraEngineBenchmarkScenario,
 	name: "ultra-64-conditions",
-	version: 1,
+	version: 2,
 	conditionStress: true,
 } satisfies EngineBenchmarkScenario;

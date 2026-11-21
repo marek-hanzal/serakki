@@ -98,7 +98,7 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 				available: 1001,
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							{
 								subject: "item" as const,

@@ -20,7 +20,7 @@ const config = createInteractionTestConfig({
 			type: "roll",
 			roll: [
 				{
-					chance: 0.5,
+					chance: 50,
 					outcome: [
 						{
 							type: "time",

@@ -211,13 +211,13 @@ it.effect("rolls navigation back with failed item placement, including repeated 
 			type: "roll",
 			roll: [
 				{
-					chance: 1,
+					chance: 100,
 					outcome: first.outcome,
 				},
 			],
 		});
 		outcome.roll.push({
-			chance: 1,
+			chance: 100,
 			outcome: [
 				{
 					type: "remove",

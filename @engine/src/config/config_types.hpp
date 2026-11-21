@@ -1,4 +1,4 @@
-// long-file: 441 lines; immutable compiled Config value types (Items, Spaces, Conditions, Outcomes, Atmospheres) owned by one domain.
+// long-file: 445 lines; immutable compiled Config values shared by compilation and runtime.
 #pragma once
 
 #include "grid-position/schema/position.hpp"
@@ -292,13 +292,17 @@ struct EffectInstr {
 };
 
 struct ChanceGroup {
-    Compiled<double> chance = 1.0;
+    static constexpr std::uint32_t kPercentScale = 100;
+
+    Compiled<std::uint32_t> chance = kPercentScale;
     Compiled<Slice> effects = Slice{};
 };
 
 struct ChoiceBranch {
+    static constexpr std::uint8_t kMaxWeight = 128;
+
     Compiled<DefRef> available = DefRef{};
-    Compiled<double> weight = 1.0;
+    Compiled<std::uint8_t> weight = std::uint8_t{1};
     Compiled<OutcomeForm> form = OutcomeForm::sequence;
     Compiled<Slice> entries = Slice{};
 };

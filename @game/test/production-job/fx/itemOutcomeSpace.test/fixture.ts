@@ -61,7 +61,7 @@ export const fixtureFn = () => {
 								type: "roll",
 								roll: [
 									{
-										chance: 1,
+										chance: 100,
 										outcome: [
 											{
 												subject: "item",

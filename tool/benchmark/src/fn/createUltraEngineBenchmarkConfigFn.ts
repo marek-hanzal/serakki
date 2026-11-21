@@ -1,4 +1,4 @@
-// long-file: 672 lines; one Ultra benchmark workload. Coupled Item recipes, deterministic UID allocation and fixed Board population define the same stress scenario.
+// long-file: 679 lines; one Ultra benchmark workload. Coupled Item recipes, deterministic UID allocation and fixed Board population define the same stress scenario.
 import { GameClock } from "~/game-time/constant/GameClock";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
@@ -470,41 +470,48 @@ export const createUltraEngineBenchmarkConfigFn = (
 							},
 						]
 					: []),
-				{
+				// Independent one-in-10,000 transitions keep sampled pulses sparse.
+				...[
+					{
+						hour: 12,
+						atmosphereUid: U.atmospheres.a,
+					},
+					{
+						hour: 15,
+						atmosphereUid: U.atmospheres.b,
+					},
+				].map(({ hour, atmosphereUid }) => ({
 					uid: uidFn(),
 					intervalMs: 1_000,
-					type: "roll",
-					roll: [
+					type: "roll-set",
+					sets: [
 						{
-							chance: 0.0001,
-							outcome: [
-								{
-									type: "time",
-									timeOfDayMs: 12 * GameClock.HourMs,
-								},
-								{
-									type: "atmosphere",
-									atmosphereUid: U.atmospheres.a,
-									durationMs: 0,
-								},
-							],
+							type: "sequence",
+							weight: 99,
+							outcome: [],
 						},
 						{
-							chance: 0.0001,
-							outcome: [
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "time",
-									timeOfDayMs: 15 * GameClock.HourMs,
-								},
-								{
-									type: "atmosphere",
-									atmosphereUid: U.atmospheres.b,
-									durationMs: 0,
+									chance: 1,
+									outcome: [
+										{
+											type: "time",
+											timeOfDayMs: hour * GameClock.HourMs,
+										},
+										{
+											type: "atmosphere",
+											atmosphereUid,
+											durationMs: 0,
+										},
+									],
 								},
 							],
 						},
 					],
-				},
+				})),
 				...stressConditions.map((condition) => ({
 					uid: uidFn(),
 					intervalMs: 100,

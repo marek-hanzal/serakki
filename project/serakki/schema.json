@@ -3092,11 +3092,11 @@
 			"type": "object",
 			"properties": {
 				"chance": {
-					"default": 1,
-					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
-					"type": "number",
+					"default": 100,
+					"description": "Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
+					"type": "integer",
 					"minimum": 0,
-					"maximum": 1
+					"maximum": 100
 				},
 				"outcome": {
 					"type": "array",
@@ -3167,7 +3167,8 @@
 						},
 						"weight": {
 							"default": 1,
-							"description": "The positive relative weight used to select this outcome set.",
+							"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+							"maximum": 128,
 							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 						}
 					},
@@ -3202,7 +3203,8 @@
 						},
 						"weight": {
 							"default": 1,
-							"description": "The positive relative weight used to select this outcome set.",
+							"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+							"maximum": 128,
 							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 						}
 					},
@@ -3374,11 +3376,11 @@
 			"type": "object",
 			"properties": {
 				"chance": {
-					"default": 1,
-					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
-					"type": "number",
+					"default": 100,
+					"description": "Whole percentage shared by all outcomes, from 0 to 100. Zero always skips and 100 always passes without drawing randomness.",
+					"type": "integer",
 					"minimum": 0,
-					"maximum": 1
+					"maximum": 100
 				},
 				"outcome": {
 					"type": "array",
@@ -3470,7 +3472,8 @@
 				},
 				"weight": {
 					"default": 1,
-					"description": "The positive relative weight used to select this outcome set.",
+					"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+					"maximum": 128,
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
 			},
@@ -3506,7 +3509,8 @@
 				},
 				"weight": {
 					"default": 1,
-					"description": "The positive relative weight used to select this outcome set.",
+					"description": "The positive integer weight used to select this set relative to the other eligible sets.",
+					"maximum": 128,
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
 			},

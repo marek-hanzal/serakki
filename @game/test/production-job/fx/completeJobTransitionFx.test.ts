@@ -23,7 +23,7 @@ const rollFn = (
 	weight: 1,
 	roll: [
 		{
-			chance: 1,
+			chance: 100,
 			outcome: [
 				{
 					subject: "item" as const,

@@ -277,7 +277,7 @@ read one project.json + declared typed media
 
 ## Authored outcome optimization
 
-- [`optimizeGameConfigFn`](../../@studio/src/game-config/fn/optimizeGameConfigFn.ts) is pure and idempotent and never evaluates Runtime facts; it preserves availability references, alternatives, weights, chances below one, leaf order, failures and Interval forms.
+- [`optimizeGameConfigFn`](../../@studio/src/game-config/fn/optimizeGameConfigFn.ts) is pure and idempotent and never evaluates Runtime facts. It preserves availability references, alternatives, weights, non-guaranteed rolls, leaf order, failures and Interval forms.
 - Studio Items **Optimize** applies it to the whole catalogue in one revision-guarded write; an optimized catalogue produces no write. Build validates the original config first and never persists the rewrite.
 
 ## Dependency shape

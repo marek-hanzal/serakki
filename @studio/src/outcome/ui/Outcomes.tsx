@@ -253,7 +253,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	const eyebrow =
 		chance === undefined ? undefined : (
 			<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-				{Math.round(chance * 100)}% chance
+				{chance}% chance
 			</span>
 		);
 	return (

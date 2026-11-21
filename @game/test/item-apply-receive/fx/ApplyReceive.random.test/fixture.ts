@@ -35,7 +35,7 @@ const weightedSetFn = (itemUid: number, chance: number) => ({
 			],
 		},
 		{
-			chance: 1,
+			chance: 100,
 			outcome: [
 				{
 					type: "item" as const,
@@ -68,8 +68,8 @@ export const createConfigFn = (small = false) =>
 			dragged: InteractionBranchSchema.parse({
 				type: "roll-set",
 				sets: [
-					weightedSetFn(U.outputA, small ? 1 : 0.5),
-					weightedSetFn(U.outputB, small ? 1 : 0.5),
+					weightedSetFn(U.outputA, small ? 100 : 50),
+					weightedSetFn(U.outputB, small ? 100 : 50),
 				],
 			}),
 			receiver: {

@@ -29,7 +29,7 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 							type: "roll",
 							roll: [
 								{
-									chance: 1,
+									chance: 100,
 									outcome: [
 										{
 											subject: "item" as const,

@@ -68,7 +68,7 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 				type: "roll" as const,
 				roll: [
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							spaceFn({
 								type: "space",
@@ -78,7 +78,7 @@ export const setupFx = Effect.fn(function* (width = 3, duration = 0) {
 						],
 					},
 					{
-						chance: 1,
+						chance: 100,
 						outcome: [
 							previous,
 						],
