@@ -12,7 +12,12 @@ namespace serakki::random {
  */
 class RandomService {
   public:
-    using Words = std::array<std::uint32_t, 4>;
+    /**
+     * One state or output word of the xoshiro128** stream. Its width governs
+     * the rotations in each draw and the range admitted from a checkpoint.
+     */
+    using Word = std::uint32_t;
+    using Words = std::array<Word, 4>;
 
     /**
      * Starts or resumes a stream from its four words. At least one word
@@ -29,7 +34,7 @@ class RandomService {
     /**
      * Advances the stream once and returns its next 32-bit sample.
      */
-    [[nodiscard]] std::uint32_t word() noexcept;
+    [[nodiscard]] Word word() noexcept;
 
     /**
      * Uses one word to sample the half-open interval [0, 1).

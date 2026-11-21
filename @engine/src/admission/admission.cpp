@@ -461,9 +461,9 @@ AdmittedCheckpoint admit_checkpoint(Skb3Val src, const Config &cfg) {
         if (!rnd.is_array() || rnd.size() != 4) malformed();
         RandomService::Words words{};
         for (std::uint32_t i = 0; i < 4; ++i) {
-            const auto w = read_int(rnd.elem(i));
-            if (w > UINT32_MAX) malformed();
-            words[i] = static_cast<std::uint32_t>(w);
+            const auto encoded_word = read_int(rnd.elem(i));
+            if (encoded_word > std::numeric_limits<RandomService::Word>::max()) malformed();
+            words[i] = static_cast<RandomService::Word>(encoded_word);
         }
         (void)RandomService(words);
         WorldState img = decode_state(src.at("state"));
@@ -496,9 +496,9 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     RandomService::Words words{};
     bool words_oob = false;
     for (std::uint32_t i = 0; i < 4; ++i) {
-        const auto w = r.safe_int(false);
-        if (w > UINT32_MAX) words_oob = true;
-        words[i] = static_cast<std::uint32_t>(w);
+        const auto encoded_word = r.safe_int(false);
+        if (encoded_word > std::numeric_limits<RandomService::Word>::max()) words_oob = true;
+        words[i] = static_cast<RandomService::Word>(encoded_word);
     }
 
     WorldState img{};

@@ -19,9 +19,9 @@ const RandomService::Words &RandomService::words() const noexcept {
     return state_;
 }
 
-std::uint32_t RandomService::word() noexcept {
-    const std::uint32_t result = std::rotl(state_[1] * 5U, 7) * 9U;
-    const std::uint32_t shifted = state_[1] << 9U;
+RandomService::Word RandomService::word() noexcept {
+    const Word result = std::rotl(state_[1] * 5U, 7) * 9U;
+    const Word shifted = state_[1] << 9U;
     state_[2] ^= state_[0];
     state_[3] ^= state_[1];
     state_[1] ^= state_[2];

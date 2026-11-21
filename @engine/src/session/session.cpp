@@ -1,4 +1,4 @@
-// long-file: 474 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
+// long-file: 476 lines; Session lifecycle, command transaction envelope, receipt projection, and SKB3 command-reply serialization.
 #include "session/session.hpp"
 
 #include "admission/admission.hpp"
@@ -14,6 +14,7 @@
 #include "slot/schema/slot.hpp"
 
 #include <array>
+#include <limits>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -172,9 +173,10 @@ std::unique_ptr<Session> Session::create(std::string_view bytes) try {
     if (init_kind == 0U) {
         RandomService::Words words{};
         for (std::uint32_t i = 0; i < 4; ++i) {
-            const auto w = r.safe_int(false);
-            if (w > UINT32_MAX) bad_msg("Random word out of u32 range.");
-            words[i] = static_cast<std::uint32_t>(w);
+            const auto encoded_word = r.safe_int(false);
+            if (encoded_word > std::numeric_limits<RandomService::Word>::max())
+                bad_msg("Random word out of u32 range.");
+            words[i] = static_cast<RandomService::Word>(encoded_word);
         }
         r.require_complete();
         auto cfg = std::make_unique<Config>(Config::compile(cfg_doc.root()));
