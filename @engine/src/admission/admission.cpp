@@ -1,22 +1,30 @@
-// long-file: 775 lines; cohesive checkpoint admission, world image validation, SKB3 checkpoint reader, hydration, and invariant inspection.
+// long-file: 791 lines; cohesive checkpoint admission, world state validation, SKB3 checkpoint reader, hydration, and invariant inspection.
 #include "admission/admission.hpp"
 
+#include "atmosphere-state/schema/atmosphere_state.hpp"
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
 #include "kernel/flat_map.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
 #include "error/world_issue.hpp"
+#include "job-state/schema/job_state.hpp"
+#include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
 #include "protocol/skb3_reader.hpp"
+#include "space-state/schema/space_state.hpp"
+#include "world-state/schema/world_state.hpp"
 #include "world/receipts.hpp"
 #include "world/undo_journal.hpp"
 #include "world/world.hpp"
+#include "world/world_types.hpp"
 
 #include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <initializer_list> // IWYU pragma: keep
 #include <limits>
+#include <optional>
 #include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
@@ -31,6 +39,10 @@
 namespace neon {
 
 namespace {
+
+using serakki::atmosphere::state::AtmosphereState;
+using serakki::atmosphere::state::AtmosphereTransitionState;
+using serakki::world::state::WorldState;
 
 [[noreturn]] void malformed(const char *msg = "Invalid numeric checkpoint.") {
     throw Failure(WireErrorCode::invalid_runtime, msg);
@@ -93,7 +105,7 @@ CounterState read_counter(Skb3Val v) {
     return st;
 }
 
-WorldImage decode_state(Skb3Val src) {
+WorldState decode_state(Skb3Val src) {
     check_fields(
         src,
         {"time",
@@ -107,7 +119,7 @@ WorldImage decode_state(Skb3Val src) {
          "jobs",
          "atmosphereBySpace"}
     );
-    WorldImage img;
+    WorldState img;
     const auto t = Clock::admit(read_num(src.at("time")));
     if (!t) malformed();
     img.time = *t;
@@ -197,24 +209,25 @@ WorldImage decode_state(Skb3Val src) {
         img.atmospheres->reserve(at->size());
         for (const auto entry : *at) {
             check_fields(entry, {"atmosphereUid", "transition"});
-            AtmoImage ai{read_key(entry.key(), kMaxSafeInt), read_def(entry.at("atmosphereUid")), {}};
-            if (const auto tr = entry.find("transition")) {
-                check_fields(*tr, {"fromAtmosphereUid", "duration", "elapsed"});
-                ai.transition = AtmoTransition{
-                    read_def(tr->at("fromAtmosphereUid")),
-                    read_num(tr->at("duration")),
-                    read_num(tr->at("elapsed")),
+            AtmosphereState atmosphere{read_key(entry.key(), kMaxSafeInt), read_def(entry.at("atmosphereUid")), {}};
+            if (const auto transition = entry.find("transition")) {
+                check_fields(*transition, {"fromAtmosphereUid", "duration", "elapsed"});
+                atmosphere.transition = AtmosphereTransitionState{
+                    read_def(transition->at("fromAtmosphereUid")),
+                    read_num(transition->at("duration")),
+                    read_num(transition->at("elapsed")),
                 };
             }
-            img.atmospheres->push_back(ai);
+            img.atmospheres->push_back(atmosphere);
         }
         std::stable_sort(
             img.atmospheres->begin(),
             img.atmospheres->end(),
-            [](const AtmoImage &a, const AtmoImage &b) {
-                const bool ai = a.space < UINT32_MAX;
-                const bool bi = b.space < UINT32_MAX;
-                return ai != bi ? ai : (ai && a.space < b.space);
+            [](const AtmosphereState &first, const AtmosphereState &second) {
+                const bool first_is_index = first.space_id < UINT32_MAX;
+                const bool second_is_index = second.space_id < UINT32_MAX;
+                return first_is_index != second_is_index ? first_is_index
+                                                         : (first_is_index && first.space_id < second.space_id);
             }
         );
     }
@@ -234,7 +247,7 @@ struct LocHash {
     }
 };
 
-void check_image(const WorldImage &img, const Config &cfg) {
+void validate_world_state(const WorldState &img, const Config &cfg) {
     FlatMap<Identity, RoleEntry> roles;
     roles.reserve(img.items.size() * 2 + img.spaces.size() + img.jobs.size() + 8);
 
@@ -352,15 +365,15 @@ void check_image(const WorldImage &img, const Config &cfg) {
     if (img.atmospheres) {
         std::unordered_set<Identity> seen_at;
         for (const auto &at : *img.atmospheres) {
-            bool ok = find_role(at.space, Role::space).has_value() && cfg.find_atmosphere(at.target) != kNoDef;
+            bool ok = find_role(at.space_id, Role::space).has_value() && cfg.find_atmosphere(at.target_uid) != kNoDef;
             if (at.transition) {
                 const auto &tr = *at.transition;
                 ok = ok && cfg.find_atmosphere(tr.from_uid) != kNoDef && std::isfinite(tr.duration) &&
                      tr.duration > 0.0 && tr.duration <= 1440.0 && std::isfinite(tr.elapsed) &&
                      tr.elapsed >= 0.0 && tr.elapsed < tr.duration;
             }
-            if (!ok) issues.emplace_back(AtmosphereIssue{at.space});
-            if (!seen_at.insert(at.space).second) malformed("Atmosphere Space is duplicated.");
+            if (!ok) issues.emplace_back(AtmosphereIssue{at.space_id});
+            if (!seen_at.insert(at.space_id).second) malformed("Atmosphere Space is duplicated.");
         }
     }
 
@@ -433,8 +446,8 @@ AdmittedCheckpoint admit_checkpoint(Skb3Val src, const Config &cfg) {
             words[i] = static_cast<std::uint32_t>(w);
         }
         (void)Random(words);
-        WorldImage img = decode_state(src.at("state"));
-        check_image(img, cfg);
+        WorldState img = decode_state(src.at("state"));
+        validate_world_state(img, cfg);
         auto check_issued = [&](Identity id) {
             if (id == 0 || id > cursor) malformed();
         };
@@ -468,7 +481,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
         words[i] = static_cast<std::uint32_t>(w);
     }
 
-    WorldImage img{};
+    WorldState img{};
     const std::uint8_t flags = r.flags(0x3FU);
     check_wire();
     img.entry_seen = (flags & 1U) != 0;
@@ -581,26 +594,27 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
         img.atmospheres.emplace();
         img.atmospheres->reserve(an);
         for (std::size_t i = 0; i < an; ++i) {
-            const Identity sp_id = r.safe_int(true);
-            const DefUid target = r.uid();
-            const bool has_tr = r.read_bool();
-            std::optional<AtmoTransition> tr;
-            if (has_tr) {
-                const DefUid from = r.uid();
-                const double dur = r.f64();
-                const double el = r.f64();
-                tr = AtmoTransition{from, dur, el};
+            const Identity space_id = r.safe_int(true);
+            const DefUid target_uid = r.uid();
+            const bool has_transition = r.read_bool();
+            std::optional<AtmosphereTransitionState> transition;
+            if (has_transition) {
+                const DefUid from_uid = r.uid();
+                const double duration = r.f64();
+                const double elapsed = r.f64();
+                transition = AtmosphereTransitionState{from_uid, duration, elapsed};
             }
             check_wire();
-            img.atmospheres->push_back({sp_id, target, tr});
+            img.atmospheres->push_back({space_id, target_uid, transition});
         }
         std::stable_sort(
             img.atmospheres->begin(),
             img.atmospheres->end(),
-            [](const AtmoImage &a, const AtmoImage &b) {
-                const bool ai = a.space < UINT32_MAX;
-                const bool bi = b.space < UINT32_MAX;
-                return ai != bi ? ai : (ai && a.space < b.space);
+            [](const AtmosphereState &first, const AtmosphereState &second) {
+                const bool first_is_index = first.space_id < UINT32_MAX;
+                const bool second_is_index = second.space_id < UINT32_MAX;
+                return first_is_index != second_is_index ? first_is_index
+                                                         : (first_is_index && first.space_id < second.space_id);
             }
         );
     }
@@ -608,7 +622,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     r.require_complete();
     if (semantic_bad) malformed();
 
-    check_image(img, cfg);
+    validate_world_state(img, cfg);
     auto check_issued = [&](Identity id) {
         if (id == 0 || id > cursor) malformed();
     };
@@ -622,7 +636,7 @@ AdmittedCheckpoint admit_checkpoint_skb3(Skb3Reader &r, const Config &cfg) {
     return {std::move(img), cursor, seq, words};
 }
 
-void hydrate_world(World &world, const WorldImage &img) {
+void hydrate_world(World &world, const WorldState &img) {
     const auto &cfg = world.config();
     world.set_time(img.time);
     world.set_entry_seen(img.entry_seen);
@@ -683,8 +697,8 @@ void hydrate_world(World &world, const WorldImage &img) {
 
     if (img.atmospheres) {
         for (const auto &at : *img.atmospheres) {
-            const Slot sp_slot = world.find_space(at.space);
-            const DefIdx target_idx = cfg.find_atmosphere(at.target);
+            const Slot sp_slot = world.find_space(at.space_id);
+            const DefIdx target_idx = cfg.find_atmosphere(at.target_uid);
             if (sp_slot != kNoSlot && target_idx != kNoDef) {
                 world.install_atmosphere(sp_slot, target_idx, at.transition);
             }
@@ -696,7 +710,7 @@ void hydrate_world(World &world, const WorldImage &img) {
 }
 
 void validate_live_world(const World &world) {
-    WorldImage img{};
+    WorldState img{};
     img.time = world.time();
     img.entry_seen = world.entry_seen();
     img.cheats_ever_enabled = world.cheats_ever_enabled();
@@ -721,12 +735,14 @@ void validate_live_world(const World &world) {
         img.atmospheres.emplace();
         for (Slot s = world.first_atmo_space(); s != kNoSlot; s = world.next_atmo_space(s)) {
             const auto &sp = world.space(s);
-            std::optional<AtmoTransition> tr;
-            if (sp.atmo.from_uid != 0) tr = AtmoTransition{sp.atmo.from_uid, sp.atmo.duration, sp.atmo.elapsed};
-            img.atmospheres->push_back({sp.id, cfg.atmosphere(sp.atmo.target_idx).uid, tr});
+            std::optional<AtmosphereTransitionState> transition;
+            if (sp.atmo.from_uid != 0) {
+                transition = AtmosphereTransitionState{sp.atmo.from_uid, sp.atmo.duration, sp.atmo.elapsed};
+            }
+            img.atmospheres->push_back({sp.id, cfg.atmosphere(sp.atmo.target_idx).uid, transition});
         }
     }
-    check_image(img, cfg);
+    validate_world_state(img, cfg);
 }
 
 void inspect_world_invariants(const World &world) {

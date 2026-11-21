@@ -17,12 +17,6 @@ struct ItemCounterEntry {
     CounterState state{};
 };
 
-struct AtmoTransition {
-    DefUid from_uid = 0;
-    double duration = 0.0;
-    double elapsed = 0.0;
-};
-
 struct SpaceAtmoState {
     bool present = false;
     DefIdx target_idx = kNoDef;

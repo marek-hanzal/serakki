@@ -1,5 +1,6 @@
-// long-file: 619 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
+// long-file: 626 lines; the Space writers keep geometry, occupancy, owned-space index, atmosphere and navigation bound to the same live instance.
 #include "world/world.hpp"
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "error/failure.hpp"
 #include "config/config.hpp"
 #include "config/config_types.hpp"
@@ -503,16 +504,20 @@ void World::unlink_trans_list(Slot s) {
     spaces_[s].trans_next = kNoSlot;
 }
 
-void World::install_atmosphere(Slot space_slot, DefIdx target_idx, std::optional<AtmoTransition> trans) {
+void World::install_atmosphere(
+    Slot space_slot,
+    DefIdx target_idx,
+    std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
+) {
     auto &sp = spaces_[space_slot];
     const SpaceAtmoState old = sp.atmo;
     SpaceAtmoState next{};
     next.present = true;
     next.target_idx = target_idx;
-    if (trans) {
-        next.from_uid = trans->from_uid;
-        next.duration = trans->duration;
-        next.elapsed = trans->elapsed;
+    if (transition) {
+        next.from_uid = transition->from_uid;
+        next.duration = transition->duration;
+        next.elapsed = transition->elapsed;
     }
 
     if (tx_depth_ > 0 && !rewinding_) {
@@ -553,10 +558,12 @@ void World::select_atmosphere(Identity space_id, DefUid target_uid, double durat
     if (prev.uid == target_uid) return;
     if (!std::isfinite(duration) || duration < 0.0 || duration > 1440.0)
         throw Failure(WireErrorCode::invalid_runtime, "Atmosphere duration is invalid.");
-    std::optional<AtmoTransition> tr;
-    if (duration != 0.0) tr = AtmoTransition{prev.uid, duration, 0.0};
-    install_atmosphere(sp_slot, target_idx, tr);
-    if (tr && !prev.found()) mark_needs_admission();
+    std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition;
+    if (duration != 0.0) {
+        transition = serakki::atmosphere::state::AtmosphereTransitionState{prev.uid, duration, 0.0};
+    }
+    install_atmosphere(sp_slot, target_idx, transition);
+    if (transition && !prev.found()) mark_needs_admission();
     dirty_ = true;
 }
 

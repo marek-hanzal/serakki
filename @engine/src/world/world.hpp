@@ -1,6 +1,7 @@
-// long-file: 445 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
+// long-file: 450 lines; the canonical World declaration keeps the reads and writers next to the state and journal they share.
 #pragma once
 
+#include "atmosphere-state/schema/atmosphere_transition_state.hpp"
 #include "config/config.hpp"
 #include "kernel/clock.hpp"
 #include "kernel/counter.hpp"
@@ -186,7 +187,11 @@ class World {
     void populate_space_initial(Slot space_slot, ReceiptArena *receipts, bool is_reset);
     void reset_space(Slot space_slot, DefIdx new_def_idx, ReceiptArena &receipts, DefUid home_uid);
     void destroy_space_into(Slot space_slot, RetireReport &report, DefUid home_uid);
-    void install_atmosphere(Slot space_slot, DefIdx target_idx, std::optional<AtmoTransition> trans);
+    void install_atmosphere(
+        Slot space_slot,
+        DefIdx target_idx,
+        std::optional<serakki::atmosphere::state::AtmosphereTransitionState> transition
+    );
     void select_atmosphere(Identity space_id, DefUid target_uid, double duration);
     void clear_atmosphere(Slot space_slot);
     void advance_atmospheres(Identity step_cutoff);

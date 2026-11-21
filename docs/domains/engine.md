@@ -4,7 +4,7 @@ The [`@engine`](../../@engine/README.md) core owns one private World per session
 
 ## Ownership
 
-Source follows `src/<domain>/<snake_case>.hpp/.cpp` with concrete structs, RAII and closed variants. [World](../../@engine/src/world/world.hpp) owns canonical rows and derived indexes. Nested savepoints record mutations in the [undo journal](../../@engine/src/world/undo_journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
+Source follows `src/<domain>/<snake_case>.hpp/.cpp` with concrete structs, RAII and closed variants. State schemas use one header per struct in `src/<domain>-state/schema/`. [World](../../@engine/src/world/world.hpp) owns canonical rows and derived indexes. Nested savepoints record mutations in the [undo journal](../../@engine/src/world/undo_journal.hpp). A pinned read temporarily rewinds the journal and replays it before handing control back to the writer.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -49,7 +49,7 @@ flowchart LR
 A new canonical World record (like a Job, hold or schedule) touches, in order:
 
 1. Rows and writers in [World](../../@engine/src/world/world.hpp) and any required [undo entries](../../@engine/src/world/undo_journal.hpp).
-2. The checkpoint image, admission and hydration in [`admission.cpp`](../../@engine/src/admission/admission.cpp).
+2. [`WorldState`](../../@engine/src/world-state/schema/world_state.hpp) and its validation and hydration in [`admission.cpp`](../../@engine/src/admission/admission.cpp).
 3. Checkpoint serialization in [`world_writer.cpp`](../../@engine/src/protocol/world_writer.cpp).
 4. The TypeScript [State](../../@game/src/game-persistence/schema/StateSchema.ts) and [Checkpoint](../../@game/src/game-persistence/schema/CheckpointSchema.ts) contracts.
 5. Restore and rollback proof at the affected owner in [engine tests](../../@engine/test). See the [pre-stable policy](../engineering/version.md#pre-stable-policy).
