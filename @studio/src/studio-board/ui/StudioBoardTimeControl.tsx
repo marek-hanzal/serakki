@@ -1,9 +1,10 @@
-import { Clock3, Moon, Sun, Sunrise, Sunset } from "lucide-react";
-import { useCallback, useMemo, useRef, useState } from "react";
-import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
+import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
+import { useRef, useState } from "react";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
-import { ActionMenu } from "~studio/studio-control/ui/ActionMenu";
-import { Button } from "~/primitive/ui/Button";
+import { LinkButton } from "~/primitive/ui/LinkButton";
+import { Tooltip } from "~/primitive/ui/Tooltip";
+import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
+import { StudioTimeInput } from "~studio/studio-control/ui/StudioTimeInput";
 
 interface StudioBoardTimeControlProps {
 	readonly disabled: boolean;
@@ -11,74 +12,49 @@ interface StudioBoardTimeControlProps {
 	readonly onChangeFn: (time: GameTimeSchema.Type) => void;
 }
 
-/** Edits live Board time; the runtime remains the clock and the project start is untouched. */
+const presets = [
+	{
+		id: "dawn",
+		label: "Dawn",
+		time: 360,
+		Icon: Sunrise,
+	},
+	{
+		id: "noon",
+		label: "Noon",
+		time: 720,
+		Icon: Sun,
+	},
+	{
+		id: "dusk",
+		label: "Dusk",
+		time: 1080,
+		Icon: Sunset,
+	},
+	{
+		id: "midnight",
+		label: "Midnight",
+		time: 0,
+		Icon: Moon,
+	},
+] as const;
+
+/**
+ * Edits live Board time; the runtime remains the clock and the project start is untouched. A time
+ * typed before focus moves onto a preset is held: choosing the preset discards it, and focus leaving
+ * the presets commits it.
+ */
 export const StudioBoardTimeControl = ({
 	disabled,
 	time,
 	onChangeFn,
 }: StudioBoardTimeControlProps) => {
-	const shortcutFocusRef = useRef<HTMLButtonElement | undefined>(undefined);
-	const [shortcutDraft, setShortcutDraftFn] = useState<{
+	const presetsRef = useRef<HTMLDivElement>(null);
+	const [typed, setTypedFn] = useState<{
 		readonly time: GameTimeSchema.Type;
 		readonly onChangeFn: StudioBoardTimeControlProps["onChangeFn"];
 	}>();
-	const draft = !disabled && shortcutDraft?.onChangeFn === onChangeFn ? shortcutDraft : undefined;
-	const dismissShortcutsFn = useCallback(() => {
-		setShortcutDraftFn(undefined);
-		if (draft !== undefined) onChangeFn(draft.time);
-	}, [
-		draft,
-		onChangeFn,
-	]);
-	const chooseTimeFn = useCallback(
-		(next: GameTimeSchema.Type) => {
-			setShortcutDraftFn(undefined);
-			onChangeFn(next);
-		},
-		[
-			onChangeFn,
-		],
-	);
-	const options = useMemo(
-		() => [
-			{
-				id: "dawn",
-				label: "Dawn",
-				description: "06:00",
-				icon: <Sunrise className="size-4" />,
-				disabled,
-				onSelectFn: () => chooseTimeFn(360),
-			},
-			{
-				id: "noon",
-				label: "Noon",
-				description: "12:00",
-				icon: <Sun className="size-4" />,
-				disabled,
-				onSelectFn: () => chooseTimeFn(720),
-			},
-			{
-				id: "dusk",
-				label: "Dusk",
-				description: "18:00",
-				icon: <Sunset className="size-4" />,
-				disabled,
-				onSelectFn: () => chooseTimeFn(1080),
-			},
-			{
-				id: "midnight",
-				label: "Midnight",
-				description: "00:00",
-				icon: <Moon className="size-4" />,
-				disabled,
-				onSelectFn: () => chooseTimeFn(0),
-			},
-		],
-		[
-			disabled,
-			chooseTimeFn,
-		],
-	);
+	const held = !disabled && typed?.onChangeFn === onChangeFn ? typed : undefined;
 
 	return (
 		<div
@@ -86,14 +62,17 @@ export const StudioBoardTimeControl = ({
 			data-ui="StudioBoardTime"
 		>
 			<StudioTimeInput
-				time={draft?.time ?? time}
+				time={held?.time ?? time}
 				disabled={disabled}
 				title="Board time"
 				dataUi="StudioBoardTimeInput"
 				className="h-9 w-28 rounded-lg border border-control-border bg-[var(--ak-studio-background)] px-2 text-sm text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-50"
 				onCommitFn={(next, event) => {
-					if (event.relatedTarget === shortcutFocusRef.current) {
-						setShortcutDraftFn({
+					if (
+						event.relatedTarget instanceof Node &&
+						presetsRef.current?.contains(event.relatedTarget)
+					) {
+						setTypedFn({
 							time: next,
 							onChangeFn,
 						});
@@ -102,46 +81,39 @@ export const StudioBoardTimeControl = ({
 					onChangeFn(next);
 				}}
 			/>
-			<ActionMenu
-				options={options}
-				onDismissFn={dismissShortcutsFn}
-				renderTriggerFn={(props) => (
-					<Button
-						{...props}
-						type="button"
-						data-action="choose studio board time phase"
-						title="Time shortcuts"
-						disabled={disabled}
-						className="h-9 min-h-9 px-2"
-						onMouseDown={(event) => {
-							props.onMouseDown?.(event);
-							const trigger = event.currentTarget;
-							// A press can be cancelled. Only an actual click transfers the draft.
-							if (
-								event.button === 0 &&
-								trigger.parentElement?.contains(trigger.ownerDocument.activeElement)
-							)
-								event.preventDefault();
-						}}
-						onClick={(event) => {
-							const trigger = event.currentTarget;
-							if (
-								trigger.parentElement?.contains(trigger.ownerDocument.activeElement)
-							) {
-								shortcutFocusRef.current = trigger;
-								try {
-									trigger.focus();
-								} finally {
-									shortcutFocusRef.current = undefined;
-								}
-							}
-							if (trigger.isConnected && !trigger.disabled) props.onClick?.(event);
-						}}
+			<div
+				ref={presetsRef}
+				className="flex items-center"
+				onBlur={(event) => {
+					if (
+						held === undefined ||
+						(event.relatedTarget instanceof Node &&
+							event.currentTarget.contains(event.relatedTarget))
+					)
+						return;
+					setTypedFn(undefined);
+					onChangeFn(held.time);
+				}}
+			>
+				{presets.map(({ id, label, time: presetTime, Icon }) => (
+					<Tooltip
+						key={id}
+						content={`${label} · ${formatGameTimeFn(presetTime)}`}
 					>
-						<Clock3 className="size-4" />
-					</Button>
-				)}
-			/>
+						<LinkButton
+							data-action={`choose ${id}`}
+							className="inline-flex size-9 shrink-0 items-center justify-center"
+							disabled={disabled}
+							onClick={() => {
+								setTypedFn(undefined);
+								onChangeFn(presetTime);
+							}}
+						>
+							<Icon className="size-4" />
+						</LinkButton>
+					</Tooltip>
+				))}
+			</div>
 		</div>
 	);
 };

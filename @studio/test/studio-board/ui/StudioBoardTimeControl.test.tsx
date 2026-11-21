@@ -8,9 +8,10 @@ import { StudioBoardTimeControl } from "~studio/studio-board/ui/StudioBoardTimeC
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("commits an entered time on blur or dismissal and sends only a chosen preset", async () => {
+it("commits an entered time on blur or when focus leaves the presets, and sends only a chosen preset", async () => {
 	const container = document.createElement("div");
-	document.body.append(container);
+	const outside = document.createElement("button");
+	document.body.append(container, outside);
 	const root = createRoot(container);
 	const changeTimeFn = vi.fn();
 	try {
@@ -24,14 +25,12 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 			),
 		);
 		const input = container.querySelector<HTMLInputElement>('[data-ui="StudioBoardTimeInput"]');
-		const trigger = container.querySelector<HTMLButtonElement>(
-			'[data-action="choose studio board time phase"]',
-		);
+		const dusk = container.querySelector<HTMLButtonElement>('[data-action="choose dusk"]');
 		const setInputValueFn = Object.getOwnPropertyDescriptor(
 			HTMLInputElement.prototype,
 			"value",
 		)?.set;
-		if (input === null || trigger === null || setInputValueFn === undefined)
+		if (input === null || dusk === null || setInputValueFn === undefined)
 			throw new Error("Missing live Board time controls.");
 
 		const typeTimeFn = (text: string) =>
@@ -43,18 +42,6 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 						bubbles: true,
 					}),
 				);
-			});
-		const pressTriggerFn = () =>
-			act(async () => {
-				// JSDOM leaves default pointer focus to the test.
-				const movesFocus = trigger.dispatchEvent(
-					new MouseEvent("mousedown", {
-						button: 0,
-						bubbles: true,
-						cancelable: true,
-					}),
-				);
-				if (movesFocus) trigger.focus();
 			});
 
 		await act(async () => input.focus());
@@ -73,41 +60,23 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 		expect(changeTimeFn).not.toHaveBeenCalled();
 
 		await typeTimeFn("14:25");
-		await act(async () => trigger.focus());
+		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
 				865,
 			],
 		]);
-		expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
 
+		// A press that never becomes a click leaves the typed time held until focus leaves the presets.
 		await typeTimeFn("14:26");
-		await pressTriggerFn();
-		expect(document.activeElement).toBe(input);
-		expect(changeTimeFn.mock.calls).toEqual([
-			[
-				865,
-			],
-		]);
-		await act(async () => trigger.click());
-		expect(document.activeElement).toBe(trigger);
-		expect(document.querySelector('[data-ui="ActionMenu"]')).not.toBeNull();
+		await act(async () => dusk.focus());
 		expect(input.value).toBe("14:26");
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
 				865,
 			],
 		]);
-		await act(async () =>
-			trigger.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					bubbles: true,
-					cancelable: true,
-				}),
-			),
-		);
-		expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
+		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
 				865,
@@ -118,12 +87,9 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 		]);
 
 		await typeTimeFn("14:27");
-		await pressTriggerFn();
-		await act(async () => trigger.click());
-		const dusk = document.querySelector<HTMLButtonElement>('[data-action="choose dusk"]');
-		if (dusk === null) throw new Error("Missing Dusk shortcut.");
+		await act(async () => dusk.focus());
 		await act(async () => dusk.click());
-		expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
+		await act(async () => outside.focus());
 		expect(changeTimeFn.mock.calls).toEqual([
 			[
 				865,
@@ -138,5 +104,6 @@ it("commits an entered time on blur or dismissal and sends only a chosen preset"
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();
+		outside.remove();
 	}
 });

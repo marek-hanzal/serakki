@@ -1,4 +1,4 @@
-// long-file: 286 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
+// long-file: 280 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
 // @vitest-environment jsdom
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
@@ -234,13 +234,7 @@ it("edits the live template and time without changing the saved project or gamep
 		expect(afterTime.value.board.boardEpoch).toBe(beforeTime.value.board.boardEpoch);
 		expect(afterTime.value.board.actors).toEqual(beforeTime.value.board.actors);
 		await act(async () =>
-			container
-				.querySelector<HTMLButtonElement>('[data-action="choose studio board time phase"]')!
-				.click(),
-		);
-		await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
-		await act(async () =>
-			document.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!.click(),
+			container.querySelector<HTMLButtonElement>('[data-action="choose midnight"]')!.click(),
 		);
 		await act(async () => vi.waitFor(() => expect(first.getStatusFn().worldTime).toBe(0)));
 		expect(input.value).toBe("00:00");
