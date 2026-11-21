@@ -315,7 +315,7 @@ Queries `67..72` wrap their value in a `ReadReply` header (`readSequence: varint
 - **`Hint`**:
   - `kind: u8`, `sequence: varint`, `space: varint`:
     - `0` (`production-started`): `ownerItemId: varint`, `productionUid: varint`
-    - `1` (`audio`): `event: u8` (`0..10`: `job:started`, `job:completed`, `job:aborted`, `item:consumed`, `item:interacted`, `item:spawned`, `item:placed`, `item:moved`, `item:swapped`, `item:disappeared`, `current-space:changed`), `strength: f64`
+    - `1` (`audio`): `event: u8` (`0..10`: `job:started`, `job:completed`, `job:aborted`, `item:consumed`, `item:interacted`, `item:spawned`, `item:placed`, `item:moved`, `item:swapped`, `item:disappeared`, `current-space:changed`), `strengthQuarters: u8` (cue strength in quarters, `4..12`)
     - `2` (`material-consumed`): `sourceItemId: varint`, `ownerItemId: varint`
     - `3` (`move-contact`): `source: HintActor`, `target: HintActor`
     - `4` (`placement-origin`): `item: HintActor`, `origin: opt<(itemId: varint, location: Location)>`

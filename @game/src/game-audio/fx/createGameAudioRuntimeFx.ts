@@ -341,7 +341,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			slot.generation += 1;
 			const generation = slot.generation;
 			slot.gain.gain.setValueAtTime(
-				Math.min(1, 0.55 + cue.strength * 0.15),
+				Math.min(1, 0.55 + (cue.strengthQuarters / 4) * 0.15),
 				activeContext.currentTime,
 			);
 			void media

@@ -1,4 +1,4 @@
-// long-file: 413 lines; createGameAudioRuntimeFx scenarios (Music unlock/retire, muted SFX skipping, SFX voice pool, playlist crossfade, stale playlist play after native errors) on one shared audio harness; the bulk is scripted playback steps.
+// long-file: 416 lines; createGameAudioRuntimeFx scenarios (Music unlock/retire, muted SFX skipping, SFX voice pool, playlist crossfade, stale playlist play after native errors) on one shared audio harness; the bulk is scripted playback steps.
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -152,7 +152,7 @@ describe("createGameAudioRuntimeFx", () => {
 			const cues = [
 				{
 					event: "job:started" as const,
-					strength: 1,
+					strengthQuarters: 5,
 				},
 			];
 			await Effect.runPromise(runtime.playFx(cues));
@@ -174,6 +174,9 @@ describe("createGameAudioRuntimeFx", () => {
 			if (voice === undefined) throw new Error("Expected an unmuted SFX voice.");
 			expect(voice.play).toHaveBeenCalledOnce();
 			expect(voice.load).toHaveBeenCalledOnce();
+			expect(
+				harness.gains.flatMap(({ gain }) => gain.setValueAtTime.mock.calls.map(([value]) => value)),
+			).toContain(0.55 + 1.25 * 0.15);
 			voice.dispatchEvent(new Event("ended"));
 			Effect.runSync(
 				runtime.setSoundFx({
@@ -220,7 +223,7 @@ describe("createGameAudioRuntimeFx", () => {
 
 		const cue = {
 			event: "job:started" as const,
-			strength: 1,
+			strengthQuarters: 4,
 		};
 		await Effect.runPromise(
 			runtime.playFx(
@@ -243,7 +246,7 @@ describe("createGameAudioRuntimeFx", () => {
 			runtime.playFx([
 				{
 					...cue,
-					strength: 2,
+					strengthQuarters: 8,
 				},
 			]),
 		);

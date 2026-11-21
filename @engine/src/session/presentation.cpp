@@ -1,4 +1,4 @@
-// long-file: 549 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
+// long-file: 555 lines; presentation publication state, zero-rewind cosmetic hint aggregation (cap 128), audio cue priority, and SKB3 view projection.
 #include "session/presentation.hpp"
 
 #include "error/failure.hpp"
@@ -250,19 +250,24 @@ Presentation::Delta Presentation::prepare_delta(
 
     struct Cue {
         Sound event;
-        double strength;
+        std::uint8_t strength_quarters;
         unsigned priority;
     };
     std::array<Cue, 11> cues{};
     std::size_t cue_cnt = 0;
-    auto add_cue = [&](Sound ev, double str = 1.0, unsigned prio = 2) {
+    auto add_cue = [&](
+        Sound event, std::uint8_t strength_quarters = AudioFact::kBaseStrengthQuarters, unsigned priority = 2
+    ) {
         for (std::size_t i = 0; i < cue_cnt; ++i) {
-            if (cues[i].event == ev) {
-                cues[i].strength = std::min(3.0, std::max(cues[i].strength, str) + 0.25);
+            auto &cue = cues[i];
+            if (cue.event == event) {
+                cue.strength_quarters = static_cast<std::uint8_t>(
+                    std::min(12, std::max(cue.strength_quarters, strength_quarters) + 1)
+                );
                 return;
             }
         }
-        cues[cue_cnt++] = {ev, str, prio};
+        cues[cue_cnt++] = {event, strength_quarters, priority};
     };
 
     for (std::uint32_t idx : published) {
@@ -277,9 +282,9 @@ Presentation::Delta Presentation::prepare_delta(
                         if (watch_ && e.owner == watched) push(e.space, ProdStartedFact{e.owner, e.recipe_uid});
                         add_cue(Sound::job_started);
                     } else if (e.kind == WorkEventKind::completed) {
-                        add_cue(Sound::job_completed, 2.0, 3);
+                        add_cue(Sound::job_completed, 8, 3);
                     } else {
-                        add_cue(Sound::job_aborted, 2.0, 3);
+                        add_cue(Sound::job_aborted, 8, 3);
                     }
                 } else if constexpr (std::is_same_v<T, ConsumeReceipt>) {
                     if (e.space != after_cur) return;
@@ -297,7 +302,7 @@ Presentation::Delta Presentation::prepare_delta(
                             );
                         }
                     }
-                    add_cue(Sound::item_interacted, 2.0, 3);
+                    add_cue(Sound::item_interacted, 8, 3);
                 } else if constexpr (std::is_same_v<T, PlaceReceipt> || std::is_same_v<T, SpawnReceipt>) {
                     if (e.location.space != after_cur) return;
                     const auto ol = e.origin ? old_loc(e.origin) : std::nullopt;
@@ -317,9 +322,10 @@ Presentation::Delta Presentation::prepare_delta(
                 } else if constexpr (std::is_same_v<T, SwapReceipt>) {
                     if (e.source_loc.space == after_cur) add_cue(Sound::item_swapped);
                 } else if constexpr (std::is_same_v<T, DisappearReceipt>) {
-                    if (e.location.space == after_cur) add_cue(Sound::item_disappeared, 1.0, 3);
+                    if (e.location.space == after_cur)
+                        add_cue(Sound::item_disappeared, AudioFact::kBaseStrengthQuarters, 3);
                 } else if constexpr (std::is_same_v<T, NavReceipt>) {
-                    add_cue(Sound::space_changed, 1.0, 1);
+                    add_cue(Sound::space_changed, AudioFact::kBaseStrengthQuarters, 1);
                 }
             },
             rec
@@ -337,7 +343,7 @@ Presentation::Delta Presentation::prepare_delta(
         std::sort(order.begin(), order.begin() + 6);
     }
     for (std::size_t i = 0; i < emit_cnt; ++i) {
-        push(after_cur, AudioFact{cues[order[i]].event, cues[order[i]].strength});
+        push(after_cur, AudioFact{cues[order[i]].event, cues[order[i]].strength_quarters});
     }
     if (delta.reset && reset_revision_ == kMaxSafeInt)
         throw Failure(WireErrorCode::invalid_runtime, "Presentation reset counter exhausted.");
@@ -516,7 +522,7 @@ void Presentation::write_projection(
                     w.varint(fact.sequence);
                     w.varint(fact.space);
                     w.u8(static_cast<std::uint8_t>(v.event));
-                    w.f64(v.strength);
+                    w.u8(v.strength_quarters);
                 } else if constexpr (std::is_same_v<T, MatConsumedFact>) {
                     w.u8(2);
                     w.varint(fact.sequence);

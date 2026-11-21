@@ -271,7 +271,7 @@ const hintSchema = z.discriminatedUnion("kind", [
 			...hintFields,
 			kind: z.literal("audio"),
 			event: SfxEventEnumSchema,
-			strength: z.number().min(1).max(3),
+			strengthQuarters: z.int().min(4).max(12),
 		})
 		.strict(),
 ]);

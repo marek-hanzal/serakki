@@ -1,4 +1,4 @@
-// long-file: 1920 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
+// long-file: 1921 lines; SKB3 frame and compound decoders share one bounded cursor per docs/skb3.md.
 import { Skb3 } from "~/engine-worker/constant/Skb3";
 import type { GameRandomStateSchema } from "~/game-random/schema/GameRandomStateSchema";
 
@@ -1215,7 +1215,8 @@ const hintFn = (reader: Reader): unknown => {
 			};
 		case 1: {
 			const ev = audioEvents[byteFn(reader)];
-			if (ev === undefined) {
+			const strengthQuarters = byteFn(reader);
+			if (ev === undefined || strengthQuarters < 4 || strengthQuarters > 12) {
 				reader.invalid = true;
 				return null;
 			}
@@ -1224,7 +1225,7 @@ const hintFn = (reader: Reader): unknown => {
 				sequence,
 				space,
 				event: ev,
-				strength: f64Fn(reader),
+				strengthQuarters,
 			};
 		}
 		case 2:

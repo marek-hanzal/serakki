@@ -129,7 +129,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 			first.playFx([
 				{
 					event: "job:started",
-					strength: 1,
+					strengthQuarters: 4,
 				},
 			]),
 		);
@@ -151,7 +151,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 			second.playFx([
 				{
 					event: "job:started",
-					strength: 1,
+					strengthQuarters: 4,
 				},
 			]),
 		);

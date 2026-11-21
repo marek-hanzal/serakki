@@ -178,7 +178,7 @@ const jobStartedBatch: GameViewSchema.Hint[] = [
 		sequence: 1,
 		space: eventState.game.getStatusFn().currentSpace,
 		event: "job:started",
-		strength: 1,
+		strengthQuarters: 4,
 	},
 ];
 const jobCompletedBatch: GameViewSchema.Hint[] = [
@@ -187,7 +187,7 @@ const jobCompletedBatch: GameViewSchema.Hint[] = [
 		sequence: 2,
 		space: eventState.game.getStatusFn().currentSpace,
 		event: "job:completed",
-		strength: 1,
+		strengthQuarters: 4,
 	},
 ];
 
@@ -350,7 +350,7 @@ describe("GameAudio", () => {
 			expect(harness.play).toHaveBeenCalledExactlyOnceWith([
 				{
 					event: GameEventEnumSchema.enum.JobCompleted,
-					strength: 1,
+					strengthQuarters: 4,
 				},
 			]),
 		);
@@ -364,7 +364,7 @@ describe("GameAudio", () => {
 		expect(harness.play).toHaveBeenLastCalledWith([
 			{
 				event: firstCue,
-				strength: 1,
+				strengthQuarters: 4,
 			},
 		]);
 		eventState.notifyViewFn();
@@ -387,7 +387,7 @@ describe("GameAudio", () => {
 		expect(harness.play).toHaveBeenLastCalledWith([
 			{
 				event: GameEventEnumSchema.enum.CurrentSpaceChanged,
-				strength: 1,
+				strengthQuarters: 4,
 			},
 		]);
 		listener([], "reset");
@@ -411,7 +411,7 @@ describe("GameAudio", () => {
 			expect(harness.play).toHaveBeenLastCalledWith([
 				{
 					event: "item-detail:opened",
-					strength: 1,
+					strengthQuarters: 4,
 				},
 			]),
 		);

@@ -154,7 +154,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 						sequence: after.sequence,
 						space: remote,
 						event: "job:completed",
-						strength: 2,
+						strengthQuarters: 8,
 					},
 				]);
 			}),

@@ -70,8 +70,10 @@ class Presentation {
         std::optional<Origin> origin;
     };
     struct AudioFact {
+        static constexpr std::uint8_t kBaseStrengthQuarters = 4;
+
         Sound event = Sound::job_started;
-        double strength = 1.0;
+        std::uint8_t strength_quarters = kBaseStrengthQuarters;
     };
 
     using FactPayload =

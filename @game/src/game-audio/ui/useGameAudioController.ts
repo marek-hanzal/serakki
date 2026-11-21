@@ -239,10 +239,10 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 									{
 										kind: "audio",
 									},
-									({ event, strength }) => [
+									({ event, strengthQuarters }) => [
 										{
 											event,
-											strength,
+											strengthQuarters,
 										},
 									],
 								)
@@ -262,7 +262,7 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 						: GameEventEnumSchema.enum.CurrentSpaceChanged;
 				cues.push({
 					event,
-					strength: 1,
+					strengthQuarters: 4,
 				});
 			}
 			if (cues.length > 0) playBatchFn(cues);
@@ -279,7 +279,7 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 				playBatchFn([
 					{
 						event,
-						strength: 1,
+						strengthQuarters: 4,
 					},
 				]);
 		},
