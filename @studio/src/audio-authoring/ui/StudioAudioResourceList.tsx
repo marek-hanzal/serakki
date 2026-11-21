@@ -2,7 +2,6 @@ import type { z } from "zod";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { AudioLines, Music2, Pause, Play, Trash2 } from "lucide-react";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioAudioResourceListController } from "~studio/audio-authoring/ui/useStudioAudioResourceListController";
 import type { useStudioAudioPreview } from "~studio/audio-authoring/ui/useStudioAudioPreview";
@@ -39,7 +38,6 @@ export const StudioAudioResourceList = ({
 	renderResourceActionFn,
 	selection,
 }: StudioAudioResourceListProps) => {
-	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
 	const { selectedRowRef, dragStartFn, dragEndFn } = useStudioAudioResourceListController({
 		revealedResource,
@@ -105,14 +103,13 @@ export const StudioAudioResourceList = ({
 						<div className="relative z-10 min-w-0">
 							{selection === undefined ? (
 								<Link
-									from={studioEntry}
 									className="block w-fit max-w-full truncate font-semibold hover:underline"
 									data-ui={`${dataUiPrefix}DetailLink`}
 									draggable={false}
 									to={
 										music
-											? "./music/$resourceUid/$sectionId"
-											: "./sfx/$resourceUid/$sectionId"
+											? "/studio/$projectId/music/$resourceUid/$sectionId"
+											: "/studio/$projectId/sfx/$resourceUid/$sectionId"
 									}
 									params={{
 										projectId: project.projectId,
@@ -152,12 +149,11 @@ export const StudioAudioResourceList = ({
 							{music ? null : (
 								<LinkButtonLink
 									data-action={`delete sfx ${resource.uid}`}
-									from={studioEntry}
 									className="grid size-10 shrink-0 place-items-center"
 									data-ui="StudioSfxDeleteLink"
 									title="Delete"
 									draggable={false}
-									to="./sfx/$resourceUid/$sectionId"
+									to="/studio/$projectId/sfx/$resourceUid/$sectionId"
 									params={{
 										projectId: project.projectId,
 										resourceUid: resource.uid,

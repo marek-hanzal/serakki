@@ -1,5 +1,4 @@
 import { useSearch } from "@tanstack/react-router";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
@@ -42,7 +41,6 @@ export const Detail = ({
 	readonly sectionId: SectionId;
 	readonly uid: number;
 }>) => {
-	const studioEntry = useStudioEntry();
 	const search = useSearch({
 		strict: false,
 	});
@@ -89,8 +87,7 @@ export const Detail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./items/list"
+							to="/studio/$projectId/items/list"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -105,9 +102,8 @@ export const Detail = ({
 					action={
 						<PrimaryButtonLink
 							data-action="edit item"
-							from={studioEntry}
 							ref={editActionRef}
-							to="./items/$itemUid/form/$sectionId"
+							to="/studio/$projectId/items/$itemUid/form/$sectionId"
 							search={{
 								ruleSetUid: search.ruleSetUid,
 								conditionUid: search.conditionUid,

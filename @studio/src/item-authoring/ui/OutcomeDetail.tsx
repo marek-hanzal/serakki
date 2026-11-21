@@ -10,7 +10,6 @@ import { DetailReference } from "~studio/item-authoring/ui/DetailReference";
 import { projectAuthoredOutcomeFn } from "~studio/outcome/fn/projectAuthoredOutcomeFn";
 import type { OutcomeProjection } from "~studio/outcome/type/OutcomeProjection";
 import { Outcomes } from "~studio/outcome/ui/Outcomes";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
@@ -29,7 +28,6 @@ const OutcomeConditionsDetail = ({
 	readonly item: ItemSchema.Type;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const conditionUid = value.available;
 	if (conditionUid === undefined) return null;
 	const condition = item.conditions.find(({ uid }) => uid === conditionUid);
@@ -44,8 +42,7 @@ const OutcomeConditionsDetail = ({
 						) : (
 							<ButtonLink
 								data-action={`open condition ${conditionUid}`}
-								from={studioEntry}
-								to="./items/$itemUid/detail/$sectionId"
+								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 								params={{
 									projectId: project.projectId,
 									itemUid: item.uid,

@@ -7,7 +7,6 @@ import { use, useMemo, useRef, type ChangeEventHandler, type RefObject } from "r
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { importStudioResourcesFx } from "~studio/resource-authoring/fx/importStudioResourcesFx";
@@ -39,7 +38,6 @@ export const useStudioResourceImport = ({
 }: useStudioResourceImport.Props): useStudioResourceImport.Output => {
 	const registry = use(RegistryContext);
 	const router = useRouter();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const importBlocked = isImportBlockedFn?.() ?? false;
 	const filesInputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +74,6 @@ export const useStudioResourceImport = ({
 			projectId,
 			type,
 			router,
-			studioEntry,
 			navigation.enabled,
 			importBlocked,
 		],
@@ -85,7 +82,7 @@ export const useStudioResourceImport = ({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: {
-			path: `./${type === "image" ? "images" : type}/`,
+			path: `/studio/$projectId/${type === "image" ? "images" : type}/`,
 			params: {
 				projectId,
 			},

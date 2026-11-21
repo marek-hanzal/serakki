@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import { useRouter } from "@tanstack/react-router";
@@ -32,7 +31,6 @@ export const useStudioArtworkDeleteController = ({
 	query,
 	resourceUid,
 }: useStudioArtworkDeleteController.Props): useStudioArtworkDeleteController.Output => {
-	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
 	const router = useRouter();
 	const blockers = useMemo(
@@ -48,8 +46,7 @@ export const useStudioArtworkDeleteController = ({
 	const buildReturnTargetFn = useCallback(
 		() =>
 			router.buildLocation({
-				from: studioEntry,
-				to: "./artwork",
+				to: "/studio/$projectId/artwork",
 				params: {
 					projectId: project.projectId,
 				},
@@ -59,7 +56,6 @@ export const useStudioArtworkDeleteController = ({
 				},
 			}),
 		[
-			studioEntry,
 			filter,
 			router,
 			project.projectId,

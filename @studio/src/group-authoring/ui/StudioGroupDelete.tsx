@@ -15,11 +15,9 @@ import { StudioGroupSections } from "~studio/group-authoring/ui/StudioGroupSecti
 import { useStudioGroupFormController } from "~studio/group-authoring/ui/useStudioGroupFormController";
 import { readGroupDeleteBlockersFn } from "~studio/group-authoring/fn/readGroupDeleteBlockersFn";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const editActionRef = useStudioEditShortcut();
 	const controller = useStudioGroupFormController({
@@ -35,8 +33,7 @@ export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof Gr
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./groups"
+							to="/studio/$projectId/groups"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -55,8 +52,7 @@ export const StudioGroupDelete = ({ group }: { readonly group: z.infer<typeof Gr
 							}
 							data-action={`edit group ${group.uid}`}
 							ref={editActionRef}
-							from={studioEntry}
-							to="./groups/$groupUid/form"
+							to="/studio/$projectId/groups/$groupUid/form"
 							params={{
 								projectId: project.projectId,
 								groupUid: group.uid,

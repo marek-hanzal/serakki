@@ -9,7 +9,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
 
 export namespace useStudioCursorDeleteController {
@@ -29,7 +28,6 @@ export const useStudioCursorDeleteController = ({
 	cursorId,
 }: useStudioCursorDeleteController.Props): useStudioCursorDeleteController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const registry = use(RegistryContext);
 	const { canActFn, navigateFn } = useStudioFormNavigation({
@@ -74,8 +72,7 @@ export const useStudioCursorDeleteController = ({
 			if (!canActFn()) return;
 			await navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./cursors",
+					to: "/studio/$projectId/cursors",
 					params: {
 						projectId: project.projectId,
 					},

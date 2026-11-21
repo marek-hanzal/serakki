@@ -1,3 +1,4 @@
+// long-file: 360 lines; one Board grid paint-stroke lifecycle; the three scenarios share its pointer helpers and mounted grid.
 // @vitest-environment jsdom
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 
@@ -9,7 +10,6 @@ import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { paintSpaceMaskFn } from "~studio/space-authoring/fn/paintSpaceMaskFn";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~studio/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -110,14 +110,7 @@ const mountFn = async () => {
 			/>
 		);
 	};
-	const renderFn = () =>
-		act(async () =>
-			root.render(
-				<StudioEntryProvider value="/studio/$projectId">
-					<Form />
-				</StudioEntryProvider>,
-			),
-		);
+	const renderFn = () => act(async () => root.render(<Form />));
 	let mounted = true;
 	const unmountFn = async () => {
 		if (!mounted) return;

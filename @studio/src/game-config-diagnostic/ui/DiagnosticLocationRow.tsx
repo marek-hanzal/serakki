@@ -5,7 +5,6 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { readDiagnosticLocationFn } from "~studio/game-config-diagnostic/fn/readDiagnosticLocationFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 /** One diagnostic at its current owner, linked to the form section that edits it. */
 export const DiagnosticLocationRow = ({
@@ -16,7 +15,6 @@ export const DiagnosticLocationRow = ({
 	readonly diagnostic: GameDiagnosticSchema.Type;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	return match(
 		readDiagnosticLocationFn({
 			config: project.config,
@@ -42,8 +40,7 @@ export const DiagnosticLocationRow = ({
 					leading={<MapIcon className="size-5 text-accent" />}
 					link={{
 						"data-action": "edit starting board",
-						from: studioEntry,
-						to: "./project/form/$sectionId",
+						to: "/studio/$projectId/project/form/$sectionId",
 						params: {
 							projectId: project.projectId,
 							sectionId: "board",
@@ -67,8 +64,7 @@ export const DiagnosticLocationRow = ({
 					leading={<MapIcon className="size-5 text-accent" />}
 					link={{
 						"data-action": `edit space ${sectionId} ${space.uid}`,
-						from: studioEntry,
-						to: "./spaces/$spaceUid/form/$sectionId",
+						to: "/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 						params: {
 							projectId: project.projectId,
 							spaceUid: space.uid,
@@ -95,8 +91,7 @@ export const DiagnosticLocationRow = ({
 					}
 					link={{
 						"data-action": `edit item ${item.uid} ${sectionId}`,
-						from: studioEntry,
-						to: "./items/$itemUid/form/$sectionId",
+						to: "/studio/$projectId/items/$itemUid/form/$sectionId",
 						params: {
 							projectId: project.projectId,
 							itemUid: item.uid,

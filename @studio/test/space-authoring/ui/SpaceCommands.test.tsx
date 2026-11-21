@@ -10,7 +10,6 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 
 import { useSpaceFormController } from "~studio/space-authoring/ui/useSpaceFormController";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const state = vi.hoisted(() => {
 	const write: {
@@ -143,11 +142,9 @@ afterEach(async () => {
 const mountFn = async () =>
 	act(async () =>
 		root.render(
-			<StudioEntryProvider value="/studio/$projectId">
-				<FailureBoundary>
-					<Surface />
-				</FailureBoundary>
-			</StudioEntryProvider>,
+			<FailureBoundary>
+				<Surface />
+			</FailureBoundary>,
 		),
 	);
 const expected = new ProjectOperationError({

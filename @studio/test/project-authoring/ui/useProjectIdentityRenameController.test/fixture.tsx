@@ -33,7 +33,6 @@ import {
 	studioTestResources,
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -250,9 +249,7 @@ export const mountIdentityRenameFn = async (
 						leaveFn: async () => undefined,
 					}}
 				>
-					<StudioEntryProvider value="/studio/$projectId">
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),

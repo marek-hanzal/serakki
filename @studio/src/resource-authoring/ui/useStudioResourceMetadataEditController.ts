@@ -1,6 +1,5 @@
 // long-file: 309 lines; one Music/SFX title draft: canonical pinning, validation, conflict-checked save and route-owned unsaved registration share one draft session.
 import type { z } from "zod";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { useRouter } from "@tanstack/react-router";
@@ -60,8 +59,6 @@ export const useStudioResourceMetadataEditController = ({
 	resource,
 	type,
 }: useStudioResourceMetadataEditController.Props): useStudioResourceMetadataEditController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const router = useRouter();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
@@ -210,8 +207,7 @@ export const useStudioResourceMetadataEditController = ({
 		if (canonical === undefined) {
 			await navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: type === "music" ? "./music" : "./sfx",
+					to: type === "music" ? "/studio/$projectId/music" : "/studio/$projectId/sfx",
 					params: {
 						projectId: project.projectId,
 					},
@@ -222,11 +218,10 @@ export const useStudioResourceMetadataEditController = ({
 		}
 		await navigateFn(
 			router.buildLocation({
-				from: studioEntry,
 				to:
 					type === "music"
-						? "./music/$resourceUid/$sectionId"
-						: "./sfx/$resourceUid/$sectionId",
+						? "/studio/$projectId/music/$resourceUid/$sectionId"
+						: "/studio/$projectId/sfx/$resourceUid/$sectionId",
 				params: {
 					projectId: project.projectId,
 					resourceUid: resource.uid,
@@ -236,7 +231,6 @@ export const useStudioResourceMetadataEditController = ({
 			true,
 		);
 	}, [
-		studioEntry,
 		admission,
 		router,
 		navigateFn,
@@ -281,8 +275,8 @@ export const useStudioResourceMetadataEditController = ({
 		route: {
 			paths: [
 				type === "music"
-					? "./music/$resourceUid/$sectionId"
-					: "./sfx/$resourceUid/$sectionId",
+					? "/studio/$projectId/music/$resourceUid/$sectionId"
+					: "/studio/$projectId/sfx/$resourceUid/$sectionId",
 			],
 			params: {
 				sectionId: "edit",

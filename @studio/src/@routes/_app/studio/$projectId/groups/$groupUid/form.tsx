@@ -1,14 +1,11 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/studio/$projectId/groups/$groupUid/form")({}).lazy(
 	async () => {
-		const { createStudioProjectIdGroupViewFn } = await import(
-			"~studio/studio-entry/ui/createStudioProjectIdGroupViewFn"
+		const { StudioProjectIdGroupView } = await import(
+			"~studio/studio-entry/ui/StudioProjectIdGroupView"
 		);
-		return createLazyRoute("/_app/studio/$projectId/groups/$groupUid/form")(
-			createStudioProjectIdGroupViewFn(
-				"/_app/studio/$projectId/groups/$groupUid/form",
-				"form",
-			),
-		);
+		return createLazyRoute("/_app/studio/$projectId/groups/$groupUid/form")({
+			component: () => <StudioProjectIdGroupView mode="form" />,
+		});
 	},
 );

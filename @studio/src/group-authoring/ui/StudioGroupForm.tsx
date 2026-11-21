@@ -11,11 +11,9 @@ import { StudioGroupSections } from "~studio/group-authoring/ui/StudioGroupSecti
 import { useStudioGroupFormController } from "~studio/group-authoring/ui/useStudioGroupFormController";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioGroupForm = createClientOnlyFn((props: useStudioGroupFormController.Props) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const controller = useStudioGroupFormController(props);
 	return (
@@ -29,8 +27,7 @@ export const StudioGroupForm = createClientOnlyFn((props: useStudioGroupFormCont
 			}
 			leading={
 				<StudioHistoryBackButton
-					from={studioEntry}
-					to="./groups"
+					to="/studio/$projectId/groups"
 					params={{
 						projectId: project.projectId,
 					}}

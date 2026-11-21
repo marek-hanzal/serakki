@@ -9,7 +9,6 @@ import type { BoardGridCell } from "~studio/board-authoring/type/BoardGridCell";
 import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { BoardGrid } from "~studio/board-authoring/ui/BoardGrid";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~studio/authoring-form/ui/StudioItemThumbnail", () => ({
 	StudioItemThumbnail: () => null,
@@ -68,22 +67,20 @@ export const mountBoardFn = async () => {
 	const renderFn = () =>
 		act(async () =>
 			root.render(
-				<StudioEntryProvider value="/studio/$projectId">
-					<BoardGrid
-						cells={cells}
-						height={height}
-						mask={mask}
-						mode="edit"
-						sourceRevision={boardSpaceProject.revision}
-						onMaskPaintFn={() => {
-							throw new Error("Unexpected mask paint while moving an Item.");
-						}}
-						onCellsChangeFn={(change) =>
-							changeFn(typeof change === "function" ? change(cells) : change)
-						}
-						width={width}
-					/>
-				</StudioEntryProvider>,
+				<BoardGrid
+					cells={cells}
+					height={height}
+					mask={mask}
+					mode="edit"
+					sourceRevision={boardSpaceProject.revision}
+					onMaskPaintFn={() => {
+						throw new Error("Unexpected mask paint while moving an Item.");
+					}}
+					onCellsChangeFn={(change) =>
+						changeFn(typeof change === "function" ? change(cells) : change)
+					}
+					width={width}
+				/>,
 			),
 		);
 	let mounted = true;

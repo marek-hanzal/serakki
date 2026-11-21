@@ -355,9 +355,9 @@ export const useProjectFormController = ({
 		isValidFn: () => schema.safeParse(form.state.values).success,
 		route: {
 			paths: [
-				"./project/form",
-				"./project/form/",
-				"./project/form/$sectionId",
+				"/studio/$projectId/project/form",
+				"/studio/$projectId/project/form/",
+				"/studio/$projectId/project/form/$sectionId",
 			],
 			params: {
 				projectId: project.projectId,

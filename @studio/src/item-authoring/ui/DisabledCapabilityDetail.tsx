@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { LucideIcon } from "lucide-react";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -23,16 +22,13 @@ export const DisabledCapabilityDetail = ({
 	readonly summary?: string;
 	readonly title: string;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	return (
 		<Status
 			action={
 				<PrimaryButtonLink
 					data-action={`enable ${capability}`}
-					from={studioEntry}
-					to="./items/$itemUid/form/$sectionId"
+					to="/studio/$projectId/items/$itemUid/form/$sectionId"
 					params={{
 						projectId: project.projectId,
 						itemUid,

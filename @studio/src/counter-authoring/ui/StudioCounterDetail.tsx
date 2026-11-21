@@ -11,7 +11,6 @@ import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounte
 import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
 import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 export const StudioCounterDetail = ({
@@ -20,7 +19,6 @@ export const StudioCounterDetail = ({
 	readonly counter: z.infer<typeof CounterSchema>;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const editActionRef = useStudioEditShortcut();
 	const references = readCounterReferencesFn(project.config, counter.uid);
@@ -34,8 +32,7 @@ export const StudioCounterDetail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./counters"
+							to="/studio/$projectId/counters"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -52,8 +49,7 @@ export const StudioCounterDetail = ({
 							disabled={!navigation.enabled}
 							data-action={`edit counter ${counter.uid}`}
 							ref={editActionRef}
-							from={studioEntry}
-							to="./counters/$counterUid/form"
+							to="/studio/$projectId/counters/$counterUid/form"
 							params={params}
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>

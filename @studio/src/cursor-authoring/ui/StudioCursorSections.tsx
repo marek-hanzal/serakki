@@ -5,7 +5,6 @@ import { studioSectionLinkAppearance } from "~studio/authoring-shell/constant/st
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
@@ -14,12 +13,12 @@ const sections = [
 	{
 		label: "Edit",
 		shortcut: "e",
-		to: "./cursors/$cursorId/edit",
+		to: "/studio/$projectId/cursors/$cursorId/edit",
 	},
 	{
 		label: "Delete",
 		shortcut: "d",
-		to: "./cursors/$cursorId/delete",
+		to: "/studio/$projectId/cursors/$cursorId/delete",
 	},
 ] as const;
 
@@ -32,7 +31,6 @@ export const StudioCursorSections = ({
 	readonly disabled?: boolean;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
@@ -46,7 +44,6 @@ export const StudioCursorSections = ({
 			if (!canActFn()) return;
 			void navigateFn(
 				router.buildLocation({
-					from: studioEntry,
 					to: section.to,
 					params: {
 						projectId: project.projectId,
@@ -62,7 +59,6 @@ export const StudioCursorSections = ({
 				<LinkButtonLink
 					key={section.to}
 					data-action={`open cursor ${section.label.toLowerCase()}`}
-					from={studioEntry}
 					to={section.to}
 					params={{
 						projectId: project.projectId,

@@ -9,7 +9,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
 import { StudioArtworkDetailSections } from "~studio/artwork-authoring/type/StudioArtworkDetailSections";
 import { StudioImageDetailSections } from "~studio/image-authoring/type/StudioImageDetailSections";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
@@ -38,8 +37,6 @@ export const useStudioVisualDetailController = ({
 	resourceUid,
 	type,
 }: useStudioVisualDetailController.Props): useStudioVisualDetailController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const router = useRouter();
 	const editActionRef = useStudioEditShortcut();
@@ -55,8 +52,8 @@ export const useStudioVisualDetailController = ({
 		route: {
 			path:
 				type === "artwork"
-					? "./artwork/$resourceUid/detail"
-					: "./images/$resourceUid/detail",
+					? "/studio/$projectId/artwork/$resourceUid/detail"
+					: "/studio/$projectId/images/$resourceUid/detail",
 			params: {
 				projectId: project.projectId,
 				resourceUid,
@@ -69,7 +66,6 @@ export const useStudioVisualDetailController = ({
 		},
 		onSelectFn: (section) =>
 			void router.navigate({
-				from: studioEntry,
 				to: section.to,
 				params: {
 					projectId: project.projectId,

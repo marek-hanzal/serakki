@@ -15,7 +15,6 @@ import { afterAll, beforeAll, afterEach, beforeEach, vi } from "vitest";
 import { Form } from "~studio/item-authoring/ui/Form";
 import type { OptionalCapability } from "~studio/item-authoring/type/OptionalCapability";
 import type { SectionId } from "~studio/item-authoring/type/SectionId";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 export const U = {
 	water: 101,
@@ -444,24 +443,22 @@ export const render = async (
 	) => {
 		await act(async () => {
 			root.render(
-				<StudioEntryProvider value="/studio/$projectId">
-					<Form
-						{...(newItem
-							? {
-									defaultTitle: "Dirty Bucket",
-									create: true as const,
-								}
-							: {})}
-						sectionId={sectionId}
-						interactionIndex={interactionIndex}
-						conditionUid={conditionUid}
-						enableCapability={enableCapability}
-						productionUid={productionUid}
-						uid={item.uid}
-					>
-						{section}
-					</Form>
-				</StudioEntryProvider>,
+				<Form
+					{...(newItem
+						? {
+								defaultTitle: "Dirty Bucket",
+								create: true as const,
+							}
+						: {})}
+					sectionId={sectionId}
+					interactionIndex={interactionIndex}
+					conditionUid={conditionUid}
+					enableCapability={enableCapability}
+					productionUid={productionUid}
+					uid={item.uid}
+				>
+					{section}
+				</Form>,
 			);
 		});
 	};

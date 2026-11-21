@@ -4,7 +4,6 @@ import { studioSectionLinkAppearance } from "~studio/authoring-shell/constant/st
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
@@ -22,19 +21,20 @@ export const StudioGroupSections = ({
 	readonly isNew?: boolean;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
 	const { navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: `group-sections:${groupUid}`,
 	});
-	const definitionRoute = editing ? "./groups/$groupUid/form" : "./groups/$groupUid/detail";
+	const definitionRoute = editing
+		? "/studio/$projectId/groups/$groupUid/form"
+		: "/studio/$projectId/groups/$groupUid/detail";
 	const sections = [
 		{
 			label: "Overview",
 			shortcut: "o",
-			to: isNew ? "./groups/new" : definitionRoute,
+			to: isNew ? "/studio/$projectId/groups/new" : definitionRoute,
 		},
 		...(isNew
 			? []
@@ -42,7 +42,7 @@ export const StudioGroupSections = ({
 					{
 						label: "Delete",
 						shortcut: "d",
-						to: "./groups/$groupUid/delete" as const,
+						to: "/studio/$projectId/groups/$groupUid/delete" as const,
 					},
 				]),
 	];
@@ -56,7 +56,6 @@ export const StudioGroupSections = ({
 		onSelectFn: ({ to }) =>
 			void navigateFn(
 				router.buildLocation({
-					from: studioEntry,
 					to,
 					params,
 				}),
@@ -68,7 +67,6 @@ export const StudioGroupSections = ({
 				<LinkButtonLink
 					key={section.to}
 					data-action={`open group ${section.label.toLowerCase()}`}
-					from={studioEntry}
 					to={section.to}
 					params={params}
 					disabled={disabled || !navigation.enabled}

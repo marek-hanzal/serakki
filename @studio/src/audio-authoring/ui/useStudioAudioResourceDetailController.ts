@@ -5,7 +5,6 @@ import { P } from "ts-pattern";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioRetainedSource } from "~studio/authoring-session/ui/useStudioRetainedSource";
 import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditShortcut";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
@@ -33,7 +32,9 @@ export namespace useStudioAudioResourceDetailController {
 		readonly resource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly retainedResource: z.infer<typeof ResourceProjectionSchema> | undefined;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
-		readonly to: "./music/$resourceUid/$sectionId" | "./sfx/$resourceUid/$sectionId";
+		readonly to:
+			| "/studio/$projectId/music/$resourceUid/$sectionId"
+			| "/studio/$projectId/sfx/$resourceUid/$sectionId";
 		readonly sections: typeof AudioDetailSections;
 	}
 }
@@ -44,8 +45,6 @@ export const useStudioAudioResourceDetailController = ({
 	type,
 	section,
 }: useStudioAudioResourceDetailController.Props): useStudioAudioResourceDetailController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const resource = project.resources.find(
 		(candidate) => candidate.uid === resourceUid && candidate.type === type,
@@ -56,7 +55,9 @@ export const useStudioAudioResourceDetailController = ({
 	);
 	const editActionRef = useStudioEditShortcut();
 	const to =
-		type === "music" ? "./music/$resourceUid/$sectionId" : "./sfx/$resourceUid/$sectionId";
+		type === "music"
+			? "/studio/$projectId/music/$resourceUid/$sectionId"
+			: "/studio/$projectId/sfx/$resourceUid/$sectionId";
 	const router = useRouter();
 	useSectionShortcuts({
 		enabled: resource !== undefined && section !== "edit",
@@ -72,7 +73,6 @@ export const useStudioAudioResourceDetailController = ({
 		},
 		onSelectFn: (tab) =>
 			void router.navigate({
-				from: studioEntry,
 				to,
 				params: {
 					projectId: project.projectId,

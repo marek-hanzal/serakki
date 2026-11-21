@@ -31,7 +31,6 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioProjectRefreshController } from "~studio/authoring-session/ui/useStudioProjectRefreshController";
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 
@@ -46,9 +45,7 @@ const Uids = {
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it.each([
-	"/studio/$projectId",
-] as const)("retains refreshed Studio navigation in %s", async (entry) => {
+it("retains refreshed Studio navigation", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",
 		title: studioTestConfig.meta.title,
@@ -92,7 +89,7 @@ it.each([
 	});
 	const studioRoute = createRoute({
 		getParentRoute: () => appRoute,
-		path: entry,
+		path: "/studio/$projectId",
 		component: () => {
 			const { projectId } = studioRoute.useParams();
 			const refresh = useStudioProjectRefreshController({
@@ -161,9 +158,7 @@ it.each([
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<StudioEntryProvider value={entry}>
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</RegistryContext.Provider>,
 			);
 		});

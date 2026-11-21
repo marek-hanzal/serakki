@@ -7,12 +7,10 @@ import { StudioCounterSections } from "~studio/counter-authoring/ui/StudioCounte
 import { useStudioCounterFormController } from "~studio/counter-authoring/ui/useStudioCounterFormController";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioCounterForm = createClientOnlyFn(
 	(props: useStudioCounterFormController.Props) => {
 		const project = useStudioProject();
-		const studioEntry = useStudioEntry();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioCounterFormController(props);
 		return (
@@ -26,8 +24,7 @@ export const StudioCounterForm = createClientOnlyFn(
 				}
 				leading={
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./counters"
+						to="/studio/$projectId/counters"
 						params={{
 							projectId: project.projectId,
 						}}

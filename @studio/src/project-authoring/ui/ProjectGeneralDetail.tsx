@@ -1,5 +1,4 @@
 import { formatGameTimeFn } from "~studio/game-time/fn/formatGameTimeFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ReactNode } from "react";
 
@@ -24,16 +23,14 @@ const ProjectSectionValueLink = ({
 	readonly projectId: string;
 	readonly sectionId: ProjectSectionId;
 }) => {
-	const studioEntry = useStudioEntry();
 	return (
 		<LinkButtonLink
 			data-action={`open project ${sectionId}`}
-			from={studioEntry}
 			params={{
 				projectId,
 				sectionId,
 			}}
-			to="./project/detail/$sectionId"
+			to="/studio/$projectId/project/detail/$sectionId"
 		>
 			{children}
 		</LinkButtonLink>

@@ -1,3 +1,4 @@
+// long-file: 265 lines; one hard-Refresh drain scenario; its routed Shell, registry and write harness serve only this proof.
 import { StudioTestUids } from "~test/project-authoring/support/studioTestPayload";
 // @vitest-environment jsdom
 import { useTestStudioProjectSearch } from "~test/authoring-session/support/useTestStudioProjectSearch";
@@ -31,7 +32,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => useAtomValue(StudioProjectAtom("artwork-refresh-session")),
@@ -203,15 +203,9 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 								},
 							},
 						},
-						createElement(
-							StudioEntryProvider,
-							{
-								value: "/studio/$projectId",
-							},
-							createElement(RouterProvider, {
-								router,
-							}),
-						),
+						createElement(RouterProvider, {
+							router,
+						}),
 					),
 				),
 			),

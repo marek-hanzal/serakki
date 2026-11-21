@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 
@@ -10,8 +9,6 @@ import { useProjectBoardDetailController } from "~studio/project-authoring/ui/us
 interface ProjectBoardDetailProps extends useProjectBoardDetailController.Props {}
 
 export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetailProps) => {
-	const studioEntry = useStudioEntry();
-
 	const { selectedSpace, options, space, selectSpaceFn } = useProjectBoardDetailController({
 		project,
 		initialSpace,
@@ -44,8 +41,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 						<div className="flex min-h-[var(--ak-control-min-height)] items-center gap-3">
 							<LinkButtonLink
 								data-action={`open space ${space.uid}`}
-								from={studioEntry}
-								to="./spaces/$spaceUid/detail/$sectionId"
+								to="/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 								params={{
 									projectId: project.projectId,
 									spaceUid: space.uid,

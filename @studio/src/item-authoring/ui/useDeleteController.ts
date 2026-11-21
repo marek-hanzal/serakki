@@ -10,7 +10,6 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { deleteStudioItemFx } from "~studio/item-authoring/fx/deleteStudioItemFx";
 import { forceDeleteFx } from "~studio/item-authoring/fx/forceDeleteFx";
@@ -46,7 +45,6 @@ export const useDeleteController = ({
 	const registry = use(RegistryContext);
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const studioEntry = useStudioEntry();
 	const owner = useMemo(
 		() => ({
 			state: AtomRef.make<{
@@ -62,7 +60,6 @@ export const useDeleteController = ({
 			item,
 			router,
 			navigation.enabled,
-			studioEntry,
 		],
 	);
 	const state = useAtomRef(owner.state);
@@ -70,7 +67,7 @@ export const useDeleteController = ({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: {
-			path: "./items/$itemUid/detail/$sectionId",
+			path: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 			params: {
 				projectId: project.projectId,
 				itemUid: item.uid,
@@ -187,8 +184,7 @@ export const useDeleteController = ({
 					onDeletedFn: async () => {
 						if (!isCurrentFn()) return;
 						const target = router.buildLocation({
-							from: studioEntry,
-							to: "./items/list",
+							to: "/studio/$projectId/items/list",
 							params: {
 								projectId: project.projectId,
 							},
@@ -220,7 +216,6 @@ export const useDeleteController = ({
 		blockers.length,
 		forceImpact,
 		state,
-		studioEntry,
 		project,
 		item,
 		owner,

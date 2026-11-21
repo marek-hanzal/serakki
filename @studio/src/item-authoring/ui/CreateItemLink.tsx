@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { forwardRef, type ReactNode } from "react";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
@@ -27,7 +26,6 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		},
 		forwardedRef,
 	) {
-		const studioEntry = useStudioEntry();
 		const controller = useCreateItemLinkController(
 			{
 				projectId,
@@ -47,9 +45,8 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 				data-action="create item"
 				disabled={controller.disabled}
 				onClick={controller.onClickFn}
-				from={studioEntry}
 				ref={controller.linkRef}
-				to="./items/new"
+				to="/studio/$projectId/items/new"
 				params={{
 					projectId,
 				}}

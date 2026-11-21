@@ -33,7 +33,6 @@ import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameD
 import { SerakkiAppVersion } from "~/application-version/constant/SerakkiAppVersion";
 import { serializeCompiledGameConfigFn } from "~/game-config/fn/serializeCompiledGameConfigFn";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 /** Real native metadata/persistence; synthetic Build transport isolates renderer settlement from compilation. */
 export const createFixtureFn = async (projectId: string) => {
@@ -204,21 +203,19 @@ export const createFixtureFn = async (projectId: string) => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<StudioProjectProvider loaded={selected}>
-						<StudioEntryProvider value="/studio/$projectId">
-							<StudioProjectReplacementBoundary>
-								<StudioHostNavigationProvider
-									value={{
-										leaveFn,
-									}}
-								>
-									<HotkeysProvider>
-										<VisibilityContext value={visible}>
-											<RouterProvider router={router} />
-										</VisibilityContext>
-									</HotkeysProvider>
-								</StudioHostNavigationProvider>
-							</StudioProjectReplacementBoundary>
-						</StudioEntryProvider>
+						<StudioProjectReplacementBoundary>
+							<StudioHostNavigationProvider
+								value={{
+									leaveFn,
+								}}
+							>
+								<HotkeysProvider>
+									<VisibilityContext value={visible}>
+										<RouterProvider router={router} />
+									</VisibilityContext>
+								</HotkeysProvider>
+							</StudioHostNavigationProvider>
+						</StudioProjectReplacementBoundary>
 					</StudioProjectProvider>
 				</RegistryContext.Provider>,
 			);

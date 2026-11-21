@@ -1,5 +1,4 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
@@ -24,8 +23,6 @@ export const ProjectDetail = ({
 }: PropsWithChildren<{
 	readonly sectionId: ProjectSectionId;
 }>) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const editActionRef = useStudioEditShortcut();
 	useProjectSectionShortcuts({
@@ -42,10 +39,9 @@ export const ProjectDetail = ({
 						sectionId === "translations" ? undefined : (
 							<PrimaryButtonLink
 								data-action={`edit project ${sectionId}`}
-								from={studioEntry}
 								ref={editActionRef}
 								className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-								to="./project/form/$sectionId"
+								to="/studio/$projectId/project/form/$sectionId"
 								params={{
 									projectId: project.projectId,
 									sectionId,
@@ -58,11 +54,10 @@ export const ProjectDetail = ({
 					}
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
 							params={{
 								projectId: project.projectId,
 							}}
-							to="./items/list"
+							to="/studio/$projectId/items/list"
 						/>
 					}
 					title={

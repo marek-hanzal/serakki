@@ -1,6 +1,5 @@
 import type { z } from "zod";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { FileQuestion } from "lucide-react";
 
@@ -22,8 +21,6 @@ export const StudioAudioResourceEdit = ({
 	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly type: "music" | "sfx";
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const controller = useStudioResourceMetadataEditController({
 		resource,
@@ -36,8 +33,11 @@ export const StudioAudioResourceEdit = ({
 					<StudioSectionNavigation
 						leading={
 							<StudioHistoryBackButton
-								from={studioEntry}
-								to={type === "music" ? "./music" : "./sfx"}
+								to={
+									type === "music"
+										? "/studio/$projectId/music"
+										: "/studio/$projectId/sfx"
+								}
 								params={{
 									projectId: project.projectId,
 								}}
@@ -75,11 +75,10 @@ export const StudioAudioResourceEdit = ({
 			}
 			leading={
 				<StudioHistoryBackButton
-					from={studioEntry}
 					to={
 						type === "music"
-							? "./music/$resourceUid/$sectionId"
-							: "./sfx/$resourceUid/$sectionId"
+							? "/studio/$projectId/music/$resourceUid/$sectionId"
+							: "/studio/$projectId/sfx/$resourceUid/$sectionId"
 					}
 					params={{
 						projectId: project.projectId,

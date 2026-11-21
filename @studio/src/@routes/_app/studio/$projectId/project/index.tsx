@@ -1,2 +1,14 @@
-import { createStudioProjectIdProjectIndexRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdProjectIndexRouteFn";
-export const Route = createStudioProjectIdProjectIndexRouteFn("/_app/studio/$projectId/project/");
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/_app/studio/$projectId/project/")({
+	beforeLoad: ({ params }) => {
+		throw Route.redirect({
+			to: "./detail/$sectionId",
+			params: {
+				...params,
+				sectionId: "general",
+			},
+			replace: true,
+		});
+	},
+});

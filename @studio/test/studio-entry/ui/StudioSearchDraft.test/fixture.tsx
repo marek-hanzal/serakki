@@ -18,7 +18,7 @@ interface CatalogProps {
 	readonly onFilterChangeFn?: (value: "unused") => void;
 }
 
-// Real route factories bind the input; catalog algorithms have their owning lower-layer proofs.
+// Real route views bind the input; catalog algorithms have their owning lower-layer proofs.
 function Catalog(props: CatalogProps) {
 	return (
 		<>
@@ -55,9 +55,9 @@ vi.mock("~studio/authoring-shell/ui/useStudioShellNavigation", () => ({
 	}),
 }));
 
-import { createStudioProjectIdImagesIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdImagesIndexViewFn";
-import { createStudioProjectIdArtworkIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdArtworkIndexViewFn";
-import { createStudioProjectIdItemsListViewFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListViewFn";
+import { StudioProjectIdImagesIndexView } from "~studio/studio-entry/ui/StudioProjectIdImagesIndexView";
+import { StudioProjectIdArtworkIndexView } from "~studio/studio-entry/ui/StudioProjectIdArtworkIndexView";
+import { StudioProjectIdItemsListView } from "~studio/studio-entry/ui/StudioProjectIdItemsListView";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -72,7 +72,6 @@ export const createFixtureFn = async (
 ) => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	const base = "/studio/$projectId";
-	const routeId = "/_app/studio/$projectId";
 	const path = family === "items" ? "items/list" : family;
 	const rootRoute = createRootRoute();
 	const rootRouteApp = createRoute({
@@ -111,17 +110,17 @@ export const createFixtureFn = async (
 		} => ({
 			query: typeof search.query === "string" ? search.query : "",
 		}),
-		...createStudioProjectIdItemsListViewFn(`${routeId}/items/list`),
+		component: StudioProjectIdItemsListView,
 	});
 	const imageIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		...createStudioProjectIdImagesIndexViewFn(`${routeId}/images/`),
+		component: StudioProjectIdImagesIndexView,
 	});
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		...createStudioProjectIdArtworkIndexViewFn(`${routeId}/artwork/`),
+		component: StudioProjectIdArtworkIndexView,
 	});
 	const history = createMemoryHistory({
 		initialEntries: [

@@ -1,5 +1,4 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useProjectSectionShortcuts } from "~studio/project-authoring/ui/useProjectSectionShortcuts";
 import type { PropsWithChildren } from "react";
 
@@ -23,8 +22,6 @@ export const ProjectFormSession = ({
 }: PropsWithChildren<{
 	readonly sectionId: ProjectSectionId;
 }>) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	useProjectSectionShortcuts({
 		projectId: project.projectId,
@@ -55,12 +52,11 @@ export const ProjectFormSession = ({
 					error={controller.error}
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
 							params={{
 								projectId: project.projectId,
 								sectionId,
 							}}
-							to="./project/detail/$sectionId"
+							to="/studio/$projectId/project/detail/$sectionId"
 						/>
 					}
 					rootCard={false}

@@ -33,7 +33,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 const Uids = {
 	bell: 6014,
 };
@@ -212,9 +211,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</HotkeysProvider>
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,

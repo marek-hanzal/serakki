@@ -1,6 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 import { useMemo } from "react";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
@@ -36,11 +35,9 @@ const DesktopStudioContainer = () => {
 	const navigation = useDesktopStudioHostNavigation();
 	return (
 		<div className="h-dvh min-h-0">
-			<StudioEntryProvider value="/studio/$projectId">
-				<StudioHostNavigationProvider value={navigation}>
-					<Outlet />
-				</StudioHostNavigationProvider>
-			</StudioEntryProvider>
+			<StudioHostNavigationProvider value={navigation}>
+				<Outlet />
+			</StudioHostNavigationProvider>
 		</div>
 	);
 };

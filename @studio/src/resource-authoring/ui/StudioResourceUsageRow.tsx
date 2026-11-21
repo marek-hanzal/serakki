@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
@@ -26,7 +25,6 @@ export const StudioResourceUsageRow = ({
 	readonly trailing?: ReactNode;
 	readonly usage: readGameResourceUsagesFn.Usage;
 }) => {
-	const studioEntry = useStudioEntry();
 	const material =
 		usage.path[0] === "materials" && typeof usage.path[1] === "number"
 			? project.config.materials[usage.path[1]]
@@ -45,8 +43,7 @@ export const StudioResourceUsageRow = ({
 				{...row}
 				link={{
 					"data-action": `open material ${material.uid}`,
-					from: studioEntry,
-					to: "./materials/$materialUid/detail",
+					to: "/studio/$projectId/materials/$materialUid/detail",
 					params: {
 						projectId: project.projectId,
 						materialUid: material.uid,
@@ -60,8 +57,7 @@ export const StudioResourceUsageRow = ({
 				{...row}
 				link={{
 					"data-action": `open item ${usage.ownerUid}`,
-					from: studioEntry,
-					to: "./items/$itemUid/detail/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 					params: {
 						itemUid: usage.ownerUid,
 						projectId: project.projectId,
@@ -77,8 +73,7 @@ export const StudioResourceUsageRow = ({
 			{...row}
 			link={{
 				"data-action": `edit project resource ${usage.roleLabel.toLowerCase()}`,
-				from: studioEntry,
-				to: "./project/form/$sectionId",
+				to: "/studio/$projectId/project/form/$sectionId",
 				params: {
 					projectId: project.projectId,
 					sectionId: match(usage.path[0])

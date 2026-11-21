@@ -6,7 +6,6 @@ import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStud
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export namespace useStudioMaterialFormController {
 	export interface Props {
@@ -63,7 +62,6 @@ export const useStudioMaterialFormController = ({
 	material,
 }: useStudioMaterialFormController.Props): useStudioMaterialFormController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
 		const uid = materialUid ?? newUid;
@@ -111,15 +109,13 @@ export const useStudioMaterialFormController = ({
 	const locations = useMemo(
 		() => ({
 			list: router.buildLocation({
-				from: studioEntry,
-				to: "./materials",
+				to: "/studio/$projectId/materials",
 				params: {
 					projectId: project.projectId,
 				},
 			}),
 			detail: router.buildLocation({
-				from: studioEntry,
-				to: "./materials/$materialUid/detail",
+				to: "/studio/$projectId/materials/$materialUid/detail",
 				params: {
 					projectId: project.projectId,
 					materialUid: identity.uid,
@@ -128,7 +124,6 @@ export const useStudioMaterialFormController = ({
 		}),
 		[
 			router,
-			studioEntry,
 			project.projectId,
 			identity.uid,
 		],
@@ -146,7 +141,9 @@ export const useStudioMaterialFormController = ({
 		detailLocation: locations.detail,
 		route: {
 			paths: [
-				identity.isNew ? "./materials/new" : "./materials/$materialUid/detail",
+				identity.isNew
+					? "/studio/$projectId/materials/new"
+					: "/studio/$projectId/materials/$materialUid/detail",
 			],
 			params: identity.isNew
 				? {

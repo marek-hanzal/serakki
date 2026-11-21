@@ -31,7 +31,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 /** Mounts one routed Music section, Edit by default, whose project publications arrive through the Studio bridge. */
 export const mountResourceFn = async ({
@@ -189,9 +188,7 @@ export const mountResourceFn = async ({
 							leaveFn: async () => undefined,
 						}}
 					>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</StudioHostNavigationProvider>
 				</HotkeysProvider>
 			</RegistryContext.Provider>,

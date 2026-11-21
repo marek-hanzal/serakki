@@ -7,7 +7,6 @@ import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStud
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export namespace useStudioCounterFormController {
 	export interface Props {
@@ -32,7 +31,6 @@ export const useStudioCounterFormController = ({
 	deleting = false,
 }: useStudioCounterFormController.Props): useStudioCounterFormController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
 		const uid = counterUid ?? newUid;
@@ -81,15 +79,13 @@ export const useStudioCounterFormController = ({
 	const locations = useMemo(
 		() => ({
 			list: router.buildLocation({
-				from: studioEntry,
-				to: "./counters",
+				to: "/studio/$projectId/counters",
 				params: {
 					projectId: project.projectId,
 				},
 			}),
 			detail: router.buildLocation({
-				from: studioEntry,
-				to: "./counters/$counterUid/detail",
+				to: "/studio/$projectId/counters/$counterUid/detail",
 				params: {
 					projectId: project.projectId,
 					counterUid: identity.uid,
@@ -98,14 +94,13 @@ export const useStudioCounterFormController = ({
 		}),
 		[
 			router,
-			studioEntry,
 			project.projectId,
 			identity.uid,
 		],
 	);
 	const definitionRoute = deleting
-		? "./counters/$counterUid/delete"
-		: "./counters/$counterUid/form";
+		? "/studio/$projectId/counters/$counterUid/delete"
+		: "/studio/$projectId/counters/$counterUid/form";
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "counter",
 		uid: identity.uid,
@@ -118,7 +113,7 @@ export const useStudioCounterFormController = ({
 		detailLocation: locations.detail,
 		route: {
 			paths: [
-				identity.isNew ? "./counters/new" : definitionRoute,
+				identity.isNew ? "/studio/$projectId/counters/new" : definitionRoute,
 			],
 			params: identity.isNew
 				? {

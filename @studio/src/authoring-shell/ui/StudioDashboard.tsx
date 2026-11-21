@@ -4,7 +4,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWorkspaceGroups";
 import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 import { Scrollable } from "~/primitive/ui/Scrollable";
@@ -12,7 +11,6 @@ import { Scrollable } from "~/primitive/ui/Scrollable";
 /** A project-scoped directory; destinations and host availability stay with the Shell. */
 export const StudioDashboard = () => {
 	const project = useStudioProject();
-	const entry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const workspaces = useStudioAvailableWorkspaces();
 	const board = workspaces.find(({ id }) => id === "board");
@@ -34,7 +32,6 @@ export const StudioDashboard = () => {
 					{board === undefined ? null : (
 						<ButtonLink
 							data-action="open workspace board"
-							from={entry}
 							to={board.to}
 							params={{
 								projectId: project.projectId,
@@ -71,7 +68,6 @@ export const StudioDashboard = () => {
 										<LinkButtonLink
 											key={id}
 											data-action={`open workspace ${id}`}
-											from={entry}
 											to={workspace.to}
 											params={{
 												projectId: project.projectId,

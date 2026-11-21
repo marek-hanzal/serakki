@@ -1,3 +1,4 @@
+// long-file: 337 lines; one Space publication fixture: the synthetic Space, project and mounted routed form its suite shares.
 import type { z } from "zod";
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -17,7 +18,7 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import { createStudioProjectIdSpacesSpaceUidFormViewFn } from "~studio/studio-entry/ui/createStudioProjectIdSpacesSpaceUidFormViewFn";
+import { StudioProjectIdSpacesSpaceUidFormView } from "~studio/studio-entry/ui/StudioProjectIdSpacesSpaceUidFormView";
 import { StudioProjectIdSpacesNewView } from "~studio/studio-entry/ui/StudioProjectIdSpacesNewView";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -34,7 +35,6 @@ import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 export const space: z.infer<typeof SpaceSchema> = {
 	atmosphereUid: 301,
@@ -217,9 +217,7 @@ export const mountFormFn = async ({
 				spaceUid: String(params.spaceUid),
 			}),
 		},
-		component: createStudioProjectIdSpacesSpaceUidFormViewFn(
-			"/_app/studio/$projectId/spaces/$spaceUid/form",
-		).component,
+		component: StudioProjectIdSpacesSpaceUidFormView,
 	});
 	const section = createRoute({
 		getParentRoute: () => form,
@@ -283,16 +281,14 @@ export const mountFormFn = async ({
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/studio/$projectId">
-					<StudioHostNavigationProvider
-						value={{
-							leaveFn: async () => undefined,
-						}}
-					>
-						<RouterProvider router={router} />
-						{children}
-					</StudioHostNavigationProvider>
-				</StudioEntryProvider>
+				<StudioHostNavigationProvider
+					value={{
+						leaveFn: async () => undefined,
+					}}
+				>
+					<RouterProvider router={router} />
+					{children}
+				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),
 	);

@@ -14,7 +14,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 
@@ -61,7 +60,6 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 	const project = useStudioProject();
 	const registry = use(RegistryContext);
 	const router = useRouter();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	// A visit owns command presentation; admitted persistence retains its Effect-owned settlement.
 	const assignmentAtom = useMemo(
@@ -133,7 +131,6 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		[
 			project,
 			router,
-			studioEntry,
 			navigation.enabled,
 			assignmentPending,
 			audio.importPending,
@@ -145,7 +142,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: {
-			path: "./sfx/",
+			path: "/studio/$projectId/sfx/",
 			params: {
 				projectId: project.projectId,
 			},

@@ -6,7 +6,6 @@ import { memo, useMemo } from "react";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { createPortal } from "react-dom";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Move, Paintbrush, Eraser, SquareMinus, SquarePlus, X } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
@@ -86,7 +85,6 @@ const BoardGridSurface = ({
 		readonly invalidCells?: readonly BoardGridPosition[];
 	};
 }) => {
-	const studioEntry = useStudioEntry();
 	const geometry = useMemo(
 		() => ({
 			width,
@@ -211,7 +209,6 @@ const BoardGridSurface = ({
 							<ButtonLink
 								key={key}
 								data-action={`open item ${item.uid}`}
-								from={studioEntry}
 								className={className}
 								data-item-uid={item.uid}
 								{...attributes}
@@ -221,7 +218,7 @@ const BoardGridSurface = ({
 									sectionId: "identity",
 								}}
 								title={item.title || String(item.uid)}
-								to="./items/$itemUid/detail/$sectionId"
+								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 							>
 								{content}
 							</ButtonLink>

@@ -29,7 +29,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 vi.mock("~studio/authoring-session/ui/useStudioProject", () => ({
 	useStudioProject: () => ({
@@ -179,9 +178,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/studio/$projectId">
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),

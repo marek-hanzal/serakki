@@ -10,7 +10,6 @@ import { SpacePreview } from "~studio/space-authoring/ui/SpacePreview";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioDraftUnavailableNotice } from "~studio/authoring-session/ui/StudioDraftUnavailableNotice";
 import { SpaceSectionBar } from "~studio/space-authoring/ui/SpaceSectionBar";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
@@ -30,8 +29,6 @@ interface SpaceFormProps extends useSpaceFormNavigation.Props {
 }
 
 export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
-	const studioEntry = useStudioEntry();
-
 	const { onSavedFn, discardFn } = useSpaceFormNavigation({
 		space,
 		section,
@@ -221,16 +218,14 @@ export const SpaceForm = ({ space, section, newUid }: SpaceFormProps) => {
 			leading={
 				space === undefined ? (
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./spaces"
+						to="/studio/$projectId/spaces"
 						params={{
 							projectId: project.projectId,
 						}}
 					/>
 				) : (
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./spaces/$spaceUid/detail/$sectionId"
+						to="/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 						params={{
 							projectId: project.projectId,
 							spaceUid: space.uid,

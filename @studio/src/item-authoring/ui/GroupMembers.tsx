@@ -3,7 +3,6 @@ import { match, P } from "ts-pattern";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useGroupMembersController } from "~studio/item-authoring/ui/useGroupMembersController";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -15,7 +14,6 @@ interface GroupMembersProps extends useGroupMembersController.Props {
 /** Member rows navigate to Item detail; their sibling removal action belongs to the editing Group. */
 export const GroupMembers = ({ items, onRemoveFn }: GroupMembersProps) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const { hostRef, virtualized, rows, height, measureRowFn } = useGroupMembersController({
 		items,
 	});
@@ -76,8 +74,7 @@ export const GroupMembers = ({ items, onRemoveFn }: GroupMembersProps) => {
 						>
 							<ButtonLink
 								data-action={`open group member ${member.uid}`}
-								from={studioEntry}
-								to="./items/$itemUid/detail/$sectionId"
+								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 								params={{
 									projectId: project.projectId,
 									itemUid: member.uid,

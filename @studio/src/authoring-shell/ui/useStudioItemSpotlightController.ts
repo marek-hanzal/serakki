@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
@@ -33,8 +32,6 @@ export const useStudioItemSpotlightController = ({
 	enabled,
 	projectId,
 }: useStudioItemSpotlightController.Props): useStudioItemSpotlightController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const router = useRouter();
 	const { items, options, searchFn } = useStudioItemSearchOptions();
 	// A project visit and its shortcut eligibility own one popup; preemption retires old callbacks.
@@ -49,7 +46,6 @@ export const useStudioItemSpotlightController = ({
 	}, [
 		projectId,
 		router,
-		studioEntry,
 		enabled,
 	]);
 	useLayoutEffect(() => {
@@ -68,7 +64,7 @@ export const useStudioItemSpotlightController = ({
 		router.state.status !== "pending" &&
 		router.state.matches.some(
 			(match) =>
-				match.fullPath === studioEntry &&
+				match.fullPath === "/studio/$projectId" &&
 				"projectId" in match.params &&
 				match.params.projectId === projectId,
 		);
@@ -81,8 +77,7 @@ export const useStudioItemSpotlightController = ({
 		if (item === undefined) return;
 		closeFn();
 		void router.navigate({
-			from: studioEntry,
-			to: "./items/$itemUid/detail/$sectionId",
+			to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 			params: {
 				projectId,
 				itemUid: item.uid,

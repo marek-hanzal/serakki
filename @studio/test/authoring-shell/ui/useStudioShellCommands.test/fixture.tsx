@@ -29,7 +29,6 @@ import type { RootContext } from "~studio/application-shell/context/RootContext"
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -181,15 +180,9 @@ export const renderFn = async ({
 							leaveFn: leaveFn ?? (async () => undefined),
 						},
 					},
-					createElement(
-						StudioEntryProvider,
-						{
-							value: "/studio/$projectId",
-						},
-						createElement(RouterProvider, {
-							router,
-						}),
-					),
+					createElement(RouterProvider, {
+						router,
+					}),
 				),
 			),
 		);

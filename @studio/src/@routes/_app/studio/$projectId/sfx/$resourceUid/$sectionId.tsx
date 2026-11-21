@@ -1,14 +1,28 @@
-import { createLazyRoute } from "@tanstack/react-router";
-import { createStudioProjectIdSfxResourceUidSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdSfxResourceUidSectionIdRouteFn";
-export const Route = createStudioProjectIdSfxResourceUidSectionIdRouteFn(
-	"/_app/studio/$projectId/sfx/$resourceUid/$sectionId",
-).lazy(async () => {
-	const { createStudioProjectIdSfxResourceUidSectionIdViewFn } = await import(
-		"~studio/studio-entry/ui/createStudioProjectIdSfxResourceUidSectionIdViewFn"
+import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { StudioAudioResourceRouteParams } from "~studio/audio-authoring/route/StudioAudioResourceRouteParams";
+
+export const Route = createFileRoute("/_app/studio/$projectId/sfx/$resourceUid/$sectionId")({
+	params: StudioAudioResourceRouteParams,
+	beforeLoad: ({ params }) => {
+		if (
+			![
+				"view",
+				"edit",
+				"delete",
+			].includes(params.sectionId)
+		)
+			throw Route.redirect({
+				params: {
+					sectionId: "view",
+				},
+				replace: true,
+			});
+	},
+}).lazy(async () => {
+	const { StudioProjectIdSfxResourceUidSectionIdView } = await import(
+		"~studio/studio-entry/ui/StudioProjectIdSfxResourceUidSectionIdView"
 	);
-	return createLazyRoute("/_app/studio/$projectId/sfx/$resourceUid/$sectionId")(
-		createStudioProjectIdSfxResourceUidSectionIdViewFn(
-			"/_app/studio/$projectId/sfx/$resourceUid/$sectionId",
-		),
-	);
+	return createLazyRoute("/_app/studio/$projectId/sfx/$resourceUid/$sectionId")({
+		component: StudioProjectIdSfxResourceUidSectionIdView,
+	});
 });

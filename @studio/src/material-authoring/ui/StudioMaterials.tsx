@@ -16,7 +16,6 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioVirtualCollection } from "~studio/studio-control/ui/StudioVirtualCollection";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
@@ -47,7 +46,6 @@ interface MaterialCardProps extends useMaterialThumbnailController.Props {
 
 const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps) => {
 	const { projectId } = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const { canvasRef, phase } = useMaterialThumbnailController({
 		material,
 		rendererState,
@@ -56,8 +54,7 @@ const MaterialCard = ({ material, rendererState, itemCount }: MaterialCardProps)
 		<ArtworkCardLink
 			data-ui="StudioMaterialCard"
 			data-action={`open material ${material.uid}`}
-			from={studioEntry}
-			to="./materials/$materialUid/detail"
+			to="/studio/$projectId/materials/$materialUid/detail"
 			params={{
 				projectId,
 				materialUid: material.uid,
@@ -134,7 +131,6 @@ const MaterialGrid = memo(
 /** Projects the canonical Material catalog; search remains a local presentation choice. */
 export const StudioMaterials = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const preview = useMaterialCatalogPreviewController();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
@@ -212,8 +208,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -228,8 +223,7 @@ export const StudioMaterials = createClientOnlyFn(() => {
 					/>
 					<PrimaryButtonLink
 						data-action="create material"
-						from={studioEntry}
-						to="./materials/new"
+						to="/studio/$projectId/materials/new"
 						params={{
 							projectId: project.projectId,
 						}}

@@ -2,13 +2,10 @@ import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/studio/$projectId/counters/$counterUid/delete")(
 	{},
 ).lazy(async () => {
-	const { createStudioProjectIdCounterViewFn } = await import(
-		"~studio/studio-entry/ui/createStudioProjectIdCounterViewFn"
+	const { StudioProjectIdCounterView } = await import(
+		"~studio/studio-entry/ui/StudioProjectIdCounterView"
 	);
-	return createLazyRoute("/_app/studio/$projectId/counters/$counterUid/delete")(
-		createStudioProjectIdCounterViewFn(
-			"/_app/studio/$projectId/counters/$counterUid/delete",
-			"delete",
-		),
-	);
+	return createLazyRoute("/_app/studio/$projectId/counters/$counterUid/delete")({
+		component: () => <StudioProjectIdCounterView mode="delete" />,
+	});
 });

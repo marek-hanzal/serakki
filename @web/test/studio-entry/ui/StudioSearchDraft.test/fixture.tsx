@@ -9,7 +9,7 @@ import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 import { SearchInput } from "~/primitive/ui/SearchInput";
-import { createStudioProjectIdItemsListViewFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListViewFn";
+import { StudioProjectIdItemsListView } from "~studio/studio-entry/ui/StudioProjectIdItemsListView";
 
 vi.mock("~studio/item-authoring/ui/List", () => ({
 	List: (props: {
@@ -61,7 +61,7 @@ export const createFixtureFn = async () => {
 		} => ({
 			query: typeof search.query === "string" ? search.query : "",
 		}),
-		...createStudioProjectIdItemsListViewFn("/_app/studio/$projectId/items/list"),
+		component: StudioProjectIdItemsListView,
 	});
 	const history = createMemoryHistory({
 		initialEntries: [

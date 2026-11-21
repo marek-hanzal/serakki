@@ -2,7 +2,6 @@ import type { z } from "zod";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Image as ImageIcon } from "lucide-react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -24,18 +23,15 @@ export const StudioVisualCard = ({
 	readonly resource: z.infer<typeof ResourceProjectionSchema>;
 	readonly unused: boolean;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const url = useResourceUrl(resource.uid);
 	return (
 		<ArtworkCardLink
 			data-action={`open ${type} ${resource.uid}`}
-			from={studioEntry}
 			to={
 				type === "artwork"
-					? "./artwork/$resourceUid/detail/overview"
-					: "./images/$resourceUid/detail/overview"
+					? "/studio/$projectId/artwork/$resourceUid/detail/overview"
+					: "/studio/$projectId/images/$resourceUid/detail/overview"
 			}
 			params={{
 				projectId: project.projectId,

@@ -2,7 +2,6 @@ import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitl
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioResourceFiles } from "~studio/resource-authoring/service/StudioResourceFiles";
@@ -28,8 +27,6 @@ export const StudioVisualEdit = ({
 	resourceUid,
 	type,
 }: useStudioVisualEditController.Props) => {
-	const studioEntry = useStudioEntry();
-
 	const artwork = type === "artwork";
 	const replacementCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioResourceFiles)),
@@ -47,7 +44,6 @@ export const StudioVisualEdit = ({
 					<StudioSectionNavigation
 						leading={
 							<StudioHistoryBackButton
-								from={studioEntry}
 								params={{
 									projectId: controller.projectId,
 								}}
@@ -55,7 +51,11 @@ export const StudioVisualEdit = ({
 									filter,
 									query,
 								}}
-								to={artwork ? "./artwork" : "./images"}
+								to={
+									artwork
+										? "/studio/$projectId/artwork"
+										: "/studio/$projectId/images"
+								}
 							/>
 						}
 						title={
@@ -100,11 +100,10 @@ export const StudioVisualEdit = ({
 			}
 			leading={
 				<StudioHistoryBackButton
-					from={studioEntry}
 					to={
 						artwork
-							? "./artwork/$resourceUid/detail/overview"
-							: "./images/$resourceUid/detail/overview"
+							? "/studio/$projectId/artwork/$resourceUid/detail/overview"
+							: "/studio/$projectId/images/$resourceUid/detail/overview"
 					}
 					params={{
 						projectId: controller.projectId,

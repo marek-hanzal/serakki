@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { createStudioProjectRoute } from "~studio/studio-entry/route/createStudioProjectRoute";
-import { createStudioProjectIdItemsItemUidRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsItemUidRouteFn";
+import { Route as ProjectRoute } from "~studio/@routes/_app/studio/$projectId";
+import { Route as ItemRoute } from "~studio/@routes/_app/studio/$projectId/items/$itemUid";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext } from "@effect/atom-react";
@@ -133,10 +133,8 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		getParentRoute: () => rootRoute,
 		id: "_app",
 	});
-	const projectParams = createStudioProjectRoute("/_app/studio/$projectId").options.params;
-	const itemParams = createStudioProjectIdItemsItemUidRouteFn(
-		"/_app/studio/$projectId/items/$itemUid",
-	).options.params;
+	const projectParams = ProjectRoute.options.params;
+	const itemParams = ItemRoute.options.params;
 	const parseProjectFn = projectParams?.parse;
 	const stringifyProjectFn = projectParams?.stringify;
 	const parseItemFn = itemParams?.parse;

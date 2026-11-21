@@ -4,12 +4,10 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ProjectExport } from "~studio/project-authoring/ui/ProjectExport";
 
 export const StudioProjectIdExportView = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const entry = useStudioEntry();
 	return (
 		<StudioSectionPage
 			contentMode="viewport"
@@ -17,8 +15,7 @@ export const StudioProjectIdExportView = createClientOnlyFn(() => {
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={entry}
-							to="./items/list"
+							to="/studio/$projectId/items/list"
 							params={{
 								projectId: project.projectId,
 							}}

@@ -36,13 +36,13 @@ export const useCreateItemLinkController = (
 		route:
 			resourceUid === undefined
 				? {
-						path: "./items/list",
+						path: "/studio/$projectId/items/list",
 						params: {
 							projectId,
 						},
 					}
 				: {
-						path: "./artwork/$resourceUid/detail",
+						path: "/studio/$projectId/artwork/$resourceUid/detail",
 						params: {
 							projectId,
 							resourceUid,

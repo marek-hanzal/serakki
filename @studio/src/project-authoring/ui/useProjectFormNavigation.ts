@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
@@ -22,7 +21,6 @@ export const useProjectFormNavigation = ({
 	projectId,
 	sectionId,
 }: useProjectFormNavigation.Props): useProjectFormNavigation.Output => {
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const navigation = useStudioFormNavigation({
 		projectId,
@@ -32,8 +30,7 @@ export const useProjectFormNavigation = ({
 		({ sectionId: nextSectionId }: ProjectFormDestination) =>
 			navigation.navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./project/form/$sectionId",
+					to: "/studio/$projectId/project/form/$sectionId",
 					params: {
 						projectId,
 						sectionId: nextSectionId,
@@ -43,7 +40,6 @@ export const useProjectFormNavigation = ({
 		[
 			navigation.navigateFn,
 			router,
-			studioEntry,
 			projectId,
 		],
 	);
@@ -51,8 +47,7 @@ export const useProjectFormNavigation = ({
 		() =>
 			navigation.navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./project/detail/$sectionId",
+					to: "/studio/$projectId/project/detail/$sectionId",
 					params: {
 						projectId,
 						sectionId,
@@ -63,7 +58,6 @@ export const useProjectFormNavigation = ({
 		[
 			navigation.navigateFn,
 			router,
-			studioEntry,
 			projectId,
 			sectionId,
 		],
@@ -72,8 +66,7 @@ export const useProjectFormNavigation = ({
 		() =>
 			navigation.discardFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./project/detail/$sectionId",
+					to: "/studio/$projectId/project/detail/$sectionId",
 					params: {
 						projectId,
 						sectionId,
@@ -83,7 +76,6 @@ export const useProjectFormNavigation = ({
 		[
 			navigation.discardFn,
 			router,
-			studioEntry,
 			projectId,
 			sectionId,
 		],

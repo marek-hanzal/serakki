@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Map as MapIcon } from "lucide-react";
 import type { readDeleteBlockersFn } from "~studio/item-authoring/fn/readDeleteBlockersFn";
@@ -18,8 +17,6 @@ const DeleteBlockerLink = ({
 	readonly blocker: readDeleteBlockersFn.Blocker;
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const owner =
 		blocker.path[0] === "items" && typeof blocker.path[1] === "string"
 			? project.config.itemById.get(Number(blocker.path[1]))
@@ -37,8 +34,7 @@ const DeleteBlockerLink = ({
 				}
 				link={{
 					"data-action": `open item ${owner.uid}`,
-					from: studioEntry,
-					to: "./items/$itemUid/detail/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 					params: {
 						itemUid: owner.uid,
 						projectId: project.projectId,
@@ -60,8 +56,7 @@ const DeleteBlockerLink = ({
 				leading={<MapIcon className="size-5 text-accent" />}
 				link={{
 					"data-action": `open space ${space.uid}`,
-					from: studioEntry,
-					to: "./spaces/$spaceUid/detail/$sectionId",
+					to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 					params: {
 						projectId: project.projectId,
 						spaceUid: space.uid,
@@ -78,8 +73,7 @@ const DeleteBlockerLink = ({
 			detail={blocker.message}
 			link={{
 				"data-action": `edit project ${sectionId}`,
-				from: studioEntry,
-				to: "./project/form/$sectionId",
+				to: "/studio/$projectId/project/form/$sectionId",
 				params: {
 					projectId: project.projectId,
 					sectionId,

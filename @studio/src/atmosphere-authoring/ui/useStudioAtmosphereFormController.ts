@@ -11,7 +11,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export namespace useStudioAtmosphereFormController {
 	export interface Props {
@@ -96,7 +95,6 @@ export const useStudioAtmosphereFormController = ({
 	phaseUid,
 }: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
 		const uid = atmosphereUid ?? newUid;
@@ -152,15 +150,13 @@ export const useStudioAtmosphereFormController = ({
 	const locations = useMemo(
 		() => ({
 			list: router.buildLocation({
-				from: studioEntry,
-				to: "./atmospheres",
+				to: "/studio/$projectId/atmospheres",
 				params: {
 					projectId: project.projectId,
 				},
 			}),
 			detail: router.buildLocation({
-				from: studioEntry,
-				to: "./atmospheres/$atmosphereUid/detail",
+				to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
 				params: {
 					projectId: project.projectId,
 					atmosphereUid: identity.uid,
@@ -173,7 +169,6 @@ export const useStudioAtmosphereFormController = ({
 		}),
 		[
 			router,
-			studioEntry,
 			project.projectId,
 			identity.uid,
 			section,
@@ -182,8 +177,8 @@ export const useStudioAtmosphereFormController = ({
 	);
 	const definitionRoute =
 		section === "delete"
-			? "./atmospheres/$atmosphereUid/detail"
-			: "./atmospheres/$atmosphereUid/form";
+			? "/studio/$projectId/atmospheres/$atmosphereUid/detail"
+			: "/studio/$projectId/atmospheres/$atmosphereUid/form";
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "atmosphere",
 		uid: identity.uid,
@@ -197,7 +192,7 @@ export const useStudioAtmosphereFormController = ({
 		detailLocation: locations.detail,
 		route: {
 			paths: [
-				identity.isNew ? "./atmospheres/new" : definitionRoute,
+				identity.isNew ? "/studio/$projectId/atmospheres/new" : definitionRoute,
 			],
 			params: identity.isNew
 				? {

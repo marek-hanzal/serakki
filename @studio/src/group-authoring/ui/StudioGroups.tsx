@@ -10,7 +10,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistoryBackButton";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { SearchInput } from "~/primitive/ui/SearchInput";
@@ -21,7 +20,6 @@ const readGroupUidFn = (group: z.infer<typeof GroupSchema>) => group.uid;
 /** Global Group identities own member editing; Items only choose their own membership. */
 export const StudioGroups = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const search = useDebouncedSearchQuery(query).trim();
 	const searchFn = useMemo(
@@ -47,8 +45,7 @@ export const StudioGroups = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -62,8 +59,7 @@ export const StudioGroups = createClientOnlyFn(() => {
 					/>
 					<PrimaryButtonLink
 						data-action="create group"
-						from={studioEntry}
-						to="./groups/new"
+						to="/studio/$projectId/groups/new"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -98,8 +94,7 @@ export const StudioGroups = createClientOnlyFn(() => {
 							renderItemFn={(group) => (
 								<ButtonLink
 									data-action={`open group ${group.uid}`}
-									from={studioEntry}
-									to="./groups/$groupUid/detail"
+									to="/studio/$projectId/groups/$groupUid/detail"
 									params={{
 										projectId: project.projectId,
 										groupUid: group.uid,

@@ -1,9 +1,7 @@
-// long-file: 251 lines; one Image library page: filters, empty states, import controls and the virtual card grid bind one manager controller.
 import type { z } from "zod";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -100,8 +98,6 @@ const StudioImageGrid = memo(
 
 /** Standalone catalog for general Image resources, independent of their Project roles. */
 export const StudioImageManager = (props: StudioImageManagerProps) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const controller = useStudioImageManagerController({
 		filter: props.filter,
@@ -158,8 +154,7 @@ export const StudioImageManager = (props: StudioImageManagerProps) => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 						params={{
 							projectId: project.projectId,
 						}}

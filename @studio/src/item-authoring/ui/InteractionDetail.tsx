@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~studio/authoring-shell/ui/StudioRootCard";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
@@ -27,7 +26,6 @@ export const InteractionDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly interaction: InteractionSchema.Type;
 }) => {
-	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
 	const [branch, setBranchFn] = useState<InteractionSchema.Participant>("dragged");
 	const action = interaction[branch];
@@ -43,8 +41,7 @@ export const InteractionDetail = ({
 		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
 			<ButtonLink
 				data-action={`edit ${direction} rule`}
-				from={studioEntry}
-				to="./items/$itemUid/form/$sectionId"
+				to="/studio/$projectId/items/$itemUid/form/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,

@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { Tags, Trash2 } from "lucide-react";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioSearchCombobox } from "~studio/studio-control/ui/StudioSearchCombobox";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -21,7 +20,6 @@ export const GroupMembershipControl = ({
 	readonly error?: string;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const options = useMemo(
 		() =>
 			knownGroups
@@ -71,8 +69,7 @@ export const GroupMembershipControl = ({
 					>
 						<ButtonLink
 							data-action={`open group ${groupUid}`}
-							from={studioEntry}
-							to="./groups/$groupUid/detail"
+							to="/studio/$projectId/groups/$groupUid/detail"
 							params={{
 								projectId: project.projectId,
 								groupUid,

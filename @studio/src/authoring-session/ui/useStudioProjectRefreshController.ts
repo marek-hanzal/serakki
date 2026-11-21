@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -51,7 +50,6 @@ export const useStudioProjectRefreshController = ({
 	projectId,
 }: useStudioProjectRefreshController.Props): useStudioProjectRefreshController.Output => {
 	const registry = use(RegistryContext);
-	const studioEntry = useStudioEntry();
 
 	const refreshProjectFx = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(StudioProjectHost)),
@@ -83,7 +81,6 @@ export const useStudioProjectRefreshController = ({
 			isBlockedFn,
 			registry,
 			router,
-			studioEntry,
 		],
 	);
 	useLayoutEffect(() => {
@@ -105,7 +102,7 @@ export const useStudioProjectRefreshController = ({
 				if (
 					!router.state.matches.some(
 						(match) =>
-							match.fullPath === studioEntry &&
+							match.fullPath === "/studio/$projectId" &&
 							"projectId" in match.params &&
 							match.params.projectId === projectId,
 					)

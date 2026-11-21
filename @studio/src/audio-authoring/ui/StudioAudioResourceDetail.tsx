@@ -2,7 +2,6 @@
 import type { z } from "zod";
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { useStudioAudioResourceDetailController } from "~studio/audio-authoring/ui/useStudioAudioResourceDetailController";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
@@ -99,7 +98,6 @@ export const StudioAudioResourceDetail = ({
 	type,
 	section,
 }: useStudioAudioResourceDetailController.Props) => {
-	const studioEntry = useStudioEntry();
 	const { projectId, resource, retainedResource, editActionRef, to, sections } =
 		useStudioAudioResourceDetailController({
 			resourceUid,
@@ -123,8 +121,11 @@ export const StudioAudioResourceDetail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to={type === "music" ? "./music" : "./sfx"}
+							to={
+								type === "music"
+									? "/studio/$projectId/music"
+									: "/studio/$projectId/sfx"
+							}
 							params={{
 								projectId,
 							}}
@@ -141,7 +142,6 @@ export const StudioAudioResourceDetail = ({
 						resource === undefined ? undefined : (
 							<PrimaryButtonLink
 								data-action={`edit ${type} ${resourceUid}`}
-								from={studioEntry}
 								ref={editActionRef}
 								to={to}
 								params={{
@@ -179,7 +179,6 @@ export const StudioAudioResourceDetail = ({
 							>
 								<LinkButtonLink
 									data-action={`open ${type} ${resourceUid} ${tab.id}`}
-									from={studioEntry}
 									to={to}
 									params={{
 										projectId,
@@ -257,7 +256,6 @@ export const StudioAudioResourceDetail = ({
 										action={
 											<LinkButtonLink
 												data-action={`edit ${type} ${resourceUid}`}
-												from={studioEntry}
 												className="inline-flex items-center gap-1.5"
 												to={to}
 												params={{

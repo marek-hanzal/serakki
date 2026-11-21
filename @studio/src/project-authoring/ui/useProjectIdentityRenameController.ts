@@ -1,6 +1,6 @@
 // long-file: 260 lines; one rename dialog session: open/cancel admission, the unsaved-change decision, the admitted namespace write and its terminal route share one owner lifetime.
 import { RegistryContext } from "@effect/atom-react";
-import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -11,7 +11,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioUnsavedChangesOwner } from "~studio/authoring-session/ui/useStudioUnsavedChangesOwner";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { renameProjectIdentityFx } from "~studio/project-authoring/fx/renameProjectIdentityFx";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -36,7 +35,6 @@ export namespace useProjectIdentityRenameController {
 export const useProjectIdentityRenameController = ({
 	project,
 }: useProjectIdentityRenameController.Props): useProjectIdentityRenameController.Output => {
-	const studioEntry = useStudioEntry();
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const registry = use(RegistryContext);
@@ -56,7 +54,6 @@ export const useProjectIdentityRenameController = ({
 		[
 			project,
 			router,
-			studioEntry,
 		],
 	);
 	const admissionOwner = useMemo(
@@ -105,8 +102,7 @@ export const useProjectIdentityRenameController = ({
 				.matchRoutes(router.state.location)
 				.some(
 					(match) =>
-						match.fullPath ===
-							resolvePath(studioEntry, "./project/detail/$sectionId", "preserve") &&
+						match.fullPath === "/studio/$projectId/project/detail/$sectionId" &&
 						"projectId" in match.params &&
 						match.params.projectId === project.projectId &&
 						"sectionId" in match.params &&
@@ -117,7 +113,6 @@ export const useProjectIdentityRenameController = ({
 			registry,
 			project,
 			router,
-			studioEntry,
 		],
 	);
 	const canAdmitFn = useCallback(
@@ -198,8 +193,7 @@ export const useProjectIdentityRenameController = ({
 										Effect.tryPromise({
 											try: () =>
 												navigateFn({
-													from: studioEntry,
-													to: "./project/detail/$sectionId",
+													to: "/studio/$projectId/project/detail/$sectionId",
 													params: {
 														projectId: commit.projectId,
 														sectionId: "general",
@@ -246,7 +240,6 @@ export const useProjectIdentityRenameController = ({
 			project,
 			router,
 			navigateFn,
-			studioEntry,
 		],
 	);
 	return {

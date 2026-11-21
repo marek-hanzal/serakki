@@ -34,7 +34,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const EditActionProbe = ({
 	projectId,
@@ -321,9 +320,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/studio/$projectId">
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),

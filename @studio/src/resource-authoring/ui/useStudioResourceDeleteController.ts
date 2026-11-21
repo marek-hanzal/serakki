@@ -12,7 +12,6 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { deleteStudioResourceFx } from "~studio/resource-authoring/fx/deleteStudioResourceFx";
 import { readSettledAsyncResultErrorFx } from "~/primitive/fx/readSettledAsyncResultErrorFx";
@@ -21,7 +20,7 @@ export namespace useStudioResourceDeleteController {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly resourceUid: IdSchema.Type;
-		readonly type: ResourceTypeSchema.Type;
+		readonly type: Exclude<ResourceTypeSchema.Type, "material">;
 		readonly canDelete: boolean;
 		readonly buildReturnTargetFn: () => ParsedLocation;
 	}
@@ -35,6 +34,51 @@ export namespace useStudioResourceDeleteController {
 	}
 }
 
+const readDeleteRouteFn = (
+	type: useStudioResourceDeleteController.Props["type"],
+	projectId: string,
+	resourceUid: IdSchema.Type,
+): useRouteVisit.Route => {
+	switch (type) {
+		case "artwork":
+			return {
+				path: "/studio/$projectId/artwork/$resourceUid/detail/delete",
+				params: {
+					projectId,
+					resourceUid,
+				},
+			};
+		case "image":
+			return {
+				path: "/studio/$projectId/images/$resourceUid/detail/delete",
+				params: {
+					projectId,
+					resourceUid,
+				},
+			};
+		case "music":
+			return {
+				path: "/studio/$projectId/music/$resourceUid/$sectionId",
+				params: {
+					projectId,
+					resourceUid,
+					sectionId: "delete",
+				},
+			};
+		case "sfx":
+			return {
+				path: "/studio/$projectId/sfx/$resourceUid/$sectionId",
+				params: {
+					projectId,
+					resourceUid,
+					sectionId: "delete",
+				},
+			};
+		default:
+			return type satisfies never;
+	}
+};
+
 /** Confirms one resource deletion; accepted persistence survives its detail's retired continuation. */
 export const useStudioResourceDeleteController = ({
 	project,
@@ -46,7 +90,6 @@ export const useStudioResourceDeleteController = ({
 	const registry = use(RegistryContext);
 	const router = useRouter();
 	const navigation = useStudioShellNavigation();
-	const studioEntry = useStudioEntry();
 	const owner = useMemo(
 		() => ({
 			state: AtomRef.make<{
@@ -65,27 +108,13 @@ export const useStudioResourceDeleteController = ({
 			buildReturnTargetFn,
 			router,
 			navigation.enabled,
-			studioEntry,
 		],
 	);
 	const state = useAtomRef(owner.state);
-	const visual = type === "artwork" || type === "image";
 	const ownsVisitFn = useRouteVisit({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
-		route: {
-			path: `./${type === "image" ? "images" : type}/$resourceUid/${visual ? "detail/delete" : "$sectionId"}`,
-			params: visual
-				? {
-						projectId: project.projectId,
-						resourceUid,
-					}
-				: {
-						projectId: project.projectId,
-						resourceUid,
-						sectionId: "delete",
-					},
-		},
+		route: readDeleteRouteFn(type, project.projectId, resourceUid),
 	});
 	const ownsSourceFn = useCallback(
 		() =>

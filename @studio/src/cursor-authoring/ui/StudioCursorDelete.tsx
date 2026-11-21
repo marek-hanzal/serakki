@@ -11,13 +11,11 @@ import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage"
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioCursorSections } from "~studio/cursor-authoring/ui/StudioCursorSections";
 import { useStudioCursorDeleteController } from "~studio/cursor-authoring/ui/useStudioCursorDeleteController";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 /** The standard Delete section explains unbinding before restoring the application default. */
 export const StudioCursorDelete = createClientOnlyFn(
 	(props: useStudioCursorDeleteController.Props) => {
 		const project = useStudioProject();
-		const studioEntry = useStudioEntry();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioCursorDeleteController(props);
 		return (
@@ -29,8 +27,7 @@ export const StudioCursorDelete = createClientOnlyFn(
 					<StudioSectionNavigation
 						leading={
 							<StudioHistoryBackButton
-								from={studioEntry}
-								to="./cursors"
+								to="/studio/$projectId/cursors"
 								params={{
 									projectId: project.projectId,
 								}}

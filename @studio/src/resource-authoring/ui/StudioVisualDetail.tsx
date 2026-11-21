@@ -11,7 +11,6 @@ import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionNavigation } from "~studio/authoring-shell/ui/StudioSectionNavigation";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useStudioVisualDetailController } from "~studio/resource-authoring/ui/useStudioVisualDetailController";
 import { StudioVisualTitle } from "~studio/resource-authoring/ui/StudioVisualTitle";
 import { sectionLinkClassName } from "~/primitive/constant/sectionLinkClassName";
@@ -42,7 +41,6 @@ export const StudioVisualDetail = ({
 	sectionTitle,
 	type,
 }: PropsWithChildren<StudioVisualDetail.Props>) => {
-	const studioEntry = useStudioEntry();
 	const { projectId, resource, editActionRef, sections } = useStudioVisualDetailController({
 		filter,
 		query,
@@ -51,8 +49,7 @@ export const StudioVisualDetail = ({
 	});
 	const leading = (
 		<StudioHistoryBackButton
-			from={studioEntry}
-			to={type === "artwork" ? "./artwork" : "./images"}
+			to={type === "artwork" ? "/studio/$projectId/artwork" : "/studio/$projectId/images"}
 			params={{
 				projectId,
 			}}
@@ -107,12 +104,11 @@ export const StudioVisualDetail = ({
 					action={
 						<PrimaryButtonLink
 							data-action={`edit ${type} ${resourceUid}`}
-							from={studioEntry}
 							ref={editActionRef}
 							to={
 								type === "artwork"
-									? "./artwork/$resourceUid/edit"
-									: "./images/$resourceUid/edit"
+									? "/studio/$projectId/artwork/$resourceUid/edit"
+									: "/studio/$projectId/images/$resourceUid/edit"
 							}
 							params={{
 								projectId,
@@ -148,7 +144,6 @@ export const StudioVisualDetail = ({
 								>
 									<LinkButtonLink
 										data-action={`open ${type} ${section.label.toLowerCase()}`}
-										from={studioEntry}
 										to={section.to}
 										params={{
 											projectId,

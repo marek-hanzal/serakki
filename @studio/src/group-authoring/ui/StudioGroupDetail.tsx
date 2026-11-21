@@ -10,12 +10,10 @@ import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditS
 import { StudioGroupSections } from "~studio/group-authoring/ui/StudioGroupSections";
 import { GroupMembers } from "~studio/item-authoring/ui/GroupMembers";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 
 export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof GroupSchema> }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const editActionRef = useStudioEditShortcut();
 	const members = Array.from(project.config.itemById.values()).filter((item) =>
@@ -31,8 +29,7 @@ export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof Gr
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./groups"
+							to="/studio/$projectId/groups"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -49,8 +46,7 @@ export const StudioGroupDetail = ({ group }: { readonly group: z.infer<typeof Gr
 							disabled={!navigation.enabled}
 							data-action={`edit group ${group.uid}`}
 							ref={editActionRef}
-							from={studioEntry}
-							to="./groups/$groupUid/form"
+							to="/studio/$projectId/groups/$groupUid/form"
 							params={params}
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						>

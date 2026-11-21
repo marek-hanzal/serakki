@@ -1,6 +1,5 @@
 import { SpaceHelp } from "~studio/space-authoring/ui/SpaceHelp";
 
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useSpacesController } from "~studio/space-authoring/ui/useSpacesController";
 import { Plus, Map as MapIcon, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
@@ -32,8 +31,6 @@ const spaceFilters = [
 ] as const;
 
 export const Spaces = createClientOnlyFn(() => {
-	const studioEntry = useStudioEntry();
-
 	const {
 		projectId,
 		query,
@@ -83,8 +80,7 @@ export const Spaces = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 						params={{
 							projectId,
 						}}
@@ -99,9 +95,8 @@ export const Spaces = createClientOnlyFn(() => {
 					/>
 					<PrimaryButtonLink
 						data-action="create space"
-						from={studioEntry}
 						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-						to="./spaces/new/$sectionId"
+						to="/studio/$projectId/spaces/new/$sectionId"
 						params={{
 							projectId,
 							sectionId: "general",
@@ -139,8 +134,7 @@ export const Spaces = createClientOnlyFn(() => {
 							emptyState.canCreate ? (
 								<PrimaryButtonLink
 									data-action="create space"
-									from={studioEntry}
-									to="./spaces/new/$sectionId"
+									to="/studio/$projectId/spaces/new/$sectionId"
 									params={{
 										projectId,
 										sectionId: "general",
@@ -166,9 +160,8 @@ export const Spaces = createClientOnlyFn(() => {
 								<span className="grid min-w-0 gap-1">
 									<ButtonLink
 										data-action={`open space ${space.uid}`}
-										from={studioEntry}
 										className="min-h-0 w-fit max-w-full justify-start border-0 bg-transparent p-0 text-left shadow-none before:absolute before:inset-0 before:content-[''] hover:bg-transparent"
-										to="./spaces/$spaceUid/detail/$sectionId"
+										to="/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
 										params={{
 											projectId,
 											spaceUid: space.uid,

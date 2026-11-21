@@ -1,6 +1,5 @@
 import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitle";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { RotateCcw, StepForward, Play, FastForward, Hand } from "lucide-react";
 
@@ -125,18 +124,16 @@ export const StudioBoardToolbar = ({
 	readonly previewLanguage: GameLanguageSchema.Type;
 	readonly onPreviewLanguageChangeFn: (language: GameLanguageSchema.Type) => void;
 }) => {
-	const studioEntry = useStudioEntry();
 	return (
 		<header
 			className="flex shrink-0 items-center gap-2"
 			data-ui="StudioBoardToolbar"
 		>
 			<StudioHistoryBackButton
-				from={studioEntry}
 				params={{
 					projectId: project.projectId,
 				}}
-				to="./items/list"
+				to="/studio/$projectId/items/list"
 			/>
 			<div className="min-w-0 flex-1">
 				<StudioSectionTitle section="Board" />

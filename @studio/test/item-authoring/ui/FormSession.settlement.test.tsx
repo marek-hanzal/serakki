@@ -255,8 +255,7 @@ describe("item section form session", () => {
 		});
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
-				from: "/studio/$projectId",
-				to: "./items/$itemUid/detail/$sectionId",
+				to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 			}),
 		);
 		expect(container.querySelector('[data-ui="StudioItemNotFound"]')).not.toBeNull();

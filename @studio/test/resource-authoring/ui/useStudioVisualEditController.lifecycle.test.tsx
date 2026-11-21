@@ -198,7 +198,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 });
 
 import { useStudioVisualEditController } from "~studio/resource-authoring/ui/useStudioVisualEditController";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 const Uids = {
 	other: 6013,
 };
@@ -273,13 +272,7 @@ const mountStudio = async () => {
 				{
 					value: registry,
 				},
-				createElement(
-					StudioEntryProvider,
-					{
-						value: "/studio/$projectId",
-					},
-					createElement(Probe),
-				),
+				createElement(Probe),
 			),
 		),
 	);
@@ -292,15 +285,9 @@ const mountStudio = async () => {
 					{
 						value: registry,
 					},
-					createElement(
-						StudioEntryProvider,
-						{
-							value: "/studio/$projectId",
-						},
-						createElement(Probe, {
-							resourceUid,
-						}),
-					),
+					createElement(Probe, {
+						resourceUid,
+					}),
 				),
 			),
 		unmount: () => root.render(null),

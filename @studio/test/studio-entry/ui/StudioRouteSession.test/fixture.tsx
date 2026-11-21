@@ -27,7 +27,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 // Mock factories read this state lazily; Vitest cannot export a `vi.hoisted` binding.
 export const boardRelease: {
@@ -179,9 +178,7 @@ export const mountStudioRouteSessionFx = Effect.fn("mountStudioRouteSessionFx")(
 	yield* Effect.sync(() =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<StudioEntryProvider value="/studio/$projectId">
-					<RouterProvider router={router} />
-				</StudioEntryProvider>
+				<RouterProvider router={router} />
 			</RegistryContext.Provider>,
 		),
 	);

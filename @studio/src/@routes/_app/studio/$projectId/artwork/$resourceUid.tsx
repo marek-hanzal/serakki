@@ -1,2 +1,13 @@
-import { createStudioResourceRoute } from "~studio/studio-entry/route/createStudioResourceRoute";
-export const Route = createStudioResourceRoute("/_app/studio/$projectId/artwork/$resourceUid");
+import { createFileRoute } from "@tanstack/react-router";
+import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
+
+export const Route = createFileRoute("/_app/studio/$projectId/artwork/$resourceUid")({
+	params: {
+		parse: ({ resourceUid }) => ({
+			resourceUid: IdKeySchema.parse(resourceUid),
+		}),
+		stringify: ({ resourceUid }) => ({
+			resourceUid: String(resourceUid),
+		}),
+	},
+});

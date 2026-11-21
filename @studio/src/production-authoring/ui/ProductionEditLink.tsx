@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { PropsWithChildren } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
@@ -15,15 +14,12 @@ export const ProductionEditLink = ({
 	readonly itemUid: number;
 	readonly productionUid: number;
 }>) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	return (
 		<ButtonLink
 			data-action={`edit item ${itemUid} production ${productionUid}`}
-			from={studioEntry}
 			disabled={disabled}
-			to="./items/$itemUid/form/$sectionId"
+			to="/studio/$projectId/items/$itemUid/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				itemUid,

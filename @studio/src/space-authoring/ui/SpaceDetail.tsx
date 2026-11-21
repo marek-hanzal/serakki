@@ -3,7 +3,6 @@ import { StudioSectionTitle } from "~studio/authoring-shell/ui/StudioSectionTitl
 import type { SpaceSection } from "~studio/space-authoring/type/SpaceSection";
 import { SpacePreview } from "~studio/space-authoring/ui/SpacePreview";
 import { SpaceAtmosphereSection } from "~studio/atmosphere-authoring/ui/SpaceAtmosphereSection";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useSpaceCommands } from "~studio/space-authoring/ui/useSpaceCommands";
 import { match } from "ts-pattern";
 import { readSpaceDeleteBlockersFn } from "~studio/space-authoring/fn/readSpaceDeleteBlockersFn";
@@ -32,7 +31,6 @@ export const SpaceDetail = ({
 	readonly spaceUid: number;
 	readonly section: SpaceSection | "delete";
 }) => {
-	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
 	const references = readSpaceDeleteBlockersFn(project.config, spaceUid);
@@ -80,8 +78,7 @@ export const SpaceDetail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./spaces"
+							to="/studio/$projectId/spaces"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -98,10 +95,9 @@ export const SpaceDetail = ({
 							<div className="flex gap-2">
 								<PrimaryButtonLink
 									data-action={`edit space ${space.uid}`}
-									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-									to="./spaces/$spaceUid/form/$sectionId"
+									to="/studio/$projectId/spaces/$spaceUid/form/$sectionId"
 									params={{
 										projectId: project.projectId,
 										spaceUid: space.uid,

@@ -8,7 +8,6 @@ import { StudioHistoryBackButton } from "~studio/authoring-shell/ui/StudioHistor
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { SearchInput } from "~/primitive/ui/SearchInput";
@@ -19,7 +18,6 @@ import { useDebouncedSearchQuery } from "~/primitive/ui/useDebouncedSearchQuery"
 /** Projects the project's playlists and optional default selection. */
 export const StudioPlaylists = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const all = useMemo(
 		() =>
@@ -72,8 +70,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 	const createButton = (
 		<PrimaryButtonLink
 			data-action="create playlist"
-			from={studioEntry}
-			to="./playlists/new"
+			to="/studio/$projectId/playlists/new"
 			params={{
 				projectId: project.projectId,
 			}}
@@ -88,8 +85,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./music"
+						to="/studio/$projectId/music"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -155,8 +151,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 								<div className="grid min-w-0 gap-1">
 									<ButtonLink
 										data-action={`open playlist ${uid}`}
-										from={studioEntry}
-										to="./playlists/$playlistUid/detail"
+										to="/studio/$projectId/playlists/$playlistUid/detail"
 										params={{
 											projectId: project.projectId,
 											playlistUid: uid,

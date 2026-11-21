@@ -19,13 +19,12 @@ import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { createStudioProjectIdSpacesSpaceUidFormRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdSpacesSpaceUidFormRouteFn";
-import { createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn";
+import { Route as SpaceFormRoute } from "~studio/@routes/_app/studio/$projectId/spaces/$spaceUid/form";
+import { Route as SpaceDetailSectionRoute } from "~studio/@routes/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId";
 import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 export const createFixtureFn = async ({
 	initialPath,
@@ -130,12 +129,8 @@ export const createFixtureFn = async ({
 			</StudioShell>
 		),
 	});
-	const detailParams = createStudioProjectIdSpacesSpaceUidDetailSectionIdRouteFn(
-		"/_app/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
-	).options.params;
-	const formParams = createStudioProjectIdSpacesSpaceUidFormRouteFn(
-		"/_app/studio/$projectId/spaces/$spaceUid/form",
-	).options.params;
+	const detailParams = SpaceDetailSectionRoute.options.params;
+	const formParams = SpaceFormRoute.options.params;
 	const parseDetailFn = detailParams?.parse;
 	const stringifyDetailFn = detailParams?.stringify;
 	const parseFormFn = formParams?.parse;
@@ -203,9 +198,7 @@ export const createFixtureFn = async ({
 						leaveFn,
 					}}
 				>
-					<StudioEntryProvider value="/studio/$projectId">
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,
 		),

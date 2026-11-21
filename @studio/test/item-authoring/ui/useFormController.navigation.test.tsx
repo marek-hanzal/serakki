@@ -1,10 +1,10 @@
+// long-file: 281 lines; one Item form draft route-ownership suite; its scenarios share one routed blocker fixture.
 import { IdKeySchema } from "~/game-value/schema/IdKeySchema";
 import {
 	StudioTestUids as U,
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -50,10 +50,7 @@ afterEach(async () => {
 	state.project = undefined;
 });
 
-const createFixture = async (
-	itemUid: number,
-	studioEntry: "/studio/$projectId" | "/studio/$projectId" = "/studio/$projectId",
-) => {
+const createFixture = async (itemUid: number) => {
 	const original = studioTestConfig.items[U.water];
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
 	const item = {
@@ -86,12 +83,12 @@ const createFixture = async (
 	const Shell = () => {
 		const { promptOpen } = useStudioNavigationBlocker();
 		return (
-			<StudioEntryProvider value={studioEntry}>
+			<>
 				{promptOpen ? (
 					<button onClick={() => void owner.decideFn("cancel")}>Cancel</button>
 				) : null}
 				<Outlet />
-			</StudioEntryProvider>
+			</>
 		);
 	};
 	const rootRoute = createRootRoute({
@@ -103,7 +100,7 @@ const createFixture = async (
 	});
 	const studioRoute = createRoute({
 		getParentRoute: () => rootRouteApp,
-		path: studioEntry,
+		path: "/studio/$projectId",
 		component: Outlet,
 	});
 	const formRoute = createRoute({
@@ -207,7 +204,7 @@ const createFixture = async (
 
 describe("Item form draft route ownership", () => {
 	it("retains the Studio draft while navigating to another section in the selected branch", async () => {
-		const fixture = await createFixture(6101, "/studio/$projectId");
+		const fixture = await createFixture(6101);
 		const initialForm = fixture.readControllerFn().form;
 		await act(async () => {
 			await fixture.router.navigate({

@@ -341,8 +341,8 @@ export const useSpaceFormController = ({
 		route: initial.isNew
 			? {
 					paths: [
-						"./spaces/new",
-						"./spaces/new/$sectionId",
+						"/studio/$projectId/spaces/new",
+						"/studio/$projectId/spaces/new/$sectionId",
 					],
 					params: {
 						projectId: project.projectId,
@@ -350,8 +350,8 @@ export const useSpaceFormController = ({
 				}
 			: {
 					paths: [
-						"./spaces/$spaceUid/form",
-						"./spaces/$spaceUid/form/$sectionId",
+						"/studio/$projectId/spaces/$spaceUid/form",
+						"/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 					],
 					params: {
 						projectId: project.projectId,

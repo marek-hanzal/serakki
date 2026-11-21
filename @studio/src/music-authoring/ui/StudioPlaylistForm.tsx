@@ -23,7 +23,6 @@ import { useStudioPlaylistFormController } from "~studio/music-authoring/ui/useS
 import { readPlaylistDeleteBlockersFn } from "~studio/music-authoring/fn/readPlaylistDeleteBlockersFn";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
 import { useStudioDiscardShortcut } from "~studio/studio-control/ui/useStudioDiscardShortcut";
@@ -41,7 +40,6 @@ const PlaylistReferenceLink = ({
 	readonly message: string;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const item =
 		path[0] === "items" && (typeof path[1] === "string" || typeof path[1] === "number")
 			? project.config.itemById.get(Number(path[1]))
@@ -79,8 +77,7 @@ const PlaylistReferenceLink = ({
 			}
 			link={{
 				"data-action": `edit playlist reference ${item.uid} ${sectionId}`,
-				from: studioEntry,
-				to: "./items/$itemUid/form/$sectionId",
+				to: "/studio/$projectId/items/$itemUid/form/$sectionId",
 				params: {
 					projectId: project.projectId,
 					itemUid: item.uid,
@@ -228,7 +225,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 						resources={resources}
 						importEnabled={false}
 						emptyDescription="Import songs in Tracks, then return here to select them."
-						backTo="./playlists"
+						backTo="/studio/$projectId/playlists"
 						extraError={controller.error}
 						notice={controller.missing ? <StudioDraftUnavailableNotice /> : undefined}
 						help={

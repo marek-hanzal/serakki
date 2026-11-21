@@ -1,5 +1,4 @@
 // long-file: 265 lines; one build diagnostic list: each printed diagnostic renders with the Studio route of every resolved target.
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { readGameDiagnosticPresentationFn } from "~studio/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
@@ -48,8 +47,6 @@ const StudioDiagnosticLink = ({
 	readonly projectId: string;
 	readonly target: StudioDiagnosticTarget;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	return match(target)
 		.with(
 			{
@@ -59,9 +56,8 @@ const StudioDiagnosticLink = ({
 				return (
 					<ButtonLink
 						data-action={`edit item ${target.itemUid} ${target.sectionId}`}
-						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="./items/$itemUid/form/$sectionId"
+						to="/studio/$projectId/items/$itemUid/form/$sectionId"
 						params={{
 							projectId,
 							itemUid: target.itemUid,
@@ -82,9 +78,8 @@ const StudioDiagnosticLink = ({
 				return (
 					<ButtonLink
 						data-action={`open artwork ${target.resourceUid}`}
-						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="./artwork/$resourceUid/detail/overview"
+						to="/studio/$projectId/artwork/$resourceUid/detail/overview"
 						params={{
 							projectId,
 							resourceUid: target.resourceUid,
@@ -104,9 +99,8 @@ const StudioDiagnosticLink = ({
 				return (
 					<ButtonLink
 						data-action="open project images"
-						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="./project/detail/$sectionId"
+						to="/studio/$projectId/project/detail/$sectionId"
 						params={{
 							projectId,
 							sectionId: "images",
@@ -125,9 +119,8 @@ const StudioDiagnosticLink = ({
 			(target) => (
 				<ButtonLink
 					data-action={`open music ${target.resourceUid}`}
-					from={studioEntry}
 					className="mt-3 w-fit shadow-none"
-					to="./music/$resourceUid/$sectionId"
+					to="/studio/$projectId/music/$resourceUid/$sectionId"
 					params={{
 						projectId,
 						resourceUid: target.resourceUid,
@@ -146,9 +139,8 @@ const StudioDiagnosticLink = ({
 			(target) => (
 				<ButtonLink
 					data-action={`open sfx ${target.resourceUid}`}
-					from={studioEntry}
 					className="mt-3 w-fit shadow-none"
-					to="./sfx/$resourceUid/$sectionId"
+					to="/studio/$projectId/sfx/$resourceUid/$sectionId"
 					params={{
 						projectId,
 						resourceUid: target.resourceUid,
@@ -167,9 +159,8 @@ const StudioDiagnosticLink = ({
 				return (
 					<ButtonLink
 						data-action={`edit project ${target.sectionId}`}
-						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="./project/form/$sectionId"
+						to="/studio/$projectId/project/form/$sectionId"
 						params={{
 							projectId,
 							sectionId: target.sectionId,
@@ -188,9 +179,8 @@ const StudioDiagnosticLink = ({
 			() => (
 				<ButtonLink
 					data-action="open materials"
-					from={studioEntry}
 					className="mt-3 w-fit shadow-none"
-					to="./materials"
+					to="/studio/$projectId/materials"
 					params={{
 						projectId,
 					}}

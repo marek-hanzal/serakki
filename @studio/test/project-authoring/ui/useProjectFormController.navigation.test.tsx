@@ -24,13 +24,12 @@ import { StudioUnsavedChanges } from "~studio/authoring-session/service/StudioUn
 import { useStudioNavigationBlocker } from "~studio/authoring-shell/ui/useStudioNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-import { createStudioProjectIdProjectFormSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdProjectFormSectionIdRouteFn";
+import { Route as ProjectFormSectionRoute } from "~studio/@routes/_app/studio/$projectId/project/form/$sectionId";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
 import {
 	studioTestConfig,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const state = vi.hoisted(
 	(): {
@@ -96,9 +95,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 	});
 	// This isolated root supplies the same params to the native file-route callback.
 	const beforeLoadFn: AnyRoute["options"]["beforeLoad"] =
-		createStudioProjectIdProjectFormSectionIdRouteFn(
-			"/_app/studio/$projectId/project/form/$sectionId",
-		).options.beforeLoad;
+		ProjectFormSectionRoute.options.beforeLoad;
 	const sectionRoute = createRoute({
 		getParentRoute: () => formRoute,
 		path: "$sectionId",
@@ -155,9 +152,7 @@ it("retains an encoded project draft across internal redirects and guards a redi
 		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<StudioEntryProvider value="/studio/$projectId">
-						<RouterProvider router={router} />
-					</StudioEntryProvider>
+					<RouterProvider router={router} />
 				</RegistryContext.Provider>,
 			);
 		});

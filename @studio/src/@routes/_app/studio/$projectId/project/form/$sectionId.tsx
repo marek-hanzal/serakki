@@ -1,14 +1,29 @@
-import { createLazyRoute } from "@tanstack/react-router";
-import { createStudioProjectIdProjectFormSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdProjectFormSectionIdRouteFn";
-export const Route = createStudioProjectIdProjectFormSectionIdRouteFn(
-	"/_app/studio/$projectId/project/form/$sectionId",
-).lazy(async () => {
-	const { createStudioProjectIdProjectFormSectionIdViewFn } = await import(
-		"~studio/studio-entry/ui/createStudioProjectIdProjectFormSectionIdViewFn"
+import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
+import { ProjectSectionIds } from "~studio/project-authoring/constant/ProjectSectionIds";
+
+export const Route = createFileRoute("/_app/studio/$projectId/project/form/$sectionId")({
+	beforeLoad: ({ params }) => {
+		if (params.sectionId === "translations")
+			throw Route.redirect({
+				to: "../../detail/$sectionId",
+				params,
+				replace: true,
+			});
+		if (ProjectSectionIds.some((section) => section === params.sectionId)) return;
+		throw Route.redirect({
+			params: {
+				...params,
+				sectionId: "general",
+			},
+			search: true,
+			replace: true,
+		});
+	},
+}).lazy(async () => {
+	const { StudioProjectIdProjectFormSectionIdView } = await import(
+		"~studio/studio-entry/ui/StudioProjectIdProjectFormSectionIdView"
 	);
-	return createLazyRoute("/_app/studio/$projectId/project/form/$sectionId")(
-		createStudioProjectIdProjectFormSectionIdViewFn(
-			"/_app/studio/$projectId/project/form/$sectionId",
-		),
-	);
+	return createLazyRoute("/_app/studio/$projectId/project/form/$sectionId")({
+		component: StudioProjectIdProjectFormSectionIdView,
+	});
 });

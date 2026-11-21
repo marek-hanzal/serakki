@@ -23,7 +23,6 @@ import { useStudioEditShortcut } from "~studio/authoring-shell/ui/useStudioEditS
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { Fact } from "~studio/studio-control/ui/Fact";
 import { FactList } from "~studio/studio-control/ui/FactList";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
@@ -40,11 +39,8 @@ export const StudioAtmosphereDetail = ({
 	readonly phaseUid?: number;
 }) => {
 	const { projectId } = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
-	const navigate = useNavigate({
-		from: studioEntry,
-	});
+	const navigate = useNavigate();
 	const { canActFn } = useStudioFormNavigation({
 		projectId,
 		identity: JSON.stringify([
@@ -72,7 +68,7 @@ export const StudioAtmosphereDetail = ({
 		if (!canActFn()) return;
 		setSelectedFn(undefined);
 		void navigate({
-			to: "./atmospheres/$atmosphereUid/detail",
+			to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
 			params,
 			search: {
 				section,
@@ -90,8 +86,7 @@ export const StudioAtmosphereDetail = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./atmospheres"
+							to="/studio/$projectId/atmospheres"
 							params={{
 								projectId,
 							}}
@@ -107,8 +102,7 @@ export const StudioAtmosphereDetail = ({
 						section === "delete" ? undefined : (
 							<PrimaryButtonLink
 								data-action="edit atmosphere"
-								from={studioEntry}
-								to="./atmospheres/$atmosphereUid/form"
+								to="/studio/$projectId/atmospheres/$atmosphereUid/form"
 								params={params}
 								search={{
 									section,

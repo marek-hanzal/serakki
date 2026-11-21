@@ -9,7 +9,6 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import { ProjectGeneralSection } from "~studio/project-authoring/ui/ProjectGeneralSection";
 import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSection";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 describe("project section form session", () => {
 	it("retains a named Space draft across selection changes and saves it with the project", async () => {
@@ -33,15 +32,7 @@ describe("project section form session", () => {
 
 		state.section = <ProjectGeneralSection />;
 		await act(async () => {
-			root.render(
-				createElement(
-					StudioEntryProvider,
-					{
-						value: "/studio/$projectId",
-					},
-					createElement(StudioProjectForm),
-				),
-			);
+			root.render(createElement(StudioProjectForm));
 		});
 
 		const timeInput = container.querySelector<HTMLInputElement>('input[name="start.time"]');
@@ -79,17 +70,7 @@ describe("project section form session", () => {
 		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
 		state.sectionId = "board";
 		state.section = <ProjectBoardSection />;
-		await act(async () =>
-			root.render(
-				createElement(
-					StudioEntryProvider,
-					{
-						value: "/studio/$projectId",
-					},
-					createElement(StudioProjectForm),
-				),
-			),
-		);
+		await act(async () => root.render(createElement(StudioProjectForm)));
 		const spaceInput = container.querySelector<HTMLSelectElement>('select[data-label="Space"]');
 		if (spaceInput === null) throw new Error("Missing named Space selector.");
 		const selectSpaceFn = async (uid: number) =>

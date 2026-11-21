@@ -22,7 +22,6 @@ import { StudioCapabilityTransition } from "~studio/studio-control/ui/StudioCapa
 import { StudioFormCard } from "~studio/studio-control/ui/StudioFormCard";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { LinkButton } from "~/primitive/ui/LinkButton";
 import { PrimaryButton } from "~/primitive/ui/PrimaryButton";
 import { Tooltip } from "~/primitive/ui/Tooltip";
@@ -86,7 +85,6 @@ const scalarDefaults = {
 export const StudioMaterialForm = createClientOnlyFn(
 	(props: useStudioMaterialFormController.Props) => {
 		const project = useStudioProject();
-		const studioEntry = useStudioEntry();
 		const navigation = useStudioShellNavigation();
 		const controller = useStudioMaterialFormController(props);
 		const [section, setSectionFn] =
@@ -220,8 +218,7 @@ export const StudioMaterialForm = createClientOnlyFn(
 				draft={controller}
 				leading={
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./materials"
+						to="/studio/$projectId/materials"
 						params={{
 							projectId: project.projectId,
 						}}

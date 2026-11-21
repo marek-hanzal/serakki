@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
@@ -49,7 +48,6 @@ export const useItemFormNavigation = ({
 	create,
 	resourceUid,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
-	const studioEntry = useStudioEntry();
 	const itemUid = item.uid;
 
 	const router = useRouter();
@@ -66,8 +64,7 @@ export const useItemFormNavigation = ({
 		) =>
 			navigation.navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./items/$itemUid/form/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/form/$sectionId",
 					params: {
 						projectId,
 						itemUid,
@@ -100,7 +97,6 @@ export const useItemFormNavigation = ({
 				}),
 			),
 		[
-			studioEntry,
 			defaultTitle,
 			itemUid,
 			create,
@@ -114,8 +110,7 @@ export const useItemFormNavigation = ({
 		(saved: ItemSchema.Type) =>
 			navigation.navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./items/$itemUid/detail/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 					params: {
 						projectId,
 						itemUid: saved.uid,
@@ -135,7 +130,6 @@ export const useItemFormNavigation = ({
 		[
 			navigation,
 			router,
-			studioEntry,
 			projectId,
 			sectionId,
 			interactionIndex,
@@ -151,8 +145,7 @@ export const useItemFormNavigation = ({
 			if (isNew) {
 				await navigation.discardFn(
 					router.buildLocation({
-						from: studioEntry,
-						to: "./items/list",
+						to: "/studio/$projectId/items/list",
 						params: {
 							projectId,
 						},
@@ -170,8 +163,7 @@ export const useItemFormNavigation = ({
 					: savedInteractionIndex;
 			await navigation.discardFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./items/$itemUid/detail/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 					params: {
 						projectId,
 						itemUid,
@@ -189,7 +181,6 @@ export const useItemFormNavigation = ({
 			);
 		},
 		[
-			studioEntry,
 			itemUid,
 			item.interactions,
 			isNew,

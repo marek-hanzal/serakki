@@ -5,7 +5,6 @@ import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ResourceProjectionSchema } from "~/game-config-resource/schema/ResourceProjectionSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -45,7 +44,7 @@ interface StudioAudioResourceManagerProps extends useStudioAudioResourceListCont
 	readonly emptyDescription?: ReactNode;
 	readonly notice?: ReactNode;
 	readonly help?: ReactNode;
-	readonly backTo?: "./items/list" | "./playlists";
+	readonly backTo?: "/studio/$projectId/items/list" | "/studio/$projectId/playlists";
 	readonly selection?: StudioAudioResourceList.Selection;
 }
 
@@ -70,11 +69,9 @@ export const StudioAudioResourceManager = ({
 	emptyDescription,
 	notice,
 	help,
-	backTo = "./items/list",
+	backTo = "/studio/$projectId/items/list",
 	selection,
 }: StudioAudioResourceManagerProps) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const music = controller.type === "music";
 	const Icon = music ? Music2 : AudioLines;
@@ -229,7 +226,6 @@ export const StudioAudioResourceManager = ({
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
 						params={{
 							projectId: project.projectId,
 						}}

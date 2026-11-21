@@ -10,7 +10,6 @@ import { useStudioCursorEditController } from "~studio/cursor-authoring/ui/useSt
 import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 const readHotspotPercentFn = (pointer: number, start: number, size: number) =>
 	Math.round(Math.max(0, Math.min(100, ((pointer - start) / size) * 100)) * 100) / 100;
@@ -18,7 +17,6 @@ const readHotspotPercentFn = (pointer: number, start: number, size: number) =>
 /** The routed form borrows Studio's Save, Discard, locked controls and conflict presentation. */
 export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditController.Props) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const controller = useStudioCursorEditController(props);
 	const cursor = controller.value;
 	const builtin = BuiltinGameCursors[props.cursorId];
@@ -43,8 +41,7 @@ export const StudioCursorEdit = createClientOnlyFn((props: useStudioCursorEditCo
 			}
 			leading={
 				<StudioHistoryBackButton
-					from={studioEntry}
-					to="./cursors"
+					to="/studio/$projectId/cursors"
 					params={{
 						projectId: project.projectId,
 					}}

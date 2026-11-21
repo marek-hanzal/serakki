@@ -21,9 +21,9 @@ import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectA
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
-import { createStudioProjectIdItemsItemUidDetailSectionIdRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsItemUidDetailSectionIdRouteFn";
-import { createStudioProjectIdItemsListRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListRouteFn";
-import { createStudioProjectIdItemsListViewFn } from "~studio/studio-entry/ui/createStudioProjectIdItemsListViewFn";
+import { Route as ItemDetailSectionRoute } from "~studio/@routes/_app/studio/$projectId/items/$itemUid/detail/$sectionId";
+import { Route as ItemListRoute } from "~studio/@routes/_app/studio/$projectId/items/list";
+import { StudioProjectIdItemsListView } from "~studio/studio-entry/ui/StudioProjectIdItemsListView";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
@@ -34,7 +34,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -155,12 +154,11 @@ export const createFixtureFn = async ({
 		),
 		loader: ({ params }) => projectLoaderFn?.(params.projectId),
 	});
-	const routeId = "/_app/studio/$projectId/items/list";
 	const list = createRoute({
 		getParentRoute: () => studio,
 		path: "items/list",
-		validateSearch: createStudioProjectIdItemsListRouteFn(routeId).options.validateSearch,
-		...createStudioProjectIdItemsListViewFn(routeId),
+		validateSearch: ItemListRoute.options.validateSearch,
+		component: StudioProjectIdItemsListView,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
@@ -190,9 +188,7 @@ export const createFixtureFn = async ({
 								itemUid: String(params.itemUid),
 							}),
 						},
-						validateSearch: createStudioProjectIdItemsItemUidDetailSectionIdRouteFn(
-							"/_app/studio/$projectId/items/$itemUid/detail/$sectionId",
-						).options.validateSearch,
+						validateSearch: ItemDetailSectionRoute.options.validateSearch,
 						component: () => detailViewFn?.(),
 					}),
 				]),
@@ -224,9 +220,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</HotkeysProvider>
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,

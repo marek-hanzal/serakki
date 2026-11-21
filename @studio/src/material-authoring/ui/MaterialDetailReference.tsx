@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { LinkButtonLink } from "~/primitive/ui/LinkButtonLink";
 
 /** Links authored surface identity to its owning Material editor. */
@@ -14,7 +13,6 @@ export const MaterialDetailReference = ({
 	readonly className?: string;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const material = project.config.materials.find(({ uid }) => uid === materialUid);
 	if (material === undefined)
 		return <span className={className}>{materialUid} · Missing material</span>;
@@ -22,8 +20,7 @@ export const MaterialDetailReference = ({
 		<LinkButtonLink
 			data-action={`open material ${materialUid}`}
 			className={className}
-			from={studioEntry}
-			to="./materials/$materialUid/detail"
+			to="/studio/$projectId/materials/$materialUid/detail"
 			params={{
 				projectId: project.projectId,
 				materialUid,

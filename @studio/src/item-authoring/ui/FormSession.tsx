@@ -1,5 +1,4 @@
 // long-file: 267 lines; one Item form lifecycle: section navigation, form controller binding and its page chrome stay one composition.
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useItemSectionShortcuts } from "~studio/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~studio/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~studio/item-authoring/ui/ItemHeaderTitle";
@@ -60,8 +59,6 @@ export const FormSession = ({
 	resourceUid,
 	sectionId,
 }: FormSessionProps) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	useItemSectionShortcuts({
 		enabled: true,
@@ -185,16 +182,14 @@ export const FormSession = ({
 					leading={
 						isNew ? (
 							<StudioHistoryBackButton
-								from={studioEntry}
-								to="./items/list"
+								to="/studio/$projectId/items/list"
 								params={{
 									projectId: params.projectId,
 								}}
 							/>
 						) : (
 							<StudioHistoryBackButton
-								from={studioEntry}
-								to="./items/$itemUid/detail/$sectionId"
+								to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 								onFallbackFn={() => {
 									void discardChangesFn().catch(() => undefined);
 								}}

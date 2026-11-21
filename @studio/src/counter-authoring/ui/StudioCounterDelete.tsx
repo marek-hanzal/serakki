@@ -16,7 +16,6 @@ import { useStudioCounterFormController } from "~studio/counter-authoring/ui/use
 import { readCounterReferencesFn } from "~studio/counter-authoring/fn/readCounterReferencesFn";
 import { StudioCounterReferences } from "~studio/counter-authoring/ui/StudioCounterReferences";
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export const StudioCounterDelete = ({
 	counter,
@@ -24,7 +23,6 @@ export const StudioCounterDelete = ({
 	readonly counter: z.infer<typeof CounterSchema>;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
 	const editActionRef = useStudioEditShortcut();
 	const controller = useStudioCounterFormController({
@@ -40,8 +38,7 @@ export const StudioCounterDelete = ({
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./counters"
+							to="/studio/$projectId/counters"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -60,8 +57,7 @@ export const StudioCounterDelete = ({
 							}
 							data-action={`edit counter ${counter.uid}`}
 							ref={editActionRef}
-							from={studioEntry}
-							to="./counters/$counterUid/form"
+							to="/studio/$projectId/counters/$counterUid/form"
 							params={{
 								projectId: project.projectId,
 								counterUid: counter.uid,

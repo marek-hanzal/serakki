@@ -20,7 +20,6 @@ import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioH
 import { StudioShell } from "~studio/authoring-shell/ui/StudioShell";
 import { useStudioActiveWorkspace } from "~studio/authoring-shell/ui/useStudioActiveWorkspace";
 import { useStudioShellExit } from "~studio/authoring-shell/ui/useStudioShellExit";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
@@ -52,7 +51,7 @@ const DirtyDraft = () => {
 		isValidFn: () => true,
 		route: {
 			paths: [
-				"./items/$itemUid/form/$sectionId",
+				"/studio/$projectId/items/$itemUid/form/$sectionId",
 			],
 			params: {
 				projectId: "studio-test",
@@ -205,15 +204,9 @@ export const renderRouter = async (router: ReturnType<typeof createTestRouter>) 
 								}),
 						},
 					},
-					createElement(
-						StudioEntryProvider,
-						{
-							value: "/studio/$projectId",
-						},
-						createElement(RouterProvider, {
-							router,
-						}),
-					),
+					createElement(RouterProvider, {
+						router,
+					}),
 				),
 			),
 		);

@@ -12,7 +12,6 @@ import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
 import { StudioSectionPage } from "~studio/authoring-shell/ui/StudioSectionPage";
 import { StudioSectionShortcutNavigation } from "~studio/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { PrimaryButtonLink } from "~/primitive/ui/PrimaryButtonLink";
 import { SearchInput } from "~/primitive/ui/SearchInput";
@@ -37,7 +36,6 @@ const atmosphereFilters = [
 /** Projects the canonical Atmosphere catalog; search remains a local presentation choice. */
 export const StudioAtmospheres = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
 	const search = useDebouncedSearchQuery(query).trim();
@@ -112,8 +110,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -128,8 +125,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 					/>
 					<PrimaryButtonLink
 						data-action="create atmosphere"
-						from={studioEntry}
-						to="./atmospheres/new"
+						to="/studio/$projectId/atmospheres/new"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -173,8 +169,7 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 							<li key={atmosphere.uid}>
 								<ButtonLink
 									data-action={`open atmosphere ${atmosphere.uid}`}
-									from={studioEntry}
-									to="./atmospheres/$atmosphereUid/detail"
+									to="/studio/$projectId/atmospheres/$atmosphereUid/detail"
 									params={{
 										projectId: project.projectId,
 										atmosphereUid: atmosphere.uid,

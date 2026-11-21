@@ -1,13 +1,11 @@
 import { createFileRoute, createLazyRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/_app/studio/$projectId/images/$resourceUid/edit")({}).lazy(
 	async () => {
-		const { createStudioProjectIdImagesResourceUidEditViewFn } = await import(
-			"~studio/studio-entry/ui/createStudioProjectIdImagesResourceUidEditViewFn"
+		const { StudioProjectIdImagesResourceUidEditView } = await import(
+			"~studio/studio-entry/ui/StudioProjectIdImagesResourceUidEditView"
 		);
-		return createLazyRoute("/_app/studio/$projectId/images/$resourceUid/edit")(
-			createStudioProjectIdImagesResourceUidEditViewFn(
-				"/_app/studio/$projectId/images/$resourceUid/edit",
-			),
-		);
+		return createLazyRoute("/_app/studio/$projectId/images/$resourceUid/edit")({
+			component: StudioProjectIdImagesResourceUidEditView,
+		});
 	},
 );

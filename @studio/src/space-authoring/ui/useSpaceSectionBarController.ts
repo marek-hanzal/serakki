@@ -1,7 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { match, P } from "ts-pattern";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { SpaceSectionOptions } from "~studio/space-authoring/constant/SpaceSectionOptions";
+import type { useRouteVisit } from "~studio/authoring-shell/ui/useRouteVisit";
 import { useSectionShortcuts } from "~studio/studio-control/ui/useSectionShortcuts";
 
 export namespace useSpaceSectionBarController {
@@ -26,15 +26,15 @@ export namespace useSpaceSectionBarController {
 		}[];
 		readonly navigation:
 			| {
-					readonly to: "./spaces/new/$sectionId";
+					readonly to: "/studio/$projectId/spaces/new/$sectionId";
 					readonly params: {
 						readonly projectId: string;
 					};
 			  }
 			| {
 					readonly to:
-						| "./spaces/$spaceUid/detail/$sectionId"
-						| "./spaces/$spaceUid/form/$sectionId";
+						| "/studio/$projectId/spaces/$spaceUid/detail/$sectionId"
+						| "/studio/$projectId/spaces/$spaceUid/form/$sectionId";
 					readonly params: {
 						readonly projectId: string;
 						readonly spaceUid: number;
@@ -43,11 +43,25 @@ export namespace useSpaceSectionBarController {
 	}
 }
 
+const readVisitPathFn = (
+	destination: useSpaceSectionBarController.Props["destination"],
+): useRouteVisit.Route["path"] => {
+	switch (destination) {
+		case "new":
+			return "/studio/$projectId/spaces/new";
+		case "form":
+			return "/studio/$projectId/spaces/$spaceUid/form";
+		case "detail":
+			return "/studio/$projectId/spaces/$spaceUid/detail/$sectionId";
+		default:
+			return destination satisfies never;
+	}
+};
+
 /** Owns section shortcuts for one routed space lifetime, retaining drafts across section changes. */
 export const useSpaceSectionBarController = (
 	props: useSpaceSectionBarController.Props,
 ): useSpaceSectionBarController.Output => {
-	const studioEntry = useStudioEntry();
 	const { projectId, destination } = props;
 	const router = useRouter();
 	const options = [
@@ -71,7 +85,7 @@ export const useSpaceSectionBarController = (
 				destination: "new",
 			},
 			() => ({
-				to: "./spaces/new/$sectionId",
+				to: "/studio/$projectId/spaces/new/$sectionId",
 				params: {
 					projectId,
 				},
@@ -83,7 +97,7 @@ export const useSpaceSectionBarController = (
 				spaceUid: P.select(),
 			},
 			(spaceUid) => ({
-				to: "./spaces/$spaceUid/detail/$sectionId",
+				to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 				params: {
 					projectId,
 					spaceUid,
@@ -96,7 +110,7 @@ export const useSpaceSectionBarController = (
 				spaceUid: P.select(),
 			},
 			(spaceUid) => ({
-				to: "./spaces/$spaceUid/form/$sectionId",
+				to: "/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 				params: {
 					projectId,
 					spaceUid,
@@ -108,16 +122,11 @@ export const useSpaceSectionBarController = (
 		options,
 		// Form/New retain the draft across sections; a waiting identity or mode replacement retires it.
 		route: {
-			path: match(destination)
-				.with("new", () => "./spaces/new")
-				.with("form", () => "./spaces/$spaceUid/form")
-				.with("detail", () => "./spaces/$spaceUid/detail/$sectionId")
-				.exhaustive(),
+			path: readVisitPathFn(destination),
 			params: navigation.params,
 		},
 		onSelectFn: (option) =>
 			void router.navigate({
-				from: studioEntry,
 				to: navigation.to,
 				params: {
 					...navigation.params,

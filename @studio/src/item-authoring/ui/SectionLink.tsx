@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ShortcutLabel } from "~studio/studio-control/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 
@@ -44,18 +43,15 @@ export const SectionLink = ({
 	onSelectFn,
 	variant = "menu",
 }: SectionLink.Props) => {
-	const studioEntry = useStudioEntry();
-
 	const label = section.label;
 	const Icon = ItemSectionIcons[section.id];
 	return (
 		<LinkButtonLink
 			data-action={`${destination === "form" ? "edit" : "open"} item ${itemUid} ${section.id}`}
-			from={studioEntry}
 			to={
 				destination === "detail"
-					? "./items/$itemUid/detail/$sectionId"
-					: "./items/$itemUid/form/$sectionId"
+					? "/studio/$projectId/items/$itemUid/detail/$sectionId"
+					: "/studio/$projectId/items/$itemUid/form/$sectionId"
 			}
 			params={{
 				projectId,

@@ -1,5 +1,4 @@
 import type { z } from "zod";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 
@@ -25,7 +24,6 @@ export const useSpaceFormNavigation = ({
 	space,
 	section,
 }: useSpaceFormNavigation.Props): useSpaceFormNavigation.Output => {
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const { projectId } = useStudioProject();
 	const navigation = useStudioFormNavigation({
@@ -36,8 +34,7 @@ export const useSpaceFormNavigation = ({
 		(spaceUid: number) =>
 			navigation.navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./spaces/$spaceUid/detail/$sectionId",
+					to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 					params: {
 						projectId,
 						spaceUid,
@@ -47,7 +44,6 @@ export const useSpaceFormNavigation = ({
 				true,
 			),
 		[
-			studioEntry,
 			router,
 			navigation,
 			projectId,
@@ -59,8 +55,7 @@ export const useSpaceFormNavigation = ({
 			if (space === undefined || missing) {
 				await navigation.discardFn(
 					router.buildLocation({
-						from: studioEntry,
-						to: "./spaces",
+						to: "/studio/$projectId/spaces",
 						params: {
 							projectId,
 						},
@@ -69,8 +64,7 @@ export const useSpaceFormNavigation = ({
 			} else {
 				await navigation.discardFn(
 					router.buildLocation({
-						from: studioEntry,
-						to: "./spaces/$spaceUid/detail/$sectionId",
+						to: "/studio/$projectId/spaces/$spaceUid/detail/$sectionId",
 						params: {
 							projectId,
 							spaceUid: space.uid,
@@ -81,7 +75,6 @@ export const useSpaceFormNavigation = ({
 			}
 		},
 		[
-			studioEntry,
 			router,
 			navigation,
 			projectId,

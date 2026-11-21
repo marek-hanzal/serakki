@@ -16,7 +16,6 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 export namespace useStudioPlaylistFormController {
@@ -52,7 +51,6 @@ export const useStudioPlaylistFormController = ({
 	playlist,
 }: useStudioPlaylistFormController.Props): useStudioPlaylistFormController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [initial] = useState(() => {
 		const uid = playlistUid ?? newUid;
@@ -74,8 +72,7 @@ export const useStudioPlaylistFormController = ({
 		() =>
 			navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./playlists",
+					to: "/studio/$projectId/playlists",
 					params: {
 						projectId: project.projectId,
 					},
@@ -85,7 +82,6 @@ export const useStudioPlaylistFormController = ({
 		[
 			navigateFn,
 			router,
-			studioEntry,
 			project.projectId,
 		],
 	);
@@ -338,8 +334,7 @@ export const useStudioPlaylistFormController = ({
 		if (saved && isCurrentFn() && initial.isNew)
 			await navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./playlists/$playlistUid/detail",
+					to: "/studio/$projectId/playlists/$playlistUid/detail",
 					params: {
 						projectId: project.projectId,
 						playlistUid: initial.uid,
@@ -354,7 +349,6 @@ export const useStudioPlaylistFormController = ({
 		isCurrentFn,
 		navigateFn,
 		router,
-		studioEntry,
 		project.projectId,
 		initial.isNew,
 		initial.uid,
@@ -374,7 +368,9 @@ export const useStudioPlaylistFormController = ({
 		isValidFn: () => session.canSave && valid,
 		route: {
 			paths: [
-				initial.isNew ? "./playlists/new" : "./playlists/$playlistUid/detail",
+				initial.isNew
+					? "/studio/$projectId/playlists/new"
+					: "/studio/$projectId/playlists/$playlistUid/detail",
 			],
 			params: initial.isNew
 				? {

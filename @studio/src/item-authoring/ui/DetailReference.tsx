@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~studio/studio-control/ui/ButtonLink";
 import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbnail";
@@ -14,8 +13,6 @@ export const DetailReference = ({
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)
@@ -28,8 +25,7 @@ export const DetailReference = ({
 	return (
 		<ButtonLink
 			data-action={`open item ${item.uid} identity`}
-			from={studioEntry}
-			to="./items/$itemUid/detail/$sectionId"
+			to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 			params={{
 				itemUid: item.uid,
 				projectId: project.projectId,

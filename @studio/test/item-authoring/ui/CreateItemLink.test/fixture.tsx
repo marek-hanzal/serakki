@@ -37,7 +37,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 const useFixtureProject = () => {
 	const { projectId } = useParams({
@@ -311,9 +310,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</HotkeysProvider>
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,

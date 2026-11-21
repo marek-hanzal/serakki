@@ -3,7 +3,6 @@ import type { z } from "zod";
 import type { ArtworkCollectionFilterSchema } from "~studio/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 import type { ImageCatalogFilterSchema } from "~studio/image-authoring/schema/ImageCatalogFilterSchema";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~studio/authoring-session/fn/isStudioWriteConflictFn";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
@@ -119,8 +118,6 @@ export const useStudioVisualEditController = ({
 	resourceUid,
 	type,
 }: useStudioVisualEditController.Props): useStudioVisualEditController.Output => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const formRef = useRef<HTMLDivElement>(null);
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
@@ -358,11 +355,10 @@ export const useStudioVisualEditController = ({
 			return false;
 		await navigateFn(
 			router.buildLocation({
-				from: studioEntry,
 				to:
 					type === "artwork"
-						? "./artwork/$resourceUid/detail/overview"
-						: "./images/$resourceUid/detail/overview",
+						? "/studio/$projectId/artwork/$resourceUid/detail/overview"
+						: "/studio/$projectId/images/$resourceUid/detail/overview",
 				params: {
 					projectId: project.projectId,
 					resourceUid,
@@ -376,7 +372,6 @@ export const useStudioVisualEditController = ({
 		);
 		return true;
 	}, [
-		studioEntry,
 		admission,
 		captureFn,
 		filter,
@@ -402,8 +397,10 @@ export const useStudioVisualEditController = ({
 		if (resource === undefined) {
 			await navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: type === "artwork" ? "./artwork" : "./images",
+					to:
+						type === "artwork"
+							? "/studio/$projectId/artwork"
+							: "/studio/$projectId/images",
 					params: {
 						projectId: project.projectId,
 					},
@@ -418,11 +415,10 @@ export const useStudioVisualEditController = ({
 		}
 		await navigateFn(
 			router.buildLocation({
-				from: studioEntry,
 				to:
 					type === "artwork"
-						? "./artwork/$resourceUid/detail/overview"
-						: "./images/$resourceUid/detail/overview",
+						? "/studio/$projectId/artwork/$resourceUid/detail/overview"
+						: "/studio/$projectId/images/$resourceUid/detail/overview",
 				params: {
 					projectId: project.projectId,
 					resourceUid,
@@ -435,7 +431,6 @@ export const useStudioVisualEditController = ({
 			true,
 		);
 	}, [
-		studioEntry,
 		filter,
 		canActFn,
 		router,
@@ -464,7 +459,9 @@ export const useStudioVisualEditController = ({
 			),
 		route: {
 			paths: [
-				type === "artwork" ? "./artwork/$resourceUid/edit" : "./images/$resourceUid/edit",
+				type === "artwork"
+					? "/studio/$projectId/artwork/$resourceUid/edit"
+					: "/studio/$projectId/images/$resourceUid/edit",
 			],
 			params: {
 				projectId: project.projectId,

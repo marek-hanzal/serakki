@@ -1,11 +1,5 @@
 import { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
-import {
-	type ParsedLocation,
-	resolvePath,
-	useRouter,
-	useRouterState,
-} from "@tanstack/react-router";
+import { type ParsedLocation, useRouter, useRouterState } from "@tanstack/react-router";
 
 export namespace useStudioActiveWorkspace {
 	export interface Output {
@@ -16,7 +10,6 @@ export namespace useStudioActiveWorkspace {
 
 /** Projects accepted pending navigation over the currently committed Studio workspace. */
 export const useStudioActiveWorkspace = (projectId: string): useStudioActiveWorkspace.Output => {
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const readWorkspaceFn = (location: ParsedLocation) => {
 		// Native parsed matches preserve the project's custom route-ID decoding.
@@ -24,7 +17,7 @@ export const useStudioActiveWorkspace = (projectId: string): useStudioActiveWork
 		return StudioWorkspaceRoutes.find(({ matchTo }) =>
 			matches.some(
 				(match) =>
-					match.fullPath === resolvePath(studioEntry, matchTo, "preserve") &&
+					match.fullPath === matchTo &&
 					"projectId" in match.params &&
 					match.params.projectId === projectId,
 			),

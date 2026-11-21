@@ -1,7 +1,6 @@
 // long-file: 310 lines; one Artwork library page: channel filters, catalog states, import controls and the virtual card grid bind one manager controller.
 import { FormSectionDivider } from "~/primitive/ui/FormSectionDivider";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -168,8 +167,6 @@ const StudioArtworkGrid = memo(({ filter, query, resources }: StudioArtworkGridP
 });
 
 export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const controller = useStudioArtworkManagerController({
 		filter: props.filter,
@@ -212,11 +209,10 @@ export const StudioArtworkManager = (props: StudioArtworkManagerProps) => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<StudioHistoryBackButton
-						from={studioEntry}
 						params={{
 							projectId: project.projectId,
 						}}
-						to="./items/list"
+						to="/studio/$projectId/items/list"
 					/>
 					<input
 						ref={controller.filesInputRef}

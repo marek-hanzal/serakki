@@ -14,7 +14,7 @@ import type { RootContext } from "~studio/application-shell/context/RootContext"
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioHostNavigationProvider } from "~studio/authoring-shell/ui/StudioHostNavigationProvider";
 import type { StudioHostNavigation } from "~studio/authoring-shell/type/StudioHostNavigation";
-import { createStudioProjectIdViewFn } from "~studio/studio-entry/ui/createStudioProjectIdViewFn";
+import { StudioProjectIdView } from "~studio/studio-entry/ui/StudioProjectIdView";
 import { Route as DesktopStudioRoute } from "~studio/@routes/_app/studio";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 
@@ -85,7 +85,7 @@ export const renderFn = async ({
 		loader: () => {
 			throw loadError;
 		},
-		errorComponent: createStudioProjectIdViewFn("/_app/studio/$projectId").errorComponent,
+		errorComponent: StudioProjectIdView.errorComponent,
 	});
 	const gamesRoute = createRoute({
 		getParentRoute: () => rootRoute,

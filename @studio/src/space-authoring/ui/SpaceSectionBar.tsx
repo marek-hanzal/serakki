@@ -1,6 +1,5 @@
 import { SpaceHelp } from "~studio/space-authoring/ui/SpaceHelp";
 
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { useSpaceSectionBarController } from "~studio/space-authoring/ui/useSpaceSectionBarController";
 
@@ -15,8 +14,6 @@ type SpaceSectionBarProps = useSpaceSectionBarController.Props & {
 };
 
 export const SpaceSectionBar = (props: SpaceSectionBarProps) => {
-	const studioEntry = useStudioEntry();
-
 	const { actions } = props;
 	const { options, navigation } = useSpaceSectionBarController(props);
 	return (
@@ -27,7 +24,6 @@ export const SpaceSectionBar = (props: SpaceSectionBarProps) => {
 			{options.map((option) => (
 				<LinkButtonLink
 					data-action={`open space section ${option.value}`}
-					from={studioEntry}
 					key={option.value}
 					to={navigation.to}
 					params={{

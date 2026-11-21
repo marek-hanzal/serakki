@@ -5,7 +5,6 @@ import { StudioItemThumbnail } from "~studio/authoring-form/ui/StudioItemThumbna
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { StudioDeleteSection } from "~studio/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 /** Material removal stays blocked while an Item Artwork or Atmosphere background assigns it. */
 export const MaterialDeleteSection = ({
@@ -22,7 +21,6 @@ export const MaterialDeleteSection = ({
 	readonly onConfirmFn: () => void;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const blockers = readMaterialUsagesFn(project.config).filter(
 		(usage) => usage.materialUid === materialUid,
 	);
@@ -69,8 +67,7 @@ export const MaterialDeleteSection = ({
 											}
 											link={{
 												"data-action": `open item ${ownerUid} artwork`,
-												from: studioEntry,
-												to: "./items/$itemUid/detail/$sectionId",
+												to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 												params: {
 													projectId: project.projectId,
 													itemUid: ownerUid,
@@ -106,8 +103,7 @@ export const MaterialDeleteSection = ({
 											leading={<CloudSun className="size-5 text-accent" />}
 											link={{
 												"data-action": `open atmosphere ${ownerUid}`,
-												from: studioEntry,
-												to: "./atmospheres/$atmosphereUid/detail",
+												to: "/studio/$projectId/atmospheres/$atmosphereUid/detail",
 												params: {
 													projectId: project.projectId,
 													atmosphereUid: ownerUid,

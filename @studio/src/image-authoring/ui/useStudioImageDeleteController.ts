@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
@@ -20,7 +19,6 @@ export const useStudioImageDeleteController = ({
 	query,
 	resourceUid,
 }: useStudioImageDeleteController.Props) => {
-	const studioEntry = useStudioEntry();
 	const project = useStudioProject();
 	const router = useRouter();
 	const blockers = useMemo(
@@ -36,8 +34,7 @@ export const useStudioImageDeleteController = ({
 	const buildReturnTargetFn = useCallback(
 		() =>
 			router.buildLocation({
-				from: studioEntry,
-				to: "./images",
+				to: "/studio/$projectId/images",
 				params: {
 					projectId: project.projectId,
 				},
@@ -47,7 +44,6 @@ export const useStudioImageDeleteController = ({
 				},
 			}),
 		[
-			studioEntry,
 			filter,
 			router,
 			project.projectId,

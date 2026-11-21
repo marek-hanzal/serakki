@@ -5,7 +5,6 @@ import { useCallback } from "react";
 import type { StudioWorkspaceGroups } from "~studio/authoring-shell/constant/StudioWorkspaceGroups";
 import type { StudioWorkspaceRoutes } from "~studio/authoring-shell/constant/StudioWorkspaceRoutes";
 import { useHoverMenuController } from "~studio/studio-control/ui/useHoverMenuController";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ModalStyle } from "~/primitive/constant/ModalStyle";
 import { workspaceTabClassName } from "~studio/studio-control/constant/workspaceTabClassName";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
@@ -36,7 +35,6 @@ export const StudioWorkspaceGroup = ({
 	projectId,
 	workspaces,
 }: StudioWorkspaceGroupProps) => {
-	const entry = useStudioEntry();
 	const changeOpenFn = useCallback(
 		(nextOpen: boolean) => onOpenChangeFn(group.id, nextOpen),
 		[
@@ -98,7 +96,6 @@ export const StudioWorkspaceGroup = ({
 								<LinkButtonLink
 									key={id}
 									data-action={`open workspace ${id}`}
-									from={entry}
 									to={workspace.to}
 									params={{
 										projectId,

@@ -17,7 +17,6 @@ import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOp
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~studio/project-authoring/fn/equalProjectValueFn";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
 
 interface RetainedCursorValue {
@@ -46,7 +45,6 @@ export const useStudioCursorEditController = ({
 	cursorId,
 }: useStudioCursorEditController.Props): useStudioCursorEditController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
@@ -56,8 +54,7 @@ export const useStudioCursorEditController = ({
 		() =>
 			navigateFn(
 				router.buildLocation({
-					from: studioEntry,
-					to: "./cursors",
+					to: "/studio/$projectId/cursors",
 					params: {
 						projectId: project.projectId,
 					},
@@ -67,7 +64,6 @@ export const useStudioCursorEditController = ({
 		[
 			navigateFn,
 			router,
-			studioEntry,
 			project.projectId,
 		],
 	);
@@ -221,7 +217,7 @@ export const useStudioCursorEditController = ({
 		isValidFn: () => valid,
 		route: {
 			paths: [
-				"./cursors/$cursorId/edit",
+				"/studio/$projectId/cursors/$cursorId/edit",
 			],
 			params: {
 				projectId: project.projectId,

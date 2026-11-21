@@ -10,7 +10,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ProjectBoardSection } from "~studio/project-authoring/ui/ProjectBoardSection";
 import { useProjectFormSession } from "~studio/project-authoring/ui/useProjectFormSession";
 import { useProjectFormController } from "~studio/project-authoring/ui/useProjectFormController";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 
 describe("project section form session", () => {
 	it("settles an unchanged normalized save before its awaited terminal callback and stays pristine on publication", async () => {
@@ -43,12 +42,7 @@ describe("project section form session", () => {
 		};
 		const root = createRoot(document.createElement("div"));
 		roots.push(root);
-		const renderFn = () =>
-			root.render(
-				<StudioEntryProvider value="/studio/$projectId">
-					<Probe />
-				</StudioEntryProvider>,
-			);
+		const renderFn = () => root.render(<Probe />);
 		const readFn = () => {
 			if (controller === undefined) throw new Error("Missing normalized save controller.");
 			return controller;
@@ -102,16 +96,7 @@ describe("project section form session", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		const renderFn = () =>
-			root.render(
-				createElement(
-					StudioEntryProvider,
-					{
-						value: "/studio/$projectId",
-					},
-					createElement(StudioProjectForm),
-				),
-			);
+		const renderFn = () => root.render(createElement(StudioProjectForm));
 		const readSessionFn = () => {
 			if (session === undefined) throw new Error("Missing Board form session.");
 			return session;

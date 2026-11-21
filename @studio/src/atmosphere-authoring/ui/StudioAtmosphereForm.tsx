@@ -22,7 +22,6 @@ import { StudioFormPanels } from "~studio/studio-control/ui/StudioFormPanels";
 import { StudioFormSectionPage } from "~studio/studio-control/ui/StudioFormSectionPage";
 import { StudioNumberControl } from "~studio/studio-control/ui/StudioNumberControl";
 import { StudioTextControl } from "~studio/studio-control/ui/StudioTextControl";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 const editSections = AtmosphereSectionOptions.filter((option) => option.value !== "delete");
 
@@ -33,11 +32,8 @@ interface StudioAtmosphereFormProps extends useStudioAtmosphereFormController.Pr
 /** Edits one retained Atmosphere draft across its General and Timeline routes. */
 export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereFormProps) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const navigation = useStudioShellNavigation();
-	const navigate = useNavigate({
-		from: studioEntry,
-	});
+	const navigate = useNavigate();
 	const { canActFn } = useStudioFormNavigation({
 		projectId: project.projectId,
 		identity: JSON.stringify([
@@ -96,7 +92,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 			return;
 		}
 		void navigate({
-			to: "./atmospheres/$atmosphereUid/form",
+			to: "/studio/$projectId/atmospheres/$atmosphereUid/form",
 			params: {
 				projectId: project.projectId,
 				atmosphereUid: controller.atmosphereUid,
@@ -117,16 +113,14 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 			leading={
 				controller.isNew ? (
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./atmospheres"
+						to="/studio/$projectId/atmospheres"
 						params={{
 							projectId: project.projectId,
 						}}
 					/>
 				) : (
 					<StudioHistoryBackButton
-						from={studioEntry}
-						to="./atmospheres/$atmosphereUid/detail"
+						to="/studio/$projectId/atmospheres/$atmosphereUid/detail"
 						params={{
 							projectId: project.projectId,
 							atmosphereUid: controller.atmosphereUid,

@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
@@ -18,15 +17,14 @@ export const useStudioWorkspaceShortcuts = ({
 	enabled,
 	projectId,
 }: useStudioWorkspaceShortcuts.Props) => {
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const workspaces = useStudioAvailableWorkspaces();
-	// The visit is the project entry: same-project navigation may supersede a waiting workspace.
+	// The visit is the project route: same-project navigation may supersede a waiting workspace.
 	const ownsVisitFn = useRouteVisit({
 		enabled,
 		canNavigateFn,
 		route: {
-			path: ".",
+			path: "/studio/$projectId",
 			params: {
 				projectId,
 			},
@@ -38,7 +36,6 @@ export const useStudioWorkspaceShortcuts = ({
 			callback: (event) => {
 				if (event.repeat || !ownsVisitFn()) return;
 				void router.navigate({
-					from: studioEntry,
 					to,
 					params: {
 						projectId,

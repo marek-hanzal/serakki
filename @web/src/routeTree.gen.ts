@@ -25,7 +25,6 @@ import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
 import { Route as LegalPrivacyRouteImport } from "./@routes/legal/privacy"
 import { Route as WikiIndexRouteImport } from "./@routes/wiki/index"
 import { Route as WikiSplatRouteImport } from "./@routes/wiki/$"
-import { Route as AppStudioIndexRouteImport } from "./@routes/_app/studio/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdIndexRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/index"
 import { Route as AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteImport } from "./../../@studio/src/@routes/_app/studio/$projectId/artwork"
@@ -195,11 +194,6 @@ const WikiSplatRoute = WikiSplatRouteImport.update({
   id: "/$",
   path: "/$",
   getParentRoute: () => WikiRoute,
-} as any)
-const AppStudioIndexRoute = AppStudioIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => AppStudioRoute,
 } as any)
 const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute =
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteImport.update(
@@ -1028,7 +1022,6 @@ export interface FileRoutesByFullPath {
   "/wiki/$": typeof WikiSplatRoute
   "/wiki/": typeof WikiIndexRoute
   "/studio/$projectId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren
-  "/studio/": typeof AppStudioIndexRoute
   "/studio/$projectId/artwork": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   "/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
   "/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
@@ -1128,12 +1121,12 @@ export interface FileRoutesByTo {
   "/production-demo": typeof ProductionDemoRoute
   "/timeline": typeof TimelineRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
+  "/studio": typeof AppStudioRouteWithChildren
   "/studio-demo": typeof AppStudioDemoRoute
   "/legal/license": typeof LegalLicenseRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/wiki/$": typeof WikiSplatRoute
   "/wiki": typeof WikiIndexRoute
-  "/studio": typeof AppStudioIndexRoute
   "/studio/$projectId/build": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBuildRoute
   "/studio/$projectId/export": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdExportRoute
   "/studio/$projectId/items": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdItemsRouteWithChildren
@@ -1225,7 +1218,6 @@ export interface FileRoutesById {
   "/wiki/$": typeof WikiSplatRoute
   "/wiki/": typeof WikiIndexRoute
   "/_app/studio/$projectId": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren
-  "/_app/studio/": typeof AppStudioIndexRoute
   "/_app/studio/$projectId/artwork": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdArtworkRouteWithChildren
   "/_app/studio/$projectId/atmospheres": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdAtmospheresRouteWithChildren
   "/_app/studio/$projectId/board": typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdBoardRouteWithChildren
@@ -1335,7 +1327,6 @@ export interface FileRouteTypes {
     | "/wiki/$"
     | "/wiki/"
     | "/studio/$projectId"
-    | "/studio/"
     | "/studio/$projectId/artwork"
     | "/studio/$projectId/atmospheres"
     | "/studio/$projectId/board"
@@ -1435,12 +1426,12 @@ export interface FileRouteTypes {
     | "/production-demo"
     | "/timeline"
     | "/.well-known/$"
+    | "/studio"
     | "/studio-demo"
     | "/legal/license"
     | "/legal/privacy"
     | "/wiki/$"
     | "/wiki"
-    | "/studio"
     | "/studio/$projectId/build"
     | "/studio/$projectId/export"
     | "/studio/$projectId/items"
@@ -1531,7 +1522,6 @@ export interface FileRouteTypes {
     | "/wiki/$"
     | "/wiki/"
     | "/_app/studio/$projectId"
-    | "/_app/studio/"
     | "/_app/studio/$projectId/artwork"
     | "/_app/studio/$projectId/atmospheres"
     | "/_app/studio/$projectId/board"
@@ -1749,13 +1739,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/wiki/$"
       preLoaderRoute: typeof WikiSplatRouteImport
       parentRoute: typeof WikiRoute
-    }
-    "/_app/studio/": {
-      id: "/_app/studio/"
-      path: "/"
-      fullPath: "/studio/"
-      preLoaderRoute: typeof AppStudioIndexRouteImport
-      parentRoute: typeof AppStudioRoute
     }
     "/_app/studio/$projectId": {
       id: "/_app/studio/$projectId"
@@ -3043,13 +3026,11 @@ const AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithC
 
 interface AppStudioRouteChildren {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute: typeof AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren
-  AppStudioIndexRoute: typeof AppStudioIndexRoute
 }
 
 const AppStudioRouteChildren: AppStudioRouteChildren = {
   AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRoute:
     AppDotDotDotDotDotDotDotDotAtstudioSrcAtroutesAppStudioProjectIdRouteWithChildren,
-  AppStudioIndexRoute: AppStudioIndexRoute,
 }
 
 const AppStudioRouteWithChildren = AppStudioRoute._addFileChildren(

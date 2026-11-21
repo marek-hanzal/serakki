@@ -26,10 +26,10 @@ import { ProjectResourceUrlProvider } from "~studio/authoring-session/ui/Project
 import { StudioMusicManager } from "~studio/music-authoring/ui/StudioMusicManager";
 import { StudioSfxManager } from "~studio/sfx-authoring/ui/StudioSfxManager";
 import { releaseCurrentStudioBoardGameFx } from "~studio/studio-board/fx/releaseCurrentStudioBoardGameFx";
-import { createStudioProjectIdArtworkRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdArtworkRouteFn";
-import { createStudioProjectIdImagesRouteFn } from "~studio/studio-entry/ui/createStudioProjectIdImagesRouteFn";
-import { createStudioProjectIdArtworkIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdArtworkIndexViewFn";
-import { createStudioProjectIdImagesIndexViewFn } from "~studio/studio-entry/ui/createStudioProjectIdImagesIndexViewFn";
+import { Route as ArtworkRoute } from "~studio/@routes/_app/studio/$projectId/artwork";
+import { Route as ImagesRoute } from "~studio/@routes/_app/studio/$projectId/images";
+import { StudioProjectIdArtworkIndexView } from "~studio/studio-entry/ui/StudioProjectIdArtworkIndexView";
+import { StudioProjectIdImagesIndexView } from "~studio/studio-entry/ui/StudioProjectIdImagesIndexView";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readProjectDescriptorFn } from "~studio/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
@@ -40,7 +40,6 @@ import {
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 const Uids = {
 	sampleMusic: 6032,
 	sampleSfx: 6037,
@@ -255,19 +254,17 @@ export const createFixtureFn = async ({
 	const artwork = createRoute({
 		getParentRoute: () => studio,
 		path: "artwork",
-		validateSearch: createStudioProjectIdArtworkRouteFn("/_app/studio/$projectId/artwork")
-			.options.validateSearch,
+		validateSearch: ArtworkRoute.options.validateSearch,
 	});
 	const images = createRoute({
 		getParentRoute: () => studio,
 		path: "images",
-		validateSearch: createStudioProjectIdImagesRouteFn("/_app/studio/$projectId/images").options
-			.validateSearch,
+		validateSearch: ImagesRoute.options.validateSearch,
 	});
 	const artworkIndex = createRoute({
 		getParentRoute: () => artwork,
 		path: "/",
-		...createStudioProjectIdArtworkIndexViewFn("/_app/studio/$projectId/artwork/"),
+		component: StudioProjectIdArtworkIndexView,
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -276,7 +273,7 @@ export const createFixtureFn = async ({
 	const imagesIndex = createRoute({
 		getParentRoute: () => images,
 		path: "/",
-		...createStudioProjectIdImagesIndexViewFn("/_app/studio/$projectId/images/"),
+		component: StudioProjectIdImagesIndexView,
 		loaderDeps: ({ search }) => ({
 			filter: search.filter,
 		}),
@@ -444,9 +441,7 @@ export const createFixtureFn = async ({
 					}}
 				>
 					<HotkeysProvider>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</HotkeysProvider>
 				</StudioHostNavigationProvider>
 			</RegistryContext.Provider>,

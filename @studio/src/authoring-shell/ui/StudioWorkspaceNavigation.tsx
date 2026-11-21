@@ -1,4 +1,3 @@
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioPersistenceStatus } from "~studio/authoring-shell/ui/StudioPersistenceStatus";
 import { useStudioAvailableWorkspaces } from "~studio/authoring-shell/ui/useStudioAvailableWorkspaces";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -42,7 +41,6 @@ export const StudioWorkspaceNavigation = ({
 	refreshTooltip,
 	transitioningWorkspace,
 }: StudioWorkspaceNavigationProps) => {
-	const studioEntry = useStudioEntry();
 	const workspaces = useStudioAvailableWorkspaces();
 	const navigation = useStudioShellNavigation();
 	const router = useRouter();
@@ -52,13 +50,12 @@ export const StudioWorkspaceNavigation = ({
 				.matchRoutes(router.state.location)
 				.some(
 					(match) =>
-						match.fullPath === studioEntry &&
+						match.fullPath === "/studio/$projectId" &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId,
 				),
 		[
 			router,
-			studioEntry,
 			projectId,
 		],
 	);
@@ -161,7 +158,6 @@ export const StudioWorkspaceNavigation = ({
 						>
 							<ButtonLink
 								data-action={`open workspace ${id}`}
-								from={studioEntry}
 								to={to}
 								params={{
 									projectId,

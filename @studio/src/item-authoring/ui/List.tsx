@@ -1,6 +1,5 @@
 import { OptimizeItems } from "~studio/item-authoring/ui/OptimizeItems";
 import { Markdown } from "~/primitive/ui/Markdown";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { StudioPageHelp } from "~studio/authoring-shell/ui/StudioPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { StudioSectionBar } from "~studio/authoring-shell/ui/StudioSectionBar";
@@ -34,8 +33,6 @@ export const List = ({
 	readonly query: string;
 	readonly inputQuery?: string;
 }) => {
-	const studioEntry = useStudioEntry();
-
 	const project = useStudioProject();
 	const search = useStudioProjectSearch();
 	const exit = useStudioShellExit();
@@ -52,8 +49,7 @@ export const List = ({
 		(item: ItemSchema.Type) => (
 			<ArtworkCardLink
 				data-action={`open item ${item.uid}`}
-				from={studioEntry}
-				to="./items/$itemUid/detail/$sectionId"
+				to="/studio/$projectId/items/$itemUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
@@ -72,7 +68,6 @@ export const List = ({
 			/>
 		),
 		[
-			studioEntry,
 			project.projectId,
 		],
 	);

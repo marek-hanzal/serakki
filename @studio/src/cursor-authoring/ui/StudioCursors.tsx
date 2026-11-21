@@ -10,12 +10,10 @@ import { BuiltinGameCursors } from "~/game-scene/constant/BuiltinGameCursors";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSlotLabels } from "~/game-config/constant/CursorSlotLabels";
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { ArtworkCardLink } from "~studio/studio-control/ui/ArtworkCardLink";
 
 const StudioCursorCard = ({ cursorId }: { readonly cursorId: CursorSlotEnumSchema.Type }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const cursor = project.config.cursors[cursorId];
 	const resourceUrl = useResourceUrl(cursor?.artwork);
 	const url = cursor === undefined ? BuiltinGameCursors[cursorId].url : resourceUrl;
@@ -29,8 +27,7 @@ const StudioCursorCard = ({ cursorId }: { readonly cursorId: CursorSlotEnumSchem
 			data-action={`edit ${cursorId} cursor`}
 			data-ui="StudioCursorCard"
 			data-cursor-slot={cursorId}
-			from={studioEntry}
-			to="./cursors/$cursorId/edit"
+			to="/studio/$projectId/cursors/$cursorId/edit"
 			params={{
 				projectId: project.projectId,
 				cursorId,
@@ -56,7 +53,6 @@ const StudioCursorCard = ({ cursorId }: { readonly cursorId: CursorSlotEnumSchem
 /** Cursor slots use the same artwork-first catalog and routed editor as other Studio resources. */
 export const StudioCursors = createClientOnlyFn(() => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	return (
 		<StudioSectionPage
 			scrollRestorationId="studio-cursors"
@@ -64,8 +60,7 @@ export const StudioCursors = createClientOnlyFn(() => {
 				<StudioSectionNavigation
 					leading={
 						<StudioHistoryBackButton
-							from={studioEntry}
-							to="./items/list"
+							to="/studio/$projectId/items/list"
 							params={{
 								projectId: project.projectId,
 							}}

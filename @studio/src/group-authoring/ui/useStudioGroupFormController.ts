@@ -11,7 +11,6 @@ import { GroupDraftSchema } from "~studio/group-authoring/schema/GroupDraftSchem
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 export namespace useStudioGroupFormController {
 	export interface Props {
@@ -41,7 +40,6 @@ export const useStudioGroupFormController = ({
 	deleting = false,
 }: useStudioGroupFormController.Props): useStudioGroupFormController.Output => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [identity] = useState(() => {
 		const uid = groupUid ?? newUid;
@@ -92,15 +90,13 @@ export const useStudioGroupFormController = ({
 	const locations = useMemo(
 		() => ({
 			list: router.buildLocation({
-				from: studioEntry,
-				to: "./groups",
+				to: "/studio/$projectId/groups",
 				params: {
 					projectId: project.projectId,
 				},
 			}),
 			detail: router.buildLocation({
-				from: studioEntry,
-				to: "./groups/$groupUid/detail",
+				to: "/studio/$projectId/groups/$groupUid/detail",
 				params: {
 					projectId: project.projectId,
 					groupUid: identity.uid,
@@ -109,12 +105,13 @@ export const useStudioGroupFormController = ({
 		}),
 		[
 			router,
-			studioEntry,
 			project.projectId,
 			identity.uid,
 		],
 	);
-	const definitionRoute = deleting ? "./groups/$groupUid/delete" : "./groups/$groupUid/form";
+	const definitionRoute = deleting
+		? "/studio/$projectId/groups/$groupUid/delete"
+		: "/studio/$projectId/groups/$groupUid/form";
 	const draft = useStudioCatalogEntryDraft({
 		commandName: "group",
 		uid: identity.uid,
@@ -132,7 +129,7 @@ export const useStudioGroupFormController = ({
 		detailLocation: locations.detail,
 		route: {
 			paths: [
-				identity.isNew ? "./groups/new" : definitionRoute,
+				identity.isNew ? "/studio/$projectId/groups/new" : definitionRoute,
 			],
 			params: identity.isNew
 				? {

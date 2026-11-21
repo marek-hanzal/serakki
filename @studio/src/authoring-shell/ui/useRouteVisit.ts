@@ -1,7 +1,7 @@
-import { type AnyRouter, resolvePath, useRouter } from "@tanstack/react-router";
-import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
+import { type AnyRouter, type RegisteredRouter, useRouter } from "@tanstack/react-router";
+import type { RoutePaths } from "@tanstack/router-core";
+import { useCallback, useLayoutEffect, useMemo } from "react";
 import { isMatching, P } from "ts-pattern";
-import { StudioEntryContext } from "~studio/studio-entry/ui/StudioEntryContext";
 
 export namespace useRouteVisit {
 	/**
@@ -9,8 +9,8 @@ export namespace useRouteVisit {
 	 * Plain param and search values identify the visit; its patterns stay fixed for its lifetime.
 	 */
 	export interface Route {
-		/** Route literal relative to the Studio entry. */
-		readonly path: string;
+		/** Exact full path of the routed visit. */
+		readonly path: RoutePaths<RegisteredRouter["routeTree"]>;
 		/** Pattern over the route params. */
 		readonly params: Readonly<Record<string, P.Pattern<unknown>>>;
 		/** Pattern over the validated route search; omitted, any search belongs to the visit. */
@@ -49,17 +49,15 @@ export const useRouteVisit = ({
 	const router: AnyRouter | null = useRouter({
 		warn: false,
 	});
-	const studioEntry = useContext(StudioEntryContext);
 	const shell =
-		router === null || studioEntry === undefined || canNavigateFn === undefined
+		router === null || canNavigateFn === undefined
 			? undefined
 			: {
 					router,
-					studioEntry,
 					canNavigateFn,
 				};
 	if (route !== undefined && shell === undefined)
-		throw new Error("A routed visit needs the router, Studio entry and Shell navigation.");
+		throw new Error("A routed visit needs the router and Shell navigation.");
 	const visit = useMemo(
 		() => ({
 			active: false,
@@ -68,7 +66,6 @@ export const useRouteVisit = ({
 			route === undefined ? undefined : JSON.stringify(route),
 			enabled,
 			router,
-			studioEntry,
 			...deps,
 		],
 	);
@@ -80,7 +77,7 @@ export const useRouteVisit = ({
 	}, [
 		visit,
 	]);
-	// The visit already keys the route's plain values, admission, Router and entry.
+	// The visit already keys the route's plain values, admission and Router.
 	return useCallback(() => {
 		if (route === undefined) return true;
 		if (!visit.active || !enabled || shell === undefined) return false;
@@ -88,7 +85,7 @@ export const useRouteVisit = ({
 		// A pending navigation can replace the visit before React retires it.
 		return shell.router.matchRoutes(shell.router.state.location).some(
 			isMatching({
-				fullPath: resolvePath(shell.studioEntry, route.path, "preserve"),
+				fullPath: route.path,
 				params: route.params,
 				search: route.search ?? P._,
 			}),

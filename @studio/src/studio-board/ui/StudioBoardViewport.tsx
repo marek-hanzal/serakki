@@ -33,7 +33,7 @@ const useStudioBoardViewportController = ({
 		enabled: navigation.enabled,
 		canNavigateFn: navigation.canNavigateFn,
 		route: {
-			path: "./board",
+			path: "/studio/$projectId/board",
 			params: {
 				projectId,
 			},

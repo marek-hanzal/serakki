@@ -40,7 +40,6 @@ import {
 	studioTestPayload,
 	studioTestResources,
 } from "~test/project-authoring/support/studioTestPayload";
-import { StudioEntryProvider } from "~studio/studio-entry/ui/StudioEntryProvider";
 const Uids = {
 	unused: 6018,
 };
@@ -263,9 +262,7 @@ it.each([
 							},
 						}}
 					>
-						<StudioEntryProvider value="/studio/$projectId">
-							<RouterProvider router={router} />
-						</StudioEntryProvider>
+						<RouterProvider router={router} />
 					</StudioHostNavigationProvider>
 				</RegistryContext.Provider>,
 			),

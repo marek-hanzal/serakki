@@ -15,7 +15,6 @@ import { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildR
 import { StudioBuildStatus } from "~studio/studio-build/ui/StudioBuildStatus";
 import { StudioBuildValidation } from "~studio/studio-build/ui/StudioBuildValidation";
 import { useStudioBuildController } from "~studio/studio-build/ui/useStudioBuildController";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { formatByteSizeFn } from "~studio/studio-control/fn/formatByteSizeFn";
 import { readDataUiFn } from "~/primitive/fn/readDataUiFn";
 import { LinkButton } from "~/primitive/ui/LinkButton";
@@ -23,7 +22,6 @@ import { Markdown } from "~/primitive/ui/Markdown";
 import { Scrollable } from "~/primitive/ui/Scrollable";
 
 const StudioBuildContent = () => {
-	const entry = useStudioEntry();
 	const controller = useStudioBuildController();
 	const outputVersion =
 		controller.artifact?.version ?? formatVersionFn(controller.project.version);
@@ -98,8 +96,7 @@ const StudioBuildContent = () => {
 							params={{
 								projectId: controller.project.projectId,
 							}}
-							from={entry}
-							to="./items/list"
+							to="/studio/$projectId/items/list"
 						/>
 					}
 					title={<StudioSectionTitle section="Build" />}

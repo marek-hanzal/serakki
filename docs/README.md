@@ -52,7 +52,7 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | Directory reading and verification | [`game-directory`](../@game/src/game-directory/fx/readGameDirectoryFx.ts) |
 | Project compile and Build | [`game-config-compiler`](../@studio/src/game-config-compiler/fx/compileGameDirectoryFx.ts), [`game-build`](../@studio/src/game-build/fx/buildGameDirectoryFx.ts) |
 | Studio project repository | [`ProjectRepository`](../@studio/src/project-authoring/service/ProjectRepository.ts) |
-| Shared Studio route entry | [`studio-entry`](../@studio/src/studio-entry/route/createStudioProjectRoute.ts) |
+| Studio project route views; their Web mount | [`studio-entry`](../@studio/src/studio-entry/ui/StudioProjectIdView.tsx); [web](domains/web.md#runtime-invariants) |
 | Native IPC and window | [`@game/main`](../@game/main/electronMainFx.ts), [`@game/contract`](../@game/contract/SerakkiElectronApi.ts) |
 | Local backend admission | [`application-backend`](../@game/src/application-backend/middleware/localApplicationMiddleware.ts) |
 | Brand identity and palette | [`serakki-brand`](../@game/src/serakki-brand/constant/serakkiIdentity.ts) |

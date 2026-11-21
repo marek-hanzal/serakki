@@ -1,5 +1,5 @@
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
-import { resolvePath, useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -9,7 +9,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { StudioProjectAtom } from "~studio/authoring-session/atom/StudioProjectAtom";
 import { useStudioShellNavigation } from "~studio/authoring-shell/ui/useStudioShellNavigation";
 import { useStudioReturnNavigation } from "~studio/authoring-shell/ui/useStudioReturnNavigation";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 import { readProjectCommandFailureFn } from "~studio/project-authoring/fn/readProjectCommandFailureFn";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { copySpaceFx } from "~studio/space-authoring/fx/copySpaceFx";
@@ -34,7 +33,6 @@ interface SpaceCommandState {
 
 /** One routed command admission; canonical publication precedes the accepted command's return. */
 export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceCommands.Output => {
-	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const registry = use(RegistryContext);
 	const navigation = useStudioShellNavigation();
@@ -56,7 +54,6 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 		source,
 		navigation.enabled,
 		router,
-		studioEntry,
 	]);
 	const state = useAtomRef(owner.state);
 	useLayoutEffect(() => {
@@ -87,12 +84,6 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 			)
 				return;
 			if (!project.config.spaces?.some((entry) => entry.uid === spaceUid)) return;
-			const listId = resolvePath(studioEntry, "./spaces", "preserve");
-			const detailId = resolvePath(
-				studioEntry,
-				"./spaces/$spaceUid/detail/$sectionId",
-				"preserve",
-			);
 			if (
 				!router.matchRoutes(router.state.location).some(
 					(match) =>
@@ -102,8 +93,9 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 							},
 							match.params,
 						) &&
-						((command === "copy" && match.fullPath === listId) ||
-							(match.fullPath === detailId &&
+						((command === "copy" && match.fullPath === "/studio/$projectId/spaces") ||
+							(match.fullPath ===
+								"/studio/$projectId/spaces/$spaceUid/detail/$sectionId" &&
 								isMatching(
 									{
 										spaceUid,
@@ -150,8 +142,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 				const target =
 					command === "copy" && exit.value !== undefined
 						? router.buildLocation({
-								from: studioEntry,
-								to: "./spaces/$spaceUid/form/$sectionId",
+								to: "/studio/$projectId/spaces/$spaceUid/form/$sectionId",
 								params: {
 									projectId: project.projectId,
 									spaceUid: exit.value,
@@ -159,8 +150,7 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 								},
 							})
 						: router.buildLocation({
-								from: studioEntry,
-								to: "./spaces",
+								to: "/studio/$projectId/spaces",
 								params: {
 									projectId: project.projectId,
 								},
@@ -183,7 +173,6 @@ export const useSpaceCommands = ({ project }: useSpaceCommands.Props): useSpaceC
 			owner,
 			registry,
 			project,
-			studioEntry,
 			router,
 			returnFn,
 		],

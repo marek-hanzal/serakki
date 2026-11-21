@@ -4,7 +4,6 @@ import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject"
 import { StudioReferenceRow } from "~studio/authoring-shell/ui/StudioReferenceRow";
 import { readSectionForPathFn } from "~studio/item-authoring/fn/readSectionForPathFn";
 import { readSectionsFn } from "~studio/item-authoring/fn/readSectionsFn";
-import { useStudioEntry } from "~studio/studio-entry/ui/useStudioEntry";
 
 /** Lists each authored Counter reference as its owner Item and the exact section that authors it. */
 export const StudioCounterReferences = ({
@@ -13,7 +12,6 @@ export const StudioCounterReferences = ({
 	readonly references: GameDiagnosticsSchema.Type;
 }) => {
 	const project = useStudioProject();
-	const studioEntry = useStudioEntry();
 	return references.map((reference, index) => {
 		const key = `${reference.path.join(".")}:${index}`;
 		const owner =
@@ -51,8 +49,7 @@ export const StudioCounterReferences = ({
 				}
 				link={{
 					"data-action": `open item ${owner.uid} ${sectionId}`,
-					from: studioEntry,
-					to: "./items/$itemUid/detail/$sectionId",
+					to: "/studio/$projectId/items/$itemUid/detail/$sectionId",
 					params: {
 						projectId: project.projectId,
 						itemUid: owner.uid,
