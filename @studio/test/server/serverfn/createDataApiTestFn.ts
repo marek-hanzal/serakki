@@ -1,8 +1,9 @@
 import { Effect } from "effect";
-import type { LocalBackend } from "~studio/server/service/LocalBackend";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
+import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import type { StudioProjectServiceOwnership } from "~studio/project-authoring/service/StudioProjectServiceOwnership";
 import type { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
-import type { BackendClients } from "~studio/client/service/BackendClients";
+import type { BackendClients } from "~/client/service/BackendClients";
 import type { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import type { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { createApplicationApiTestHarnessFx } from "~test/server/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
@@ -24,11 +25,11 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Partial<LocalBackend["preferences"]> & {
-		readonly diagnostics?: LocalBackend["diagnostics"];
+	input: Partial<StudioLocalBackend["preferences"]> & {
+		readonly diagnostics?: StudioLocalBackend["diagnostics"];
 		readonly studioProjects?: StudioProjectServiceOwnership;
 		readonly projectBackend?: ProjectBackend;
-		readonly clients?: BackendClients;
+		readonly clients?: BackendClients<StudioEventSchema.Type>;
 		readonly mcpBackend?: StudioMcpBackend;
 		readonly clientId?: string;
 		readonly isClientActiveFn?: (id: string) => boolean;
@@ -52,7 +53,7 @@ export const createDataApiTestFn = (
 	const clientId = input.clientId ?? "client";
 	Effect.runSync(base.clients.openFx(clientId, () => Effect.void));
 	const client = base.clients.readFn(clientId) ?? base.clients.connectFn(clientId);
-	const local: LocalBackend = {
+	const local: StudioLocalBackend = {
 		...base,
 		projectBackend: input.projectBackend ?? base.projectBackend,
 		mcpBackend: input.mcpBackend ?? base.mcpBackend,

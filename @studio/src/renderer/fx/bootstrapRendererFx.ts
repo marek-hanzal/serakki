@@ -15,7 +15,7 @@ import { bootstrapRendererLifecycleFx } from "~/renderer/fx/bootstrapRendererLif
 import { bootstrapRendererControlledCloseFx } from "~studio/renderer/fx/bootstrapRendererControlledCloseFx";
 import { installRendererNativeDragGuardFx } from "~/renderer/fx/installRendererNativeDragGuardFx";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { bootstrapLauncherFx } from "~studio/launcher/fx/bootstrapLauncherFx";
 import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeSyncFx";
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
@@ -30,7 +30,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
 			const rootElement = document.body;
 			// All bootstrap producers retire together before the host, including failed partial admission.
 			const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
-			const connection = yield* BackendConnection;
+			const connection = yield* StudioConnection;
 
 			const replaced = yield* Deferred.make<void>();
 			let current = true;

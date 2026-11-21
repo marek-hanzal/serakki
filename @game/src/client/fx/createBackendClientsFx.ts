@@ -4,18 +4,22 @@ import { type BackendClient } from "~/client/type/BackendClient";
 import { type BackendClients } from "~/client/service/BackendClients";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 /** One app identity owns data operations; SSE generations only reconnect its notification transport. */
-export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(function* () {
+export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(function* <
+	Event = never,
+>() {
 	const identityFx = yield* RuntimeIdentityFx;
 	const operations = yield* Semaphore.make(1);
 	let activeId: string | undefined;
-	const clients = new Map<string, BackendClient>();
+	const clients = new Map<string, BackendClient<Event>>();
 	const openings = new Set<{
 		readonly id: string;
 		retired: boolean;
 	}>();
-	const disconnectFn = (client: BackendClient) => {
+	const listeners = new Set<(client: BackendClient<Event>) => void>();
+	const disconnectFn = (client: BackendClient<Event>) => {
 		if (clients.get(client.id) === client) {
 			clients.delete(client.id);
+			for (const listenerFn of listeners) listenerFn(client);
 		}
 		Effect.runSync(Queue.shutdown(client.events));
 	};
@@ -36,7 +40,7 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 				);
 			}),
 		);
-	const ownership: BackendClients = {
+	const ownership: BackendClients<Event> = {
 		isActiveFn: (id) => activeId === id,
 		openFx: (id, releasePreviousFx, signal) =>
 			Effect.acquireUseRelease(
@@ -62,6 +66,7 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 									type: "session-replaced",
 								});
 								clients.delete(previousId);
+								for (const listenerFn of listeners) listenerFn(previous);
 								// The old stream closes its own queue after writing this terminal notification.
 							}
 							yield* releasePreviousFx(previousId);
@@ -106,8 +111,8 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 		connectFn: (id) => {
 			const previous = clients.get(id);
 			if (previous !== undefined) disconnectFn(previous);
-			const events = Effect.runSync(Queue.unbounded<BackendEventSchema.Type>());
-			const client: BackendClient = {
+			const events = Effect.runSync(Queue.unbounded<BackendEventSchema.Type | Event>());
+			const client: BackendClient<Event> = {
 				id,
 				generation: Effect.runSync(identityFx),
 				events,
@@ -126,11 +131,21 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 				? client
 				: undefined;
 		},
+		broadcastFn: (event, excludeClient) => {
+			for (const client of clients.values()) {
+				if (client !== excludeClient) client.sendFn(event);
+			}
+		},
+		subscribeDisconnectFn: (listenerFn) => {
+			listeners.add(listenerFn);
+			return () => listeners.delete(listenerFn);
+		},
 		closeFn: () => {
 			for (const opening of openings) opening.retired = true;
 			openings.clear();
 			activeId = undefined;
 			for (const client of clients.values()) disconnectFn(client);
+			listeners.clear();
 		},
 	};
 	return ownership;

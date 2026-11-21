@@ -9,13 +9,13 @@ import type { BackendClients } from "~/client/service/BackendClients";
 
 /** Native process death ends the client lifetime; transient SSE reconnect only replaces its generation. */
 export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx")(
-	({
+	<Event>({
 		trustedRenderer,
 		clients,
 		releaseClientFn,
 	}: {
 		readonly trustedRenderer: TrustedRenderer;
-		readonly clients: BackendClients;
+		readonly clients: BackendClients<Event>;
 		readonly releaseClientFn: (id: string) => Promise<void>;
 	}) =>
 		Effect.sync(() => {

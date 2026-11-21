@@ -1,10 +1,10 @@
 import { Effect } from "effect";
-import type { BackendConnection } from "~studio/client/service/BackendConnection";
+import type { StudioConnection } from "~studio/client/service/StudioConnection";
 import { readProjectResourceUrlFn } from "~studio/project-resource/fn/readProjectResourceUrlFn";
 import type { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 
 /** HTTP URLs retain exact resource version identity independently of presentation scopes. */
-export const createHttpProjectResourceUrlsFx = ({ baseUrl }: Pick<BackendConnection, "baseUrl">) =>
+export const createHttpProjectResourceUrlsFx = ({ baseUrl }: Pick<StudioConnection, "baseUrl">) =>
 	Effect.succeed({
 		openSessionFx: (projectId) =>
 			Effect.succeed({

@@ -1,13 +1,12 @@
 import { Context, Layer } from "effect";
-import { LocalBackend } from "~/server/service/LocalBackend";
+import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { DiagnosticDelivery } from "~/diagnostics/service/DiagnosticDelivery";
 
-export const LocalLayer = (backend: LocalBackend) =>
+export const LocalLayer = (backend: GameLocalBackend) =>
 	Layer.succeedContext(
-		Context.make(LocalBackend, backend).pipe(
-			Context.add(GameBackend, backend.games),
+		Context.make(GameBackend, backend.games).pipe(
 			Context.add(GameSaveStorage, backend.saves),
 			Context.add(DiagnosticDelivery, backend.diagnosticDelivery),
 		),

@@ -1,7 +1,7 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import type {} from "~/server/type/ServerRequestContext";
 
+/** Serves every application: `host.local` is the backend its router-register declares for the request context. */
 export const applicationHostMiddleware = createMiddleware().server(
 	({ request, context, next: nextFn }) => {
 		setResponseHeader("Cache-Control", "no-store");

@@ -4,7 +4,7 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { Deferred, Effect, FileSystem } from "effect";
 import { expect, it, vi } from "vitest";
-import type { LocalBackend } from "~studio/server/service/LocalBackend";
+import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { handleResourceImportFn } from "~studio/resource-authoring/handler/handleResourceImportFn";
 import { handleResourceReplaceFn } from "~studio/resource-authoring/handler/handleResourceReplaceFn";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
@@ -50,7 +50,7 @@ const createMultipartSourceFn = () => {
 	};
 };
 
-const observeStagingFn = (backend: LocalBackend) => {
+const observeStagingFn = (backend: StudioLocalBackend) => {
 	const native = Effect.runSync(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
 	const roots: string[] = [];
 	const fileSystem = FileSystem.make({
@@ -60,7 +60,7 @@ const observeStagingFn = (backend: LocalBackend) => {
 				.makeTempDirectoryScoped(options)
 				.pipe(Effect.tap((root) => Effect.sync(() => roots.push(root)))),
 	});
-	const runPromiseFn: LocalBackend["runPromiseFn"] = (operation, options) =>
+	const runPromiseFn: StudioLocalBackend["runPromiseFn"] = (operation, options) =>
 		Effect.runPromise(
 			operation.pipe(
 				Effect.provideService(FileSystem.FileSystem, fileSystem),

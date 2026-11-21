@@ -1,13 +1,13 @@
-import { setClientTestBaseUrlFn } from "./createBackendConnectionFx.test/mockClientServerFunctions";
+import { setClientTestBaseUrlFn } from "./createStudioConnectionFx.test/mockClientServerFunctions";
 import {
 	createSseResponseFn,
 	type TestSseStream,
-} from "./createBackendConnectionFx.test/createSseResponseFn";
+} from "./createStudioConnectionFx.test/createSseResponseFn";
 import { createServer, type RequestListener } from "node:http";
 import { toNodeHandler } from "srvx/node";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
-import { createBackendConnectionFx } from "~studio/client/fx/createBackendConnectionFx";
+import { createStudioConnectionFx } from "~studio/client/fx/createStudioConnectionFx";
 
 it("keeps finite requests usable across SSE reconnect while rejecting obsolete live commands and disposed requests", async () => {
 	const streams: TestSseStream[] = [];
@@ -67,7 +67,7 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 	const scope = Effect.runSync(Scope.make());
 	try {
 		const connection = await Effect.runPromise(
-			createBackendConnectionFx({
+			createStudioConnectionFx({
 				bindClientFn: async () => {},
 				baseUrl,
 			}).pipe(Scope.provide(scope)),

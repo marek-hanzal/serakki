@@ -5,15 +5,16 @@ import {
 import { studioCommandResultFn } from "~studio/studio-command/serverfn/studioCommandResultFn";
 import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMcpContextClearFn";
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
-import { clientOpenFn } from "~studio/client/serverfn/clientOpenFn";
-import { clientCloseFn } from "~studio/client/serverfn/clientCloseFn";
+import { clientOpenFn } from "~/client/serverfn/clientOpenFn";
+import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
 import { preferencesSoundReadFn } from "~studio/settings/serverfn/preferencesSoundReadFn";
 import { preferencesSoundWriteFn } from "~studio/settings/serverfn/preferencesSoundWriteFn";
 import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect } from "effect";
-import { type LocalBackend } from "~studio/server/service/LocalBackend";
-import { installLocalBackendFx } from "~studio/server/fx/installLocalBackendFx";
-import { handleBackendEventsFn } from "~studio/client/handler/handleBackendEventsFn";
+import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
+import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
+import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
+import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
 import { handleMcpRequestFn } from "~studio/authoring-mcp/handler/handleMcpRequestFn";
 import { handleStudioMediaFn } from "~studio/resource-delivery/handler/handleStudioMediaFn";
 import { handleResourceImportFn } from "~studio/resource-authoring/handler/handleResourceImportFn";
@@ -69,14 +70,15 @@ const operations: Readonly<Record<string, unknown>> = {
 };
 
 /** One native host fixture; actual declared server functions own validation and admission. */
-export const createLocalTestApiFn = (local: LocalBackend) => {
+export const createLocalTestApiFn = (local: StudioLocalBackend) => {
 	const fetchFn = async (request: Request): Promise<Response> => {
 		Effect.runSync(installLocalBackendFx(local));
 		try {
 			if (request.headers.has("x-serakki-test-function"))
 				return await fetchServerFunctionTestFn(request);
 			const url = new URL(request.url);
-			if (url.pathname === "/api/events") return handleBackendEventsFn(request);
+			if (url.pathname === "/api/events")
+				return handleBackendEventsFn(request, Effect.runSync(readStudioLocalBackendFx));
 			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
 			if (
 				[

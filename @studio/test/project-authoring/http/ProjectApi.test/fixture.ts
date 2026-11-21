@@ -3,8 +3,8 @@ import { Effect, Semaphore } from "effect";
 import { createDataApiTestFn } from "~test/server/serverfn/createDataApiTestFn";
 import { vi } from "vitest";
 
-import { BackendConnection } from "~studio/client/service/BackendConnection";
-import type { BackendEventSchema } from "~studio/client/schema/BackendEventSchema";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import type { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import {
 	createStudioProjectIpcRepository,
@@ -13,7 +13,7 @@ import {
 
 export const createProjectApiFixtureFn = () => {
 	const repository = createStudioProjectIpcRepository();
-	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
+	const listeners = new Set<(event: StudioEventSchema.Type) => void>();
 	const backend: ProjectBackend = {
 		ownership: {
 			type: "ready",
@@ -38,7 +38,7 @@ export const createProjectApiFixtureFn = () => {
 		projectBackend: backend,
 		clientId: "client-one",
 	});
-	const connection: BackendConnection = {
+	const connection: StudioConnection = {
 		baseUrl: "/api",
 		readyFx: Effect.void,
 		fetchFn: vi.fn(async (input, init) =>
@@ -52,7 +52,7 @@ export const createProjectApiFixtureFn = () => {
 		localEvents: IdleBackendEvents,
 		subscribeSessionReplacedFn: () => () => {},
 	};
-	const events: BackendConnection.LocalEvents = {
+	const events: StudioConnection.LocalEvents = {
 		readyFx: Effect.void,
 		fetchFn: connection.fetchFn,
 		subscribeFn: vi.fn((listenerFn) => {
@@ -67,7 +67,7 @@ export const createProjectApiFixtureFn = () => {
 		events,
 		repository,
 		app,
-		emitFn: (event: BackendEventSchema.Type) => {
+		emitFn: (event: StudioEventSchema.Type) => {
 			for (const listenerFn of listeners) listenerFn(event);
 		},
 		listeners,

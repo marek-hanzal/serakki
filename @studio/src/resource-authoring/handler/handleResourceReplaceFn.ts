@@ -9,8 +9,8 @@ import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMe
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
-import { type LocalBackend } from "~studio/server/service/LocalBackend";
-import { BackendRequest } from "~studio/client/service/BackendRequest";
+import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
+import { StudioRequest } from "~studio/client/service/StudioRequest";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 const replaceResourceFileSchema = z
 	.string()
@@ -41,7 +41,7 @@ const replaceResourceFileSchema = z
 	);
 
 export const handleResourceReplaceFn = async (admitted: {
-	readonly local: LocalBackend;
+	readonly local: StudioLocalBackend;
 	readonly request: Request;
 }) => {
 	const parsed = replaceResourceFileSchema.safeParse(
@@ -56,7 +56,7 @@ export const handleResourceReplaceFn = async (admitted: {
 		await runLocalBackendFn(
 			admitted,
 			Effect.gen(function* () {
-				const backendRequest = yield* BackendRequest;
+				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
 				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(

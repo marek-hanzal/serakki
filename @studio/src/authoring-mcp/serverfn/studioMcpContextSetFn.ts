@@ -1,4 +1,4 @@
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";

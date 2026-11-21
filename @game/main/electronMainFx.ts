@@ -1,4 +1,4 @@
-// long-file: 309 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
+// long-file: 311 lines; the Electron main composition root acquiring platform, data root, diagnostics, backend and window ownership in one ordered process Scope.
 import { installProcessDiagnosticsFx } from "./diagnostics/installProcessDiagnosticsFx";
 import { registerWindowReplacementFx } from "./window/registerWindowReplacementFx";
 import { SerakkiWindowTitle } from "~/edition/constant/SerakkiWindowTitle";
@@ -8,7 +8,8 @@ import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
-import type { LocalBackend } from "~/server/service/LocalBackend";
+import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
+import { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 import { SerakkiBuild } from "~/edition/constant/SerakkiBuild";
 import { resolveSerakkiUserDataPathsFx } from "~/data/fx/resolveSerakkiUserDataPathsFx";
 import type { SerakkiUserDataPaths } from "~/data/type/SerakkiUserDataPaths";
@@ -236,7 +237,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		root: userDataPaths.game.saves,
 	});
 	const releaseClientFn = (id: string) => runBackendPromiseFn(games.releaseConsumerFx(id));
-	const backend: LocalBackend = {
+	const backend: GameLocalBackend = {
+		[GameLocalBackendBrand]: true,
 		clients,
 		games,
 		saves,

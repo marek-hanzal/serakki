@@ -2,7 +2,7 @@ import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
-import type { LocalBackend } from "~studio/server/service/LocalBackend";
+import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 const StudioMediaRequestSchema = z.strictObject({
 	projectId: z.string().transform((value, context) => {
@@ -20,7 +20,7 @@ const StudioMediaRequestSchema = z.strictObject({
 	version: z.string().min(1),
 	body: z.literal("pack").optional(),
 });
-export const handleStudioMediaFn = async (request: Request, local: LocalBackend) => {
+export const handleStudioMediaFn = async (request: Request, local: StudioLocalBackend) => {
 	const parsed = StudioMediaRequestSchema.safeParse(
 		Object.fromEntries(new URL(request.url).searchParams),
 	);

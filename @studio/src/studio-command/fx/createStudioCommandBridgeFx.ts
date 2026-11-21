@@ -1,10 +1,11 @@
-// long-file: 388 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
+// long-file: 401 lines; one MCP request correlation bridge: owner registration, pending requests, cancellation, response admission and diagnostics share one owner slot and pending map.
 import { Effect } from "effect";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { isMatching, match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
-import type { BackendClient } from "~studio/client/type/BackendClient";
-import type { BackendClients } from "~studio/client/service/BackendClients";
+import type { BackendClient } from "~/client/type/BackendClient";
+import type { BackendClients } from "~/client/service/BackendClients";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 import { BoardCommandRequestFailureSchema } from "~studio/studio-command/schema/BoardCommandRequestFailureSchema";
@@ -16,8 +17,14 @@ import type { ProjectRefreshResultSchema } from "~studio/project-authoring/schem
 export namespace createStudioCommandBridgeFx {
 	export interface Output {
 		readonly readProjectIdFn: () => string | undefined;
-		readonly setOwnerFn: (sender: BackendClient, projectId: string) => void;
-		readonly clearOwnerFn: (sender: BackendClient, projectId: string) => void;
+		readonly setOwnerFn: (
+			sender: BackendClient<StudioEventSchema.Type>,
+			projectId: string,
+		) => void;
+		readonly clearOwnerFn: (
+			sender: BackendClient<StudioEventSchema.Type>,
+			projectId: string,
+		) => void;
 		readonly runFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
@@ -25,7 +32,10 @@ export namespace createStudioCommandBridgeFx {
 		readonly refreshProjectFx: (
 			projectId: string,
 		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-		readonly respondFn: (client: BackendClient, candidate: unknown) => void;
+		readonly respondFn: (
+			client: BackendClient<StudioEventSchema.Type>,
+			candidate: unknown,
+		) => void;
 		readonly closeFn: () => void;
 	}
 }
@@ -36,7 +46,7 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 	clients,
 	activateFn,
 }: {
-	readonly clients: BackendClients;
+	readonly clients: BackendClients<StudioEventSchema.Type>;
 	readonly activateFn?: () => void;
 	readonly writeDiagnosticRecordFx: (
 		record: DiagnosticRecordSchema.Type,
@@ -77,14 +87,14 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 		});
 		let owner:
 			| {
-					sender: BackendClient;
+					sender: BackendClient<StudioEventSchema.Type>;
 					projectId: string;
 			  }
 			| undefined;
 		const pending = new Map<
 			string,
 			{
-				sender: BackendClient;
+				sender: BackendClient<StudioEventSchema.Type>;
 				projectId: string;
 				resolveFn: (result: StudioCommandResultSchema.Type) => void;
 
@@ -129,7 +139,7 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 				}),
 			);
 		};
-		const clearOwnerFn = (sender: BackendClient, projectId: string) => {
+		const clearOwnerFn = (sender: BackendClient<StudioEventSchema.Type>, projectId: string) => {
 			if (owner?.sender === sender && owner.projectId === projectId) owner = undefined;
 			for (const [id, request] of pending) {
 				if (request.sender !== sender || request.projectId !== projectId) continue;
@@ -155,7 +165,10 @@ export const createStudioCommandBridgeFx = Effect.fn("createStudioCommandBridgeF
 					executionStatus: status,
 					cancellation: "not_requested",
 				}));
-		const onResponseFn = (sender: BackendClient, candidate: unknown) => {
+		const onResponseFn = (
+			sender: BackendClient<StudioEventSchema.Type>,
+			candidate: unknown,
+		) => {
 			if (
 				!isMatching(
 					{

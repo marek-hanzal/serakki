@@ -1,4 +1,4 @@
-import { serverFunctionResponseMiddleware } from "~studio/server/middleware/serverFunctionResponseMiddleware";
+import { serverFunctionResponseMiddleware } from "~/server/middleware/serverFunctionResponseMiddleware";
 import { createStart, createCsrfMiddleware } from "@tanstack/react-start";
 const csrfMiddleware = createCsrfMiddleware({
 	filter: (ctx) => ctx.handlerType === "serverFn",

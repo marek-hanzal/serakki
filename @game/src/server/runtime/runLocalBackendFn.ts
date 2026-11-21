@@ -1,7 +1,7 @@
 import { Effect, type FileSystem, type Path } from "effect";
 import { LocalLayer } from "~/server/layer/LocalLayer";
 import { BackendRequest } from "~/client/service/BackendRequest";
-import { type LocalBackend } from "~/server/service/LocalBackend";
+import { type GameLocalBackend } from "~/server/service/GameLocalBackend";
 import { type LocalServices } from "~/server/type/LocalServices";
 /** The permit owns admission. Cancellation retires queued work; accepted mutations settle completely. */
 export const runLocalBackendFn = async <A, E>(
@@ -9,7 +9,7 @@ export const runLocalBackendFn = async <A, E>(
 		local,
 		request,
 	}: {
-		readonly local: LocalBackend;
+		readonly local: GameLocalBackend;
 		readonly request: Request;
 	},
 	operation: Effect.Effect<

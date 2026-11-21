@@ -1,6 +1,6 @@
 import { diagnosticsBatchFn } from "~studio/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect, FiberHandle, Semaphore } from "effect";
-import { type BackendConnection } from "~studio/client/service/BackendConnection";
+import { type StudioConnection } from "~studio/client/service/StudioConnection";
 import { type ApplicationDiagnostics } from "~/diagnostics/service/ApplicationDiagnostics";
 import { type DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { diagnosticBatchByteLimit } from "~/diagnostics/constant/diagnosticBatchByteLimit";
@@ -11,7 +11,7 @@ interface PendingRecord {
 }
 /** One explicit writer coalesces flush requests; the periodic sender shares its write lock. */
 export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicationDiagnosticsFx")(
-	function* (connection: BackendConnection) {
+	function* (connection: StudioConnection) {
 		const writes = yield* Semaphore.make(1);
 		const explicitWriter = yield* FiberHandle.make<void, never>();
 		const encoder = new TextEncoder();

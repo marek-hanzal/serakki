@@ -1,7 +1,8 @@
 import { Effect } from "effect";
-import { LocalBackend } from "~/server/service/LocalBackend";
+import type { LocalBackend } from "~/server/service/LocalBackend";
 import { LocalBackendKey } from "~/server/constant/LocalBackendKey";
-export const installLocalBackendFx = (backend: LocalBackend) =>
+/** Each Electron main installs its application's backend in the one process slot. */
+export const installLocalBackendFx = <Event>(backend: LocalBackend<Event>) =>
 	Effect.sync(() => {
 		Reflect.set(globalThis, LocalBackendKey, backend);
 		return () => {

@@ -1,9 +1,15 @@
 import { Effect, Queue } from "effect";
 import { z } from "zod";
-import { readLocalBackendFx } from "~/server/fx/readLocalBackendFx";
+import type { LocalBackend } from "~/server/service/LocalBackend";
 /** SSE owns one notification generation; accepted operations belong to the independent client identity. */
-export const handleBackendEventsFn = (request: Request) => {
-	const local = Effect.runSync(readLocalBackendFx);
+export const handleBackendEventsFn = <
+	Event extends {
+		readonly type: string;
+	},
+>(
+	request: Request,
+	local: LocalBackend<Event> | undefined,
+) => {
 	if (local === undefined)
 		return new Response(null, {
 			status: 404,

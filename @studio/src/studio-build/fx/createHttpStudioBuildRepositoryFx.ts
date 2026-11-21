@@ -2,7 +2,7 @@ import { projectBuildFn } from "~studio/project-authoring/serverfn/projectBuildF
 import { projectBuildVersionFn } from "~studio/project-authoring/serverfn/projectBuildVersionFn";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import type { StudioBuildRepository } from "~studio/studio-build/service/StudioBuildRepository";
 import { StudioProjectBuildSchema } from "~studio/studio-build/schema/StudioProjectBuildSchema";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
@@ -10,7 +10,7 @@ import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokePro
 
 /** Creates the HTTP capability for exact revision-pinned Studio Build operations. */
 export const createHttpStudioBuildRepositoryFx = Effect.gen(function* () {
-	const connection = yield* BackendConnection;
+	const connection = yield* StudioConnection;
 	const admission = yield* ProjectWriteAdmission;
 	return {
 		saveBuildVersionFx: (request) =>

@@ -2,9 +2,9 @@ import { studioMcpContextClearFn } from "~studio/authoring-mcp/serverfn/studioMc
 import { studioMcpContextSetFn } from "~studio/authoring-mcp/serverfn/studioMcpContextSetFn";
 import { Effect, Semaphore, FiberSet } from "effect";
 import type { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 export const createHttpStudioMcpFx = Effect.fn("createHttpStudioMcpFx")(function* (
-	events: BackendConnection.LocalEvents,
+	events: StudioConnection.LocalEvents,
 ) {
 	const writes = yield* Semaphore.make(1);
 	const runPromiseFn = yield* FiberSet.makeRuntimePromise<never>();

@@ -2,7 +2,7 @@ import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceSchema } from "~studio/game-config-resource/schema/ResourceSchema";
@@ -27,7 +27,7 @@ it("persists the supplied project and exact binary identities through Start tran
 	vi.mocked(fixture.repository.readProjectFx).mockImplementation(stored.readProjectFx);
 	const repository = Effect.runSync(
 		createHttpProjectRepositoryFx.pipe(
-			Effect.provideService(BackendConnection, fixture.connection),
+			Effect.provideService(StudioConnection, fixture.connection),
 			Effect.provideService(
 				ProjectWriteAdmission,
 				Effect.runSync(createProjectWriteAdmissionFx),

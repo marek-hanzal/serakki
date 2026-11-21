@@ -1,7 +1,7 @@
 import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { createHttpProjectRepositoryFx } from "~studio/project-authoring/fx/createHttpProjectRepositoryFx";
 import { createMemoryProjectRepositoryFx } from "~studio/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -41,7 +41,7 @@ it("notifies one batch resource deletion through HTTP and sends no notification 
 	vi.mocked(fixture.repository.deleteResourcesFx).mockImplementation(stored.deleteResourcesFx);
 	const repository = Effect.runSync(
 		createHttpProjectRepositoryFx.pipe(
-			Effect.provideService(BackendConnection, fixture.connection),
+			Effect.provideService(StudioConnection, fixture.connection),
 			Effect.provideService(
 				ProjectWriteAdmission,
 				Effect.runSync(createProjectWriteAdmissionFx),

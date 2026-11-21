@@ -1,13 +1,14 @@
 import { Effect, Queue } from "effect";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { afterEach, expect, it, vi } from "vitest";
-import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
 import type { DiagnosticRecordSchema } from "~/diagnostics/schema/DiagnosticRecordSchema";
 
 afterEach(() => vi.useRealTimers());
 
 const fixture = (records: DiagnosticRecordSchema.Type[] = []) => {
-	const clients = Effect.runSync(createBackendClientsFx());
+	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const bridge = Effect.runSync(
 		createStudioCommandBridgeFx({
 			clients,
@@ -181,7 +182,7 @@ it("rejects malformed results and mismatched Refresh project identity", async ()
 });
 
 it("keeps admission failure authoritative when the diagnostic observer defects", async () => {
-	const clients = Effect.runSync(createBackendClientsFx());
+	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const bridge = Effect.runSync(
 		createStudioCommandBridgeFx({
 			clients,

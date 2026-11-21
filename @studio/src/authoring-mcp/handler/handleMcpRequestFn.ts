@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
+import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 
 /** The listener owner retains explicit activation and project lifetimes across the Fetch seam. */
 export const handleMcpRequestFn = (request: Request) => {
-	const local = Effect.runSync(readLocalBackendFx);
+	const local = Effect.runSync(readStudioLocalBackendFx);
 	return local === undefined
 		? new Response(null, {
 				status: 404,

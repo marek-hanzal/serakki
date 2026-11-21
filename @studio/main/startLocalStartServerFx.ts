@@ -2,9 +2,8 @@ import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplic
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import type { ServerRequest } from "srvx";
-import type {} from "~studio/server/type/ServerRequestContext";
 import { installLocalServerAdmissionFx } from "~studio/server/fx/installLocalServerAdmissionFx";
-import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
+import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { unlinkSync } from "node:fs";
@@ -81,7 +80,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				request.context = {
 					...request.context,
 					serverHost: {
-						local: Effect.runSync(readLocalBackendFx),
+						local: Effect.runSync(readStudioLocalBackendFx),
 					},
 				};
 				const response: unknown = await moduleFetchFn(request);

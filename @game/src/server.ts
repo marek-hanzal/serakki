@@ -1,7 +1,6 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";
 import type { ServerRequest } from "srvx";
-import type {} from "~/server/type/ServerRequestContext";
 
 const handleStartFn = createStartHandler(defaultStreamHandler);
 /** Preserve the listener's host identity when srvx unwraps the native Request. */

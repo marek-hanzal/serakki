@@ -12,8 +12,10 @@ const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
 
-vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
-	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
+vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
+	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() =>
+		backendState.readLocalFn(),
+	),
 }));
 
 let root = "";

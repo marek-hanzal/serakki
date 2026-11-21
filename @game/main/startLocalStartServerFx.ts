@@ -3,8 +3,7 @@ import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplic
 import type { redactDiagnosticPathsFn } from "~/diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import type { ServerRequest } from "srvx";
-import type {} from "~/server/type/ServerRequestContext";
-import { readLocalBackendFx } from "~/server/fx/readLocalBackendFx";
+import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
@@ -72,7 +71,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				request.context = {
 					...request.context,
 					serverHost: {
-						local: Effect.runSync(readLocalBackendFx),
+						local: Effect.runSync(readGameLocalBackendFx),
 					},
 				};
 				const response: unknown = await moduleFetchFn(request);

@@ -1,12 +1,12 @@
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { Effect } from "effect";
 import { z } from "zod";
 import { StudioCommandResultSchema } from "~studio/studio-command/schema/StudioCommandResultSchema";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
-import { BackendRequest } from "~studio/client/service/BackendRequest";
-import { LocalBackend } from "~studio/server/service/LocalBackend";
+import { StudioRequest } from "~studio/client/service/StudioRequest";
+import { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 
 export const studioCommandResultFn = createServerFn({
 	method: "POST",
@@ -26,12 +26,12 @@ export const studioCommandResultFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const { client } = yield* BackendRequest;
+				const { client } = yield* StudioRequest;
 				if (client === undefined)
 					return yield* Effect.fail(
 						new Error("The local event channel is disconnected."),
 					);
-				const { commandBridge } = yield* LocalBackend;
+				const { commandBridge } = yield* StudioLocalBackend;
 				yield* Effect.sync(() => commandBridge.respondFn(client, data));
 				return null;
 			}),

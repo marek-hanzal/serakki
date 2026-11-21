@@ -4,7 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
 import { StudioMcp } from "~studio/authoring-mcp/service/StudioMcp";
 import { HttpBackendLayer } from "~studio/renderer/layer/HttpBackendLayer";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~studio/project-authoring/service/ProjectWriteAdmission";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
@@ -26,7 +26,7 @@ it("shares one HTTP connection and write authority while resolving media against
 		HttpBackendLayer.pipe(
 			Layer.provideMerge(HostLayer),
 			Layer.provideMerge(
-				Layer.succeed(BackendConnection, {
+				Layer.succeed(StudioConnection, {
 					...fixture.connection,
 					baseUrl: "http://127.0.0.1:33440/api",
 				}),
@@ -79,7 +79,7 @@ it("binds desktop MCP to the local event port and releases its listeners", async
 		HttpBackendLayer.pipe(
 			Layer.provideMerge(HostLayer),
 			Layer.provideMerge(
-				Layer.succeed(BackendConnection, {
+				Layer.succeed(StudioConnection, {
 					...fixture.connection,
 					localEvents: fixture.events,
 				}),

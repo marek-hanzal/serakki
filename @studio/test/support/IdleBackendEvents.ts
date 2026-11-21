@@ -1,7 +1,7 @@
 import { Effect } from "effect";
-import type { BackendConnection } from "~studio/client/service/BackendConnection";
+import type { StudioConnection } from "~studio/client/service/StudioConnection";
 
-export const IdleBackendEvents: BackendConnection.LocalEvents = {
+export const IdleBackendEvents: StudioConnection.LocalEvents = {
 	fetchFn: async () => {
 		throw new Error("This fixture has no Studio event requests.");
 	},

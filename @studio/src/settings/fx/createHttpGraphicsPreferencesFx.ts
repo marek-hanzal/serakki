@@ -1,11 +1,11 @@
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~studio/client/service/BackendConnection";
+import type { StudioConnection } from "~studio/client/service/StudioConnection";
 import type { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
 import { preferencesGraphicsReadFn } from "~studio/settings/serverfn/preferencesGraphicsReadFn";
 import { preferencesGraphicsWriteFn } from "~studio/settings/serverfn/preferencesGraphicsWriteFn";
 
 export const createHttpGraphicsPreferencesFx = Effect.fn("createHttpGraphicsPreferencesFx")(
-	function* (connection: BackendConnection) {
+	function* (connection: StudioConnection) {
 		const requests = yield* Semaphore.make(1);
 		return {
 			readFx: requests.withPermits(1)(

@@ -16,8 +16,8 @@ const mcpBackend = vi.hoisted(() => ({
 	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
 }));
 
-vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
-	readLocalBackendFx: (await import("effect")).Effect.sync(() => ({
+vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
+	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() => ({
 		mcpBackend: {
 			ownership: {
 				fetchFn: mcpBackend.fetchFn,

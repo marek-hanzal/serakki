@@ -16,8 +16,9 @@ import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
 import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
 import { diagnosticsBatchFn } from "~/diagnostics/serverfn/diagnosticsBatchFn";
 import { Effect } from "effect";
-import { type LocalBackend } from "~/server/service/LocalBackend";
+import { type GameLocalBackend } from "~/server/service/GameLocalBackend";
 import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
+import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
 import { handleBackendEventsFn } from "~/client/handler/handleBackendEventsFn";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 
@@ -82,14 +83,15 @@ const handleSaveRequestFn = async (request: Request, url: URL) => {
 };
 
 /** One native host fixture; actual declared server functions own validation and admission. */
-export const createLocalTestApiFn = (local: LocalBackend) => {
+export const createLocalTestApiFn = (local: GameLocalBackend) => {
 	const fetchFn = async (request: Request): Promise<Response> => {
 		Effect.runSync(installLocalBackendFx(local));
 		try {
 			if (request.headers.has("x-serakki-test-function"))
 				return await fetchServerFunctionTestFn(request);
 			const url = new URL(request.url);
-			if (url.pathname === "/api/events") return handleBackendEventsFn(request);
+			if (url.pathname === "/api/events")
+				return handleBackendEventsFn(request, Effect.runSync(readGameLocalBackendFx));
 			if (url.pathname === "/api/media/game") return handleGameMediaFn(request);
 			if (url.pathname.startsWith("/api/saves/")) return handleSaveRequestFn(request, url);
 			const operation = operations[url.pathname];

@@ -1,12 +1,6 @@
-import type {} from "srvx";
 import type { ServerHost } from "~/server/type/ServerHost";
 
-export interface ServerRequestContext {
-	readonly serverHost?: ServerHost;
-}
-
-declare module "srvx" {
-	interface ServerRequestContext {
-		readonly serverHost?: ServerHost;
-	}
+/** Each application registers this context with its own backend for srvx and Start in its router-register. */
+export interface ServerRequestContext<Local> {
+	readonly serverHost?: ServerHost<Local>;
 }

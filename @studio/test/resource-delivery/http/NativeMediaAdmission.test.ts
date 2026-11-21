@@ -7,8 +7,8 @@ import { Route } from "~studio/@routes/api/media/studio";
 const state = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
-vi.mock("~studio/server/fx/readLocalBackendFx", async () => ({
-	readLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
+vi.mock("~studio/server/fx/readStudioLocalBackendFx", async () => ({
+	readStudioLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
 }));
 
 it("admits native Studio media without a product client header", async () => {

@@ -1,11 +1,12 @@
 import { Effect } from "effect";
-import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import { createMcpHarness } from "~test/authoring-mcp/http/support/createMcpHarness";
 import { createApplicationApiTestHarnessFx } from "./createApplicationApiTestHarnessFx";
 
 export const createSessionHarnessFn = async () => {
 	const { ownership, repository } = await createMcpHarness();
-	const clients = Effect.runSync(createBackendClientsFx());
+	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const api = Effect.runSync(
 		createApplicationApiTestHarnessFx(
 			ownership,

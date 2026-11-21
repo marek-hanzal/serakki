@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
-import { BackendRequest } from "~studio/client/service/BackendRequest";
+import { StudioRequest } from "~studio/client/service/StudioRequest";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { serializeProjectFn } from "~studio/project-authoring/fn/serializeProjectFn";
 import { executeStudioProjectRepositoryFx } from "~studio/project-authoring/fx/executeStudioProjectRepositoryFx";
@@ -20,7 +20,7 @@ export const projectResourcesOptimizeFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const backendRequest = yield* BackendRequest;
+				const backendRequest = yield* StudioRequest;
 				const backend = yield* ProjectBackend;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"optimize-resource",

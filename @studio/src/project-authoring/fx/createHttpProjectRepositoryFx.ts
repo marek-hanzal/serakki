@@ -12,7 +12,7 @@ import { projectCreateFn } from "~studio/project-authoring/serverfn/projectCreat
 import { projectIdleFn } from "~studio/project-authoring/serverfn/projectIdleFn";
 import { projectPersistenceStatusFn } from "~studio/project-authoring/serverfn/projectPersistenceStatusFn";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import type { StudioProjectTransport } from "~studio/project-authoring/type/StudioProjectTransport";
 import { ProjectCandidateSchema } from "~studio/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
@@ -25,7 +25,7 @@ import { ProjectPersistenceStatusSchema } from "~studio/project-authoring/schema
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 /** Creates the HTTP project capability; availability remains a separate host query. */
 export const createHttpProjectRepositoryFx = Effect.gen(function* () {
-	const connection = yield* BackendConnection;
+	const connection = yield* StudioConnection;
 	const callFx = <Value, Parsed>(
 		operation: ProjectRepositoryOperation,
 		callFn: () => Promise<StudioProjectTransport.Result<Value>>,

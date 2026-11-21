@@ -1,20 +1,11 @@
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
 import { z } from "zod";
+import { BackendEventSchema } from "~/client/schema/BackendEventSchema";
 import { StudioCommandRequestSchema } from "~studio/studio-command/schema/StudioCommandRequestSchema";
 
 /** Notifications and commands target one connected client; none are replayed mutations. */
-export const BackendEventSchema = z.discriminatedUnion("type", [
-	z
-		.object({
-			type: z.literal("session-replaced"),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("connected"),
-			generation: z.uuid(),
-		})
-		.strict(),
+export const StudioEventSchema = z.discriminatedUnion("type", [
+	...BackendEventSchema.options,
 	z
 		.object({
 			type: z.literal("project-changed"),
@@ -45,7 +36,7 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 		.strict(),
 ]);
 
-export type BackendEventSchema = typeof BackendEventSchema;
-export namespace BackendEventSchema {
-	export type Type = z.infer<BackendEventSchema>;
+export type StudioEventSchema = typeof StudioEventSchema;
+export namespace StudioEventSchema {
+	export type Type = z.infer<StudioEventSchema>;
 }

@@ -1,21 +1,32 @@
 import { Effect, type FileSystem, type Path } from "effect";
-import { BackendRequest } from "~studio/client/service/BackendRequest";
-import { type LocalBackend } from "~studio/server/service/LocalBackend";
+import { match } from "ts-pattern";
+import { StudioRequest } from "~studio/client/service/StudioRequest";
+import { type StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { LocalLayer } from "~studio/server/layer/LocalLayer";
 import { type LocalServices } from "~studio/server/type/LocalServices";
+
+type Binding<A> =
+	| {
+			readonly type: "accepted";
+			readonly value: A;
+	  }
+	| {
+			readonly type: "reconnected";
+	  };
+
 /** The permit owns admission. Cancellation retires queued work; accepted mutations settle completely. */
 export const runLocalBackendFn = async <A, E>(
 	{
 		local,
 		request,
 	}: {
-		readonly local: LocalBackend;
+		readonly local: StudioLocalBackend;
 		readonly request: Request;
 	},
 	operation: Effect.Effect<
 		A,
 		E,
-		LocalServices | BackendRequest | FileSystem.FileSystem | Path.Path
+		LocalServices | StudioRequest | FileSystem.FileSystem | Path.Path
 	>,
 	options: {
 		readonly events?: boolean;
@@ -38,7 +49,7 @@ export const runLocalBackendFn = async <A, E>(
 			},
 		);
 	const provided = operation.pipe(
-		Effect.provideService(BackendRequest, {
+		Effect.provideService(StudioRequest, {
 			request,
 			clientId,
 			clientGeneration: client?.generation,
@@ -50,17 +61,57 @@ export const runLocalBackendFn = async <A, E>(
 		Effect.provide(LocalLayer(local)),
 	);
 	const accepted = options.settle ? Effect.uninterruptible(provided) : provided;
-	const result = await local.runPromiseFn(
-		options.events && client !== undefined
-			? local.clients.withActiveFx(client, accepted)
-			: local.clients.withActiveIdFx(clientId, accepted),
-		{
-			signal: request.signal,
-		},
+	// Event requests bind to their connection: under the same permit, a newer generation rejects them.
+	const bound = Effect.suspend(
+		(): Effect.Effect<Binding<A>, E, FileSystem.FileSystem | Path.Path> =>
+			options.events && client !== undefined && local.clients.readFn(clientId) !== client
+				? Effect.succeed({
+						type: "reconnected",
+					})
+				: accepted.pipe(
+						Effect.map(
+							(value): Binding<A> => ({
+								type: "accepted",
+								value,
+							}),
+						),
+					),
 	);
-	if (result.type !== "accepted")
-		throw new Response("The application session changed.", {
-			status: result.type === "replaced" ? 410 : 409,
-		});
-	return result.value;
+	const result = await local.runPromiseFn(local.clients.withActiveIdFx(clientId, bound), {
+		signal: request.signal,
+	});
+	return match(result)
+		.with(
+			{
+				type: "accepted",
+				value: {
+					type: "accepted",
+				},
+			},
+			({ value }) => value.value,
+		)
+		.with(
+			{
+				type: "replaced",
+			},
+			() => {
+				throw new Response("The application session changed.", {
+					status: 410,
+				});
+			},
+		)
+		.with(
+			{
+				type: "accepted",
+				value: {
+					type: "reconnected",
+				},
+			},
+			() => {
+				throw new Response("The application session changed.", {
+					status: 409,
+				});
+			},
+		)
+		.exhaustive();
 };

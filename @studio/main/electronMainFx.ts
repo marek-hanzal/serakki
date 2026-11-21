@@ -1,5 +1,6 @@
-// long-file: 504 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
+// long-file: 507 lines; Electron main composition root: one ordered startup, ownership and shutdown sequence.
 import { installProcessDiagnosticsFx } from "~electron/main/diagnostics/installProcessDiagnosticsFx";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { registerWindowReplacementFx } from "~electron/main/window/registerWindowReplacementFx";
 import { Effect, Exit, FiberSet, FileSystem, Path, Scope, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
@@ -7,10 +8,11 @@ import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import { join, resolve } from "node:path";
 import { match } from "ts-pattern";
 import { formatApplicationDiagnosticTextFn } from "~/diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
-import { installLocalBackendFx } from "~studio/server/fx/installLocalBackendFx";
-import type { LocalBackend } from "~studio/server/service/LocalBackend";
-import type { BackendClient } from "~studio/client/type/BackendClient";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
+import { installLocalBackendFx } from "~/server/fx/installLocalBackendFx";
+import type { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
+import { StudioLocalBackendBrand } from "~studio/server/constant/StudioLocalBackendBrand";
+import type { BackendClient } from "~/client/type/BackendClient";
 import { createFilesystemPreferencesFx } from "~studio/settings/fx/createFilesystemPreferencesFx";
 import { createStudioMcpOwnershipFx } from "~studio/authoring-mcp/fx/createStudioMcpOwnershipFx";
 import { createStudioCommandBridgeFx } from "~studio/studio-command/fx/createStudioCommandBridgeFx";
@@ -23,7 +25,7 @@ import { readDiagnosticPathRootsFx } from "~electron/main/diagnostics/readDiagno
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { openStudioLaunchFx } from "./openStudioLaunchFx";
 import { readApplicationLaunchFx } from "./readApplicationLaunchFx";
-import { registerBackendClientIpcFx } from "~studio-electron/main/registerBackendClientIpcFx";
+import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 import { registerGameEngineIpcFx } from "~electron/main/registerGameEngineIpcFx";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
@@ -32,7 +34,7 @@ import { registerStudioProjectIpcFx } from "./studio-project/ipc/registerStudioP
 import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
-import { readLocalBackendFx } from "~studio/server/fx/readLocalBackendFx";
+import { readStudioLocalBackendFx } from "~studio/server/fx/readStudioLocalBackendFx";
 import type { StudioUserDataPaths } from "~studio/data/type/StudioUserDataPaths";
 import { importStudioSelectedResourceFilesFx } from "~studio/resource-authoring/fx/importStudioSelectedResourceFilesFx";
 import { replaceStudioCliArtworkFx } from "~studio/resource-authoring/fx/replaceStudioCliArtworkFx";
@@ -175,7 +177,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const runBackendPromiseFn = yield* FiberSet.makeRuntimePromise<
 		FileSystem.FileSystem | Path.Path
 	>().pipe(Scope.provide(backendScope));
-	const clients = yield* createBackendClientsFx();
+	const clients = yield* createBackendClientsFx<StudioEventSchema.Type>();
 	const notifyProjectChangedFn = (
 		projectId: string,
 		excludeClientId?: string,
@@ -240,7 +242,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 								sourceTransfers
 									.withPermits(1)(
 										Effect.gen(function* () {
-											const backend = yield* readLocalBackendFx;
+											const backend = yield* readStudioLocalBackendFx;
 											return yield* replaceStudioCliArtworkFx({
 												input,
 												repository:
@@ -293,8 +295,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		studio: studioProjectServiceOwnership,
 		notifyProjectChangedFn,
 	});
-	let contextClient: BackendClient | undefined;
-	const clearContextFn = (client: BackendClient, projectId: string) => {
+	let contextClient: BackendClient<StudioEventSchema.Type> | undefined;
+	const clearContextFn = (client: BackendClient<StudioEventSchema.Type>, projectId: string) => {
 		commandBridge.clearOwnerFn(client, projectId);
 		if (contextClient !== client || studioMcpOwnership.readProjectContextFn() !== projectId)
 			return;
@@ -313,7 +315,8 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 			contextClient = undefined;
 		}
 	};
-	const backend: LocalBackend = {
+	const backend: StudioLocalBackend = {
+		[StudioLocalBackendBrand]: true,
 		clients,
 		commandBridge: commandBridge,
 

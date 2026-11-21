@@ -2,7 +2,7 @@ import "~test/server/serverfn/mockStartServerFunctions";
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { createHttpStudioProjectHostFx } from "~studio/project-authoring/fx/createHttpStudioProjectHostFx";
 import { refreshStudioServiceStatusFx } from "~studio/project-authoring/fx/refreshStudioServiceStatusFx";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
@@ -14,7 +14,7 @@ describe("createHttpStudioProjectHostFx", () => {
 		const status = await Effect.runPromise(
 			refreshStudioServiceStatusFx.pipe(
 				Effect.provideServiceEffect(StudioProjectHost, createHttpStudioProjectHostFx),
-				Effect.provideService(BackendConnection, {
+				Effect.provideService(StudioConnection, {
 					...fixture.connection,
 					fetchFn: async () =>
 						Response.json({
@@ -33,7 +33,7 @@ describe("createHttpStudioProjectHostFx", () => {
 		const listenerFn = vi.fn();
 		const host = Effect.runSync(
 			createHttpStudioProjectHostFx.pipe(
-				Effect.provideService(BackendConnection, {
+				Effect.provideService(StudioConnection, {
 					...fixture.connection,
 					localEvents: fixture.events,
 				}),

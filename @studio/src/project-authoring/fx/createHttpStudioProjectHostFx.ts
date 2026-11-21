@@ -3,7 +3,7 @@ import { projectStatusFn } from "~studio/project-authoring/serverfn/projectStatu
 import type { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
 import { z } from "zod";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioProjectHostError } from "~studio/project-authoring/error/StudioProjectHostError";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectRefreshPublicationSchema } from "~studio/project-authoring/schema/ProjectRefreshPublicationSchema";
@@ -16,7 +16,7 @@ const serviceStatusSchema = z.strictObject({
 });
 /** Reads native project readiness and publishes project invalidations from the Studio event channel. */
 export const createHttpStudioProjectHostFx = Effect.gen(function* () {
-	const connection = yield* BackendConnection;
+	const connection = yield* StudioConnection;
 	const events = connection.localEvents;
 	return {
 		readServiceStatusFx: connection.readyFx.pipe(

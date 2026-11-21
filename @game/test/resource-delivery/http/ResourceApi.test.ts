@@ -9,8 +9,8 @@ const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 }));
 
-vi.mock("~/server/fx/readLocalBackendFx", async () => ({
-	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
+vi.mock("~/server/fx/readGameLocalBackendFx", async () => ({
+	readGameLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
 }));
 
 let root = "";

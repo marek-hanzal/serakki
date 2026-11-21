@@ -1,11 +1,11 @@
 import { projectDismissFn } from "~studio/project-authoring/serverfn/projectDismissFn";
 import { Effect } from "effect";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { StudioProjectDirectories } from "~studio/project-authoring/service/StudioProjectDirectories";
 /** Invalid catalog entries are backend data; opening a native directory is a separate host capability. */
 export const createHttpStudioProjectDirectoriesFx = Effect.gen(function* () {
-	const connection = yield* BackendConnection;
+	const connection = yield* StudioConnection;
 	return {
 		dismissInvalidProjectFx: (root) =>
 			invokeProjectTransportFx({

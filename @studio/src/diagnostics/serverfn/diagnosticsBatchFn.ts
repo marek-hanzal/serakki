@@ -1,5 +1,5 @@
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
-import { LocalBackend } from "~studio/server/service/LocalBackend";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
+import { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { Effect } from "effect";
 import { DiagnosticBatchSchema } from "~/diagnostics/schema/DiagnosticBatchSchema";
 import { createServerFn } from "@tanstack/react-start";
@@ -15,7 +15,7 @@ export const diagnosticsBatchFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const { diagnostics } = yield* LocalBackend;
+				const { diagnostics } = yield* StudioLocalBackend;
 				yield* Effect.forEach(
 					data.records,
 					(entry) =>

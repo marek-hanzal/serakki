@@ -1,4 +1,4 @@
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
 import { Effect } from "effect";
 import { z } from "zod";

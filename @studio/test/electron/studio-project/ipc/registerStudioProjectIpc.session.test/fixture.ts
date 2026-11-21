@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,9 +10,9 @@ import { SerakkiElectronApi } from "~studio-electron/contract/SerakkiElectronApi
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import { createDiagnosticLogFx } from "~studio-electron/main/diagnostics/createDiagnosticLogFx";
 import { registerStudioProjectIpcFx } from "~studio-electron/main/studio-project/ipc/registerStudioProjectIpcFx";
-import { registerBackendClientIpcFx } from "~studio-electron/main/registerBackendClientIpcFx";
+import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 import { createTrustedRendererFx } from "~electron/main/security/createTrustedRendererFx";
-import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 import {
 	createStudioProjectIpcRepository,
 	studioProjectIpcProject,
@@ -58,7 +59,7 @@ export const createNativeProjectSessionFn = async ({
 	const nativeWindow = window as unknown as BrowserWindow;
 	windows.set(webContents, nativeWindow);
 	Effect.runSync(trustedRenderer.registerWindowFx(nativeWindow));
-	const clients = Effect.runSync(createBackendClientsFx());
+	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const binding = Effect.runSync(
 		registerBackendClientIpcFx({
 			trustedRenderer,

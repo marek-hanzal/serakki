@@ -1,17 +1,18 @@
 import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
-import type { LocalBackend } from "~/server/service/LocalBackend";
+import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
+import { GameLocalBackendBrand } from "~/server/constant/GameLocalBackendBrand";
 import type { GameBackend } from "~/game-catalog/service/GameBackend";
 import type { BackendClients } from "~/client/service/BackendClients";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Partial<LocalBackend["diagnosticDelivery"]> & {
-		readonly preferences?: LocalBackend["preferences"];
+	input: Partial<GameLocalBackend["diagnosticDelivery"]> & {
+		readonly preferences?: GameLocalBackend["preferences"];
 		readonly games?: GameBackend;
-		readonly saves?: LocalBackend["saves"];
+		readonly saves?: GameLocalBackend["saves"];
 		readonly clients?: BackendClients;
 		readonly clientId?: string;
 		readonly releaseClientFn?: (id: string) => Promise<void>;
@@ -19,11 +20,12 @@ export const createDataApiTestFn = (
 	} = {},
 ) => {
 	const unusedFx = Effect.die("Unexpected test host capability.");
-	const preferences: LocalBackend["preferences"] = {
+	const preferences: GameLocalBackend["preferences"] = {
 		readFx: unusedFx,
 		updateFx: () => unusedFx,
 	};
-	const base: LocalBackend = {
+	const base: GameLocalBackend = {
+		[GameLocalBackendBrand]: true,
 		clients: input.clients ?? Effect.runSync(createBackendClientsFx()),
 		runPromiseFn: (fx, options) =>
 			Effect.runPromise(fx.pipe(Effect.provide(NodeServices.layer)), options),
@@ -56,7 +58,7 @@ export const createDataApiTestFn = (
 	const clientId = input.clientId ?? "client";
 	Effect.runSync(base.clients.openFx(clientId, () => Effect.void));
 	const client = base.clients.readFn(clientId) ?? base.clients.connectFn(clientId);
-	const local: LocalBackend = {
+	const local: GameLocalBackend = {
 		...base,
 		games: {
 			...base.games,

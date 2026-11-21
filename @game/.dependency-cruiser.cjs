@@ -350,7 +350,6 @@ module.exports = {
 			from: {
 				path: "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)",
 				pathNot: [
-					"^src/client/handler/handleBackendEventsFn[.]ts$",
 					"^src/game-catalog/serverfn/gamesReadFn[.]ts$",
 					"^src/resource-delivery/handler/handleGameMediaFn[.]ts$",
 				],

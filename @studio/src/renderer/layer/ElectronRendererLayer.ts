@@ -5,8 +5,8 @@ import { DeveloperMode } from "~/renderer/service/DeveloperMode";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { HttpBackendLayer } from "~studio/renderer/layer/HttpBackendLayer";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
-import { createBackendConnectionFx } from "~studio/client/fx/createBackendConnectionFx";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
+import { createStudioConnectionFx } from "~studio/client/fx/createStudioConnectionFx";
 import { RendererLifecycle } from "~/renderer/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/renderer/fx/createRendererLifecycleFx";
 import { Clipboard } from "~studio/clipboard/service/Clipboard";
@@ -26,7 +26,7 @@ import { createHttpApplicationDiagnosticsFx } from "~studio/diagnostics/fx/creat
 
 const DesktopDiagnosticsLayer = Layer.unwrap(
 	Effect.gen(function* () {
-		const connection = yield* BackendConnection;
+		const connection = yield* StudioConnection;
 		return Layer.mergeAll(
 			Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection)),
 		);
@@ -78,8 +78,8 @@ export const ElectronRendererLayer = HttpBackendLayer.pipe(
 	Layer.provideMerge(DesktopDiagnosticsLayer),
 	Layer.provideMerge(
 		Layer.effect(
-			BackendConnection,
-			createBackendConnectionFx({
+			StudioConnection,
+			createStudioConnectionFx({
 				baseUrl: "/api",
 				bindClientFn: (clientId) => window.serakkiStudio.backend.bindClientFn(clientId),
 			}).pipe(Effect.orDie),

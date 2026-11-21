@@ -5,7 +5,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioProjectHost } from "~studio/project-authoring/service/StudioProjectHost";
 
 const probes = vi.hoisted(() => ({
@@ -55,12 +55,8 @@ beforeEach(() => {
 
 it("retires the replaced Studio document after terminal navigation commits", async () => {
 	const { RendererRuntime } = await import("~/renderer/service/RendererRuntime");
-	const { bootstrapRendererFx } = await import(
-		"~studio/renderer/fx/bootstrapRendererFx"
-	);
-	const { createSerakkiRouterFx } = await import(
-		"~/routing/fx/createSerakkiRouterFx"
-	);
+	const { bootstrapRendererFx } = await import("~studio/renderer/fx/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/routing/fx/createSerakkiRouterFx");
 	const events: string[] = [];
 	const navigation = Promise.withResolvers<void>();
 	const started = Deferred.makeUnsafe<void>();
@@ -83,7 +79,7 @@ it("retires the replaced Studio document after terminal navigation commits", asy
 		RendererRuntime.installFx(
 			Layer.mergeAll(
 				hostLayer,
-				Layer.succeed(BackendConnection, {
+				Layer.succeed(StudioConnection, {
 					baseUrl: "/api",
 					fetchFn: fetch,
 					readyFx: Effect.void,

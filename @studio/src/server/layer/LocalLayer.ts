@@ -1,14 +1,14 @@
 import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
 import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
 import { Context, Layer } from "effect";
-import { LocalBackend } from "~studio/server/service/LocalBackend";
+import { StudioLocalBackend } from "~studio/server/service/StudioLocalBackend";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { SoundPreferences } from "~studio/settings/service/SoundPreferences";
 
-export const LocalLayer = (backend: LocalBackend) =>
+export const LocalLayer = (backend: StudioLocalBackend) =>
 	Layer.succeedContext(
-		Context.make(LocalBackend, backend).pipe(
+		Context.make(StudioLocalBackend, backend).pipe(
 			Context.add(ProjectBackend, backend.projectBackend),
 			Context.add(StudioMcpBackend, backend.mcpBackend),
 

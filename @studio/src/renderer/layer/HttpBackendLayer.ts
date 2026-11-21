@@ -3,7 +3,7 @@ import { createHttpGraphicsPreferencesFx } from "~studio/settings/fx/createHttpG
 import { CursorSizePreferences } from "~studio/settings/service/CursorSizePreferences";
 import { createHttpCursorSizePreferencesFx } from "~studio/settings/fx/createHttpCursorSizePreferencesFx";
 import { Effect, Layer } from "effect";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { StudioSessionLayer } from "~studio/authoring-session/layer/StudioSessionLayer";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { createHttpProjectRepositoryFx } from "~studio/project-authoring/fx/createHttpProjectRepositoryFx";
@@ -27,7 +27,7 @@ import { createProjectWriteAdmissionFx } from "~studio/project-authoring/fx/crea
 /** Native renderer data uses the admitted local HTTP connection. */
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
-		const connection = yield* BackendConnection;
+		const connection = yield* StudioConnection;
 		const events = connection.localEvents;
 		const projectLayer = Layer.mergeAll(
 			Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),

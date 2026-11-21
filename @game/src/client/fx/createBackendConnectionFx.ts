@@ -1,5 +1,6 @@
 import { Effect, Fiber } from "effect";
-import { EventSource } from "eventsource";
+import { type ErrorEvent, EventSource } from "eventsource";
+import type { z } from "zod";
 import { BackendEventSchema } from "~/client/schema/BackendEventSchema";
 import { clientCloseFn } from "~/client/serverfn/clientCloseFn";
 import { clientOpenFn } from "~/client/serverfn/clientOpenFn";
@@ -7,12 +8,28 @@ import type { BackendConnection } from "~/client/service/BackendConnection";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 /** The Electron client owns finite HTTP and a reconnecting session-replacement notification channel. */
-export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
+export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* <
+	Event extends {
+		readonly type: string;
+	} = never,
+>({
 	baseUrl,
 	bindClientFn,
+	observer,
 }: {
 	readonly baseUrl: string;
 	readonly bindClientFn: (clientId: string) => Promise<void>;
+	/** An application that consumes its notification channel beyond session replacement. */
+	readonly observer?: {
+		/** Parses the application's events, the core ones included. */
+		readonly schema: z.ZodType<BackendEventSchema.Type | Event>;
+		/** Each parsed event except session replacement. */
+		readonly eventFn: (event: BackendEventSchema.Type | Event) => void;
+		/** Each transport error except replacement; `closed` when the stream stopped retrying. */
+		readonly errorFn: (error: ErrorEvent, closed: boolean) => void;
+		/** The channel ended, once: after replacement listeners (`replaced`) or at connection close. */
+		readonly endFn: (cause: Error, replaced: boolean) => void;
+	};
 }) {
 	const clientId = yield* yield* RuntimeIdentityFx;
 	const listeners = new Set<() => void>();
@@ -27,6 +44,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		source?.close();
 		for (const listenerFn of listeners) listenerFn();
 		listeners.clear();
+		observer?.endFn(replacedError, true);
 	};
 	const dispatchFn: typeof fetch = async (input, init) => {
 		const headers = new Headers(input instanceof Request ? input.headers : undefined);
@@ -75,7 +93,8 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	// Opening can claim the server session before a response or SSE connection exists.
 	yield* Effect.addFinalizer(() =>
 		Effect.promise(async () => {
-			const closing = closed
+			const ended = closed;
+			const closing = ended
 				? undefined
 				: clientCloseFn({
 						// Start prepares its POST asynchronously; this exact cleanup outlives public admission.
@@ -88,6 +107,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			closed = true;
 			source?.close();
 			listeners.clear();
+			if (!ended) observer?.endFn(new Error("The backend connection is closed."), false);
 			await closing;
 		}),
 	);
@@ -114,13 +134,14 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			} catch {
 				return;
 			}
-			const parsed = BackendEventSchema.safeParse(candidate);
+			const parsed = (observer?.schema ?? BackendEventSchema).safeParse(candidate);
 			if (!parsed.success) return;
 			const event = parsed.data;
 			if (event.type === "session-replaced") {
 				replaceSessionFn();
 				return;
 			}
+			observer?.eventFn(event);
 		};
 		eventSource.onerror = (error) => {
 			if (closed) return;
@@ -128,6 +149,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 				replaceSessionFn();
 				return;
 			}
+			observer?.errorFn(error, eventSource.readyState === EventSource.CLOSED);
 		};
 	});
 	const readyFx = Effect.suspend(() => {

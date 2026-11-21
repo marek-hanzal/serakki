@@ -5,9 +5,8 @@ const state = vi.hoisted(() => ({
 export const setClientTestBaseUrlFn = (baseUrl: string) => {
 	state.baseUrl = baseUrl;
 };
-vi.mock("~studio/client/serverfn/clientOpenFn", async (importOriginal) => {
-	const actual =
-		await importOriginal<typeof import("~studio/client/serverfn/clientOpenFn")>();
+vi.mock("~/client/serverfn/clientOpenFn", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/client/serverfn/clientOpenFn")>();
 	return {
 		clientOpenFn: async ({
 			fetch: fetchFn,
@@ -26,9 +25,8 @@ vi.mock("~studio/client/serverfn/clientOpenFn", async (importOriginal) => {
 	};
 });
 
-vi.mock("~studio/client/serverfn/clientCloseFn", async (importOriginal) => {
-	const actual =
-		await importOriginal<typeof import("~studio/client/serverfn/clientCloseFn")>();
+vi.mock("~/client/serverfn/clientCloseFn", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/client/serverfn/clientCloseFn")>();
 	return {
 		clientCloseFn: async ({ fetch: fetchFn }: { readonly fetch?: typeof fetch }) => {
 			if (fetchFn === undefined) return actual.clientCloseFn();

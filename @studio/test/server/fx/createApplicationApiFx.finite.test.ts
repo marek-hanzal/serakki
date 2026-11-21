@@ -1,11 +1,12 @@
 import "~test/server/serverfn/mockStartServerFunctions";
+import type { StudioEventSchema } from "~studio/client/schema/StudioEventSchema";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import {
 	createMcpHarness,
 	cleanupMcpHarnesses,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
-import { createBackendClientsFx } from "~studio/client/fx/createBackendClientsFx";
+import { createBackendClientsFx } from "~/client/fx/createBackendClientsFx";
 
 import { createApplicationApiTestHarnessFx } from "./createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import { createDelayedBodyFn } from "./createApplicationApiFx.test/createSessionHarnessFn";
@@ -14,7 +15,7 @@ afterEach(cleanupMcpHarnesses);
 
 it("rejects a delayed MCP context body after reconnect while the finite session stays active", async () => {
 	const { ownership, repository } = await createMcpHarness();
-	const clients = Effect.runSync(createBackendClientsFx());
+	const clients = Effect.runSync(createBackendClientsFx<StudioEventSchema.Type>());
 	const setContextFn = vi.fn();
 	const api = Effect.runSync(
 		createApplicationApiTestHarnessFx(

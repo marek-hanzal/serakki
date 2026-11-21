@@ -1,5 +1,5 @@
 import { ProjectBuildIdSchema } from "~studio/project-authoring/schema/ProjectBuildIdSchema";
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { StudioMcpBackend } from "~studio/authoring-mcp/service/StudioMcpBackend";
 import { ProjectBackend } from "~studio/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";

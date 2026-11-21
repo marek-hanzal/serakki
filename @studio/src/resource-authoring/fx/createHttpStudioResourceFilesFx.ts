@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { invokeProjectTransportFx } from "~studio/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
@@ -15,7 +15,7 @@ const resultSchema = z
 	.strict();
 /** Browser and Electron upload the same File objects through the selected HTTP backend. */
 export const createHttpStudioResourceFilesFx = Effect.gen(function* () {
-	const connection = yield* BackendConnection;
+	const connection = yield* StudioConnection;
 	return {
 		importResourcesFx: (props) =>
 			props.files.length > ResourceImportLimit

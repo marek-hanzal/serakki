@@ -1,4 +1,4 @@
-// long-file: 354 lines; one Start test runtime: the mocked react-start modules, middleware/validator executor and function invokers share one handler registry and per-request AsyncLocalStorage.
+// long-file: 358 lines; one Start test runtime: the mocked react-start modules, middleware/validator executor and function invokers share one handler registry and per-request AsyncLocalStorage.
 import { ZodError } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { fromJSON, toJSONAsync } from "seroval";
@@ -6,15 +6,16 @@ import { vi } from "vitest";
 import type { RegisteredRouter } from "@tanstack/react-router";
 import type { z } from "zod";
 import { Effect } from "effect";
-import { readLocalBackendFx } from "~/server/fx/readLocalBackendFx";
+import { readGameLocalBackendFx } from "~/server/fx/readGameLocalBackendFx";
 import type { ServerHost } from "~/server/type/ServerHost";
+import type { GameLocalBackend } from "~/server/service/GameLocalBackend";
 
 type Handler = (input: {
 	readonly data: unknown;
 	readonly context: Record<string, unknown>;
 }) => unknown;
 interface RequestState {
-	readonly serverHost?: ServerHost;
+	readonly serverHost?: ServerHost<GameLocalBackend>;
 	readonly request: Request;
 	readonly headers: Headers;
 	status?: number;
@@ -90,7 +91,7 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 	};
 	return runFn(0, {
 		serverHost: state.storage?.getStore()?.serverHost ?? {
-			local: Effect.runSync(readLocalBackendFx),
+			local: Effect.runSync(readGameLocalBackendFx),
 		},
 	});
 };
@@ -265,7 +266,7 @@ export const invokeServerFunctionTestFn = async (
 	serverFnFn: unknown,
 	request: Request,
 	data?: unknown,
-	serverHost?: ServerHost,
+	serverHost?: ServerHost<GameLocalBackend>,
 ) => {
 	const storage = state.storage;
 	if (storage === undefined || typeof serverFnFn !== "function")
@@ -307,7 +308,10 @@ export const invokeServerFunctionTestFn = async (
 	}
 };
 
-export const fetchServerFunctionTestFn = async (request: Request, serverHost?: ServerHost) => {
+export const fetchServerFunctionTestFn = async (
+	request: Request,
+	serverHost?: ServerHost<GameLocalBackend>,
+) => {
 	const entry = state.handlers.get(request.headers.get("x-serakki-test-function") ?? "");
 	const storage = state.storage;
 	if (entry === undefined || storage === undefined)

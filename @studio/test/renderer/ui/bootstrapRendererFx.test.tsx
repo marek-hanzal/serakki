@@ -6,7 +6,7 @@ import { LoadingScreen } from "~/primitive/ui/LoadingScreen";
 import { resolveRouteViewTransitionTypesFx } from "~studio/routing/fx/resolveRouteViewTransitionTypesFx";
 import { Effect } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
-import { BackendConnection } from "~studio/client/service/BackendConnection";
+import { StudioConnection } from "~studio/client/service/StudioConnection";
 import { RendererAtomRegistry } from "~/renderer/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/renderer/service/RendererRuntime";
 import { RendererGraphicsUnavailableError } from "~/routing/error/RendererGraphicsUnavailableError";
@@ -113,7 +113,7 @@ const runBootstrapFn = (
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
 				subscribeFx: () => Effect.void,
 			}),
-			Effect.provideService(BackendConnection, {
+			Effect.provideService(StudioConnection, {
 				baseUrl: "/api",
 				fetchFn: fetch,
 				readyFx: Effect.void,

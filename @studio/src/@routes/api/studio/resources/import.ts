@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { handleResourceImportFn } from "~studio/resource-authoring/handler/handleResourceImportFn";
 
 export const Route = createFileRoute("/api/studio/resources/import")({

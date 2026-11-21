@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { z } from "zod";
-import { localApplicationMiddleware } from "~studio/server/middleware/localApplicationMiddleware";
+import { localApplicationMiddleware } from "~/server/middleware/localApplicationMiddleware";
 import { runLocalBackendFn } from "~studio/server/runtime/runLocalBackendFn";
 import { GraphicsPreferences } from "~studio/settings/service/GraphicsPreferences";
 import { GraphicsSettingsSchema } from "~/settings/schema/GraphicsSettingsSchema";
