@@ -15,7 +15,9 @@ has no tasks.
   region and inbound mail region for each environment.
 - [`app/`](app/main.tf) owns one Bunny Storage and Pull Zone, its DNS/TLS records,
   static publication through S3 Sync and Resend inbound support mail. The site
-  hosts its documents, Worker scripts and example packs on the same origin.
+  hosts its documents, Worker scripts and example packs on the same origin; a
+  workspace whose `indexable` is false answers every request with
+  `X-Robots-Tag: noindex`.
 - Web's [mise build](../@web/mise.toml) prepares the site before Terraform runs.
   [`files.tf`](app/files.tf) reads `@web/.out/build/client/` with native `fileset`
   and `filesha256` and assigns content types. S3 Sync verifies the planned hashes

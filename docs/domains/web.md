@@ -6,7 +6,7 @@
 
 | Concern | Owner |
 | --- | --- |
-| Canonical origin, creator and community links | [serakkiIdentity](../../@game/src/serakki-brand/constant/serakkiIdentity.ts) (Game) |
+| Creator and community links | [serakkiIdentity](../../@game/src/serakki-brand/constant/serakkiIdentity.ts) (Game) |
 | Demo UID bindings and build-time projection from the CLI pack | [site.json](../../@web/site.json), [build/site.ts](../../@web/build/site.ts), [Vite/Nitro config](../../@web/vite.config.ts) |
 | Runtime admission of injected page and demo metadata | [SiteContentSchema](../../@web/src/site-home/schema/SiteContentSchema.ts) |
 | Desktop/mobile selection (1280px boundary) | `site-shell` via [Home](../../@web/src/site-home/ui/Home.tsx) |
@@ -19,8 +19,8 @@
 - `site.json` selects visuals, captions and demo definitions by UID (update it when UIDs change, not titles); a missing reference rejects the metadata snapshot. Production code never imports `build/`.
 - Every website visual comes from the Serakki Web project through the shared Build: square illustrations are Artwork (512px pack limit), others are Images. Social preview, Mini share image and favicon are exported from the CLI pack; builds never capture the product runtime.
 - Root Markdown and the wiki compile through `@mdx-js/rollup` with no runtime parser or embedded HTML. Legal downloads and published `wiki/**/*.md` are byte-for-byte copies; relative wiki links map to routes only when rendered, and Pagefind indexes only rendered `.wiki-document` content.
-- `public/llms.txt`, `llms-full.txt`, `robots.txt` and `wiki/llms.txt` are authored by hand; update their facts and links with homepage or wiki path changes. The build generates `sitemap.xml` from the prerendered pages in `vite.config.ts`. Pages are indexable by default; only the embedded demo documents (Board, production and Studio) set `noindex`, and the sitemap excludes them.
-- `SERAKKI_APP_ORIGIN` selects the public origin; [infra](../../infra/README.md) sets it and publishes the static build. Prerendered timestamps may change between builds.
+- `public/llms.txt`, `llms-full.txt` and `wiki/llms.txt` are authored by hand; update their facts and links with homepage or wiki path changes. Links to the site itself never name its origin: root-relative in `public/`, file-relative in `wiki/llms.txt` because it is byte-copied to `/wiki/llms.txt`. External, community and support links stay absolute. The build generates `robots.txt` and, from the prerendered pages, `sitemap.xml` in `vite.config.ts`. Pages are indexable by default; only the embedded demo documents (Board, production and Studio) set `noindex`, and the sitemap excludes them.
+- `SERAKKI_APP_ORIGIN` selects the public origin. `vite.config.ts` writes it into the sitemap and `robots.txt` and defines it for Web source as [`import.meta.env.SITE_ORIGIN`](../../@web/src/site-head/type/siteOrigin.d.ts), which canonical, Open Graph and structured-data URLs use. [infra](../../infra/README.md) sets it per environment, publishes the static build and adds `X-Robots-Tag: noindex` where the environment is not indexable. Prerendered timestamps may change between builds.
 
 ## Runtime invariants
 

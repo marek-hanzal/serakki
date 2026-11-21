@@ -2,9 +2,7 @@
 
 > Your first adventure. All yours. Serakki Mini is a complete desktop adventure. Explore a world of unexpected interactions. Serakki includes the full desktop game, its base world and Studio.
 
-Canonical page: https://serakki.dev/
-
-This is the factual text reference for the illustrated homepage.
+This is the factual text reference for the [illustrated homepage](/).
 
 ## Play and experiment
 
@@ -81,9 +79,9 @@ Created by Marek Hanzal.
 - [X](https://x.com/SerakkiGame)
 - [Contact support](mailto:support@serakki.dev)
 
-[Credits](https://serakki.dev/credits): Tools and resources used to make Serakki.
+[Credits](/credits): Tools and resources used to make Serakki.
 
 ## Legal pages
 
-- [License](https://serakki.dev/legal/license): Application end user license agreement.
-- [Privacy Policy](https://serakki.dev/legal/privacy)
+- [License](/legal/license): Application end user license agreement.
+- [Privacy Policy](/legal/privacy)

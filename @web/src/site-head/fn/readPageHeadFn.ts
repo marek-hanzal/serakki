@@ -1,8 +1,7 @@
-import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { siteImages } from "~web/site-head/constant/siteImages";
 
 export function readPageHeadFn(path: string, title: string, description: string) {
-	const url = `${serakkiIdentity.origin}${path}`;
+	const url = `${import.meta.env.SITE_ORIGIN}${path}`;
 	const image = new URL(siteImages.socialImagePath.slice(1), siteImages.assetBaseUrl).href;
 	return {
 		meta: [

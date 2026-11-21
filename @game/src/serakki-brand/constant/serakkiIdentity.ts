@@ -1,5 +1,4 @@
 export const serakkiIdentity = {
-	origin: "https://serakki.dev",
 	author: "Marek Hanzal",
 	madeIn: {
 		label: "Proudly made in Karlovy Vary",

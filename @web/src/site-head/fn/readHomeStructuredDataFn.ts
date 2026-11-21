@@ -3,7 +3,7 @@ import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { siteImages } from "~web/site-head/constant/siteImages";
 
 export function readHomeStructuredDataFn() {
-	const url = `${serakkiIdentity.origin}/`;
+	const url = `${import.meta.env.SITE_ORIGIN}/`;
 	const creator = {
 		"@id": `${url}#creator`,
 	};
@@ -81,7 +81,7 @@ export function readHomeStructuredDataFn() {
 				applicationCategory: "GameApplication",
 				operatingSystem: "Windows, macOS",
 				isAccessibleForFree: true,
-				license: `${url}legal/license/`,
+				license: `${url}legal/license`,
 			},
 			{
 				"@type": "VideoGame",
@@ -96,7 +96,7 @@ export function readHomeStructuredDataFn() {
 				].join(" "),
 				image,
 				creator,
-				license: `${url}legal/license/`,
+				license: `${url}legal/license`,
 			},
 		],
 	};

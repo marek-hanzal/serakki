@@ -56,3 +56,18 @@ resource "bunnynet_pullzone_edgerule" "cdn_immutable" {
     { type = "StatusCode", match_type = "MatchAny", patterns = ["200", "206", "304"], parameter1 = null, parameter2 = null },
   ]
 }
+
+resource "bunnynet_pullzone_edgerule" "noindex" {
+  count = local.config.indexable ? 0 : 1
+
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["site"].id
+  description = "Keep a non-production environment out of search indexes"
+  match_type  = "MatchAll"
+  actions = [
+    { type = "SetResponseHeader", parameter1 = "X-Robots-Tag", parameter2 = "noindex", parameter3 = null },
+  ]
+  triggers = [
+    { type = "Url", match_type = "MatchAny", patterns = ["*"], parameter1 = null, parameter2 = null },
+  ]
+}

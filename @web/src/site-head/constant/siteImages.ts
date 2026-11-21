@@ -1,8 +1,6 @@
-import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
-
 export const siteImages = {
 	socialImagePath: "/media/serakki-social.png",
-	assetBaseUrl: new URL(import.meta.env?.BASE_URL ?? "/", serakkiIdentity.origin).href,
+	assetBaseUrl: new URL(import.meta.env.BASE_URL, import.meta.env.SITE_ORIGIN).href,
 	socialImageWidth: 1200,
 	socialImageHeight: 630,
 	socialImageDescription:

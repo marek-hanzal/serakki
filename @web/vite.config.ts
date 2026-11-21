@@ -14,10 +14,11 @@ import webPackage from "./package.json" with { type: "json" };
 import wikiNavigation from "../wiki/navigation.json" with { type: "json" };
 import site from "./site.json" with { type: "json" };
 import type { GamePackSchema } from "../@game/src/game-pack/schema/GamePackSchema.ts";
-import { serakkiIdentity } from "../@game/src/serakki-brand/constant/serakkiIdentity.ts";
 import { readSiteContentFn } from "./build/site.ts";
 import { SiteContentSchema } from "./src/site-home/schema/SiteContentSchema.ts";
 
+// The public origin this build describes itself with; deployment derives it from infra/workspace.json.
+const siteOrigin = (process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173").replace(/\/+$/u, "");
 const buildOutput = fileURLToPath(new URL("./.out/build", import.meta.url));
 const buildClientOutput = `${buildOutput}/client`;
 const generatedPublicRoot = fileURLToPath(new URL("./.out/site/public", import.meta.url));
@@ -27,10 +28,7 @@ const packSource = readFileSync(new URL("pack.json", packRoot));
 const pack: GamePackSchema.Type = JSON.parse(packSource.toString("utf8"));
 const packHash = createHash("sha256").update(packSource).digest("hex");
 const packBasePath = `/__packs/site/${packHash}`;
-const packUrl = new URL(
-	`${packBasePath}/pack.json`,
-	process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
-).href;
+const packUrl = new URL(`${packBasePath}/pack.json`, siteOrigin).href;
 const siteContent = SiteContentSchema.parse(
 	readSiteContentFn({
 		pack,
@@ -59,10 +57,8 @@ export default defineConfig(({ command }) => {
 
 	return {
 		cacheDir: fileURLToPath(new URL("./.out/cache/vite", import.meta.url)),
-		base:
-			isDev
-				? "/"
-				: `${(process.env.SERAKKI_APP_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
+		// Only a build for an explicit origin pins asset URLs to it; local builds stay root-relative.
+		base: isDev || process.env.SERAKKI_APP_ORIGIN === undefined ? "/" : `${siteOrigin}/`,
 		server: {
 			host: "127.0.0.1",
 			port: 4173,
@@ -83,6 +79,7 @@ export default defineConfig(({ command }) => {
 		},
 		define: {
 			__SITE_CONTENT__: JSON.stringify(siteContent),
+			"import.meta.env.SITE_ORIGIN": JSON.stringify(siteOrigin),
 		},
 		resolve: {
 			alias: {
@@ -130,7 +127,7 @@ export default defineConfig(({ command }) => {
 				// The sitemap lists every prerendered page except the embedded demo documents, which set noindex.
 				sitemap: {
 					enabled: true,
-					host: serakkiIdentity.origin,
+					host: siteOrigin,
 				},
 				prerender: {
 					enabled: true,
@@ -143,7 +140,7 @@ export default defineConfig(({ command }) => {
 						sitemap: {
 							images: [
 								{
-									loc: `${serakkiIdentity.origin}/media/serakki-social.png`,
+									loc: `${siteOrigin}/media/serakki-social.png`,
 								},
 							],
 						},
@@ -171,6 +168,18 @@ export default defineConfig(({ command }) => {
 					})),
 				],
 			}),
+			{
+				name: "serakki-robots",
+				apply: "build",
+				applyToEnvironment: (environment) => environment.name === "client",
+				generateBundle() {
+					this.emitFile({
+						type: "asset",
+						fileName: "robots.txt",
+						source: `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}/sitemap.xml\n`,
+					});
+				},
+			},
 			nitro({
 				preset: "standard",
 				publicAssets,

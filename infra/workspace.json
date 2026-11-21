@@ -7,7 +7,8 @@
 		"mail": {
 			"region": "eu-west-1"
 		},
-		"site_label": "dev"
+		"site_label": "dev",
+		"indexable": false
 	},
 	"prod": {
 		"prefix": "serakki",
@@ -17,6 +18,7 @@
 		"mail": {
 			"region": "eu-west-1"
 		},
-		"site_label": ""
+		"site_label": "",
+		"indexable": true
 	}
 }

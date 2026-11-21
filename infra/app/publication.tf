@@ -15,7 +15,7 @@ resource "terraform_data" "publication" {
       error_message = "The immutable assets namespace requires flat bundler filenames with an eight-character content hash."
     }
   }
-  depends_on = [bunnynet_pullzone_edgerule.cdn_immutable]
+  depends_on = [bunnynet_pullzone_edgerule.cdn_immutable, bunnynet_pullzone_edgerule.noindex]
 }
 
 provider "s3sync" {

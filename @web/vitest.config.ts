@@ -44,6 +44,10 @@ export default defineConfig({
 			],
 		}),
 	],
+	define: {
+		// Route heads resolve absolute URLs when their modules load.
+		"import.meta.env.SITE_ORIGIN": JSON.stringify("http://127.0.0.1:4173"),
+	},
 	server: {
 		fs: {
 			allow: [

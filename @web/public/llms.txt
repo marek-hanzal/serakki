@@ -6,10 +6,10 @@ The website offers browser previews of Boards, production and Studio. Agent conn
 
 ## Product and documentation
 
-- [Serakki product reference](https://serakki.dev/llms-full.txt): Desktop editions, Studio, browser previews, agent tools and community links.
-- [Serakki knowledge](https://serakki.dev/wiki/llms.txt): Player guides, Studio instructions and practical examples.
+- [Serakki product reference](/llms-full.txt): Desktop editions, Studio, browser previews, agent tools and community links.
+- [Serakki knowledge](/wiki/llms.txt): Player guides, Studio instructions and practical examples.
 
 ## Legal
 
-- [License](https://serakki.dev/legal/license): Application end user license agreement.
-- [Privacy Policy](https://serakki.dev/legal/privacy)
+- [License](/legal/license): Application end user license agreement.
+- [Privacy Policy](/legal/privacy)
