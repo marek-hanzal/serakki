@@ -1,16 +1,23 @@
-// long-file: 252 lines; one Atmosphere catalogue draft: its private lighting-draft normalization, routes and edit callbacks share one draft session.
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { AtmosphereSchema } from "~/atmosphere/schema/AtmosphereSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~studio/studio-control/type/StudioFormValidationIssue";
+
+const atmospheresEntries: createCatalogEntryAccessFn.Entries<z.infer<typeof AtmosphereSchema>> = {
+	readFn: (config) => config.atmospheres,
+	writeFn: (config, atmospheres) => ({
+		...config,
+		atmospheres,
+	}),
+};
 
 export namespace useStudioAtmosphereFormController {
 	export interface Props {
@@ -96,13 +103,11 @@ export const useStudioAtmosphereFormController = ({
 }: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const [identity] = useState(() => {
-		const uid = atmosphereUid ?? newUid;
-		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
-		return {
-			uid,
-			isNew: atmosphereUid === undefined,
-			seed: atmosphere ?? {
+	const identity = useStudioCatalogEntryIdentity({
+		uid: atmosphereUid,
+		newUid,
+		seedFn: (uid) =>
+			atmosphere ?? {
 				uid,
 				title: "",
 				lighting: initialLighting ?? {
@@ -110,41 +115,11 @@ export const useStudioAtmosphereFormController = ({
 					phases: [],
 				},
 			},
-		};
 	});
-	const readDefinitionFn = useCallback(
-		(current: ProjectPayloadSchema.Type) =>
-			current.config.atmospheres.find(({ uid }) => uid === identity.uid),
+	const access = useMemo(
+		() => createCatalogEntryAccessFn(identity, atmospheresEntries),
 		[
-			identity.uid,
-		],
-	);
-	const replaceConfigFn = useCallback(
-		(
-			current: ProjectPayloadSchema.Type,
-			replacement: z.infer<typeof AtmosphereSchema> | undefined,
-		) => {
-			const atmospheres = current.config.atmospheres;
-			let next: z.infer<typeof AtmosphereSchema>[];
-			if (replacement === undefined)
-				next = atmospheres.filter(({ uid }) => uid !== identity.uid);
-			else if (identity.isNew)
-				next = [
-					...atmospheres,
-					replacement,
-				];
-			else
-				next = atmospheres.map((entry) =>
-					entry.uid === identity.uid ? replacement : entry,
-				);
-			return {
-				...serializeGameConfigFn(current.config),
-				atmospheres: next,
-			};
-		},
-		[
-			identity.uid,
-			identity.isNew,
+			identity,
 		],
 	);
 	const locations = useMemo(
@@ -186,8 +161,8 @@ export const useStudioAtmosphereFormController = ({
 		fallback: atmosphere ?? identity.seed,
 		schema: AtmosphereSchema,
 		normalizeDraftFn: normalizeAtmosphereDraftFn,
-		readDefinitionFn,
-		replaceConfigFn,
+		readDefinitionFn: access.readDefinitionFn,
+		replaceConfigFn: access.replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		route: {

@@ -1,11 +1,11 @@
-import { Cause, Exit, FileSystem, Option, Path, Result } from "effect";
+import { Exit, FileSystem, Path } from "effect";
 import { Effect } from "effect";
 import { ProjectCatalogEntrySchema } from "~studio/project-authoring/schema/ProjectCatalogEntrySchema";
 import { ProjectCatalogSchema } from "~studio/project-authoring/schema/ProjectCatalogSchema";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
 
 const encoder = new TextEncoder();
 
@@ -126,19 +126,11 @@ export const createProjectCatalogFx = Effect.fn("createProjectCatalogFx")(functi
 			);
 		}).pipe(
 			Effect.catchCause((cause) => {
-				const failure = readExactCauseFailureFn(cause);
-				if (Option.isSome(failure))
-					return Effect.fail(
-						createErrorFn(
-							"The Studio project catalog could not be saved.",
-							failure.value,
-						),
-					);
-				const error = Cause.findError(cause);
-				// Catalog callers may ignore ordinary failures; mixed causes must remain fatal.
-				return Result.isFailure(error)
-					? Effect.failCause(error.failure)
-					: Effect.die(cause);
+				return recoverExactCauseFailureFx(cause, (failure) =>
+					Effect.fail(
+						createErrorFn("The Studio project catalog could not be saved.", failure),
+					),
+				);
 			}),
 		);
 	// No catalog capability escapes before its first reconciled snapshot is published.

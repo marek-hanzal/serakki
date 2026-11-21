@@ -1,12 +1,20 @@
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
+
+const countersEntries: createCatalogEntryAccessFn.Entries<z.infer<typeof CounterSchema>> = {
+	readFn: (config) => config.counters,
+	writeFn: (config, counters) => ({
+		...config,
+		counters,
+	}),
+};
 
 export namespace useStudioCounterFormController {
 	export interface Props {
@@ -32,48 +40,19 @@ export const useStudioCounterFormController = ({
 }: useStudioCounterFormController.Props): useStudioCounterFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const [identity] = useState(() => {
-		const uid = counterUid ?? newUid;
-		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
-		return {
-			uid,
-			isNew: counterUid === undefined,
-			seed: counter ?? {
+	const identity = useStudioCatalogEntryIdentity({
+		uid: counterUid,
+		newUid,
+		seedFn: (uid) =>
+			counter ?? {
 				uid,
 				title: "",
 			},
-		};
 	});
-	const readDefinitionFn = useCallback(
-		(current: ProjectPayloadSchema.Type) =>
-			current.config.counters.find(({ uid }) => uid === identity.uid),
+	const access = useMemo(
+		() => createCatalogEntryAccessFn(identity, countersEntries),
 		[
-			identity.uid,
-		],
-	);
-	const replaceConfigFn = useCallback(
-		(
-			current: ProjectPayloadSchema.Type,
-			replacement: z.infer<typeof CounterSchema> | undefined,
-		) => {
-			const counters = current.config.counters;
-			let next: z.infer<typeof CounterSchema>[];
-			if (replacement === undefined)
-				next = counters.filter(({ uid }) => uid !== identity.uid);
-			else if (identity.isNew)
-				next = [
-					...counters,
-					replacement,
-				];
-			else next = counters.map((entry) => (entry.uid === identity.uid ? replacement : entry));
-			return {
-				...serializeGameConfigFn(current.config),
-				counters: next,
-			};
-		},
-		[
-			identity.uid,
-			identity.isNew,
+			identity,
 		],
 	);
 	const locations = useMemo(
@@ -107,8 +86,8 @@ export const useStudioCounterFormController = ({
 		isNew: identity.isNew,
 		fallback: counter ?? identity.seed,
 		schema: CounterSchema,
-		readDefinitionFn,
-		replaceConfigFn,
+		readDefinitionFn: access.readDefinitionFn,
+		replaceConfigFn: access.replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		route: {

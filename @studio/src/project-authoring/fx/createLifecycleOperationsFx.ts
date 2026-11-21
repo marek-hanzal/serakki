@@ -1,4 +1,4 @@
-// long-file: 658 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
+// long-file: 647 lines; one native project lifecycle owner: catalog discovery, materialization, admission and create/open/refresh/delete/dismiss share the managed root, lifecycle lock and accept step.
 import { match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -9,7 +9,6 @@ import {
 	Option,
 	Path,
 	PlatformError,
-	Result,
 	type Semaphore,
 } from "effect";
 
@@ -35,25 +34,15 @@ import { createProjectPathsFx } from "~studio/project-authoring/fx/createProject
 import type { ProjectCatalog } from "~studio/project-authoring/type/ProjectCatalog";
 import { readProjectFilesFx } from "~studio/project-authoring/fx/readProjectFilesFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
-
-const recoverExactFailureFx = <Failure, Value, RecoveryFailure, Requirements>(
-	cause: Cause.Cause<Failure>,
-	recoverFx: (failure: Failure) => Effect.Effect<Value, RecoveryFailure, Requirements>,
-) => {
-	const failure = readExactCauseFailureFn(cause);
-	if (Option.isSome(failure)) return recoverFx(failure.value);
-	const error = Cause.findError(cause);
-	// A mixed failure must stay fatal across invalid-card, catalog and transport typed recovery.
-	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
-};
 
 const failLifecycleOperationFx = (
 	operation: "import-json-directory" | "refresh-project" | "delete-project" | "create-project",
 	message: string,
 	cause: Cause.Cause<unknown>,
 ) =>
-	recoverExactFailureFx(cause, (failure) =>
+	recoverExactCauseFailureFx(cause, (failure) =>
 		Effect.fail(readProjectRepositoryErrorFn(operation, message, failure)),
 	);
 
@@ -224,7 +213,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					: yield* state.paths.artworkFileFx(iconUid).pipe(
 							Effect.flatMap(readVisualIconFx),
 							Effect.catchCause((cause) =>
-								recoverExactFailureFx(cause, () => Effect.succeed(undefined)),
+								recoverExactCauseFailureFx(cause, () => Effect.succeed(undefined)),
 							),
 						);
 			return {
@@ -280,7 +269,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				};
 			}).pipe(
 				Effect.catchCause((cause) =>
-					recoverExactFailureFx(cause, (failure) =>
+					recoverExactCauseFailureFx(cause, (failure) =>
 						Effect.succeed({
 							type: "failure" as const,
 							cause: failure,

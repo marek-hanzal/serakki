@@ -1,10 +1,11 @@
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
 import type { GroupSchema } from "~/group/schema/GroupSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { replaceGroupConfigFn } from "~studio/group-authoring/fn/replaceGroupConfigFn";
 import { GroupDraftSchema } from "~studio/group-authoring/schema/GroupDraftSchema";
@@ -41,17 +42,14 @@ export const useStudioGroupFormController = ({
 }: useStudioGroupFormController.Props): useStudioGroupFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const [identity] = useState(() => {
-		const uid = groupUid ?? newUid;
-		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
-		return {
-			uid,
-			isNew: groupUid === undefined,
-			seed: group ?? {
+	const identity = useStudioCatalogEntryIdentity({
+		uid: groupUid,
+		newUid,
+		seedFn: (uid) =>
+			group ?? {
 				uid,
 				title: "",
 			},
-		};
 	});
 	const readDefinitionFn = useCallback(
 		(current: ProjectPayloadSchema.Type): GroupDraftSchema.Type | undefined => {

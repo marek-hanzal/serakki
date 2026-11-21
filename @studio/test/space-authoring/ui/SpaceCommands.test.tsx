@@ -207,6 +207,6 @@ it("claims one draft save and reports its exact nonrecoverable Cause after retir
 	});
 	const exit = await vi.mocked(RendererRuntime.runPromiseExit).mock.results.at(-1)?.value;
 	if (exit === undefined || !Exit.isFailure(exit)) throw new Error("Expected execution failure.");
-	expect(diagnostic).toHaveBeenCalledExactlyOnceWith("Retired space save failed.", exit.cause);
+	expect(diagnostic).toHaveBeenCalledExactlyOnceWith("Retired space command failed.", exit.cause);
 	expect(state.navigateFn).not.toHaveBeenCalled();
 });

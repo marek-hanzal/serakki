@@ -1,4 +1,5 @@
 // long-file: 407 lines; one playlist draft: track and default-playlist intent, conflict-checked save or delete and route-owned unsaved registration share one draft session.
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import type { z } from "zod";
 import { useRouter } from "@tanstack/react-router";
 import { Cause } from "effect";
@@ -52,17 +53,14 @@ export const useStudioPlaylistFormController = ({
 }: useStudioPlaylistFormController.Props): useStudioPlaylistFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const [initial] = useState(() => {
-		const uid = playlistUid ?? newUid;
-		if (uid === undefined) throw new Error("New playlist routes require a reserved UID.");
-		return {
-			uid,
-			isNew: playlistUid === undefined,
-			value: playlist ?? {
+	const initial = useStudioCatalogEntryIdentity({
+		uid: playlistUid,
+		newUid,
+		seedFn: () =>
+			playlist ?? {
 				title: "",
 				tracks: [],
 			},
-		};
 	});
 	const { canActFn, navigateFn } = useStudioFormNavigation({
 		projectId: project.projectId,
@@ -90,13 +88,13 @@ export const useStudioPlaylistFormController = ({
 	)?.[1];
 	const source = useMemo(
 		() => ({
-			...(canonical ?? playlist ?? initial.value),
+			...(canonical ?? playlist ?? initial.seed),
 			isDefault: project.config.music?.defaultPlaylistUid === initial.uid,
 		}),
 		[
 			canonical,
 			playlist,
-			initial.value,
+			initial.seed,
 			initial.uid,
 			project.config.music?.defaultPlaylistUid,
 		],

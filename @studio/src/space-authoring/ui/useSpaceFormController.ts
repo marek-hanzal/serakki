@@ -1,10 +1,9 @@
-// long-file: 382 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
+// long-file: 364 lines; one revision-pinned Space draft: edits, validation, admitted save and unsaved-change registration share one draft session.
 import { readOutcomeSchemaIssuesFn } from "~studio/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { useStudioFormNavigation } from "~studio/authoring-shell/ui/useStudioFormNavigation";
 import { readStudioProjectSourceFx } from "~studio/authoring-session/fx/readStudioProjectSourceFx";
 import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
-import { Cause, Exit, Option } from "effect";
-import { readProjectCommandFailureFn } from "~studio/project-authoring/fn/readProjectCommandFailureFn";
+import { Cause } from "effect";
 import { ProjectRepositoryError } from "~studio/project-authoring/error/ProjectRepositoryError";
 import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useExclusiveAction } from "~studio/studio-control/ui/useExclusiveAction";
@@ -17,9 +16,9 @@ import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
 import { useStudioUnsavedChangesRegistration } from "~studio/authoring-session/ui/useStudioUnsavedChangesRegistration";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~studio/project-authoring/fx/saveProjectConfigFx";
 import { useStudioDraftSession } from "~studio/authoring-session/ui/useStudioDraftSession";
+import { useStudioDraftWrite } from "~studio/authoring-session/ui/useStudioDraftWrite";
 import { ProjectOperationError } from "~studio/project-authoring/error/ProjectOperationError";
 import type { z } from "zod";
 
@@ -147,6 +146,10 @@ export const useSpaceFormController = ({
 		missing,
 	});
 	const renderCurrentFn = session.captureFn();
+	const writeFn = useStudioDraftWrite({
+		commandName: "space",
+		isCurrentFn: renderCurrentFn,
+	});
 	const candidate = readSpaceSaveValueFn(value);
 	const validation = SpaceSchema.safeParse(candidate);
 	const validationIssues = validation.success
@@ -218,15 +221,7 @@ export const useSpaceFormController = ({
 						value: project,
 					},
 					readSourceFn: async () => {
-						const exit = await RendererRuntime.runPromiseExit(
-							readStudioProjectSourceFx(project.projectId),
-						);
-						if (Exit.isFailure(exit))
-							throw Option.getOrElse(
-								readProjectCommandFailureFn(exit.cause),
-								() => exit.cause,
-							);
-						const fresh = exit.value;
+						const fresh = await writeFn(readStudioProjectSourceFx(project.projectId));
 						if (
 							!initial.isNew &&
 							!fresh.config.spaces?.some((entry) => entry.uid === value.uid)
@@ -249,7 +244,7 @@ export const useSpaceFormController = ({
 								message: issues[0]?.message ?? "Space references are invalid.",
 							});
 						const authored = serializeGameConfigFn(fresh.config);
-						const exit = await RendererRuntime.runPromiseExit(
+						return writeFn(
 							saveProjectConfigFx({
 								projectId: project.projectId,
 								expectedRevision: token,
@@ -266,18 +261,6 @@ export const useSpaceFormController = ({
 								},
 							}),
 						);
-						if (Exit.isFailure(exit)) {
-							const expected = readProjectCommandFailureFn(exit.cause);
-							// The draft owner suppresses retired write rejections, so diagnostics must settle here.
-							if (
-								!isCurrentFn() &&
-								Option.isNone(expected) &&
-								!Cause.hasInterruptsOnly(exit.cause)
-							)
-								console.error("Retired space save failed.", exit.cause);
-							throw Option.getOrElse(expected, () => exit.cause);
-						}
-						return exit.value;
 					},
 				});
 				if (!attempt.saved) return false;
@@ -295,10 +278,8 @@ export const useSpaceFormController = ({
 				) {
 					if (isCurrentFn()) setErrorFn(cause.message);
 				} else {
-					const exactCause = Cause.isCause(cause) ? cause : Cause.die(cause);
-					if (isCurrentFn()) setFailureFn(exactCause);
-					else if (!Cause.hasInterruptsOnly(exactCause))
-						console.error("Retired space save failed.", exactCause);
+					if (isCurrentFn())
+						setFailureFn(Cause.isCause(cause) ? cause : Cause.die(cause));
 				}
 				return false;
 			} finally {
@@ -317,6 +298,7 @@ export const useSpaceFormController = ({
 			claimFn,
 			releaseFn,
 			readActiveFn,
+			writeFn,
 		],
 	);
 

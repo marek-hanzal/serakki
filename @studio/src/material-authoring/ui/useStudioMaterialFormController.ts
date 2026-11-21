@@ -1,11 +1,19 @@
 import { useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
-import { serializeGameConfigFn } from "~studio/game-config/fn/serializeGameConfigFn";
+import { createCatalogEntryAccessFn } from "~studio/authoring-session/fn/createCatalogEntryAccessFn";
 import { useStudioCatalogEntryDraft } from "~studio/authoring-session/ui/useStudioCatalogEntryDraft";
+import { useStudioCatalogEntryIdentity } from "~studio/authoring-session/ui/useStudioCatalogEntryIdentity";
 import { useStudioProject } from "~studio/authoring-session/ui/useStudioProject";
-import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { readStudioFormValidationErrorFn } from "~studio/studio-control/fn/readStudioFormValidationErrorFn";
+
+const materialsEntries: createCatalogEntryAccessFn.Entries<MaterialSchema.Type> = {
+	readFn: (config) => config.materials,
+	writeFn: (config, materials) => ({
+		...config,
+		materials,
+	}),
+};
 
 export namespace useStudioMaterialFormController {
 	export interface Props {
@@ -63,47 +71,20 @@ export const useStudioMaterialFormController = ({
 }: useStudioMaterialFormController.Props): useStudioMaterialFormController.Output => {
 	const project = useStudioProject();
 	const router = useRouter();
-	const [identity] = useState(() => {
-		const uid = materialUid ?? newUid;
-		if (uid === undefined) throw new Error("New authoring routes require a reserved UID.");
-		return {
-			uid,
-			isNew: materialUid === undefined,
-			seed: material ?? {
+	const identity = useStudioCatalogEntryIdentity({
+		uid: materialUid,
+		newUid,
+		seedFn: (uid) =>
+			material ?? {
 				uid,
 				title: "",
 				artworkUid: 0,
 			},
-		};
 	});
-	const readDefinitionFn = useCallback(
-		(current: ProjectPayloadSchema.Type) =>
-			current.config.materials.find(({ uid }) => uid === identity.uid),
+	const access = useMemo(
+		() => createCatalogEntryAccessFn(identity, materialsEntries),
 		[
-			identity.uid,
-		],
-	);
-	const replaceConfigFn = useCallback(
-		(current: ProjectPayloadSchema.Type, replacement: MaterialSchema.Type | undefined) => {
-			const materials = current.config.materials;
-			let next: MaterialSchema.Type[];
-			if (replacement === undefined)
-				next = materials.filter(({ uid }) => uid !== identity.uid);
-			else if (identity.isNew)
-				next = [
-					...materials,
-					replacement,
-				];
-			else
-				next = materials.map((entry) => (entry.uid === identity.uid ? replacement : entry));
-			return {
-				...serializeGameConfigFn(current.config),
-				materials: next,
-			};
-		},
-		[
-			identity.uid,
-			identity.isNew,
+			identity,
 		],
 	);
 	const locations = useMemo(
@@ -135,8 +116,8 @@ export const useStudioMaterialFormController = ({
 		fallback: material ?? identity.seed,
 		schema: MaterialSchema,
 		normalizeDraftFn: normalizeMaterialDraftFn,
-		readDefinitionFn,
-		replaceConfigFn,
+		readDefinitionFn: access.readDefinitionFn,
+		replaceConfigFn: access.replaceConfigFn,
 		listLocation: locations.list,
 		detailLocation: locations.detail,
 		route: {

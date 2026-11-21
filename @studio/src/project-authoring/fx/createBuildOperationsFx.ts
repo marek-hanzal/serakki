@@ -1,7 +1,7 @@
-// long-file: 294 lines; one project build capability: build, version save and exact artifact reads share the operations permit, project lock, platform services and project-relative diagnostic errors.
+// long-file: 289 lines; one project build capability: build, version save and exact artifact reads share the operations permit, project lock, platform services and project-relative diagnostic errors.
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
-import { Cause, FileSystem, Option, Path, Result } from "effect";
+import { FileSystem, Path } from "effect";
 import { Data, Effect, type Semaphore } from "effect";
 
 import type { LoadedProjectState } from "~studio/project-authoring/type/LoadedProjectState";
@@ -20,7 +20,7 @@ import { GameDiagnosticsSchema } from "~studio/game-config-diagnostic/schema/Gam
 
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~studio/game-version/schema/VersionPartsSchema";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { EngineImage } from "~/engine-worker/service/EngineImage";
 
@@ -268,20 +268,15 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 				);
 			}).pipe(
 				Effect.catchCause((cause) => {
-					const failure = readExactCauseFailureFn(cause);
-					if (Option.isSome(failure))
-						return Effect.fail(
+					return recoverExactCauseFailureFx(cause, (failure) =>
+						Effect.fail(
 							createBuildErrorFn(
 								"read-project-build",
 								`Studio project ${projectId} build could not be read.`,
-								failure.value,
+								failure,
 							),
-						);
-					const error = Cause.findError(cause);
-					// Mixed artifact or consumer failures stay fatal across typed transport recovery.
-					return Result.isFailure(error)
-						? Effect.failCause(error.failure)
-						: Effect.die(cause);
+						),
+					);
 				}),
 			),
 		);

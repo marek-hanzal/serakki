@@ -1,6 +1,6 @@
-import { Cause, Clock, Data, Effect, FileSystem, Option, Result } from "effect";
+import { Cause, Clock, Data, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { recoverExactCauseFailureFx } from "~/application-diagnostics/fx/recoverExactCauseFailureFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { cleanupFilesystemPendingFileFx } from "~/filesystem-write/fx/cleanupFilesystemPendingFileFx";
 import { OpaqueIdSchema } from "~/game-value/schema/OpaqueIdSchema";
@@ -38,19 +38,16 @@ class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 }
 
 const failSaveFilesFx = (operation: string, cause: Cause.Cause<unknown>) => {
-	const failure = readExactCauseFailureFn(cause);
-	if (Option.isSome(failure))
-		return Effect.fail(
-			failure.value instanceof GameSaveFilesError
-				? failure.value
+	return recoverExactCauseFailureFx(cause, (failure) =>
+		Effect.fail(
+			failure instanceof GameSaveFilesError
+				? failure
 				: new GameSaveFilesError({
 						operation,
-						cause: failure.value,
+						cause: failure,
 					}),
-		);
-	const error = Cause.findError(cause);
-	// Mixed failures bypass typed recovery without discarding their sibling reasons.
-	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+		),
+	);
 };
 
 interface Props {
