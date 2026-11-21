@@ -55,6 +55,12 @@ export function Credits() {
 							</a>
 						</dd>
 					</div>
+					<div className="border-t border-border-dark pt-5">
+						<dt className="mb-2 text-muted">Open-source software</dt>
+						<dd className="m-0 text-xl font-semibold text-paper">
+							<a href="/licenses/THIRD-PARTY-NOTICES.txt">Third-party notices</a>
+						</dd>
+					</div>
 				</dl>
 			</article>
 		</SiteShell>

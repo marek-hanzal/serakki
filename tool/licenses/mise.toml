@@ -1,0 +1,49 @@
+[tools]
+node = "26.13.0"
+npm = "12.2.2"
+"npm:@biomejs/biome" = "2.6.6"
+"npm:typescript" = "7.1.0-beta"
+"npm:dependency-cruiser" = { version = "18.7.2", npm_args = "typescript@6.0.3" }
+"npm:jscpd" = "5.4.2"
+"npm:knip" = "6.46.1"
+
+[settings]
+npm.package_manager = "npm"
+
+[tasks.install]
+dir = "{{ config_root }}"
+run = "npm ci"
+
+[tasks.compile]
+dir = "{{ config_root }}"
+run = "node src/compile.ts"
+
+[tasks.verify]
+dir = "{{ config_root }}"
+run = "node src/compile.ts --check"
+
+[tasks.typecheck]
+dir = "{{ config_root }}"
+run = "mise exec npm:typescript -- tsc --noEmit --noUnusedLocals --noUnusedParameters"
+
+[tasks.lint]
+dir = "{{ config_root }}"
+run = "biome lint ."
+
+[tasks.deps]
+dir = "{{ config_root }}"
+run = "depcruise src --output-type err-long"
+
+[tasks.jscpd]
+dir = "{{ config_root }}"
+run = "jscpd --config jscpd.json"
+
+[tasks.knip]
+dir = "{{ config_root }}"
+run = [
+  "knip",
+  "knip --production --include files,exports,nsExports,types,nsTypes,enumMembers,namespaceMembers,duplicates",
+]
+
+[tasks.check]
+depends = ["knip", "typecheck", "lint", "deps", "jscpd", "verify"]

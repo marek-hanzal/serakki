@@ -27,10 +27,6 @@ extraResources:
     to: licenses
     filter:
       - '**/*'
-  - from: .out/desktop/licenses
-    to: licenses
-    filter:
-      - '**/*'
   - from: ../EULA.md
     to: licenses/EULA.md
   - from: ../PRIVACY.md

@@ -1,0 +1,9 @@
+{
+	"threshold": 0,
+	"minLines": 8,
+	"minTokens": 80,
+	"mode": "mild",
+	"path": ["src"],
+	"ignore": ["**/*.test.ts", "**/*.test.tsx", "**/*.d.ts"],
+	"ignorePattern": ["(?m)^import\\s[^;]*\\sfrom\\s[\"'][^\"'\\r\\n]+[\"'];"]
+}

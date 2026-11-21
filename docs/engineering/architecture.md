@@ -87,7 +87,7 @@ Each application owns its data root ([`createSerakkiUserDataPathsFn`](../../@gam
 - `application-build` owns Game's immutable `game|mini` edition; Start, Electron and pack preparation must use the same mode ([development.md](development.md#application-builds)). Mini reads only its bundled default and rejects registrations; Studio has no edition.
 - Studio ships the matching CLI executable outside ASAR; the Game payload contains no CLI.
 - `EULA.md` and `PRIVACY.md` own application legal text; desktop packages copy them with third-party notices into `licenses/` without an acceptance flow.
-- Every shipped Vite or electron-vite build, Web Workers included, reports its third-party packages through [`createThirdPartyNotices`](../../@game/vite.license.ts). Game and Studio package their app and Electron reports into `licenses/`, Studio adds the CLI's report as `licenses/cli/`, and Web publishes its client report at `/licenses/THIRD-PARTY-NOTICES.txt`.
+- [`tool/licenses`](../../tool/licenses/README.md) compiles the one third-party notices file every distribution ships, [`licenses/THIRD-PARTY-NOTICES.txt`](../../licenses/THIRD-PARTY-NOTICES.txt), from the Game, Studio, Web and CLI lockfiles and the hand-kept notices [`licenses/licenses.txt`](../../licenses/licenses.txt) lists. Desktop packages copy it into `licenses/` and Web publishes it at `/licenses/THIRD-PARTY-NOTICES.txt`. Shipped code that no lockfile package carries, such as a runtime, a native library or a library pre-bundled inside a package, needs a hand-kept notice.
 
 ## Public website publication
 

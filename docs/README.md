@@ -59,4 +59,5 @@ Every other domain is found with `ls @game/src`, `ls @studio/src` or `ls @web/sr
 | MCP knowledge topics | [`docs/mcp`](mcp/overview.md) via [`KnowledgeCatalog`](../@studio/src/authoring-mcp/constant/KnowledgeCatalog.ts) |
 | Benchmarks | [Engine benchmark](engineering/development.md#engine-benchmark), [`benchmark/results.tsv`](../benchmark/results.tsv) |
 | Engine gameplay parity | [`tool/parity`](../tool/parity/README.md) |
+| Third-party notices | [`tool/licenses`](../tool/licenses/README.md), [`licenses/licenses.txt`](../licenses/licenses.txt) |
 | Website publication | [infra](../infra/README.md), [web](domains/web.md) |

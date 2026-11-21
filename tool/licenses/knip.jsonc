@@ -1,0 +1,9 @@
+{
+	"$schema": "https://unpkg.com/knip@6.46.1/schema.json",
+	"project": ["src/**/*.ts!"],
+	"includeEntryExports": true,
+	"dependency-cruiser": true,
+	"entry": ["src/compile.ts!"],
+	"treatConfigHintsAsErrors": true,
+	"treatTagHintsAsErrors": true
+}

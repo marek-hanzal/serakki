@@ -22,7 +22,7 @@ lock = "serakki-desktop"
 shell = "{{ os(macos='sh -c', windows='powershell -Command') }}"
 run = [
  "rimraf .out/desktop/public",
- '''cpy '**/*' {% if os() == 'windows' %}'{{ [config_root, '.out/desktop/public/licenses'] | join_path | replace(from="'", to="''") }}'{% else %}{{ [config_root, '.out/desktop/public/licenses'] | join_path | quote }}{% endif %} --cwd=resources/licenses --base=cwd''',
+ "cpy ../licenses/THIRD-PARTY-NOTICES.txt .out/desktop/public/licenses/ --flat",
  "cpy ../.pr/brand/serakki-logo.png .out/desktop/public/ --flat --rename=hero.png",
  "cpy assets/icon-512.png .out/desktop/public/ --flat",
 ]

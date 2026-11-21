@@ -25,4 +25,5 @@ run = [
   "mise -C @cli run check",
   "mise -C tool/benchmark run check",
   "mise -C tool/parity run check",
+  "mise -C tool/licenses run check",
 ]

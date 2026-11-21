@@ -48,7 +48,10 @@ run = [
 [tasks.legal]
 dir = "{{ config_root }}"
 depends = ["clean"]
-run = "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat"
+run = [
+  "cpy ../EULA.md ../PRIVACY.md .out/site/public/legal --flat",
+  "cpy ../licenses/THIRD-PARTY-NOTICES.txt .out/site/public/licenses/ --flat",
+]
 
 [tasks.wiki]
 dir = "{{ config_root }}"
@@ -62,6 +65,8 @@ depends = ["wasm", "media", "legal", "wiki"]
 run = [
   "./node_modules/.bin/vite build --app",
   "pagefind --site .out/build/client --glob 'wiki/**/*.html' --root-selector '.wiki-document'",
+  # The wiki loads only Pagefind's component UI; the other UI bundles would ship Svelte and mark.js unnoticed.
+  "rimraf .out/build/client/pagefind/pagefind-ui.js .out/build/client/pagefind/pagefind-ui.css .out/build/client/pagefind/pagefind-modular-ui.js .out/build/client/pagefind/pagefind-modular-ui.css .out/build/client/pagefind/pagefind-highlight.js",
 ]
 
 [tasks.dev]

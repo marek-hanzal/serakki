@@ -28,7 +28,6 @@ export default defineConfig(({ mode }) => ({
 		format: "es",
 	},
 	build: {
-		license: { fileName: "licenses/THIRD-PARTY-NOTICES.txt" },
 		rolldownOptions: {
 			checks: {
 				moduleLevelDirective: false,

@@ -16,11 +16,16 @@ Hanušová. These people, tools, and projects have helped make it possible.
 - **Development assistance:** OpenAI's GPT models, including GPT-5.4, GPT-5.5, GPT-5.6, GPT-6, and Astra.
 - **Other application foundations and interface tools:** [Electron](https://www.electronjs.org/), [React](https://react.dev/), [TanStack](https://tanstack.com/), and [Lucide](https://lucide.dev/), among others. [`package.json`](@game/package.json) and the lockfile record the actual dependency set and versions; each dependency keeps its own license.
 
-The build-generated [third-party software licenses and notices](https://serakki.dev/licenses/THIRD-PARTY-NOTICES.txt)
-are available from the website's Credits page and in desktop `licenses/` resources.
-The report includes the installed production dependency trees, including worker,
-server and desktop components; some listed components are used only during build
-or in another Serakki distribution. Static notices live in [`public/licenses/`](@game/resources/licenses).
+Every Serakki distribution ships the same third-party notices,
+[`licenses/THIRD-PARTY-NOTICES.txt`](licenses/THIRD-PARTY-NOTICES.txt): the
+license files of every package locked for the Game, Studio, Web and CLI modules,
+build-time packages included and platform-specific build bindings excluded, then
+hand-kept notices for the native engine, runtimes, codecs and pre-bundled
+libraries that no package carries. Each desktop application keeps it in the `licenses/` folder of its
+installed resources, and Electron's and Chromium's license files ship with the
+Electron runtime in each application. The website publishes it at
+[`/licenses/THIRD-PARTY-NOTICES.txt`](https://serakki.dev/licenses/THIRD-PARTY-NOTICES.txt),
+linked from its Credits page.
 
 Credits are thanks and source references, not a transfer of rights or a
 replacement for any third-party license. Serakki's own terms are in [`LICENSE`](LICENSE).
