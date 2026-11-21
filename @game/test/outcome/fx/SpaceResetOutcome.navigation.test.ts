@@ -104,3 +104,41 @@ it("publishes the rebuilt notice and the live cue when a completion navigates to
 		),
 	);
 });
+
+it("initializes and then resets the same global when a completion first navigates to it", async () => {
+	const { paid, advance, after, entered } = await Effect.runPromise(
+		Effect.scoped(rebuildFx(false)),
+	);
+	expect(paid.spaces.some(({ creatingDef }) => creatingDef === U.remote)).toBe(false);
+	const target = after.spaces.find(({ creatingDef }) => creatingDef === U.remote);
+	if (target === undefined)
+		throw new Error("The completion did not initialize the target Space.");
+
+	expect(advance.events).toMatchObject([
+		{
+			type: "job:completed",
+			jobId: paid.jobs[0]?.id,
+		},
+		{
+			type: "space:init",
+			space: target.id,
+			spaceUid: U.remote,
+		},
+		{
+			type: "space:reset",
+			space: target.id,
+			spaceUid: U.remote,
+		},
+		{
+			type: "current-space:changed",
+			previousSpace: paid.currentSpace,
+			currentSpace: target.id,
+		},
+	]);
+	expect(after.jobs).toEqual([]);
+	expect(after.currentSpace).toBe(target.id);
+	expect(entered.liveCurrentSpaceChanged).toEqual({
+		sequence: entered.readSequence,
+		initialized: true,
+	});
+});

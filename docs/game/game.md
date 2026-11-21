@@ -24,7 +24,8 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 - An explicit Space reset replaces exactly one instance atomically. Its Items, Jobs and schedules are discarded without refunds, completion Outcomes or timer outputs; fresh identities are created from the selected definition through the same concrete Board operations. Rooms owned by discarded identities are destroyed recursively.
 - Reset preserves the instance's identity and Inventory binding; its active definition may change and its Atmosphere override clears. A viewed instance that survives stays viewed; other instances keep their exact state.
-- A `space-reset` Outcome chooses the rebuilding `spaceUid` and an optional global `targetSpaceUid`; omitted, it targets the captured Outcome origin instance. A named target must already have an initialized global row; reset never creates one.
+- A `space-reset` Outcome rebuilds from `spaceUid`. With no `targetSpaceUid`, it targets the captured Outcome origin instance. With `targetSpaceUid`, it looks up that global instance when the reset is applied. An earlier Outcome in the same attempt can initialize the target by navigating to it. If the target is still uninitialized when reset runs, the attempt is rejected.
+- A completion that initializes a Space by entering it and then resets it emits `space:init` followed by `space:reset` for the same instance.
 - Outcomes keep authored order: a later reset discards earlier outputs in that instance. Cleanup obligations of destroyed identities are dropped, never resurrected.
 
 ### Queries and reach
@@ -231,7 +232,7 @@ The gameplay rules the engine executes, as invariants that span engine owners. [
 
 ### Ordered application and Move
 
-- The selected plan resolves completely **before any Outcome is applied**: Item quantities, Move's Self and target selector, Space destinations, Inventory owner and definition identities, and each reset's exact target. Inventory allocation waits until application, when the owner must still exist.
+- Planning resolves Item quantities, Move's Self and target selector, Space destination selectors, Inventory owner and definition identities, and [Space reset](#space-reset) definition references before application. Inventory allocation waits until application, when the owner must still exist.
 - One application boundary applies placement, Move, Remove, navigation, Space reset, Order, Time, Atmosphere and Playlist in authored order inside the owning attempt. The last applied navigation, Time, Atmosphere or Playlist selection wins; later rejection rolls back the attempt. Conditions are never re-evaluated against the intermediate draft.
 - If an Inventory created earlier in the same transaction is destroyed, later Outcomes anchored there are skipped.
 - Move advances actual Self toward its optional target selector ([`Movement`](../../@engine/src/movement/movement.hpp) owns routing). It is available only in Production and Intervals, so a contact cannot synchronously start another Move. Routing reads the evolving draft only when that Move is reached.
