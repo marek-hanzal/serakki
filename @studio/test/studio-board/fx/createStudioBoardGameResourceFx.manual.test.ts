@@ -1,33 +1,16 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Deferred, Effect, Exit, Fiber, Layer, SubscriptionRef } from "effect";
+import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
+import { Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { afterEach, vi } from "vitest";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
-import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 });
-
-const HostLayer = Layer.mergeAll(
-	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
-	Layer.succeed(ApplicationDiagnostics, {
-		writeApplicationLogFx: () => Effect.void,
-		writeDiagnosticRecordFx: () => Effect.void,
-	}),
-	Layer.succeed(ProjectResourceUrls, {
-		openSessionFx: () =>
-			Effect.succeed({
-				readUrlFn: () => "test:board",
-			}),
-	}),
-);
 
 describe("Studio Board Manual settlement", () => {
 	for (const mode of [
@@ -42,7 +25,7 @@ describe("Studio Board Manual settlement", () => {
 				const modeEntered = yield* Deferred.make<void>();
 				const releaseMode = yield* Deferred.make<void>();
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provide(HostLayer),
+					Effect.provide(StudioBoardTestHostLayer),
 				);
 				try {
 					yield* owner.syncFx(project);
@@ -145,7 +128,7 @@ describe("Studio Board Manual settlement", () => {
 				const modeEntered = yield* Deferred.make<void>();
 				const releaseMode = yield* Deferred.make<void>();
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provide(HostLayer),
+					Effect.provide(StudioBoardTestHostLayer),
 				);
 				try {
 					yield* owner.syncFx(project);

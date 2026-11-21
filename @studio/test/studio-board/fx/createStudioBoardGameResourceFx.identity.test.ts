@@ -9,7 +9,7 @@ import { Effect, SubscriptionRef } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 it.effect(
 	"rejects a UI mode and Tick retained for a replaced Board even when project revision is unchanged",

@@ -11,7 +11,7 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 export const createFixtureFn = async (

@@ -4,7 +4,7 @@ import { Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 import { CameraEvent } from "~/game-scene/constant/CameraEvent";
 import { BoardCommandSchema } from "~studio/studio-command/schema/BoardCommandSchema";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 import { createFixtureFn } from "./createClientStudioCommandBridgeFx.board.test/fixture";
 import { createBoardDirectionFx } from "~studio/studio-command/fx/createBoardDirectionFx";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";

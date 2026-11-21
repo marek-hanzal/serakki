@@ -2,7 +2,7 @@ import { Effect, SubscriptionRef } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createFixtureFn } from "~test/studio-command/fx/createClientStudioCommandBridgeFx.board.test/fixture";
-import { failedCreationProject } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("resets into an explicit Space without changing Project Start, and rejects an unknown Space before retiring the live game", async () => {
@@ -12,8 +12,8 @@ it("resets into an explicit Space without changing Project Start, and rejects an
 	if (template === undefined) throw new Error("Missing synthetic Space.");
 	const spaceUid = 4000000001;
 	const project = {
-		...failedCreationProject,
-		revision: failedCreationProject.revision + 1,
+		...studioBoardTestProject,
+		revision: studioBoardTestProject.revision + 1,
 		config: prepareGameConfigFn({
 			...studioTestPayload.config,
 			spaces: [

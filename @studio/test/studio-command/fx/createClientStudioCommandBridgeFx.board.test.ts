@@ -1,7 +1,7 @@
 import { Cause, Deferred, Effect, SubscriptionRef } from "effect";
 import { expect, it, vi } from "vitest";
 import { createFixtureFn } from "./createClientStudioCommandBridgeFx.board.test/fixture";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 it("reports a real Board defect as unknown execution while retaining its exact Cause inside the runtime", async () => {
 	const fixture = await createFixtureFn();

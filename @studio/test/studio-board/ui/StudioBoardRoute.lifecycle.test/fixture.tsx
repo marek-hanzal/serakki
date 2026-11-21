@@ -7,15 +7,15 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { GameLanguageContext } from "~/game-language/ui/GameLanguageContext";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
-import { failedCreationProject } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
 
 const initialProject = {
-	...failedCreationProject,
+	...studioBoardTestProject,
 	config: {
-		...failedCreationProject.config,
+		...studioBoardTestProject.config,
 		meta: {
-			...failedCreationProject.config.meta,
-			id: failedCreationProject.projectId,
+			...studioBoardTestProject.config.meta,
+			id: studioBoardTestProject.projectId,
 		},
 	},
 };

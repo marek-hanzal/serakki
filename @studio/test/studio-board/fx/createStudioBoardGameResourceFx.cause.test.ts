@@ -1,15 +1,15 @@
 import { afterEach, vi } from "vitest";
+import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import { Cause, Effect, Exit, Layer, SubscriptionRef } from "effect";
+import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import * as BoardGameFactory from "~studio/studio-board/fx/createStudioBoardGameFx";
 import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
-import { failedCreationProject as project } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -33,20 +33,6 @@ const interceptDisposal = (
 			}),
 		),
 	);
-
-const HostLayer = Layer.mergeAll(
-	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
-	Layer.succeed(ApplicationDiagnostics, {
-		writeApplicationLogFx: () => Effect.void,
-		writeDiagnosticRecordFx: () => Effect.void,
-	}),
-	Layer.succeed(ProjectResourceUrls, {
-		openSessionFx: () =>
-			Effect.succeed({
-				readUrlFn: () => "test:board",
-			}),
-	}),
-);
 
 const expectCauseFn = (exit: Exit.Exit<unknown, unknown>, cause: Cause.Cause<unknown>) => {
 	if (Exit.isSuccess(exit)) throw new Error("Expected nonrecoverable failure.");
@@ -82,7 +68,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 									attempts += 1;
 								}).pipe(Effect.andThen(Effect.failCause(cause))),
 						}),
-						Effect.provide(HostLayer),
+						Effect.provide(StudioBoardTestHostLayer),
 					);
 					expectCauseFn(yield* Effect.exit(owner.syncFx(project)), cause);
 					const failed = yield* SubscriptionRef.get(owner.state);
@@ -123,7 +109,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 					),
 				);
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provide(HostLayer),
+					Effect.provide(StudioBoardTestHostLayer),
 				);
 				yield* owner.syncFx(project);
 				const replacement = {
@@ -156,7 +142,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 				Effect.provideService(ProjectResourceUrls, {
 					openSessionFx: () => Effect.interrupt,
 				}),
-				Effect.provide(HostLayer),
+				Effect.provide(StudioBoardTestHostLayer),
 			);
 			const result = yield* Effect.exit(owner.syncFx(project));
 			expect(Exit.isFailure(result) && Cause.hasInterruptsOnly(result.cause)).toBe(true);
@@ -187,7 +173,7 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 					),
 				);
 				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provide(HostLayer),
+					Effect.provide(StudioBoardTestHostLayer),
 				);
 				yield* owner.syncFx(project);
 				const exit = yield* Effect.exit(owner.shutdownFx);

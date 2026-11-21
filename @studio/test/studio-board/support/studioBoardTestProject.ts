@@ -6,9 +6,9 @@ import {
 	studioTestPayload,
 } from "~test/project-authoring/support/studioTestPayload";
 
-/** Small project used to isolate failed Board game creation and release. */
-export const failedCreationProject: ProjectPayloadSchema.Type = {
-	projectId: "failed-studio-board",
+/** Small authored project shared by Board lifecycle and command tests. */
+export const studioBoardTestProject: ProjectPayloadSchema.Type = {
+	projectId: "studio-board",
 	title: studioTestPayload.config.meta.title,
 	version: {
 		major: 1,

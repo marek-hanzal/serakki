@@ -1,31 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Cause, Effect, Exit, Layer, SubscriptionRef } from "effect";
+import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
+import { Cause, Effect, Exit, SubscriptionRef } from "effect";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
-import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 import { afterEach, vi } from "vitest";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 
 afterEach(() => vi.unstubAllGlobals());
-
-const HostLayer = Layer.mergeAll(
-	Layer.succeed(RendererLifecycle, IdleRendererLifecycle),
-	Layer.succeed(ApplicationDiagnostics, {
-		writeApplicationLogFx: () => Effect.void,
-		writeDiagnosticRecordFx: () => Effect.void,
-	}),
-	Layer.succeed(ProjectResourceUrls, {
-		openSessionFx: () =>
-			Effect.succeed({
-				readUrlFn: () => "test:board",
-			}),
-	}),
-);
 
 describe("Board batch Cause boundary", () => {
 	for (const [label, cause] of [
@@ -59,7 +42,7 @@ describe("Board batch Cause boundary", () => {
 					const transport = yield* createGameWorkerTransportFixtureFx();
 					vi.stubGlobal("Worker", transport.Worker);
 					const owner = yield* createStudioBoardGameResourceFx().pipe(
-						Effect.provide(HostLayer),
+						Effect.provide(StudioBoardTestHostLayer),
 					);
 					try {
 						yield* owner.syncFx(project);
@@ -113,7 +96,7 @@ describe("Board batch Cause boundary", () => {
 		Effect.gen(function* () {
 			const transport = yield* createGameWorkerTransportFixtureFx();
 			vi.stubGlobal("Worker", transport.Worker);
-			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(HostLayer));
+			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 			try {
 				yield* owner.syncFx(project);
 				const before = yield* SubscriptionRef.get(owner.state);

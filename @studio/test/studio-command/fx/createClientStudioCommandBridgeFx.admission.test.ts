@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { expect, it, vi } from "vitest";
 import { createFixtureFn } from "./createClientStudioCommandBridgeFx.board.test/fixture";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 it.each([
 	"open",

@@ -1,4 +1,4 @@
-// long-file: 289 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
+// long-file: 286 lines; one live Board toolbar scenario: template and time edits on a real worker session share one harness.
 // @vitest-environment jsdom
 
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
@@ -24,7 +24,7 @@ import { StudioBoardToolbar } from "~studio/studio-board/ui/StudioBoardToolbar";
 
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 
-import { failedCreationProject } from "../fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
 
 vi.mock("~studio/authoring-shell/ui/StudioHistoryBackButton", () => ({
 	StudioHistoryBackButton: () => null,
@@ -51,7 +51,7 @@ vi.mock("@tanstack/react-router", async (originalFn) => ({
 				routeId: "/_app/studio/$projectId/board",
 				fullPath: "/studio/$projectId/board",
 				params: {
-					projectId: "failed-studio-board",
+					projectId: "studio-board",
 				},
 				search: {},
 			},
@@ -76,11 +76,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("edits the live template and time without changing the saved project or gameplay mode", async () => {
 	const project = {
-		...failedCreationProject,
+		...studioBoardTestProject,
 		config: prepareGameConfigFn({
-			...serializeGameConfigFn(failedCreationProject.config),
+			...serializeGameConfigFn(studioBoardTestProject.config),
 			spaces: [
-				...failedCreationProject.config.spaces!,
+				...studioBoardTestProject.config.spaces!,
 				{
 					atmosphereUid: U.atmosphere,
 					mask: [],

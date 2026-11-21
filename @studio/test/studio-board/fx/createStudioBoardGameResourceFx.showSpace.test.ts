@@ -6,7 +6,7 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
-import { failedCreationProject as base } from "./createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as base } from "~test/studio-board/support/studioBoardTestProject";
 import { StudioTestUids as U } from "~test/project-authoring/support/studioTestPayload";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 

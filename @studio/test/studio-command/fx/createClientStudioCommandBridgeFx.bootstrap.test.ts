@@ -15,7 +15,7 @@ import { StudioProjectReplacementEpochAtom } from "~studio/authoring-session/ato
 import { createStudioBoardGameResourceFx } from "~studio/studio-board/fx/createStudioBoardGameResourceFx";
 import { ProjectRepository } from "~studio/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";

@@ -13,7 +13,7 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
-import { failedCreationProject as project } from "~test/studio-board/fx/createStudioBoardGameResourceFx.release.test/failedCreationProject";
+import { studioBoardTestProject as project } from "~test/studio-board/support/studioBoardTestProject";
 
 const diagnostics = Effect.runSync(createTestApplicationDiagnosticsFx(() => undefined));
 const games: StudioBoardGame[] = [];

@@ -1,12 +1,13 @@
+// long-file: 769 lines; Board owner lifecycle scenarios share one Worker transport stub, the project builders and the remote-room bootstrap.
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import { StudioBoardTestHostLayer } from "~test/studio-board/support/StudioBoardTestHostLayer";
+import { studioBoardTestProject } from "~test/studio-board/support/studioBoardTestProject";
 import type { StudioBoardGameResource } from "~studio/studio-board/service/StudioBoardGameResource";
 import type { ProjectPayloadSchema } from "~studio/project-authoring/schema/ProjectPayloadSchema";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~studio/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~studio/project-resource/fx/createHttpProjectResourceUrlsFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope, SubscriptionRef } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -22,24 +23,12 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
-import {
-	StudioTestUids as U,
-	studioTestResources,
-	studioTestPayload,
-} from "~test/project-authoring/support/studioTestPayload";
+import { StudioTestUids as U, studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 const createProject = (revision: number): ProjectPayloadSchema.Type => ({
-	projectId: "studio-board",
-	title: studioTestPayload.config.meta.title,
-	version: {
-		major: 1,
-		minor: 0,
-	},
-	createdAtMs: 1,
+	...studioBoardTestProject,
 	updatedAtMs: revision + 1,
 	revision,
-	config: prepareGameConfigFn(studioTestPayload.config),
-	resources: studioTestResources,
 });
 
 const createRemoteProject = (revision: number): ProjectPayloadSchema.Type => ({
@@ -254,27 +243,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 
 	it("waits for the newly rendered Board scene before capturing after reset", async () => {
 		const owner = await Effect.runPromise(
-			createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			),
+			createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer)),
 		);
 		const project = createProject(1);
 		await Effect.runPromise(owner.syncFx(project));
@@ -398,21 +367,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		"fails and retires an unsettled screenshot at its deadline, skipping the later Board command",
 		() =>
 			Effect.gen(function* () {
-				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-					Effect.provideService(
-						ProjectResourceUrls,
-						Effect.runSync(
-							createHttpProjectResourceUrlsFx({
-								baseUrl: "http://localhost/api",
-							}),
-						),
-					),
-					Effect.provideService(
-						ApplicationDiagnostics,
-						Effect.runSync(createTestApplicationDiagnosticsFx(() => undefined)),
-					),
-				);
+				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 				const project = createProject(1);
 				yield* owner.syncFx(project);
 				const state = yield* SubscriptionRef.get(owner.state);
@@ -469,195 +424,9 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			}),
 	);
 
-	it.effect("stops a batch at its first failed step without undoing its earlier template", () =>
-		Effect.gen(function* () {
-			const owner = yield* createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			);
-			const project = createRemoteProject(1);
-			yield* owner.syncFx(project);
-			const ready = yield* SubscriptionRef.get(owner.state);
-			if (ready.type !== "ready") throw new Error("Missing ready Board.");
-			const remoteSpace = yield* initializeRemoteFx(owner, ready.resource.game);
-			const result = yield* owner.runCommandsFx(project, [
-				{
-					id: "mode-6",
-					type: "mode",
-					data: {
-						mode: "manual",
-					},
-				},
-				{
-					id: "reset_space-7",
-					type: "reset_space",
-					data: {
-						spaceUid: U.initial,
-						space: remoteSpace,
-					},
-				},
-				{
-					id: "reset_space-8",
-					type: "reset_space",
-					data: {
-						spaceUid: 999991,
-						space: remoteSpace,
-					},
-				},
-				{
-					id: "must-not-run",
-					type: "board",
-					data: {},
-				},
-			]);
-			expect(result.status).toBe("failed");
-			expect(
-				result.steps.map(({ id, status }) => ({
-					id,
-					status,
-				})),
-			).toEqual([
-				{
-					id: "mode-6",
-					status: "success",
-				},
-				{
-					id: "reset_space-7",
-					status: "success",
-				},
-				{
-					id: "reset_space-8",
-					status: "failed",
-				},
-				{
-					id: "must-not-run",
-					status: "skipped",
-				},
-			]);
-			const state = yield* SubscriptionRef.get(owner.state);
-			if (state.type !== "ready") throw new Error("Board is missing.");
-			const remote = yield* requestGameWorkerFx({
-				game: state.resource.game,
-				request: {
-					op: "board.read",
-					payload: {
-						space: remoteSpace,
-					},
-				},
-			});
-			expect(remote.value).toMatchObject({
-				kind: "ready",
-				board: {
-					spaceUid: U.initial,
-				},
-			});
-			const instances = yield* requestGameWorkerFx({
-				game: state.resource.game,
-				request: {
-					op: "studio.instances",
-					payload: {},
-				},
-			});
-			const water = instances.value.instances[0];
-			if (water === undefined) throw new Error("Missing live fixture Item.");
-			const transferred = yield* owner.runCommandsFx(project, [
-				{
-					id: "fixture-transfer",
-					type: "relocate_item",
-					data: {
-						itemId: water.itemId,
-						targetSpace: remoteSpace,
-						x: 1,
-						y: 0,
-					},
-				},
-				{
-					id: "observe-transfer",
-					type: "instances",
-					data: {
-						itemIds: [
-							water.itemId,
-						],
-					},
-				},
-			]);
-			expect(transferred.steps[0]).toMatchObject({
-				status: "success",
-				type: "relocate_item",
-				result: {
-					itemId: water.itemId,
-					previousLocation: water.location,
-					location: {
-						space: remoteSpace,
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				},
-			});
-			expect(transferred.steps[1]).toMatchObject({
-				status: "success",
-				type: "instances",
-				result: {
-					instances: [
-						{
-							itemId: water.itemId,
-							location: {
-								space: remoteSpace,
-								position: {
-									x: 1,
-									y: 0,
-								},
-							},
-						},
-					],
-				},
-			});
-
-			yield* owner.releaseCurrentFx;
-		}),
-	);
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
-			const owner = yield* createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			);
+			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 			const project = createRemoteProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -766,27 +535,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 	);
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
-			const owner = yield* createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			);
+			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -873,27 +622,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const releaseGate = yield* Deferred.make<void>();
 			const releaseEntered = yield* Deferred.make<void>();
-			const owner = yield* createStudioBoardGameResourceFx().pipe(
-				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			);
+			const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 
 			yield* owner.syncFx(createProject(1));
 			const initial = yield* SubscriptionRef.get(owner.state);
@@ -961,27 +690,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 						}),
 					),
 				);
-				const owner = yield* createStudioBoardGameResourceFx().pipe(
-					Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
-					Effect.provideService(
-						ProjectResourceUrls,
-						Effect.runSync(
-							createHttpProjectResourceUrlsFx({
-								baseUrl: "http://localhost/api",
-							}),
-						),
-					),
-					Effect.provideService(
-						ApplicationDiagnostics,
-						Effect.runSync(
-							createTestApplicationDiagnosticsFx(() =>
-								typeof window === "undefined"
-									? undefined
-									: readTestRendererApiFn()?.diagnostics,
-							),
-						),
-					),
-				);
+				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(StudioBoardTestHostLayer));
 
 				yield* owner.syncFx(createProject(1));
 				yield* owner.syncFx(createProject(2));
@@ -1027,24 +736,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					...IdleRendererLifecycle,
 					subscribeSimulationPauseFx,
 				}),
-				Effect.provideService(
-					ProjectResourceUrls,
-					Effect.runSync(
-						createHttpProjectResourceUrlsFx({
-							baseUrl: "http://localhost/api",
-						}),
-					),
-				),
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
+				Effect.provide(StudioBoardTestHostLayer),
 			);
 
 			yield* owner.syncFx(createProject(1));
