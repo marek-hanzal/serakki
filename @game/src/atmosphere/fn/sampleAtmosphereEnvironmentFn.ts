@@ -5,7 +5,7 @@ import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLighting
 import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 
-/** Identical spatial sample for canonical facts, artwork and the ground light field. */
+/** Identical spatial presentation sample for artwork and the ground light field. */
 export const sampleAtmosphereEnvironmentFn = (
 	environment: AtmosphereEnvironment,
 	time: GameTimeSchema.Type,

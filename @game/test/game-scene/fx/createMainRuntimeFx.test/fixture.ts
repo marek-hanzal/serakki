@@ -1,3 +1,4 @@
+// long-file: 539 lines; one mocked owner graph for createMainRuntimeFx: every scene owner records its acquisition and close order through shared state.
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import { createGamePresentationFx } from "~/playable-game/fx/createGamePresentationFx";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -55,12 +56,6 @@ const state = vi.hoisted(() => ({
 	captureExtract: vi.fn<() => Promise<string>>(),
 }));
 
-export const captureControl: {
-	fatalError: ReturnType<GameEngine["getFatalErrorFn"]>;
-} = {
-	fatalError: null,
-};
-
 export const closeControl: {
 	barrierFx: Effect.Effect<void>;
 	readonly failures: Map<string, Cause.Cause<never>>;
@@ -112,7 +107,7 @@ const frames = {
 	reportCriticalFailureFn: () => undefined,
 } satisfies DemandFrameLoop;
 
-export const applicationControl: {
+const applicationControl: {
 	frames: DemandFrameLoop;
 } = {
 	frames,
@@ -351,7 +346,7 @@ export const transition: GameSceneFrame = {
 		},
 	},
 };
-export const snapshotControl = {
+const snapshotControl = {
 	current: transition,
 };
 const unavailable = () => {
@@ -441,7 +436,7 @@ const game = {
 			interaction: null,
 		},
 	}),
-	getFatalErrorFn: () => captureControl.fatalError,
+	getFatalErrorFn: () => null,
 	observeBoardFn: () => () => state.closed.push("board-view"),
 	subscribeViewFn: (listenerFn: () => void) => {
 		state.transitionFn = (frame) => {
@@ -502,7 +497,6 @@ export const resetSceneMocksFn = () => {
 	});
 	state.lightingSettled = true;
 	state.playbackRunning = false;
-	captureControl.fatalError = null;
 	state.failAt = "";
 	closeControl.barrierFx = Effect.void;
 	closeControl.failures.clear();

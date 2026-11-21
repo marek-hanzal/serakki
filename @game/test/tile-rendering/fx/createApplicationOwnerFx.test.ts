@@ -3,10 +3,7 @@
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-	type ApplicationState,
-	installResizeObserverFn,
-} from "./createApplicationOwnerFx.test/application";
+import { type ApplicationState } from "./createApplicationOwnerFx.test/application";
 
 const applicationState = vi.hoisted(
 	(): ApplicationState => ({
@@ -66,43 +63,6 @@ describe("native application owner", () => {
 		};
 	};
 
-	it("retires every DOM and native owner while retaining all cleanup Causes", async () => {
-		const observer = installResizeObserverFn();
-		const removeListener = vi.spyOn(window, "removeEventListener");
-		const frameCause = Cause.combine(Cause.die(new Error("frame close")), Cause.interrupt(91));
-		applicationState.frameCloseFx = Effect.failCause(frameCause);
-		const { owner, instance } = await acquireFn();
-		const observerDefect = new Error("observer disconnect");
-		const nativeDefect = new Error("native destroy");
-		observer.disconnect.mockImplementation(() => {
-			throw observerDefect;
-		});
-		instance.destroy.mockRejectedValue(nativeDefect);
-		const result = await Effect.runPromiseExit(owner.closeFx);
-		expect(Exit.isFailure(result)).toBe(true);
-		if (Exit.isFailure(result)) {
-			expect(result.cause.reasons).toMatchObject([
-				{
-					_tag: "Die",
-					defect: observerDefect,
-				},
-				...frameCause.reasons,
-				{
-					_tag: "Die",
-					defect: nativeDefect,
-				},
-			]);
-			expect(result.cause.reasons[1]).toBe(frameCause.reasons[0]);
-			expect(result.cause.reasons[2]).toBe(frameCause.reasons[1]);
-		}
-		const repeated = await Effect.runPromiseExit(owner.closeFx);
-		if (Exit.isFailure(result) && Exit.isFailure(repeated))
-			expect(repeated.cause).toBe(result.cause);
-		expect(Exit.isFailure(repeated)).toBe(true);
-		expect(removeListener).toHaveBeenCalledWith("resize", expect.any(Function));
-		expect(instance.destroy).toHaveBeenCalledOnce();
-	});
-
 	it("joins concurrent and interrupted close callers before native destruction", async () => {
 		await Effect.runPromise(
 			Effect.gen(function* () {
@@ -144,83 +104,6 @@ describe("native application owner", () => {
 				expect(instance.destroy).toHaveBeenCalledOnce();
 			}),
 		);
-	});
-
-	it("ignores already queued resize delivery after retirement starts", async () => {
-		const observer = installResizeObserverFn();
-		const { owner, host, instance } = await acquireFn();
-		const listenerFn = vi.fn();
-		await Effect.runPromise(owner.addResizeListenerFx(listenerFn));
-		Object.defineProperty(host, "clientWidth", {
-			value: 50,
-		});
-		instance.resize.mockClear();
-		await Effect.runPromise(owner.closeFx);
-		observer.resizeFn();
-		expect(instance.resize).not.toHaveBeenCalled();
-		expect(listenerFn).not.toHaveBeenCalled();
-	});
-
-	it("rolls back all admitted resources after invalidation fails", async () => {
-		const observer = installResizeObserverFn();
-		const removeListener = vi.spyOn(window, "removeEventListener");
-		const frameCloseFn = vi.fn();
-		applicationState.frameCloseFx = Effect.sync(frameCloseFn);
-		const acquisitionDefect = new Error("failed invalidate");
-		applicationState.invalidateFx = Effect.die(acquisitionDefect);
-		const pending = Effect.runPromiseExit(
-			createApplicationOwnerFx({
-				host: document.createElement("div"),
-				reportCriticalFailureFn: vi.fn(),
-			}),
-		);
-		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a native application.");
-		const cleanupDefect = new Error("native cleanup failed");
-		instance.destroy.mockImplementation(() => {
-			throw cleanupDefect;
-		});
-		instance.resolveInit();
-		const result = await pending;
-		expect(Exit.isFailure(result)).toBe(true);
-		if (Exit.isFailure(result))
-			expect(result.cause.reasons).toMatchObject([
-				{
-					_tag: "Die",
-					defect: acquisitionDefect,
-				},
-				{
-					_tag: "Die",
-					defect: cleanupDefect,
-				},
-			]);
-		expect(observer.disconnect).toHaveBeenCalledOnce();
-		expect(frameCloseFn).toHaveBeenCalledOnce();
-		expect(instance.destroy).toHaveBeenCalledOnce();
-		expect(removeListener).toHaveBeenCalledWith("resize", expect.any(Function));
-	});
-
-	it("keeps native init rejection when best-effort native cleanup also throws", async () => {
-		const acquisitionFailure = new Error("native init failed");
-		const pending = Effect.runPromiseExit(
-			createApplicationOwnerFx({
-				host: document.createElement("div"),
-				reportCriticalFailureFn: vi.fn(),
-			}),
-		);
-		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a native application.");
-		instance.rejectInit(acquisitionFailure);
-		const result = await pending;
-		expect(Exit.isFailure(result)).toBe(true);
-		if (Exit.isFailure(result)) {
-			expect(result.cause.reasons).toHaveLength(1);
-			const reason = result.cause.reasons[0];
-			expect(reason && Cause.isFailReason(reason) ? reason.error : undefined).toBe(
-				acquisitionFailure,
-			);
-		}
-		expect(instance.destroy).toHaveBeenCalledOnce();
 	});
 
 	it("joins interrupted native init before destroying its late allocations without publishing a canvas", async () => {

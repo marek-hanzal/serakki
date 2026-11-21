@@ -1,17 +1,13 @@
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 
 export namespace readItemHoverKindFn {
 	export type Result = "grab" | "action" | "wait";
 }
 
-/** An available explicit shortcut previews its action; ordinary running-job hover still waits. */
+/** A running Job waits before either idle cue; an available shortcut previews its action. */
 export const readItemHoverKindFn = (
 	item: Pick<TileActorItem, "shortcutAvailable" | "running">,
-	intent: MainActivationIntent = "detail",
 ): readItemHoverKindFn.Result => {
-	const available = item.shortcutAvailable;
-	if (available && intent === "primary") return "action";
 	if (item.running) return "wait";
-	return available ? "action" : "grab";
+	return item.shortcutAvailable ? "action" : "grab";
 };

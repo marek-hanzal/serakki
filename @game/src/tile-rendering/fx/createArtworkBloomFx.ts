@@ -1,19 +1,9 @@
 import { Effect } from "effect";
-import {
-	CustomBlending,
-	AddEquation,
-	OneFactor,
-	SrcAlphaFactor,
-	ZeroFactor,
-	Mesh,
-	MeshBasicMaterial,
-	PlaneGeometry,
-	type MeshBasicNodeMaterial,
-	type Texture,
-} from "three/webgpu";
+import type { Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
 import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+import { createAdditiveOverlayFx } from "~/tile-rendering/fx/createAdditiveOverlayFx";
 
 export namespace createArtworkBloomFx {
 	export interface Owner {
@@ -29,25 +19,7 @@ export namespace createArtworkBloomFx {
 export const createArtworkBloomFx = Effect.fn("createArtworkBloomFx")(function* (
 	primary: Mesh<PlaneGeometry, MeshBasicNodeMaterial>,
 ) {
-	const halo = new Mesh(
-		new PlaneGeometry(1, 1),
-		new MeshBasicMaterial({
-			fog: false,
-			transparent: true,
-			depthWrite: false,
-			depthTest: false,
-			blending: CustomBlending,
-			blendEquation: AddEquation,
-			blendSrc: SrcAlphaFactor,
-			blendDst: OneFactor,
-			blendSrcAlpha: ZeroFactor,
-			blendDstAlpha: OneFactor,
-			toneMapped: false,
-		}),
-	);
-	halo.layers.set(1);
-	halo.visible = false;
-	primary.parent?.add(halo);
+	const halo = yield* createAdditiveOverlayFx(primary);
 	return {
 		updateFx: Effect.fnUntraced(function* (input) {
 			const admitted = match(input)

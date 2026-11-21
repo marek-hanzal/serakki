@@ -1,3 +1,4 @@
+// long-file: 675 lines; one controller harness: fake canvas, animator, surface, preview and Worker gesture ports wired into a single mounted MainDragController.
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -203,12 +204,10 @@ export const mountController = ({
 		work?.();
 	};
 	const animations: ActorAnimator.Animation[] = [];
-	const presentationWrites: ActorAnimator.Write[] = [];
 	const dropTargetReads: Array<{
 		readonly x: number;
 		readonly y: number;
 	}> = [];
-	const hitActorReads = vi.fn();
 	const transientActorLayer = new Group();
 	vi.spyOn(transientActorLayer, "add");
 	const actor = createDragActor(item);
@@ -248,18 +247,12 @@ export const mountController = ({
 		x: 10,
 		y: 20,
 	};
-	const actorPoses = new Map<number, typeof currentActorPose>();
-	let currentDropTargetX = 1;
 	let currentOccupant: TileActorItem | null = null;
-	let targetFactsFailure: unknown | null = null;
 	const onActivate = vi.fn();
 	const onSettledDrop = vi.fn();
 	const reportCriticalFailureFn = vi.fn();
 	const dropFeedback = vi.fn();
-	const hoverFeedback = vi.fn();
 	const isPoseActive = vi.fn(() => false);
-	const isSwapLiftActive = vi.fn(() => false);
-	const isTraveling = vi.fn(() => false);
 	const releasePointerCapture = canvas.releasePointerCapture;
 	const dispatchCanvasEvent = vi.fn<(event: CustomEvent) => void>();
 	const nativeDispatchFn = canvas.dispatchEvent.bind(canvas);
@@ -338,12 +331,9 @@ export const mountController = ({
 			}),
 		closeFx: Effect.void,
 		isChannelActiveFx: (_actor, channel) =>
-			Effect.sync(() =>
-				channel === "pose" ? isPoseActive() : channel === "swap-lift" && isSwapLiftActive(),
-			),
+			Effect.sync(() => channel === "pose" && isPoseActive()),
 		setFx: (write) =>
 			Effect.sync(() => {
-				presentationWrites.push(write);
 				if (write.channel === "assistance-opacity")
 					write.actor.assistanceOpacity = write.alpha;
 				if (write.channel !== "pose") return;
@@ -362,7 +352,7 @@ export const mountController = ({
 	let drag: GameViewSchema.Interaction | null = null;
 	let sourceItemId = item.id;
 	const sourceByGesture = new Map<number, number>();
-	let assistance: Extract<
+	const assistance: Extract<
 		GameViewSchema.Interaction,
 		{
 			state: "active";
@@ -468,18 +458,14 @@ export const mountController = ({
 	} as unknown as GameEngine;
 	const surface = {
 		readHitActorFx: () =>
-			Effect.sync(() => {
-				hitActorReads();
-				return (
+			Effect.sync(
+				() =>
 					pointerHitActor ??
-					(currentOccupant === null ? null : (actors.get(currentOccupant.id) ?? null))
-				);
-			}),
-		readActorPoseFx: (actorItem: TileActorItem) =>
-			Effect.succeed(actorPoses.get(actorItem.id) ?? currentActorPose),
+					(currentOccupant === null ? null : (actors.get(currentOccupant.id) ?? null)),
+			),
+		readActorPoseFx: () => Effect.succeed(currentActorPose),
 		readTargetFactsFx: (x: number, y: number) =>
 			Effect.sync(() => {
-				if (targetFactsFailure !== null) throw targetFactsFailure;
 				dropTargetReads.push({
 					x,
 					y,
@@ -487,7 +473,7 @@ export const mountController = ({
 				return {
 					commandTarget: currentCommandTarget,
 					occupant: currentOccupant,
-					stableKey: `${currentDropTargetX}:${currentOccupant?.id ?? "empty"}:${currentOccupant?.itemUid ?? "none"}`,
+					stableKey: `1:${currentOccupant?.id ?? "empty"}:${currentOccupant?.itemUid ?? "none"}`,
 					target: {
 						layout: {
 							cellSize: 80,
@@ -498,13 +484,13 @@ export const mountController = ({
 							x: 0,
 							y: 0,
 						},
-						x: currentDropTargetX,
+						x: 1,
 						y: 0,
 					},
 				};
 			}),
 		renderDropFeedbackFx: (target, kind) => Effect.sync(() => dropFeedback(target, kind)),
-		renderHoverFeedbackFx: (target) => Effect.sync(() => hoverFeedback(target)),
+		renderHoverFeedbackFx: () => Effect.void,
 		transientActorLayer,
 	} satisfies MainInteractionSurface;
 	const onRejectedDrop = vi.fn();
@@ -571,7 +557,7 @@ export const mountController = ({
 				dragThreshold: 6,
 				dropSubmission,
 				game,
-				isTravelingFx: () => Effect.sync(isTraveling),
+				isTravelingFx: () => Effect.succeed(false),
 				onActivateFn: onActivate,
 				surface,
 			}).pipe(
@@ -596,22 +582,13 @@ export const mountController = ({
 		actorEvents,
 		actors,
 		animations,
-		animateActor,
 		isPoseActive,
-		isSwapLiftActive,
-		isTraveling,
 		canonicalItems,
-		cancelAnimation,
-		cancelChannel,
 		controller,
-		dropPresentation,
 		dropSubmission,
 		dropFeedback,
-		hoverFeedback,
 		dropTargetReads,
-		hitActorReads,
 		dispatchCanvasEvent,
-		finishCursorGrab,
 		flushFrame,
 		keyboardTarget,
 		onActivate,
@@ -619,7 +596,6 @@ export const mountController = ({
 		onPendingDropChange,
 		onDrop,
 		onRejectedDrop,
-		presentationWrites,
 		releasePointerCapture,
 		removeCanvasListener,
 		reportCriticalFailureFn,
@@ -627,14 +603,8 @@ export const mountController = ({
 		setActorPose: (pose: typeof currentActorPose) => {
 			currentActorPose = pose;
 		},
-		setItemActorPose: (itemId: number, pose: typeof currentActorPose) => {
-			actorPoses.set(itemId, pose);
-		},
 		setCommandTarget: (target: typeof currentCommandTarget) => {
 			currentCommandTarget = target;
-		},
-		setDropTargetX: (x: number) => {
-			currentDropTargetX = x;
 		},
 		setOccupant: (occupant: TileActorItem | null) => {
 			currentOccupant = occupant;
@@ -660,19 +630,6 @@ export const mountController = ({
 		publishPreviewFn,
 		publishDragFn: (value: GameViewSchema.Interaction | null) => {
 			drag = value;
-		},
-		setAssistance: (enabled: boolean, candidateItemIds: number[]) => {
-			assistance = {
-				enabled,
-				candidateItemIds,
-			};
-			if (drag?.state === "active") drag.assistance = assistance;
-		},
-		setItem: (nextItem: TileActorItem) => {
-			actor.item = nextItem;
-		},
-		setTargetFactsFailure: (cause: unknown | null) => {
-			targetFactsFailure = cause;
 		},
 		startCursorGrab,
 		onReturnSettledFn,

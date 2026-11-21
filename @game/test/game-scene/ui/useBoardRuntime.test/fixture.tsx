@@ -193,7 +193,6 @@ export const renderBoardFn = async ({
 		readyFn,
 		runtimes,
 		renderFn,
-		unmountFn: () => root.render(null),
 		readMenuFn: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");
 			return menu;

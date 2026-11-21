@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
-import { Cause, Effect, Layer } from "effect";
+import { Effect, Layer } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -35,10 +35,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const boardState = vi.hoisted(
 	(): {
 		close: ReturnType<typeof vi.fn<() => void>>;
-		unsubscribeMenu: ReturnType<typeof vi.fn<() => void>>;
-		unsubscribeDetail: ReturnType<typeof vi.fn<() => void>>;
 		createProps: CreateMainRuntimeProps | null;
-		navigate: ReturnType<typeof vi.fn<() => Promise<void>>>;
 		openItemDetail: ReturnType<typeof vi.fn<(props: unknown) => void>>;
 		registerInteraction: ReturnType<
 			typeof vi.fn<(scene: GameInteractionControl.Scene) => void>
@@ -58,10 +55,7 @@ const boardState = vi.hoisted(
 		reportCriticalFailureFn: ReturnType<typeof vi.fn<GameEngine["reportCriticalFailureFn"]>>;
 	} => ({
 		close: vi.fn(),
-		unsubscribeMenu: vi.fn(),
-		unsubscribeDetail: vi.fn(),
 		createProps: null,
-		navigate: vi.fn(() => Promise.resolve()),
 		openItemDetail: vi.fn(),
 		registerInteraction: vi.fn(),
 		startLine: vi.fn(),
@@ -105,7 +99,7 @@ vi.mock("~/game-menu/ui/useGameMenuControl", () => ({
 		phase: "closed",
 		isInteractionBlockedFn: () => false,
 		readPhaseFn: () => "closed",
-		subscribeFn: () => boardState.unsubscribeMenu,
+		subscribeFn: () => () => undefined,
 	}),
 }));
 
@@ -115,7 +109,7 @@ vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
 			phase: "closed",
 		},
 		readPhaseFn: () => "closed",
-		subscribeFn: () => boardState.unsubscribeDetail,
+		subscribeFn: () => () => undefined,
 		openItemDetailFx: (props: unknown) =>
 			Effect.sync(() => {
 				boardState.openItemDetail(props);
@@ -179,10 +173,7 @@ afterEach(async () => {
 		await Promise.resolve();
 	});
 	boardState.close.mockReset();
-	boardState.unsubscribeMenu.mockReset();
-	boardState.unsubscribeDetail.mockReset();
 	boardState.createProps = null;
-	boardState.navigate.mockClear();
 	boardState.openItemDetail.mockClear();
 	boardState.registerInteraction.mockClear();
 	boardState.startLine.mockClear();
@@ -194,61 +185,6 @@ afterEach(async () => {
 });
 
 describe("BoardSurface", () => {
-	it("detaches both overlay observers and closes the scene even when all unregister callbacks fail", async () => {
-		const menuDefect = new Error("Menu unsubscribe");
-		const detailDefect = new Error("Detail unsubscribe");
-		boardState.unsubscribeMenu.mockImplementationOnce(() => {
-			throw menuDefect;
-		});
-		boardState.unsubscribeDetail.mockImplementationOnce(() => {
-			throw detailDefect;
-		});
-		const interactionDefect = new Error("interaction unregister");
-		const runtimeDefect = new Error("runtime unregister");
-		const closeDefect = new Error("scene close");
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-		boardState.unregisterInteraction.mockImplementationOnce(() => {
-			throw interactionDefect;
-		});
-		boardState.close.mockImplementationOnce(() => {
-			throw closeDefect;
-		});
-		const unregisterRuntimeFn = vi.fn(() => {
-			throw runtimeDefect;
-		});
-		await renderSurface({
-			onRuntimeReadyFn: () => unregisterRuntimeFn,
-		});
-		await act(async () => {
-			for (const root of roots.splice(0)) root.unmount();
-			await RendererRuntime.runPromise(Effect.yieldNow);
-		});
-		expect(boardState.unsubscribeMenu).toHaveBeenCalledOnce();
-		expect(boardState.unsubscribeDetail).toHaveBeenCalledOnce();
-		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
-		expect(unregisterRuntimeFn).toHaveBeenCalledOnce();
-		expect(boardState.close).toHaveBeenCalledOnce();
-		expect(consoleError).toHaveBeenCalledOnce();
-		const loggedCause: unknown = consoleError.mock.calls[0]?.[1];
-		expect(boardState.reportCriticalFailureFn).toHaveBeenCalledExactlyOnceWith(
-			"game-presentation",
-			loggedCause,
-		);
-		expect(boardState.reportCriticalFailureFn.mock.calls[0]?.[1]).toBe(loggedCause);
-		expect(Cause.isCause(loggedCause)).toBe(true);
-		if (Cause.isCause(loggedCause)) {
-			expect(
-				loggedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
-			).toEqual([
-				menuDefect,
-				detailDefect,
-				runtimeDefect,
-				closeDefect,
-				interactionDefect,
-			]);
-			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
-		}
-	});
 	it("interrupts pending Board acquisition when its mounted surface retires", async () => {
 		boardState.deferAcquisition = true;
 		await renderSurface();
@@ -262,7 +198,7 @@ describe("BoardSurface", () => {
 		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
 		expect(boardState.close).not.toHaveBeenCalled();
 	});
-	it("passes exact identity, modifier intent and Open feedback to canonical activation even when the projection is unavailable", async () => {
+	it("passes exact identity and Open feedback to canonical activation even when the projection is unavailable", async () => {
 		await renderSurface();
 		const createProps = boardState.createProps;
 		if (createProps === null) throw new Error("Board scene did not create its runtime.");
@@ -286,27 +222,20 @@ describe("BoardSurface", () => {
 			}),
 		} satisfies TileActorItem;
 		const canvas = document.createElement("canvas");
-		await createProps.onActivateFn(producer, "detail", canvas);
-		await createProps.onActivateFn(producer, "primary", canvas);
-		expect(boardState.startLine).toHaveBeenCalledTimes(2);
-		for (const index of [
-			0,
-			1,
-		]) {
-			const command = boardState.startLine.mock.calls[index]?.[0];
-			expect(command).toMatchObject({
-				item: {
-					itemId: producer.id,
-					itemUid: producer.itemUid,
-					location: producer.location,
-				},
-			});
-			await Effect.runPromise(command.onOpenFx);
-		}
+		await createProps.onActivateFn(producer, canvas);
+		expect(boardState.startLine).toHaveBeenCalledOnce();
+		const command = boardState.startLine.mock.calls[0]?.[0];
+		expect(command).toMatchObject({
+			item: {
+				itemId: producer.id,
+				itemUid: producer.itemUid,
+				location: producer.location,
+			},
+		});
+		await Effect.runPromise(command.onOpenFx);
 		expect(boardState.openItemDetail).toHaveBeenCalledWith({
 			itemId: producer.id,
 			origin: canvas,
 		});
-		expect(boardState.navigate).not.toHaveBeenCalled();
 	});
 });

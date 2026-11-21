@@ -34,7 +34,7 @@ const readFrameFn = (
 	shadowCapacity,
 });
 
-/** Shared spatially uniform daily lighting for engine facts and scene presentation. */
+/** Spatially uniform daily lighting shared by the Board scene and the Studio preview; presentation only. */
 export const readAtmosphereLightingFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	gameTime: GameTimeSchema.Type,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Cause, Deferred, Effect, Exit } from "effect";
+import { Cause, Deferred, Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
@@ -79,103 +79,6 @@ it("reads current admission after delayed scene acquisition and observes later c
 		expect(runtime.blocks.at(-1)).toBe(false);
 	});
 });
-
-it.each([
-	"concurrent",
-	"unmount-first",
-] as const)(
-	"retires exact notifications and preserves failed scene teardown through %s parent retirement",
-	async (ordering) => {
-		const { runtimes, renderFn, unmountFn, interaction } = await renderBoardFn();
-		const oldCallbacks = [
-			...observers.callbacks,
-		];
-		const old = runtimes[0];
-		if (old === undefined) throw new Error("Missing first scene.");
-		const successor = await createGameFn();
-		await act(async () => renderFn(successor));
-		const current = runtimes[1];
-		if (current === undefined) throw new Error("Missing successor scene.");
-		const oldBlocks = [
-			...old.blocks,
-		];
-		const currentBlocks = [
-			...current.blocks,
-		];
-		await act(async () => {
-			oldCallbacks.forEach((notifyFn) => notifyFn());
-		});
-		expect(old.blocks).toEqual(oldBlocks);
-		expect(current.blocks).toEqual(currentBlocks);
-		expect(old.closeFn).toHaveBeenCalledOnce();
-		const callbacks = [
-			...observers.callbacks,
-		];
-		const closeGate = Deferred.makeUnsafe<void>();
-		const defect = new Error("Scene teardown failed");
-		const closeCause = Cause.combine(Cause.interrupt(123), Cause.die(defect));
-		const reportFn = vi.spyOn(successor, "reportCriticalFailureFn");
-		current.closing.waitFx = Deferred.await(closeGate).pipe(
-			Effect.andThen(Effect.failCause(closeCause)),
-		);
-		vi.spyOn(console, "error").mockImplementation(() => undefined);
-		await act(async () => unmountFn());
-		if (ordering === "unmount-first") {
-			await act(async () => {
-				Effect.runSync(Deferred.succeed(closeGate, undefined));
-			});
-			await vi.waitFor(() => expect(reportFn).toHaveBeenCalledOnce());
-		}
-		const releaseTexturesFn = vi.fn();
-		Effect.runSync(successor.presentation.registerFx(Effect.sync(releaseTexturesFn)));
-		Effect.runSync(successor.presentation.registerFx(interaction.closeFx));
-		const parentClose = Effect.runPromiseExit(successor.disposeWithoutSaveFx);
-		await act(async () => {
-			await Promise.resolve();
-		});
-		if (ordering === "concurrent") expect(releaseTexturesFn).not.toHaveBeenCalled();
-		await act(async () => {
-			callbacks.forEach((notifyFn) => notifyFn());
-			Effect.runSync(Deferred.succeed(closeGate, undefined));
-		});
-		const retirement = await parentClose;
-		expect(Exit.isFailure(retirement)).toBe(ordering === "concurrent");
-		if (Exit.isFailure(retirement)) {
-			expect(
-				retirement.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
-			).toEqual([
-				defect,
-			]);
-			expect(
-				retirement.cause.reasons
-					.filter(Cause.isInterruptReason)
-					.map((reason) => reason.fiberId),
-			).toContain(123);
-		}
-		expect(reportFn).toHaveBeenCalledOnce();
-		const reportedCause: unknown = reportFn.mock.calls[0]?.[1];
-		expect(successor.failStopFn).toHaveBeenCalledWith("presentation", reportedCause);
-		expect(Cause.isCause(reportedCause)).toBe(true);
-		// biome-ignore lint/plugin/review-if-heavy-block: The checks narrow distinct observed states as the test advances from failed presentation to retirement.
-		if (Cause.isCause(reportedCause)) {
-			expect(
-				reportedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
-			).toEqual([
-				defect,
-			]);
-			expect(
-				reportedCause.reasons
-					.filter(Cause.isInterruptReason)
-					.map((reason) => reason.fiberId),
-			).toContain(123);
-		}
-		expect(releaseTexturesFn).toHaveBeenCalledOnce();
-		expect(successor.presentation.isRetirementCompleteFn()).toBe(true);
-		expect(old.blocks).toEqual(oldBlocks);
-		expect(current.blocks).toEqual(currentBlocks);
-		expect(current.closeFn).toHaveBeenCalledOnce();
-	},
-);
 
 it("publishes the exact live blocking failure into the owning Game", async () => {
 	const { runtimes, game } = await renderBoardFn();

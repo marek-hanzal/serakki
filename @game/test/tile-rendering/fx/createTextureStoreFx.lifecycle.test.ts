@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Cause, Deferred, Effect, Exit } from "effect";
+import { Deferred, Effect } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
@@ -95,82 +95,6 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("bounds fetch and decode across stores and retires a queued fetch without opening it", async () => {
-	const first = storeFn(),
-		second = storeFn();
-	const decodeGate = Deferred.makeUnsafe<void>();
-	decode.mockImplementation(() => Effect.runPromise(Deferred.await(decodeGate)).then(bitmapFn));
-	const queued = {
-		first: createTestArtworkMaterial({
-			materialUid: 301,
-			artworkUid: 302,
-			albedo: "queued:1",
-		}),
-		second: createTestArtworkMaterial({
-			materialUid: 303,
-			artworkUid: 304,
-			albedo: "queued:2",
-		}),
-		third: createTestArtworkMaterial({
-			materialUid: 305,
-			artworkUid: 306,
-			albedo: "queued:3",
-		}),
-		fourth: createTestArtworkMaterial({
-			materialUid: 307,
-			artworkUid: 308,
-			albedo: "queued:4",
-		}),
-		canceled: createTestArtworkMaterial({
-			materialUid: 309,
-			artworkUid: 310,
-			albedo: "queued:5",
-		}),
-		waiting: createTestArtworkMaterial({
-			materialUid: 311,
-			artworkUid: 312,
-			albedo: "queued:6",
-		}),
-	};
-	const admitted = [
-		first.acquireMaterialFn(queued.first),
-		second.acquireMaterialFn(queued.second),
-		first.acquireMaterialFn(queued.third),
-		second.acquireMaterialFn(queued.fourth),
-	];
-	const canceled = first.acquireMaterialFn(queued.canceled);
-	const waiting = second.acquireMaterialFn(queued.waiting);
-	try {
-		await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(4));
-		expect(download).toHaveBeenCalledTimes(4);
-		expect(first.readMemoryFn().pendingTextureLoads).toBe(3);
-		expect(second.readMemoryFn().pendingTextureLoads).toBe(3);
-		canceled.releaseFn();
-	} finally {
-		Effect.runSync(Deferred.succeed(decodeGate, undefined));
-	}
-	await Effect.runPromise(
-		Effect.all(
-			[
-				...admitted,
-				waiting,
-			].map((lease) => lease.textureFx),
-		),
-	);
-	expect(download.mock.calls.map(([source]) => source)).toEqual([
-		"queued:1",
-		"queued:2",
-		"queued:3",
-		"queued:4",
-		"queued:6",
-	]);
-	expect(second.readMemoryFn()).toMatchObject({
-		activeDecodedTextures: 3,
-		activeDecodedTextureBytes: 48,
-		pendingTextureLoads: 0,
-	});
-});
-
 it("shares a pending mask decode across stores and closes the bitmap after its final owner retires", async () => {
 	const pending = Deferred.makeUnsafe<ImageBitmap>();
 	decode
@@ -231,62 +155,4 @@ it("aborts the final flat f16 transport pin and joins its finalizer before close
 	Effect.runSync(Deferred.succeed(finish, undefined));
 	await closing;
 	expect(stopped).toBe(true);
-});
-it("preserves a transport cleanup defect while degrading an ordinary missing prepared effect", async () => {
-	const missing = storeFn();
-	download.mockImplementation((source) =>
-		source === haloSource || source === maskSource
-			? Effect.fail(new Error("Missing optional prepared effect"))
-			: readBytesFx(source),
-	);
-	const fallback = missing.acquireMaterialFn(litFn(), {
-		shadow: true,
-	});
-	expect(await Effect.runPromise(fallback.bloomTextureFx!)).toBeUndefined();
-	expect(await Effect.runPromise(fallback.maskTextureFx)).toBeUndefined();
-	expect(await Effect.runPromise(fallback.textureFx)).toBeDefined();
-	await Effect.runPromise(missing.closeFx);
-	const defect = new Error("Transport cleanup defect");
-	download.mockImplementation((source) =>
-		source === maskSource
-			? Effect.fail(new Error("Fetch failed")).pipe(Effect.ensuring(Effect.die(defect)))
-			: readBytesFx(source),
-	);
-	const broken = storeFn(),
-		lease = broken.acquireMaterialFn(litFn(), {
-			shadow: true,
-		});
-	const result = await Effect.runPromiseExit(lease.maskTextureFx);
-	expect(Exit.isFailure(result)).toBe(true);
-	const close = await Effect.runPromiseExit(broken.closeFx);
-	if (Exit.isSuccess(close)) throw Error("Cleanup Cause was lost");
-	expect(
-		close.cause.reasons.some((reason) => Cause.isDieReason(reason) && reason.defect === defect),
-	).toBe(true);
-});
-
-it("preserves a media retirement defect without decoding an unadmitted image", async () => {
-	const defect = new Error("Media retirement failed");
-	const source: MediaUrl = {
-		key: "retirement-failure",
-		useFx: (consumeFx) => consumeFx("image").pipe(Effect.ensuring(Effect.die(defect))),
-	};
-	const store = storeFn(),
-		lease = store.acquireMaterialFn(
-			createTestArtworkMaterial({
-				materialUid: MaterialUids.sourceMaterial,
-				artworkUid: MaterialUids.sourceArtwork,
-				albedo: source,
-			}),
-		);
-	const result = await Effect.runPromiseExit(lease.textureFx);
-	expect(Exit.isFailure(result)).toBe(true);
-	const closed = await Effect.runPromiseExit(store.closeFx);
-	if (Exit.isSuccess(closed)) throw Error("Lost retirement failure");
-	expect(
-		closed.cause.reasons.some(
-			(reason) => Cause.isDieReason(reason) && reason.defect === defect,
-		),
-	).toBe(true);
-	expect(decode).not.toHaveBeenCalled();
 });

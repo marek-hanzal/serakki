@@ -1,3 +1,4 @@
+// long-file: 622 lines; one fake service graph (actor store, animator, drag, presentation, surface) that every main reconciler test composes.
 import { compileSpaceTopologyFn } from "~/space/fn/compileSpaceTopologyFn";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -291,7 +292,6 @@ const createAnimator = () => {
 				Effect.sync(() => {
 					clearChannel(write.actor, write.channel);
 					writes.push(write);
-					// biome-ignore lint/plugin/no-switch: The fixture applies distinct imperative Three.js writes for each animation channel.
 					switch (write.channel) {
 						case "pose":
 							write.actor.container.position.set(write.x, write.y, 0);
@@ -449,7 +449,6 @@ export const createReconcilerHarness = ({
 	const animatorHarness = createAnimator();
 	const dragHarness = createDrag();
 	const presentationHarness = createPresentation(animatorHarness.animator);
-	const invalidate = vi.fn();
 	const layer = new Group();
 	const transientActorLayer = new Group();
 	const stage = new Group();
@@ -514,7 +513,7 @@ export const createReconcilerHarness = ({
 				projectFn: (point: { readonly x: number; readonly y: number }) => point,
 				stage,
 				frames: {
-					invalidateFx: Effect.sync(invalidate),
+					invalidateFx: Effect.void,
 					prepareFx: Effect.void,
 					flushFx: Effect.void,
 				},
@@ -553,12 +552,10 @@ export const createReconcilerHarness = ({
 		canonicalItems,
 		canvas,
 		dropPresentation,
-		invalidate,
 		layer,
 		reconciler,
 		store,
 		surface,
-		transientActorLayer,
 	};
 };
 
@@ -595,27 +592,6 @@ export const contactHint = (
 			materialUid: target.material.definition.uid,
 		},
 		location: target.location,
-	},
-});
-export const placementHint = (
-	sequence: number,
-	item: TileActorItem,
-	origin: TileActorItem,
-): GameViewSchema.Hint => ({
-	kind: "placement-origin",
-	sequence,
-	space: item.location.space,
-	item: {
-		itemId: item.id,
-		appearance: {
-			itemUid: item.itemUid,
-			materialUid: item.material.definition.uid,
-		},
-		location: item.location,
-	},
-	origin: {
-		itemId: origin.id,
-		location: origin.location,
 	},
 });
 export const transition = (

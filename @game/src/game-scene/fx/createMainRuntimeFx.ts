@@ -1,4 +1,4 @@
-// long-file: 657 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
+// long-file: 652 lines; one main-scene composition root: ordered owner acquisition and reverse rollback share one Scope and must read in dependency order.
 import { readBoardAtmosphereFn } from "~/game-scene/fn/readBoardAtmosphereFn";
 import { readGameSceneFrameFn } from "~/game-scene/fn/readGameSceneFrameFn";
 import { BoardCaptureFrameEvent } from "~/game-scene/constant/BoardCaptureFrameEvent";
@@ -23,7 +23,6 @@ import { ItemDropPendingEvent } from "~/tile-interaction/constant/ItemDropPendin
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
@@ -56,11 +55,7 @@ interface CreateMainRuntimeProps {
 	readonly fitPadding?: number;
 	readonly game: GameEngine;
 	readonly host: HTMLElement;
-	readonly onActivateFn: (
-		item: TileActorItem,
-		intent: MainActivationIntent,
-		origin: HTMLElement,
-	) => void | PromiseLike<void>;
+	readonly onActivateFn: (item: TileActorItem, origin: HTMLElement) => void | PromiseLike<void>;
 	readonly onRejectedDropFn?: () => void;
 	readonly textures: TextureStore;
 	readonly reveal?: boolean;

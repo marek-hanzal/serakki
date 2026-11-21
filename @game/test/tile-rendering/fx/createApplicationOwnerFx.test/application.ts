@@ -49,24 +49,3 @@ export const createRendererMockFn = (state: ApplicationState) => {
 		WebGPURenderer,
 	};
 };
-
-export const installResizeObserverFn = () => {
-	let callbackFn = () => {};
-	const observe = vi.fn();
-	const disconnect = vi.fn();
-	vi.stubGlobal(
-		"ResizeObserver",
-		class {
-			constructor(resizeFn: () => void) {
-				callbackFn = resizeFn;
-			}
-			observe = observe;
-			disconnect = disconnect;
-		},
-	);
-	return {
-		observe,
-		disconnect,
-		resizeFn: () => callbackFn(),
-	};
-};

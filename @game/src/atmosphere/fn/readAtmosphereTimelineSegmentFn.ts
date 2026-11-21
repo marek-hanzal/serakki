@@ -1,7 +1,7 @@
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** Both lighting and Rules use the same circular clock segment. A blend includes its opening instant. */
+/** The circular clock segment that presentation lighting blends across. A blend includes its opening instant. */
 export const readAtmosphereTimelineSegmentFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	time: GameTimeSchema.Type,

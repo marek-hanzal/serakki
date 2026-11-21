@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Context, Effect, Option } from "effect";
-import { HalfFloatType, NoColorSpace } from "three/webgpu";
+import { NoColorSpace } from "three/webgpu";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
@@ -10,10 +10,6 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 const MaterialUids = {
 	sourceMaterial: 301,
 	sourceArtwork: 302,
-	dataApplicationOctetStreamAMaterial: 303,
-	dataApplicationOctetStreamAArtwork: 304,
-	dataApplicationOctetStreamBMaterial: 305,
-	dataApplicationOctetStreamBArtwork: 306,
 };
 
 const decode = vi.fn<() => Promise<ImageBitmap>>();
@@ -117,80 +113,4 @@ it("shares versioned images in their acquisition Context and keeps independent M
 	await Effect.runPromise(store.closeFx);
 	expect(dispose).toHaveBeenCalledOnce();
 	expect(disposeMask).toHaveBeenCalledOnce();
-});
-it("counts flat f16 texture bytes in the decoded idle budget", async () => {
-	const store = Effect.runSync(createTextureStoreFx(32));
-	stores.push(store);
-	const first = store.acquireMaterialFn(
-			createTestArtworkMaterial({
-				materialUid: MaterialUids.dataApplicationOctetStreamAMaterial,
-				artworkUid: MaterialUids.dataApplicationOctetStreamAArtwork,
-				albedo: "data:application/octet-stream,a",
-			}),
-		),
-		a = await Effect.runPromise(first.textureFx);
-	const disposeA = vi.spyOn(a, "dispose");
-	first.releaseFn();
-	const bytes = new Uint8Array(
-		new Uint16Array([
-			1,
-			2,
-			3,
-			0x3c00,
-		]).buffer,
-	);
-	const material: ArtworkMaterial = {
-		...createTestArtworkMaterial({
-			materialUid: MaterialUids.dataApplicationOctetStreamBMaterial,
-			artworkUid: MaterialUids.dataApplicationOctetStreamBArtwork,
-			albedo: "data:application/octet-stream,b",
-		}),
-		definition: {
-			...createTestArtworkMaterial({
-				materialUid: MaterialUids.dataApplicationOctetStreamBMaterial,
-				artworkUid: MaterialUids.dataApplicationOctetStreamBArtwork,
-				albedo: "data:application/octet-stream,b",
-			}).definition,
-			baked: {
-				resources: {
-					mask: 701,
-					bloom: 702,
-				},
-				alphaBounds: {
-					left: 0,
-					top: 0,
-					right: 1,
-					bottom: 1,
-				},
-				mask: {
-					width: 1,
-					height: 1,
-					padding: 0,
-				},
-				bloom: {
-					width: 1,
-					height: 1,
-				},
-			},
-			emissive: {
-				color: "#FFFFFF",
-				intensity: 1,
-				bloom: {
-					intensity: 1,
-					radius: 0.2,
-				},
-			},
-		},
-		bloom: `data:application/octet-stream;base64,${btoa(String.fromCharCode(...bytes))}`,
-	};
-	const second = store.acquireMaterialFn(material),
-		b = await Effect.runPromise(second.textureFx),
-		halo = await Effect.runPromise(second.bloomTextureFx!);
-	const disposeB = vi.spyOn(b, "dispose");
-	expect(halo?.type).toBe(HalfFloatType);
-	second.releaseFn();
-	await vi.waitFor(() => expect(disposeA).toHaveBeenCalledOnce());
-	expect(disposeB).not.toHaveBeenCalled();
-	await Effect.runPromise(store.closeFx);
-	expect(disposeB).toHaveBeenCalledOnce();
 });

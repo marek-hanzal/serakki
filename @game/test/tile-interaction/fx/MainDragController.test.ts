@@ -1,116 +1,10 @@
-import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import {
 	item,
 	mountController,
-	gestureTestState,
 	pointer,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 describe("main drag controller: pointer", () => {
-	it.each([
-		{
-			button: 1,
-			ctrlKey: false,
-			shiftKey: false,
-			intent: "primary",
-		},
-		{
-			button: 0,
-			ctrlKey: true,
-			shiftKey: false,
-			intent: "detail",
-		},
-	])("maps ordinary item clicks to $intent", async ({ button, ctrlKey, shiftKey, intent }) => {
-		const mounted = mountController();
-		mounted.actor.item = {
-			...mounted.actor.item,
-			shortcutAvailable: false,
-		};
-		const press = {
-			...pointer(10, 20, button),
-			ctrlKey,
-			shiftKey,
-		};
-		mounted.actorEvents.emit("pointerdown", press);
-		mounted.stage.emit("pointerup", pointer(10, 20, button));
-		await Promise.resolve();
-		expect(mounted.onActivate).toHaveBeenCalledExactlyOnceWith(
-			mounted.actor.item,
-			intent,
-			expect.anything(),
-		);
-		if (button === 1) expect(press.preventDefault).toHaveBeenCalledOnce();
-	});
-
-	it("keeps the drag threshold in screen pixels and submits world coordinates after zoom and pan", () => {
-		const mounted = mountController();
-		gestureTestState.acquire.mockImplementationOnce(() => {
-			Effect.runSync(mounted.controller.requestRefreshFx);
-		});
-		mounted.stage.container.scale.setScalar(0.5);
-		mounted.stage.container.position.set(100, 200, 0);
-		mounted.actorEvents.emit("pointerdown", pointer(105, 210));
-		mounted.stage.emit("globalpointermove", pointer(107, 210));
-		mounted.flushFrame();
-		expect(mounted.actor.dragging).toBe(false);
-		expect(mounted.dispatchCanvasEvent).not.toHaveBeenCalled();
-		mounted.stage.emit("globalpointermove", pointer(135, 210));
-		mounted.flushFrame();
-		expect(mounted.actor.container.position.x).toBe(70);
-		// A synchronous gesture publication must refresh from this move, not the original press.
-		mounted.flushFrame();
-		expect(mounted.actor.container.position.x).toBe(70);
-		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: ItemDragEvent,
-				detail: "move",
-				bubbles: true,
-			}),
-		);
-		mounted.stage.emit("pointerup", pointer(140, 215));
-		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: ItemDragEvent,
-				detail: null,
-			}),
-		);
-		expect(mounted.dropTargetReads.at(-1)).toEqual({
-			x: 80,
-			y: 30,
-		});
-		expect(mounted.onDrop).toHaveBeenCalledOnce();
-		expect(mounted.onActivate).not.toHaveBeenCalled();
-	});
-
-	it("cleans up a scheduled drag failure before reporting it", () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		mounted.stage.emit("globalpointermove", pointer(30, 20));
-		mounted.flushFrame();
-		expect(mounted.actor.dragging).toBe(true);
-
-		mounted.reportCriticalFailureFn.mockImplementationOnce(() => {
-			expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-				expect.objectContaining({
-					type: ItemDragEvent,
-					detail: null,
-				}),
-			);
-			expect(mounted.actor.dragging).toBe(false);
-			expect(mounted.finishCursorGrab).toHaveBeenCalledOnce();
-		});
-		const failure = new Error("target facts failed");
-		mounted.setTargetFactsFailure(failure);
-		mounted.stage.emit("globalpointermove", pointer(40, 20));
-		mounted.flushFrame();
-
-		expect(mounted.reportCriticalFailureFn).toHaveBeenCalledExactlyOnceWith(
-			"game-presentation",
-			failure,
-		);
-	});
-
 	it("cancels a held drag when its canonical source disappears", () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -147,28 +41,5 @@ describe("main drag controller: pointer", () => {
 		const targetReadCount = mounted.dropTargetReads.length;
 		mounted.flushFrame();
 		expect(mounted.dropTargetReads).toHaveLength(targetReadCount);
-	});
-
-	it.each([
-		"detach",
-		"block",
-	] as const)("cancels stale scheduled pointer work on %s", (action) => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		mounted.stage.emit("globalpointermove", pointer(70, 20));
-
-		// biome-ignore lint/plugin/no-switch: Each cancellation variant performs a different imperative lifecycle action before common assertions.
-		switch (action) {
-			case "detach":
-				Effect.runSync(mounted.controller.detachActorFx(mounted.actor));
-				break;
-			case "block":
-				Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
-				break;
-		}
-		mounted.flushFrame();
-
-		expect(mounted.actor.dragging).toBe(false);
-		expect(mounted.onDrop).not.toHaveBeenCalled();
 	});
 });

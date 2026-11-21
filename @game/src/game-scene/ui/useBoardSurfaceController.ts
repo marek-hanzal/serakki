@@ -11,7 +11,6 @@ import { Effect } from "effect";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/primitive/constant/PointerDragThreshold";
 import { useGameSceneRuntime } from "~/game-scene/ui/useGameSceneRuntime";
@@ -66,7 +65,7 @@ export const useBoardSurfaceController = ({
 	const { textures } = useGameSceneRuntime();
 	const [pendingOwners, activateItemFn] = useAtom(TileItemActivationAtom(game));
 	const activateFn = useCallback(
-		(item: TileActorItem, _intent: MainActivationIntent, origin: HTMLElement) => {
+		(item: TileActorItem, origin: HTMLElement) => {
 			activateItemFn({
 				item: {
 					itemId: item.id,

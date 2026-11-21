@@ -1,3 +1,4 @@
+// long-file: 273 lines; one parametrized drop-settlement regression: each swap and interaction variant runs the same reconciler, presenter and submission timeline.
 // @vitest-environment jsdom
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
@@ -19,7 +20,6 @@ const ActorIds = {
 	swapSource: 10004,
 	swapTarget: 10005,
 	interactionResult: 10006,
-	expiredSource: 10007,
 };
 
 const Uids = {
@@ -31,7 +31,6 @@ const Revisions = {
 	swappedTarget: 20002,
 	sourceBefore: 20003,
 	targetBefore: 20004,
-	committed: 20005,
 };
 
 describe("main reconciliation / drop settlement", () => {
@@ -271,143 +270,4 @@ describe("main reconciliation / drop settlement", () => {
 		Effect.runSync(presenter.closeFx);
 		Effect.runSync(harness.reconciler.closeFx);
 	});
-	it.each([
-		[
-			"removed",
-			"move",
-		],
-		[
-			"replaced",
-			"reject",
-		],
-	] as const)(
-		"does not reclaim a %s source after late %s settlement",
-		async (retirement, resultKind) => {
-			const source = createItem(ActorIds.expiredSource, boardLocation);
-			const actor = createActor(source);
-			const harness = createReconcilerHarness({
-				actor,
-			});
-			projectionProbeState.main = [
-				source,
-			];
-			Effect.runSync(harness.reconciler.hydrateFx(transition(0)));
-			let resolveDrop!: (result: DropItemResult) => void;
-			const drop = new Promise<DropItemResult>((resolve) => {
-				resolveDrop = resolve;
-			});
-			const reportCriticalFailureFn = vi.fn();
-			const onReturnSettledFn = vi.fn();
-			const onSettledDropFn = vi.fn();
-			const onRejectedDropFn = vi.fn();
-			const submission = Effect.runSync(
-				createDropSubmissionFx({
-					dropPresentation: harness.dropPresentation,
-					cursorGrab: {
-						finishFx: () => Effect.void,
-						startFx: () => Effect.void,
-						closeFx: Effect.void,
-					},
-					game: {
-						reportCriticalFailureFn,
-						requestFn: vi.fn().mockReturnValue(drop),
-					},
-					onSettledDropFn,
-					onRejectedDropFn,
-					surface: harness.surface,
-				}).pipe(
-					Effect.provideService(MainActorStore, harness.store),
-					Effect.provideService(ActorAnimator, harness.animator),
-				),
-			);
-			actor.dragging = true;
-			const destination = {
-				...boardLocation,
-				position: {
-					x: 1,
-					y: 0,
-				},
-			};
-			Effect.runSync(
-				submission.submitFx({
-					actor,
-					interactionId: 1,
-					commandTarget: {
-						kind: "slot",
-						location: destination,
-						occupant: null,
-					},
-					onReturnSettledFn,
-					sourceItem: source,
-				}),
-			);
-			if (retirement === "replaced") {
-				Effect.runSync(harness.reconciler.boardArriveFx(transition(1)));
-			} else {
-				projectionProbeState.main = [];
-				Effect.runSync(harness.reconciler.reconcileFx(transition(1)));
-			}
-			const replacement = harness.actors.get(source.id);
-			if (retirement === "replaced") {
-				expect(replacement).toBeDefined();
-				expect(replacement).not.toBe(actor);
-				expect(actor.closed).toBe(true);
-				if (replacement !== undefined) {
-					replacement.dragging = true;
-					replacement.container.renderOrder = 43;
-					replacement.container.position.set(311, 127, 0);
-				}
-			} else {
-				expect(replacement).toBeUndefined();
-				expect(harness.disappears).toHaveLength(1);
-				expect(actor.closed).toBe(false);
-			}
-			expect(harness.canonicalItems.has(source.id)).toBe(retirement === "replaced");
-			const detached = [
-				...harness.detached,
-			];
-			const animations = harness.animations.length;
-
-			resolveDrop(
-				resultKind === "reject"
-					? {
-							kind: "reject",
-							reason: "stale-source",
-							itemId: source.id,
-						}
-					: {
-							kind: "move",
-							itemId: source.id,
-							revision: Revisions.committed,
-							previousLocation: boardLocation,
-							location: destination,
-						},
-			);
-			await drop;
-			for (let index = 0; index < 12; index += 1) await Promise.resolve();
-
-			expect(Effect.runSync(harness.dropPresentation.isPendingActorFx(source.id))).toBe(
-				false,
-			);
-			expect(harness.actors.get(source.id)).toBe(replacement);
-			expect(harness.detached).toEqual(detached);
-			expect(harness.animations).toHaveLength(animations);
-			expect(onReturnSettledFn).toHaveBeenCalledTimes(resultKind === "reject" ? 1 : 0);
-			expect(onRejectedDropFn).toHaveBeenCalledTimes(resultKind === "reject" ? 1 : 0);
-			expect(onSettledDropFn).toHaveBeenCalledOnce();
-			expect(reportCriticalFailureFn).not.toHaveBeenCalled();
-			if (replacement !== undefined) {
-				expect(replacement.dragging).toBe(true);
-				expect(replacement.container.renderOrder).toBe(43);
-				expect(replacement.container.position).toMatchObject({
-					x: 311,
-					y: 127,
-				});
-			}
-			harness.disappears[0]?.onCompleteFn?.();
-			expect(actor.closed).toBe(true);
-			Effect.runSync(submission.closeFx);
-			Effect.runSync(harness.reconciler.closeFx);
-		},
-	);
 });

@@ -1,4 +1,3 @@
-import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
@@ -19,7 +18,8 @@ export const readSurfaceMaskShapesFn = ({
 				y: surface.y,
 				width: surface.width,
 				height: surface.height,
-				radius: readSurfaceRadiusFn(surface),
+				// A rectangular surface keeps its rounded grid outline.
+				radius: Math.min(16, surface.cellSize * 0.12),
 			},
 		];
 	const shapes: {

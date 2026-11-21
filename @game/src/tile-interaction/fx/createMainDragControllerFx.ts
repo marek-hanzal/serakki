@@ -1,7 +1,7 @@
+// long-file: 824 lines; one pointer-gesture state machine: press, hover, drag preview, release, Cheat removal and close share the single gesture slot, pointer sampler and listener lifetimes.
 import { createMainDragAssistanceFx } from "~/tile-interaction/fx/createMainDragAssistanceFx";
 import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
-import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
@@ -15,10 +15,8 @@ import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import { createMainDragPreviewFx } from "~/tile-interaction/fx/createMainDragPreviewFx";
 import { createPointerFrameSamplerFx } from "~/tile-interaction/fx/createPointerFrameSamplerFx";
-import { setDraggedActorPoseFx } from "~/tile-interaction/fx/setDraggedActorPoseFx";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import { ItemHoverEvent } from "~/tile-interaction/constant/ItemHoverEvent";
 import { readItemHoverKindFn } from "~/tile-interaction/fn/readItemHoverKindFn";
@@ -30,16 +28,11 @@ interface Props {
 	readonly dropSubmission: DropSubmission;
 	readonly game: GameEngine;
 	readonly isTravelingFx: (actor: TileActor) => Effect.Effect<boolean, never, never>;
-	readonly onActivateFn: (
-		item: TileActorItem,
-		intent: MainActivationIntent,
-		origin: HTMLElement,
-	) => void | PromiseLike<void>;
+	readonly onActivateFn: (item: TileActorItem, origin: HTMLElement) => void | PromiseLike<void>;
 	readonly surface: MainInteractionSurface;
 }
 
 interface ActiveDrag extends createMainDragPreviewFx.State {
-	readonly activationIntent: MainActivationIntent;
 	readonly pointerId: number;
 	readonly pressX: number;
 	readonly pressY: number;
@@ -51,37 +44,6 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
 	lastPointerY: number;
 	phase: "dragging" | "pressed";
 }
-
-/** Hover previews a left press using the same modifier precedence as actual activation. */
-const readActivationIntentFn = (
-	event: Pick<KeyboardEvent, "ctrlKey" | "shiftKey" | "altKey" | "metaKey">,
-	button = 0,
-): MainActivationIntent =>
-	match({
-		button,
-		ctrlKey: event.ctrlKey,
-		shiftKey: event.shiftKey,
-		altKey: event.altKey,
-		metaKey: event.metaKey,
-	})
-		.returnType<MainActivationIntent>()
-		.with(
-			{
-				button: 1,
-			},
-			() => "primary",
-		)
-		.with(
-			{
-				button: 0,
-				shiftKey: true,
-				ctrlKey: false,
-				altKey: false,
-				metaKey: false,
-			},
-			() => "primary",
-		)
-		.otherwise(() => "detail");
 
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
@@ -136,10 +98,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	let thresholdCrossed = false;
 	let hoveredActor: TileActor | null = null;
 	let hoverKind: ItemHoverEvent.Detail = null;
-	let hoverIntent: MainActivationIntent = "detail";
 	const publishHoverFx = (actor: TileActor | null) =>
 		Effect.sync(() => {
-			const kind = actor === null ? null : readItemHoverKindFn(actor.item, hoverIntent);
+			const kind = actor === null ? null : readItemHoverKindFn(actor.item);
 			if (hoverKind === kind) return;
 			hoverKind = kind;
 			application.canvas.dispatchEvent(
@@ -225,7 +186,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 	const refreshHoverAtPointerFn = () => {
 		if (closed || interactionBlocked || activeDrag !== null || hoverPointer === null) return;
-		// An explicit camera, projection or modifier refresh supersedes queued idle movement.
+		// An explicit camera or projection refresh supersedes queued idle movement.
 		runSyncFn(pointerSampler.cancelFx);
 		const pointer = hoverPointer;
 		if (
@@ -405,9 +366,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			runSyncFn(assistance.refreshFx);
 		}
 		runSyncFn(
-			setDraggedActorPoseFx({
+			animator.setFx({
 				actor: drag.actor,
-				animator,
+				channel: "pose",
+				scale: drag.actor.container.scale.x,
 				x: drag.startX + offsetX,
 				y: drag.startY + offsetY,
 			}),
@@ -491,7 +453,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const onPointerMoveFn = (event: PointerEvent) => {
-		hoverIntent = readActivationIntentFn(event);
 		const pointer = readPointerPointFn(event);
 		hoverPointer = {
 			x: pointer.x,
@@ -511,7 +472,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const finishPointerFn = (event: PointerEvent) => {
-		hoverIntent = readActivationIntentFn(event);
 		const pointer = readPointerPointFn(event);
 		hoverPointer = {
 			x: pointer.x,
@@ -541,7 +501,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					if (closed || interactionBlocked) return;
 					const currentItem = runSyncFn(dragPreview.readCurrentSourceFx(drag));
 					if (currentItem === null || isMovingFn(drag.actor)) return;
-					return onActivateFn(currentItem, drag.activationIntent, application.canvas);
+					return onActivateFn(currentItem, application.canvas);
 				})
 				.catch((cause) => {
 					if (closed) return;
@@ -646,7 +606,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		const pointer = readPointerPointFn(event);
 		if (activeDrag === null) {
 			hoverPointer = pointer;
-			hoverIntent = readActivationIntentFn(event);
 			// Retire pending hover at the press boundary; gesture admission still picks synchronously.
 			runSyncFn(pointerSampler.flushFx());
 			if (hoverPointer === null) return;
@@ -680,22 +639,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 	application.canvas.addEventListener("pointerleave", clearHoverPointerFn);
 	const keyboardTarget = typeof window === "undefined" ? null : window;
-	const onModifiersFn = (event: KeyboardEvent) => {
-		const intent = readActivationIntentFn(event);
-		if (intent === hoverIntent) return;
-		hoverIntent = intent;
-		refreshHoverAtPointerFn();
-	};
-	const resetModifiersFn = () => {
-		hoverIntent = "detail";
-		refreshHoverAtPointerFn();
-	};
 	keyboardTarget?.addEventListener("keydown", removeDraggedItemFn, {
 		capture: true,
 	});
-	keyboardTarget?.addEventListener("keydown", onModifiersFn, true);
-	keyboardTarget?.addEventListener("keyup", onModifiersFn, true);
-	keyboardTarget?.addEventListener("blur", resetModifiersFn);
 	const closeExitFx = yield* Effect.cached(
 		Effect.suspend(() => {
 			closed = true;
@@ -733,11 +679,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						capture: true,
 					}),
 				),
-				Effect.sync(() => {
-					keyboardTarget?.removeEventListener("keydown", onModifiersFn, true);
-					keyboardTarget?.removeEventListener("keyup", onModifiersFn, true);
-					keyboardTarget?.removeEventListener("blur", resetModifiersFn);
-				}),
 				...Array.from(actorStore.actors.values(), (actor) =>
 					detachActorListenersFx(actor).pipe(
 						Effect.ensuring(
@@ -797,9 +738,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 						// Three.js still receives in-canvas pointer events without DOM capture.
 					}
 					const point = application.unprojectFn(pointer);
-					hoverIntent = readActivationIntentFn(event);
 					activeDrag = {
-						activationIntent: readActivationIntentFn(event, event.button),
 						actor,
 						pointerId: event.pointerId,
 						pressScreenX: pointer.x,

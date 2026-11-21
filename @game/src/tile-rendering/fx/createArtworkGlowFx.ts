@@ -1,19 +1,9 @@
 import { Effect } from "effect";
-import {
-	CustomBlending,
-	AddEquation,
-	OneFactor,
-	SrcAlphaFactor,
-	ZeroFactor,
-	Mesh,
-	MeshBasicMaterial,
-	PlaneGeometry,
-	type MeshBasicNodeMaterial,
-	type Texture,
-} from "three/webgpu";
+import type { Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
 import { match, P } from "ts-pattern";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import { readLightRadianceFn } from "~/lighting/fn/readLightRadianceFn";
+import { createAdditiveOverlayFx } from "~/tile-rendering/fx/createAdditiveOverlayFx";
 
 export namespace createArtworkGlowFx {
 	export interface Owner {
@@ -31,33 +21,10 @@ export namespace createArtworkGlowFx {
 export const createArtworkGlowFx = Effect.fn("createArtworkGlowFx")(function* (
 	primary: Mesh<PlaneGeometry, MeshBasicNodeMaterial>,
 ) {
-	const glow = new Mesh(
-		new PlaneGeometry(1, 1),
-		new MeshBasicMaterial({
-			fog: false,
-			transparent: true,
-			depthWrite: false,
-			depthTest: false,
-			blending: CustomBlending,
-			blendEquation: AddEquation,
-			blendSrc: SrcAlphaFactor,
-			blendDst: OneFactor,
-			blendSrcAlpha: ZeroFactor,
-			blendDstAlpha: OneFactor,
-			toneMapped: false,
-		}),
-	);
-	const halo = new Mesh(glow.geometry, glow.material.clone());
+	const glow = yield* createAdditiveOverlayFx(primary);
+	const halo = yield* createAdditiveOverlayFx(primary, glow);
 	glow.name = "MaterialGlow";
 	halo.name = "MaterialGlowBloom";
-	for (const mesh of [
-		glow,
-		halo,
-	]) {
-		mesh.layers.set(1);
-		mesh.visible = false;
-		primary.parent?.add(mesh);
-	}
 	return {
 		updateFx: Effect.fnUntraced(function* (input) {
 			const admitted = match(input)
